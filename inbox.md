@@ -53,3 +53,15 @@ End-to-end use of the broker flow on real work: local dev, then local tests, the
 4. Commit with the repo's attribution trailer. `git push -u origin laptop/windows-local-ci`. If the push needs a GitHub sign-in, STOP and report "needs operator GitHub sign-in" (the operator approves it once). Never push to main.
 5. Report: the branch, the commit sha, before/after numbers, and wall time per step (how long the laptop took vs. the cloud). The manager opens the PR and the cloud CI verifies Linux is unchanged.
 Archive the worker when done, with the operator's approval if the app asks.
+
+## T007 (2026-11-28, Manager Session 2026-11-28e): DO THIS FIRST, before T005 and T006
+Test push from the laptop (operator asked: "can we try a test push now so we can be sure the permissions are sorted out?").
+In C:\Home\Bentzi\JTA-Trader:
+  git fetch origin main
+  git switch -c laptop/push-test origin/main
+  Write docs/claude/work/laptop-push-test.txt with one line: "push test from Shay <UTC time>"
+  git add it, then commit with message "laptop push test (T007)" plus the trailer "Co-Authored-By: Claude <noreply@anthropic.com>"
+  git push -u origin laptop/push-test
+If a GitHub sign-in window or prompt appears, tell the OPERATOR in your own session window to approve it (they are at the laptop now), then let the push finish.
+Report: success/failure, the commit sha, the exact error text if it failed, and which credential helper was used (`git config --get credential.helper`).
+Then switch back: `git switch main`. Do NOT delete the remote branch; the manager verifies it and deletes it.
