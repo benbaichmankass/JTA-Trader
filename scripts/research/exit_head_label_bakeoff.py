@@ -523,7 +523,28 @@ def _causal_random_summary_net(recs: List[dict], ctl_folds: List[List[float]], d
             "head_fire_share": round(fired / n, 4), "control_quantiles": _quantiles(ctl),
             "folds_positive": _folds_positive(recs, arm, net=True),
             "mean_cost_baseline_r": round(sum(r["cost_baseline_r"] for r in recs) / n, 5),
-            "mean_cost_head_r": round(sum(r[f"cost_r_{arm}"] for r in recs) / n, 5)}
+            "mean_cost_head_r": round(sum(r[f"cost_r_{arm}"] for r in recs) / n, 5),
+            "descriptive_robustness": _robustness(recs, arm)}
+
+
+def _robustness(recs: List[dict], arm: str) -> Dict[str, Any]:
+    """DESCRIPTIVE only (never a verdict input; f4d8-01 re-run): median / 5%-trimmed / 1%-winsorised mean of the per-trade NET dR,
+    the mean on trades where the head fired and where it did not (those are exactly 0 by construction), and the share of the
+    total net dR carried by the top 1% of trades by |dR|."""
+    d = sorted((r[f"r_{arm}"] - r[f"cost_r_{arm}"]) - (r["baseline_r"] - r["cost_baseline_r"]) for r in recs)
+    n = len(d)
+    k5, k1 = int(n * 0.05), int(n * 0.01)
+    trimmed = d[k5:n - k5] or d
+    wins = [min(max(x, d[k1]), d[n - 1 - k1]) for x in d]
+    fired = [(r[f"r_{arm}"] - r[f"cost_r_{arm}"]) - (r["baseline_r"] - r["cost_baseline_r"]) for r in recs if r.get(f"fired_{arm}")]
+    tot = sum(d)
+    top = sorted(d, key=abs, reverse=True)[:max(1, k1)]
+    return {"n": n, "mean": round(tot / n, 5), "median": round(d[n // 2], 5), "trimmed5_mean": round(sum(trimmed) / len(trimmed), 5),
+            "winsor1_mean": round(sum(wins) / n, 5), "fired_n": len(fired),
+            "fired_mean": round(sum(fired) / len(fired), 5) if fired else None,
+            "top1pct_share_of_total": round(sum(top) / tot, 4) if tot else None,
+            "share_trades_positive": round(sum(1 for x in d if x > 0) / n, 4),
+            "share_trades_negative": round(sum(1 for x in d if x < 0) / n, 4)}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -640,6 +661,11 @@ def main(argv: Optional[List[str]] = None) -> int:
            "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "produced_by": {"tool": "python3 scripts/research/exit_head_label_bakeoff.py"}}
     open(a.json_out, "w", encoding="utf-8").write(json.dumps(row, indent=1, default=str) + "\n")
+    if recs:   # per-trade records persisted beside the verdict (f4d8-01 re-run): gz jsonl, one row per OOS trade
+        import gzip
+        with gzip.open(os.path.join(os.path.dirname(a.json_out) or ".", "records.jsonl.gz"), "wt", encoding="utf-8") as fh:
+            for r in recs:
+                fh.write(json.dumps(r, default=str) + "\n")
     print(json.dumps({k: row[k] for k in ("read_state", "verdict", "note", "n")}))
     return 0 if measured else 2
 
