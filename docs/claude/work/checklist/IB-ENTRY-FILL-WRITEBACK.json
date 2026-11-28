@@ -1,0 +1,22 @@
+{
+  "id": "IB-ENTRY-FILL-WRITEBACK",
+  "title": "IB entry fill writeback: ib_paper/IB rows keep the PLAN entry_price (entry_price_source=plan, reason no_venue_fill_read); extend order_monitor._sweep_entry_fill_writeback to IB (avgFillPrice by order id)",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "data fidelity follow-up to ENTRY-FILL-WRITEBACK (done) which scoped IB but did not wire it",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-11",
+  "note": "Filed 2026-11-27 18:1xZ by ML-PRIMARY (see something, say something). MEASURED: trades id 8639 ib_paper SPY long (claude_desk DMB-20261127T1350Z/T4, 14:39:40Z) entry_price 721.93 = the package plan; notes entry_price_source=plan, entry_price_source_reason=no_venue_fill_read. The sibling alpaca_paper row 8640 got its venue fill (722.27, alpaca_order_status). Cause: src/units/accounts/execute.py ~2749 marks fill_pending_writeback only for exchange in (bybit, alpaca), and the order_monitor sweep reads only Bybit/Alpaca. ENTRY-FILL-WRITEBACK (state done) recorded that IB needs a read (ib_client exposes avgFillPrice on order status, ~4533; no execDetails diag) but filed no build. Effect: every IB entry_price is the plan, so R, P&L, slippage and any venue_fills_net label on IB rows rests on the plan price. Desk slippage for ib_paper reads -1.0 bps but is not measured. Build (Tier 2, order-monitor off-path DB write only, same conditions as ENTRY-FILL-WRITEBACK 1-4): add ib to the pending set, read the entry order's own avgFillPrice/filled qty by order id, rewrite entry_price with notes.package_entry kept. Done when a new IB open row reads entry_price_source=ib_order_status (or similar) with entry_price != package_entry where the venue filled off-plan. Gates this adds or changes: none.",
+  "phase": null,
+  "updated_at": "2026-11-27T18:04:49Z",
+  "updated_by": "session_01AFoLuLpCY5gABbqk3EBUeV"
+}

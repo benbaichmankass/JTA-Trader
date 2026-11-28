@@ -1,0 +1,7 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "unvouchable_paths",
+  "hold_text": "ECON-CAL-CONSENSUS-AND-STALE-ROWS (a): adds a derived consensus_state to the rows of econ_calendar_upcoming.json in scripts/macro/econ_calendar_produce.py (+ tests). The landing guard cannot vouch for scripts/macro/ (outside its Tier-1 surface) and flags the producer under R12, so the manager reads and merges. The PIT snapshot log and the news-config emit are unchanged (tests); no config, order path or timer. Revert: git revert.",
+  "why": "Lets the desk packet tell 'consensus not yet published' from 'capture missed it'."
+}
