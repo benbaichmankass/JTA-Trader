@@ -6,7 +6,7 @@ id: RQ-20261128-f4d8-01
 title: 'D8 exit-now head, holding_pays_neg25 label, on a THIRD disjoint universe NET OF COST: on trend_donchian_eth_4h twins on bp2_third60 (listing-rule
   ranks 121-180 outside bp2, disjoint from cf48-04 and 1e75-01), does the neg25 exit-now head beat the declared exit by >= +0.05 R per OOS trade
   NET of the full cost stack AND beat the causal matched random exit (priced the same way) at p95?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -171,3 +171,14 @@ related:
 - research/programmes/02-ai-trader.yaml P2-PR1125-D8-exit-now-powered
 - scripts/research/exit_head_kaggle_bakeoff.py (--universe bp2_third60, --grade-on net, --control-arm; builds B2/B4)
 last_dispatched_at: '2026-11-28T14:35:13+00:00'
+grading:
+  attested: RULE-RQ20261128-f4d8-01-D8-NEG25-THIRD-NET
+  auto: true
+  decision_rule_id: RULE-RQ20261128-f4d8-01-D8-NEG25-THIRD-NET
+  evidence:
+  - research/results/RQ-20261128-f4d8-01/46148789195.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  verdict: pass

@@ -5,7 +5,7 @@
 # triggers (the harness self-test runs on synthetic paths only). Gates this adds or changes: none.
 id: RQ-20261128-f1a5-01
 title: 'ITERATION 5 of ltr-tighten-sl (family-review verdict A): does the -0.5 R tighten, fired only once the trade has DEVELOPED (age: one trading day of bars, one week on 1d) or on a VOLATILITY REGIME SWITCH against the entry (ATR >= 1.5x entry ATR), clear RULE-AM-RISK-ADJUSTED-V1 vs hold and vs a random-time tighten on the Stage-0 corpus?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
@@ -121,3 +121,16 @@ run:
     research_unit: RQ-20261128-f1a5-01
   timeout_minutes: 120
 last_dispatched_at: '2026-11-28T09:15:11+00:00'
+grading:
+  attested: RULE-RQ-20261128-f1a5-01
+  auto: true
+  decision_rule_id: RULE-RQ-20261128-f1a5-01
+  evidence:
+  - research/results/RQ-20261128-f1a5-01/46129142285.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

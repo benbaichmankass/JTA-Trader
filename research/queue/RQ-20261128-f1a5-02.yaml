@@ -3,7 +3,7 @@
 # BEFORE any run (the harness ran on its SYNTHETIC self-test panel only; no real-data arm number was seen). Gates this adds or changes: none.
 id: RQ-20261128-f1a5-02
 title: 'ITERATION 5 of xsec-crypto (fail): does replacing the losing ALT SHORT leg with a BTC hedge (notional 1:1, or the long basket''s trailing beta) keep X1''s long selection and clear the discovery rule, net of fee + slippage + signed funding?'
-status: queued
+status: done
 cadence: once
 theme: new_strategy_prop
 priority: 2
@@ -99,3 +99,16 @@ related:
 - scripts/research/edge_portfolio_discovery.py
 what_it_does_not_do: Edits no config and no roster, places no order, proposes no live leg, reads no holdout data.
 last_dispatched_at: '2026-11-28T09:15:09+00:00'
+grading:
+  attested: RULE-RQ-20261128-f1a5-02
+  auto: true
+  decision_rule_id: RULE-RQ-20261128-f1a5-02
+  evidence:
+  - research/results/RQ-20261128-f1a5-02/46128696535.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
