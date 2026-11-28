@@ -1,5 +1,5 @@
 {
   "tier": 1,
   "landing": "self",
-  "why": "Tooling + data renames only: scripts/ops/work.py caps the id slug in export FILENAMES at 80 chars plus an 8-hex digest (the full id stays in the file body, which readers key on), a unit test, and git-mv of the 2 pipeline export files whose paths reached 260 chars (Windows checkout failure on the laptop). No src/, no config, no order path; EXPORT-STAMPS.json does not reference these files. Gates this adds or changes: none."
+  "why": "Tooling + data renames + one CI guard (operator grant 2026-11-28 ~18:43Z via Manager 2026-11-28e: \"Yeah, let's do that as well. And figure out how to get this pushed through.\"): scripts/ops/work.py caps the id slug in export FILENAMES at 80 chars plus an 8-hex digest (full id stays in the file body), git-mv of the 2 pipeline export files whose paths reached 260 chars (Windows laptop checkout failure), a unit test, and scripts/ci/check_path_length.py (path-length guard, limit 200, MEASURED 0 of 124253 tracked paths over it). No src/, no config, no order path."
 }
