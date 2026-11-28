@@ -611,7 +611,14 @@ def reduce_run(out: Path, cls: str, unit: str, reader: str, ledger: Path | None,
     dev = [r for r in recs if str(r["e"])[:10] < P.DEV_END]
     hold = [r for r in recs if str(r["e"])[:10] >= hold_start]
     claim_rec = None
-    if claim:
+    if claim and not hold:
+        # A claim spends one of the family's n_tries (it raises the Bonferroni/BLdP bar for every later read), so an EMPTY holdout must not
+        # spend one: RQ-20261128-c7e5-02 (run 46184299584) read 0 of 341028 trades in scope and still moved AM-HEADS from n_tries 19 (bar
+        # 1.878) to 20 (1.9007). Refuse before claiming; the record says so, and the unit reads no_data rather than a measured n 0.
+        claim_rec = {"claimed": False, "refused": "empty_holdout_scope",
+                     "why": f"0 of {n_corpus} replayed trades in scope with entry >= {hold_start} (strategies={sorted(set(strategies or [])) or 'all'}, "
+                            f"symbols={sorted(set(symbols or [])) or 'all'}); no holdout slot was claimed"}
+    elif claim:
         import holdout_lock
         end_day = max((str(r["e"])[:10] for r in recs), default=hold_start)
         claim_rec = holdout_lock.claim_read(f"AM-HEADS-av-{cls}", hold_start, max(end_day, hold_start), unit, reader,
@@ -639,7 +646,7 @@ def reduce_run(out: Path, cls: str, unit: str, reader: str, ledger: Path | None,
     if strategies or symbols or entry_from:
         pop += (f"; SCOPED to strategies={sorted(set(strategies or [])) or 'all'} symbols={sorted(set(symbols or [])) or 'all'} "
                 f"({len(recs)} of {n_corpus} replayed trades); holdout = entry >= {hold_start}")
-    return {"schema": SCHEMA, "rule_id": RULE_ID_R123 if cls in ("mf_tighten_random", "mf_tighten_causal") else RULE_ID, "unit": unit, "class": cls, "verdict": verdict, "read_state": "measured", "n": len(recs),
+    return {"schema": SCHEMA, "rule_id": RULE_ID_R123 if cls in ("mf_tighten_random", "mf_tighten_causal") else RULE_ID, "unit": unit, "class": cls, "verdict": verdict, "read_state": "measured" if recs else "no_data", "n": len(recs),
             "population": pop, "dev": seg_dev, "holdout": seg_hold,
             "lever": {"trades_fired": sum(1 for c in fired if c["n"]), "share_fired": round(sum(1 for c in fired if c["n"]) / len(recs), 4) if recs else None,
                       "kinds": dict(kinds)},
