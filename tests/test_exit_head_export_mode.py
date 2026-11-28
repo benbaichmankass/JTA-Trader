@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "scripts" / "research"))
 pytest.importorskip("lightgbm")
-import exit_head_kaggle_bakeoff as K
+import exit_head_kaggle_bakeoff as K  # noqa: E402
 
 
 def _synth(seed, n=6000):
