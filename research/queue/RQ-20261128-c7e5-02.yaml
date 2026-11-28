@@ -1,0 +1,160 @@
+# Authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc) from the 28d handoff (item c). Rule registered before any run. Gates this adds or changes: none.
+id: RQ-20261128-c7e5-02
+title: 'AM v2 Q10 on a DISJOINT population: the fixed-age-5 tighten (mf_tighten_fixed_cc) on the ict_scalp_5m config-exact TWIN corpus of six
+  symbols the leg has never traded (ADA, DOGE, BNB, LINK, LTC, DOT; 5m, built by 7e69-04), graded OUT-OF-TIME on entries on or after 2026-01-01
+  vs HOLD and 100 causal random placements. c7e5-01 reads the same action on BTCUSDT only, after 2026-11-24, which accrues slowly.'
+status: queued
+cadence: once
+theme: ml_health
+priority: 1
+roadmap:
+- L-ML-LIVE
+programme: P2
+kind: experiment
+iteration:
+  subject: ml-brackets
+  subject_kind: ml_model
+  from_result: RQ-20261128-7e69-04
+  verdict_read: pass
+  attempt: 1
+  due_by: '2026-12-12'
+  diagnosis: 'c7e5-01 (BTCUSDT, entries >= 2026-11-24) is gated on a slow accrual (not_before 2027-06-15). 7e69-04 BUILT the config-exact ict_scalp_5m
+    twin corpus on six symbols the leg never traded (6/6 symbols, 3,535 trades over ~5 years; MEASURED here: 613 trades with entry >= 2026-01-01,
+    per symbol DOGE 120, LTC 116, LINK 116, ADA 85, DOT 99, BNB 77). That is a disjoint-SYMBOL population that exists now and clears the registered
+    n* = 283 at the assumed sd 0.3 (the run measures the dev sd and refixes n*). HOLD on the twins is NEGATIVE net of the full cost stack (mean
+    net R -0.143/trade, sd 0.958, n 3,535; ADA gross +0.0286 but net -0.1315): the read asks whether the fixed-age tighten helps a leg that does
+    not pay for itself, as a paired delta vs HOLD, which is independent of HOLD''s sign. Symbol-disjoint, not time-disjoint from the 2026 market.'
+  search: one action, one fixed age, a population that exists now
+  levers:
+  - population
+  map_entries: []
+question: On the ict_scalp_5m twin trades of ADA, DOGE, BNB, LINK, LTC and DOT entering on or after 2026-01-01, does the fixed-age tighten (tighten_half
+  once at the first eligible bar aged >= 5; mf_tighten_fixed_cc) raise net R per trade over HOLD (paired mean delta > 0, t >= 2) AND beat >= 90
+  of 100 causal random placements of the same tighten, net of the full cost stack, at n >= the target fixed on the dev half?
+why_this_matters: 'It is the Q10 re-scope the operator asked for, on the one rostered leg where the tighten signal is large enough to measure.
+  A pass is the first disjoint evidence that an AM action class pays on a live leg: an input to a Tier-3 / mandate proposal for that leg''s live-review
+  tighten. A fail records that this fixed-age tighten config does not pay on its strongest leg.'
+power:
+  expected_n: 613
+  min_detectable_effect: 0.05
+  effect_units: metric
+  sd: 0.3
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'Target n FIXED ON THE DEV HALF before any grading trade exists (as c7e5-01): n* = ceil((2.8 x paired.dev.sd_delta_r / 0.05)^2), 283
+    at the assumed sd 0.3 (ESTIMATE; the run measures the dev sd). MEASURED here: 613 twin trades enter on or after 2026-01-01 (DOGE 120, LTC
+    116, LINK 116, DOT 99, ADA 85, BNB 77), so the unit is expected to reach n* unless the measured dev sd exceeds ~0.44 (n* = 613 at sd 0.44).
+    The graded holdout pools six crypto symbols with shared market beta, so effective n is lower than 613; the unit reports it, the rule is unchanged.'
+  feasibility:
+    source: none
+    accrual_basis: 'No observed data exists for the GRADING population yet: it is ict_scalp_5m trades entering after 2026-11-23, and the pinned
+      corpus ends there. It accrues at ~40 harness trades/month (MEASURED, cf_bulk corpus 2025-10..2026-09) through the weekly ict_scalp_5m walk-forward
+      unit RQ-20261105-028, which writes fresh harness trade files under comms/research; the am-action-value run with corpus_sha empty replays
+      the tree at dispatch. Before n* the rule grades INDETERMINATE (n not reached). At the 2027-06-15 dispatch the population exists, and this
+      block is re-pointed to source corpus then.'
+evidence_class:
+  holdout: holdout_window
+  claim: edge
+ml_consumer:
+  consumer: .claude/skills/live-trade-review/SKILL.md
+  decision: tighten moves a live-review packet states and may make on ict_scalp_5m (advice-only until a class passes its own net-of-cost test)
+  legs:
+  - ict_scalp_5m
+  book: demo_floor
+baseline:
+  definition: HOLD = `replayed_actual` of the same replay (the leg's own TP, trail and harness timeout), net of the full cost stack; REFERENCE
+    the 100 causal random placements of the same tighten (age drawn at entry from U{1..horizon}).
+  net_of_cost: true
+run:
+  workflow: am-action-value.yml
+  timeout_minutes: 330
+  inputs:
+    research_unit: RQ-20261128-c7e5-02
+    classes: mf_tighten_fixed_cc
+    corpus_sha: ''
+    strategies: ict_scalp_5m
+    symbols: ADAUSDT,DOGEUSDT,BNBUSDT,LINKUSDT,LTCUSDT,DOTUSDT
+    entry_from: '2026-01-01'
+decision_rule:
+  id: RULE-AM-Q10-TWIN-OOT-20261128
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  statistic: 'scripts/research/am_action_value.py reduce --strategies ict_scalp_5m --symbols ADAUSDT,DOGEUSDT,BNBUSDT,LINKUSDT,LTCUSDT,DOTUSDT
+    --entry-from 2026-01-01: `paired.holdout` = per-trade paired delta (arm net R - HOLD net R; 0 where the tighten never fired) over trades entering
+    >= 2026-01-01: n, n_fired, mean_delta_r, sd_delta_r, t, and share_controls_beaten (share of the 100 causal random placements whose mean delta
+    the arm beats). `paired.dev` (entry < 2026-01-01) supplies sd_dev for n*. The RULE-AM-RISK-ADJUSTED-V1 book clauses are reported, not graded
+    (folds and drawdown cannot be read on a few hundred trades).'
+  rule: 'n* = ceil((2.8 x paired.dev.sd_delta_r / 0.05)^2). If paired.holdout.n < n*: INDETERMINATE (n not reached; re-arm not_before by the accrual
+    rate). Else PASS iff mean_delta_r > 0 AND t >= 2.0 AND share_controls_beaten >= 0.90; FAIL iff mean_delta_r <= 0 OR share_controls_beaten
+    <= 0.50; else INDETERMINATE. Fixed now; no threshold is changed after a result.'
+  what_it_does_not_do: Serves, promotes or applies nothing; changes no bracket, config or order; a per-trade-R SCREEN for one leg; says nothing
+    about any other leg or class.
+  pass_action: Propose the tighten for ict_scalp_5m to the manager as a Tier-3 / mandate decision input with this record, together with c7e5-01
+    when it lands (live-review tighten advice for that leg); the operator or manager decides. A pass on symbols the leg never traded does NOT
+    show the leg itself earns anything (HOLD is negative net on the twins).
+  fail_action: 'Record that this CONFIG failed on a disjoint-symbol population: mf_tighten_fixed_cc (tighten_half once at the first eligible bar
+    aged >= 5) on the ict_scalp_5m twins. Author the next AM iteration from this result on another action (bank / partial) or another fixed age.'
+  proposal_mapping: pass -> Tier-3 proposal input; fail -> this config failed, next action or age from the result; indeterminate -> n not reached
+    (re-arm) or not separable (state it, iterate).
+  choices_where_the_design_memo_is_silent:
+  - 'FADE_BREAKOUT_4H: recorded "unpowered, not run". MDE = 2.8 x 0.3 / sqrt(102) = 0.083 R (holdout) and 0.042 R (dev, n 403) vs the +0.0023
+    R family cut; even the 93k-trade family needs ~176k trades for 0.002 R.'
+  - 'CORPUS: corpus_sha empty = the repo tree at dispatch (the pinned 1eb164f4 holds no post-2026-11-23 entry). The run log records the checkout
+    sha.'
+  - 'MODELS: the model-free class only uses the value models to fix the population; the last heads fold is open-ended (test_end null), so post-2026-11-23
+    trades get a fold. The heads artifact am-heads-45384292963 expires 2026-12-24 and the value models are rebuilt here (av_run_id empty).'
+  - 'HEADS CHAIN (run note, AM-HEADS-ARTIFACT-REMATERIALISE, 2026-11-28): no artifact lives to 2027-06-15, so this dispatch rebuilds the heads
+    itself in two dispatches, the first within 14 days of the second (label artifacts keep 14 d): (1) cf-bar-labels with corpus_sha 1eb164f4ae641bea82ac34692af9cb7031640a62,
+    max_fwd 48, context false, run_id cfbl-c7e5-01-<date>; (2) am-action-value with this unit''s run.inputs plus labels_run_id=<run 1>, labels_prefix=cfbl-c7e5-01-<date>,
+    head_feats base, heads_corpus_sha 1eb164f4ae641bea82ac34692af9cb7031640a62 (corpus_sha stays empty for the replay). PROVEN deterministic:
+    cf-bar-labels run 46094810889 -> am-action-value heads_only run 46097406646 rebuilt all 72 model files byte-identical to am-heads-45384292963
+    (manifest.json differs only by the added feats_kind key and wall-clock elapsed_s); refit from the original labels, run 46093862231, matched
+    the same 72/72.'
+  - 'HOLDOUT: family AM-HEADS, 2026-11-24..end, symbols [BTCUSDT], claimed by the reduce step BEFORE the holdout books are built.'
+  min_n: 283
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 200
+  confidence: 0.15
+  basis: 'ESTIMATE: +0.05 R/trade x ~40 trades/month on one demo-floor leg; not a P&L measurement.'
+intervention_controls:
+  hold_to_bracket: true
+  hold_to_bracket_note: HOLD is `replayed_actual` of the same replay
+  matched_random:
+    draws: 100
+    same_class: true
+    same_count_and_level_parameters: true
+    note: 'CAUSAL: the same tighten_half at an age drawn at entry from U{1..hz_bars}, seeded per (trade, class, draw); no action if the trade
+      has closed by then'
+  best_static:
+    grid:
+    - hold
+    excludes_test_folds: true
+    note: one fixed class on one leg; nothing searched
+  bootstrap_group: trade
+practice_precedent: rule registered before the grading population exists, disjoint out-of-time grading (operator 2026-11-23/25), matched causal
+  random control, power stated up front (principles R5, M6, M13).
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 8.0
+  est_minutes: 180
+  basis: 'ESTIMATE: the full am-action-value pipeline (labels + fits + policy shards over the whole corpus), filtered at reduce; same as c7e3-09.'
+  why_runner: CPU LightGBM and a Python replay over keyless bars; sharded on GitHub-hosted runners (am-action-value.yml).
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- scripts/research/am_action_value.py
+- .github/workflows/am-action-value.yml
+- RQ-20261125-c7e3-09
+- RQ-20261125-c7e3-06
+- RQ-20261105-028
+- AM-V2-STAGE-B-POLICY-ARM
+- RQ-20261128-7e69-04 (the twin corpus this reads)
+- RQ-20261126-c7e5-01 (same action on BTCUSDT, accrual-gated)
+pre_run_reads: 'None: no AM read of the twin symbols exists. HOLD stats (mean net R -0.143, sd 0.958, n 3,535) were computed from the committed
+  7e69-04 trade files before authoring; they are descriptive of HOLD, not of the tighten.'
