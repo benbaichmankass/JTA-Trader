@@ -38,6 +38,9 @@ import dispatch_queue as dq  # noqa: E402
 PREFIX = dq.STAMP_BRANCH_PREFIX
 _QUEUE_FILE_RE = dq._QUEUE_FILE_RE
 _STAMP_PATCH_RE = dq._STAMP_PATCH_RE
+#: A stamp PR's own per-branch landing declarations (written by .github/actions/commit-to-main).
+_OWN_LANDING_RE = re.compile(
+    r"^\.github/(?:merge-slots/[^/]+\.json|pr-landing/[^/]+\.json|pr-automerge-requests/[^/]+\.txt)$")
 
 
 def list_open_stamp_prs(api: Callable[[str], Any] = dq._gh_api_json) -> Optional[List[Dict[str, Any]]]:
@@ -64,7 +67,11 @@ def list_open_stamp_prs(api: Callable[[str], Any] = dq._gh_api_json) -> Optional
                 continue
             m = _QUEUE_FILE_RE.match(str(f.get("filename") or ""))
             if not m:
-                queue_only = False
+                # commit-to-main adds three per-branch landing declarations to EVERY stamp PR (merge slot, landing
+                # declaration, automerge request). MEASURED on #29907: 3 of 28 files. Counting them as "not queue-only"
+                # kept every older PR open, so the first version closed nothing (run 46175246292, 2026-11-28).
+                if not _OWN_LANDING_RE.match(str(f.get("filename") or "")):
+                    queue_only = False
                 continue
             sm = _STAMP_PATCH_RE.search(str(f.get("patch") or ""))
             stamps[m.group(1)] = dq._parse_ts(sm.group(1)) if sm else None
@@ -190,9 +197,11 @@ def main(argv=None) -> int:
                 ok = _close(pr["number"], new_number, a.repo)
                 print(f"supersede-stamp-prs: {'closed' if ok else 'could not close'} #{pr['number']} ({pr['ref']}) "
                       f"superseded by #{new_number}")
-        kept = [p["number"] for p in prs if p["number"] < new_number and p not in todo]
-        if kept:
-            print(f"supersede-stamp-prs: left open (not fully covered / not queue-only / unreadable): {kept}")
+        for p in prs:
+            if p["number"] < new_number and p not in todo:
+                why = ("not queue-only" if not p["queue_only"] else "a stamp patch is unreadable" if not p["readable"]
+                       else "the new PR does not carry a stamp it holds")
+                print(f"supersede-stamp-prs: left open #{p['number']}: {why}")
     except Exception as exc:  # noqa: BLE001  # allow-silent: printed with the error, never blocks a stamp (nothing halts); old PRs stay open
         print(f"supersede-stamp-prs: error, nothing further changed: {exc}")
     return 0
