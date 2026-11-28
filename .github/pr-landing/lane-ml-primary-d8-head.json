@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "unvouchable_paths",
+  "hold_text": "D8 A+B step 1 (operator 2026-11-28 'A+B: watch live, test on demo (Recommended)'): exit_head_kaggle_bakeoff.py gains --export-head/--export-only/--export-publish-dir (trains the cf48-04 bp2 neg25 head on all harness rows, reload-parity check, writes ONE NEW artifact file, never overwrites), and research/queue/RQ-20261128-d8e1-01.yaml runs it on the trainer so runtime_logs/trainer_mirror/exit_head gets exit-head-donchian-4h-neg25-v1.json (publish_trainer_mirror.sh syncs it to live; the live scorer is observe-only unless a leg pins it with exit_head_action close, and this PR changes no leg). Also fixes c5a1-01's power block (design one_sample, numeric MDE, source none) so the queue test passes. research/queue/ is unvouchable by R5, so the manager merges. Revert: git revert; delete the one artifact file from the trainer mirror dir.",
+  "why": "Serving prerequisite for the operator-approved D8 annotate (production leg) and close (bybit_1 twin) wiring."
+}

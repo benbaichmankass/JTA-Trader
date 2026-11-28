@@ -72,7 +72,7 @@ run:
   inputs:
     research_unit: RQ-20261128-c7e5-02
     classes: mf_tighten_fixed_cc
-    corpus_sha: ''
+    corpus_sha: 1010d594cd9b69ea383b6e61982720bf7bcc3d71
     strategies: ict_scalp_5m
     symbols: ADAUSDT,DOGEUSDT,BNBUSDT,LINKUSDT,LTCUSDT,DOTUSDT
     entry_from: '2026-01-01'
@@ -158,3 +158,10 @@ related:
 - RQ-20261126-c7e5-01 (same action on BTCUSDT, accrual-gated)
 pre_run_reads: 'None: no AM read of the twin symbols exists. HOLD stats (mean net R -0.143, sd 0.958, n 3,535) were computed from the committed
   7e69-04 trade files before authoring; they are descriptive of HOLD, not of the tighten.'
+last_dispatched_at: '2026-11-28T20:02:38+00:00'
+amendments:
+- date: '2026-11-28'
+  before_any_regraded_run: true
+  by: ML-PRIMARY
+  change: 'run.inputs.corpus_sha '''' -> 1010d594cd9b69ea383b6e61982720bf7bcc3d71 (a main commit that contains the 7e69-04 twin corpus). Run 46184299584 replayed 341028 trades of the PINNED run-w corpus 1eb164f4 (the dispatcher omits an empty input, so the workflow default applies) and found 0 of them in strategies=[ict_scalp_5m] x the 6 twin symbols: the read was EMPTY (n 0), a route defect, not a result. It nonetheless claimed a holdout try on the AM-HEADS ledger (n_tries 19, window 2026-01-01..end); that is disclosed here and not hidden. Arms, bars, rule and thresholds are unchanged.'
+rearmed_at: '2026-11-28T21:45:00+00:00'

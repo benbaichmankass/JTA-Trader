@@ -169,7 +169,7 @@ META_BASE_ARM = "meta_rule_linear_base"
 #: its sign (momentum vs reversal) chosen on the TRAIN fold only. Control: random ranks. Same META_RULE bar.
 XS_ARMS = ("xs_rank_ridge", "xs_rank_gbdt")
 XS_K = 5
-XS_HOUR = 0
+XS_HOUR = 23   # `ts` is the decision bar's OPEN time; the 00:00 UTC decision closes the bar opened at 23:00 (a1e0-02 read 0 trades with XS_HOUR 0)
 
 
 def _xs_rank_gauss(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
@@ -199,7 +199,7 @@ def xs_scores(train: pd.DataFrame, test: pd.DataFrame, ridge: bool) -> np.ndarra
 
 
 def xs_book(test: pd.DataFrame, score: np.ndarray, k: int = XS_K, hour: int = XS_HOUR) -> pd.DataFrame:
-    """The daily market-neutral book: per 00:00 UTC bar with >= 2k symbols, long top-k / short bottom-k by score."""
+    """The daily market-neutral book: per 00:00 UTC DECISION (ts.hour == XS_HOUR 23: the bar opened at 23:00 closes at 00:00) with >= 2k symbols, long top-k / short bottom-k by score."""
     t = test.assign(_s=score)
     t = t[pd.to_datetime(t.ts, utc=True).dt.hour == hour]
     rows = []
@@ -282,6 +282,10 @@ def run_holdout_meta(tab: pd.DataFrame, unit: str, reader: str, ledger: Path | N
     test = tab[(tab.ts >= a) & (tab.ts < b - pd.Timedelta(hours=M.HORIZON_H + 1))]
     train = M.purge_train(tab[tab.ts < a], a)
     # the fit reads TRAIN rows only and the test FEATURES only (no held-out outcome); the read is claimed BEFORE any outcome is touched
+    refusal = HL.empty_scope_refusal(len(test), f"ENTRY-v1-{unit} test rows {M.HOLDOUT_START}..{HOLDOUT_END}")
+    if refusal is not None:
+        return {"arm": HOLDOUT_ARM, "verdict": "indeterminate", "why": refusal["why"], "n": 0, "rule": HOLDOUT_RULE, "holdout_claim": refusal,
+                "n_train_rows": int(len(train)), "n_test_rows": 0, "read_state": "no_data"}
     proba = meta_take_proba(train, test, linear=False)
     claim = HL.claim_read(f"ENTRY-v1-{unit}", M.HOLDOUT_START, HOLDOUT_END, unit, reader, ledger or HL.LEDGER,
                           train_end=str((a - pd.Timedelta(days=1)).date()))
@@ -1192,7 +1196,7 @@ def main(argv=None) -> int:
            f"{len(tab)} rows), tau {TAU}, net R fee {M.FEE_BPS}+slip 3+funding 1 bps/8h, week-clustered se; arm {a.arm}"
            + (f"; DIAGNOSTIC first {a.folds} folds only" if a.folds else ""))
     res |= {"data_fingerprint": data_fp, "schema": "ml_entry_fix_arms/1", "unit": a.unit, "git_sha": M._git_sha(), "population": pop, "elapsed_s": round(time.time() - t0),
-            "read_state": "measured"}
+            "read_state": res.get("read_state", "measured")}
     (out / "summary.json").write_text(json.dumps(res, indent=1, default=str) + "\n")
     verdict = res["verdict"] if not a.folds else "indeterminate"
     vj = {"verdict": verdict, "read_state": "measured", "n": res["n"], "note": res["why"], "population": pop, "arm": a.arm,

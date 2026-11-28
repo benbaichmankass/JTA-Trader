@@ -602,9 +602,12 @@ def reduce_run(out: Path, cls: str, unit: str, reader: str, ledger: Optional[Pat
     claim_rec = None
     if claim:
         import holdout_lock
+        claim_rec = holdout_lock.empty_scope_refusal(len(hold), f"AM-HEADS-stageB-{cls} entries >= {HOLDOUT_START}")
+    if claim and claim_rec is None:
         end_day = max((str(r["e"])[:10] for r in recs), default=HOLDOUT_START)
         claim_rec = holdout_lock.claim_read(f"AM-HEADS-stageB-{cls}", HOLDOUT_START, max(end_day, HOLDOUT_START), unit, reader,
                                             ledger or holdout_lock.LEDGER, train_end=HOLDOUT_TRAIN_END, family="AM-HEADS")
+    if claim_rec is not None and claim_rec.get("claimed", True):
         (out / "holdout_claims.jsonl").write_text(json.dumps(claim_rec) + "\n")
     seg_dev = _segment(dev, cls, n_control)
     seg_hold = _segment(hold, cls, n_control)

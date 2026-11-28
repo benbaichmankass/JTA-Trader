@@ -221,7 +221,7 @@ def test_xs_book_is_market_neutral_and_ridge_finds_a_planted_cross_sectional_sig
     days, syms = 120, [f"S{i}" for i in range(30)]
     rows = []
     for d in range(days):
-        ts = pd.Timestamp("2023-01-01", tz="UTC") + pd.Timedelta(days=d)
+        ts = pd.Timestamp("2023-01-01", tz="UTC") + pd.Timedelta(days=d, hours=A.XS_HOUR)   # decision rows carry the bar OPEN time
         mkt = rng.normal(scale=1.0)                                    # common market move: cancels in a neutral book
         for s in syms:
             f = {c: rng.normal() for c in M.FEATURES}
@@ -247,6 +247,14 @@ def test_long_trend_gate_arm_is_registered():
     assert "test.ret_72" in body and 'tk["control"]' in body and "seq.run(np.where(mute, -np.inf, pl), ps)" in body
 
 
+def test_xs_hour_is_an_hour_the_decision_table_can_actually_emit():
+    """a1e0-02 regression: decision rows are every DECISION_EVERY_H-th bar CLOSE, `ts` is the bar OPEN, so ts.hour + 1 must be a decision hour.
+    XS_HOUR 0 matched nothing and every R2 arm read 0 trades."""
+    import ml_decision_entry as M
+    import ml_entry_fix_arms as A
+    assert (A.XS_HOUR + 1) % M.DECISION_EVERY_H == 0 and A.XS_HOUR == 23
+
+
 def test_r1c_holdout_verdict_is_the_registered_rule_and_fails_closed():
     """RQ-20261128-a1e0-04: PASS needs n >= 3000, delta >= +0.010, t >= the M13 point bar at N, delta vs control >= +0.010; FAIL needs the
     80% upper bound below +0.010; anything else is INDETERMINATE (an underpowered window never reads as a kill)."""
@@ -262,3 +270,17 @@ def test_r1c_holdout_verdict_is_the_registered_rule_and_fails_closed():
     assert A.holdout_verdict(d(2999, 0.050, 9.0, 0.05), bar)[0] == "indeterminate"            # n floor
     assert A.holdout_verdict(d(5000, None, None, None), bar)[0] == "indeterminate"
     assert A.HOLDOUT_ARM in A.ARMS and A.HOLDOUT_RULE["min_delta_r"] == 0.010 and A.HOLDOUT_END == "2026-11-20"
+
+
+def test_holdout_meta_refuses_to_claim_on_an_empty_test_window(tmp_path):
+    """c7e5-02 follow-up: an empty sealed window must not spend a ledger slot."""
+    import holdout_lock as HL
+    import ml_entry_fix_arms as A
+    import pandas as pd
+    tab = pd.DataFrame({"ts": pd.to_datetime(["2020-01-01", "2020-01-02"], utc=True), "symbol": ["A", "A"], "i": [0, 1], "ret_168": [0.1, 0.1],
+                        "net_long": [0.0, 0.0], "net_short": [0.0, 0.0]})
+    ledger = tmp_path / "ledger.jsonl"
+    res = A.run_holdout_meta(tab, "RQ-TEST", "pytest", ledger)
+    assert res["verdict"] == "indeterminate" and res["read_state"] == "no_data" and res["n"] == 0
+    assert res["holdout_claim"]["claimed"] is False and res["holdout_claim"]["refused"] == "empty_holdout_scope"
+    assert not ledger.exists() and HL.empty_scope_refusal(1, "x") is None and HL.empty_scope_refusal(0, "x")["claimed"] is False
