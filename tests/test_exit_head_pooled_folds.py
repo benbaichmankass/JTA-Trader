@@ -185,3 +185,13 @@ def test_causal_random_control_applies_the_same_action():
     part = L._causal_random_fold(test, champ, draws=200, seed=1, mode="partial50")
     # trade 2 at bar 16: close 116 -> r 5.0; partial = 0.5*5 + 0.5*2 = 3.5 vs declared 2.0 -> +1.5
     assert set(round(x, 6) for x in part) <= {0.0, 1.5} and 1.5 in part
+
+
+def test_third60_is_disjoint_from_bp2_and_next60():
+    wide = [f"S{i:03d}" for i in range(200)]
+    bp2 = wide[::3][:60]
+    nx, th = K.next60(bp2, wide), K.third60(bp2, wide)
+    assert len(nx) == 60 and len(th) == 60 and not (set(th) & set(nx)) and not (set(th) & set(bp2))
+    rest = [s for s in wide if s not in set(bp2)]
+    assert th == rest[60:120]
+    assert K.third60(bp2, wide[:100]) == [s for s in wide[:100] if s not in set(bp2)][60:120]   # short list -> fewer, never overlap
