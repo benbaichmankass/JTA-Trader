@@ -1,0 +1,7 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "hold_text": "holdout_lock.empty_scope_refusal(n_in_scope, what): a reader that knows its in-scope n before it claims returns a refusal instead of spending a holdout slot on an empty read. Wired into am_policy_arm.reduce_run and ml_entry_fix_arms.run_holdout_meta (am_action_value already guarded in #29960). Research harness only; no config, roster, model or order path. 28e instruction after c7e5-02 spent n_tries 19 -> 20 on n 0. The other claim sites are listed in the PR body and NOT wired. Revert: git revert.",
+  "why": "An empty read must not raise the bar for every later read in the family."
+}

@@ -270,3 +270,17 @@ def test_r1c_holdout_verdict_is_the_registered_rule_and_fails_closed():
     assert A.holdout_verdict(d(2999, 0.050, 9.0, 0.05), bar)[0] == "indeterminate"            # n floor
     assert A.holdout_verdict(d(5000, None, None, None), bar)[0] == "indeterminate"
     assert A.HOLDOUT_ARM in A.ARMS and A.HOLDOUT_RULE["min_delta_r"] == 0.010 and A.HOLDOUT_END == "2026-11-20"
+
+
+def test_holdout_meta_refuses_to_claim_on_an_empty_test_window(tmp_path):
+    """c7e5-02 follow-up: an empty sealed window must not spend a ledger slot."""
+    import holdout_lock as HL
+    import ml_entry_fix_arms as A
+    import pandas as pd
+    tab = pd.DataFrame({"ts": pd.to_datetime(["2020-01-01", "2020-01-02"], utc=True), "symbol": ["A", "A"], "i": [0, 1], "ret_168": [0.1, 0.1],
+                        "net_long": [0.0, 0.0], "net_short": [0.0, 0.0]})
+    ledger = tmp_path / "ledger.jsonl"
+    res = A.run_holdout_meta(tab, "RQ-TEST", "pytest", ledger)
+    assert res["verdict"] == "indeterminate" and res["read_state"] == "no_data" and res["n"] == 0
+    assert res["holdout_claim"]["claimed"] is False and res["holdout_claim"]["refused"] == "empty_holdout_scope"
+    assert not ledger.exists() and HL.empty_scope_refusal(1, "x") is None and HL.empty_scope_refusal(0, "x")["claimed"] is False

@@ -155,6 +155,18 @@ def claim_read(model_id: str, start: str, end: str, unit: str, reader: str, ledg
     return {**rec, "next_bar": bar_for(n + 1)}
 
 
+def empty_scope_refusal(n_in_scope: int, what: str) -> dict | None:
+    """None when the read's in-scope holdout population is non-empty (claim as usual). Otherwise the record to return INSTEAD of claiming.
+
+    A claim raises ``n_tries`` and so the bar of every later read in the family, so an EMPTY read must not spend one: RQ-20261128-c7e5-02
+    (run 46184299584) read 0 of 341028 trades in scope and still moved AM-HEADS from n_tries 19 (bar 1.878) to 20 (1.9007). This is only for
+    a reader that KNOWS its in-scope n before it claims; a reader that claims before it builds its population (by design, 'claim BEFORE any
+    outcome') cannot call it."""
+    if n_in_scope > 0:
+        return None
+    return {"claimed": False, "refused": "empty_holdout_scope", "n_in_scope": 0, "why": f"0 rows in scope for {what}; no holdout slot was claimed"}
+
+
 def claim_key(row: dict) -> tuple:
     """One claim's identity for de-duplication across ledger copies (row HOLDOUT-LEDGER-RUNNER-CLAIMS): model id, unit and
     window END. The start is deliberately NOT in the key: hand backfills recorded the same claim with an approximate start
