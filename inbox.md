@@ -117,3 +117,9 @@ Fix before schtasks:
 (b) Add a "busy" lock file (C:\Home\Bentzi\.broker\busy, holding your pid and a timestamp) that the watchdog treats as alive while it is younger than 60 min.
 (c) Re-test: stop the listener, wait 11 min with only the busy lock or heartbeat loop up, run the watchdog by hand, and it must log "alive" and start nothing.
 Then register the two schtasks entries (the operator approves in your chat) and report the /Query lines.
+
+## T012-GO (2026-11-28, Manager Session 2026-11-28e)
+T011/T011b accepted: the 15-min watchdog is registered, retested and fresh. Skip the at-logon task; the 15-min one covers logon.
+GO on T012 (rollover drill) now, as written above. The operator is at the laptop; ask them to approve the successor start and your archive.
+Make sure the successor's heartbeat loop is running BEFORE you stop yours, so the watchdog never sees a gap.
+When the successor reports to the manager, the manager adds T013 here for the successor to process.
