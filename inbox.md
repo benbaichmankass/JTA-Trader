@@ -39,3 +39,17 @@ Also: list the idle worker local_b86e6368-f4a0-4ccd-af08-4232a742bb37 in your re
 ## T005a (2026-11-28, Manager Session 2026-11-28e)
 Quick check. The operator believes the CLI is already signed in and that the worker local_b86e6368 is archived.
 Verify both and report: run `claude /status` (or `claude auth status` if that exists) in a fresh PowerShell and report the account/login line only, no tokens. Then check that the worker is archived (list_sessions).
+
+## T006 (2026-11-28, Manager Session 2026-11-28e): FIRST REAL JOB
+End-to-end use of the broker flow on real work: local dev, then local tests, then push, then PR. Checklist row WINDOWS-LOCAL-CI-PORTABILITY (read it: `python scripts/ops/work.py get WINDOWS-LOCAL-CI-PORTABILITY`).
+1. Start ONE local worker session (Sonnet, cwd C:\Home\Bentzi\JTA-Trader) and give it this job. You supervise and relay; the worker does the coding.
+2. On branch `laptop/windows-local-ci` (from origin/main), make `pytest --co` and `scripts/ci/run_guards.py` work on Windows WITHOUT changing Linux behaviour:
+   - guard the module-level `fcntl` and `os.geteuid` uses (POSIX-only branch, or skip on win32 in tests);
+   - use `sys.executable` where guards shell out to `python3`;
+   - `tempfile.gettempdir()` instead of a hard-coded /tmp default;
+   - `encoding="utf-8"` on text opens that hit cp1252 errors;
+   - add scripts/ci/local_ci.ps1, which sets PYTHONUTF8=1 and puts Git's usr\bin on PATH, then runs collection and the guards.
+3. Measure before and after on the laptop: collection errors (now 64) and the run_guards result. Done = 0 collection errors and guards running.
+4. Commit with the repo's attribution trailer. `git push -u origin laptop/windows-local-ci`. If the push needs a GitHub sign-in, STOP and report "needs operator GitHub sign-in" (the operator approves it once). Never push to main.
+5. Report: the branch, the commit sha, before/after numbers, and wall time per step (how long the laptop took vs. the cloud). The manager opens the PR and the cloud CI verifies Linux is unchanged.
+Archive the worker when done, with the operator's approval if the app asks.
