@@ -3,7 +3,7 @@
 id: RQ-20261128-1fa6-01
 title: 'Holdout re-run of RQ-20261126-078: Config-exact symbol twin of trend_donchian_ada_4h: BTCUSDT
   (generated)'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -139,6 +139,17 @@ confirmation:
     passing not named. This re-run CONFIRMS only when a cell selected on the earlier span passes on the
     held-back span (measurement.holdout.confirmation == confirmed); not_replicated closes the configuration,
     never the family. Until then RQ-20261126-078 may not feed a Tier-3 proposal.
+last_dispatched_at: '2026-11-28T11:41:54+00:00'
 grading:
   auto: true
-last_dispatched_at: '2026-11-28T11:41:54+00:00'
+  confirmation: confirmed
+  confirms: RQ-20261126-078
+  decision_rule_id: RULE-TPL-LEG-TWIN-SYMBOL-STAGE0
+  evidence:
+  - research/results/RQ-20261128-1fa6-01/46139519897.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'fresh-window PASS under the same rule: RQ-20261126-078''s discovery is CONFIRMED'
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  verdict: pass

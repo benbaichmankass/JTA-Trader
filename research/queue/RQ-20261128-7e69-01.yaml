@@ -1,7 +1,7 @@
 id: RQ-20261128-7e69-01
 title: 'Training parity, REFERENCE side, class RegimeClassifier: train baseline-regime-classifier on the trainer VM on rows ts < 2026-11-01 (no
   registry write)'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 2
@@ -88,3 +88,14 @@ ml_consumer:
   not_applicable: training-infrastructure parity measurement for the RegimeClassifier trainer class; it changes where a manifest trains, not a
     live or demo decision (the baseline manifest is research_only and its dataset is BTCUSDT market_features, no rostered leg consumes it)
 last_dispatched_at: '2026-11-28T11:33:29+00:00'
+grading:
+  attested: RULE-RQ20261128-7E69-01-PARITY-REFERENCE
+  auto: true
+  decision_rule_id: RULE-RQ20261128-7E69-01-PARITY-REFERENCE
+  evidence:
+  - research/results/RQ-20261128-7e69-01/46139513627.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  verdict: pass

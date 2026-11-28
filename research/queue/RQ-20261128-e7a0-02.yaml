@@ -1,7 +1,7 @@
 id: RQ-20261128-e7a0-02
 title: 'ITERATION 2 of ltr-tp-pull-in (action_bounds): does pulling the TP to a QUARTER (not half) of the remaining distance at the first stall / giveback trigger
   cut maxDD or weekly CVaR5 by >= 15% under RULE-AM-RISK-ADJUSTED-V1, at <= 0.05 R/trade, beating matched random-time pull-ins?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
@@ -131,3 +131,16 @@ intervention_controls:
   bootstrap_group: trade
 origin: follow_up
 last_dispatched_at: '2026-11-28T09:15:10+00:00'
+grading:
+  attested: RULE-RQ20261128-e7a0-02-LTR-TPPULL-025
+  auto: true
+  decision_rule_id: RULE-RQ20261128-e7a0-02-LTR-TPPULL-025
+  evidence:
+  - research/results/RQ-20261128-e7a0-02/46129140402.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
