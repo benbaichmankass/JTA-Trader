@@ -46,6 +46,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
@@ -3030,6 +3031,10 @@ def run_guard(
                 and ctx.get("event_name") == "pull_request" and not no_diff_scope):
             step = dict(step, argv=step["pr_argv"])
         argv = _subst(step["argv"], ctx)
+        if sys.platform == "win32" and argv and argv[0] == "python3":
+            # Windows has no `python3`; run under this interpreter. Linux
+            # keeps `python3` from PATH unchanged.
+            argv = [sys.executable, *argv[1:]]
         absent = missing_runner(argv)
         if absent is not None:
             print(f"    $ {' '.join(argv)}", flush=True)
@@ -3362,7 +3367,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--base-ref", default=os.environ.get("GUARDS_BASE_REF", "main"))
     ap.add_argument("--event-name", default=os.environ.get("GITHUB_EVENT_NAME", "pull_request"))
-    ap.add_argument("--pr-diff", default=os.environ.get("GUARDS_PR_DIFF", "/tmp/pr.diff"))
+    ap.add_argument("--pr-diff", default=os.environ.get("GUARDS_PR_DIFF",
+                                                      os.path.join(tempfile.gettempdir(), "pr.diff")))
     ap.add_argument("--only", action="append", default=None, help="run only these guards")
     ap.add_argument("--all", action="store_true", help="ignore relevance; run every guard")
     ap.add_argument("--list", action="store_true", help="print the registry and exit")
@@ -3414,7 +3420,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                   f"{args.pr_diff}, which would report a green having checked "
                   f"nothing.")
             return 2
-        Path(args.pr_diff).write_text(proc.stdout)
+        Path(args.pr_diff).write_text(proc.stdout, encoding="utf-8")
         print(f"generated {args.pr_diff} from {rng} "
               f"({len(proc.stdout.splitlines())} lines)")
 

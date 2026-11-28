@@ -29,7 +29,10 @@ records its argv and the mode keys it was handed: no browser, no login.
 """
 import contextlib
 import dataclasses
-import fcntl
+try:  # POSIX-only; absent on Windows (local CI collects, never locks)
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 import json
 import pathlib
 import re

@@ -29,10 +29,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
 from pathlib import Path
 from typing import Callable, Dict
 
 REPO = Path(__file__).resolve().parents[2]
+# Windows has no `python3`; Linux keeps it from PATH unchanged.
+_PY3 = sys.executable if sys.platform == "win32" else "python3"
 
 
 def _load(path: str, name: str = "g"):
@@ -246,7 +249,7 @@ def selftest_diag_unit_allowlist() -> None:
     asserted CLEAN before planting, so the later non-zero is attributable to
     the probe and not to the staging. `rc != 0` alone cannot tell those apart.
     """
-    guard = ["python3", "scripts/check_diag_unit_allowlist.py", "--deploy-dir"]
+    guard = [_PY3, "scripts/check_diag_unit_allowlist.py", "--deploy-dir"]
     with tempfile.TemporaryDirectory() as td:
         stage = Path(td) / "deploy"
         stage.mkdir()
@@ -300,7 +303,7 @@ def selftest_diagnostic_provenance() -> None:
         diff_path = fh.name
     try:
         with _planted(REPO / "scripts" / "ml" / "_selftest_probe.py", src):
-            rc = _rc(["python3", "scripts/check_diagnostic_provenance.py", diff_path])
+            rc = _rc([_PY3, "scripts/check_diagnostic_provenance.py", diff_path])
         if rc != 1:
             raise SystemExit(
                 f"::error::SELF-TEST FAILED — the guard returned {rc} on a known-bad "
@@ -343,7 +346,7 @@ def selftest_canonical_doc_conflict_markers() -> None:
             "the right side of a contested edit\n"
             ">>>>>>> origin/main\n")
     with _planted(planted, real):
-        rc = _rc(["python3", "scripts/ci/check_canonical_doc_coherence.py"])
+        rc = _rc([_PY3, "scripts/ci/check_canonical_doc_coherence.py"])
     if rc == 0:
         raise SystemExit(
             "::error::SELF-TEST FAILED — canonical-doc-coherence returned 0 on a "
@@ -361,7 +364,7 @@ def selftest_canonical_doc_conflict_markers() -> None:
                "Some Heading\n"
                "=======\n")
     with _planted(planted, mention):
-        rc_quiet = _rc(["python3", "scripts/ci/check_canonical_doc_coherence.py"])
+        rc_quiet = _rc([_PY3, "scripts/ci/check_canonical_doc_coherence.py"])
     if rc_quiet != 0:
         raise SystemExit(
             "::error::SELF-TEST FAILED — canonical-doc-coherence flagged a doc that "
@@ -389,7 +392,7 @@ def selftest_canonical_doc_values() -> None:
     bad = ("# selftest\n"
            "The hard safety net is GitHub branch-protection (require-up-to-date).\n")
     with _planted(planted, bad):
-        rc = _rc(["python3", "scripts/ci/check_canonical_doc_coherence.py"])
+        rc = _rc([_PY3, "scripts/ci/check_canonical_doc_coherence.py"])
     if rc == 0:
         raise SystemExit(
             "::error::SELF-TEST FAILED — canonical-doc-coherence returned 0 on a doc "
@@ -402,7 +405,7 @@ def selftest_canonical_doc_values() -> None:
           "This previously read: the safety net is branch-protection "
           "(require-up-to-date). No longer true as of 2026-08-10.\n")
     with _planted(planted, ok):
-        rc_ok = _rc(["python3", "scripts/ci/check_canonical_doc_coherence.py"])
+        rc_ok = _rc([_PY3, "scripts/ci/check_canonical_doc_coherence.py"])
     if rc_ok != 0:
         raise SystemExit(
             "::error::SELF-TEST FAILED — canonical-doc-coherence flagged a CORRECTED, "
@@ -420,7 +423,7 @@ def selftest_canonical_doc_values() -> None:
            + "Filler about unrelated matters. " * 30
            + "Separately and long ago, the old trainer ladder was removed.\n")
     with _planted(planted, far):
-        rc_far = _rc(["python3", "scripts/ci/check_canonical_doc_coherence.py"])
+        rc_far = _rc([_PY3, "scripts/ci/check_canonical_doc_coherence.py"])
     if rc_far == 0:
         raise SystemExit(
             "::error::SELF-TEST FAILED — a stale claim went unreported because a "
@@ -467,7 +470,7 @@ def selftest_api_tier_policy() -> None:
         diff_path = fh.name
     try:
         with _planted(planted, src):
-            rc = _rc(["python3", "scripts/check_api_tier_policy.py", diff_path])
+            rc = _rc([_PY3, "scripts/check_api_tier_policy.py", diff_path])
         if rc != 1:
             raise SystemExit(
                 f"::error::SELF-TEST FAILED — the guard returned {rc} on a route "
@@ -519,7 +522,7 @@ def selftest_timestamp_comparison() -> None:
         fh.write(bad)
         path = fh.name
     try:
-        rc = _rc(["python3", "scripts/check_timestamp_comparisons.py", path])
+        rc = _rc([_PY3, "scripts/check_timestamp_comparisons.py", path])
         if rc != 1:
             raise SystemExit(
                 f"::error::SELF-TEST FAILED — guard returned {rc} on a known-bad "
@@ -793,7 +796,7 @@ def selftest_manifest_scope_constants() -> None:
     # --- C1: the real mes-regime-1d defect --------------------------------
     plant = cfg / "_selftest_scope_c1.yaml"
     with _planted(plant, _manifest("_selftest-c1", "1d", base + ["hour_of_day"])):
-        rc, out = _rc_out(["python3", script])
+        rc, out = _rc_out([_PY3, script])
     if rc == 0:
         raise SystemExit(
             "manifest-scope-constants self-test FAILED: `hour_of_day` on a 1d bar "
@@ -810,7 +813,7 @@ def selftest_manifest_scope_constants() -> None:
     plant = cfg / "_selftest_scope_c2.yaml"
     with _planted(plant, _manifest("_selftest-c2", "15m",
                                    base + ["__NOT_A_REAL_COLUMN__"])):
-        rc, out = _rc_out(["python3", script])
+        rc, out = _rc_out([_PY3, script])
     if rc == 0 or "absent_from_builder" not in out or "_selftest-c2" not in out:
         raise SystemExit(
             "manifest-scope-constants self-test FAILED: a feature absent from the "
@@ -821,7 +824,7 @@ def selftest_manifest_scope_constants() -> None:
     plant = cfg / "_selftest_scope_c3.yaml"
     with _planted(plant, _manifest("_selftest-c3", "15m", base,
                                    cats=["vol_bucket", "dayofweek"])):
-        rc, out = _rc_out(["python3", script])
+        rc, out = _rc_out([_PY3, script])
     if rc == 0 or "categorical_orphan" not in out or "_selftest-c3" not in out:
         raise SystemExit(
             "manifest-scope-constants self-test FAILED: a categorical_columns entry "
@@ -835,7 +838,7 @@ def selftest_manifest_scope_constants() -> None:
     with _planted(plant, _manifest("_selftest-ok", "15m",
                                    base + ["hour_of_day", "dayofweek"],
                                    cats=["vol_bucket", "hour_of_day"])):
-        rc, out = _rc_out(["python3", script])
+        rc, out = _rc_out([_PY3, script])
     if rc != 0:
         raise SystemExit(
             "manifest-scope-constants self-test FAILED (NEGATIVE CONTROL): a 15m "

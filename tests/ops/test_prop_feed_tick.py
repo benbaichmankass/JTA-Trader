@@ -15,7 +15,10 @@ no login and no real ping happen. What is pinned:
 - a held lock skips the tick without invoking python;
 - a missing venv is an environment failure, never a pip install.
 """
-import fcntl
+try:  # POSIX-only; absent on Windows (local CI collects, never locks)
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 import pathlib
 import stat
 import subprocess

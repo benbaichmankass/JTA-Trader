@@ -15,7 +15,10 @@ exercise the wrapper logic.
 """
 from __future__ import annotations
 
-import fcntl
+try:  # POSIX-only; absent on Windows (local CI collects, never locks)
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 import importlib
 import sys
 from pathlib import Path

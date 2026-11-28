@@ -31,7 +31,10 @@ event: offered (with ``sent``), decided (approve / reject / expired / refused, w
 from __future__ import annotations
 
 import contextlib
-import fcntl
+try:  # POSIX-only; absent on Windows (local CI collects, never locks)
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 import json
 import logging
 import os
