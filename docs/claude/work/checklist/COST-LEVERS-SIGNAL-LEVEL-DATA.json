@@ -1,7 +1,7 @@
 {
   "id": "COST-LEVERS-SIGNAL-LEVEL-DATA",
   "title": "cost-levers-live-legs iteration: build the signal-level dataset (entry signal strength, hold length, per-symbol cost) needed to test signal-threshold, hold-length and symbol-pruning cost levers",
-  "state": "queued",
+  "state": "dropped",
   "owner": "manager",
   "lane": null,
   "model": null,
@@ -15,8 +15,8 @@
   "prs": [],
   "blocked_on": [],
   "due_by": "2026-12-02",
-  "note": "Filed by QUEUE-FILL-STANDING-W49 2026-11-25 (manager OK). EVIDENCE: research/levers/cost-levers-live-legs.yaml baseline = RQ-20261101-58e4-04 fail (costs ~7% of the loss; legs gross-negative: xrp_pullback_2h -35.9, ada_pullback_2h -15.9). Untested: signal-strength threshold, hold length, symbol pruning, measured costs; the lever map says it needs signal-level data. Prior row COST-LEVER-LIVE-LEGS is done (maker/limit and frequency tests, attempt 1), so this is the attempt-2 prerequisite. Related live work: tlt limit-entry row PULLBACK-ENTRY-MODE-LIMIT, measured-cost units RQ-20261119-f2a4-* and RQ-20261125-11d7-01/-02. Orphan in iteration_orphans.py 2026-11-25.",
+  "note": "DROPPED 2026-11-28 by Manager Session 2026-11-28b (option (a), fold the subject): the signal-level dataset was the attempt-2 prerequisite for cost-levers-live-legs, now RETIRED (family_review: cost-levers-live-legs, research/family_reviews/cost-levers-live-legs.yaml). Its three target levers are per-leg edge levers with owning units: signal strength -> xrp_pullback_2h RQ-20261117-617c-01 (FAIL) + RQ-20261124-bd30-04; hold length -> ada_pullback_2h RQ-20261126-102 (4h PASS) / blocked RQ-20261126-f68f-01; symbol pruning -> per-leg symbol twins RQ-20261126-6358-01 etc. Cost is 7.3% of the -71.01 loss (n 64), so no cost lever can flip the sign. Prior note: Filed by QUEUE-FILL-STANDING-W49 2026-11-25.",
   "phase": null,
-  "updated_at": "2026-11-25T23:05:12Z",
-  "updated_by": "QUEUE-FILL-STANDING-W49"
+  "updated_at": "2026-11-28T07:12:49Z",
+  "updated_by": "session_01AFoLuLpCY5gABbqk3EBUeV"
 }

@@ -1,0 +1,23 @@
+{
+  "id": "MEASURE-READ-LEDGER-PBO",
+  "title": "Measurement tools before new families (frontier scan 11-25 P-6): held-out read ledger (count adaptive reads per subject x window, a window past k reads is spent, promotion needs a fresh window; Dwork 2015) + PBO/CSCV deflation for configuration selection (Bailey et al.), wired into the grade harnesses and mandate_resolver's disjoint-data rule",
+  "state": "in_flight",
+  "owner": "manager",
+  "lane": "session_01AFoLuLpCY5gABbqk3EBUeV",
+  "model": "claude-opus-5",
+  "tier": 1,
+  "roadmap": [
+    "L-PROGRAMMES"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 1,
+  "ceiling_usd": 30,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-11-29",
+  "note": "Operator 2026-11-28 ~09:30Z, popups to Manager Session 2026-11-28b (week + 2-week research plan review), verbatim: Frontier = \"Measurement tools, then new families (Recommended)\"; ml_entry = \"Step back: redesign (Recommended)\"; Infra order = \"D8 data -> D9 fill model -> funding data -> D7 policy (Recommended)\"; Pacing = \"Add one build lane now (Recommended)\". 2026-11-28 ~09:30Z operator popups (relayed by Manager 2026-11-28b, verbatim on WEEKLY-PLANNING): Frontier = \"Measurement tools, then new families (Recommended)\"; Pacing = \"Add one build lane now (Recommended)\". Rank 1 for ML-PRIMARY (session_01AFoLuLpCY5gABbqk3EBUeV) from 09:20Z: registered design first (read ledger per subject x window with a k-read spend rule + PBO/CSCV deflation), then wire into the grade harnesses and mandate_resolver disjoint-data rule. 2026-11-28 ~10:40Z ML-PRIMARY progress. Design #29724 MERGED (D-B spent-at-k REJECTED, recorded in #29735 merged; D-A comes back to 28b after a week of mismatch reporting; D-C deferred). Step 1 read_ledger.py #29734 MERGED (first run: 5,835 result rows / 77 claims; 1,771 windowed reads, 75 claimed, 1,696 unclaimed; 1,469 unit/subject pairs window_unstated; ml-entry 2025-10-01..2026-09-30 n 8 with 1 unclaimed = T3 met; finding: ENTRY reads split between subject keys ml-entry and family:ENTRY). --emit-series #29742 MERGED. Step 2 pbo_cscv.py on lane/ml-primary-pbo-cscv (self-test T4: noise PBO 0.64, planted edge 0.0). First real PBO = held unit RQ-20261128-b0f1-01 (#29755, 12 f1a0 arms, T5). Still to do: step 4 wiring (grade-path read_ledger + pbo blocks, mandate_resolver R-HOLDOUT-LEDGER-MISMATCH, trial_ledger pbo column) and the subject-key mapping fix.",
+  "phase": null,
+  "updated_at": "2026-11-28T11:19:27Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

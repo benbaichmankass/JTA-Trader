@@ -1,0 +1,21 @@
+{
+  "id": "CADENCE-BASELINE-POST-0922-ENTRIES",
+  "title": "check_cadence_liveness: graded-receipt entries registered after the 2026-09-22 baseline but not named in REGISTERED_AFTER_BASELINE are silently baselined (a stale receipt fails only under --strict); audit the 18 left after live-bar.yml",
+  "state": "done",
+  "owner": "manager",
+  "lane": "ML-PRIMARY",
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "L-PROGRAMMES"
+  ],
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-05",
+  "note": "IN FLIGHT 2026-11-28 ML-PRIMARY, branch lane/ml-primary-cadence-baseline-freeze. Dated each graded entry from git history at the unsquashed 2026-11-19 tree (eaf124643e): 7 of the 18 are genuinely day-one (registered 09-22: econ-calendar-produce, econ-event-study, macro-valuation-snapshot, replay-pregate-nightly, research-queue-dispatch, strategy-review-packets, trainer-capture-watch), and 11 are post-baseline and now named. Root fix: the baseline is frozen to the 38 day-one names of 308b75b6c4, so new registrations can no longer be silently baselined (self-test P17/P18). Bare run rc 0 (10 fresh, sp500 schedule_unknown). Guards running; then a self-land PR. 2026-11-28 ~09:10Z: PR #29714 (Tier 1, self-land) open. Full run_guards rc 0; self-test PASS incl. P17/P18; bare run rc 0. Closes when #29714 merges and a bare check_cadence_liveness run on main shows the 11 named entries graded (not [BASELINED]) and baselined debt 38/38. DONE 2026-11-28: #29714 merged as 1db3a39df2. Bare run of check_cadence_liveness.py on main: DAY_ONE_2026_09_22 = 38, REGISTERED_AFTER_BASELINE = 17 (includes the 11 named late entries and live-bar.yml), \"baselined debt: 38 of 38 entries still present\", \"No unregistered in-repo cadence, nothing newly stale, and no baseline rot\". Residual stays as the guard states it: Routines are not visible to this guard.",
+  "phase": null,
+  "updated_at": "2026-11-28T09:18:37Z",
+  "updated_by": "session_01AFoLuLpCY5gABbqk3EBUeV"
+}

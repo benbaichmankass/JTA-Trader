@@ -1,0 +1,22 @@
+{
+  "id": "CJ-4-GRADE-BEFORE-CLOSE",
+  "title": "Pre-close (blind) Claude decision-grade writer so grades are unleaked labels (CJ-4 label hazard)",
+  "state": "queued",
+  "owner": "ML-PRIMARY",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "label-hazard fix for the D10 slot; monitoring read, no milestone",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-11",
+  "note": "Filed 2026-11-27 by ML-PRIMARY on Manager 26a's OK (14:53Z). Basis (research-ops record 20261127T1510Z, node P2-PR1125-D10-count): comms/claude_strategy_scores.jsonl holds 0 grades written before close out of 1,274 closes with readable reviewed_at+closed_at (977 more have no closed_at). Every grade is written after the outcome (health-review / retroactive), so no grade can serve as an unleaked label or a CUSUM join. Build: a writer that grades each order package at entry (or before close) from the entry-time packet only, stamped author_kind=blind + graded_at < closed_at, append-only, plus closed_at on every close row. Done when the D10 count (blind closes per leg family) can be computed and reads >= 0 with read_state measured. D10 re-entry: >= 100 blind closes in >= 2 families.",
+  "phase": null,
+  "updated_at": "2026-11-27T14:54:06Z",
+  "updated_by": "session_01AFoLuLpCY5gABbqk3EBUeV"
+}

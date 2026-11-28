@@ -1,0 +1,22 @@
+{
+  "id": "LTR-TWIN-CORPUS",
+  "title": "Build disjoint twin-leg LTR Stage-0 corpora (build_ltr_corpus.py --out-dir + twin-leg candles) so a live-review class screen can be confirmed on trades its corpus never held",
+  "state": "queued",
+  "owner": "ML-PRIMARY",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2027-01-08",
+  "note": "Filed 2026-11-28 by ML-PRIMARY (orphan drain). Blocks research/queue/blocked/RQ-20261128-lt7a-03 (ltr-sl-to-structure@new_peak confirmation; ed2b-03 PASSED as 1 of 9 candidates on the same 8 corpora). Gap: every committed corpus in comms/strategy_evidence/ltr_corpus was in ed2b-03's book; build_ltr_corpus.py writes only there and needs COMMITTED candle CSVs (only ADAUSDT_2h is committed). Build: (a) --out-dir flag; (b) twin-leg candles (fetch Binance Vision in-run like exit_lever_ablation, or commit fixtures) for trend_donchian_sol_4h, trend_donchian_ada_4h, trend_donchian_avax_4h, sol_pullback_2h, avax_pullback_2h, eth_pullback_2h; (c) one run that builds the six corpora into a dir ltr_action_trigger_s0.py --corpus-dir can read. Done when lt7a-03 unblocks and dispatches. Also serves the partial-close / tp-pull-in confirmations (lt7a-01/-02 pass_action). No gate. Unit id correction: the blocked confirmation is research/queue/blocked/RQ-20261128-e7a0-03 (renamed from lt7a-03: unit tags must be hex).",
+  "phase": null,
+  "updated_at": "2026-11-28T06:43:39Z",
+  "updated_by": "session_01AFoLuLpCY5gABbqk3EBUeV"
+}
