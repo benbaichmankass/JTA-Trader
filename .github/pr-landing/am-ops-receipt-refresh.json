@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Dispatcher automation tooling only (same surface as #29887/#29926): scripts/research/refresh_stamp_prs.py also handles open automation/research-queue-receipt* PRs. A receipt PR rewrites ONE whole file (latest wins); a conflicting one with no newer receipt PR was never retired (conflicted_automation 11-28 21:08Z #29938 and 22:59Z #29969, both moot: branch diff vs main empty). Now: close as superseded when main's receipt timestamp >= the PR's, else merge main keeping the PR's newer file; unreadable timestamp is left to the 6 h closer. + 3 tests. No src/, no config, no order path. Gates this adds or changes: none."
+}
