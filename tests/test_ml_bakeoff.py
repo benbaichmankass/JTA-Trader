@@ -547,3 +547,61 @@ def test_torch_gru_device_auto_falls_back_to_cpu_and_is_recorded():
         assert "cuda" in (mb.probe_learner("torch_gru", {"device": "cuda"}) or "")
     assert mb.probe_learner("torch_gru", {"device": "tpu"})
     assert mb.probe_learner("torch_gru", {"device": "auto"}) is None
+
+
+def _null_spec(path, metric="accuracy", thresh=0.05, op=">", **extra):
+    return {"task": "classification", "metric": metric,
+            "dataset": {"kind": "csv", "path": str(path), "ts_col": "ts", "target": "label", "features": ["x0", "x1", "x2", "x3"]},
+            "cv": {"folds": 4, "embargo_rows": 10, "min_train_frac": 0.4}, "baseline": "prior", "controls": [], "candidates": ["logit"],
+            "learners": {"prior": {"kind": "prior"}, "logit": {"kind": "numpy_logit"}},
+            "rule": {"min_folds": 3, "pass_if": [{"group": ["ALL"], "vs": "baseline", "op": op, "value": thresh}]}, **extra}
+
+
+def _linear_csv(tmp_path):
+    import pandas as pd
+    rng = np.random.default_rng(3)
+    n = 1800
+    x = rng.normal(size=(n, 4))
+    lat = 2.0 * x[:, 0] + rng.normal(size=n)
+    p = tmp_path / "lin.csv"
+    pd.DataFrame({"ts": pd.date_range("2024-01-01", periods=n, freq="15min", tz="UTC"), "x0": x[:, 0], "x1": x[:, 1], "x2": x[:, 2],
+                  "x3": x[:, 3], "label": np.digitize(lat, np.quantile(lat, [1 / 3, 2 / 3]))}).to_csv(p, index=False)
+    return p
+
+
+def test_null_controls_keep_a_selective_pass_and_demote_a_permissive_one(tmp_path):
+    import scripts.research.ml_bakeoff as M
+    p = _linear_csv(tmp_path)
+    plain = M.run_spec(_null_spec(p), unit="t-plain")
+    assert plain["verdict"] == "pass" and "null_controls" not in plain["measurement"]       # absent block: nothing added
+    sel = M.run_spec(_null_spec(p, null_controls={"seed": 7}), unit="t-sel")
+    assert sel["verdict"] == "pass" and set(sel["measurement"]["null_controls"]) == set(M.NULL_KINDS)
+    assert not any(v["cleared"] for v in sel["measurement"]["null_controls"].values())
+    assert sel["measurement"]["deltas"] == plain["measurement"]["deltas"]                   # the real-data numbers are untouched
+    perm = M.run_spec(_null_spec(p, thresh=-1.0, op=">=", null_controls={"seed": 7}), unit="t-perm")
+    assert perm["verdict"] == "fail" and "NULL CONTROL CLEARED" in perm["note"]
+    assert perm["measurement"]["rule_evaluation"]["null_control_cleared"] == sorted(M.NULL_KINDS)
+
+
+def test_null_controls_run_only_on_a_pass_unless_always(tmp_path):
+    import scripts.research.ml_bakeoff as M
+    p = _linear_csv(tmp_path)
+    no_pass = M.run_spec(_null_spec(p, thresh=99.0, null_controls={"seed": 7}), unit="t-nopass")
+    assert no_pass["verdict"] != "pass" and "null_controls" not in no_pass["measurement"]
+    always = M.run_spec(_null_spec(p, thresh=99.0, null_controls={"seed": 7, "always": True}), unit="t-always")
+    assert "null_controls" in always["measurement"]
+
+
+def test_null_variants_are_seeded_and_keep_what_they_claim_to_keep():
+    import pandas as pd
+    import scripts.research.ml_bakeoff as M
+    fr = pd.DataFrame({"ts": pd.date_range("2025-01-01", periods=600, freq="h", tz="UTC"), "x": np.arange(600.0),
+                       "label": np.repeat(["a", "b", "c"], 200)})
+    sp = {"dataset": {"ts_col": "ts", "target": "label"}, "cv": {"folds": 4}, "task": "classification"}
+    sh = M.null_variant(fr, sp, "shuffled_target", 1)
+    assert sorted(sh["label"]) == sorted(fr["label"]) and (sh["label"].to_numpy() != fr["label"].to_numpy()).any()
+    assert (M.null_variant(fr, sp, "shuffled_target", 1)["label"].to_numpy() == sh["label"].to_numpy()).all()
+    mg = M.null_variant(fr, sp, "synthetic_martingale", 1)
+    assert {c: int((mg["label"] == c).sum()) for c in "abc"} == {"a": 200, "b": 200, "c": 200}
+    with pytest.raises(ValueError):
+        M.null_variant(fr, sp, "nope", 1)

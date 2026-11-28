@@ -47,7 +47,21 @@ def run(leg: str, symbols: List[str], days: int, out: Path, start: Optional[str]
         man["symbols"][s] = {"returncode": p.returncode, "trades_rows": n, "read_state": "measured" if n else "no_trades_or_failed",
                              "stderr_tail": (p.stderr or "")[-300:] if not n else ""}
     (out / "twin_manifest.json").write_text(json.dumps(man, indent=1) + "\n")
+    (out / "verdict.json").write_text(json.dumps(grade_built(man), indent=1) + "\n")
     return man
+
+
+def grade_built(man: Dict[str, Any], min_rows: int = 150) -> Dict[str, Any]:
+    """RULE-RQ20261128-7E69-04-TWIN-CORPUS-BUILT: BUILT iff n_s >= min_rows on >= 4 of 6 symbols; PARTIAL (indeterminate) on 1-3; FAILED on 0.
+    Grades that the corpus was BUILT, never an edge (each symbol's own stage-0 verdict stays in its own verdict.json)."""
+    syms = man["symbols"]
+    ok = [s for s, v in syms.items() if v["trades_rows"] >= min_rows]
+    need = 4 if len(syms) >= 6 else max(1, len(syms) * 2 // 3)
+    per = ", ".join("%s=%d" % (s, v["trades_rows"]) for s, v in syms.items())
+    verdict = "pass" if len(ok) >= need else ("indeterminate" if ok else "fail")
+    return {"verdict": verdict, "read_state": "measured", "n": sum(v["trades_rows"] for v in syms.values()),
+            "population": f"{len(syms)} twin symbols of {man.get('leg')}; {len(ok)} reached n_s >= {min_rows} trade rows ({per})",
+            "measurement": {"rule": "RULE-RQ20261128-7E69-04-TWIN-CORPUS-BUILT", "min_rows": min_rows, "symbols_ok": ok, "symbols_needed": need}}
 
 
 def _self_test() -> None:
@@ -72,6 +86,11 @@ def _self_test() -> None:
         assert m["symbols"]["ADAUSDT"]["trades_rows"] == 2 and m["symbols"]["BADUSDT"]["read_state"] == "no_trades_or_failed"
         assert m["symbols"]["DOGEUSDT"]["read_state"] == "measured"            # a failed symbol never stops the next one
         assert (Path(td) / "twin_manifest.json").is_file()
+        v = json.loads((Path(td) / "verdict.json").read_text())
+        assert v["verdict"] == "fail" and v["read_state"] == "measured" and v["n"] == 4, v   # 2 rows each < 150: built nothing gradable
+    g = grade_built({"leg": "x", "symbols": {f"S{i}": {"trades_rows": 200 if i < 4 else 10} for i in range(6)}})
+    assert g["verdict"] == "pass" and len(g["measurement"]["symbols_ok"]) == 4
+    assert grade_built({"leg": "x", "symbols": {f"S{i}": {"trades_rows": 200 if i < 2 else 0} for i in range(6)}})["verdict"] == "indeterminate"
     print("twin_corpus_emit self-test OK")
 
 
