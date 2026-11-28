@@ -380,6 +380,9 @@ def run(a) -> int:
                 + (["--action-mode", a.action_mode] if getattr(a, "action_mode", "close") != "close" else [])
                 + (["--control-arm", a.control_arm] if getattr(a, "control_arm", None) else []))
     row = json.loads(bj.read_text())
+    if (work / "records.jsonl.gz").exists():     # per-trade OOS records, landed beside verdict.json (f4d8-01 descriptive re-run)
+        import shutil
+        shutil.copy(work / "records.jsonl.gz", out / "records.jsonl.gz")
     if a.judge == "exit_now":
         row.update(exit_now_verdict(row, a))
     row["decision_rule"] = {"id": a.rule_id, "registered_at": a.registered_at, "registered_before_run": True}
