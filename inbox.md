@@ -145,3 +145,12 @@ The manager has rotated. From now on report to **Manager Session 2026-11-28f, se
 ## T017 (2026-11-28, Manager Session 2026-11-28f): listener round-trip
 T015/T016 accepted. This task is the downlink round-trip test: your reply proves the re-armed listener woke on it.
 Report: (a) the running heartbeat-loop and inbox-wait processes, exactly 1 of each, with pids; (b) the latest heartbeat timestamp; (c) the time you saw this task. Then mark T017 done. No other action.
+
+## T018 (2026-11-28, Manager Session 2026-11-28f): Comet browser control + prop order-entry check
+Authority: the operator, in 28f's chat ~23:45Z: "Check that you can use the broker to access the browser, including placing prop trades (do a small check). I want this add to you ability to troubleshoot exactly the kinds of things you still need me for - e.g. manually closing a postition, verifying api records against the portal". The operator is already logged in to Velotrade, Tradeify and Bybit in Comet.
+Use Comet through its Claude extension (the agreed backup browser). Do not touch existing positions or orders. Do not change any account setting.
+(a) Control: say HOW you drive Comet from your session (which tool or extension path) and whether it works without the operator clicking anything. If it can't be driven from your session, stop here and report exactly what's missing.
+(b) Bybit, read-only: which account/UID or subaccount is logged in; wallet equity; open positions (symbol, side, size, entry, SL/TP); the last 5 closed trades with times. No orders on Bybit.
+(c) Velotrade and Tradeify (DXtrade), read-only: account id; balance and equity; open positions (symbol, side, size, entry, SL/TP); working orders; today's P&L; the drawdown/limit figures the portal shows. Give each read a timestamp (UTC).
+(d) Order-entry check, Velotrade ONLY: on a liquid symbol, place ONE limit order at the platform's minimum size, priced at least 5% away from market so it cannot fill, with no SL/TP changes elsewhere. Confirm it shows as a working order and record its order id, then CANCEL it within 2 minutes and confirm it is gone and no position exists. If it fills anyway, close that position at once and report the fill and close prices. This tests that a session can place, see and cancel/close; no exposure is intended.
+(e) Report to Manager Session 2026-11-28f: the results of a-d, any login/2FA prompts, anything that blocked you, and the elapsed time. Mark T018 done.
