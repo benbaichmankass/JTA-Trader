@@ -221,7 +221,7 @@ def test_xs_book_is_market_neutral_and_ridge_finds_a_planted_cross_sectional_sig
     days, syms = 120, [f"S{i}" for i in range(30)]
     rows = []
     for d in range(days):
-        ts = pd.Timestamp("2023-01-01", tz="UTC") + pd.Timedelta(days=d)
+        ts = pd.Timestamp("2023-01-01", tz="UTC") + pd.Timedelta(days=d, hours=A.XS_HOUR)   # decision rows carry the bar OPEN time
         mkt = rng.normal(scale=1.0)                                    # common market move: cancels in a neutral book
         for s in syms:
             f = {c: rng.normal() for c in M.FEATURES}
@@ -245,3 +245,11 @@ def test_long_trend_gate_arm_is_registered():
     src = (REPO / "scripts/research/ml_entry_fix_arms.py").read_text()
     body = src[src.index('elif arm == "long_trend_gate"'):src.index('elif arm == "regime_heads"')]
     assert "test.ret_72" in body and 'tk["control"]' in body and "seq.run(np.where(mute, -np.inf, pl), ps)" in body
+
+
+def test_xs_hour_is_an_hour_the_decision_table_can_actually_emit():
+    """a1e0-02 regression: decision rows are every DECISION_EVERY_H-th bar CLOSE, `ts` is the bar OPEN, so ts.hour + 1 must be a decision hour.
+    XS_HOUR 0 matched nothing and every R2 arm read 0 trades."""
+    import ml_decision_entry as M
+    import ml_entry_fix_arms as A
+    assert (A.XS_HOUR + 1) % M.DECISION_EVERY_H == 0 and A.XS_HOUR == 23

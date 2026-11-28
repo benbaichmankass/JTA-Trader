@@ -169,7 +169,7 @@ META_BASE_ARM = "meta_rule_linear_base"
 #: its sign (momentum vs reversal) chosen on the TRAIN fold only. Control: random ranks. Same META_RULE bar.
 XS_ARMS = ("xs_rank_ridge", "xs_rank_gbdt")
 XS_K = 5
-XS_HOUR = 0
+XS_HOUR = 23   # `ts` is the decision bar's OPEN time; the 00:00 UTC decision closes the bar opened at 23:00 (a1e0-02 read 0 trades with XS_HOUR 0)
 
 
 def _xs_rank_gauss(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
@@ -199,7 +199,7 @@ def xs_scores(train: pd.DataFrame, test: pd.DataFrame, ridge: bool) -> np.ndarra
 
 
 def xs_book(test: pd.DataFrame, score: np.ndarray, k: int = XS_K, hour: int = XS_HOUR) -> pd.DataFrame:
-    """The daily market-neutral book: per 00:00 UTC bar with >= 2k symbols, long top-k / short bottom-k by score."""
+    """The daily market-neutral book: per 00:00 UTC DECISION (ts.hour == XS_HOUR 23: the bar opened at 23:00 closes at 00:00) with >= 2k symbols, long top-k / short bottom-k by score."""
     t = test.assign(_s=score)
     t = t[pd.to_datetime(t.ts, utc=True).dt.hour == hour]
     rows = []
