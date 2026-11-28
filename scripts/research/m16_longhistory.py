@@ -89,12 +89,22 @@ def select_config_exact(committed: Dict[str, Dict[str, Any]], rebuilt_dir: Path)
     return ok, why
 
 
+def buildable(legs: List[str], known: set) -> tuple[List[str], List[str]]:
+    """(legs the builder knows, legs it does not). build_strategy_evidence REFUSES the whole batch (rc 2, nothing built) if
+    any one name is unknown or disabled: 7e69-03 (run 46155463463) lost all 53 buildable legs to e4_oi_shock + gld_pullback_1h.
+    A leg that cannot be built is dropped and LISTED (legs_not_buildable), never allowed to take the others down."""
+    return [x for x in legs if x in known], [x for x in legs if x not in known]
+
+
 def build(legs: List[str], days: int, evidence_out: Path, workdir: Path) -> int:
     import build_strategy_evidence as B  # noqa: PLC0415 (scripts/ops)
+    legs, dropped = buildable(legs, set(B.load_legs()))
+    if dropped:
+        print(f"build: dropping {len(dropped)} leg(s) the builder does not know or has disabled: {dropped}", flush=True)
     argv = ["--days", str(days), "--out", str(evidence_out), "--workdir", str(workdir)]
     for leg in legs:
         argv += ["--strategy", leg]
-    return int(B.main(argv) or 0)
+    return int(B.main(argv) or 0) if legs else 2
 
 
 def run(a: argparse.Namespace) -> int:
@@ -121,6 +131,7 @@ def run(a: argparse.Namespace) -> int:
         "population_note": ("INDEPENDENT eval set: harness trades BEFORE each leg's committed window start (reproduce.data_start), rebuilt "
                             f"over {a.days} days with the current config; only legs whose config fingerprint equals the committed record's"),
         "legs_requested": sorted(committed), "legs_config_exact": sorted(ok), "legs_not_graded": why,
+        "legs_not_buildable": sorted(x for x, w in why.items() if w == "rebuilt summary absent or unreadable"),
         "trades_rebuilt_per_leg": pre, "trades_before_window_per_leg": {k: len(v) for k, v in legs.items()},
         "window_start_by_leg": {k: str(v) for k, v in cut.items()},
     })
@@ -138,6 +149,8 @@ def _self_test() -> None:
     assert set(kept) == {"a"} and [x["t"].day for x in kept["a"]] == [1, 11, 21], kept          # strictly before; b has no cutoff -> dropped
     assert all(x["t"] < cut["a"] for x in kept["a"])
     assert window_start({"reproduce": {"data_start": "2025-11-06 00:00:00+00:00"}}) == pd.Timestamp("2025-11-06", tz="UTC")
+    ok_legs, bad_legs = buildable(["a", "e4_oi_shock", "b"], {"a", "b", "c"})
+    assert ok_legs == ["a", "b"] and bad_legs == ["e4_oi_shock"], (ok_legs, bad_legs)     # one unknown leg no longer kills the batch
     assert window_start({"reproduce": {}}) is None and window_start({}) is None
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
