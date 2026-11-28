@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# wiring: research/queue/blocked/RQ-20261113-e44a-04.yaml (its history source); tests/test_alpaca_hourly_history.py. Row NO-WAIT-HAND-BUILDS (lane INFRA-BUILD-20261128).
+# wiring: manual-only - the history source named by research/queue/blocked/RQ-20261113-e44a-04.yaml (a runner unit is added when it is unblocked); tests/test_alpaca_hourly_history.py. Row NO-WAIT-HAND-BUILDS (lane INFRA-BUILD-20261128).
 """Alpaca SIP 1-minute bars -> 09:30-ET-aligned hourly RTH bars, with a parity check against a committed hourly file.
 
 Why: RQ-20261113-e44a-04 needs GDX (+GDXJ/SIL) hourly history back to ~2016, but the committed corpus starts 2024-10-21. The committed
