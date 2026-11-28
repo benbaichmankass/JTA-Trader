@@ -1034,6 +1034,36 @@ def confirm_window_end(spec: Spec, feats: pd.DataFrame) -> Tuple[pd.Timestamp, D
     return end, info
 
 
+def confirm_window_backward(spec: Spec, feats: pd.DataFrame) -> Tuple[pd.Timestamp, pd.Timestamp, Dict[str, Any]]:
+    """BACKWARD out-of-time twin of ``confirm_window_end`` (news_alpha.confirm.direction = backward). The window ENDS at ``holdout_end`` (the day the
+    source discovery's panel began) and its START is the latest UTC midnight such that EVERY confirm class has ceil(floor) events inside it whose target
+    windows close by the end -- panel only, no price, no target, outcome-blind. Never earlier than ``holdout_start`` (the earliest panel day built).
+    Returns (start, end, the counts it was computed from)."""
+    need = int(math.ceil(spec.floor))
+    lo, stop = spec.holdout_start, spec.holdout_end
+    h_max = max(HORIZON_MIN[c.horizon] for c in spec.cells)
+    f = feats[(feats["symbol"].isin(spec.symbols)) & (feats["ts"] >= lo) & (feats["ts"] <= stop - pd.Timedelta(minutes=h_max))].reset_index(drop=True)
+    info: Dict[str, Any] = {"need_per_class": need, "direction": "backward", "panel_first_ts": str(feats["ts"].min()), "window_stop": str(stop)}
+    reach = []
+    for cls in sorted({c.feature for c in spec.cells}):
+        t = f.loc[events_of(f, cls), "ts"].sort_values().reset_index(drop=True)
+        info[cls] = {"events_in_range": int(len(t))}
+        if len(t) >= need:
+            at = t.iloc[len(t) - need]            # the need-th event counting back from the end
+            info[cls]["floor_reached_at"] = str(at)
+            reach.append(at)
+        else:
+            reach.append(None)
+    if any(r is None for r in reach):
+        start = lo
+        info["floor_reached"] = False
+    else:
+        start = max(lo, min(reach).floor("D"))
+        info["floor_reached"] = True
+    info["window_start"], info["window_end"] = str(start), str(stop)
+    return start, stop, info
+
+
 def run_confirm(spec_all: Spec, feats_by_bar: Dict[str, pd.DataFrame],
                 prices_by_bar: Dict[str, Dict[str, pd.DataFrame]], out_dir: Path,
                 ledger_rows: List[Dict[str, Any]], run_id: str) -> Dict[str, Any]:
@@ -1057,7 +1087,11 @@ def run_confirm(spec_all: Spec, feats_by_bar: Dict[str, pd.DataFrame],
     if len({spec_all.view(c.population).bar for c in spec_all.cells}) != 1:
         raise ProducerFailed("confirm phase supports one bar per unit")
     bar = spec_all.view(spec_all.cells[0].population).bar
-    end, win = confirm_window_end(spec_all, feats_by_bar[bar])
+    if str(cf.get("direction") or "forward") == "backward":
+        win_start, end, win = confirm_window_backward(spec_all, feats_by_bar[bar])
+    else:
+        win_start = spec_all.holdout_start
+        end, win = confirm_window_end(spec_all, feats_by_bar[bar])
     rng = np.random.default_rng(SEED + 2)
     recs: List[Dict[str, Any]] = []
     for cell in spec_all.cells:
@@ -1066,7 +1100,7 @@ def run_confirm(spec_all: Spec, feats_by_bar: Dict[str, pd.DataFrame],
         if full.empty:
             raise ProducerFailed(f"no price rows for {cell.id}")
         assert_l1(full, [c for c in full.columns if c.startswith("cls_")])
-        d = full[(full["ts"] >= spec.holdout_start) & (full["t_end"] <= end)]
+        d = full[(full["ts"] >= win_start) & (full["t_end"] <= end)]
         sc = src[cell.id]
         st = event_stat(d, cell, rng) if spec.design == "event" else compute_cell(spec, cell, d, rng)
         n = int(st.get("events") or 0) if spec.design == "event" else n_eff_of(st, spec.design, spec.h_bars(cell.horizon))
@@ -1081,7 +1115,7 @@ def run_confirm(spec_all: Spec, feats_by_bar: Dict[str, pd.DataFrame],
             r["net"] = {"mean": _clean(nm), "t": _clean(nt), "periods": nT}
         recs.append(r)
     doc = {"unit": spec_all.unit, "phase": "confirm", "run_id": run_id, "generated_at": _now(),
-           "window": [str(spec_all.holdout_start), str(end)], "window_rule": win, "holm_m": len(recs), "cells": recs}
+           "window": [str(win_start), str(end)], "window_rule": win, "holm_m": len(recs), "cells": recs}
     if not all(r["graded"] for r in recs):
         doc["note"] = "INSUFFICIENT: a named cell is below the n floor; nothing graded, no ledger row written"
         return doc

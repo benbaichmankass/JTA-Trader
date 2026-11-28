@@ -44,15 +44,15 @@ def _world(tmp: Path):
     return pdir, fcsv
 
 
-def _unit(tmp: Path, *, mde=0.3, src_p=0.01) -> Path:
+def _unit(tmp: Path, *, mde=0.3, src_p=0.01, holdout=("2025-11-01", "2026-02-20"), direction=None) -> Path:
     src = tmp / "source_discovery.json"
     src.write_text(json.dumps({"cells": [{"cell": c, "stat": 0.05, "p": src_p} for c in CELLS]}))
     raw = {"id": UNIT, "status": "queued", "grid": {"cells": CELLS}, "grid_cells": len(CELLS),
            "power": {"min_detectable_effect": mde},
            "news_alpha": {"source": "gdelt_panel", "design": "event", "bar": "1h", "price_source": "binance_vision",
                           "populations": {"all": SYMS}, "discovery_start": "2025-11-01",
-                          "holdout": ["2025-11-01", "2026-02-20"],
-                          "confirm": {"source_discovery": str(src)}}}
+                          "holdout": list(holdout),
+                          "confirm": {"source_discovery": str(src), **({"direction": direction} if direction else {})}}}
     q = tmp / "queue"
     q.mkdir(exist_ok=True)
     (q / f"{UNIT}.yaml").write_text(yaml.safe_dump(raw))
@@ -114,3 +114,27 @@ def test_event_vol_holdout_outcome_no_longer_needs_the_ts_improvement_field():
     d = {"kind": "direction", "holm_reject": True, "discovery_net": {"mean": 0.001}, "net": {"t": 2.5}}
     assert nai.holdout_outcome(d) == "PASS"
     assert nai.holdout_outcome({**d, "net": {"t": 1.0}}) == "PASS_RANK_ONLY"
+
+
+def test_backward_confirm_ends_at_the_stop_and_starts_once_the_floor_is_met(tmp_path):
+    pdir, fcsv = _world(tmp_path)
+    q = _unit(tmp_path, holdout=("2025-08-20", "2026-01-31"), direction="backward")
+    out = tmp_path / "out"
+    assert _run(tmp_path, q, pdir, fcsv, out) == 0
+    doc = json.loads((out / "confirm.json").read_text())
+    w = doc["window_rule"]
+    assert w["direction"] == "backward" and w["floor_reached"] is True and w["window_end"].startswith("2026-02-01")
+    assert pd.Timestamp(w["window_start"]) > pd.Timestamp("2025-08-20", tz="UTC")      # it stops at the floor, not at the earliest allowed day
+    assert doc["window"][0] == w["window_start"] and doc["window"][1] == w["window_end"]
+    assert all(r["n"] >= 88 for r in doc["cells"]) and {r["cell"] for r in doc["cells"]} == set(CELLS)
+    v = json.loads((out / "verdict.json").read_text())
+    assert v["read_state"] == "measured" and v["verdict"] in ("pass", "fail", "no_action_warranted")
+
+
+def test_backward_confirm_below_floor_is_insufficient(tmp_path):
+    pdir, fcsv = _world(tmp_path)
+    q = _unit(tmp_path, mde=0.05, holdout=("2025-08-20", "2026-01-31"), direction="backward")
+    out = tmp_path / "out"
+    assert _run(tmp_path, q, pdir, fcsv, out) == 0
+    v = json.loads((out / "verdict.json").read_text())
+    assert v["verdict"] == "indeterminate" and v["result_state"] == "insufficient" and not (out / "ledger_rows.jsonl").exists()
