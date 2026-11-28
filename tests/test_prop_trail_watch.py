@@ -35,7 +35,7 @@ def test_since_three_values(tmp_path):
     assert tp.read_trail_paused_since(tmp_path) not in (None, tp.UNKNOWN)
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root ignores directory permissions")
+@pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0, reason="root ignores directory permissions")
 def test_unreadable_is_unknown_not_none(tmp_path):
     d = tmp_path / "ex"
     d.mkdir()

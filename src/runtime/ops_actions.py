@@ -49,7 +49,10 @@ or not it is delivered. Gates this adds: none.
 from __future__ import annotations
 
 import contextlib
-import fcntl
+try:  # POSIX-only; absent on Windows (local CI collects, never locks)
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 import json
 import logging
 import os
@@ -935,7 +938,7 @@ def run_amend_prop_bracket(job: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _sudo() -> List[str]:
-    return [] if os.geteuid() == 0 else ["sudo", "-n"]
+    return [] if getattr(os, "geteuid", lambda: 1)() == 0 else ["sudo", "-n"]
 
 
 def run_sync_now(job: Dict[str, Any]) -> Dict[str, Any]:

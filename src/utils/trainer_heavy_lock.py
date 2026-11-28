@@ -35,7 +35,10 @@ See docs/claude/trainer-resource-protocol.md for the operator/session workflow.
 
 from __future__ import annotations
 
-import fcntl
+try:  # POSIX-only; absent on Windows (local CI collects, never locks)
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 import json
 import os
 import sys

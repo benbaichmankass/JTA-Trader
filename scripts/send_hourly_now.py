@@ -26,7 +26,10 @@ firings (or a timer + manual ``/hourly``) from racing.
 """
 from __future__ import annotations
 
-import fcntl
+try:  # POSIX-only; absent on Windows (local CI collects, never locks)
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 import logging
 import os
 import sys

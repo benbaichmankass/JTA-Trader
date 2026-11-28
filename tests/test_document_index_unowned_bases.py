@@ -73,7 +73,7 @@ class TestWeDidNotLookIsNotNothingAtRisk:
         monkeypatch.setattr(di, "INDEX_PATH", d)
         assert di.committed_bases()[0] == di.BASES_UNREADABLE
 
-    @pytest.mark.skipif(os.geteuid() == 0, reason="root ignores the mode bits")
+    @pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0, reason="root ignores the mode bits")
     def test_an_unreadable_index_is_its_own_state_via_permissions(
             self, monkeypatch, tmp_path):
         """The same state by the other route, kept for a non-root runner."""
