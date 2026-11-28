@@ -1,0 +1,88 @@
+name: bybit-reach-probe
+
+# S3a of docs/plans/s3-off-trainer-dataset-build-2026-11-28.md (row COMPUTE-TOPOLOGY-REVIEW, lane INFRA-BUILD-20261128): a READ-ONLY probe of one
+# question -- can a GitHub runner reach Bybit's public klines through an SSH SOCKS tunnel whose egress is the always-on gateway VM, and does the
+# ccxt client the dataset builder uses honour that tunnel? Three reads, nothing written anywhere but this run's step summary:
+#   direct   runner -> api.bybit.com             (the NEGATIVE CONTROL: expected geoblocked, which is the reason the tunnel exists)
+#   curl     runner -> tunnel -> api.bybit.com   (does the egress IP get through)
+#   ccxt     runner -> tunnel -> ccxt.bybit().fetch_ohlcv   (does the builder's own client honour ALL_PROXY / its proxy setting)
+# No public IP or key is printed: only HTTP status codes, the egress COUNTRY, and bar counts. The tunnel opens `ssh -D` through the live VM to the
+# gateway (the same ProxyJump route as compute-util-telemetry / vm-ib-gateway-selftest) and forwards a few KB; no command runs on either VM.
+#
+# no-durable-result: a one-shot reachability probe (step summary only), computes no research verdict or measurement
+#
+# Tier-1: public klines, no order path, no VM state change. Gates this adds or changes: none.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bybit-reach-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+      LIVE_HOST: ${{ secrets.VM_SSH_HOST }}
+      GATEWAY_HOST: ${{ vars.IB_GATEWAY_HOST }}
+      VM_USER: ${{ vars.VM_SSH_USER || 'ubuntu' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Probe (direct control, tunnel curl, tunnel ccxt)
+        run: |
+          set -uo pipefail
+          URL='https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=60&limit=3'
+          code() { curl -s -o /tmp/body.json -w '%{http_code}' --max-time 20 "$@" || echo "000"; }
+          direct=$(code "$URL")
+          echo "direct runner->bybit: HTTP ${direct}"
+          tunnel_up=no; curl_code=n/a; country=n/a; ccxt_bars=n/a; ccxt_note=n/a
+          if [ -z "${VM_SSH_KEY:-}" ] || [ -z "${LIVE_HOST:-}" ] || [ -z "${GATEWAY_HOST:-}" ]; then
+            echo "tunnel: a host secret/variable is unset -> could_not_look"
+          else
+            mkdir -p ~/.ssh && chmod 700 ~/.ssh
+            printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/id_rsa && chmod 600 ~/.ssh/id_rsa
+            if ssh -i ~/.ssh/id_rsa -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ExitOnForwardFailure=yes \
+                 -o "ProxyJump=${VM_USER}@${LIVE_HOST}" -f -N -D 127.0.0.1:1080 "${VM_USER}@${GATEWAY_HOST}" 2>/tmp/ssh.err; then
+              tunnel_up=yes
+              curl_code=$(code --socks5-hostname 127.0.0.1:1080 "$URL")
+              country=$(curl -s --max-time 15 --socks5-hostname 127.0.0.1:1080 https://ipinfo.io/country | tr -d '[:space:]' | head -c 4)
+              echo "tunnel curl: HTTP ${curl_code}; egress country: ${country:-unknown}"
+              pip install --quiet "ccxt>=4.0" "requests[socks]" >/dev/null 2>&1 && ccxt_note=installed || ccxt_note=install_failed
+              python3 - <<'PY' > /tmp/ccxt.out 2>&1 || true
+          import os
+          import ccxt
+          os.environ["ALL_PROXY"] = os.environ["HTTPS_PROXY"] = "socks5h://127.0.0.1:1080"
+          res = {}
+          for name, kw in (("env_proxy", {}), ("socksProxy", {"socksProxy": "socks5h://127.0.0.1:1080"})):
+              try:
+                  ex = ccxt.bybit({"enableRateLimit": True, **kw})
+                  rows = ex.fetch_ohlcv("BTC/USDT:USDT", "1h", limit=3)
+                  res[name] = len(rows)
+              except Exception as e:  # noqa: BLE001 -- a probe records the failure class, never raises
+                  res[name] = "ERR " + type(e).__name__
+          print(res)
+          PY
+              ccxt_bars=$(tail -1 /tmp/ccxt.out)
+            else
+              echo "tunnel: ssh -D failed -> could_not_look ($(head -c 120 /tmp/ssh.err | tr '\n' ' '))"
+            fi
+          fi
+          {
+            echo "### bybit-reach-probe"
+            echo "- direct runner -> Bybit (negative control): HTTP ${direct}"
+            echo "- tunnel up: ${tunnel_up}"
+            echo "- tunnel curl -> Bybit: HTTP ${curl_code}; egress country: ${country}"
+            echo "- ccxt (ccxt install: ${ccxt_note}): ${ccxt_bars}  (keys: bars via ALL_PROXY env / via socksProxy option)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY" | tail -6
