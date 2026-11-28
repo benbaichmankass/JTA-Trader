@@ -33,6 +33,13 @@ decision_rule:
   what_it_does_not_do: >-
     Edits no config, roster, registry row or order path. Writes ONE new file, runtime_logs/trainer_mirror/exit_head/exit-head-donchian-4h-neg25-v1.json (never overwrites; it refuses if the file exists).
     The live scorer scores an in-distribution leg with any artifact in that dir under its own model_id, observe-only unless a leg's config pins it with exit_head_action close; this PR changes no leg.
+practice_precedent: 'none: a deterministic build of an already-graded recipe (f4d8-01 / cf48-04) with a mechanical reload-parity check; nothing inferential is decided here'
+ml_consumer:
+  consumer: config/strategies.yaml
+  decision: whether the served 4h neg25 head can be wired to the production leg trend_donchian_eth_4h (annotate) and a new bybit_1 twin trend_donchian_eth_4h_hd (close), operator decision A+B 2026-11-28
+  legs:
+  - trend_donchian_eth_4h
+  book: money
 compute: needs_vm_data
 value:
   usd_at_stake_per_month: 120

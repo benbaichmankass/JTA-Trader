@@ -203,8 +203,9 @@ def third60(bp2: list[str], wide: list[str], n: int = 60) -> list[str]:
 def candle_dataset_candles(sym: str, dst: Path, start: str, end: str | None = None) -> dict[str, Any]:
     """Binance USD-M perp candles for `sym` at TF: the mounted metis-research-candles dataset when it holds the feed
     (a Kaggle kernel, internet off), else the data.binance.vision archive (runner / trainer). Market data only."""
-    import candle_dataset as cd
     from datetime import datetime, timezone
+
+    import candle_dataset as cd
     days = int((datetime.now(timezone.utc) - datetime.fromisoformat(start).replace(tzinfo=timezone.utc)).days) + 1
     dst.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -294,6 +295,9 @@ def export_head(a, fam_dir: Path, out: Path) -> dict[str, Any]:
     live scorer does (booster_txt -> Booster, artifact feature order) and compare its probabilities with the in-process model on the
     same rows: a serialization / feature-order parity check. It is NOT an out-of-sample replay: the artifact is fitted on every row."""
     import numpy as np
+
+    from scripts.ml._heavy_queue import take_heavy_queue
+    _lock = take_heavy_queue("exit-head-export")
     sys.path.insert(0, str(_REPO / "scripts" / "ml"))
     import export_exit_head as X
     import train_exit_head as teh
