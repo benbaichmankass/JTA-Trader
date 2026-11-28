@@ -1,0 +1,24 @@
+{
+  "id": "DUMP-CAPPED-DROPS-PROTECTED",
+  "title": "json_notes.dump_capped drops the PROTECTED keys it was told to keep: when the protected set alone exceeds the cap (after prose shortening) it returns the bare {\"_truncated\": true}, silently losing pnl_source, closed_at, pre_mark_* and every other protected key. Any writer can hit it (4711 on 2026-09-29; 8034 on 2026-11-20 via mark-entry-unfilled). Fix: protected keys must SURVIVE \u2014 trim unprotected keys first, then truncate protected VALUES with a marker (keep the key, never drop it), and fail LOUDLY (log + counter) if even key-with-truncated-value cannot fit; never emit the bare envelope over protected keys. In the trader's import closure, so a restart PR, separate from the 8034 repair (#27652).",
+  "state": "done",
+  "owner": "manager (re-owned 2026-11-25 by BACKLOG-TRIAGE-W48; was: AM-OPS-11 (session_01AFoLuHd7TmmwRCXgeSYdCd))",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "data-integrity defect in a shared writer utility; no roadmap milestone owns notes encoding",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [
+    27704
+  ],
+  "blocked_on": [],
+  "due_by": "2026-11-27",
+  "note": "MEASURED 2026-11-20 05:26Z: trade 8034 (alpaca_options_paper, paper) notes became exactly {\"_truncated\": true} after mark-entry-unfilled run 44679734517; reproduced locally from the pre-write notes (reconciler closed_reason ~330 chars + 7 protected keys -> protected set > 500 -> _shrink_dict prose loop exhausts -> bare envelope). Prior instance: trade 4711 (2026-09-29, comment in json_notes._shrink_dict). Population to size before fixing: count trades whose notes == '{\"_truncated\": true}' (journal read), split by writer if derivable. Rerun: python3 -c \"from src.utils.json_notes import dump_capped; ...\" with 8034's pre-write notes (tests/ops/test_mark_entry_unfilled.py NOTES_8034). Filed at manager request (05:30Z). 2026-11-20 AM-OPS-11: PR #27704 (Tier 2, HOLD, RESTART). Last-resort path: shorten protected PROSE only; shed protected keys one at a time, largest first, with closed_at/closed_by/*_source last; log a WARNING naming every protected key lost; bare marker only when nothing fits. DELIBERATE DEVIATION from this row's 'never drop the key': an id/timestamp/source stamp is never truncated (a cut '2026-08-30T09:33\u2026' breaks closed_flat_invariant's json_extract parse). It is kept whole or dropped whole, with _truncated marking the loss. Manager to confirm. Scale (MEASURED, /api/diag/journal trades 3060-8059, n=5000): 539 rows carry _truncated, 1 is bare (7131). OBSERVE after deploy: journalctl ict-trader-live grep 'dump_capped:' \u2014 count warnings per call site (that names any cap that keeps tripping), and no new trade row with notes exactly {\"_truncated\": true} (json_extract over trades closed after the deploy). 2026-11-20 10:01Z #27704 MERGED (not yet deployed: the trader restart is paired with #27669, the manager's call). CLOSING OBSERVATION after the restart: (1) no trades row closed after the restart has notes exactly {\"_truncated\": true} (/api/diag/journal trades, newest page); (2) journalctl ict-trader-live grep 'dump_capped:' shows any per-call-site cap trips. FIRST USE: re-run the account_reset dry run (issue #27741 refused 4/5 rows for exactly this cap) once #27704 is on the VM. CLOSE EVIDENCE 2026-11-28 ~07:15Z (am:OPS backlog drain, read-only). Closing observation (1): in /api/diag/journal trades (limit 400, ids 8268-8666, read 02:00Z) 42 trades closed after 2026-11-25T21:00Z (ids 8453-8666): 0 have notes exactly {\"_truncated\": true}; 37 of 42 carry the _truncated marker WITH their protected keys kept (e.g. #8666 keeps trade_id, closed_at, closed_by, package_entry), which is the intended behaviour of #27704. Observation (2): journalctl ict-trader-live since 2026-11-25T20:48:00Z grep 'dump_capped' -> read_state complete, lines_scanned 350408, lines_matched 0. json_notes.py logs 'dump_capped:' ONLY when protected keys are dropped (L341, L347), so 0 means no protected key was lost at any call site; ordinary truncation with protected keys kept logs nothing, which is why 37 truncated rows coexist with 0 warnings. Window starts after the 11-25 20:47:48Z deploy restart (ef6d5f7, after the 11-20 merge of #27704). NOT done here: the optional FIRST USE re-run of the account_reset dry run (issue #27741 refused 4/5 rows for this cap); sample is the newest 400 rows only.",
+  "phase": null,
+  "updated_at": "2026-11-28T07:03:33Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

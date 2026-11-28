@@ -1,0 +1,15 @@
+{
+  "due_when": {
+    "due_date": "2026-12-07",
+    "kind": "date"
+  },
+  "id": "PI-20261128-QK3EBUEV-0002",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "session",
+    "ref": "lane ML-PRIMARY session_01AFoLuLpCY5gABbqk3EBUeV 2026-11-28, design docs/research/measure-read-ledger-pbo-design-2026-11-28.md § 6 D-A (Manager 2026-11-28b: 'D-A comes back to me after the week of mismatch reporting, with the numbers')",
+    "rerun": "python3 scripts/ops/mandate_resolver.py for each rostered leg (S0->S1, S1->S2) and read evidence.holdout.ledger (read_state, n_reads, mismatch); plus the newest comms/research/RQ-20261016-6013-01/*/read_ledger.json"
+  },
+  "state": "queued",
+  "what": "MEASURE-READ-LEDGER-PBO D-A decision input: after one week of report-only R-HOLDOUT-LEDGER-MISMATCH (mandate_resolver evidence.holdout.ledger, branch lane/ml-primary-resolver-ledger) and the weekly read_ledger.json (RQ-20261016-6013-01 second command, held #29755), bring Manager 2026-11-28b the numbers: for every S0->S1 / S1->S2 resolver read in the week, record-claimed evaluations_on_holdout vs ledger n_reads, how many mismatched, and whether a ledger-count bar (holdout_lock.bar_for(n)) would have changed any decision. D-A (make the ledger count decisive) is the OPERATOR's call; this item only delivers the evidence."
+}

@@ -1,0 +1,15 @@
+{
+  "due_when": {
+    "due_date": "2026-12-01",
+    "kind": "date"
+  },
+  "id": "PI-20261128-MKUACVPA-0002",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "session",
+    "ref": "am:OPS session_01AFoLuJuDcYdZt3MkUAcvPA 2026-11-28 ~05:15Z, filed on Manager 28a's ask (ops-flags escalation dispatcher_fires@20261128T0456Z)",
+    "rerun": "gh run view 46107085129 --log | grep -E 'bc1a|does not fit' (expect two 'deferred ... does not fit before the window closes at 05:00Z' lines); then python3 scripts/research/research_watchdog.py (or its --help) on a tree at ~04:56Z to see check_fires count them; windows: grep -n windows_utc scripts/research/research_compute.yaml; release check: gh run list --workflow research-queue-dispatch.yml after 07:00Z and grep bc1a."
+  },
+  "state": "queued",
+  "what": "research_watchdog check_fires (scripts/research/research_watchdog.py L180-208) raises a false dispatcher_fires incident when the only due-now units are deferred by a CLOSED trainer window: it counts units due now (queue_facts by_backend_due_now) but, unlike check_backend (which applies window_position and min_need_minutes, ~L305-322), has no window or fit rule. MEASURED 2026-11-28: escalation dispatcher_fires@20261128T0456Z '2 runnable units, no research run for 113 min'; the 2 units are RQ-20261128-bc1a-01/-02, and research-queue-dispatch run 46107085129 (04:20Z, success) logged both as 'deferred: waiting for compute: trainer queue: ~90 min (est x1.5) does not fit before the window closes at 05:00Z'. The dispatcher behaved correctly. The trainer windows are windows_utc [03:00-05:00, 07:00-24:00] (research_compute.yaml backends.trainer.queue), so the check will re-alarm every time a fitting-deferred unit meets a window closure (here 05:00-07:00Z) and its own self-heal dispatch cannot help. Same false-alarm class as WATCHDOG-FIRES-DUE-NOW (#29557, due-now vs 6 h horizon). FIX SHAPE (Tier 1 monitoring read path): in queue_facts / check_fires, do not count a unit as owed a fire when its routed backend's window is closed now or until_close_min < that unit's est x safety_factor; reuse window_position() and cr.window_problem so the two checks cannot drift; add a test with this case (2 units, trainer, 04:56Z, ~90 min need, window closing 05:00Z) plus a control (inside a window with room: still BAD). WHEN THEY RUN: trainer windows reopen at 07:00Z on 2026-11-28 (config read; NOT observed): the dispatcher should release bc1a-01/-02 on its first cycle at or after 07:00Z if the trainer slot is free (need 90 min incl. safety factor fits any start up to ~22:30Z). The observation that closes it: research-queue-dispatch after 07:00Z lists bc1a-01/-02 as dispatched, not deferred."
+}

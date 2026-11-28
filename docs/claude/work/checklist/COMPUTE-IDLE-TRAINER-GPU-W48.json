@@ -16,8 +16,8 @@
   "prs": [],
   "blocked_on": [],
   "due_by": "2026-12-09",
-  "note": "09:19Z 11-27 runnable_hours: runner 29.9h, kaggle 6.0, kaggle_cpu 14.7, trainer 1.0, unmanaged 13.3 (3065 units read). ML-PRIMARY steered: ml_entry live-gap lever units go to the trainer/kaggle backends, with a target of >=20h each by its next batch report. No new lanes (operator).",
+  "note": "14:29Z 11-27 watchdog dispatcher_fires: the cause is an EMPTY QUEUE, not a broken dispatcher. Dispatch log 14:09Z: runnable=4 of 3207 (floor 78); all backends idle with nothing due; programme authoring queue holds 24 ready questions; OPS-AUTHOR-SKIPPED: research-ops 20261124T1525Z, 20261125T1840Z, 20261126T1454Z drafted no nodes. Assigned to ML-PRIMARY (the one lane): draft the authoring queue into plan-derived units after #29500 lands. 2026-11-27 21:1xZ ML-PRIMARY progress (authoring queue drafted into plan-derived units; triage of the 23 nodes in the 18:3xZ message to Manager 26a). Units authored and merged today: GPU RQ-20261127-fc31-01 (fttmc arm, Kaggle, dispatched 20:03Z); runner/kaggle_cpu RQ-20261127-d6c2-01/02 (D6 ceiling, dispatched 19:22/19:28Z); TRAINER RQ-20261127-cb1a-01 (ml_entry close-at-bar-1 on the synced journal, merged 20:42Z, not yet dispatched; the dispatcher dry-run routes it to trainer but classes it power_state=accruing: n~80 vs a floor of 636, so it RUNS as data acquisition and is not graded as a test, which is consistent with its stated power). Pending merge: RQ-20261127-c25a-01 (#29579, P25 pre-dev re-read, runner). Also fixed: the dispatcher_fires watchdog false alarm (#29557, merged). The 18:13Z 'nothing runs' read was the watchdog's 6 h horizon, not the dispatcher. Remaining gap: trainer and Kaggle GPU still lack 2 weeks of runnable work; the honest next sources are build-gated (MLP-F-COVARIATE-TSFM builder for GPU; live-book diagnoses over the synced journal for the trainer).",
   "phase": null,
-  "updated_at": "2026-11-27T09:19:38Z",
+  "updated_at": "2026-11-27T21:10:55Z",
   "updated_by": "Manager Session 2026-11-26a"
 }
