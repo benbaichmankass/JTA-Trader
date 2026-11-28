@@ -241,12 +241,22 @@ def exit_now_verdict(row: dict, a) -> dict[str, Any]:
         n, head, p95 = int(rc["n_oos"]), float(rc["head_mean_net_dr_per_trade"]), float(rc["control_p95"])
     else:
         n, head, p95 = int(rc["n_oos"]), float(rc["head_mean_dr_per_trade"]), float(rc["control_p95"])
+    q = str(getattr(a, "control_quantile", 0.95) or 0.95)
+    if q != "0.95":         # a stricter control quantile (e.g. 0.975 = Sidak for 2 arms graded in one family)
+        qs = rc.get("control_quantiles") or {}
+        if q not in qs:
+            return {"verdict": "indeterminate", "n": n, "note": f"exit_now judge ({basis}): control quantile {q} not recorded"}
+        p95 = float(qs[q])
+    need = int(getattr(a, "min_folds_positive", 0) or 0)
+    fp = rc.get("folds_positive") or {}
     if n < a.n_floor:
         v, why = "indeterminate", f"n_oos {n} < floor {a.n_floor}"
-    elif head >= a.pass_dr and head > p95:
-        v, why = "pass", f"head {head:+.4f} R/trade >= {a.pass_dr} and > control p95 {p95:+.4f}"
+    elif need and not fp:
+        v, why = "indeterminate", f"--min-folds-positive {need} but no per-fold record"
+    elif head >= a.pass_dr and head > p95 and (not need or int(fp.get("positive", 0)) >= need):
+        v, why = "pass", f"head {head:+.4f} R/trade >= {a.pass_dr} and > control q{q} {p95:+.4f}" + (f", folds {fp.get('positive')}/{fp.get('folds')}" if need else "")
     else:
-        v, why = "fail", f"head {head:+.4f} R/trade vs bar {a.pass_dr}, control p95 {p95:+.4f}"
+        v, why = "fail", f"head {head:+.4f} R/trade vs bar {a.pass_dr}, control q{q} {p95:+.4f}" + (f", folds {fp.get('positive')}/{fp.get('folds')} (need {need})" if need else "")
     return {"verdict": v, "n": n, "note": f"exit_now judge ({basis}): " + why, "label_arm_judge_note": row.get("note")}
 
 
@@ -464,6 +474,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--judge", choices=("label_arms", "exit_now"), default="label_arms",
                     help="exit_now = the D8 rule: champion head vs the declared exit and the causal random control")
     ap.add_argument("--n-floor", type=int, default=3000, help="exit_now judge: OOS n below which the read is INDETERMINATE")
+    ap.add_argument("--control-quantile", dest="control_quantile", choices=("0.95", "0.975", "0.99"), default="0.95",
+                    help="exit_now judge: the control quantile the head must beat (0.975 = Sidak for 2 arms in one family)")
+    ap.add_argument("--min-folds-positive", dest="min_folds_positive", type=int, default=0,
+                    help="exit_now judge: also require the head's mean dR > 0 in at least this many pooled folds (0 = off)")
     ap.add_argument("--grade-on", dest="grade_on", choices=("gross", "net"), default="gross",
                     help="exit_now judge: grade the gross dR (cf48-04 / 1e75-01 as registered) or the B2 net-of-cost block")
     ap.add_argument("--head-close-extra-bps", dest="head_close_extra_bps", type=float, default=0.0,
