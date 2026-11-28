@@ -357,7 +357,8 @@ def run(a) -> int:
                 + (["--threshold-arms", a.threshold_arms] if a.threshold_arms else [])
                 + (["--pool-folds"] if a.pool_folds else [])
                 + (["--random-control", str(a.random_control)] if a.random_control else [])
-                + (["--head-close-extra-bps", str(a.head_close_extra_bps)] if getattr(a, "head_close_extra_bps", 0.0) else []))
+                + (["--head-close-extra-bps", str(a.head_close_extra_bps)] if getattr(a, "head_close_extra_bps", 0.0) else [])
+                + (["--action-mode", a.action_mode] if getattr(a, "action_mode", "close") != "close" else []))
     row = json.loads(bj.read_text())
     if a.judge == "exit_now":
         row.update(exit_now_verdict(row, a))
@@ -455,6 +456,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="exit_now judge: grade the gross dR (cf48-04 / 1e75-01 as registered) or the B2 net-of-cost block")
     ap.add_argument("--head-close-extra-bps", dest="head_close_extra_bps", type=float, default=0.0,
                     help="B2: extra bps on every head / random early close on top of the venue cost policy (net block)")
+    ap.add_argument("--action-mode", dest="action_mode", choices=("close", "partial50", "be_tighten"), default="close",
+                    help="B1: what the champion head's fire does (D8 close-all, or the D7 keep-open actions); random control matches it")
     ap.add_argument("--census-only", action="store_true", help="stop after the row build; write the power recount")
     ap.add_argument("--power-sd", type=float, default=0.99, help="census: per-trade dR sd in R (default f7c1-02 measured)")
     ap.add_argument("--power-mde", type=float, default=0.05, help="census: the MDE bar in R (D8 node: 0.05)")

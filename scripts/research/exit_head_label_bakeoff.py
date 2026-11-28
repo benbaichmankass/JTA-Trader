@@ -280,7 +280,7 @@ def _bar_hours(tf: str) -> float:
     return float(tf[:-1]) / 60.0 if tf.endswith("m") else float(tf[:-1]) if tf.endswith("h") else float(tf[:-1]) * 24.0
 
 
-def trade_cost_r(entry: float, risk: float, cost: Optional[Dict[str, Any]], hold_bars: int, bar_h: float,
+def trade_cost_r(entry: float, risk: float, cost: Optional[Dict[str, Any]], hold_bars: float, bar_h: float,
                  extra_bps: float = 0.0) -> Optional[float]:
     """Full cost of ONE round trip in R (EXITHEAD-NETCOST, D7 v3 build B2; docs/research/d7-active-management-diagnosis-
     2026-11-28.md): (fee + slippage round trip + ``extra_bps``) on notional, plus funding per window over the ACTUAL hold,
@@ -290,16 +290,56 @@ def trade_cost_r(entry: float, risk: float, cost: Optional[Dict[str, Any]], hold
         return None
     bps = float(cost.get("fee_bps_roundtrip", 0.0)) + float(cost.get("slippage_bps_roundtrip", 0.0)) + float(extra_bps)
     win = float(cost.get("funding_window_hours") or 8.0)
-    fund = float(cost.get("funding_bps_per_window", 0.0)) * max(0, int(hold_bars)) * bar_h / win
+    fund = float(cost.get("funding_bps_per_window", 0.0)) * max(0.0, float(hold_bars)) * bar_h / win
     return (bps + fund) / 1e4 * float(entry) / float(risk)
 
 
 def _cost_fn(costs: Dict[str, Dict[str, Any]], bar_h: float, extra_bps: float):
-    """(symbol, trade, hold_bars, head_closed) -> cost in R; an early close by a head (or the random control) pays
-    ``extra_bps`` on top (its market exit replaces the declared bracket exit), the declared exit never does."""
-    def fn(sym: str, t, hold_bars: int, early: bool) -> Optional[float]:
-        return trade_cost_r(float(t.entry), float(t.risk), costs.get(sym), hold_bars, bar_h, extra_bps if early else 0.0)
+    """(symbol, trade, hold_bars, early) -> cost in R; an early market exit by a head (or the random control) pays
+    ``extra_bps`` on top (it replaces the declared bracket exit), the declared exit never does. ``early`` may be a float
+    weight in [0, 1]: the share of the position that left early (partial50 = 0.5)."""
+    def fn(sym: str, t, hold_bars: float, early) -> Optional[float]:
+        return trade_cost_r(float(t.entry), float(t.risk), costs.get(sym), hold_bars, bar_h, extra_bps * float(early))
     return fn
+
+
+# D7 v3 build B1 (docs/research/d7-active-management-diagnosis-2026-11-28.md § 3): the SAME head signal (or random age)
+# applied as an action that KEEPS the position open. "close" is the D8 exit-now replay, unchanged.
+ACTION_MODES = ("close", "partial50", "be_tighten")
+
+
+def apply_action(mode: str, df, t, i: int) -> tuple:
+    """The trade's R under ``mode`` acted at bar ``i`` (entry_index < i <= exit_index), from the candles and the declared
+    trade alone. Returns (r, hold_bars for funding, early-exit weight for the extra-bps charge).
+    - close: exit the whole position at bar i's close (the exit-now replay).
+    - partial50: half exits at bar i's close, the other half rides the declared exit (its rules do not depend on size).
+      Fee + slippage are proportional to notional, so the total round-trip cost is unchanged; funding is the average hold.
+    - be_tighten: the stop moves to the entry price at bar i's close. A later bar (i+1 .. exit_index) that reaches entry
+      exits there (at the bar's open when it gaps past entry); otherwise the declared exit stands. Valid because a bar
+      before exit_index that reaches entry proves the declared trail was at or below entry (else the trade had already
+      exited), and on the exit bar a declared loss (r < 0) means the price crossed entry first or gapped through it."""
+    is_long = t.direction == "long"
+    risk, entry = float(t.risk), float(t.entry)
+    hold_decl = int(t.exit_index) - int(t.entry_index)
+    if mode == "close":
+        close = float(df["close"].iloc[i])
+        return ((close - entry) if is_long else (entry - close)) / risk, i - int(t.entry_index), 1.0
+    if mode == "partial50":
+        close = float(df["close"].iloc[i])
+        r_i = ((close - entry) if is_long else (entry - close)) / risk
+        return 0.5 * r_i + 0.5 * float(t.r_multiple), 0.5 * (i - int(t.entry_index)) + 0.5 * hold_decl, 0.5
+    if mode == "be_tighten":
+        last = int(t.exit_index)
+        for j in range(i + 1, last + 1):
+            o, lo, hi = float(df["open"].iloc[j]), float(df["low"].iloc[j]), float(df["high"].iloc[j])
+            touched = lo <= entry if is_long else hi >= entry
+            if not touched or (j == last and float(t.r_multiple) >= 0):
+                continue
+            gap = (o < entry) if is_long else (o > entry)
+            r = (((o - entry) if is_long else (entry - o)) / risk) if gap else 0.0
+            return max(r, float(t.r_multiple)) if j == last else r, j - int(t.entry_index), 1.0
+        return float(t.r_multiple), hold_decl, 0.0
+    raise ValueError(f"unknown action mode {mode!r} (one of {ACTION_MODES})")
 
 
 def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) -> List[Dict[str, Any]]:
@@ -320,6 +360,7 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
     bar_h = _bar_hours(getattr(a, "timeframe", "1h"))
     extra_bps = float(getattr(a, "head_close_extra_bps", 0.0) or 0.0)
     cfn = _cost_fn(costs, bar_h, extra_bps)
+    mode = getattr(a, "action_mode", "close") or "close"
     for strategy, symbol in legs:
         harness = _load_harness()
         costs[symbol] = _apply_venue_cost_policy(harness, symbol)
@@ -374,23 +415,28 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
                    "hold_bars_declared": hold_decl, "cost_baseline_r": cfn(x[2], t, hold_decl, False)}
             for arm in per_arm:
                 pr = per_arm[arm][i]
-                hb = (int(pr["exit_bar_index"]) - int(t.entry_index)) if pr.get("exit_head_fired") else hold_decl
+                if pr.get("exit_head_fired"):
+                    r_a, hb, w = apply_action(mode, x[3], t, int(pr["exit_bar_index"]))
+                    rec[f"r_{arm}"] = float(r_a)        # == the replay's replayed_r when mode is 'close'
+                else:
+                    hb, w = hold_decl, 0.0
                 rec[f"hold_bars_{arm}"] = hb
-                rec[f"cost_r_{arm}"] = cfn(x[2], t, hb, bool(pr.get("exit_head_fired")))
+                rec[f"cost_r_{arm}"] = cfn(x[2], t, hb, w)
             recs.append(rec)
         f.update({"read_state": "measured", "arms_trained": sorted(per_arm),
                   "n_fired": {arm: sum(1 for r in per_arm[arm] if r["exit_head_fired"]) for arm in per_arm}})
         if a.random_control > 0:
-            ctl_folds.append(_causal_random_fold(test, per_arm[CHAMPION], a.random_control, seed=1000 + fd["index"]))
+            ctl_folds.append(_causal_random_fold(test, per_arm[CHAMPION], a.random_control, seed=1000 + fd["index"],
+                                                 mode=mode))
             # the SAME draws (same seed) priced net of cost: a random early close also saves funding and pays extra_bps
             ctl_net_folds.append(_causal_random_fold(test, per_arm[CHAMPION], a.random_control, seed=1000 + fd["index"],
-                                                     cost_fn=cfn))
+                                                     cost_fn=cfn, mode=mode))
         folds.append(f)
         print(json.dumps({"pooled": True, **{k: f[k] for k in ("fold_index", "n_test_trades", "n_fired")}}), flush=True)
     pooled = {"leg": "POOLED", "symbol": "*", "read_state": "measured" if recs else "unestablishable",
               "n_total_trades": len(pool), "block_n": block_n, "folds": folds, "records": recs}
     if a.random_control > 0 and recs:
-        pooled["random_control"] = _causal_random_summary(recs, ctl_folds, a.random_control)
+        pooled["random_control"] = _causal_random_summary(recs, ctl_folds, a.random_control) | {"action_mode": mode}
         net = _causal_random_summary_net(recs, ctl_net_folds, a.random_control)
         if net is not None:
             pooled["random_control"]["net"] = net | {"head_close_extra_bps": extra_bps, "bar_hours": bar_h,
@@ -399,7 +445,7 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
     return out_legs
 
 
-def _causal_random_fold(test: list, champ: List[dict], draws: int, seed: int, cost_fn=None) -> List[float]:
+def _causal_random_fold(test: list, champ: List[dict], draws: int, seed: int, cost_fn=None, mode: str = "close") -> List[float]:
     """CAUSAL matched random-exit control for one fold (the AM v2 lesson: c7e3-05's control placed actions with exit-time
     knowledge, docs/reviews/2026-11-25-weekly-walkthrough.md). Each draw picks as many test trades as the champion head
     closed in this fold; each picked trade gets an age k sampled from the head's close AGES in this fold (a fold-level
@@ -419,11 +465,10 @@ def _causal_random_fold(test: list, champ: List[dict], draws: int, seed: int, co
             _ts, _leg, _sym, df, t = test[j]
             i = t.entry_index + 1 + rng.choice(ages)
             if i <= t.exit_index:
-                close = float(df["close"].iloc[i])
-                r = ((close - t.entry) if t.direction == "long" else (t.entry - close)) / t.risk
+                r, hb, w = apply_action(mode, df, t, i)      # B1: the same action the head takes, at a random age
                 d = r - float(t.r_multiple)
                 if cost_fn is not None:
-                    c_new = cost_fn(_sym, t, i - int(t.entry_index), True)
+                    c_new = cost_fn(_sym, t, hb, w)
                     c_old = cost_fn(_sym, t, int(t.exit_index) - int(t.entry_index), False)
                     d -= (c_new - c_old) if (c_new is not None and c_old is not None) else 0.0
                 tot += d
@@ -488,6 +533,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="calendar folds on the POOLED entry times of every leg (run_pooled), not per leg")
     ap.add_argument("--head-close-extra-bps", dest="head_close_extra_bps", type=float, default=0.0,
                     help="pooled mode (B2): extra bps charged on every head / random early close on top of the venue cost policy")
+    ap.add_argument("--action-mode", dest="action_mode", choices=ACTION_MODES, default="close",
+                    help="pooled mode (B1): what a head fire (and each causal random draw) does: close all, partial50, be_tighten")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:

@@ -134,3 +134,54 @@ def test_exit_now_judge_net_basis():
     assert K.exit_now_verdict(mk(0.06, {"n_oos": 9000, "head_mean_net_dr_per_trade": 0.07, "control_p95": 0.01}), a)["verdict"] == "pass"
     assert K.exit_now_verdict(mk(0.06, None), a)["verdict"] == "indeterminate"
     assert K.exit_now_verdict(mk(0.06, None), SimpleNamespace(n_floor=3000, pass_dr=0.05))["verdict"] == "pass"   # default gross unchanged
+
+
+# ---- B1 (D7 v3): keep-open action modes ---------------------------------------------------------------------------------
+def _ohlc(rows):
+    import pandas as pd
+    return pd.DataFrame(rows, columns=["open", "high", "low", "close"])
+
+
+def _T(e, x, r, entry=100.0, risk=2.0, d="long"):
+    return SimpleNamespace(entry_index=e, exit_index=x, entry=entry, risk=risk, direction=d, r_multiple=r)
+
+
+def test_apply_action_close_and_partial():
+    import exit_head_label_bakeoff as L
+    df = _ohlc([(100, 101, 99, 100)] * 3 + [(103, 105, 102, 104)] + [(100, 101, 99, 100)] * 6)
+    t = _T(0, 9, -1.0)
+    assert L.apply_action("close", df, t, 3) == (2.0, 3, 1.0)                 # (104-100)/2
+    r, hb, w = L.apply_action("partial50", df, t, 3)
+    assert abs(r - (0.5 * 2.0 + 0.5 * -1.0)) < 1e-12 and hb == 0.5 * 3 + 0.5 * 9 and w == 0.5
+
+
+def test_apply_action_be_tighten_paths():
+    import exit_head_label_bakeoff as L
+    # long, entry 100: after the fire at bar 3 the price returns to 100 at bar 5 -> exit at breakeven (R 0), hold 5
+    df = _ohlc([(100, 101, 99, 100)] * 3 + [(103, 105, 102, 104), (104, 106, 103, 105), (102, 103, 99.5, 101)] + [(98, 99, 96, 97)] * 4)
+    assert L.apply_action("be_tighten", df, _T(0, 9, -1.0), 3) == (0.0, 5, 1.0)
+    # gap through entry at bar 5's open 98 -> exit at the open: (98-100)/2 = -1.0 ... but never worse than the declared loss
+    df2 = _ohlc([(100, 101, 99, 100)] * 3 + [(103, 105, 102, 104), (104, 106, 103, 105), (98, 99, 97, 98)] + [(98, 99, 96, 97)] * 4)
+    assert L.apply_action("be_tighten", df2, _T(0, 9, -1.5), 3) == (-1.0, 5, 1.0)
+    # never returns to entry before the declared (profitable) exit -> the declared exit stands, no early-exit charge
+    df3 = _ohlc([(100, 101, 99, 100)] * 3 + [(103, 105, 102, 104)] * 7)
+    assert L.apply_action("be_tighten", df3, _T(0, 9, 1.8), 3) == (1.8, 9, 0.0)
+    # short mirror: entry 100, price rises back to 100 at bar 4
+    df4 = _ohlc([(100, 101, 99, 100)] * 3 + [(97, 98, 96, 97), (99, 100.5, 98, 100)] + [(101, 102, 100, 101)] * 5)
+    assert L.apply_action("be_tighten", df4, _T(0, 9, -1.0, d="short"), 3) == (0.0, 4, 1.0)
+    try:
+        L.apply_action("nope", df, _T(0, 9, 0.0), 3)
+        raise AssertionError("an unknown mode must raise")
+    except ValueError:
+        pass
+
+
+def test_causal_random_control_applies_the_same_action():
+    import exit_head_label_bakeoff as L
+    df = _ohlc([(100 + i, 101 + i, 99 + i, 100 + i) for i in range(50)])
+    T = lambda e, x, r: SimpleNamespace(entry_index=e, exit_index=x, entry=100.0 + e + 1, risk=1.0, direction="long", r_multiple=r)  # noqa: E731
+    test = [(0, "L", "S", df, T(0, 3, 9.0)), (0, "L", "S", df, T(10, 40, 2.0))]
+    champ = [{"exit_head_fired": False}, {"exit_head_fired": True, "exit_bar_index": 16}]
+    part = L._causal_random_fold(test, champ, draws=200, seed=1, mode="partial50")
+    # trade 2 at bar 16: close 116 -> r 5.0; partial = 0.5*5 + 0.5*2 = 3.5 vs declared 2.0 -> +1.5
+    assert set(round(x, 6) for x in part) <= {0.0, 1.5} and 1.5 in part
