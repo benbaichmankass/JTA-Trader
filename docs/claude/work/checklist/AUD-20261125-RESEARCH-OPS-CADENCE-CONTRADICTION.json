@@ -1,7 +1,7 @@
 {
   "id": "AUD-20261125-RESEARCH-OPS-CADENCE-CONTRADICTION",
   "title": "research_ops_age_h SLO (threshold 8 h, scripts/research/research_slo.yaml) and CLAUDE.md / research-ops SKILL.md say research-ops runs 4x/day, but the live routine trig_01CY11WsVqyuq6oqdU2eAa2e fires once a day (47 14 * * *, citing operator 2026-11-17 'keep the routine on Sonnet at once a day'); the SLO is therefore red by construction ~16 h of every 24 and AUD-20261111-RESEARCH-OPS-NO-RECORD can never meet its clears_when",
-  "state": "landed_unproven",
+  "state": "done",
   "owner": "manager",
   "lane": null,
   "model": null,
@@ -14,15 +14,15 @@
   "prs": [],
   "blocked_on": [],
   "due_by": "2026-11-27",
-  "note": "[2026-11-25 20:02Z housekeeping lane] #28887 MERGED (threshold 8->26 h in research_slo.yaml with the 2026-11-17 operator quote and measured pass dates; '4x/day' wording changed in CLAUDE.md and 6 skills/docs). Merged, not yet observed. [2026-11-25 housekeeping lane] fix in PR #28887 (research_ops_age_h 8h->26h in research_slo.yaml with the operator 2026-11-17 quote + measured pass dates; '4x/day' wording changed in CLAUDE.md and 6 skills/docs). Closes when #28887 merges and the next research SLO read shows research_ops_age_h within 26h. WEEKLY-AUDIT-2026-11-25 Layer 0 root cause of a call stalled 3 audits. research_ops_age_h red on 4 of 7 days' last runs (comms/research/health 11-19..11-25). The once-a-day directive is quoted in the trigger prompt; no record on main found (grep). DECISION for the manager (record the operator's words on main, then one of): (a) cadence is once daily -> set research_ops_age_h threshold 26 and fix CLAUDE.md:246 + research-ops SKILL.md description; (b) restore 4x/day. next_action: ask_operator only if the 11-17 words are not on record. CHECK {command: research_slo.py latest, rule: research_ops_age_h breaches only when a scheduled pass is missed, resolves_when: 3 days green}.",
+  "note": "[2026-11-25 20:02Z housekeeping lane] #28887 MERGED (threshold 8->26 h in research_slo.yaml with the 2026-11-17 operator quote and measured pass dates; '4x/day' wording changed in CLAUDE.md and 6 skills/docs). Merged, not yet observed. [2026-11-25 housekeeping lane] fix in PR #28887 (research_ops_age_h 8h->26h in research_slo.yaml with the operator 2026-11-17 quote + measured pass dates; '4x/day' wording changed in CLAUDE.md and 6 skills/docs). Closes when #28887 merges and the next research SLO read shows research_ops_age_h within 26h. WEEKLY-AUDIT-2026-11-25 Layer 0 root cause of a call stalled 3 audits. research_ops_age_h red on 4 of 7 days' last runs (comms/research/health 11-19..11-25). The once-a-day directive is quoted in the trigger prompt; no record on main found (grep). DECISION for the manager (record the operator's words on main, then one of): (a) cadence is once daily -> set research_ops_age_h threshold 26 and fix CLAUDE.md:246 + research-ops SKILL.md description; (b) restore 4x/day. next_action: ask_operator only if the 11-17 words are not on record. CHECK {command: research_slo.py latest, rule: research_ops_age_h breaches only when a scheduled pass is missed, resolves_when: 3 days green}. CLOSE EVIDENCE 2026-11-28 ~08:00Z (am:OPS backlog drain, read-only, origin/main). Closing observation: research_ops_age_h reads under 26 h on the next research SLO read after the 11-26 14:47Z pass. scripts/research/research_slo.yaml on main carries threshold 26 for research_ops_age_h (comment: 8 -> 26 on 2026-11-25, AUD-20261125-RESEARCH-OPS-CADENCE-CONTRADICTION, once-a-day cadence quoted from the operator 2026-11-17). comms/research/health/2026-11-27.json: research_ops_age_h state ok, value 7.8, op <=, threshold 26 (newest pass record 20261127T1510Z.json). comms/research/health/2026-11-28.json: state ok, value 16.3, threshold 26, same newest record. So the SLO reads green on two consecutive daily reads against the 26 h threshold. Population: the two health files named; not a full week.",
   "observation": {
     "due_by": "2026-11-27",
     "how_to_check": "python3 scripts/research/research_slo.py (research_ops_age_h fact) or comms/research/health/<date>.json",
     "what": "research_ops_age_h reads under 26 h on the next research SLO read, after the 11-26 14:47Z pass"
   },
   "phase": null,
-  "updated_at": "2026-11-25T20:02:05Z",
-  "updated_by": "session_01AFoLuL7uPCnQRukaQVwLHS",
+  "updated_at": "2026-11-28T07:53:59Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA",
   "writeback": {
     "arch": "none: no architecture change",
     "roadmap": "none: SLO threshold and wording only"

@@ -546,6 +546,8 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/claude/work/handoffs/2026-11-27-26a-to-27a.md` | history | historical | — | 2026-11-27 | `dir:handoffs-record-manager-transitions / dir:record-of-a-completed-session` | — |
 | `docs/claude/work/handoffs/2026-11-28-27a-to-28a.md` | history | historical | — | 2026-11-28 | `dir:handoffs-record-manager-transitions / dir:record-of-a-completed-session` | — |
 | `docs/claude/work/handoffs/2026-11-28-28a-to-new.md` | history | historical | — | 2026-11-28 | `dir:handoffs-record-manager-transitions / dir:record-of-a-completed-session` | — |
+| `docs/claude/work/handoffs/2026-11-28-28b-to-new.md` | history | historical | — | 2026-11-28 | `dir:handoffs-record-manager-transitions / dir:record-of-a-completed-session` | — |
+| `docs/claude/work/handoffs/2026-11-28-28c-to-new.md` | history | historical | — | 2026-11-28 | `dir:handoffs-record-manager-transitions / dir:record-of-a-completed-session` | — |
 | `docs/claude/work/triage-2026-09-28.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/claude/workplan.md` | plan | historical | — | 2026-09-07 | `name:workplan-is-a-forward-commitment / mi159:plan-status-header:historical` | — |
 | `docs/cross-asset-regime-conviction-DESIGN.md` | architecture | unknown | — | never | `name:design-declares-a-contract / not-assessed` | — |
@@ -619,6 +621,9 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/pitch/jta-trader-pitch-deck.md` | unknown | live | — | 2026-11-04 | `not-assessed / read:PITCH-DECK-lane-authored-it-2026-11-04-generated-from-files` | JTA Trader pitch deck: markdown source and speaker notes (generated) |
 | `docs/plans/1h-survivor-promotion-proposals-2026-11-12.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/plans/COMPUTE-ALLOCATION-2026-11-03.md` | plan | unknown | — | never | `read:compute-allocation-design-forward-build-plan / not-assessed` | — |
+| `docs/plans/compute-topology-design-2026-11-28.md` | plan | unknown | — | never | `read:compute-topology-design-retire-trainer-relieve-live / not-assessed` | — |
+| `docs/plans/s0b-trader-webapi-profile-2026-11-28.md` | plan | unknown | — | never | `read:s0b-trader-webapi-profile-first-pass / not-assessed` | — |
+| `docs/plans/s3-off-trainer-dataset-build-2026-11-28.md` | plan | unknown | — | never | `read:s3-off-trainer-dataset-build-design / not-assessed` | — |
 | `docs/plans/COMPUTE-ARCH-REVIEW-2026-10-13.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/plans/COMPUTE-KAGGLE-GPU-PILOT-2026-10-13.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/plans/DATA-EXPLORER-SPA-HANDOFF.md` | history | historical | — | 2026-10-13 | `name:record-of-a-past-state / dir:record-of-a-completed-session` | — |
@@ -1096,6 +1101,8 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/research/ml-entry-new-information-classes-2026-11-27.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-entry-promotion-rule-2026-11-06.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-entry-prop-gate-2026-11-02/RESULT.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
+| `docs/research/ml-entry-redesign-2026-11-28.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
+| `docs/research/d7-active-management-diagnosis-2026-11-28.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-entry-review-2026-11-24.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-entry-side-by-fold-2026-11-23.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-feature-inventory-2026-11-01.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |

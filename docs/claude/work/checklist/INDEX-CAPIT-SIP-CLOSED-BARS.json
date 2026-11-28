@@ -1,0 +1,33 @@
+{
+  "id": "INDEX-CAPIT-SIP-CLOSED-BARS",
+  "title": "index_capitulation_1x: read CLOSED daily bars from Alpaca SIP, IEX only for the forming entry price (feed option B)",
+  "state": "done",
+  "owner": "manager",
+  "lane": "session_01AFoLuLHXpWc4QwQ9CS4jix",
+  "model": "claude-opus-5-5",
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "follow-up of INDEX-CAPIT-1X-LEG (map with it at the next weekly pass)",
+  "ceiling_usd": 20,
+  "spend_usd": null,
+  "prs": [
+    28884
+  ],
+  "blocked_on": [],
+  "due_by": "2026-12-02",
+  "note": "OBSERVED 11-27 RTH: /api/diag/audit_query event=index_capitulation_1x_eval since 14:00Z returned 103 rows, ALL signal_feed=sip_closed (0 iex_fallback). Reason no_signal_on_last_closed_bar on all 103 (no capitulation setup today), with a regime stamp on each row. The first RTH evaluation ran across the symbol set from ~14:40Z.",
+  "observation": {
+    "due_by": "2026-11-27T16:00Z",
+    "what": "first index_capitulation_1x_eval rows in US RTH after deploy carry signal_feed=sip_closed (closes VM key-pair entitlement (b)); iex_fallback:sip_could_not_look = VM pair refused, leg stays on IEX"
+  },
+  "observe": {
+    "how": "scripts/ops/diag_fetch.sh /api/diag/audit_query on table signals, event=index_capitulation_1x_eval, since 2026-11-27T14:30Z; count rows by signal_feed. sip_closed => done; iex_fallback:sip_could_not_look => VM key pair refused for SIP (leg stays on IEX), wake manager",
+    "when": "2026-11-27T14:45Z (first US RTH session after deploy; Thu 11-26 closed)"
+  },
+  "phase": "W48",
+  "updated_at": "2026-11-27T14:43:54Z",
+  "updated_by": "Manager Session 2026-11-26a",
+  "week_lane": "surge"
+}

@@ -441,6 +441,10 @@ def build_record(name: str, cfg: Dict[str, Any], *, workdir: str,
         "path_stats": None,
         "cost_stack": None,
         "net_r_oos_fee_only": None,
+        # REPORT-ONLY (row COST-STACK-MARKOUT-TERM, operator 2026-11-25 Q5): net_r_oos with the unseen +1 h markout term charged beside it.
+        # Nothing grades on it; None until measured, never a guessed 0.
+        "net_r_oos_markout_adjusted": None,
+        "markout_adjustment": None,
         "decision_rule": None,
         # ⚠️ We did NOT establish where this leg's parameters came from. If they
         # were tuned on this same history the pooled number is optimistic, and no
@@ -562,6 +566,11 @@ def build_record(name: str, cfg: Dict[str, Any], *, workdir: str,
     fee_only = [t.get("net_r_fee_only") for t in trades]
     if all(isinstance(v, (int, float)) for v in fee_only) and fee_only:
         rec["net_r_oos_fee_only"] = round(sum(fee_only), 4)
+    try:
+        import markout_adjust  # scripts/research: the pooled +1 h gap of RQ-20261118-a5b3-03, charged per trade; REPORT-ONLY
+        rec.update(markout_adjust.adjust(trades))
+    except Exception as exc:  # noqa: BLE001 -- a report-only extra must never break the evidence record it sits beside
+        rec["markout_adjustment"] = {"read_state": "could_not_compute", "error": f"{type(exc).__name__}: {str(exc)[:120]}", "report_only": True}
 
     # C4 — the rule registered above, BEFORE this run, graded against what was
     # just measured. Never computed unless coverage_state is actually

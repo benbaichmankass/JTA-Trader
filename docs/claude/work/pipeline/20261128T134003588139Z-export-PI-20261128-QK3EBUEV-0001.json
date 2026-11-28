@@ -1,0 +1,15 @@
+{
+  "due_when": {
+    "due_date": "2027-06-01",
+    "kind": "date"
+  },
+  "id": "PI-20261128-QK3EBUEV-0001",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "session",
+    "ref": "lane ML-PRIMARY session_01AFoLuLpCY5gABbqk3EBUeV 2026-11-28 ~02:45Z, closing AM-HEADS-ARTIFACT-REMATERIALISE",
+    "rerun": "Read research/queue/RQ-20261126-c7e5-01.yaml choices_where_the_design_memo_is_silent 'HEADS CHAIN'. Then: gh api repos/<repo>/actions/runs/45384292963/artifacts (am-heads-45384292963 expired after 2026-12-24) and check am-action-value.yml still has the labels_run_id / labels_prefix / head_feats / heads_corpus_sha inputs."
+  },
+  "state": "queued",
+  "what": "RQ-20261126-c7e5-01 (AM Q10 one-leg OOT grade, ict_scalp_5m BTCUSDT, not_before 2027-06-15) cannot dispatch as written: its run.inputs rebuild the value models from am-heads-45384292963, which expires 2026-12-24, so the dispatcher's automatic dispatch fails at the heads download. The fix is PROVEN (AM-HEADS-ARTIFACT-REMATERIALISE): a 2-dispatch chain rebuilds the heads byte-identical (72/72 model files; cf-bar-labels 46094810889 -> am-action-value heads_only 46097406646). Recipe is in the unit's 'HEADS CHAIN' run note. Run the chain between 2027-06-01 and 06-15."
+}

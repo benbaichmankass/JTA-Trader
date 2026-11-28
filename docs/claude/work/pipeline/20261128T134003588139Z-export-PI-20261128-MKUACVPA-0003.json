@@ -1,0 +1,15 @@
+{
+  "due_when": {
+    "due_date": "2026-12-03",
+    "kind": "date"
+  },
+  "id": "PI-20261128-MKUACVPA-0003",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "session",
+    "ref": "am:OPS session_01AFoLuJuDcYdZt3MkUAcvPA 2026-11-28 ~06:45Z, on Manager 28b/28a's ask after the security-watch alerts; evidence on issue #29686",
+    "rerun": "Read https://github.com/benbaichmankass/JTA-Trader/issues/29686 (bot comment: snap-units-report output), or dispatch system-actions snap-units-report again (issue labelled system-action, body 'action: snap-units-report'); then read scripts/ops/security_watch.py _expected_systemd and load_receipt."
+  },
+  "state": "queued",
+  "what": "security_watch.py (scripts/ops/security_watch.py, _expected_systemd L311-317; alert text L368-372) pages on every snapd refresh: it flags any new /etc/systemd/system file that is not a deploy/ copy or an installer-receipt hash, so each snap-<name>-<rev>.mount that snapd writes alerts once (snap-core22-3130.mount 2026-11-27 05:59Z, snap-snapd-28331.mount 2026-11-28 05:49Z). MEASURED 2026-11-28 via system-action snap-units-report (issue #29686, run 46117351594, ict-bot-arm): all 11 snap-*.mount units have the identical snapd-generated shape (Description 'Mount unit for <name>, revision N', What=/var/lib/snapd/snaps/<name>_N.snap, Where=/snap/<name>/N, Type=squashfs); for snapd 28331 the What= snap exists, the revision is the active one in `snap list --all`, and the unit mtime (05:44:43) is inside snap change 25 'Auto-refresh snap snapd' Done 05:44 UTC; for core22 3130 the What= snap exists and is the active revision, but `snap changes` lists only change 25 (older changes are pruned) so the 11-27 refresh row is NOT visible: core22 3130 is corroborated, not confirmed. FIX SHAPE (Tier 1 monitoring read path): treat a NEW snap-*.mount unit as an installer receipt only when ALL hold: file text matches the snapd template exactly (Description/What=/Where=/Type=squashfs/Options), What= names /var/lib/snapd/snaps/<name>_<rev>.snap, that file exists with mtime within a few seconds of the unit's, and `snap list --all` lists <name> at <rev> (do NOT key on `snap changes`: it prunes). Anything that fails any condition still alerts. Add tests with the 11 real units as positives and negatives (edited What=, missing snap file, rev not in snap list, extra [Service] lines). Do not suppress by filename pattern alone."
+}
