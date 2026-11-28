@@ -478,6 +478,22 @@ def _causal_random_fold(test: list, champ: List[dict], draws: int, seed: int, co
     return sums
 
 
+def _folds_positive(recs: List[dict], arm: str, net: bool = False) -> Dict[str, int]:
+    """Per pooled fold, is the head-under-test's mean dR (net of cost when ``net``) > 0? {"positive": k, "folds": n}."""
+    by: Dict[Any, List[float]] = {}
+    for r in recs:
+        d = (r[f"r_{arm}"] - r["baseline_r"]) if not net else \
+            ((r[f"r_{arm}"] - r[f"cost_r_{arm}"]) - (r["baseline_r"] - r["cost_baseline_r"]))
+        by.setdefault(r.get("fold"), []).append(d)
+    return {"positive": sum(1 for v in by.values() if v and sum(v) / len(v) > 0), "folds": len(by)}
+
+
+def _quantiles(ctl: List[float]) -> Dict[str, float]:
+    """Upper quantiles of the sorted control distribution a judge may gate on (0.95 default; 0.975 = Sidak for 2 arms)."""
+    q = lambda p: ctl[min(len(ctl) - 1, int(p * len(ctl)))]   # noqa: E731
+    return {k: round(q(float(k)), 5) for k in ("0.95", "0.975", "0.99")}
+
+
 def _causal_random_summary(recs: List[dict], ctl_folds: List[List[float]], draws: int, arm: str = CHAMPION) -> Dict[str, Any]:
     """Head mean dR per trade (the head-under-test replay minus declared, every OOS trade) vs the causal control's distribution."""
     n = len(recs)
@@ -486,6 +502,7 @@ def _causal_random_summary(recs: List[dict], ctl_folds: List[List[float]], draws
     q = lambda p: ctl[min(len(ctl) - 1, int(p * len(ctl)))]   # noqa: E731
     return {"n_oos": n, "draws": draws, "head_mean_dr_per_trade": round(head, 5), "control_p50": round(q(0.5), 5),
             "control_p95": round(q(0.95), 5), "head_beats_share": round(sum(1 for c in ctl if head > c) / len(ctl), 4),
+            "control_quantiles": _quantiles(ctl), "folds_positive": _folds_positive(recs, arm),
             "design": "causal: per fold, matched count of trades closed at an age drawn from the head's fold-level close ages; "
                       "a trade shorter than the age keeps its declared exit"}
 
@@ -503,7 +520,8 @@ def _causal_random_summary_net(recs: List[dict], ctl_folds: List[List[float]], d
     fired = sum(1 for r in recs if r.get(f"fired_{arm}"))
     return {"n_oos": n, "draws": draws, "head_mean_net_dr_per_trade": round(head, 5), "control_p50": round(q(0.5), 5),
             "control_p95": round(q(0.95), 5), "head_beats_share": round(sum(1 for c in ctl if head > c) / len(ctl), 4),
-            "head_fire_share": round(fired / n, 4),
+            "head_fire_share": round(fired / n, 4), "control_quantiles": _quantiles(ctl),
+            "folds_positive": _folds_positive(recs, arm, net=True),
             "mean_cost_baseline_r": round(sum(r["cost_baseline_r"] for r in recs) / n, 5),
             "mean_cost_head_r": round(sum(r[f"cost_r_{arm}"] for r in recs) / n, 5)}
 

@@ -1,0 +1,209 @@
+{
+  "leg": "trend_donchian_1h",
+  "label": "stage0_edge_confirmed",
+  "grade": {
+    "verdict": "pass",
+    "label": "stage0_edge_confirmed",
+    "boundary": "2025-08-25 00:00:00+00:00",
+    "end": "2026-11-27 23:00:00+00:00",
+    "discovery": {
+      "n": 633,
+      "net_r": 37.6266,
+      "expectancy_r": 0.0594,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-24 00:00:00+00:00",
+          "end": "2022-11-01 12:00:00+00:00",
+          "trades": 154,
+          "net_r": 17.9936
+        },
+        {
+          "fold": 2,
+          "start": "2022-11-01 12:00:00+00:00",
+          "end": "2023-10-10 00:00:00+00:00",
+          "trades": 148,
+          "net_r": -7.4239
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-10 00:00:00+00:00",
+          "end": "2024-09-16 12:00:00+00:00",
+          "trades": 155,
+          "net_r": 10.7044
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-16 12:00:00+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 176,
+          "net_r": 16.3525
+        }
+      ],
+      "folds_positive": 3
+    },
+    "holdout": {
+      "n": 209,
+      "net_r": 2.261,
+      "expectancy_r": 0.0108
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 0,
+    "control": null,
+    "why": "discovery net_r=37.6266 on n=633, 3/4 folds; holdout net_r=2.261 on n=209"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0024,
+      "n": 842,
+      "net_r": 39.8874,
+      "net_r_fee_only": 61.0114,
+      "max_drawdown_r": 29.1893,
+      "by_outcome": {
+        "stop": 416,
+        "trail_stop": 246,
+        "take_profit": 171,
+        "timeout": 9
+      },
+      "mean_bars_held": 35.3,
+      "net_r_per_capital_day": 0.0322,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "donchian": 20,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0
+      },
+      "data_start": "2021-11-24 00:00:00+00:00",
+      "data_end": "2026-11-27 23:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-24 00:00:00+00:00",
+          "end": "2022-11-01 12:00:00+00:00",
+          "trades": 154,
+          "net_r": 17.9936
+        },
+        {
+          "fold": 2,
+          "start": "2022-11-01 12:00:00+00:00",
+          "end": "2023-10-10 00:00:00+00:00",
+          "trades": 148,
+          "net_r": -7.4239
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-10 00:00:00+00:00",
+          "end": "2024-09-16 12:00:00+00:00",
+          "trades": 155,
+          "net_r": 10.7044
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-16 12:00:00+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 176,
+          "net_r": 16.3525
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "ADAUSDT",
+        "--resample",
+        "1h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-5ea6-01/46141946414/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-5ea6-01/46141946414/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "ADAUSDT",
+      "interval": "60",
+      "resample": "1h"
+    },
+    "fold_edges": [
+      "2021-11-24 00:00:00+00:00",
+      "2022-11-01 12:00:00+00:00",
+      "2023-10-10 00:00:00+00:00",
+      "2024-09-16 12:00:00+00:00",
+      "2025-08-25 00:00:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "ADAUSDT",
+        "--resample",
+        "1h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-5ea6-01/46141946414/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-5ea6-01/46141946414/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [
+        "decision_bar"
+      ],
+      "routed_cfg_keys": []
+    }
+  }
+}
