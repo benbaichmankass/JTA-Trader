@@ -195,3 +195,13 @@ def test_third60_is_disjoint_from_bp2_and_next60():
     rest = [s for s in wide if s not in set(bp2)]
     assert th == rest[60:120]
     assert K.third60(bp2, wide[:100]) == [s for s in wide[:100] if s not in set(bp2)][60:120]   # short list -> fewer, never overlap
+
+
+def test_summaries_grade_the_named_head_arm():
+    import exit_head_label_bakeoff as L
+    recs = [{"r_holding_pays": 1.0, "r_holding_pays_neg25": 1.5, "baseline_r": 1.0, "cost_baseline_r": 0.05,
+             "cost_r_holding_pays": 0.05, "cost_r_holding_pays_neg25": 0.04, "fired_holding_pays_neg25": True}] * 2
+    assert L._causal_random_summary(recs, [[0.0] * 10], 10)["head_mean_dr_per_trade"] == 0.0
+    assert L._causal_random_summary(recs, [[0.0] * 10], 10, arm="holding_pays_neg25")["head_mean_dr_per_trade"] == 0.5
+    net = L._causal_random_summary_net(recs, [[0.0] * 10], 10, arm="holding_pays_neg25")
+    assert abs(net["head_mean_net_dr_per_trade"] - 0.51) < 1e-9 and net["head_fire_share"] == 1.0

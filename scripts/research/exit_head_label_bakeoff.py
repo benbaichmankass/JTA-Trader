@@ -361,6 +361,7 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
     extra_bps = float(getattr(a, "head_close_extra_bps", 0.0) or 0.0)
     cfn = _cost_fn(costs, bar_h, extra_bps)
     mode = getattr(a, "action_mode", "close") or "close"
+    head_arm = getattr(a, "control_arm", None) or CHAMPION   # the head under test for the random control and the judge
     for strategy, symbol in legs:
         harness = _load_harness()
         costs[symbol] = _apply_venue_cost_policy(harness, symbol)
@@ -425,19 +426,20 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
             recs.append(rec)
         f.update({"read_state": "measured", "arms_trained": sorted(per_arm),
                   "n_fired": {arm: sum(1 for r in per_arm[arm] if r["exit_head_fired"]) for arm in per_arm}})
-        if a.random_control > 0:
-            ctl_folds.append(_causal_random_fold(test, per_arm[CHAMPION], a.random_control, seed=1000 + fd["index"],
+        if a.random_control > 0 and head_arm in per_arm:
+            ctl_folds.append(_causal_random_fold(test, per_arm[head_arm], a.random_control, seed=1000 + fd["index"],
                                                  mode=mode))
             # the SAME draws (same seed) priced net of cost: a random early close also saves funding and pays extra_bps
-            ctl_net_folds.append(_causal_random_fold(test, per_arm[CHAMPION], a.random_control, seed=1000 + fd["index"],
+            ctl_net_folds.append(_causal_random_fold(test, per_arm[head_arm], a.random_control, seed=1000 + fd["index"],
                                                      cost_fn=cfn, mode=mode))
         folds.append(f)
         print(json.dumps({"pooled": True, **{k: f[k] for k in ("fold_index", "n_test_trades", "n_fired")}}), flush=True)
     pooled = {"leg": "POOLED", "symbol": "*", "read_state": "measured" if recs else "unestablishable",
               "n_total_trades": len(pool), "block_n": block_n, "folds": folds, "records": recs}
-    if a.random_control > 0 and recs:
-        pooled["random_control"] = _causal_random_summary(recs, ctl_folds, a.random_control) | {"action_mode": mode}
-        net = _causal_random_summary_net(recs, ctl_net_folds, a.random_control)
+    if a.random_control > 0 and recs and ctl_folds and all(f"r_{head_arm}" in r for r in recs):
+        pooled["random_control"] = (_causal_random_summary(recs, ctl_folds, a.random_control, arm=head_arm)
+                                    | {"action_mode": mode, "head_arm": head_arm})
+        net = _causal_random_summary_net(recs, ctl_net_folds, a.random_control, arm=head_arm)
         if net is not None:
             pooled["random_control"]["net"] = net | {"head_close_extra_bps": extra_bps, "bar_hours": bar_h,
                                                      "cost_basis": {k: costs[k] for k in sorted(costs)}}
@@ -476,10 +478,10 @@ def _causal_random_fold(test: list, champ: List[dict], draws: int, seed: int, co
     return sums
 
 
-def _causal_random_summary(recs: List[dict], ctl_folds: List[List[float]], draws: int) -> Dict[str, Any]:
-    """Head mean dR per trade (champion replay minus declared, every OOS trade) vs the causal control's distribution."""
+def _causal_random_summary(recs: List[dict], ctl_folds: List[List[float]], draws: int, arm: str = CHAMPION) -> Dict[str, Any]:
+    """Head mean dR per trade (the head-under-test replay minus declared, every OOS trade) vs the causal control's distribution."""
     n = len(recs)
-    head = sum(r[f"r_{CHAMPION}"] - r["baseline_r"] for r in recs) / n
+    head = sum(r[f"r_{arm}"] - r["baseline_r"] for r in recs) / n
     ctl = sorted(sum(f[d] for f in ctl_folds) / n for d in range(draws))
     q = lambda p: ctl[min(len(ctl) - 1, int(p * len(ctl)))]   # noqa: E731
     return {"n_oos": n, "draws": draws, "head_mean_dr_per_trade": round(head, 5), "control_p50": round(q(0.5), 5),
@@ -488,21 +490,22 @@ def _causal_random_summary(recs: List[dict], ctl_folds: List[List[float]], draws
                       "a trade shorter than the age keeps its declared exit"}
 
 
-def _causal_random_summary_net(recs: List[dict], ctl_folds: List[List[float]], draws: int) -> Optional[Dict[str, Any]]:
+def _causal_random_summary_net(recs: List[dict], ctl_folds: List[List[float]], draws: int,
+                               arm: str = CHAMPION) -> Optional[Dict[str, Any]]:
     """B2: the head's mean NET dR per trade ((champion replay - its cost) - (declared - declared cost)) vs the same causal
     draws priced net. None when any record lacks a cost (a symbol with no cost basis), so a partial net grade never exists."""
-    if not recs or not ctl_folds or any(r.get("cost_baseline_r") is None or r.get(f"cost_r_{CHAMPION}") is None for r in recs):
+    if not recs or not ctl_folds or any(r.get("cost_baseline_r") is None or r.get(f"cost_r_{arm}") is None for r in recs):
         return None
     n = len(recs)
-    head = sum((r[f"r_{CHAMPION}"] - r[f"cost_r_{CHAMPION}"]) - (r["baseline_r"] - r["cost_baseline_r"]) for r in recs) / n
+    head = sum((r[f"r_{arm}"] - r[f"cost_r_{arm}"]) - (r["baseline_r"] - r["cost_baseline_r"]) for r in recs) / n
     ctl = sorted(sum(f[d] for f in ctl_folds) / n for d in range(draws))
     q = lambda p: ctl[min(len(ctl) - 1, int(p * len(ctl)))]   # noqa: E731
-    fired = sum(1 for r in recs if r.get(f"fired_{CHAMPION}"))
+    fired = sum(1 for r in recs if r.get(f"fired_{arm}"))
     return {"n_oos": n, "draws": draws, "head_mean_net_dr_per_trade": round(head, 5), "control_p50": round(q(0.5), 5),
             "control_p95": round(q(0.95), 5), "head_beats_share": round(sum(1 for c in ctl if head > c) / len(ctl), 4),
             "head_fire_share": round(fired / n, 4),
             "mean_cost_baseline_r": round(sum(r["cost_baseline_r"] for r in recs) / n, 5),
-            "mean_cost_head_r": round(sum(r[f"cost_r_{CHAMPION}"] for r in recs) / n, 5)}
+            "mean_cost_head_r": round(sum(r[f"cost_r_{arm}"] for r in recs) / n, 5)}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -533,6 +536,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="calendar folds on the POOLED entry times of every leg (run_pooled), not per leg")
     ap.add_argument("--head-close-extra-bps", dest="head_close_extra_bps", type=float, default=0.0,
                     help="pooled mode (B2): extra bps charged on every head / random early close on top of the venue cost policy")
+    ap.add_argument("--control-arm", dest="control_arm", default=None,
+                    help="pooled mode: the head under test for the causal random control and the exit_now judge (default the champion)")
     ap.add_argument("--action-mode", dest="action_mode", choices=ACTION_MODES, default="close",
                     help="pooled mode (B1): what a head fire (and each causal random draw) does: close all, partial50, be_tighten")
     ap.add_argument("--self-test", action="store_true")
