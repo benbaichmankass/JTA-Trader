@@ -26,3 +26,12 @@ Check and report each:
 (b) New local session: list which session tools you have (e.g. create_session, send_message, list_sessions, or the desktop app's new-session/Remote Control tools). If you can start a NEW Claude Code session on this laptop (bridge environment "Bentzi's Stuff", or a new folder C:\Home\Bentzi), start one titled "am:DESKTOP-worker-test" that runs `hostname` and reports back to you. Then tell the manager whether it worked and its session id. Do not leave it running afterwards.
 (c) Reverse link: can that worker, or you, message the manager (session_01AFoLuN4S5nEbLmXRSUcgqp) directly?
 Report the exact tool names and any refusal text, verbatim.
+
+## T005 (2026-11-28, Manager Session 2026-11-28e)
+Self-rotation and watchdog for am:DESKTOP. Operator 2026-11-28: the desktop assistant manager must "know when it's at too much context" and "create a new broker session" itself (checklist row DESKTOP-AM-BROKER).
+Build, under C:\Home\Bentzi\.broker\ (outside git):
+(a) BROKER.md: the standing brief a fresh broker reads first. It holds your role, the manager's id, the channels (SendMessage up, git inbox down), the rules, the done-list path, the listener command, and how to rotate.
+(b) Rotation: at about 60% context (check your own usage), or on degraded recall, write handoff-<n>.md (open tasks, done ids, anything in flight). Start your successor with mcp__ccd_session__start_session (local, cwd C:\Home\Bentzi, Sonnet), telling it to read BROKER.md and then the newest handoff, and to start the listener. The successor tells the manager its session id and the handoff number. You stop your listener only AFTER the successor confirms its listener is running, so no inbox sha is missed or run twice (the done list is shared).
+(c) Watchdog: a Windows Task Scheduler task that starts a fresh broker at logon and every 15 min if none is alive. Report HOW you would detect "alive" (for example a heartbeat file you touch on each listener loop, stale after 10 min) and the exact command it would run. Draft it, but do NOT register the scheduled task yet: report the exact schtasks/PowerShell command for the manager to approve first.
+(d) Do NOT rotate yet. Report (a)-(c) and wait. The rotation drill comes as T006.
+Also: list the idle worker local_b86e6368-f4a0-4ccd-af08-4232a742bb37 in your report as "awaiting operator archive".
