@@ -66,6 +66,9 @@ HEAVY_ENTRYPOINTS = [
     # D2 option A (RQ-20261119-a10d-01): a stride-1 Chronos forecast rebuild, a market_features build and two
     # LightGBM head retrains in one process; it takes the queue once and its `python -m ml` children inherit it.
     "scripts/research/fc_stride1_rebuild.py",
+    # D8 A+B serving prerequisite (RQ-20261128-d8e1-01): --export-head fits one LightGBM head on ~335k rows on the trainer; the lock is taken
+    # inside export_head() (the bake-off/replay modes of this script run off the trainer and never reach it).
+    "scripts/research/exit_head_kaggle_bakeoff.py",
 ]
 
 # Scripts that import a heavy ML library but are NOT heavy trainer jobs. Each
