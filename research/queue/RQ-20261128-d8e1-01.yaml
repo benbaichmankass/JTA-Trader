@@ -98,3 +98,9 @@ related:
 - scripts/ml/export_exit_head.py
 - scripts/research/exit_head_kaggle_bakeoff.py (--export-head)
 last_dispatched_at: '2026-11-28T21:07:34+00:00'
+rearmed_at: '2026-11-28T22:55:00+00:00'
+amendments:
+- date: '2026-11-28'
+  before_any_regraded_run: true
+  by: ML-PRIMARY
+  change: 'Run 46189967526 trained the artifact (60 symbols, 10,897 trades, 261,380 rows, ETHUSDT included) but its reload-parity gate FAILED (max abs diff 0.131) and so nothing was published to the trainer mirror (published_to null): the check, not the artifact, was wrong (it fed missing features as 0.0 where train_exit_head.matrix feeds NaN). Fixed in the export code; rule and thresholds unchanged; this unit re-runs from scratch.'

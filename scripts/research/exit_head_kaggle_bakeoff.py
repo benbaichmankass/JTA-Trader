@@ -314,7 +314,9 @@ def export_head(a, fam_dir: Path, out: Path) -> dict[str, Any]:
     X_, _y = teh.matrix(rows)
     ref = teh.train_model(rows).predict_proba(X_)[:, 1]
     booster = lgb.Booster(model_str=art["booster_txt"])
-    feats = [[float(r.get(f) or 0.0) for f in art["features"]] for r in rows]
+    # the SAME missing-value rule as train_exit_head.matrix (None -> NaN, never 0.0): a 0.0 here made the parity check disagree with the artifact on
+    # every row that has a missing feature (run 46189967526: max abs diff 0.131 over 261,380 rows, nothing published)
+    feats = [[float(r.get(f) if r.get(f) is not None else np.nan) for f in art["features"]] for r in rows]
     got = booster.predict(np.asarray(feats, dtype=float))
     maxdiff = float(np.max(np.abs(got - ref)))
     published = None
