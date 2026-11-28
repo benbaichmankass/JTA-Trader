@@ -1569,7 +1569,10 @@ def _read_ledger_path(root: Path) -> Optional[Path]:
     if canon.is_file():
         return canon
     runs = sorted(root.glob(READ_LEDGER_RUN_GLOB), key=lambda p: p.parent.name)
-    return runs[-1] if runs else None
+    print(f"mandate_resolver: no committed {READ_LEDGER_REL}; {len(runs)} run copy(ies) found", file=sys.stderr)
+    chosen = runs[-1] if runs else None   # the newest run copy; the choice is printed below and recorded as out["ledger"]
+    print(f"mandate_resolver: read ledger chosen = {chosen}", file=sys.stderr)
+    return chosen
 
 
 def _ledger_read(leg: str, hc: Dict[str, Any], root: Path) -> Dict[str, Any]:
