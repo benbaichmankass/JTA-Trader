@@ -1,0 +1,92 @@
+{
+  "verdict": "pass",
+  "read_state": "measured",
+  "population": "forming-decision legs ['qqq_pullback_1h'], each re-measured on the forming bar over its record's window (cut to the source's history where shorter, reported per leg)",
+  "n": 51,
+  "note": "every leg clears RULE-D1 on the forming bar",
+  "records": [
+    {
+      "leg": "qqq_pullback_1h",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 5.4886,
+        "n_trades_oos": 73
+      },
+      "window": [
+        "2025-06-02 15:00:00+00:00",
+        "2026-11-11 21:00:00+00:00"
+      ],
+      "requested_window": [
+        "2025-06-02 15:00:00+00:00",
+        "2026-11-11 21:00:00+00:00",
+        528
+      ],
+      "source": "alpaca iex 1Hour + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Hour",
+        "returned": {
+          "bars_first": "2025-06-02 12:00:00+00:00",
+          "bars_last": "2026-11-13 21:00:00+00:00",
+          "m1_first": "2025-06-02 12:42:00+00:00",
+          "m1_last": "2026-11-13 21:57:00+00:00"
+        },
+        "rows": {
+          "bars": 3271,
+          "m1_fetched": 149040,
+          "m1_kept": 149040
+        },
+        "alignment": {
+          "rth": {
+            "hours_compared": 2563,
+            "hours_matched": 2453,
+            "match_share": 0.9571
+          },
+          "all": {
+            "hours_compared": 3271,
+            "hours_matched": 3271,
+            "match_share": 1.0
+          },
+          "chosen": "all"
+        }
+      },
+      "verdict": "pass",
+      "read_state": "measured",
+      "n": 51,
+      "below_n_floor": null,
+      "population": "qqq_pullback_1h: Stage-0 re-measure on the FORMING bar (alpaca iex 1Hour + 1Min (equity_1m_source.build)), window read off the data ['2025-06-02 15:00:00+00:00', '2026-11-11 21:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 7.2188,
+        "n_trades_oos": 51,
+        "folds": 4,
+        "folds_positive": 2,
+        "cost_stack": {
+          "fees": 0.0,
+          "slippage": 5.0,
+          "funding": 0.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261128-fe5a-01/46193802857/evidence_runs/qqq_pullback_1h__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 51,
+          "max_drawdown_r": 11.4979,
+          "max_drawdown_at_trade": 27,
+          "final_equity_r": 7.2188,
+          "max_equity_r": 13.5354,
+          "worst_trade_r": -1.0832,
+          "best_trade_r": 9.6929,
+          "worst_day_r": -2.1042,
+          "worst_day_date": "2026-10-29",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "forming-bar net_r_oos 7.2188 over n 51 (committed closed-bar record: 5.4886 over n 73); RULE-D1 -> PASS"
+    }
+  ]
+}
