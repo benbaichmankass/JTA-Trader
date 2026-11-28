@@ -56,6 +56,10 @@ jobs:
           else
             mkdir -p ~/.ssh && chmod 700 ~/.ssh
             printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/id_rsa && chmod 600 ~/.ssh/id_rsa
+            # Run 2 (13:07Z) died with "Host key verification failed" on the ProxyJump hop (an unseeded jump-host key under BatchMode).
+            # Seed known_hosts for the JUMP host only, as vm-ib-gateway-selftest.yml does (28c: never StrictHostKeyChecking=no, and no
+            # blanket accept-new in ssh config); the gateway hop keeps the explicit accept-new command-line option below.
+            ssh-keyscan -t rsa,ecdsa,ed25519 "${LIVE_HOST}" >> ~/.ssh/known_hosts 2>/dev/null || true
             if ssh -i ~/.ssh/id_rsa -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ExitOnForwardFailure=yes \
                  -o "ProxyJump=${VM_USER}@${LIVE_HOST}" -f -N -D 127.0.0.1:1080 "${VM_USER}@${GATEWAY_HOST}" 2>/tmp/ssh.err; then
               tunnel_up=yes
