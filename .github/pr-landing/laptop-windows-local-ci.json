@@ -1,0 +1,5 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "why": "Windows portability for local CI, written and tested on the laptop node through am:DESKTOP (inbox T006). It touches src/runtime/ops_actions.py, src/runtime/trade_approvals.py and src/utils/trainer_heavy_lock.py ONLY to make the POSIX-only fcntl import optional (try/except ImportError) and to read os.geteuid via getattr. On Linux both behave byte-for-byte as before (cloud CI 134/135 guards pass; only this missing declaration failed). Plus scripts/ci/run_guards.py and guard_selftests.py (tempfile default, sys.executable on win32), the new scripts/ci/local_ci.ps1, and win32 skip markers on 2 tests. No order path, no config, no strategy logic. Held for the manager's merge (Manager Session 2026-11-28e)."
+}
