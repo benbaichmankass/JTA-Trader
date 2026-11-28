@@ -1,0 +1,21 @@
+{
+  "id": "POSITIONS-ROUTE-COLD-TIMEOUT",
+  "title": "account-broker-reconcile: GET /api/bot/positions hits curl 60s limit (0 bytes) on cold path -> nothing graded",
+  "state": "done",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "L-DESK"
+  ],
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-04",
+  "note": "MEASURED 2026-11-27 (population: today's 2 scheduled account-broker-reconcile runs; 11-25 and 11-26 = 4/4 green): both runs (08:06Z, run at 08:12Z; 21:03Z, run 46067751077) FAILED at the same step: GET /api/bot/positions, curl 60s limit, 0 bytes received, nothing graded. Manager probe 21:12Z: /api/bot/positions 16.2s cold then 0.57s warm. LIKELY CAUSE (UNVERIFIED): cold-path read after a trader/web-api restart (trader restarted 20:44Z for #29565); the 08:06Z failure's restart trigger is not established. Separate from LTR-PACKET-READ-REACH (that is the packet builder's 10s diag_fetch on venue order routes; this is a CI workflow's 60s read of positions) though both are slow-route-read-reaches-timeout. Rerun of 46067751077 requested by manager 21:13Z; outcome: PENDING (am:OPS to append). NEXT: verify cause (journal around 08:06Z + 20:44Z; time the route right after a restart), then warm-up/retry-with-longer-timeout in the workflow (Tier-1) or fix the cold path (Tier-2). RERUN OUTCOME (MEASURED 21:24Z): rerun of 46067751077 (attempt 2, started 21:13:21Z) FAILED again at the same step: 'curl: (28) Operation timed out after 60002 milliseconds with 0 bytes received' at 21:14:21Z, then 'could not read /api/bot/positions \u2014 nothing was graded'. It failed ~1 min after the manager's warm probe (0.57s at ~21:12Z), so the plain cold-path-after-restart hypothesis is WEAKENED. Untested differences: (a) the workflow calls /api/bot/positions?include_paper=true (the manager's probe URL/query is not recorded here; include_paper may be the slow variant, never cached warm); (b) GitHub-runner->Caddy path vs. the manager's path. NEXT: time the exact URL with include_paper=true from the VM and from a runner; check web-api journal around 21:13-21:14Z for a slow/blocked request. ML-PRIMARY 2026-11-27 21:50Z (WEBAPP-API-SLOW-1127), MEASURED: hypothesis (a) CONFIRMED \u2014 /positions?include_paper=true did not answer in 90 s (2/2, 21:34Z/21:35Z) while plain /positions answered in 0.6 s. Cause: _build_positions awaits one broker read per open row serially on the single-worker account lane with no deadline, and Bybit private reads from the VM currently exceed 25 s (/diag/exchange_positions timed out at 25 s on bybit_1/bybit_2/bybit_portfolio; alpaca_paper alone answered at once). Fix: PR #29591 (6 s build budget, unrealizedPnlReadState timed_out, single-flight row reads), HOLD for manager merge + pull-and-deploy. Closes when the reconcile workflow's /positions read answers inside 60 s after deploy. Open: WHY Bybit reads are slow (CPU starvation PSI ~70% vs venue) is UNVERIFIED. CLOSE EVIDENCE (2026-11-28 01:45Z): root cause was VM CPU saturation (VM-CONTROL-1127: trader+web-api re-parsed instruments.yaml/strategies.yaml on every account read/pipeline run, py-spy), not a cold-path-after-restart; fixed by #29591 (/positions 6s build budget + single-flight), #29599 (shared yaml_parse_cache), #29617 (8-worker uPnL lane), all merged+deployed. OBSERVED (gh run list, account-broker-reconcile.yml): run 46085281027 at 23:57Z = success, after failures 45963167442 (08:06Z) and 46067751077 (21:03Z, plus its rerun). Manager-reported post-fix: /positions uPnL read 20/20 at 00:28Z. CAVEAT: n=1 green scheduled run post-fix; the 08:06Z failure predates the 20:44Z restart, consistent with load not restart. Closing on that; reopen if the next scheduled runs (08:06Z, 21:03Z) fail.",
+  "phase": "LTR",
+  "updated_at": "2026-11-28T01:40:41Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}
