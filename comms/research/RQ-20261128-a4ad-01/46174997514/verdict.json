@@ -1,0 +1,545 @@
+{
+  "verdict": "fail",
+  "read_state": "measured",
+  "population": "htf_pullback_trend_2h: 370 trades in the baseline arm 'A' on BTCUSDT 2h candles 2021-11-24 00:00:00+00:00 .. 2026-11-27 22:00:00+00:00, net of fee+slippage+funding (the harness's venue-aware stack); arms ['A', 'side_long', 'side_short']; holdout boundary 2025-08-27 10:30:00+00:00 (share 0.25), selection on discovery trades only, the selected arm read once on the held-back span",
+  "n": 370,
+  "measurement": {
+    "leg": "htf_pullback_trend_2h",
+    "label": "no_discovery",
+    "grade": {
+      "verdict": "fail",
+      "label": "no_discovery",
+      "selected": null,
+      "selected_from": 2,
+      "discovery_grade": {
+        "verdict": "fail",
+        "label": "no_reachable_lever_beats_removed",
+        "baseline": "A",
+        "candidates": {
+          "side_long": {
+            "delta_net_r": -10.1636,
+            "delta_max_drawdown_r": -7.0846,
+            "fold_wins": 1,
+            "passes": false
+          },
+          "side_short": {
+            "delta_net_r": -5.1059,
+            "delta_max_drawdown_r": -11.0953,
+            "fold_wins": 2,
+            "passes": false
+          }
+        },
+        "delta_r_bar": 4.0,
+        "fold_majority": 3,
+        "n_floor": 39,
+        "control": null,
+        "why": "no candidate clears the bar: honest negative for the lever settings tested on these legs and this window -- removing those config lines is a Tier-3 proposal (not done here); it closes these CONFIGURATIONS, not the lever family (family retirement needs a review record, scripts/research/family_retirement_policy.yaml)"
+      },
+      "plan": {
+        "boundary": "2025-08-27 10:30:00+00:00",
+        "share": 0.25,
+        "baseline_n_holdout": 104,
+        "grown": false,
+        "short_at_cap": false,
+        "discovery_fold_edges": [
+          "2021-11-24 00:00:00+00:00",
+          "2022-11-02 02:37:30+00:00",
+          "2023-10-11 05:15:00+00:00",
+          "2024-09-18 07:52:30+00:00",
+          "2025-08-27 10:30:00+00:00"
+        ],
+        "straddling_excluded": {
+          "A": 1,
+          "side_long": 0,
+          "side_short": 1
+        }
+      },
+      "holdout_min_trades": 25,
+      "discovery_n_floor": 39,
+      "evaluations_on_holdout": 0,
+      "holdout": null,
+      "holdout_baseline": null,
+      "why": "the sweep rule selects no candidate on the discovery span: no candidate clears the bar: honest negative for the lever settings tested on these legs and this window -- removing those config lines is a Tier-3 proposal (not done here); it closes these CONFIGURATIONS, not the lever family (family retirement needs a review record, scripts/research/family_retirement_policy.yaml)"
+    },
+    "arms": {
+      "A": {
+        "reach_ge_6r": 0.0027,
+        "n": 370,
+        "net_r": -2.3141,
+        "net_r_fee_only": 13.0379,
+        "max_drawdown_r": 24.4519,
+        "by_outcome": {
+          "trail_stop": 221,
+          "take_profit": 52,
+          "timeout": 6,
+          "stop": 91
+        },
+        "mean_bars_held": 42.632,
+        "net_r_per_capital_day": -0.0018,
+        "cost_stack": {
+          "fee_bps_roundtrip": 11.0,
+          "slippage_bps_roundtrip": 3.0,
+          "funding_bps_per_window": 1.0
+        },
+        "params": {
+          "trend_lookback": 40,
+          "pullback_lookback": 10,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 3.0,
+          "trail_mult": 4.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2021-11-24 00:00:00+00:00",
+        "data_end": "2026-11-27 22:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-24 00:00:00+00:00",
+            "end": "2023-02-24 11:30:00+00:00",
+            "trades": 90,
+            "net_r": 0.5837
+          },
+          {
+            "fold": 2,
+            "start": "2023-02-24 11:30:00+00:00",
+            "end": "2024-05-26 23:00:00+00:00",
+            "trades": 90,
+            "net_r": -11.1902
+          },
+          {
+            "fold": 3,
+            "start": "2024-05-26 23:00:00+00:00",
+            "end": "2025-08-27 10:30:00+00:00",
+            "trades": 86,
+            "net_r": 17.579
+          },
+          {
+            "fold": 4,
+            "start": "2025-08-27 10:30:00+00:00",
+            "end": "2026-11-27 22:00:00+00:00",
+            "trades": 104,
+            "net_r": -9.2864
+          }
+        ],
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "BTCUSDT",
+          "--resample",
+          "2h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "3",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/A__bt.json",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ]
+      },
+      "side_long": {
+        "reach_ge_6r": 0.004,
+        "n": 249,
+        "net_r": -11.854,
+        "net_r_fee_only": -1.1808,
+        "max_drawdown_r": 17.3674,
+        "by_outcome": {
+          "trail_stop": 156,
+          "stop": 70,
+          "take_profit": 22,
+          "timeout": 1
+        },
+        "mean_bars_held": 38.811,
+        "net_r_per_capital_day": -0.0147,
+        "cost_stack": {
+          "fee_bps_roundtrip": 11.0,
+          "slippage_bps_roundtrip": 3.0,
+          "funding_bps_per_window": 1.0
+        },
+        "params": {
+          "trend_lookback": 40,
+          "pullback_lookback": 10,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 3.0,
+          "trail_mult": 4.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2021-11-24 00:00:00+00:00",
+        "data_end": "2026-11-27 22:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-24 00:00:00+00:00",
+            "end": "2023-02-24 11:30:00+00:00",
+            "trades": 56,
+            "net_r": -9.1034
+          },
+          {
+            "fold": 2,
+            "start": "2023-02-24 11:30:00+00:00",
+            "end": "2024-05-26 23:00:00+00:00",
+            "trades": 69,
+            "net_r": -4.0256
+          },
+          {
+            "fold": 3,
+            "start": "2024-05-26 23:00:00+00:00",
+            "end": "2025-08-27 10:30:00+00:00",
+            "trades": 62,
+            "net_r": 9.6922
+          },
+          {
+            "fold": 4,
+            "start": "2025-08-27 10:30:00+00:00",
+            "end": "2026-11-27 22:00:00+00:00",
+            "trades": 62,
+            "net_r": -8.4171
+          }
+        ],
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "BTCUSDT",
+          "--resample",
+          "2h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "3",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/side_long__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/side_long__bt.json",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0",
+          "--side-filter",
+          "long"
+        ]
+      },
+      "side_short": {
+        "reach_ge_6r": 0.0,
+        "n": 237,
+        "net_r": 4.224,
+        "net_r_fee_only": 14.1784,
+        "max_drawdown_r": 14.5724,
+        "by_outcome": {
+          "take_profit": 34,
+          "timeout": 5,
+          "trail_stop": 141,
+          "stop": 57
+        },
+        "mean_bars_held": 41.603,
+        "net_r_per_capital_day": 0.0051,
+        "cost_stack": {
+          "fee_bps_roundtrip": 11.0,
+          "slippage_bps_roundtrip": 3.0,
+          "funding_bps_per_window": 1.0
+        },
+        "params": {
+          "trend_lookback": 40,
+          "pullback_lookback": 10,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 3.0,
+          "trail_mult": 4.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2021-11-24 00:00:00+00:00",
+        "data_end": "2026-11-27 22:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-24 00:00:00+00:00",
+            "end": "2023-02-24 11:30:00+00:00",
+            "trades": 55,
+            "net_r": 4.3322
+          },
+          {
+            "fold": 2,
+            "start": "2023-02-24 11:30:00+00:00",
+            "end": "2024-05-26 23:00:00+00:00",
+            "trades": 56,
+            "net_r": -3.8083
+          },
+          {
+            "fold": 3,
+            "start": "2024-05-26 23:00:00+00:00",
+            "end": "2025-08-27 10:30:00+00:00",
+            "trades": 57,
+            "net_r": 1.3427
+          },
+          {
+            "fold": 4,
+            "start": "2025-08-27 10:30:00+00:00",
+            "end": "2026-11-27 22:00:00+00:00",
+            "trades": 69,
+            "net_r": 2.3576
+          }
+        ],
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "BTCUSDT",
+          "--resample",
+          "2h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "3",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/side_short__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/side_short__bt.json",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0",
+          "--side-filter",
+          "short"
+        ]
+      }
+    },
+    "window": {
+      "start": null,
+      "end": null,
+      "fetch_days": 1830,
+      "feed": {
+        "source": "binance",
+        "ticker": "BTCUSDT",
+        "interval": "120",
+        "resample": "2h"
+      },
+      "fold_edges": [
+        "2021-11-24 00:00:00+00:00",
+        "2023-02-24 11:30:00+00:00",
+        "2024-05-26 23:00:00+00:00",
+        "2025-08-27 10:30:00+00:00",
+        "2026-11-27 22:00:00+00:00"
+      ]
+    },
+    "argv": {
+      "A": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "BTCUSDT",
+          "--resample",
+          "2h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "3",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/A__bt.json",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ],
+        "cfg_set": {},
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      },
+      "side_long": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "BTCUSDT",
+          "--resample",
+          "2h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "3",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/side_long__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/side_long__bt.json",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0",
+          "--side-filter",
+          "long"
+        ],
+        "cfg_set": {},
+        "cfg_unset": [],
+        "extra_flags": [
+          "--side-filter",
+          "long"
+        ],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      },
+      "side_short": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "BTCUSDT",
+          "--resample",
+          "2h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "3",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/side_short__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-a4ad-01/46174997514/arms/side_short__bt.json",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0",
+          "--side-filter",
+          "short"
+        ],
+        "cfg_set": {},
+        "cfg_unset": [],
+        "extra_flags": [
+          "--side-filter",
+          "short"
+        ],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      }
+    },
+    "holdout_confirmation": {
+      "verdict": "no_discovery",
+      "research_unit": "RQ-20261128-a4ad-01",
+      "decision_rule": {
+        "id": "RULE-RQ-20261128-a4ad-01",
+        "registered_before_run": true
+      },
+      "selected_label": null,
+      "selected_config_fingerprint": null,
+      "selected_from": 2,
+      "evaluations_on_holdout": 0,
+      "discovery": {
+        "start": "2021-11-24 00:00:00+00:00",
+        "end": "2025-08-27 10:29:59+00:00"
+      },
+      "holdout": {
+        "start": "2025-08-27 10:30:00+00:00",
+        "end": "2026-11-27 22:00:00+00:00",
+        "share": 0.25,
+        "short_at_cap": false
+      },
+      "n_holdout": null,
+      "net_r_holdout": null,
+      "expectancy_r_holdout": null,
+      "cost_stack": {
+        "fees": 11.0,
+        "slippage": 3.0,
+        "funding": 1.0,
+        "unit": "bps_roundtrip (funding: bps per funding window)"
+      },
+      "source_run": null
+    }
+  },
+  "note": "FAIL / no_discovery: the sweep rule selects no candidate on the discovery span: no candidate clears the bar: honest negative for the lever settings tested on these legs and this window -- removing those config lines is a Tier-3 proposal (not done here); it closes these CONFIGURATIONS, not the lever family (family retirement needs a review record, scripts/research/family_retirement_policy.yaml)"
+}
