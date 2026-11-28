@@ -1,0 +1,113 @@
+{
+  "leg": "ict_scalp_5m",
+  "grade": {
+    "verdict": "fail",
+    "label": "stage0_no_edge",
+    "baseline": "A",
+    "net_r": -39.5833,
+    "n": 603,
+    "max_drawdown_r": 55.6645,
+    "folds_positive": 0,
+    "n_folds": 4,
+    "fold_majority": 3,
+    "n_floor": 39,
+    "control": null,
+    "why": "net_r=-39.5833 with 0/4 positive folds (needs > 0 and >= 3)"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 603,
+      "net_r": -39.5833,
+      "net_r_fee_only": -17.9825,
+      "max_drawdown_r": 55.6645,
+      "by_outcome": {
+        "tp_hit": 120,
+        "sl_hit": 174,
+        "timeout": 281,
+        "be_stop": 28
+      },
+      "mean_bars_held": 18.096,
+      "net_r_per_capital_day": -1.0447,
+      "cost_stack": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-24 00:00:00+00:00",
+      "data_end": "2026-11-27 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-24 00:00:00+00:00",
+          "end": "2023-02-24 11:58:45+00:00",
+          "trades": 168,
+          "net_r": -3.1835
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-24 11:58:45+00:00",
+          "end": "2024-05-26 23:57:30+00:00",
+          "trades": 129,
+          "net_r": -7.1144
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-26 23:57:30+00:00",
+          "end": "2025-08-27 11:56:15+00:00",
+          "trades": 174,
+          "net_r": -24.7427
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-27 11:56:15+00:00",
+          "end": "2026-11-27 23:55:00+00:00",
+          "trades": 132,
+          "net_r": -4.5432
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "DOTUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_5m",
+        "--fee-bps-roundtrip",
+        "7.5",
+        "--emit-trades",
+        "comms/research/RQ-20261128-7e69-04/46147743122/DOTUSDT/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-7e69-04/46147743122/DOTUSDT/arms/A__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "DOTUSDT",
+      "interval": "5",
+      "resample": "5m"
+    },
+    "fold_edges": [
+      "2021-11-24 00:00:00+00:00",
+      "2023-02-24 11:58:45+00:00",
+      "2024-05-26 23:57:30+00:00",
+      "2025-08-27 11:56:15+00:00",
+      "2026-11-27 23:55:00+00:00"
+    ]
+  }
+}
