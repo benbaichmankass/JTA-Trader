@@ -1,0 +1,23 @@
+{
+  "id": "COMPUTE-TOPOLOGY-REVIEW",
+  "title": "Post-reset deep review of compute topology + pipeline efficiency (operator 2026-11-28): what must run on the live VM (ict-bot-arm) vs the trainer VM vs Kaggle/HF/GitHub runners; per-unit CPU/RAM cost of every live-VM service+timer; whether the trainer VM should be retired/repurposed for free external compute; whether the IB Gateway VM can be consolidated (e.g. with the trainer VM or prop tooling); trader process efficiency (whole-module imports, per-tick work); redesign options with measured before/after",
+  "state": "queued",
+  "owner": "manager",
+  "lane": "",
+  "model": "claude-opus-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 1,
+  "ceiling_usd": 25,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-11-29",
+  "note": "INFRA-BUILD 2026-11-28 13:20Z S3a reach probe, FIRST RUN (bybit-reach-probe.yml, run 46147757459, dispatched 13:04Z, read-only). ANSWERED: direct GitHub runner -> api.bybit.com kline = HTTP 403 (the geoblock is real; the negative control works). NOT ANSWERED: both S3a questions (does ccxt honour a SOCKS proxy; is the gateway's egress accepted by Bybit) because the tunnel half read could_not_look: 'a host secret/variable is unset' and the log did not name which (most likely vars.IB_GATEWAY_HOST, unset: compute-util-telemetry falls back to OCI discovery, vm-ib-gateway-selftest to the private-subnet default). Fix in PR #29820 (default like the selftest; name any unset input); I re-dispatch after it merges and record both answers then. Population: ONE run.",
+  "phase": null,
+  "updated_at": "2026-11-28T13:17:21Z",
+  "updated_by": "session_01AFoLuNJn2anaYUe8BSpbNH"
+}

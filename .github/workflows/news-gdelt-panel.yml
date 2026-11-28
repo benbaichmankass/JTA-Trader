@@ -28,6 +28,9 @@ on:
       max_months:
         description: "Months to (re)build this run (oldest incomplete first)"
         default: "12"
+      first_month:
+        description: "BACKFILL: first UTC month (YYYY-MM) to track this run; empty = FIRST_MONTH. GKG 2.0 files exist from 2015-02; the unit RQ-20261128-7e69-06 needs 2022-10 onward"
+        default: ""
 
 permissions:
   contents: read
@@ -58,9 +61,10 @@ jobs:
         id: plan
         env:
           MAX_MONTHS: ${{ github.event.inputs.max_months || '12' }}
+          FIRST_OVERRIDE: ${{ github.event.inputs.first_month }}
         run: |
           set -euo pipefail
-          python3 scripts/research/news_hist_fetch.py --out "${PANEL_DIR}" --plan-months "${FIRST_MONTH}" > status.json
+          python3 scripts/research/news_hist_fetch.py --out "${PANEL_DIR}" --plan-months "${FIRST_OVERRIDE:-${FIRST_MONTH}}" > status.json
           python3 - <<'PY'
           import json, os
           st = json.load(open("status.json"))

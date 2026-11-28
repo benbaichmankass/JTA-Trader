@@ -30,6 +30,7 @@ import json
 import shutil
 import sys
 import time
+from typing import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -180,8 +181,29 @@ def proxy_frame(bars: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return ctx
 
 
+def _extra_rows(t: pd.DataFrame, e: pd.DataFrame) -> pd.DataFrame:
+    """Cross-sectional features of the EXTRA symbols' rows, computed against the POOL's values at the same ts (the pool is the reference, an
+    extra symbol never moves it): rank = share of pool values <= the extra's value; breadth = the pool's up share; rel_vol = vol24 / pool median."""
+    e = e.copy()
+    for col, src in (("xs_rank_ret24", "ret24_raw"), ("xs_rank_ret168", "ret168_raw"), ("xs_rank_vol24", "vol24"), ("xs_rank_volz", "vol_z")):
+        ref = {k: np.sort(v.dropna().to_numpy(float)) for k, v in t.groupby("ts")[src]}
+        out = np.full(len(e), np.nan)
+        for i, (ts, x) in enumerate(zip(e["ts"].to_numpy(), e[src].to_numpy(float))):
+            arr = ref.get(ts)
+            if arr is not None and len(arr) and not np.isnan(x):
+                out[i] = np.searchsorted(arr, x, side="right") / len(arr)
+        e[col] = out
+    br = t.groupby("ts")["ret24_raw"].apply(lambda x: float((x > 0).mean()))
+    med = t.groupby("ts")["vol24"].median()
+    e["breadth_up24"] = e["ts"].map(br).to_numpy(float)
+    e["rel_vol"] = (e["vol24"] / e["ts"].map(med)).to_numpy(float)
+    return e
+
+
 def build_table(bars: dict[str, pd.DataFrame], pool: list[str], slip: float, fee: float, struct: str = "", hold: int = H,
-                daily: bool = False) -> pd.DataFrame:
+                daily: bool = False, extra: Sequence[str] = ()) -> pd.DataFrame:
+    """``extra`` (default none: the table is byte-identical to before) = symbols OUTSIDE the pool, scored but never trained on: their rows carry
+    ``is_extra`` True and their cross-sectional features are measured against the pool (``_extra_rows``)."""
     frames = [symbol_rows(s, bars[s], slip, fee, struct, hold, daily) for s in pool if s in bars and len(bars[s]) > 400]
     frames = [f for f in frames if len(f)]
     t = pd.concat(frames, ignore_index=True)
@@ -192,6 +214,14 @@ def build_table(bars: dict[str, pd.DataFrame], pool: list[str], slip: float, fee
     t["xs_rank_volz"] = g["vol_z"].rank(pct=True)
     t["breadth_up24"] = g["ret24_raw"].transform(lambda x: float((x > 0).mean()))
     t["rel_vol"] = t["vol24"] / g["vol24"].transform("median")
+    if len(extra):
+        ex = [symbol_rows(x, bars[x], slip, fee, struct, hold, daily) for x in extra if x in bars and x not in pool and len(bars[x]) > 400]
+        ex = [f for f in ex if len(f)]
+        t["is_extra"] = False
+        if ex:
+            e = _extra_rows(t, pd.concat(ex, ignore_index=True))
+            e["is_extra"] = True
+            t = pd.concat([t, e], ignore_index=True)
     ctx = proxy_frame(bars)
     t = t.join(ctx, on="ts")
     t["rel_ret_spy"] = t["ret24_raw"] - t["spy_ret24"]
@@ -396,7 +426,7 @@ def _fold_of(ts: pd.Series, bounds) -> np.ndarray:
 def confirm_stage(tab: pd.DataFrame, config: str, tau: float, dev_oof_mean: float, unit: str, ledger_dir: Path,
                   train_end: str = TRAIN_END, start: str = CONFIRM_START, end: str = "2026-10-31", symbols=None,
                   configs: dict = CONFIGS, claim: bool = True, model_tag: str = "", min_mean: float = 0.0,
-                  min_n: int = 0, lb_z: float = 0.0, return_taken: bool = False) -> dict:
+                  min_n: int = 0, lb_z: float = 0.0, return_taken: bool = False, score_extra_only: bool = False) -> dict:
     """Refit on rows <= train_end, score [start, end] ONCE, grade against the deflated bar. The read is recorded in the ledger."""
     HL.check_window_disjoint(train_end, start)
     if pd.Timestamp(start) < pd.Timestamp(train_end) + pd.Timedelta(days=EMBARGO_DAYS):
@@ -404,7 +434,8 @@ def confirm_stage(tab: pd.DataFrame, config: str, tau: float, dev_oof_mean: floa
     cfg = configs[config]
     feats = cfg["features"]
     te = pd.Timestamp(train_end, tz="UTC") + pd.Timedelta(days=1)
-    tr = purge(tab[tab.ts < te], te).dropna(subset=feats + ["net_long"])
+    tab_fit = tab[~tab["is_extra"]] if "is_extra" in tab.columns else tab        # extra symbols are scored, NEVER trained on
+    tr = purge(tab_fit[tab_fit.ts < te], te).dropna(subset=feats + ["net_long"])
     m = _lgb(cfg["params"]).fit(tr[feats], tr["net_long"])
     booster_sha = hashlib.sha256((("".join(x.booster_.model_to_string() for x in m.models)) if isinstance(m, _Ensemble)
                                   else m.booster_.model_to_string()).encode()).hexdigest()
@@ -421,6 +452,8 @@ def confirm_stage(tab: pd.DataFrame, config: str, tau: float, dev_oof_mean: floa
     else:
         bar, rec = HL.bar_for(1), None
     test = tab[(tab.ts >= hs) & (tab.ts < he)].dropna(subset=feats + ["net_long"])
+    if score_extra_only:
+        test = test[test["is_extra"]] if "is_extra" in test.columns else test.iloc[0:0]
     n_before = int(len(test))
     test = test[session_mask(test.ts)]
     # provenance: predict -- the regressed LONG net R, not a probability
@@ -581,6 +614,29 @@ def security_keyed_pool(bars: dict[str, pd.DataFrame], pool: list[str], start: s
 
 
 # ------------------------------------------------------------------------------------------------ runner glue
+EXTRA_RULE = {"id": "RULE-ENTRYEQ-EXTRA-SYMBOLS-20261128", "universe": "active tradable us_equity ETFs (nasdaqtraded ETF=Y) NOT in the registered pool",
+              "min_median_dollar_volume": 50_000_000, "liquidity_window": ["2025-01-01", "2025-06-30"],
+              "note": "the pool rule's own dollar-volume bar, measured on the half-year BEFORE TRAIN_END (nothing in or after the scored window is read); "
+                      "symbols the 2019-2020 pool window could not include (listed later) or that were then illiquid and are liquid now"}
+
+
+def extra_symbols_rule(assets: list, etfs: set, pool: Sequence[str], recent_daily: dict) -> tuple:
+    """EXTRA_RULE: ETFs outside ``pool`` whose median daily dollar volume over the liquidity window clears the pool's bar. Returns (sorted symbols, report)."""
+    act = sorted({x["symbol"] for x in assets if x.get("status") == "active" and x.get("tradable") and x.get("class", "us_equity") == "us_equity"} & set(etfs))
+    cand = [x for x in act if x not in set(pool)]
+    keep, n_nodata, n_illiq = [], 0, 0
+    for x in cand:
+        d = recent_daily.get(x)
+        if d is None or len(d) == 0:
+            n_nodata += 1
+            continue
+        if float((d["close"].astype(float) * d["volume"].astype(float)).median()) >= EXTRA_RULE["min_median_dollar_volume"]:
+            keep.append(x)
+        else:
+            n_illiq += 1
+    return sorted(keep), {"n_candidates_outside_pool": len(cand), "n_extra": len(keep), "n_no_bars_in_window": n_nodata, "n_illiquid": n_illiq, "rule": EXTRA_RULE}
+
+
 def _pool_and_bars(a, end_day: str):
     """The registered pool (POOL_RULE) + 1h RTH bars for pool and proxies. Read-only allowlisted Alpaca client."""
     import requests
@@ -601,7 +657,21 @@ def _pool_and_bars(a, end_day: str):
     if prep["pool_rule_sha256"] != "e9702661d1a596a0f7e84e632c0ca8b5c2743a728f02147477c003644a0858e2":
         raise RuntimeError("POOL_RULE changed: the registered population is not what this module scores")
     print(f"[pool] {len(pool)} ETFs; {client.calls} calls", flush=True)
-    want = sorted(set(pool) | set(PROXIES))
+    extra: list = []
+    if getattr(a, "extra_symbols", ""):          # OPT-IN (forward only): symbols outside the pool, scored and never trained on
+        if a.extra_symbols == "auto":
+            lw = EXTRA_RULE["liquidity_window"]
+            cand_x = sorted({x["symbol"] for x in assets if x.get("status") == "active" and x.get("tradable")} & etfs - set(pool))
+            rd = {}
+            for i in range(0, len(cand_x), 100):
+                got = client.bars(cand_x[i:i + 100], "1Day", f"{lw[0]}T00:00:00Z", f"{lw[1]}T23:59:59Z")
+                rd.update({x: S.alpaca_bars_df(bl) for x, bl in got.items() if bl})
+            extra, prep["extra_symbols_report"] = extra_symbols_rule(assets, etfs, pool, rd)
+        else:
+            extra = sorted(x.strip() for x in a.extra_symbols.split(",") if x.strip() and x.strip() not in set(pool))
+        prep["extra_symbols"] = extra
+        print(f"[extra] {len(extra)} symbols outside the pool", flush=True)
+    want = sorted(set(pool) | set(PROXIES) | set(extra))
     end = (pd.Timestamp(end_day) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
     bars = S.fetch_alpaca_1h(client, want, Path(a.cache), end, start=DATA_START)
     missing = [p for p in PROXIES if p not in bars]
@@ -677,14 +747,14 @@ FWD_START = "2026-11-01"     # the first bar AFTER the 2025-07-15..2026-10-31 wi
 
 def forward_stage(tab: pd.DataFrame, unit: str, ledger_dir: Path, end: str, symbols, tau: float, dev_oof_mean: float, ens_seeds,
                   spec: str = STRUCT_SPEC, configs: dict = None, train_end: str = TRAIN_END, start: str = FWD_START, min_mean: float = 0.0,
-                  min_n: int = 0, lb_z: float = 0.0, claim: bool = True) -> dict:
+                  min_n: int = 0, lb_z: float = 0.0, claim: bool = True, score_extra_only: bool = False) -> dict:
     """RQ-20261108-98e3-13: the FROZEN structure ensemble (config B, mean of pinned fits at ``ens_seeds`` refit on rows <= train_end -- deterministic, so
     the graded model reproduces) scored ONCE at the fixed ``tau`` on bars AFTER every earlier read's window. No dev selection, no re-tuning."""
     configs = configs or {"B": CONFIGS["B"]}
     configs = {k: {"features": v["features"], "params": {**v["params"], "_ens_seeds": [int(x) for x in ens_seeds]}} for k, v in configs.items()}
     c = confirm_stage(tab, "B", float(tau), float(dev_oof_mean), unit, ledger_dir, train_end=train_end, start=start, end=end, symbols=symbols,
                       configs=configs, claim=claim, model_tag="-STRUCT-" + spec.replace(";", "-").replace("=", "") + f"-ENS{len(ens_seeds)}-FWD",
-                      min_mean=min_mean, min_n=min_n, lb_z=lb_z)
+                      min_mean=min_mean, min_n=min_n, lb_z=lb_z, score_extra_only=score_extra_only)
     c["structure_exit"] = spec
     return c
 
@@ -892,6 +962,8 @@ def main_run(a) -> int:
     fee = resolve_fee_bps_roundtrip("SPY")
     # --full-bars (export): build the table from the SAME bars the graded confirm stage used (to the last complete month); training still takes rows < train_end only
     end_day = TRAIN_END if (a.cmd == "dev" or (a.cmd == "export" and not getattr(a, "full_bars", False))) else (pd.Timestamp.now(tz="UTC").normalize().replace(day=1) - pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    if a.cmd == "forward" and getattr(a, "fwd_end", ""):
+        end_day = a.fwd_end                     # a symbol holdout over an already-read window ends where that window ended
     if a.cmd == "reproduce-frozen":
         return _run_reproduce_frozen(a, slip, fee, t0, out)
     pool, prep, bars, client = _pool_and_bars(a, end_day)
@@ -899,7 +971,8 @@ def main_run(a) -> int:
         pool, prep["security_keyed"] = security_keyed_pool(bars, pool, end_day=end_day)
         print(f"[pool] security-keyed: kept {len(pool)}; excluded {sorted(prep['security_keyed']['excluded'])}", flush=True)
     spec_used = getattr(a, "struct_spec", "") or STRUCT_SPEC   # dev-only override (pivot 3 / pivot 8 variants); default = the live exit
-    tab = build_table(bars, pool, slip, fee, struct=spec_used if (a.cmd in ("structure", "forward") or getattr(a, "structure", False)) else "")
+    extra = prep.get("extra_symbols", [])
+    tab = build_table(bars, pool, slip, fee, struct=spec_used if (a.cmd in ("structure", "forward") or getattr(a, "structure", False)) else "", extra=extra)
     print(f"[table] {len(tab)} decision rows, {tab.symbol.nunique()} symbols t={time.strftime('%H:%M:%S')}", flush=True)
     if a.cmd == "dev":
         cfgs = {k: CONFIGS[k] for k in a.configs.split(",")} if getattr(a, "configs", "") else CONFIGS
@@ -944,12 +1017,12 @@ def main_run(a) -> int:
                "n": c.get("stats", {}).get("n"), "produced_by": {"tool": "python3 scripts/research/ml_entry_equity.py structure", "where": a.where}}
     elif a.cmd == "forward":
         c = forward_stage(tab, a.unit, out / "ledger", end_day, pool, float(a.tau), float(a.dev_oof_mean), a.ensemble_seeds.split(","),
-                          start=a.fwd_start, min_mean=float(a.min_mean), min_n=int(a.min_n), lb_z=float(a.lb_z))
+                          start=a.fwd_start, min_mean=float(a.min_mean), min_n=int(a.min_n), lb_z=float(a.lb_z), score_extra_only=bool(extra))
         row = {"schema_version": 1, "research_unit": a.unit, "read_state": "measured", "verdict": c["verdict"], "note": c["note"],
                "generated_at": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
                "decision_rule": {"id": a.rule_id, "registered_at": a.registered_at, "registered_before_run": True},
-               "population": {"n": c.get("stats", {}).get("n"), "description": f"FORWARD read of the frozen structure ensemble (tau {a.tau}, seeds {a.ensemble_seeds}), "
-                              f"restricted-LONG on the {len(pool)}-ETF Alpaca liquidity pool, bars {a.fwd_start}..{end_day} only, net of the Alpaca cost stack"},
+               "population": {"n": c.get("stats", {}).get("n"), "description": (f"FORWARD read of the frozen structure ensemble (tau {a.tau}, seeds {a.ensemble_seeds}), "
+                              + (f"restricted-LONG on {len(extra)} ETFs OUTSIDE the {len(pool)}-ETF pool (EXTRA_RULE; cross-sectional features against the pool; never trained on), bars {a.fwd_start}..{end_day}, net of the Alpaca cost stack" if extra else f"restricted-LONG on the {len(pool)}-ETF Alpaca liquidity pool, bars {a.fwd_start}..{end_day} only, net of the Alpaca cost stack"))},
                "measurement": {**c, "pool": {k: v for k, v in prep.items() if k != "excluded"}, "n_pool": len(pool),
                                "alpaca_calls": client.calls, "runtime_s": round(time.time() - t0, 1)},
                "n": c.get("stats", {}).get("n"), "produced_by": {"tool": "python3 scripts/research/ml_entry_equity.py forward", "where": a.where}}
@@ -1178,6 +1251,37 @@ def self_test() -> int:
         assert c1["verdict"] == "pass" and c1["reproduction"]["reproduces"] and not c1["reproduction"]["ledger_claimed"], c1
         c2, _ = reproduce_frozen(tab, str(_ap), "2023-05-15", "2023-08-31", n0 + 1, m0, pool, bars.keys())
         assert c2["verdict"] == "fail" and not c2["reproduction"]["n_match"], c2
+    # symbol holdout (extra symbols): the pool-only table is byte-identical; extras are scored, never trained on; their cross-section is the POOL's
+    pool_x = [f"E{i}" for i in range(7)]
+    t_pool = build_table(bars, pool_x, 5.0, 0.0, struct=STRUCT_SPEC)
+    t_ext = build_table(bars, pool_x, 5.0, 0.0, struct=STRUCT_SPEC, extra=["E7"])
+    assert "is_extra" not in t_pool.columns and t_ext["is_extra"].sum() > 0 and set(t_ext[t_ext.is_extra].symbol) == {"E7"}
+    a_ = t_pool.sort_values(["symbol", "ts"]).reset_index(drop=True)
+    b_ = t_ext[~t_ext.is_extra].drop(columns="is_extra").sort_values(["symbol", "ts"]).reset_index(drop=True)
+    assert a_.equals(b_), "adding an extra symbol must not move any pool row (the pool is the cross-sectional reference)"
+    xr = t_ext[t_ext.is_extra]["xs_rank_ret24"].dropna()
+    assert len(xr) and xr.between(0, 1).all()
+    ex_row = t_ext[t_ext.is_extra].dropna(subset=["xs_rank_ret24"]).iloc[0]
+    ref = t_pool[t_pool.ts == ex_row.ts]["ret24_raw"].dropna().to_numpy(float)
+    assert abs(ex_row.xs_rank_ret24 - (ref <= ex_row.ret24_raw).mean()) < 1e-12, "extra rank = share of POOL values <= the extra's value"
+    with tempfile.TemporaryDirectory() as td:
+        sm2 = {"B": {"features": OWN + XS, "params": {"n_estimators": 20, "min_child_samples": 20}}}
+        rx = forward_stage(t_ext, "RQ-T", Path(td), "2023-08-31", pool_x, 0.0, 0.01, ["1", "2"], configs=sm2, train_end="2023-04-30", start="2023-05-20",
+                           min_mean=0.0, min_n=1, lb_z=0.0, score_extra_only=True)
+        n_extra_scored = rx["stats"]["n"]
+        rp = forward_stage(t_ext, "RQ-T", Path(td) / "p", "2023-08-31", pool_x, 0.0, 0.01, ["1", "2"], configs=sm2, train_end="2023-04-30", start="2023-05-20",
+                           min_mean=0.0, min_n=1, lb_z=0.0, score_extra_only=False)
+        assert 0 < n_extra_scored < rp["stats"]["n"], (n_extra_scored, rp["stats"]["n"])           # only the extra symbol's trades are scored
+        # the fitted model does not depend on whether extras exist in the table (extras are not in training)
+        rb = forward_stage(t_pool, "RQ-T", Path(td) / "q", "2023-08-31", pool_x, 0.0, 0.01, ["1", "2"], configs=sm2, train_end="2023-04-30", start="2023-05-20",
+                           min_mean=0.0, min_n=1, lb_z=0.0)
+        assert rb["booster_sha256"] == rx["booster_sha256"], "extra symbols must not enter training"
+    # EXTRA_RULE
+    def _d(dv):
+        return pd.DataFrame({"close": [10.0] * 5, "volume": [dv / 10.0] * 5})
+    ex, rep = extra_symbols_rule([{"symbol": s_, "status": "active", "tradable": True} for s_ in ("AAA", "BBB", "CCC", "POOL1")],
+                                 {"AAA", "BBB", "CCC", "POOL1"}, ["POOL1"], {"AAA": _d(60e6), "BBB": _d(10e6)})
+    assert ex == ["AAA"] and rep["n_no_bars_in_window"] == 1 and rep["n_illiquid"] == 1, (ex, rep)
     print("self-test ok")
     return 0
 
@@ -1216,6 +1320,8 @@ def main(argv=None) -> int:
             p.add_argument("--dev-oof-mean", required=True)
             p.add_argument("--ensemble-seeds", dest="ensemble_seeds", required=True)
             p.add_argument("--fwd-start", dest="fwd_start", default=FWD_START)
+            p.add_argument("--fwd-end", dest="fwd_end", default="", help="last day scored (default: the last complete month); a symbol holdout over an already-read window ends where it ended")
+            p.add_argument("--extra-symbols", dest="extra_symbols", default="", help="OPT-IN symbol holdout: 'auto' (EXTRA_RULE) or a comma list of ETFs outside the pool; only these are scored, none is trained on")
             p.add_argument("--min-mean", dest="min_mean", default="0")
             p.add_argument("--min-n", dest="min_n", default="0")
             p.add_argument("--lb-z", dest="lb_z", default="0")

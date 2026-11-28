@@ -1,0 +1,22 @@
+{
+  "id": "EQ-STRUCT-FRIDAY-FIDELITY",
+  "title": "Fidelity: does the ml_entry_eq_struct Stage-0 backtest take Friday decision-close entries with a weekend-spanning 24h hold that live refuses?",
+  "state": "queued",
+  "owner": "ML-PRIMARY",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "live-vs-backtest fidelity read on a live leg; no milestone",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-11",
+  "note": "Filed 2026-11-27 on Manager 26a's 16:09Z instruction (framed as FIDELITY, not a hold/session proposal). OBSERVED 2026-11-27 16:00Z (Fri half day): ml_entry_eq_struct (alpaca_live, real money) refused all 21 symbols it decided with market_closes_before_max_hold:us_equity:1440m (ml_entry_profile.session_refusal: Fri close + 24h max_hold lands on Saturday). By the same rule every Friday decision close (16:00Z/20:00Z) is refused live. MEASURE from the Stage-0 backtest's own trade list (the leg's evidence record): count entries whose decision close falls on a Friday (and any whose close+max_hold lands outside the session). If the backtest takes them, live refuses ~1 in 5 decision days the evidence counts -> live != backtest; report the share and their net R before the live record is read. If the backtest refuses them too -> close by_design. Low priority: after the ml_entry authoring work.",
+  "phase": null,
+  "updated_at": "2026-11-27T16:09:51Z",
+  "updated_by": "session_01AFoLuLpCY5gABbqk3EBUeV"
+}

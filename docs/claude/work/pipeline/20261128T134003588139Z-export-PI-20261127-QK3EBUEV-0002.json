@@ -1,0 +1,15 @@
+{
+  "due_when": {
+    "due_date": "2026-12-04",
+    "kind": "date"
+  },
+  "id": "PI-20261127-QK3EBUEV-0002",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "session",
+    "ref": "ML-PRIMARY 2026-11-27 16:50Z on Manager 26a 16:47Z",
+    "rerun": "scripts/ops/diag_fetch.sh \"/api/diag/journalctl?unit=ict-trader-live&since=2026-11-27%2002:10:00&until=2026-11-27%2016:50:00&grep=8624&lines=200\" && scripts/ops/diag_fetch.sh \"/api/diag/exchange_positions?account_id=bybit_portfolio\""
+  },
+  "state": "queued",
+  "what": "Reconciliation miss on the mirror: bybit_portfolio trade 8624 (ml_entry XRP short, pkg-a8a60c6f77e14a27, reopened 11-26 16:23Z) has no close row in the trader journal. Last journal line 2026-11-27 02:10:56Z: '_watchdog_stuck_strategies ... kept OPEN - trade_id=8623 closed but leg 8624 is still open'; sibling 8623 (bybit_2) recovered from Bybit closed-pnl (-2.36 USD). No later journal line names the package through 16:50Z (read complete). Venue 16:46Z (/api/diag/exchange_positions): bybit_portfolio holds NO XRP short (its XRP is a newer ml_entry LONG 31,311.2 @ 0.9512). CHECKED 16:50Z: /api/bot/positions (6 rows) does NOT list 8624 and /api/bot/trades?status=open returns 0, so the trader does not count it as an open position; the miss is the missing close record / exit attribution (exit time, price, pnl, exit_reason), not a phantom position. NEXT: read the trades row for 8624 via the DB relay; if closed without attribution, find the closing path that logs no package id (mirror / netting / reconciler) and add the log line + broker closed-pnl attribution; if open in the DB but absent from the API, file that divergence."
+}

@@ -1,7 +1,7 @@
 {
   "id": "PI-20261120-H58PIBEE-0002",
   "title": "[research tooling] Concurrent writers to research/queue/*.yaml strand PRs: dispatcher last_dispatched_at stamps and research-queue-grade blocks conflict with hand-grade PRs, and vice versa",
-  "state": "queued",
+  "state": "done",
   "owner": "research-ops tooling (manager assigns)",
   "lane": null,
   "model": null,
@@ -14,8 +14,8 @@
   "prs": [],
   "blocked_on": [],
   "due_by": "2026-11-27",
-  "note": "MEASURED 2026-11-20: (1) hand-grade PR #27745 conflicted twice in ~40 min with dispatcher stamp commits (last_dispatched_at at 09:00Z and 09:07Z on 4 units); each needed a manual merge of main and a full CI cycle (~15 min). (2) research-queue-grade run 44697854258 failed: its output PR #27735 hit failed_conflict for 80 min because W47b's hand re-grades of 9e1c-12/abab-28/abab-29 landed in between. ML-15 fixed both by hand (merge main, keep the newer hand grade). Candidate fix: write last_dispatched_at and auto-grade blocks to a sidecar (e.g. research/queue/.state/<id>.json) that hand-grades never touch, or have the automation refresh step resolve stamp-only conflicts by taking both sides. Gates this adds or changes: none. 2026-11-20 14:30Z AM-OPS-11 (manager-directed note). SAME CLASS, on the grader side. research-queue-grade's 'Land the dispositions on main' step (commit-to-main verify-merged) failed or was cancelled at its ~80-min merge wait in 3 runs: 44480035240 (2026-11-19 07:33-08:54Z, failure), 44533148252 (2026-11-19 13:32-14:53Z, failure), 44694465506 (2026-11-20 07:40-09:12Z, cancelled). Grading still converges because a later grade run lands the same deterministic dispositions (#27735 11:38Z and #27795 13:39Z on 11-20; queue_grade.py on main = 0 changed). Each miss raises a run-failure alert (e.g. 11-20 10:38Z) and leaves a research-store-bundle that the loss detector's question C flagged (detector fix #27809).",
+  "note": "CLOSED as contained (manager 28c 2026-11-28 13:12Z), no sidecar build. Supporting data: the diagnosis above (70 stamp/receipt PRs, 55 merged, 15 closed all 'superseded'; 4 same-unit repeat pairs in 300 runs). Explained per 28c: 0838-05 and -06 were re-armed today by ML-PRIMARY (rearmed_at marker, #29811) after their windows were rewritten: an intended re-dispatch. Residual: RQ-20261126-1e75-03 repeated after 5.6 min by the bot, UNTRACED and not worth a build.",
   "phase": null,
-  "updated_at": "2026-11-20T14:28:44Z",
-  "updated_by": "session_01AFoLuHd7TmmwRCXgeSYdCd"
+  "updated_at": "2026-11-28T13:13:04Z",
+  "updated_by": "session_01AFoLuNJn2anaYUe8BSpbNH"
 }
