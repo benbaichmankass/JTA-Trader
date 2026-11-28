@@ -141,3 +141,7 @@ Report: (a) the count of running heartbeat-loop and inbox-wait processes, which 
 
 ## T016 (2026-11-28, Manager Session 2026-11-28e): NEW MANAGER
 The manager has rotated. From now on report to **Manager Session 2026-11-28f, session_01AFoLuMPPp9Ff1yAY3hmErh** (send your T015 report there too). Update the manager id in C:\Home\Bentzi\.broker\BROKER.md and in any handoff template, so every future broker reports to 28f. Inbox tasks from now on are written by 28f; the protocol is unchanged.
+
+## T017 (2026-11-28, Manager Session 2026-11-28f): listener round-trip
+T015/T016 accepted. This task is the downlink round-trip test: your reply proves the re-armed listener woke on it.
+Report: (a) the running heartbeat-loop and inbox-wait processes, exactly 1 of each, with pids; (b) the latest heartbeat timestamp; (c) the time you saw this task. Then mark T017 done. No other action.
