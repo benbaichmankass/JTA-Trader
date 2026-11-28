@@ -139,6 +139,8 @@ NON_VERDICT_READ_STATES = frozenset({"producer_failed", "no_data"})
 #: field). Past the cap the unit is not due and `RETRY_CAP_MARK` is in its
 #: reason, which `main()` surfaces as a `::warning::` -- a human decides.
 MAX_NONVERDICT_RETRIES = 2
+#: script_run.KERNEL_NEVER_STARTED_MARK (kept literal: dispatch_queue does not import script_run).
+KERNEL_NEVER_STARTED_MARK = "KERNEL NEVER STARTED"
 RETRY_CAP_MARK = "retry cap reached"
 
 
@@ -147,7 +149,9 @@ def nonverdict_attempts(uid: str, results_root: Optional[Path] = None) -> int:
 
     0 means "no rows" or "at least one real verdict (or an unreadable
     read_state) is among them" -- the unit stays done. Only a unit whose whole
-    history is infrastructure failure is re-armable."""
+    history is infrastructure failure is re-armable. A row marked KERNEL NEVER STARTED (Kaggle kernel stuck QUEUED; the unit's
+    script never ran) counts for nothing toward the cap (KAGGLE-KERNEL-QUEUED-TIMEOUT, 2026-11-28)."""
+    never_started = 0
     rdir = (results_root if results_root is not None else RESULTS_ROOT) / uid
     rows = 0
     for f in sorted(rdir.glob("*.jsonl")) if rdir.is_dir() else []:
@@ -166,8 +170,12 @@ def nonverdict_attempts(uid: str, results_root: Optional[Path] = None) -> int:
                 continue
             if str(r.get("read_state") or "") not in NON_VERDICT_READ_STATES:
                 return 0
+            if KERNEL_NEVER_STARTED_MARK in str(r.get("note") or ""):
+                never_started += 1     # the unit's script never ran: not an attempt, so not counted toward the cap
+                continue
             rows += 1
-    return rows
+    # Only never-started rows -> still a non-verdict history (re-armable), at attempt 1 of the cap, never past it.
+    return rows if rows else (1 if never_started else 0)
 
 
 #: PI-20261103-BCZDXJNR-0002 (Manager Session 2026-11-03b, operator "do all the fixes now"): a producer_failed row whose
