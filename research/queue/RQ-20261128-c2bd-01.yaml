@@ -3,7 +3,7 @@
 id: RQ-20261128-c2bd-01
 title: 'Holdout re-run of RQ-20261126-092: Config-exact symbol twin of trend_donchian_sol_prop: AVAXUSDT
   (generated)'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -139,6 +139,18 @@ confirmation:
     passing not named. This re-run CONFIRMS only when a cell selected on the earlier span passes on the
     held-back span (measurement.holdout.confirmation == confirmed); not_replicated closes the configuration,
     never the family. Until then RQ-20261126-092 may not feed a Tier-3 proposal.
+last_dispatched_at: '2026-11-28T18:08:47+00:00'
 grading:
   auto: true
-last_dispatched_at: '2026-11-28T18:08:47+00:00'
+  confirmation: not_replicated
+  confirms: RQ-20261126-092
+  decision_rule_id: RULE-TPL-LEG-TWIN-SYMBOL-STAGE0
+  evidence:
+  - research/results/RQ-20261128-c2bd-01/46172191543.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'deterministic harness: FAIL closes this cell with no same-window replay; it does not retire the
+    family (family-retirement protocol, #18557)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

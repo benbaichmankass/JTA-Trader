@@ -1,7 +1,7 @@
 id: RQ-20261128-e7a0-01
 title: 'ITERATION 2 of ltr-partial-close (action_bounds): does banking THREE QUARTERS (not half) of the position at the first near-target / +1R trigger cut maxDD
   or weekly CVaR5 by >= 15% under RULE-AM-RISK-ADJUSTED-V1, at <= 0.05 R/trade, beating matched random-time banks?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
@@ -130,3 +130,16 @@ intervention_controls:
   bootstrap_group: trade
 origin: follow_up
 last_dispatched_at: '2026-11-28T09:15:09+00:00'
+grading:
+  attested: RULE-RQ20261128-e7a0-01-LTR-PARTIAL-075
+  auto: true
+  decision_rule_id: RULE-RQ20261128-e7a0-01-LTR-PARTIAL-075
+  evidence:
+  - research/results/RQ-20261128-e7a0-01/46128697938.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 2 row(s), all measured, all fail
+  rows: 2
+  verdict: fail

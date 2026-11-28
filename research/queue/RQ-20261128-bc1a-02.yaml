@@ -1,7 +1,7 @@
 id: RQ-20261128-bc1a-02
 title: 'ml_entry CALIBRATION lever: on the registered dev folds, does remapping each side''s predicted net R to realised net R (isotonic, or per-decile means that
   may be non-monotone) before the tau 0.10 policy raise mean net R per decision, and does the decile remap beat the same decile means permuted?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -118,3 +118,17 @@ related:
 population: The registered ml_entry recipe refit per dev fold (8 half-year folds 2022-01-01..2025-10-01) over the frozen 60-perp universe, tau 0.10, net R after fee
   11 bps rt + slippage 3 bps + funding 1 bps/8h.
 last_dispatched_at: '2026-11-28T07:26:15+00:00'
+grading:
+  attested: RULE-RQ20261128-bc1a-02-CALIBRATION
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261128-bc1a-02-CALIBRATION
+  evidence:
+  - research/results/RQ-20261128-bc1a-02/46121219691.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate
