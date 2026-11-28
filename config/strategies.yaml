@@ -2740,6 +2740,14 @@ strategies:
     atr_period: 14
     atr_stop_mult: 2.5
     trail_mult: 5.0
+    # LONG ONLY since 2026-11-28 (Tier-3, DATA-BACKED, Manager 28e; a TESTING leg: alpaca_paper only, paper money). Evidence record:
+    # docs/research/qqq-pullback-1h-long-only-tier3-packet-2026-11-28.md. Discovery RQ-20261124-bd30-02 (2019-01-01..2026-10-15): long-only
+    # +65.20 R (n 162) vs both-sides +54.04 R (n 256), 4/6 folds. Confirmation RQ-20261125-0838-05 on 2017-03-15..2018-12-31, a window the
+    # discovery never saw: +12.13 R (n 35) vs -6.37 R (n 63), 5/6 folds. CAVEAT (lead of the packet): QQQ rose across most of both windows, so a
+    # long-only filter removes a losing side partly by construction; the one bear sample (2021-08..2022-11) is same-sign but small
+    # (-2.95 R vs -4.60 R). side_filter is honoured by qqq_pullback_1h_signal_builder from this change on (it was not read before).
+    # ROLLBACK: delete `side_filter: long` (no builder change needed: no key = two-sided, byte-for-byte the prior behaviour).
+    side_filter: long
     # M20-X vol-conditional trail (Tier-3, 2026-07-16). The ONLY pullback-family
     # cell to pass the config-exact #6510 vol_trail sweep (vt_hot80_t2.5 — every
     # other pullback leg an honest negative). On a managed bar whose trailing-200

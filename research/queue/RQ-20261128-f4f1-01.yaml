@@ -2,7 +2,7 @@
 # (RESEARCH-CONFIRM-FRESH-WINDOW). Self-lands only while `queue_grade.py --verify` reproduces it.
 id: RQ-20261128-f4f1-01
 title: 'Holdout re-run of RQ-20261126-050: Config-exact symbol twin of qqq_pullback_1h: GLD (generated)'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -136,5 +136,17 @@ confirmation:
     passing not named. This re-run CONFIRMS only when a cell selected on the earlier span passes on the
     held-back span (measurement.holdout.confirmation == confirmed); not_replicated closes the configuration,
     never the family. Until then RQ-20261126-050 may not feed a Tier-3 proposal.
+last_dispatched_at: '2026-11-28T18:23:22+00:00'
 grading:
   auto: true
+  confirmation: confirmed
+  confirms: RQ-20261126-050
+  decision_rule_id: RULE-TPL-LEG-TWIN-SYMBOL-STAGE0
+  evidence:
+  - research/results/RQ-20261128-f4f1-01/46173715529.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'fresh-window PASS under the same rule: RQ-20261126-050''s discovery is CONFIRMED'
+  reason: 1 row(s), all measured, all pass
+  rows: 1
+  verdict: pass
