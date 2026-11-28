@@ -1,0 +1,214 @@
+{
+  "leg": "mgc_trend_1h",
+  "label": "stage0_no_edge",
+  "grade": {
+    "verdict": "fail",
+    "label": "stage0_no_edge",
+    "boundary": "2025-08-26 00:00:00+00:00",
+    "end": "2026-11-18 20:00:00+00:00",
+    "discovery": {
+      "n": 56,
+      "net_r": -5.1458,
+      "expectancy_r": -0.0919,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2024-07-11 04:00:00+00:00",
+          "end": "2024-10-21 21:00:00+00:00",
+          "trades": 15,
+          "net_r": -4.0916
+        },
+        {
+          "fold": 2,
+          "start": "2024-10-21 21:00:00+00:00",
+          "end": "2025-02-01 14:00:00+00:00",
+          "trades": 16,
+          "net_r": -4.4237
+        },
+        {
+          "fold": 3,
+          "start": "2025-02-01 14:00:00+00:00",
+          "end": "2025-05-15 07:00:00+00:00",
+          "trades": 16,
+          "net_r": -0.5257
+        },
+        {
+          "fold": 4,
+          "start": "2025-05-15 07:00:00+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 9,
+          "net_r": 3.8952
+        }
+      ],
+      "folds_positive": 1
+    },
+    "holdout": {
+      "n": 64,
+      "net_r": 21.0805,
+      "expectancy_r": 0.3294
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 1,
+    "control": null,
+    "why": "discovery net_r=-5.1458 <= 0; 1/4 folds positive < 3"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0165,
+      "n": 121,
+      "net_r": 15.2005,
+      "net_r_fee_only": 20.0265,
+      "max_drawdown_r": 13.8491,
+      "by_outcome": {
+        "trail_stop": 80,
+        "stop": 36,
+        "take_profit": 4,
+        "timeout": 1
+      },
+      "mean_bars_held": 36.033,
+      "net_r_per_capital_day": 0.0418,
+      "cost_stack": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "donchian": 20,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 4.0,
+        "min_confidence": 0.0,
+        "confirm_bars": 1
+      },
+      "data_start": "2024-07-11 04:00:00+00:00",
+      "data_end": "2026-11-18 20:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2024-07-11 04:00:00+00:00",
+          "end": "2024-10-21 21:00:00+00:00",
+          "trades": 15,
+          "net_r": -4.0916
+        },
+        {
+          "fold": 2,
+          "start": "2024-10-21 21:00:00+00:00",
+          "end": "2025-02-01 14:00:00+00:00",
+          "trades": 16,
+          "net_r": -4.4237
+        },
+        {
+          "fold": 3,
+          "start": "2025-02-01 14:00:00+00:00",
+          "end": "2025-05-15 07:00:00+00:00",
+          "trades": 16,
+          "net_r": -0.5257
+        },
+        {
+          "fold": 4,
+          "start": "2025-05-15 07:00:00+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 10,
+          "net_r": 3.1612
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "MGC",
+        "--resample",
+        "2h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "4.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "7.5",
+        "--emit-trades",
+        "comms/research/RQ-20261128-7ae0-01/46161081548/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-7ae0-01/46161081548/arms/A__bt.json",
+        "--confirm-bars",
+        "1",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "yahoo",
+      "ticker": "GC=F",
+      "interval": "60m",
+      "resample": "2h"
+    },
+    "fold_edges": [
+      "2024-07-11 04:00:00+00:00",
+      "2024-10-21 21:00:00+00:00",
+      "2025-02-01 14:00:00+00:00",
+      "2025-05-15 07:00:00+00:00",
+      "2025-08-26 00:00:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "MGC",
+        "--resample",
+        "2h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "4.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "7.5",
+        "--emit-trades",
+        "comms/research/RQ-20261128-7ae0-01/46161081548/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-7ae0-01/46161081548/arms/A__bt.json",
+        "--confirm-bars",
+        "1",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [
+        "decision_bar"
+      ],
+      "routed_cfg_keys": []
+    }
+  }
+}
