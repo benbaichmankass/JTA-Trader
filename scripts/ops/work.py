@@ -83,6 +83,19 @@ class Unreachable(WorkError):
     pass
 
 
+
+EXPORT_SLUG_MAX = 80  # Windows MAX_PATH: a long backlog-id slug pushed two export paths to 260 chars (2026-11-28)
+
+
+def _export_slug(rec_id: str) -> str:
+    """The record id as it appears in an export FILENAME: whole when short, else the first
+    EXPORT_SLUG_MAX chars plus an 8-hex digest of the full id. The full id stays in the file body, which is
+    what every reader keys on; the name is only a unique, sortable label."""
+    if len(rec_id) <= EXPORT_SLUG_MAX:
+        return rec_id
+    import hashlib
+    return f"{rec_id[:EXPORT_SLUG_MAX]}-{hashlib.sha1(rec_id.encode('utf-8')).hexdigest()[:8]}"
+
 def _base() -> str:
     return os.environ.get("WORK_STORE_URL", DEFAULT_BASE).rstrip("/")
 
@@ -445,7 +458,7 @@ def export_to_files(root, items: list[dict], *, unfreeze: bool = False, header_m
             if have.get(rec["id"]) == rec:
                 out["records_unchanged"] += 1
                 continue
-            name = f"{stamp}Z-export-{rec['id']}{pl.RECORD_SUFFIX}"
+            name = f"{stamp}Z-export-{_export_slug(rec['id'])}{pl.RECORD_SUFFIX}"
             if not admit("observation", it, rec, have.get(rec["id"]), (pl.STORE / name).as_posix()):
                 continue
             pdir.mkdir(parents=True, exist_ok=True)
