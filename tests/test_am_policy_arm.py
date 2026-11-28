@@ -402,3 +402,14 @@ def test_a_policy_that_never_fired_is_indeterminate_not_pass(tmp_path):
     _write_shard(tmp_path, recs)
     res = P.reduce_run(tmp_path, "target", "RQ-test", "tester", None, False, 20)
     assert res["verdict"] == "indeterminate" and res["lever"]["trades_fired"] == 0 and res["dev"]["label"] == "lever_never_fired"
+
+
+def test_reduce_refuses_to_claim_when_the_holdout_is_empty(tmp_path):
+    """c7e5-02 follow-up: no trade enters on/after HOLDOUT_START -> no ledger slot is spent."""
+    recs = [r for r in _recs(300, edge=True) if str(r["e"])[:10] < P.HOLDOUT_START]
+    assert recs
+    _write_shard(tmp_path, recs)
+    ledger = tmp_path / "ledger.jsonl"
+    res = P.reduce_run(tmp_path, "target", "RQ-test", "tester", ledger, True, 20)
+    assert res["holdout_claim"]["claimed"] is False and res["holdout_claim"]["refused"] == "empty_holdout_scope"
+    assert not ledger.exists() and not (tmp_path / "holdout_claims.jsonl").exists()
