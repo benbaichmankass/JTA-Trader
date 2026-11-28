@@ -1,0 +1,224 @@
+{
+  "leg": "trend_donchian",
+  "label": "holdout_underpowered",
+  "grade": {
+    "verdict": "indeterminate",
+    "label": "holdout_underpowered",
+    "boundary": "2025-08-26 00:00:00+00:00",
+    "end": "2026-11-17 20:00:00+00:00",
+    "discovery": {
+      "n": 75,
+      "net_r": 34.7802,
+      "expectancy_r": 0.4637,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-13 23:00:00+00:00",
+          "end": "2022-10-25 05:15:00+00:00",
+          "trades": 16,
+          "net_r": -8.036
+        },
+        {
+          "fold": 2,
+          "start": "2022-10-25 05:15:00+00:00",
+          "end": "2023-10-05 11:30:00+00:00",
+          "trades": 19,
+          "net_r": 10.3825
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-05 11:30:00+00:00",
+          "end": "2024-09-14 17:45:00+00:00",
+          "trades": 20,
+          "net_r": 23.4789
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-14 17:45:00+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 20,
+          "net_r": 8.9548
+        }
+      ],
+      "folds_positive": 3
+    },
+    "holdout": {
+      "n": 22,
+      "net_r": 1.1519,
+      "expectancy_r": 0.0524
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 0,
+    "control": null,
+    "why": "discovery passes; holdout n=22 < 25"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0412,
+      "n": 97,
+      "net_r": 35.9319,
+      "net_r_fee_only": 41.6131,
+      "max_drawdown_r": 9.5555,
+      "by_outcome": {
+        "stop": 56,
+        "take_profit": 20,
+        "trail_stop": 21
+      },
+      "mean_bars_held": 20.907,
+      "net_r_per_capital_day": 0.1063,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "donchian": 20,
+        "atr_stop_mult": 2.0,
+        "trail_mult": 5.0,
+        "min_confidence": 0.7,
+        "trail_decay_arm_r": 6.49,
+        "trail_decay_stall_bars": 0,
+        "trail_decay_tight_mult": 2.5
+      },
+      "data_start": "2021-11-13 20:00:00+00:00",
+      "data_end": "2026-11-17 20:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-13 23:00:00+00:00",
+          "end": "2022-10-25 05:15:00+00:00",
+          "trades": 16,
+          "net_r": -8.036
+        },
+        {
+          "fold": 2,
+          "start": "2022-10-25 05:15:00+00:00",
+          "end": "2023-10-05 11:30:00+00:00",
+          "trades": 19,
+          "net_r": 10.3825
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-05 11:30:00+00:00",
+          "end": "2024-09-14 17:45:00+00:00",
+          "trades": 20,
+          "net_r": 23.4789
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-14 17:45:00+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 20,
+          "net_r": 8.9548
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "BTCUSDT",
+        "--resample",
+        "4h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.7",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-6159-01/46141137412/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-6159-01/46141137412/arms/A__bt.json",
+        "--long-only",
+        "--trail-decay-arm-r",
+        "6.49",
+        "--trail-decay-tight-mult",
+        "2.5",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "BTCUSDT",
+      "interval": "60",
+      "resample": "4h"
+    },
+    "fold_edges": [
+      "2021-11-13 23:00:00+00:00",
+      "2022-10-25 05:15:00+00:00",
+      "2023-10-05 11:30:00+00:00",
+      "2024-09-14 17:45:00+00:00",
+      "2025-08-26 00:00:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "BTCUSDT",
+        "--resample",
+        "4h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.7",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-6159-01/46141137412/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-6159-01/46141137412/arms/A__bt.json",
+        "--long-only",
+        "--trail-decay-arm-r",
+        "6.49",
+        "--trail-decay-tight-mult",
+        "2.5",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [
+        "decision_bar",
+        "exit_head_action",
+        "exit_head_model",
+        "exit_head_threshold"
+      ],
+      "routed_cfg_keys": []
+    }
+  }
+}
