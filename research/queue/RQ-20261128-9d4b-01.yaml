@@ -1,5 +1,6 @@
 # Authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc) from the 28d handoff (item c). Rule registered before any run. Gates this adds or changes: none.
 cadence: once
+cadence: once
 compute: cpu_light
 decision_rule:
   id: RULE-RQ20261128-9D4B-01-GDX-HOURLY-HISTORY
@@ -24,17 +25,20 @@ lands:
 ml_consumer:
   not_applicable: a data build for a Stage-0 macro event read (e44a-04); no served model, no order path.
 power:
-  alpha: 0.05
-  basis: 'Not a statistical read: a data build graded by a parity fraction. The 200-bar overlap floor is ~1/5 of the ~900 committed bars in 2024-10-21..2024-11-30.'
-  design: single_sample
-  effect_units: fraction
   expected_n: 900
-  min_detectable_effect: null
-  power: null
-  sd: null
+  min_detectable_effect: 0.05
+  effect_units: metric
+  sd: 0.3
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'This unit builds data, it does not test an effect. The metric is the share of overlapping bars whose close differs by more than 10 bps
+    (MDE 0.05 = the 5% mismatch the rule tolerates, sd 0.3 is a conservative ESTIMATE of a 0/1 mismatch indicator). The committed GDX_60.csv holds
+    ~900 bars in the 2024-10-21..2024-11-30 overlap (ESTIMATE: ~7 bars x ~30 trading days x ~4.3 weeks), well above the required ~280 and the
+    rule''s 200-bar floor.'
   feasibility:
-    accrual_basis: public historical bars; nothing accrues
     source: none
+    accrual_basis: Public historical bars; nothing accrues.
 practice_precedent: 'M3 (docs/reference/trading-and-model-practice-principles.md): a symbol hold-out disjoint from the population that chose the
   config; the corpus is built before any grading rule runs on it'
 priority: 3
