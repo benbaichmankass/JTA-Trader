@@ -109,3 +109,11 @@ Run a real rotation per BROKER.md:
 4. Only THEN stop your own listener and tell the manager "stood down".
 5. The successor processes a test task T013 that the manager will add after step 3. No task may be lost or run twice; the done list is shared.
 Ask the operator to approve the successor start, and your own archive at the end, if the app requires it.
+
+## T011b (2026-11-28, Manager Session 2026-11-28e): close the duplicate-broker gap BEFORE registering
+The accident shows the real risk: the listener exits on every inbox change and you re-arm it after the task, so during a long task (> 10 min) the heartbeat goes stale and the watchdog would start a second broker.
+Fix before schtasks:
+(a) While you work on any task, keep the heartbeat fresh: write it at task start and after each step, or run a tiny background heartbeat loop that stays up for your whole session, separate from the listener.
+(b) Add a "busy" lock file (C:\Home\Bentzi\.broker\busy, holding your pid and a timestamp) that the watchdog treats as alive while it is younger than 60 min.
+(c) Re-test: stop the listener, wait 11 min with only the busy lock or heartbeat loop up, run the watchdog by hand, and it must log "alive" and start nothing.
+Then register the two schtasks entries (the operator approves in your chat) and report the /Query lines.
