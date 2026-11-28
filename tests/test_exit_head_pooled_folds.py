@@ -82,3 +82,55 @@ def test_exit_now_judge_reads_the_pooled_control():
     assert K.exit_now_verdict(mk(9000, 0.03, 0.0), a)["verdict"] == "fail"       # below the bar
     assert K.exit_now_verdict(mk(2000, 0.09, 0.0), a)["verdict"] == "indeterminate"
     assert K.exit_now_verdict({"measurement": {"legs": []}}, a)["verdict"] == "indeterminate"
+
+
+# ---- B2 (EXITHEAD-NETCOST): per-arm cost, risk_bps, net-of-cost control and judge -------------------------------------
+COST = {"fee_bps_roundtrip": 7.5, "slippage_bps_roundtrip": 3.0, "funding_bps_per_window": 1.0, "funding_window_hours": 8.0}
+
+
+def test_trade_cost_r_exact():
+    import exit_head_label_bakeoff as L
+    # entry 100, risk 2 (200 bps): notional/risk = 50. 10.5 bps rt -> 0.0525 R; funding 1 bps per 8 h over 16 h on 4h bars
+    # (4 bars) = 2 bps -> 0.01 R; extra 5 bps -> 0.025 R
+    assert abs(L.trade_cost_r(100.0, 2.0, COST, 0, 4.0) - 0.0525) < 1e-12
+    assert abs(L.trade_cost_r(100.0, 2.0, COST, 4, 4.0) - 0.0625) < 1e-12
+    assert abs(L.trade_cost_r(100.0, 2.0, COST, 4, 4.0, extra_bps=5.0) - 0.0875) < 1e-12
+    assert L.trade_cost_r(100.0, 2.0, None, 4, 4.0) is None and L.trade_cost_r(100.0, 0.0, COST, 4, 4.0) is None
+    assert L._bar_hours("4h") == 4.0 and L._bar_hours("15m") == 0.25 and L._bar_hours("1d") == 24.0
+
+
+def test_causal_random_net_uses_the_same_draws_and_prices_the_early_close():
+    import pandas as pd
+    import exit_head_label_bakeoff as L
+    df = pd.DataFrame({"close": [100.0 + i for i in range(50)]})
+    T = lambda e, x, r: SimpleNamespace(entry_index=e, exit_index=x, entry=100.0 + e + 1, risk=1.0, direction="long", r_multiple=r)  # noqa: E731
+    test = [(0, "L", "S", df, T(0, 3, 9.0)), (0, "L", "S", df, T(10, 40, 2.0))]
+    champ = [{"exit_head_fired": False}, {"exit_head_fired": True, "exit_bar_index": 16}]
+    cfn = L._cost_fn({"S": COST}, 1.0, 5.0)
+    gross = L._causal_random_fold(test, champ, draws=200, seed=1)
+    net = L._causal_random_fold(test, champ, draws=200, seed=1, cost_fn=cfn)
+    t2 = test[1][4]
+    # the early close on trade 2: hold 6 bars + extra 5 bps vs declared hold 30 bars, priced on entry 111 / risk 1
+    c_new = L.trade_cost_r(111.0, 1.0, COST, 6, 1.0, 5.0)
+    c_old = L.trade_cost_r(111.0, 1.0, COST, 30, 1.0)
+    for g, n in zip(gross, net):
+        assert (g == 0.0 and n == 0.0) or abs(n - (g - (c_new - c_old))) < 1e-9, (g, n)
+    assert t2.exit_index == 40 and any(g == 3.0 for g in gross)
+
+
+def test_net_summary_refuses_a_partial_cost_basis():
+    import exit_head_label_bakeoff as L
+    rec = {"r_holding_pays": 1.0, "baseline_r": 0.9, "cost_r_holding_pays": 0.05, "cost_baseline_r": 0.06, "fired_holding_pays": True}
+    s = L._causal_random_summary_net([rec, rec], [[0.0] * 10], 10)
+    assert abs(s["head_mean_net_dr_per_trade"] - 0.11) < 1e-9 and s["head_fire_share"] == 1.0
+    assert L._causal_random_summary_net([rec, dict(rec, cost_baseline_r=None)], [[0.0] * 10], 10) is None
+
+
+def test_exit_now_judge_net_basis():
+    a = SimpleNamespace(n_floor=3000, pass_dr=0.05, grade_on="net")
+    mk = lambda h, net: {"measurement": {"legs": [{"leg": "POOLED", "random_control": {"n_oos": 9000, "head_mean_dr_per_trade": h,  # noqa: E731
+                                                                                        "control_p95": 0.0, **({"net": net} if net else {})}}]}}
+    assert K.exit_now_verdict(mk(0.06, {"n_oos": 9000, "head_mean_net_dr_per_trade": 0.04, "control_p95": 0.0}), a)["verdict"] == "fail"
+    assert K.exit_now_verdict(mk(0.06, {"n_oos": 9000, "head_mean_net_dr_per_trade": 0.07, "control_p95": 0.01}), a)["verdict"] == "pass"
+    assert K.exit_now_verdict(mk(0.06, None), a)["verdict"] == "indeterminate"
+    assert K.exit_now_verdict(mk(0.06, None), SimpleNamespace(n_floor=3000, pass_dr=0.05))["verdict"] == "pass"   # default gross unchanged

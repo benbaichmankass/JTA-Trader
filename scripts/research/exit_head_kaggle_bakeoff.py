@@ -224,14 +224,21 @@ def exit_now_verdict(row: dict, a) -> dict[str, Any]:
     rc = (pooled or {}).get("random_control")
     if not rc:
         return {"verdict": "indeterminate", "n": 0, "note": "exit_now judge: no pooled leg or no random control (needs --pool-folds --random-control)"}
-    n, head, p95 = int(rc["n_oos"]), float(rc["head_mean_dr_per_trade"]), float(rc["control_p95"])
+    basis = getattr(a, "grade_on", "gross")
+    if basis == "net":      # B2: the registered rule reads the same thresholds on the net-of-cost block
+        rc = rc.get("net")
+        if not rc:
+            return {"verdict": "indeterminate", "n": 0, "note": "exit_now judge (net): no net-of-cost block (a symbol had no cost basis)"}
+        n, head, p95 = int(rc["n_oos"]), float(rc["head_mean_net_dr_per_trade"]), float(rc["control_p95"])
+    else:
+        n, head, p95 = int(rc["n_oos"]), float(rc["head_mean_dr_per_trade"]), float(rc["control_p95"])
     if n < a.n_floor:
         v, why = "indeterminate", f"n_oos {n} < floor {a.n_floor}"
     elif head >= a.pass_dr and head > p95:
         v, why = "pass", f"head {head:+.4f} R/trade >= {a.pass_dr} and > control p95 {p95:+.4f}"
     else:
         v, why = "fail", f"head {head:+.4f} R/trade vs bar {a.pass_dr}, control p95 {p95:+.4f}"
-    return {"verdict": v, "n": n, "note": "exit_now judge: " + why, "label_arm_judge_note": row.get("note")}
+    return {"verdict": v, "n": n, "note": f"exit_now judge ({basis}): " + why, "label_arm_judge_note": row.get("note")}
 
 
 def census_row(a, harness_legs: list[dict], built: dict, spans: dict) -> dict[str, Any]:
@@ -349,7 +356,8 @@ def run(a) -> int:
                 + (["--feature-arms", a.feature_arms] if a.feature_arms else [])
                 + (["--threshold-arms", a.threshold_arms] if a.threshold_arms else [])
                 + (["--pool-folds"] if a.pool_folds else [])
-                + (["--random-control", str(a.random_control)] if a.random_control else []))
+                + (["--random-control", str(a.random_control)] if a.random_control else [])
+                + (["--head-close-extra-bps", str(a.head_close_extra_bps)] if getattr(a, "head_close_extra_bps", 0.0) else []))
     row = json.loads(bj.read_text())
     if a.judge == "exit_now":
         row.update(exit_now_verdict(row, a))
@@ -443,6 +451,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--judge", choices=("label_arms", "exit_now"), default="label_arms",
                     help="exit_now = the D8 rule: champion head vs the declared exit and the causal random control")
     ap.add_argument("--n-floor", type=int, default=3000, help="exit_now judge: OOS n below which the read is INDETERMINATE")
+    ap.add_argument("--grade-on", dest="grade_on", choices=("gross", "net"), default="gross",
+                    help="exit_now judge: grade the gross dR (cf48-04 / 1e75-01 as registered) or the B2 net-of-cost block")
+    ap.add_argument("--head-close-extra-bps", dest="head_close_extra_bps", type=float, default=0.0,
+                    help="B2: extra bps on every head / random early close on top of the venue cost policy (net block)")
     ap.add_argument("--census-only", action="store_true", help="stop after the row build; write the power recount")
     ap.add_argument("--power-sd", type=float, default=0.99, help="census: per-trade dR sd in R (default f7c1-02 measured)")
     ap.add_argument("--power-mde", type=float, default=0.05, help="census: the MDE bar in R (D8 node: 0.05)")
