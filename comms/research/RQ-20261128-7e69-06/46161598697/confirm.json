@@ -1,0 +1,129 @@
+{
+  "unit": "RQ-20261128-7e69-06",
+  "phase": "confirm",
+  "run_id": "46161598697",
+  "generated_at": "2026-11-28T15:51:22Z",
+  "window": [
+    "2023-06-30 00:00:00+00:00",
+    "2023-10-01 00:00:00+00:00"
+  ],
+  "window_rule": {
+    "need_per_class": 88,
+    "direction": "backward",
+    "panel_first_ts": "2022-10-01 01:00:00+00:00",
+    "window_stop": "2023-10-01 00:00:00+00:00",
+    "listing_etf": {
+      "events_in_range": 375,
+      "floor_reached_at": "2023-07-11 12:00:00+00:00"
+    },
+    "macro_shock": {
+      "events_in_range": 334,
+      "floor_reached_at": "2023-06-30 14:00:00+00:00"
+    },
+    "floor_reached": true,
+    "window_start": "2023-06-30 00:00:00+00:00",
+    "window_end": "2023-10-01 00:00:00+00:00"
+  },
+  "holm_m": 6,
+  "cells": [
+    {
+      "cell": "listing_etf|abn_rv|1h|all|all",
+      "kind": "vol",
+      "n": 108,
+      "floor": 87.22222222222223,
+      "graded": true,
+      "stat": 0.14255456190846966,
+      "p": 0.073,
+      "same_sign": true,
+      "source_stat": 0.05448998689204296,
+      "source_p": 0.0145,
+      "discovery_net": null,
+      "holm_reject": false,
+      "outcome": "FAIL"
+    },
+    {
+      "cell": "listing_etf|abn_rv|4h|all|all",
+      "kind": "vol",
+      "n": 106,
+      "floor": 87.22222222222223,
+      "graded": true,
+      "stat": 0.12707403249206037,
+      "p": 0.05,
+      "same_sign": true,
+      "source_stat": 0.041285822917979886,
+      "source_p": 0.037,
+      "discovery_net": null,
+      "holm_reject": false,
+      "outcome": "FAIL"
+    },
+    {
+      "cell": "macro_shock|car|1h|all|all",
+      "kind": "direction",
+      "n": 89,
+      "floor": 87.22222222222223,
+      "graded": true,
+      "stat": -0.0006971266400081751,
+      "p": 0.13,
+      "same_sign": false,
+      "source_stat": 0.0012410993138818863,
+      "source_p": 0.005,
+      "discovery_net": {
+        "mean": 0.00013663963220352654,
+        "t": 0.35852456947235367,
+        "periods": 698
+      },
+      "net": {
+        "mean": -0.0015206425689680998,
+        "t": -4.175670911347171,
+        "periods": 89
+      },
+      "holm_reject": false,
+      "outcome": "FAIL"
+    },
+    {
+      "cell": "macro_shock|abn_rv|1h|all|all",
+      "kind": "vol",
+      "n": 89,
+      "floor": 87.22222222222223,
+      "graded": true,
+      "stat": -0.16139895275153512,
+      "p": 0.021,
+      "same_sign": false,
+      "source_stat": 0.07331918835688651,
+      "source_p": 0.0105,
+      "discovery_net": null,
+      "holm_reject": false,
+      "outcome": "FAIL"
+    },
+    {
+      "cell": "macro_shock|abn_rv|4h|all|all",
+      "kind": "vol",
+      "n": 89,
+      "floor": 87.22222222222223,
+      "graded": true,
+      "stat": -0.010568883302487696,
+      "p": 0.8855,
+      "same_sign": false,
+      "source_stat": 0.08643451449944482,
+      "source_p": 0.001,
+      "discovery_net": null,
+      "holm_reject": false,
+      "outcome": "FAIL"
+    },
+    {
+      "cell": "macro_shock|abn_rv|1d|all|all",
+      "kind": "vol",
+      "n": 89,
+      "floor": 87.22222222222223,
+      "graded": true,
+      "stat": 0.06516280277555253,
+      "p": 0.305,
+      "same_sign": true,
+      "source_stat": 0.05309496604263429,
+      "source_p": 0.022,
+      "discovery_net": null,
+      "holm_reject": false,
+      "outcome": "FAIL"
+    }
+  ]
+}
