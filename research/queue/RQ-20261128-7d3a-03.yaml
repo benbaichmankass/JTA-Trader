@@ -64,15 +64,14 @@ plan_node: research/programmes/02-ai-trader.yaml P2-PR1125-D8-exit-now-powered (
   candidate)
 power:
   alpha: 0.05
-  basis: 'MEASURED population: cf48-04 pooled OOS n 9,590 (same command and folds); sd 0.99 R per-trade dR from f7c1-02 (MEASURED there). A keep-open
-    action changes fewer R than a full close, so its per-trade sd is likely lower; the MDE is the conservative full-close figure.'
+  basis: 'MEASURED population: f4d8-01 pooled OOS n_oos 6,300 on bp2_third60 (same command, folds and corpus; run 46148789195); sd 0.99 R per-trade dR from f7c1-02 (MEASURED there). A keep-open action changes fewer R than a full close, so its per-trade sd is likely lower; the MDE is the conservative full-close figure. At n 6,300 the conservative MDE is about 0.035 R, ABOVE the +0.02 bar: a PASS is weak evidence and a FAIL would not exclude a true +0.02 effect. Disclosed before the run; the bar is unchanged.'
   design: paired
   effect_units: R
-  expected_n: 9590
+  expected_n: 6300
   feasibility:
     accrual_basis: Replays public candles over a fixed window; nothing accrues.
     source: none
-  min_detectable_effect: 0.0283
+  min_detectable_effect: 0.0349
   power: 0.8
   sd: 0.99
 practice_precedent: 'T1 (docs/reference/trading-and-model-practice-principles.md): an intervention judged against the declared setting and a matched
@@ -171,3 +170,4 @@ value:
 why_this_matters: 'PASS -> partial50 on the exit-now head clears the D7 bar net of cost on two disjoint populations: a data-backed Tier-3 packet
   against the D7 incumbent Labrador-1b (held PR; a lane never applies it). FAIL -> the dev PASS on bp2 was selection; this action class is closed
   on donchian twins.'
+last_dispatched_at: '2026-11-28T17:45:24+00:00'
