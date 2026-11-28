@@ -1,0 +1,182 @@
+{
+  "leg": "ada_pullback_2h",
+  "grade": {
+    "verdict": "fail",
+    "label": "stage0_no_edge",
+    "boundary": "2025-08-26 00:00:00+00:00",
+    "end": "2026-11-17 20:00:00+00:00",
+    "discovery": {
+      "n": 160,
+      "net_r": 12.8039,
+      "expectancy_r": 0.08,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-13 22:00:00+00:00",
+          "end": "2022-10-25 04:30:00+00:00",
+          "trades": 39,
+          "net_r": 7.4119
+        },
+        {
+          "fold": 2,
+          "start": "2022-10-25 04:30:00+00:00",
+          "end": "2023-10-05 11:00:00+00:00",
+          "trades": 43,
+          "net_r": -1.1799
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-05 11:00:00+00:00",
+          "end": "2024-09-14 17:30:00+00:00",
+          "trades": 33,
+          "net_r": 9.6194
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-14 17:30:00+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 45,
+          "net_r": -3.0475
+        }
+      ],
+      "folds_positive": 2
+    },
+    "holdout": {
+      "n": 44,
+      "net_r": 15.9959,
+      "expectancy_r": 0.3635
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 0,
+    "control": null,
+    "why": "2/4 folds positive < 3"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 204,
+      "net_r": 28.7998,
+      "net_r_fee_only": 34.6009,
+      "max_drawdown_r": 14.6108,
+      "by_outcome": {
+        "take_profit": 76,
+        "stop": 124,
+        "trail_stop": 3,
+        "timeout": 1
+      },
+      "mean_bars_held": 19.181,
+      "net_r_per_capital_day": 0.0442,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "trend_lookback": 40,
+        "pullback_lookback": 10,
+        "pullback_frac": 0.618,
+        "atr_stop_mult": 1.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0,
+        "vol_skip_above_pctl": 0.0,
+        "vol_skip_below_pctl": 0.1,
+        "vol_pctl_window": 200,
+        "adx_min": 28.0,
+        "adx_period": 14
+      },
+      "data_start": "2021-11-13 20:00:00+00:00",
+      "data_end": "2026-11-17 20:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-13 22:00:00+00:00",
+          "end": "2022-10-25 04:30:00+00:00",
+          "trades": 39,
+          "net_r": 7.4119
+        },
+        {
+          "fold": 2,
+          "start": "2022-10-25 04:30:00+00:00",
+          "end": "2023-10-05 11:00:00+00:00",
+          "trades": 43,
+          "net_r": -1.1799
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-05 11:00:00+00:00",
+          "end": "2024-09-14 17:30:00+00:00",
+          "trades": 33,
+          "net_r": 9.6194
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-14 17:30:00+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 45,
+          "net_r": -3.0475
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "ADAUSDT",
+        "--resample",
+        "4h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "1.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-6d8b-01/46147729910/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-6d8b-01/46147729910/arms/A__bt.json",
+        "--adx-min",
+        "28",
+        "--vol-skip-below-pctl",
+        "0.1",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "4"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "ADAUSDT",
+      "interval": "120",
+      "resample": "4h"
+    },
+    "fold_edges": [
+      "2021-11-13 22:00:00+00:00",
+      "2022-10-25 04:30:00+00:00",
+      "2023-10-05 11:00:00+00:00",
+      "2024-09-14 17:30:00+00:00",
+      "2025-08-26 00:00:00+00:00"
+    ]
+  }
+}
