@@ -1,0 +1,245 @@
+{
+  "leg": "tlt_pullback_1d",
+  "label": "underpowered",
+  "grade": {
+    "verdict": "indeterminate",
+    "label": "underpowered",
+    "boundary": "2025-08-25 00:00:00+00:00",
+    "end": "2026-11-18 00:00:00+00:00",
+    "discovery": {
+      "n": 31,
+      "net_r": 2.4849,
+      "expectancy_r": 0.0802,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-15 00:00:00+00:00",
+          "end": "2022-10-25 18:00:00+00:00",
+          "trades": 7,
+          "net_r": 1.2176
+        },
+        {
+          "fold": 2,
+          "start": "2022-10-25 18:00:00+00:00",
+          "end": "2023-10-05 12:00:00+00:00",
+          "trades": 7,
+          "net_r": -1.5106
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-05 12:00:00+00:00",
+          "end": "2024-09-14 06:00:00+00:00",
+          "trades": 11,
+          "net_r": -0.992
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-14 06:00:00+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 6,
+          "net_r": 3.7699
+        }
+      ],
+      "folds_positive": 2
+    },
+    "holdout": {
+      "n": 13,
+      "net_r": 4.664,
+      "expectancy_r": 0.3588
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 0,
+    "control": null,
+    "why": "discovery n=31 < n_floor 39"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 44,
+      "net_r": 7.1484,
+      "net_r_fee_only": 7.4357,
+      "max_drawdown_r": 5.428,
+      "by_outcome": {
+        "stop": 18,
+        "take_profit": 23,
+        "trail_stop": 3
+      },
+      "mean_bars_held": 14.477,
+      "net_r_per_capital_day": 0.0112,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "trend_lookback": 40,
+        "pullback_lookback": 10,
+        "pullback_frac": 0.618,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0
+      },
+      "data_start": "2021-11-15 00:00:00+00:00",
+      "data_end": "2026-11-18 00:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-15 00:00:00+00:00",
+          "end": "2022-10-25 18:00:00+00:00",
+          "trades": 7,
+          "net_r": 1.2176
+        },
+        {
+          "fold": 2,
+          "start": "2022-10-25 18:00:00+00:00",
+          "end": "2023-10-05 12:00:00+00:00",
+          "trades": 7,
+          "net_r": -1.5106
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-05 12:00:00+00:00",
+          "end": "2024-09-14 06:00:00+00:00",
+          "trades": 11,
+          "net_r": -0.992
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-14 06:00:00+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 6,
+          "net_r": 3.7699
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "GDX",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-e606-01/46173242350/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-e606-01/46173242350/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "yahoo",
+      "ticker": "GDX",
+      "interval": "1d",
+      "resample": "1d"
+    },
+    "fold_edges": [
+      "2021-11-15 00:00:00+00:00",
+      "2022-10-25 18:00:00+00:00",
+      "2023-10-05 12:00:00+00:00",
+      "2024-09-14 06:00:00+00:00",
+      "2025-08-25 00:00:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "GDX",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-e606-01/46173242350/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-e606-01/46173242350/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [
+        "decision_bar"
+      ],
+      "routed_cfg_keys": []
+    }
+  },
+  "read_ledger": {
+    "subject": "tlt_pullback_1d",
+    "window": [
+      "2021-11-15",
+      "2025-08-25"
+    ],
+    "window_basis": "measurement.window.fold_edges",
+    "decisive": false,
+    "read_state": "measured",
+    "prior_reads": 5,
+    "prior_units": [
+      "RQ-20261101-78fc-15",
+      "RQ-20261106-015",
+      "RQ-20261126-067",
+      "RQ-20261126-068",
+      "RQ-20261126-173"
+    ],
+    "bar": {
+      "n_tries": 6,
+      "alpha_one_sided": 0.004211,
+      "ci_level": 0.991579,
+      "ci_z": 2.6347,
+      "ci_lo_percentile": 0.4211,
+      "point_t_min": 1.3001,
+      "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+    }
+  }
+}
