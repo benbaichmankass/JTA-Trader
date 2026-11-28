@@ -1,0 +1,167 @@
+{
+  "leg": "trend_donchian_1h",
+  "grade": {
+    "verdict": "fail",
+    "label": "not_replicated",
+    "boundary": "2025-08-25 00:00:00+00:00",
+    "end": "2026-11-27 23:00:00+00:00",
+    "discovery": {
+      "n": 681,
+      "net_r": 66.3224,
+      "expectancy_r": 0.0974,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-24 00:00:00+00:00",
+          "end": "2022-11-01 12:00:00+00:00",
+          "trades": 186,
+          "net_r": 22.276
+        },
+        {
+          "fold": 2,
+          "start": "2022-11-01 12:00:00+00:00",
+          "end": "2023-10-10 00:00:00+00:00",
+          "trades": 163,
+          "net_r": -1.0177
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-10 00:00:00+00:00",
+          "end": "2024-09-16 12:00:00+00:00",
+          "trades": 153,
+          "net_r": 30.9643
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-16 12:00:00+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 179,
+          "net_r": 14.0998
+        }
+      ],
+      "folds_positive": 3
+    },
+    "holdout": {
+      "n": 238,
+      "net_r": -35.021,
+      "expectancy_r": -0.1471
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 0,
+    "control": null,
+    "why": "discovery passes; holdout net_r=-35.021 <= 0 on n=238"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0022,
+      "n": 919,
+      "net_r": 31.3003,
+      "net_r_fee_only": 51.7561,
+      "max_drawdown_r": 45.4173,
+      "by_outcome": {
+        "take_profit": 203,
+        "stop": 435,
+        "trail_stop": 276,
+        "timeout": 5
+      },
+      "mean_bars_held": 32.05,
+      "net_r_per_capital_day": 0.0255,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "donchian": 20,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0
+      },
+      "data_start": "2021-11-24 00:00:00+00:00",
+      "data_end": "2026-11-27 23:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-24 00:00:00+00:00",
+          "end": "2022-11-01 12:00:00+00:00",
+          "trades": 186,
+          "net_r": 22.276
+        },
+        {
+          "fold": 2,
+          "start": "2022-11-01 12:00:00+00:00",
+          "end": "2023-10-10 00:00:00+00:00",
+          "trades": 163,
+          "net_r": -1.0177
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-10 00:00:00+00:00",
+          "end": "2024-09-16 12:00:00+00:00",
+          "trades": 153,
+          "net_r": 30.9643
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-16 12:00:00+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 179,
+          "net_r": 14.0998
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--resample",
+        "1h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-82a1-01/46162053927/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-82a1-01/46162053927/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "AVAXUSDT",
+      "interval": "60",
+      "resample": "1h"
+    },
+    "fold_edges": [
+      "2021-11-24 00:00:00+00:00",
+      "2022-11-01 12:00:00+00:00",
+      "2023-10-10 00:00:00+00:00",
+      "2024-09-16 12:00:00+00:00",
+      "2025-08-25 00:00:00+00:00"
+    ]
+  }
+}
