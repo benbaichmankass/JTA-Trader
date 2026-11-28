@@ -622,6 +622,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/plans/COMPUTE-ALLOCATION-2026-11-03.md` | plan | unknown | — | never | `read:compute-allocation-design-forward-build-plan / not-assessed` | — |
 | `docs/plans/compute-topology-design-2026-11-28.md` | plan | unknown | — | never | `read:compute-topology-design-retire-trainer-relieve-live / not-assessed` | — |
 | `docs/plans/s0b-trader-webapi-profile-2026-11-28.md` | plan | unknown | — | never | `read:s0b-trader-webapi-profile-first-pass / not-assessed` | — |
+| `docs/plans/s3-off-trainer-dataset-build-2026-11-28.md` | plan | unknown | — | never | `read:s3-off-trainer-dataset-build-design / not-assessed` | — |
 | `docs/plans/COMPUTE-ARCH-REVIEW-2026-10-13.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/plans/COMPUTE-KAGGLE-GPU-PILOT-2026-10-13.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/plans/DATA-EXPLORER-SPA-HANDOFF.md` | history | historical | — | 2026-10-13 | `name:record-of-a-past-state / dir:record-of-a-completed-session` | — |
@@ -1100,6 +1101,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/research/ml-entry-promotion-rule-2026-11-06.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-entry-prop-gate-2026-11-02/RESULT.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-entry-redesign-2026-11-28.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
+| `docs/research/d7-active-management-diagnosis-2026-11-28.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-entry-review-2026-11-24.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-entry-side-by-fold-2026-11-23.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ml-feature-inventory-2026-11-01.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
