@@ -58,3 +58,17 @@ def test_publish_dir_gets_a_new_file_and_never_overwrites(tmp_path, monkeypatch)
     v = json.loads((out2 / "verdict.json").read_text())
     assert rc2 == 2 and v["read_state"] == "producer_failed" and "refusing to overwrite" in v["note"]
     assert (pub / "exit-head-test-4h-neg25-v1.json").read_text() == before
+
+
+def test_reload_parity_keeps_missing_features_as_nan(tmp_path, monkeypatch):
+    """d8e1-01 regression: a row with a missing feature must be scored as NaN in the reload check (as train_exit_head.matrix does), not 0.0."""
+    import numpy as np
+    import train_exit_head as teh
+    monkeypatch.setattr(teh, "TARGET", "holding_pays")   # the export tests above leave it at holding_pays_neg25 (module global)
+    rows = [{"age_bars": 1, "open_r": None, "mfe_r": 0.5, "mae_r": 0.1, "giveback_r": 0.0, "chop_frac_so_far": 0.2, "stagnation_run": 0,
+             "dist_to_stop_r": 1.0, "vol_ratio_vs_entry": None, "atr_ratio_vs_entry": 1.0, "donchian_mid_dist_atr": 0.3, "hour_of_day": 4,
+             "dayofweek": 2, "is_long": 1}]
+    X, _ = teh.matrix([dict(r, holding_pays=1) for r in rows])
+    assert np.isnan(X[0, teh.FEATURES.index("open_r")]) and np.isnan(X[0, teh.FEATURES.index("vol_ratio_vs_entry")])
+    src = (REPO / "scripts/research/exit_head_kaggle_bakeoff.py").read_text()
+    assert "else np.nan) for f in art[\"features\"]" in src and "or 0.0) for f in art" not in src
