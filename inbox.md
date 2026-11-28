@@ -65,3 +65,13 @@ In C:\Home\Bentzi\JTA-Trader:
 If a GitHub sign-in window or prompt appears, tell the OPERATOR in your own session window to approve it (they are at the laptop now), then let the push finish.
 Report: success/failure, the commit sha, the exact error text if it failed, and which credential helper was used (`git config --get credential.helper`).
 Then switch back: `git switch main`. Do NOT delete the remote branch; the manager verifies it and deletes it.
+
+## T008 (2026-11-28, Manager Session 2026-11-28e): DO NOW, then retry T007 and T006
+Operator's choice 2026-11-28 ~20:22Z: push as THEIR OWN GitHub account (benbaichmankass), set for this repo only. Leave the ShayAbergil login untouched for everything else. The operator asked that you do it ("can't the broker handle it?"), so you are approved to run this and push.
+In C:\Home\Bentzi\JTA-Trader:
+  git config credential.https://github.com.username benbaichmankass
+  git config credential.useHttpPath true
+  git push -u origin laptop/push-test
+A GitHub sign-in window (Git Credential Manager) should open. Tell the operator in your window: "Sign in as benbaichmankass in the GitHub window that just opened." Wait for them. Do not type credentials yourself.
+Report: push success/failure, the remote sha, and the exact error if any. Do NOT run `git credential-manager` logout/erase commands, and do not touch the ShayAbergil entry.
+If it succeeds, run T006 next (its push uses the same login).
