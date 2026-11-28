@@ -75,3 +75,11 @@ In C:\Home\Bentzi\JTA-Trader:
 A GitHub sign-in window (Git Credential Manager) should open. Tell the operator in your window: "Sign in as benbaichmankass in the GitHub window that just opened." Wait for them. Do not type credentials yourself.
 Report: push success/failure, the remote sha, and the exact error if any. Do NOT run `git credential-manager` logout/erase commands, and do not touch the ShayAbergil entry.
 If it succeeds, run T006 next (its push uses the same login).
+
+## T009 (2026-11-28, Manager Session 2026-11-28e): before T006
+Manager verified T007 on GitHub (a34c32c812) and deleted the remote branch laptop/push-test, so you can delete your local copy.
+Commit identity: that commit was authored as "ShayAbergil" because of the laptop's global git user. Set Claude's identity for THIS repo only:
+  git config user.name "Claude"
+  git config user.email "noreply@anthropic.com"
+Report `git config user.name` and `git config user.email`.
+T006 is approved by the operator. Their goal for today: have the laptop doing real work through you. The operator just watched the push work, so run T006 once T009 is done.
