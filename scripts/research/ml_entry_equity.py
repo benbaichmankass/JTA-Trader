@@ -1021,8 +1021,8 @@ def main_run(a) -> int:
         row = {"schema_version": 1, "research_unit": a.unit, "read_state": "measured", "verdict": c["verdict"], "note": c["note"],
                "generated_at": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
                "decision_rule": {"id": a.rule_id, "registered_at": a.registered_at, "registered_before_run": True},
-               "population": {"n": c.get("stats", {}).get("n"), "description": f"FORWARD read of the frozen structure ensemble (tau {a.tau}, seeds {a.ensemble_seeds}), "
-                              (f"restricted-LONG on {len(extra)} ETFs OUTSIDE the {len(pool)}-ETF pool (EXTRA_RULE; cross-sectional features against the pool; never trained on), bars {a.fwd_start}..{end_day}, net of the Alpaca cost stack" if extra else f"restricted-LONG on the {len(pool)}-ETF Alpaca liquidity pool, bars {a.fwd_start}..{end_day} only, net of the Alpaca cost stack")},
+               "population": {"n": c.get("stats", {}).get("n"), "description": (f"FORWARD read of the frozen structure ensemble (tau {a.tau}, seeds {a.ensemble_seeds}), "
+                              + (f"restricted-LONG on {len(extra)} ETFs OUTSIDE the {len(pool)}-ETF pool (EXTRA_RULE; cross-sectional features against the pool; never trained on), bars {a.fwd_start}..{end_day}, net of the Alpaca cost stack" if extra else f"restricted-LONG on the {len(pool)}-ETF Alpaca liquidity pool, bars {a.fwd_start}..{end_day} only, net of the Alpaca cost stack"))},
                "measurement": {**c, "pool": {k: v for k, v in prep.items() if k != "excluded"}, "n_pool": len(pool),
                                "alpaca_calls": client.calls, "runtime_s": round(time.time() - t0, 1)},
                "n": c.get("stats", {}).get("n"), "produced_by": {"tool": "python3 scripts/research/ml_entry_equity.py forward", "where": a.where}}
@@ -1277,7 +1277,8 @@ def self_test() -> int:
                            min_mean=0.0, min_n=1, lb_z=0.0)
         assert rb["booster_sha256"] == rx["booster_sha256"], "extra symbols must not enter training"
     # EXTRA_RULE
-    _d = lambda dv: pd.DataFrame({"close": [10.0] * 5, "volume": [dv / 10.0] * 5})
+    def _d(dv):
+        return pd.DataFrame({"close": [10.0] * 5, "volume": [dv / 10.0] * 5})
     ex, rep = extra_symbols_rule([{"symbol": s_, "status": "active", "tradable": True} for s_ in ("AAA", "BBB", "CCC", "POOL1")],
                                  {"AAA", "BBB", "CCC", "POOL1"}, ["POOL1"], {"AAA": _d(60e6), "BBB": _d(10e6)})
     assert ex == ["AAA"] and rep["n_no_bars_in_window"] == 1 and rep["n_illiquid"] == 1, (ex, rep)
