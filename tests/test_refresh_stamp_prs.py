@@ -87,3 +87,50 @@ def test_a_stamp_only_branch_with_an_older_stamp_is_superseded_even_when_main_ed
 def test_the_dispatcher_runs_it_every_cycle():
     wf = (Path(__file__).resolve().parents[1] / ".github/workflows/research-queue-dispatch.yml").read_text()
     assert "scripts/research/refresh_stamp_prs.py" in wf
+
+
+# --- receipt PRs (conflicted_automation 11-28 21:08Z and 22:59Z: a lone receipt PR conflicting with no newer one) ----
+def _receipt_repo(tmp_path, branch_ts, main_ts):
+    import json
+    origin = tmp_path / "rorigin.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)
+    w = tmp_path / "rw"
+    subprocess.run(["git", "clone", "-q", str(origin), str(w)], check=True, capture_output=True)
+    rf = w / rsp.RECEIPT_FILE
+    rf.parent.mkdir(parents=True)
+    rf.write_text(json.dumps({"run_id": "0", "timestamp": "2026-11-28T10:00:00+00:00"}))
+    _g(w, "add", "-A")
+    _g(w, "commit", "-qm", "base")
+    _g(w, "push", "-q", "origin", "HEAD:main")
+    _g(w, "checkout", "-qb", "automation/research-queue-receipt-9-1")
+    rf.write_text(json.dumps({"run_id": "1", "timestamp": branch_ts}))
+    _g(w, "commit", "-qam", "receipt")
+    _g(w, "push", "-q", "origin", "HEAD:automation/research-queue-receipt-9-1")
+    _g(w, "checkout", "-q", "main")
+    rf.write_text(json.dumps({"run_id": "2", "timestamp": main_ts}))
+    _g(w, "commit", "-qam", "main receipt")
+    _g(w, "push", "-q", "origin", "HEAD:main")
+    return w
+
+
+def test_receipt_pr_no_newer_than_main_is_superseded(tmp_path):
+    w = _receipt_repo(tmp_path, "2026-11-28T20:00:00+00:00", "2026-11-28T21:00:00+00:00")
+    out, _ = rsp.refresh_receipt_branch(w, "automation/research-queue-receipt-9-1", push=False)
+    assert out == "superseded"
+
+
+def test_receipt_pr_newer_than_main_is_refreshed_and_keeps_its_file(tmp_path):
+    import json
+    w = _receipt_repo(tmp_path, "2026-11-28T22:00:00+00:00", "2026-11-28T21:00:00+00:00")
+    out, _ = rsp.refresh_receipt_branch(w, "automation/research-queue-receipt-9-1", push=False)
+    assert out == "refreshed"
+    assert json.loads((w / rsp.RECEIPT_FILE).read_text())["run_id"] == "1"  # the PR's newer receipt survived the merge
+
+
+def test_receipt_pr_with_unreadable_timestamp_is_left_alone(tmp_path):
+    w = _receipt_repo(tmp_path, "2026-11-28T22:00:00+00:00", "2026-11-28T21:00:00+00:00")
+    (w / rsp.RECEIPT_FILE).write_text("not json")
+    _g(w, "commit", "-qam", "garbage on main")
+    _g(w, "push", "-q", "origin", "HEAD:main")
+    out, _ = rsp.refresh_receipt_branch(w, "automation/research-queue-receipt-9-1", push=False)
+    assert out == "not_receipt_readable"

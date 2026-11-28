@@ -38,6 +38,8 @@ sys.path.insert(0, str(ROOT / "scripts" / "ops"))
 import resolve_stamp_conflicts as rsc  # noqa: E402
 
 PREFIX = "automation/research-queue-stamp"
+RECEIPT_PREFIX = "automation/research-queue-receipt"
+RECEIPT_FILE = "docs/claude/work/research-queue-dispatch-receipt.json"  # ONE whole file, latest-wins
 _BOT = ("-c", "user.name=github-actions[bot]", "-c", "user.email=github-actions[bot]@users.noreply.github.com")
 
 
@@ -71,6 +73,38 @@ def refresh_branch(cwd: Path, branch: str, *, remote: str = "origin", push: bool
     return "refreshed", f"{len(left)} unit(s) still carry a newer stamp: {' '.join(left[:8])}"
 
 
+def _receipt_ts(rev: str, cwd: Path) -> str | None:
+    """The receipt's ISO timestamp at `rev`, or None when unreadable (never guessed)."""
+    r = _git("show", f"{rev}:{RECEIPT_FILE}", cwd=cwd, check=False)
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout).get("timestamp")
+    except (ValueError, AttributeError):
+        return None
+
+
+def refresh_receipt_branch(cwd: Path, branch: str, *, remote: str = "origin", push: bool = True) -> tuple[str, str]:
+    """A liveness-receipt PR rewrites ONE whole file, latest wins. Conflicting with no newer receipt PR to retire it
+    (conflicted_automation 11-28 21:08Z and 22:59Z) it is: ``superseded`` when main's receipt timestamp is >= the PR's
+    (the content is already on main), else ``refreshed`` by merging main and keeping the PR's newer file.
+    An unreadable timestamp on either side is ``not_receipt_readable`` -- left for the 6 h closer, never guessed."""
+    _git("fetch", "-q", remote, "main", branch, cwd=cwd)
+    pr_ts, main_ts = _receipt_ts(f"{remote}/{branch}", cwd), _receipt_ts(f"{remote}/main", cwd)
+    if pr_ts is None or main_ts is None:
+        return "not_receipt_readable", f"pr_ts={pr_ts} main_ts={main_ts}"
+    if main_ts >= pr_ts:
+        return "superseded", f"main's receipt ({main_ts}) is as new as this PR's ({pr_ts})"
+    _git("checkout", "-q", "--detach", f"{remote}/{branch}", cwd=cwd)
+    m = _git(*_BOT, "merge", "--no-edit", "-q", "-X", "ours", f"{remote}/main", cwd=cwd, check=False)
+    if m.returncode != 0:
+        _git("merge", "--abort", cwd=cwd, check=False)
+        return "not_receipt_mergeable", "merge main failed beyond the receipt file"
+    if push:
+        _git("push", "-q", remote, f"HEAD:refs/heads/{branch}", cwd=cwd)
+    return "refreshed", f"kept this PR's newer receipt ({pr_ts} > main {main_ts})"
+
+
 def _gh(args: list[str]) -> str:
     return subprocess.run(["gh", *args], capture_output=True, text=True, check=True).stdout
 
@@ -84,7 +118,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     try:
         raw = _gh(["api", f"repos/{a.repo}/pulls?state=open&per_page=100", "--paginate", "--jq",
-                   f'.[] | select(.head.ref | startswith("{PREFIX}")) | "\\(.number) \\(.head.ref)"'])
+                   f'.[] | select((.head.ref | startswith("{PREFIX}")) or (.head.ref | startswith("{RECEIPT_PREFIX}"))) | "\\(.number) \\(.head.ref)"'])
     except (subprocess.CalledProcessError, OSError) as exc:
         print(f"refresh-stamp-prs: could not list open PRs (could not look): {exc}")
         return 0
@@ -96,14 +130,14 @@ def main(argv=None) -> int:
             if mergeable != "false":  # true, or null = GitHub still computing: leave it this cycle
                 counts["mergeable_or_unknown"] = counts.get("mergeable_or_unknown", 0) + 1
                 continue
-            outcome, detail = refresh_branch(Path(a.cwd), ref, push=not a.dry_run)
+            fn = refresh_receipt_branch if ref.startswith(RECEIPT_PREFIX) else refresh_branch
+            outcome, detail = fn(Path(a.cwd), ref, push=not a.dry_run)
             print(f"#{num} {ref}: {outcome} -- {detail}")
             counts[outcome] = counts.get(outcome, 0) + 1
             if outcome == "superseded" and not a.dry_run:
                 _gh(["pr", "close", num, "--repo", a.repo, "--comment",
-                     ("Closed by the research dispatcher (AUTOMATION-DATACOMMIT-CONFLICT): superseded. After "
-                      "merging main, this branch changes no research/queue unit, because main already carries the "
-                      "same or later dispatch stamps. Nothing is lost.")])
+                     ("Closed by the research dispatcher (AUTOMATION-DATACOMMIT-CONFLICT): superseded. Main already carries the "
+                      "same or later content (dispatch stamps, or a receipt at least as new). Nothing is lost.")])
         except (subprocess.CalledProcessError, OSError, ValueError) as exc:  # one PR never blocks the others
             print(f"#{num} {ref}: error -- {exc}")
             counts["error"] = counts.get("error", 0) + 1
