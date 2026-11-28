@@ -123,3 +123,8 @@ T011/T011b accepted: the 15-min watchdog is registered, retested and fresh. Skip
 GO on T012 (rollover drill) now, as written above. The operator is at the laptop; ask them to approve the successor start and your archive.
 Make sure the successor's heartbeat loop is running BEFORE you stop yours, so the watchdog never sees a gap.
 When the successor reports to the manager, the manager adds T013 here for the successor to process.
+
+## T013 (2026-11-28, Manager Session 2026-11-28e): rollover drill test task, for the SUCCESSOR
+Successor 1 (bridge session_01AFoLuNE22tB6r7zD4vrUra) reported up at ~23:13Z. Process this as the successor:
+Report to the manager: (a) `git -C C:\Home\Bentzi\JTA-Trader log -1 --oneline`; (b) the full contents of C:\Home\Bentzi\.broker-done.txt AFTER adding T013; (c) whether the OLD broker's listener and heartbeat loop processes are gone (by process list); (d) the watchdog's last log line.
+If the old broker also tries to do T013, the done list must stop it: report whether that happened.
