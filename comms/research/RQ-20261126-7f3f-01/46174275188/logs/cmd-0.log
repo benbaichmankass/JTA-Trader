@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/ict-trading-bot/scripts/research/ml_vol_label_replay.py", line 1492, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ict-trading-bot/scripts/research/ml_vol_label_replay.py", line 1376, in main
+    rep = run_featdiff(live_path=Path(a.live), dataset_path=Path(a.dataset), model_id=a.model_id, tf_seconds=a.tf_seconds)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/ict-trading-bot/scripts/research/ml_vol_label_replay.py", line 1063, in run_featdiff
+    with Path(live_path).open(encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/pathlib.py", line 1045, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'comms/live_parity/vol_featdiff_post_stride/BTCUSDT_shadow.jsonl'
