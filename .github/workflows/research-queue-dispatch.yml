@@ -928,6 +928,16 @@ jobs:
       # ⚠️ An unlanded stamp lets its unit re-fire next cycle, so --baseline-ref is load-bearing here: a failure that
       # ALSO fails on the checked-out base (main already red, e.g. tonight's RQ-20261119-031) does not hold the
       # stamps back; only a failure THESE stamps introduce does.
+      # RQ-STAMP-CONFLICT-FIXPATH (manager 2026-11-28): the new stamp PR SUPERSEDES the older open ones. Carry the max
+      # stamp per unit across every open stamp PR into this tree first (only when this run has stamps of its own), land,
+      # then close the older PRs the new one fully covers. Nothing halts: any failure leaves the old PRs open.
+      - name: Carry the max stamp per unit from open stamp PRs (supersede step 1)
+        if: env.FIRE == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/research/supersede_stamp_prs.py carry
+
       - name: Validate the dispatch stamps before landing (producer-side, no merge-side gate)
         id: validate_stamps
         if: env.FIRE == 'true'
@@ -938,6 +948,7 @@ jobs:
           --profile research-queue-stamps --baseline-ref "${BASE_SHA}"
 
       - name: Land the dispatch stamps on main
+        id: stamps
         # Reads the SAME `FIRE` as the flag above. If these two can disagree, a
         # fired job goes unstamped and re-fires forever.
         # AM-OPS-9: and only when the producer-side validation above passed (same FIRE condition, plus ok).
@@ -961,6 +972,14 @@ jobs:
             dispatcher. Data-only; it drives the cadence check so a recurring
             job does not re-fire every run.
           branch-prefix: automation/research-queue-stamp
+
+      - name: Close the older stamp PRs the new one supersedes (supersede step 2)
+        if: env.FIRE == 'true' && steps.stamps.outputs.committed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.BRANCH_PROTECTION_TOKEN }}
+          NEW_STAMP_PR: ${{ steps.stamps.outputs.pr }}
+        run: python3 scripts/research/supersede_stamp_prs.py close --new-pr "${NEW_STAMP_PR}"
 
       # `if: always()` — a stale/never_ran verdict must be checked and
       # PINGED however the steps above went, including when "Grade and

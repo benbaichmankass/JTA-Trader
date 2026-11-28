@@ -1,0 +1,279 @@
+{
+  "leg": "iaum_pullback_1d",
+  "label": "holdout_underpowered",
+  "grade": {
+    "verdict": "indeterminate",
+    "label": "holdout_underpowered",
+    "boundary": "2025-08-25 00:00:00+00:00",
+    "end": "2026-11-27 00:00:00+00:00",
+    "discovery": {
+      "n": 48,
+      "net_r": 13.794,
+      "expectancy_r": 0.2874,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2019-08-19 00:00:00+00:00",
+          "end": "2021-02-18 12:00:00+00:00",
+          "trades": 13,
+          "net_r": 1.3185
+        },
+        {
+          "fold": 2,
+          "start": "2021-02-18 12:00:00+00:00",
+          "end": "2022-08-22 00:00:00+00:00",
+          "trades": 12,
+          "net_r": 3.8075
+        },
+        {
+          "fold": 3,
+          "start": "2022-08-22 00:00:00+00:00",
+          "end": "2024-02-22 12:00:00+00:00",
+          "trades": 12,
+          "net_r": 1.0395
+        },
+        {
+          "fold": 4,
+          "start": "2024-02-22 12:00:00+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 11,
+          "net_r": 7.6285
+        }
+      ],
+      "folds_positive": 4
+    },
+    "holdout": {
+      "n": 8,
+      "net_r": 8.0496,
+      "expectancy_r": 1.0062
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 1,
+    "control": null,
+    "why": "discovery passes; holdout n=8 < 25"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 57,
+      "net_r": 25.7856,
+      "net_r_fee_only": 27.0166,
+      "max_drawdown_r": 7.9597,
+      "by_outcome": {
+        "stop": 19,
+        "take_profit": 12,
+        "trail_stop": 26
+      },
+      "mean_bars_held": 17.789,
+      "net_r_per_capital_day": 0.0254,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "trend_lookback": 40,
+        "pullback_lookback": 15,
+        "pullback_frac": 0.618,
+        "atr_stop_mult": 2.0,
+        "trail_mult": 4.0,
+        "min_confidence": 0.0,
+        "tp_target_r": 3.5,
+        "tp_extend_r": 1.0,
+        "tp_approach_frac": 0.85,
+        "tp_max_extends": 3,
+        "tp_thesis": "native"
+      },
+      "data_start": "2019-08-19 00:00:00+00:00",
+      "data_end": "2026-11-27 00:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2019-08-19 00:00:00+00:00",
+          "end": "2021-02-18 12:00:00+00:00",
+          "trades": 13,
+          "net_r": 1.3185
+        },
+        {
+          "fold": 2,
+          "start": "2021-02-18 12:00:00+00:00",
+          "end": "2022-08-22 00:00:00+00:00",
+          "trades": 12,
+          "net_r": 3.8075
+        },
+        {
+          "fold": 3,
+          "start": "2022-08-22 00:00:00+00:00",
+          "end": "2024-02-22 12:00:00+00:00",
+          "trades": 12,
+          "net_r": 1.0395
+        },
+        {
+          "fold": 4,
+          "start": "2024-02-22 12:00:00+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 12,
+          "net_r": 11.5707
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "15",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "GLD",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.0",
+        "--trail-mult",
+        "4.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-dc35-01/46172682376/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-dc35-01/46172682376/arms/A__bt.json",
+        "--trail-decay-stall-bars",
+        "10",
+        "--trail-decay-tight-mult",
+        "2.0",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5",
+        "--tp-target-r",
+        "3.5",
+        "--tp-extend-r",
+        "1.0",
+        "--tp-approach-frac",
+        "0.85",
+        "--tp-max-extends",
+        "3",
+        "--tp-thesis",
+        "native"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "yahoo",
+      "ticker": "GLD",
+      "interval": "1d",
+      "resample": "1d"
+    },
+    "fold_edges": [
+      "2019-08-19 00:00:00+00:00",
+      "2021-02-18 12:00:00+00:00",
+      "2022-08-22 00:00:00+00:00",
+      "2024-02-22 12:00:00+00:00",
+      "2025-08-25 00:00:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "15",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "GLD",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.0",
+        "--trail-mult",
+        "4.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-dc35-01/46172682376/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-dc35-01/46172682376/arms/A__bt.json",
+        "--trail-decay-stall-bars",
+        "10",
+        "--trail-decay-tight-mult",
+        "2.0",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5",
+        "--tp-target-r",
+        "3.5",
+        "--tp-extend-r",
+        "1.0",
+        "--tp-approach-frac",
+        "0.85",
+        "--tp-max-extends",
+        "3",
+        "--tp-thesis",
+        "native"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [
+        "decision_bar"
+      ],
+      "routed_cfg_keys": []
+    }
+  },
+  "read_ledger": {
+    "subject": "iaum_pullback_1d",
+    "window": [
+      "2019-08-19",
+      "2025-08-25"
+    ],
+    "window_basis": "measurement.window.fold_edges",
+    "decisive": false,
+    "read_state": "measured",
+    "prior_reads": 6,
+    "prior_units": [
+      "RQ-20261105-027",
+      "RQ-20261111-203c-06",
+      "RQ-20261118-abab-23",
+      "RQ-20261126-033",
+      "RQ-20261126-034",
+      "RQ-20261126-11d7-06"
+    ],
+    "bar": {
+      "n_tries": 7,
+      "alpha_one_sided": 0.00361,
+      "ci_level": 0.992779,
+      "ci_z": 2.6865,
+      "ci_lo_percentile": 0.361,
+      "point_t_min": 1.3868,
+      "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+    }
+  }
+}
