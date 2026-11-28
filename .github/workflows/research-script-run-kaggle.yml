@@ -184,14 +184,26 @@ jobs:
             if grep -qi "error\|fail" /tmp/kb/push.txt; then echo "PUSH FAILED"; exit 11; fi
             TIMEOUT_MIN=$(python3 -c "import json,sys;print(json.loads(open('/tmp/kb/info.json').read())['timeout_minutes'])" 2>/dev/null || echo 120)
             deadline=$(( $(date +%s) + (TIMEOUT_MIN + 10) * 60 ))
+            # QUEUED START-DEADLINE (KAGGLE-KERNEL-QUEUED-TIMEOUT, 2026-11-28): runs 46161084211 / 46173244878 / 46139521526 sat
+            # QUEUED for the whole 130-min poll and held the one-slot concurrency group. A kernel still QUEUED after QUEUE_MAX
+            # minutes never started: stop, say so, free the slot. Not a gate: nothing is refused, a stuck wait just ends.
+            QUEUE_MAX_MIN=25
+            queued_since=$(date +%s)
+            NEVER_STARTED=0
             while :; do
               s=$(timeout 90 kaggle kernels status "$USERNAME/metis-research-run" 2>&1 | scrub)
               echo "$(date -u +%H:%M:%S) $s"
               case "$s" in *COMPLETE*|*ERROR*|*CANCEL*) break;; esac
+              case "$s" in *QUEUED*) ;; *) queued_since=$(date +%s);; esac
+              if [ $(( $(date +%s) - queued_since )) -gt $(( QUEUE_MAX_MIN * 60 )) ]; then
+                echo "KERNEL NEVER STARTED (QUEUED > ${QUEUE_MAX_MIN} min)" | tee -a "$OUT/kaggle-session.log"
+                NEVER_STARTED=1; break
+              fi
               if [ "$(date +%s)" -gt "$deadline" ]; then echo "TIMEOUT waiting for the kernel" | tee -a "$OUT/kaggle-session.log"; break; fi
               sleep 30
             done
             echo "kernel final status (attempt ${ATTEMPT}): $s" >> "$OUT/kaggle-session.log"
+            if [ "$NEVER_STARTED" = "1" ]; then break; fi
             timeout 300 kaggle kernels output "$USERNAME/metis-research-run" -p /tmp/kb/kout 2>&1 | scrub | tee -a "$OUT/kaggle-session.log" || true
             cp /tmp/kb/kout/*.log "$OUT/kaggle-kernel.log" 2>/dev/null || true
             python3 scripts/research/kaggle_run.py verify --dir /tmp/kb/kout/result --unit "$UNIT" --run-id "$GITHUB_RUN_ID" | tee -a "$OUT/kaggle-session.log"

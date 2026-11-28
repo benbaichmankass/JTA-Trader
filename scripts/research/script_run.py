@@ -593,6 +593,17 @@ def data_fingerprint(p: Plan, verdict: Optional[Dict[str, Any]], *, repo: Path =
             "files": rows[:FINGERPRINT_LISTED_FILES], "truncated": truncated, "window": window}
 
 
+#: Written to kaggle-session.log by research-script-run-kaggle.yml when the kernel is still QUEUED after its start deadline.
+KERNEL_NEVER_STARTED_MARK = "KERNEL NEVER STARTED"
+
+
+def _kernel_never_started(out_dir: Path) -> bool:
+    try:
+        return KERNEL_NEVER_STARTED_MARK in (out_dir / "kaggle-session.log").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+
+
 def derive_record(p: Plan, *, repo: Path = _REPO) -> Dict[str, Any]:
     """Map the run's outputs to the research-result action's inputs.
 
@@ -616,6 +627,15 @@ def derive_record(p: Plan, *, repo: Path = _REPO) -> Dict[str, Any]:
         "measurement_file": "",
     }
     failed = [c for c in (manifest.get("commands") or []) if c.get("exit_code") != 0]
+    if not manifest and _kernel_never_started(out_dir):
+        # KAGGLE-KERNEL-QUEUED-TIMEOUT (2026-11-28): the Kaggle kernel never left QUEUED, so NOTHING of the unit's own ran. Same
+        # closed read_state (producer_failed, nothing measured); the mark in the note is what dispatch_queue reads to NOT count it.
+        base.update(verdict="not_applicable", read_state="producer_failed",
+                    population=f"{p.unit}: the Kaggle kernel never started -- NEVER MEASURED",
+                    n="null",
+                    note=f"producer_failed: {KERNEL_NEVER_STARTED_MARK} (kernel stayed QUEUED past the start deadline; "
+                         "the unit's script never ran, so this row says nothing about the unit and does not count against its retries).")
+        return base
     if not manifest or failed or not manifest.get("all_ok"):
         detail = "; ".join(f"cmd {c['index']} exit={c.get('exit_code')}"
                            + (" (timed out)" if c.get("timed_out") else "")
