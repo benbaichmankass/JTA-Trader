@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -156,7 +156,11 @@ LEVER = dict(M.LEVER_RULE, id="RULE-ML-ENTRY-FIX-ARMS-20261124")
 #: every time ("rule_always") and a random take at the same rate. Bar: +0.010 R/decision, t >= 2.24 (Sidak k = 2 graded arms).
 META_RULE = dict(LEVER, id="RULE-ML-ENTRY-REDESIGN-R1-20261128", min_delta_r=0.010, min_t=2.24)
 META_P = 0.5                           # take iff P(net R of the rule side > 0) > 0.5 (fixed, not tuned)
-META_ARMS = ("meta_rule_linear", "meta_rule_gbdt")
+META_ARMS = ("meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base")
+#: R1b (RQ-20261128-a1e0-03, from a1e0-01's diagnosis): the SAME elastic-net, taking iff P(net R of the rule side > 0) exceeds the TRAIN
+#: prevalence of that label (one number from the training rows, never tuned) instead of the fixed 0.5, which a base rate < 0.5 and a
+#: heavily regularised fit can never clear (a1e0-01 linear: take rate 0.0 in 6 of 8 folds, n 349).
+META_BASE_ARM = "meta_rule_linear_base"
 
 
 #: ML-ENTRY-REDESIGN R2 (design § 2.1): a market-neutral cross-sectional book. Once a day (00:00 UTC bars) rank the
@@ -235,6 +239,12 @@ def meta_take_proba(train: pd.DataFrame, test: pd.DataFrame, linear: bool) -> np
                              subsample_freq=1, colsample_bytree=0.8, random_state=SEED, verbose=-1)
     clf.fit(xtr, y)
     return clf.predict_proba(xte)[:, 1]
+def meta_train_prevalence(train: pd.DataFrame) -> float:
+    """Share of TRAIN rows whose RULE side nets > 0 (the label meta_take_proba fits): the threshold of the R1b arm."""
+    side_tr = train.ret_168.to_numpy() > 0
+    return float((np.where(side_tr, train.net_long.to_numpy(), train.net_short.to_numpy()) > 0).mean())
+
+
 SPLIT_RULE = {"id": "RULE-ML-ENTRY-FIX-ARMS-20261124", "noninferiority_margin_r": 0.0068, "min_t": 2.0, "min_bars": 3000,
               "max_dd_ratio": 0.7, "min_folds_sharpe_better": 5}
 
@@ -727,12 +737,15 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
             ones = np.ones(len(test))
             rule_l, rule_s = np.where(side_te, ones, -np.inf), np.where(~side_te, ones, -np.inf)
             tk["rule_always"] = seq.run(rule_l, rule_s)
-            take = meta_take_proba(train, test, linear=arm == "meta_rule_linear") > META_P
+            proba = meta_take_proba(train, test, linear=arm != "meta_rule_gbdt")
+            thr = meta_train_prevalence(train) if arm == META_BASE_ARM else META_P
+            take = proba > thr
             tk["arm"] = seq.run(np.where(take, rule_l, -np.inf), np.where(take, rule_s, -np.inf))
             rate = float(take.mean()) if len(take) else 0.0
             tk["control"] = pd.concat([seq.run(np.where(r, rule_l, -np.inf), np.where(r, rule_s, -np.inf))
                                        for r in (rng.random(len(take)) < rate for _ in range(DRAWS))], ignore_index=True)
-            info |= {"take_rate": rate, "rule_long_share": float(side_te.mean())}
+            info |= {"take_rate": rate, "rule_long_share": float(side_te.mean()), "take_threshold": float(thr),
+                     "proba_max": float(np.max(proba)) if len(proba) else None, "proba_median": float(np.median(proba)) if len(proba) else None}
         elif arm in XS_ARMS:
             # train-only sign of the raw ret_24 baseline (momentum +1 / reversal -1), chosen on the TRAIN book's net R
             tr_mom = xs_book(train, train.ret_24.to_numpy())

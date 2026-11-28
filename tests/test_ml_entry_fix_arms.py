@@ -201,7 +201,12 @@ def test_meta_take_proba_learns_a_planted_take_signal_linear_and_gbdt():
     for linear in (True, False):
         p = A.meta_take_proba(tr, te, linear=linear)
         assert p.shape == (len(te),) and ((p > A.META_P) == want).mean() > 0.8, linear
-    assert {"meta_rule_linear", "meta_rule_gbdt"} <= set(A.ARMS)
+    assert {"meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base"} <= set(A.ARMS)
+    assert "meta_rule_linear_base" in A.META_ARMS
+    prev = A.meta_train_prevalence(tr)
+    assert 0.0 < prev < 1.0
+    # a base rate below 0.5 puts the R1b threshold under the fixed 0.5: the take set can only grow, never shrink
+    assert (prev < A.META_P) == bool(prev < 0.5)
     assert A.META_RULE["min_delta_r"] == 0.010 and A.META_RULE["min_t"] == 2.24
 
 
