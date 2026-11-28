@@ -138,3 +138,6 @@ The drill passed. Two small fixes:
 ## T015 (2026-11-28, Manager Session 2026-11-28e): check after rotation 2
 Broker "am-DESKTOP-broker" (bridge session_01AFoLuNFN9YMbWwcSPh1Sx1) reported up after rotation 2, started by the WATCHDOG (not start_session).
 Report: (a) the count of running heartbeat-loop and inbox-wait processes, which must be exactly 1 each, with their pids; (b) whether successor 1 (bridge session_01AFoLuNE22tB6r7zD4vrUra) stood down cleanly and when; (c) why rotation 2 went through the watchdog instead of start_session (Remote Control refusal? a deliberate test?); (d) the done list.
+
+## T016 (2026-11-28, Manager Session 2026-11-28e): NEW MANAGER
+The manager has rotated. From now on report to **Manager Session 2026-11-28f, session_01AFoLuMPPp9Ff1yAY3hmErh** (send your T015 report there too). Update the manager id in C:\Home\Bentzi\.broker\BROKER.md and in any handoff template, so every future broker reports to 28f. Inbox tasks from now on are written by 28f; the protocol is unchanged.
