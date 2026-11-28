@@ -1,7 +1,7 @@
 id: RQ-20261128-bc1a-01
 title: 'ml_entry SCORE-BAND CAP lever: on the registered dev folds, does abstaining on decisions whose better-side predicted net R is above the 95th / 90th / 80th
   percentile of the train fold''s above-tau predictions raise mean net R per decision, and beat abstaining on the same number of above-tau decisions at random?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -118,3 +118,16 @@ related:
 population: The registered ml_entry recipe refit per dev fold (8 half-year folds 2022-01-01..2025-10-01) over the frozen 60-perp universe, tau 0.10, net R after fee
   11 bps rt + slippage 3 bps + funding 1 bps/8h.
 last_dispatched_at: '2026-11-28T07:26:11+00:00'
+grading:
+  attested: RULE-RQ20261128-bc1a-01-SCORE-BAND-CAP
+  auto: true
+  decision_rule_id: RULE-RQ20261128-bc1a-01-SCORE-BAND-CAP
+  evidence:
+  - research/results/RQ-20261128-bc1a-01/46119379996.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
