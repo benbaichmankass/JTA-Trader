@@ -1,0 +1,266 @@
+{
+  "leg": "eth_pullback_2h",
+  "grade": {
+    "verdict": "fail",
+    "label": "incumbent_stands",
+    "baseline": "A",
+    "candidates": {
+      "CD16": {
+        "net_r": 9.362,
+        "delta_net_r": 2.7314,
+        "max_drawdown_r": 15.2224,
+        "max_drawdown_cap": 18.8857,
+        "folds_ge_incumbent": 3,
+        "passes": false,
+        "lever_fired": true,
+        "tp_doctrine": {
+          "declared_tp_r": 50.0,
+          "reach_ge_6r": 0.0,
+          "satisfies_reach_floor": null,
+          "note": "tp_r >= 50 (or undeclared) is the sentinel: non-compliant by definition; reach is P(mfe_r >= 6) over this arm's own trades"
+        }
+      }
+    },
+    "fold_majority": 3,
+    "n_floor": 25,
+    "dd_tol_frac": 0.35,
+    "control": null,
+    "delta_r_per_trade": 0.02,
+    "delta_r_bar": 6.66,
+    "why": "no candidate clears net R / fold / drawdown: the incumbent exit stands"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 333,
+      "net_r": 6.6306,
+      "net_r_fee_only": 13.931,
+      "max_drawdown_r": 13.9894,
+      "by_outcome": {
+        "trail_stop": 196,
+        "stop": 73,
+        "take_profit": 63,
+        "timeout": 1
+      },
+      "mean_bars_held": 24.045,
+      "net_r_per_capital_day": 0.0099,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "trend_lookback": 40,
+        "pullback_lookback": 10,
+        "pullback_frac": 0.5,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0,
+        "adx_min": 25.0,
+        "adx_period": 14
+      },
+      "data_start": "2020-01-07 00:00:00+00:00",
+      "data_end": "2024-10-04 22:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2020-01-07 00:00:00+00:00",
+          "end": "2021-03-15 05:59:45+00:00",
+          "trades": 78,
+          "net_r": -1.1256
+        },
+        {
+          "fold": 2,
+          "start": "2021-03-15 05:59:45+00:00",
+          "end": "2022-05-22 11:59:30+00:00",
+          "trades": 86,
+          "net_r": -0.2731
+        },
+        {
+          "fold": 3,
+          "start": "2022-05-22 11:59:30+00:00",
+          "end": "2023-07-29 17:59:15+00:00",
+          "trades": 83,
+          "net_r": -1.3417
+        },
+        {
+          "fold": 4,
+          "start": "2023-07-29 17:59:15+00:00",
+          "end": "2024-10-04 23:59:00+00:00",
+          "trades": 86,
+          "net_r": 9.3708
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.5",
+        "--data",
+        "<data>",
+        "--symbol",
+        "ETHUSDT",
+        "--resample",
+        "2h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-bd30-08/46192637254/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-bd30-08/46192637254/arms/A__bt.json",
+        "--adx-min",
+        "25",
+        "--trail-decay-stall-bars",
+        "10",
+        "--trail-decay-tight-mult",
+        "2.5",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0",
+        "--start",
+        "2020-01-07",
+        "--end",
+        "2024-10-04 23:59"
+      ]
+    },
+    "CD16": {
+      "reach_ge_6r": 0.0,
+      "n": 274,
+      "net_r": 9.362,
+      "net_r_fee_only": 15.4876,
+      "max_drawdown_r": 15.2224,
+      "by_outcome": {
+        "trail_stop": 162,
+        "stop": 62,
+        "take_profit": 49,
+        "timeout": 1
+      },
+      "mean_bars_held": 23.467,
+      "net_r_per_capital_day": 0.0175,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "trend_lookback": 40,
+        "pullback_lookback": 10,
+        "pullback_frac": 0.5,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0,
+        "adx_min": 25.0,
+        "adx_period": 14
+      },
+      "data_start": "2020-01-07 00:00:00+00:00",
+      "data_end": "2024-10-04 22:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2020-01-07 00:00:00+00:00",
+          "end": "2021-03-15 05:59:45+00:00",
+          "trades": 64,
+          "net_r": 0.7047
+        },
+        {
+          "fold": 2,
+          "start": "2021-03-15 05:59:45+00:00",
+          "end": "2022-05-22 11:59:30+00:00",
+          "trades": 70,
+          "net_r": 6.108
+        },
+        {
+          "fold": 3,
+          "start": "2022-05-22 11:59:30+00:00",
+          "end": "2023-07-29 17:59:15+00:00",
+          "trades": 68,
+          "net_r": -7.8693
+        },
+        {
+          "fold": 4,
+          "start": "2023-07-29 17:59:15+00:00",
+          "end": "2024-10-04 23:59:00+00:00",
+          "trades": 72,
+          "net_r": 10.4179
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.5",
+        "--data",
+        "<data>",
+        "--symbol",
+        "ETHUSDT",
+        "--resample",
+        "2h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-bd30-08/46192637254/arms/CD16__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-bd30-08/46192637254/arms/CD16__bt.json",
+        "--adx-min",
+        "25",
+        "--trail-decay-stall-bars",
+        "10",
+        "--trail-decay-tight-mult",
+        "2.5",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0",
+        "--cooldown-bars",
+        "16",
+        "--start",
+        "2020-01-07",
+        "--end",
+        "2024-10-04 23:59"
+      ]
+    }
+  },
+  "window": {
+    "start": "2020-01-07",
+    "end": "2024-10-04 23:59",
+    "fetch_days": 2900,
+    "feed": {
+      "source": "binance",
+      "ticker": "ETHUSDT",
+      "interval": "120",
+      "resample": "2h"
+    },
+    "fold_edges": [
+      "2020-01-07 00:00:00+00:00",
+      "2021-03-15 05:59:45+00:00",
+      "2022-05-22 11:59:30+00:00",
+      "2023-07-29 17:59:15+00:00",
+      "2024-10-04 23:59:00+00:00"
+    ]
+  }
+}
