@@ -38,11 +38,11 @@ Population (every number below): backtest-source trades of the `trend_donchian_e
 - Fired trades only (n 2,752): mean net dR **+0.1195**.
 - Trades improved 39.4%, worsened 4.3%, unchanged 56.3%.
 - Robust means are *higher* than the mean: 1%-winsorised **+0.0849**, 5%-trimmed **+0.2342**. The plain mean is the conservative one.
-- The top 1% of trades by |dR| sum to **-2.22x the total**: a small number of large give-ups (an early close that forfeits a runner, or a high 1/risk cost) offsets many small saves. That heavy negative tail is why the margin over the bar is thin, and it is the main risk on a live book.
+- The top 1% of trades by |dR| sum to **-2.22x the total**. **Traced to one symbol (from the persisted per-trade records, `records.jsonl.gz`, population = the same 6,300 trades):** the 63 trades with a stop distance <= 0.7 bps (1% of n) are all `USDCUSDT`, a stablecoin pair priced near 1.0000 that the universe listing rule admitted. Their cost in R averages 48 R (cost in R = cost bps / risk bps) and their mean net dR is **-1.75 R**, **-34%** of the total. Excluding them the net mean dR is **+0.0704** (n 6,237); excluding the lowest 5% by risk (risk <= 147.8 bps, n 5,986) it is **+0.0753**. Trades with risk 5-50th percentile: +0.0606 mean; top half by risk: +0.0886. So the registered PASS (+0.0522) is the *conservative* read; it carries an untradable-pair artifact. This is a sensitivity cut, not a re-grade: the registered rule and its verdict stand as read.
 
 ## 3. What this does not establish (read before deciding)
 
-1. **The margin is thin: +0.0522 vs bar +0.05 (+0.0022 R).** The unit's declared MDE at n 6,300 is about 0.035 R, so a pass at +0.0022 above the bar is weak evidence on its own.
+1. **The margin is thin as registered: +0.0522 vs bar +0.05 (+0.0022 R).** The unit's declared MDE at n 6,300 is about 0.035 R, so a pass at +0.0022 above the bar is weak evidence on its own. Much of the thinness is the `USDCUSDT` artifact (section 2): without its 63 trades the same head reads +0.0704. That is a post-hoc cut on a graded population and does not itself promote; it says the registered number understates, not that the margin is safe.
 2. **One pre-registered pass, two post-hoc priors that disagree.** neg25 on `bp2` read +0.061 gross and on `bp2_next60` +0.048 gross, both as *context arms* on graded windows (post-hoc, they never promote). The registered champion head on `bp2_next60` FAILED its gross bar (+0.0422, RQ-20261126-1e75-01).
 3. **The 5 bps early-close charge is an ESTIMATE**, not a measured fill. Mean cost is 0.71 R per trade, heavy-tailed because cost in R scales as 1 / risk. A real taker + slippage cost above the estimate lowers the net directly.
 4. **Backtest-source twins, not live trades.** Params are `trend_donchian_eth_4h`'s applied to other perps. No live trade has run under this head.
@@ -58,4 +58,5 @@ Population (every number below): backtest-source trades of the `trend_donchian_e
 
 - Train + export the 4h neg25 model (Tier-2) and register its id; the threshold is the replay's tau 0.10 on `below_half_r`.
 - Confirm the twin leg's params equal `trend_donchian_eth_4h`'s at apply time (this packet's claim is as of 2026-11-28 `config/strategies.yaml`).
+- **Universe defect to fix before the next read on bp2_third60:** the listing rule admits a stablecoin pair (`USDCUSDT`); a recipe that trades trends cannot trade it. Either exclude stable-quoted / stable-base pairs from `universe_legs` (a filter fixed before the run) or report the cut. The same 63 trades sit in the 7d3a-03 read.
 - Writeback: the checklist row `ML-D8-EXITHEAD-HPN25-DOWNSTREAM` closes on this packet's decision.
