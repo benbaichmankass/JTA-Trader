@@ -1,0 +1,159 @@
+# Authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc) on Manager 28e's direction. Rule registered before any run. Gates this adds or changes: none.
+baseline:
+  definition: The registered recipe (20 FEATURES, LGB_PARAMS) refit per dev fold, better predicted side if > tau 0.10, one open position per symbol,
+    SL 2 / TP 3 ATR14, 24 h time stop, full cost stack (fee 11 bps rt + slippage 3 bps + funding 1 bps/8h).
+  net_of_cost: true
+cadence: once
+compute: gpu
+decision_rule:
+  id: RULE-RQ20261128-E2C0-02-TIREX-IC
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  min_n: 3000
+  statistic: Spearman rank IC of tx_med_24 vs y = net_long - net_short over dev rows (ts < HOLDOUT_START), pooled; 95% interval from a 2,000-draw
+    week-block bootstrap (ISO weeks resampled, so overlapping 24 h outcomes do not fake precision); by-year ICs reported. The other five forecast
+    columns are reported, never gating.
+  rule: PASS iff IC(tx_med_24) >= +0.01 AND the bootstrap 95% lower bound > 0 AND the IC is positive in >= 3 of 4 calendar years (2022-2025).
+    FAIL iff the bootstrap 95% UPPER bound < +0.01 (the data exclude an IC at the floor). INDETERMINATE otherwise, AND if the forecaster did not
+    finish or the weights/GPU did not reach the run (a budget cut is INDETERMINATE, never a partial grade). Fixed now; nothing changes after a
+    result.
+  what_it_does_not_do: Edits no config, model or order path. Touches no outcome in the sealed window 2025-10-01..2026-11-20 (dev rows only). A
+    PASS says the forecast has directional rank information worth a model arm, NOT that any strategy gains from it; e2c0-01 already showed the
+    GBDT arm did not.
+evidence_class:
+  claim: edge
+  holdout: dev_folds
+id: RQ-20261128-e2c0-02
+intervention_controls:
+  best_static:
+    excludes_test_folds: true
+    grid:
+    - recipe (20 features, live)
+    - recipe + 6 row-permuted forecast columns (placebo_tirex2)
+    note: the model is refit per fold on rows before the fold minus the registered embargo; the forecaster is frozen and sees only closes up to
+      bar t; nothing is tuned on a fold
+  bootstrap_group: week
+  hold_to_bracket: true
+  hold_to_bracket_note: every arm holds the same 2/3 ATR bracket and 24 h stop; only the model inputs differ
+  matched_random:
+    draws: 100
+    note: 'declared, NOT computed by this unit (each draw would be a full refit, as c4e2-04): the control that is computed and graded is ONE seeded
+      permutation placebo, the SAME 6 columns permuted across rows within each fold''s train and test. It keeps each column''s marginal distribution
+      and breaks its link to the row, so it prices the recipe''s overfit to 6 extra realistic columns (a stricter control than c4e2-04''s N(0,1)
+      columns)'
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  consumer: scripts/research/ml_entry_retrain.py
+  decision: whether frozen-forecaster columns enter the next ml_entry challenger; no change from this unit
+  legs:
+  - ml_entry
+origin: follow_up
+population: The registered ml_entry recipe refit per dev fold (8 half-year folds 2022-01-01..2025-10-01) over the frozen 60-perp universe, tau
+  0.10, net R after fee 11 bps rt + slippage 3 bps + funding 1 bps/8h.
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: dev rows ~70-79k decisions over ~196 weeks; the week-block bootstrap se of a rank IC with that many weeks is ~0.005-0.008
+    (not measured on this table), so an IC >= +0.01 is borderline-detectable and a null is excluded only above ~+0.02. The unit is registered
+    at that power on purpose: INDETERMINATE is a legitimate outcome and does not retire the family (lever exhaustion only).'
+  design: paired
+  effect_units: R
+  expected_n: 75000
+  feasibility:
+    accrual_basis: Replays the published Binance klines (metis-market-bp2); nothing accrues.
+    source: none
+  min_detectable_effect: 0.02
+  power: 0.8
+  sd: 1.2
+practice_precedent: 'M3, M10, T2 (docs/reference/trading-and-model-practice-principles.md): one lever per arm against the registered recipe and
+  a same-shape placebo on the same folds; model-family diversity (frontier-research; ts_foundation_model has 0 manifests and 2 graded reads).
+  Paper: Podest et al., TiRex-2: Generalizing TiRex to Multivariate Data and Streaming, arXiv 2607.01204 (NeurIPS 2026 oral; zero-shot GIFT-Eval
+  / fev-bench results are author-reported, not replicated by us).'
+priority: 1
+question: On the dev rows (< 2025-10-01), is the pooled Spearman rank IC between the frozen TiRex-2 median 24 h log-return forecast (tx_med_24)
+  and y = net_long - net_short at least +0.01, with a week-block bootstrap 95% lower bound above zero and the same sign in at least 3 of 4 years?
+related:
+- RQ-20261127-c4e2-04
+- RQ-20261127-c4e2-03
+- RQ-20261127-7ab1-02
+- RQ-20261126-dbf8-03
+- docs/research/ml-entry-redesign-2026-11-28.md
+- RQ-20261128-e2c0-01 (the null this reads under)
+roadmap:
+- L-ML-LIVE
+routing:
+  basis: 'MEASURED: e2c0-01''s forecast pass took 2,552 s of its run; this unit skips the 8-fold x 3-fit LightGBM stage, so about 45-60 min.'
+  est_minutes: 60
+  needs_gpu: true
+  needs_trainer_resident_data: false
+  peak_memory_gb: 12.0
+  published_data: metis-market-bp2
+  published_paths:
+  - datasets-out/market_raw/*/1h/v102/data.jsonl
+  why_runner: 'Kaggle GPU (free): the forecaster forward pass needs the T4; the kernel has no internet, so the klines come from the published
+    metis-market-bp2 and the TiRex-2 files + the tirex-2 and narwhals wheels travel in the bundle (research-script-run-kaggle.yml, only for units
+    with the tirex2 arm).'
+run:
+  bundle_paths:
+  - comms/research/broad_paths/bp2-f4271084b120
+  command:
+  - python3
+  - scripts/research/ml_decision_entry.py
+  - lever-arms
+  - --cache-source
+  - published
+  - --cache
+  - /tmp/ml_entry_klines
+  - --tau
+  - '0.10'
+  - --arm
+  - tirex2
+  - --tsfm-budget-min
+  - '200'
+  - --unit
+  - '{unit}'
+  - --out
+  - '{out_dir}'
+  - --ic-only
+  inputs:
+    research_unit: RQ-20261128-e2c0-02
+  timeout_minutes: 300
+  workflow: research-script-run-kaggle.yml
+status: queued
+theme: ml_health
+title: 'ml_entry ZERO-SHOT TSFM FORECAST, rank-IC read OFF the GBDT: does the frozen TiRex-2 24 h forecast (median log return at h 24) carry any
+  directional rank information about the decision''s payoff of long over short (net_long - net_short) on the dev rows? Next iteration after e2c0-01''s
+  null.'
+value:
+  basis: 'stand-in, as c4e2-04: ml_entry trades real money on bybit_2 + bybit_portfolio; not a P&L measurement.'
+  bucket: ai_trader
+  confidence: 0.08
+  usd_at_stake_per_month: 300
+why_this_matters: 'RQ-20261127-c4e2-04 (frozen Chronos-small encoder, 8 PCs) came back INDETERMINATE at delta +0.0097 R/decision, t 1.27, vs placebo
+  +0.0132 (t 1.66), 4/8 folds: the only ml_entry input lever with a positive point estimate on both contrasts this month. The learner bake-off
+  on the money label is exhausted (cb/ens3 dbf8-01, ridge 4654-09, FT-Transformer f7c1-06 / fc31-01, TabICL capped 7ab1-02 all FAIL), so the open
+  input family is pretrained time-series models. TiRex-2 differs from the Chronos arm in two ways that matter: it gives a FORECAST (direction,
+  spread and skew of the next 24 h, the decision horizon) instead of an unsupervised embedding that PCA must compress, and it is a newer, stronger
+  zero-shot model. A PASS makes these columns a challenger input; serving would mirror-publish scores from the trainer, zero torch on the money
+  box.'
+iteration:
+  subject: ts_foundation_model_tirex2
+  subject_kind: lever
+  from_result: RQ-20261128-e2c0-01
+  verdict_read: indeterminate
+  attempt: 2
+  due_by: '2026-12-12'
+  diagnosis: 'e2c0-01: the forecaster FINISHED (782,906 of 792,116 rows featured, 2,552 s, no budget cut), n 70,823, delta -0.0017 t -0.27 vs
+    base and -0.0013 vs placebo, folds 2/8, years 2/4; INDETERMINATE only because delta + 2 se = +0.0109 does not fall under the +0.0068 floor.
+    So adding six forecast columns to the 20-feature GBDT moved nothing. What that cannot tell: whether the forecast has ANY directional rank
+    information that the GBDT already holds, or none. The six columns were not persisted, so the question is unread. Reading the forecast''s rank
+    IC directly (cheap: same GPU forecast pass, no 8-fold LightGBM refit) separates ''redundant with the existing features'' from ''no signal'',
+    and decides whether another TSFM arm is worth a GPU slot. (Manager 28e direction 2026-11-28.)'
+  search: one frozen model, one descriptive statistic, no new arm
+  levers:
+  - feature_source
+pre_run_reads: e2c0-01 read the same forecast columns only through the 8-fold LightGBM arm (delta -0.0017); the columns were not persisted and
+  no rank IC of them has been read. The sealed ml-entry window is untouched.
