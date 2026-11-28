@@ -1,7 +1,7 @@
 id: RQ-20261118-dbf8-02
 title: 'Tabular foundation model on a MONEY label (D3 Foxhound): does TabICLv2 (BSD-3, in-context, no training) at FULL n on a GPU beat LightGBM on the
   trades each would take at actual net R? (the same 13 monthly refits as RQ-20261118-dbf8-01)'
-status: queued
+status: retired
 cadence: once
 theme: ml_health
 priority: 2
@@ -130,3 +130,10 @@ grading:
   reason: 'read_state not unanimously measured: [''producer_failed'']'
   rows: 2
   verdict: null
+retired_reason: >-
+  Retired 2026-11-28 by ML-PRIMARY (Manager 2026-11-28c raised no objection at 11:03Z): SUPERSEDED. Two producer_failed runs and no
+  measurement: a missing bp2 bundle manifest, then a Kaggle T4 CUDA OOM with full-n TabICL, which estimated a 30.7 GB output buffer.
+  Its question is carried by RQ-20261126-dbf8-03 (the same rule with inference-memory knobs, blocked on a GPU backend where one
+  full-n window fits; 1e75-04 measured more than 170 min per window on a T4) and by RQ-20261127-7ab1-02 (TabICL capped at 50k rows,
+  FAIL: TICL-RAWCAP -0.0016 R, CI +-0.05, k 13). A re-dispatch here would only repeat the OOM. FRONTIER-LEVER-TABULAR was dropped by
+  28c with the same data.
