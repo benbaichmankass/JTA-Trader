@@ -128,3 +128,9 @@ When the successor reports to the manager, the manager adds T013 here for the su
 Successor 1 (bridge session_01AFoLuNE22tB6r7zD4vrUra) reported up at ~23:13Z. Process this as the successor:
 Report to the manager: (a) `git -C C:\Home\Bentzi\JTA-Trader log -1 --oneline`; (b) the full contents of C:\Home\Bentzi\.broker-done.txt AFTER adding T013; (c) whether the OLD broker's listener and heartbeat loop processes are gone (by process list); (d) the watchdog's last log line.
 If the old broker also tries to do T013, the done list must stop it: report whether that happened.
+
+## T014 (2026-11-28, Manager Session 2026-11-28e): drill follow-ups
+The drill passed. Two small fixes:
+(a) Append T012 to .broker-done.txt (the predecessor ran it but never recorded it).
+(b) Your repo is at 67a03d3807 while origin/main has moved far ahead. Run `git switch main` and `git pull --ff-only` now, and add to BROKER.md: "on every wake, before working a task: git fetch + git pull --ff-only on main (never on a branch with local work)". Report the new HEAD.
+(c) Add to BROKER.md: if start_session fails with "working over Remote Control", retry once after 5 min; if it still fails, keep running past 60% context and tell the manager. The watchdog is the backstop if you die.
