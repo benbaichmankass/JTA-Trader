@@ -76,3 +76,18 @@ def test_paired_stats_delta_sd_t_and_controls():
 def test_reduce_reports_paired_per_segment(stub, tmp_path):
     res = V.reduce_run(tmp_path, "mf_tighten_fixed", "RQ-TEST", "pytest", None, False, 0, strategies=["ict_scalp_5m"], entry_from="2026-11-24")
     assert res["paired"]["dev"]["n"] == 1 and res["paired"]["holdout"]["n"] == 1
+
+
+def test_an_empty_holdout_scope_refuses_to_claim_a_ledger_slot(stub, tmp_path):
+    """c7e5-02 regression: a scope that matches nothing must not spend an AM-HEADS n_tries slot, and must read no_data, not a measured n 0."""
+    ledger = tmp_path / "ledger.jsonl"
+    res = V.reduce_run(tmp_path, "mf_tighten_fixed", "RQ-TEST", "pytest", ledger, True, 0, strategies=["no_such_strategy"], entry_from="2026-11-24")
+    assert res["n"] == 0 and res["read_state"] == "no_data"
+    assert res["holdout_claim"]["claimed"] is False and res["holdout_claim"]["refused"] == "empty_holdout_scope"
+    assert not ledger.exists() and not (tmp_path / "holdout_claims.jsonl").exists()
+
+
+def test_a_non_empty_holdout_still_claims(stub, tmp_path):
+    ledger = tmp_path / "ledger.jsonl"
+    res = V.reduce_run(tmp_path, "mf_tighten_fixed", "RQ-TEST", "pytest", ledger, True, 0, strategies=["ict_scalp_5m"], entry_from="2026-11-24")
+    assert res["read_state"] == "measured" and ledger.exists() and res["holdout_claim"]["n_tries"] == 1

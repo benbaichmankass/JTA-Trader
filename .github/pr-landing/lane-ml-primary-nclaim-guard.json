@@ -1,0 +1,7 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "hold_text": "am_action_value.reduce_run refuses to claim an AM-HEADS holdout slot when the in-scope holdout has no trades (and reads no_data instead of a measured n 0). Research harness only: no config, roster, model or order path. 28e instruction after RQ-20261128-c7e5-02 spent a slot (n_tries 19 -> 20, bar 1.878 -> 1.9007) on an empty read. Two new tests; existing am_action_value / am_policy_arm tests pass. Revert: git revert.",
+  "why": "An empty read must not raise the bar for every later AM-HEADS read."
+}
