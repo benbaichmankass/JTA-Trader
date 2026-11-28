@@ -35,3 +35,7 @@ Build, under C:\Home\Bentzi\.broker\ (outside git):
 (c) Watchdog: a Windows Task Scheduler task that starts a fresh broker at logon and every 15 min if none is alive. Report HOW you would detect "alive" (for example a heartbeat file you touch on each listener loop, stale after 10 min) and the exact command it would run. Draft it, but do NOT register the scheduled task yet: report the exact schtasks/PowerShell command for the manager to approve first.
 (d) Do NOT rotate yet. Report (a)-(c) and wait. The rotation drill comes as T006.
 Also: list the idle worker local_b86e6368-f4a0-4ccd-af08-4232a742bb37 in your report as "awaiting operator archive".
+
+## T005a (2026-11-28, Manager Session 2026-11-28e)
+Quick check. The operator believes the CLI is already signed in and that the worker local_b86e6368 is archived.
+Verify both and report: run `claude /status` (or `claude auth status` if that exists) in a fresh PowerShell and report the account/login line only, no tokens. Then check that the worker is archived (list_sessions).
