@@ -142,8 +142,11 @@ value:
 why_this_matters: 'Row ML-ENTRY-REDESIGN (operator 2026-11-28 ''Step back: redesign (Recommended)'', relayed by Manager 2026-11-28b): arm R1 of
   the registered redesign. PASS on dev -> ONE confirming read on 2025-10-01..2026-11-20 at holdout_lock.bar_for(N >= 33) in its own unit; that
   read decides whether R1 becomes a Tier-3 challenger to the live incumbent.'
-blocked_reason: 'HELD for a manager decision on POWER before it can spend the sealed ml-entry window (register-before-dispatch, 28e 2026-11-28
-  ~19:00Z). ESTIMATE: held-out week-clustered se of the delta ~0.039 (dev se 0.0214 over ~196 weeks scaled to the window''s ~59 weeks); at the
-  dev delta +0.0572 power to clear the point bar t >= ~2.11 is ~26%, at the 2024-2025 fold average delta (~+0.025) it is ~7%. The registered rule
-  therefore reads INDETERMINATE (not FAIL) unless the 80% upper bound excludes +0.010. Unblock = the manager flips status to queued after reading
-  this.'
+blocked_reason: 'BLOCKED on purpose, decision (b) by Manager 28e 2026-11-28 ~19:04Z: the sealed ml-entry window 2025-10-01..2026-11-20 stays UNREAD.
+  Do not re-arm blind. ESTIMATE (not measured on this window): held-out week-clustered se of the delta ~0.039 (dev se 0.0214 over ~196 weeks scaled
+  to this window''s ~59 weeks); power to clear the point bar t >= ~2.11 is ~26% at the dev delta +0.0572 and ~7% at the 2024-2025 fold average
+  (~+0.025). UNBLOCK CONDITION (28e): a window long enough for 80% power at the 2024-2025 fold delta. Arithmetic, same scaling: 80% power needs
+  se <= delta / (2.11 + 0.84); at delta +0.025 that is se <= 0.0085, i.e. ~59 x (0.039 / 0.0085)^2 = ~1,240 weeks (~24 years) of window; at the
+  dev delta +0.0572 (se <= 0.0194) it is ~240 weeks (~4.6 years). So the gbdt meta lead cannot be confirmed by a held-out window on any realistic
+  horizon; the only routes are a larger-effect arm (R2) or live accrual. Until then this unit stays blocked and R1''s linear family stays closed
+  (a1e0-03).'
