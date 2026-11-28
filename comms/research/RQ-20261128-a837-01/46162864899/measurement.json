@@ -1,0 +1,252 @@
+{
+  "leg": "slv_trend_1h",
+  "label": "stage0_no_edge",
+  "grade": {
+    "verdict": "fail",
+    "label": "stage0_no_edge",
+    "boundary": "2025-08-26 00:00:00+00:00",
+    "end": "2026-11-18 20:00:00+00:00",
+    "discovery": {
+      "n": 48,
+      "net_r": 1.9401,
+      "expectancy_r": 0.0404,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2024-01-08 14:30:00+00:00",
+          "end": "2024-06-05 10:52:30+00:00",
+          "trades": 14,
+          "net_r": 9.2259
+        },
+        {
+          "fold": 2,
+          "start": "2024-06-05 10:52:30+00:00",
+          "end": "2024-11-01 07:15:00+00:00",
+          "trades": 14,
+          "net_r": -3.1052
+        },
+        {
+          "fold": 3,
+          "start": "2024-11-01 07:15:00+00:00",
+          "end": "2025-03-30 03:37:30+00:00",
+          "trades": 8,
+          "net_r": -5.7263
+        },
+        {
+          "fold": 4,
+          "start": "2025-03-30 03:37:30+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 12,
+          "net_r": 1.5457
+        }
+      ],
+      "folds_positive": 2
+    },
+    "holdout": {
+      "n": 42,
+      "net_r": 19.3861,
+      "expectancy_r": 0.4616
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 1,
+    "control": null,
+    "why": "2/4 folds positive < 3"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 91,
+      "net_r": 19.984,
+      "net_r_fee_only": 22.7487,
+      "max_drawdown_r": 12.833,
+      "by_outcome": {
+        "stop": 55,
+        "trail_stop": 20,
+        "take_profit": 16
+      },
+      "mean_bars_held": 15.033,
+      "net_r_per_capital_day": 0.1753,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "donchian": 24,
+        "atr_stop_mult": 1.5,
+        "trail_mult": 4.0,
+        "min_confidence": 0.3
+      },
+      "data_start": "2024-01-08 14:00:00+00:00",
+      "data_end": "2026-11-18 20:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2024-01-08 14:30:00+00:00",
+          "end": "2024-06-05 10:52:30+00:00",
+          "trades": 14,
+          "net_r": 9.2259
+        },
+        {
+          "fold": 2,
+          "start": "2024-06-05 10:52:30+00:00",
+          "end": "2024-11-01 07:15:00+00:00",
+          "trades": 14,
+          "net_r": -3.1052
+        },
+        {
+          "fold": 3,
+          "start": "2024-11-01 07:15:00+00:00",
+          "end": "2025-03-30 03:37:30+00:00",
+          "trades": 8,
+          "net_r": -5.7263
+        },
+        {
+          "fold": 4,
+          "start": "2025-03-30 03:37:30+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 13,
+          "net_r": 0.2032
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_trend.py",
+        "--donchian",
+        "24",
+        "--data",
+        "<data>",
+        "--symbol",
+        "SLV",
+        "--resample",
+        "2h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "1.5",
+        "--trail-mult",
+        "4.0",
+        "--min-confidence",
+        "0.3",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-a837-01/46162864899/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-a837-01/46162864899/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "6.0"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "yahoo",
+      "ticker": "SLV",
+      "interval": "60m",
+      "resample": "2h"
+    },
+    "fold_edges": [
+      "2024-01-08 14:30:00+00:00",
+      "2024-06-05 10:52:30+00:00",
+      "2024-11-01 07:15:00+00:00",
+      "2025-03-30 03:37:30+00:00",
+      "2025-08-26 00:00:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_trend.py",
+        "--donchian",
+        "24",
+        "--data",
+        "<data>",
+        "--symbol",
+        "SLV",
+        "--resample",
+        "2h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "1.5",
+        "--trail-mult",
+        "4.0",
+        "--min-confidence",
+        "0.3",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-a837-01/46162864899/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-a837-01/46162864899/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "6.0"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [
+        "decision_bar"
+      ],
+      "routed_cfg_keys": []
+    }
+  },
+  "read_ledger": {
+    "subject": "slv_trend_1h",
+    "window": [
+      "2024-01-08",
+      "2025-08-26"
+    ],
+    "window_basis": "measurement.window.fold_edges",
+    "decisive": false,
+    "read_state": "measured",
+    "prior_reads": 22,
+    "prior_units": [
+      "RQ-20261101-78fc-18",
+      "RQ-20261103-5a03-02",
+      "RQ-20261104-7fdb-02",
+      "RQ-20261106-010",
+      "RQ-20261112-5ab1-03",
+      "RQ-20261112-cdb2-02",
+      "RQ-20261112-cdb2-03",
+      "RQ-20261112-cdb2-04",
+      "RQ-20261112-cdb2-05",
+      "RQ-20261112-cdb2-06",
+      "RQ-20261112-cdb2-07",
+      "RQ-20261112-cdb2-08",
+      "RQ-20261117-b2f1-20",
+      "RQ-20261117-b2f2-08",
+      "RQ-20261117-b2f2-27",
+      "RQ-20261119-f2a4-06",
+      "RQ-20261125-11d7-02",
+      "RQ-20261126-057",
+      "RQ-20261126-058",
+      "RQ-20261126-115",
+      "RQ-20261126-116",
+      "RQ-20261128-6ee6-01"
+    ],
+    "bar": {
+      "n_tries": 23,
+      "alpha_one_sided": 0.0011,
+      "ci_level": 0.9978,
+      "ci_z": 3.0618,
+      "ci_lo_percentile": 0.11,
+      "point_t_min": 1.9615,
+      "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+    }
+  }
+}
