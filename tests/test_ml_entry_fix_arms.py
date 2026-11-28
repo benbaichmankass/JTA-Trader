@@ -231,3 +231,12 @@ def test_xs_book_is_market_neutral_and_ridge_finds_a_planted_cross_sectional_sig
     rnd = A.xs_book(te, rng.random(len(te)))
     assert book.net_r.sum() > rnd.net_r.sum() + 5.0                    # the model book beats a random book
     assert {"xs_rank_ridge", "xs_rank_gbdt"} <= set(A.ARMS)
+
+
+def test_long_trend_gate_arm_is_registered():
+    """P2-PR1125-D3 (RQ-20261128-d3e1-01): longs only when the symbol's ret_72 > 0, shorts unchanged; random-mute control."""
+    import ml_entry_fix_arms as A
+    assert "long_trend_gate" in A.ARMS
+    src = (REPO / "scripts/research/ml_entry_fix_arms.py").read_text()
+    body = src[src.index('elif arm == "long_trend_gate"'):src.index('elif arm == "regime_heads"')]
+    assert "test.ret_72" in body and 'tk["control"]' in body and "seq.run(np.where(mute, -np.inf, pl), ps)" in body
