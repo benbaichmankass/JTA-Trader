@@ -182,13 +182,22 @@ def universe_legs(name: str, template: str) -> list[tuple[str, str]]:
         return [(template, sym) for sym in E.universe()]
     if name == "bp2_next60":
         return [(template, sym) for sym in next60(E.universe(), E.wide_universe())]
-    raise SystemExit(f"refused: unknown universe {name!r} (have: bp2, bp2_next60)")
+    if name == "bp2_third60":   # D7 v3 build B4: a THIRD population, disjoint from bp2 AND bp2_next60 (1e75-01 read next60)
+        return [(template, sym) for sym in third60(E.universe(), E.wide_universe())]
+    raise SystemExit(f"refused: unknown universe {name!r} (have: bp2, bp2_next60, bp2_third60)")
 
 
 def next60(bp2: list[str], wide: list[str], n: int = 60) -> list[str]:
     """The first `n` symbols of the listing-rule order `wide` that are not in `bp2`. Pure, so it is self-tested."""
     seen = set(bp2)
     return [s for s in wide if s not in seen][:n]
+
+
+def third60(bp2: list[str], wide: list[str], n: int = 60) -> list[str]:
+    """Listing-rule ranks 121-180 outside bp2: the `n` symbols AFTER next60 in the same order, so disjoint from bp2 and from
+    bp2_next60 (D7 v3 build B4). Fewer than `n` when the listing rule admits fewer perps; the harness records what it used."""
+    seen = set(bp2)
+    return [s for s in wide if s not in seen][n:2 * n]
 
 
 def candle_dataset_candles(sym: str, dst: Path, start: str, end: str | None = None) -> dict[str, Any]:
@@ -224,14 +233,21 @@ def exit_now_verdict(row: dict, a) -> dict[str, Any]:
     rc = (pooled or {}).get("random_control")
     if not rc:
         return {"verdict": "indeterminate", "n": 0, "note": "exit_now judge: no pooled leg or no random control (needs --pool-folds --random-control)"}
-    n, head, p95 = int(rc["n_oos"]), float(rc["head_mean_dr_per_trade"]), float(rc["control_p95"])
+    basis = getattr(a, "grade_on", "gross")
+    if basis == "net":      # B2: the registered rule reads the same thresholds on the net-of-cost block
+        rc = rc.get("net")
+        if not rc:
+            return {"verdict": "indeterminate", "n": 0, "note": "exit_now judge (net): no net-of-cost block (a symbol had no cost basis)"}
+        n, head, p95 = int(rc["n_oos"]), float(rc["head_mean_net_dr_per_trade"]), float(rc["control_p95"])
+    else:
+        n, head, p95 = int(rc["n_oos"]), float(rc["head_mean_dr_per_trade"]), float(rc["control_p95"])
     if n < a.n_floor:
         v, why = "indeterminate", f"n_oos {n} < floor {a.n_floor}"
     elif head >= a.pass_dr and head > p95:
         v, why = "pass", f"head {head:+.4f} R/trade >= {a.pass_dr} and > control p95 {p95:+.4f}"
     else:
         v, why = "fail", f"head {head:+.4f} R/trade vs bar {a.pass_dr}, control p95 {p95:+.4f}"
-    return {"verdict": v, "n": n, "note": "exit_now judge: " + why, "label_arm_judge_note": row.get("note")}
+    return {"verdict": v, "n": n, "note": f"exit_now judge ({basis}): " + why, "label_arm_judge_note": row.get("note")}
 
 
 def census_row(a, harness_legs: list[dict], built: dict, spans: dict) -> dict[str, Any]:
@@ -349,7 +365,10 @@ def run(a) -> int:
                 + (["--feature-arms", a.feature_arms] if a.feature_arms else [])
                 + (["--threshold-arms", a.threshold_arms] if a.threshold_arms else [])
                 + (["--pool-folds"] if a.pool_folds else [])
-                + (["--random-control", str(a.random_control)] if a.random_control else []))
+                + (["--random-control", str(a.random_control)] if a.random_control else [])
+                + (["--head-close-extra-bps", str(a.head_close_extra_bps)] if getattr(a, "head_close_extra_bps", 0.0) else [])
+                + (["--action-mode", a.action_mode] if getattr(a, "action_mode", "close") != "close" else [])
+                + (["--control-arm", a.control_arm] if getattr(a, "control_arm", None) else []))
     row = json.loads(bj.read_text())
     if a.judge == "exit_now":
         row.update(exit_now_verdict(row, a))
@@ -409,6 +428,8 @@ def _self_test() -> int:
         # bp2_next60 is disjoint from bp2 and keeps the listing-rule order
         nx = next60(["A", "B"], ["A", "C", "B", "D", "E"], n=2)
         assert nx == ["C", "D"] and not set(nx) & {"A", "B"}, nx
+        th = third60(["A", "B"], ["A", "C", "B", "D", "E", "F", "G"], n=2)
+        assert th == ["E", "F"] and not set(th) & (set(nx) | {"A", "B"}), th
     print(json.dumps({"self_test": "ok", "synthetic_trades": h["n_trades"], "rows": built["rows_by_source"]}))
     return 0
 
@@ -435,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--start", default="2020-06-01", help="bybit source: first bar date")
     ap.add_argument("--end", default=None, help="bybit source: last bar date (default now)")
     ap.add_argument("--timeframe", choices=("1h", "4h"), default="1h")
-    ap.add_argument("--universe", default="", help="bp2 = the 60-perp ML universe; bp2_next60 = the next 60 perps by the same rule, disjoint from bp2; with --leg-template builds TWIN legs")
+    ap.add_argument("--universe", default="", help="bp2 = the 60-perp ML universe; bp2_next60 = the next 60 perps by the same rule, disjoint from bp2; bp2_third60 = the 60 after those, disjoint from both; with --leg-template builds TWIN legs")
     ap.add_argument("--leg-template", default="trend_donchian_eth_4h", help="the config leg whose params every twin uses")
     ap.add_argument("--pool-folds", action="store_true", help="pooled calendar folds across legs (exit_head_label_bakeoff)")
     ap.add_argument("--fetch-workers", type=int, default=8, help="candle_dataset source: parallel symbol fetches")
@@ -443,6 +464,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--judge", choices=("label_arms", "exit_now"), default="label_arms",
                     help="exit_now = the D8 rule: champion head vs the declared exit and the causal random control")
     ap.add_argument("--n-floor", type=int, default=3000, help="exit_now judge: OOS n below which the read is INDETERMINATE")
+    ap.add_argument("--grade-on", dest="grade_on", choices=("gross", "net"), default="gross",
+                    help="exit_now judge: grade the gross dR (cf48-04 / 1e75-01 as registered) or the B2 net-of-cost block")
+    ap.add_argument("--head-close-extra-bps", dest="head_close_extra_bps", type=float, default=0.0,
+                    help="B2: extra bps on every head / random early close on top of the venue cost policy (net block)")
+    ap.add_argument("--control-arm", dest="control_arm", default=None,
+                    help="the head under test for the random control + exit_now judge (default the champion holding_pays); it must be in --arms")
+    ap.add_argument("--action-mode", dest="action_mode", choices=("close", "partial50", "be_tighten"), default="close",
+                    help="B1: what the champion head's fire does (D8 close-all, or the D7 keep-open actions); random control matches it")
     ap.add_argument("--census-only", action="store_true", help="stop after the row build; write the power recount")
     ap.add_argument("--power-sd", type=float, default=0.99, help="census: per-trade dR sd in R (default f7c1-02 measured)")
     ap.add_argument("--power-mde", type=float, default=0.05, help="census: the MDE bar in R (D8 node: 0.05)")
