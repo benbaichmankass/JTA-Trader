@@ -114,8 +114,10 @@ def run(symbols: List[str], start: str, end: str, out: Path, parity_path: Option
 class _Fake:
     def __init__(self, bars: Dict[str, List[Dict[str, Any]]]):
         self.b = bars
+        self.requests: List[tuple] = []          # (timeframe, feed, adjustment) of every call: the self-test asserts what the builder asked for
 
     def bars(self, symbols, timeframe, start, end, feed="sip", adjustment="split"):
+        self.requests.append((timeframe, feed, adjustment))
         lo, hi = pd.Timestamp(start), pd.Timestamp(end)
         return {s: [x for x in self.b.get(s, []) if lo <= pd.Timestamp(x["t"]) < hi] for s in symbols}
 
@@ -156,7 +158,9 @@ def _self_test() -> None:
         c.iloc[:6].to_csv(cp)                                              # committed file lacks the last bar
         p = parity(h, cp)
         assert p["n_both"] == 6 and p["coverage_of_committed"] == 1.0 and p["close_match_frac"] == 1.0 and p["bars_only_in_built"] == 0 and p["n_built_in_span"] == 6, p  # the 7th bar is past the committed span: not counted
-        v = run(["ZZZ", "NOPE"], "2025-01-01", "2026-01-01", Path(td) / "o", cp, "ZZZ", client=_Fake({"ZZZ": mins}))
+        fake = _Fake({"ZZZ": mins})
+        v = run(["ZZZ", "NOPE"], "2025-01-01", "2026-01-01", Path(td) / "o", cp, "ZZZ", client=fake)
+        assert set(fake.requests) == {("1Min", "sip", "split")}, fake.requests      # 1-minute SIP bars, split-adjusted, every call
         assert v["symbols"]["ZZZ"]["rows"] == 7 and v["symbols"]["NOPE"]["read_state"] == "no_data" and v["symbols"]["ZZZ"]["parity"]["n_both"] == 6
     print("alpaca_hourly_history self-test OK (winter+summer alignment, RTH filter, half-hour close bar, parity, fetch loop)")
 
