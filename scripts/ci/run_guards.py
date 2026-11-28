@@ -349,6 +349,15 @@ GUARDS: List[Dict[str, Any]] = [
                    "--self-test"],
                   ["python3", "scripts/ci/check_retired_backlog_paths.py"]],
     },
+    {
+        # 2026-11-28 (operator grant ~18:43Z, relayed by Manager 2026-11-28e: "Yeah, let's do that as well. And
+        # figure out how to get this pushed through."): no tracked path longer than 200 chars. Two 260-char export
+        # paths broke a Windows laptop checkout ("Filename too long"). Gates this adds or changes: this one.
+        "name": "path-length",
+        "when": None,
+        "steps": [["python3", "scripts/ci/check_path_length.py", "--self-test"],
+                  ["python3", "scripts/ci/check_path_length.py"]],
+    },
     # ─────────────────────────────────────────────────────────────────────
     # ⚠️ 2026-09-21 OPERATING RESET — 40 GOVERNANCE GUARDS REMOVED FROM HERE.
     #
