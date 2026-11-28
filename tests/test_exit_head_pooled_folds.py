@@ -205,3 +205,21 @@ def test_summaries_grade_the_named_head_arm():
     assert L._causal_random_summary(recs, [[0.0] * 10], 10, arm="holding_pays_neg25")["head_mean_dr_per_trade"] == 0.5
     net = L._causal_random_summary_net(recs, [[0.0] * 10], 10, arm="holding_pays_neg25")
     assert abs(net["head_mean_net_dr_per_trade"] - 0.51) < 1e-9 and net["head_fire_share"] == 1.0
+
+
+def test_judge_control_quantile_and_folds():
+    rc = {"n_oos": 9000, "head_mean_dr_per_trade": 0.06, "control_p95": 0.02,
+          "control_quantiles": {"0.95": 0.02, "0.975": 0.07, "0.99": 0.09}, "folds_positive": {"positive": 3, "folds": 5}}
+    row = {"measurement": {"legs": [{"leg": "POOLED", "random_control": rc}]}}
+    base = dict(n_floor=3000, pass_dr=0.05)
+    assert K.exit_now_verdict(row, SimpleNamespace(**base))["verdict"] == "pass"                                   # defaults unchanged
+    assert K.exit_now_verdict(row, SimpleNamespace(**base, control_quantile="0.975"))["verdict"] == "fail"         # stricter quantile
+    assert K.exit_now_verdict(row, SimpleNamespace(**base, min_folds_positive=4))["verdict"] == "fail"             # 3/5 folds < 4
+    assert K.exit_now_verdict(row, SimpleNamespace(**base, min_folds_positive=3))["verdict"] == "pass"
+
+
+def test_summary_records_quantiles_and_folds():
+    import exit_head_label_bakeoff as L
+    recs = [{"fold": f, "r_holding_pays": 1.0 + (0.1 if f < 3 else -0.1), "baseline_r": 1.0} for f in range(5)]
+    s = L._causal_random_summary(recs, [[float(i) / 100 for i in range(100)]], 100)
+    assert s["folds_positive"] == {"positive": 3, "folds": 5} and s["control_quantiles"]["0.975"] >= s["control_quantiles"]["0.95"]
