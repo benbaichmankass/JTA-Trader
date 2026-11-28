@@ -1,0 +1,125 @@
+# Authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc) on Manager 2026-11-28e's instruction (time-disjoint read of CD16 before any ada_pullback_2h packet). Rule registered before any run. Gates this adds or changes: none.
+id: RQ-20261128-bd30-08
+title: 'DISJOINT read of the cooldown_bars 16 filter on eth_pullback_2h (ETHUSDT 2h) over 2020-01-07..2024-10-04, a window and symbol CD16 was never selected or read
+  on: does the lever bd30-04 (XRP) and bd30-06 (ADA) found hold out of sample?'
+status: queued
+cadence: once
+theme: live_strategy
+priority: 2
+kind: experiment
+question: On eth_pullback_2h (ETHUSDT 2h, same arms recipe as bd30-04/-06), over 2020-01-07..2024-10-04 (the lever was chosen on XRP/ADA 2020+ windows and on the
+  2024-10-05..2026-10-04 window of every leg; this leg's CD16 was read ONLY on 2024-10-05..2026-10-04, so the earlier history is unread), does cooldown_bars 16 beat
+  the incumbent by >= 0.02 R/trade x n(A) net of the full cost stack, in >= 3 of 4 folds, within 1.35x the incumbent's max drawdown?
+why_this_matters: '28e 2026-11-28: no Tier-3 packet for CD16 on production ada_pullback_2h until a disjoint pass exists (11-23 rule). bd30-04/-06 read 2020-01-07..2021-11-24,
+  which lies INSIDE the 2020+ windows CD16 was discovered on, and pre-2020 perp history does not exist (Bybit ADAUSDT feed starts 2020-01-06). The only data CD16
+  never touched is other symbols'' pre-2024-10 history. JOINT READ across bd30-07/-08/-09 (registered now): the lever holds out of sample iff >= 2 of the 3 units
+  PASS; 0-1 of 3 = it is XRP/ADA-specific or in-sample and no packet is written. Prior reads of CD16 on these legs over 2024-10-05..2026-10-04: SOL delta -0.34 R
+  (2/4 folds), ETH +0.115 R (1/4 folds), AVAX CD4 -11.2 R: a negative base rate this unit does not re-read.'
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: eth_pullback_2h produced n 92-116 over the 2-year 2024-10..2026-10 window (eth) / 36 (sol); a 4-year earlier window gives ~50-230. Below the 25
+    floor the unit grades INDETERMINATE, never FAIL.'
+  design: one_sample
+  effect_units: sd
+  expected_n: 80
+  feasibility:
+    accrual_basis: Re-measurement on freshly fetched public candles over a pinned window; nothing accrues.
+    source: none
+  min_detectable_effect: 0.45
+  power: 0.8
+decision_rule:
+  id: RULE-RQ20261128-bd30-08-CD16-DISJOINT
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  statistic: 'scripts/research/exit_lever_ablation.py --leg eth_pullback_2h --grade replace, window 2020-01-07 .. 2024-10-04, 4 folds by entry time, net of the full
+    cost stack. Arms fixed now: A= ; CD16=--cooldown-bars=16. Per arm: n, net_total_r, max_drawdown_r, net R per fold.'
+  rule: 'PASS iff net_r(CD16) > net_r(A) AND delta >= 0.02 R x n(A) AND net R(CD16) >= net R(A) in >= 3 of 4 folds AND maxDD(CD16) <= 1.35 x maxDD(A); n(A) >= 25
+    else INDETERMINATE (also if CD16 is byte-identical to A). FAIL iff n(A) >= 25 and CD16 does not pass. JOINT (all three units, bd30-07/-08/-09): the lever HOLDS
+    OUT OF SAMPLE iff >= 2 of 3 PASS; an INDETERMINATE counts as not passing. A joint hold is the evidence for a Tier-3 packet (demo-floor twin first, never a config
+    edit here). Thresholds are not changed after any result.'
+  regime_robustness: 'Reported with the result, not graded: per-year net R for both arms, long and short net R separately, largest single-year share of total net
+    R. Set before the run.'
+  what_it_does_not_do: Edits no config and no roster, places no order, is not a promotion case.
+practice_precedent: 'M4, M5, M13 (docs/reference/trading-and-model-practice-principles.md): pre-registered arm grid, every arm counted, baseline = the declared leg,
+  confirmation on an in-hand window the lead was not read on'
+intervention_controls:
+  not_applicable: a Stage-0 / parameter-ablation re-measurement of the declared leg through the harness, not an in-trade action or active-management intervention
+iteration:
+  subject: eth_pullback_2h
+  subject_kind: strategy_leg
+  from_result: RQ-20261128-bd30-06
+  verdict_read: pass
+  attempt: 1
+  due_by: '2026-12-08'
+  diagnosis: bd30-06 PASSED CD16 on ada_pullback_2h (net +11.27 vs -11.36 R) but over 2020-01-07..2021-11-24, which lies inside the 2020+ windows CD16 was found on
+    (XRP 2020-01-31..2026, ADA 2020-10-05..2026); it is symbol-disjoint from the XRP selection only. The never-read history is the other symbols' pre-2024-10 bars.
+    This unit reads it.
+  search: one lever (cooldown_bars 16) vs the incumbent on a symbol it was never selected on, over history never read for CD16 on that symbol
+  levers:
+  - filter
+  map_entries:
+  - research/levers/eth_pullback_2h.yaml#levers.filter.cooldown_bars
+compute: cpu_light
+value:
+  basis: planning weight for a lever/confirmation cell on a rostered or Stage-0-passing leg; an estimate, not a measurement
+  bucket: structural
+  confidence: 0.1
+  usd_at_stake_per_month: 150
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  needs_internet: true
+  peak_memory_gb: 4.0
+  est_minutes: 35
+  why_runner: Fetches keyless public candles for a pinned window; reads no trainer data; CPU only.
+  basis: Estimate from comparable exit_lever_ablation runs (b163-*, f3a8-01); the first run replaces it.
+run:
+  command:
+  - python3
+  - scripts/research/exit_lever_ablation.py
+  - --leg
+  - eth_pullback_2h
+  - --arm
+  - A=
+  - --arm
+  - CD16=--cooldown-bars=16
+  - --days
+  - '2900'
+  - --start
+  - '2020-01-07'
+  - --end
+  - 2024-10-04 23:59
+  - --grade
+  - replace
+  - --baseline
+  - A
+  - --delta-r
+  - '0'
+  - --delta-r-per-trade
+  - '0.02'
+  - --folds
+  - '4'
+  - --fold-majority
+  - '3'
+  - --dd-tol-frac
+  - '0.35'
+  - --n-floor
+  - '25'
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261128-bd30-08
+  timeout_minutes: 150
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+programme: P3
+roadmap:
+- L-LADDER
+related:
+- research/levers/eth_pullback_2h.yaml
+- RQ-20261128-bd30-06
+- RQ-20261124-bd30-04
+pre_run_reads: CD16 on eth_pullback_2h was read only on 2024-10-05..2026-10-04 (research/levers/eth_pullback_2h.yaml). Nothing of 2020-01-07..2024-10-04 under these
+  arms has been read.
