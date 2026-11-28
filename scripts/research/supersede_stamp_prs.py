@@ -193,7 +193,7 @@ def main(argv=None) -> int:
         kept = [p["number"] for p in prs if p["number"] < new_number and p not in todo]
         if kept:
             print(f"supersede-stamp-prs: left open (not fully covered / not queue-only / unreadable): {kept}")
-    except Exception as exc:  # noqa: BLE001 -- nothing halts; a failed supersede never blocks a stamp
+    except Exception as exc:  # noqa: BLE001  # allow-silent: printed with the error, never blocks a stamp (nothing halts); old PRs stay open
         print(f"supersede-stamp-prs: error, nothing further changed: {exc}")
     return 0
 
