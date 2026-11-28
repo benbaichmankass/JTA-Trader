@@ -82,7 +82,7 @@ HISTORY_RULE = {"id": "RULE-RQ20261128-9D4B-01-GDX-HOURLY-HISTORY", "min_overlap
                 "indeterminate": "no data, no overlap, n_both < 200, or fewer than 14,000 older bars (a partial history is never graded as built)"}
 
 
-def grade_history(man: Dict[str, Any], symbol: str, committed_start: Optional[str], rule: Dict[str, Any] = HISTORY_RULE) -> Dict[str, Any]:
+def grade_history(man: Dict[str, Any], symbol: str, rule: Dict[str, Any] = HISTORY_RULE) -> Dict[str, Any]:
     """The registered rule as a pure function of the manifest: {verdict, read_state, n, note}."""
     rec = (man.get("symbols") or {}).get(symbol) or {}
     if rec.get("read_state") != "measured":
@@ -138,7 +138,7 @@ def run(symbols: List[str], start: str, end: str, out: Path, parity_path: Option
                 man["symbols"][s]["rows_before_committed"] = int((h.index < pd.Timestamp(p["span"][0])).sum())
     (out / "history_manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     if parity_path:      # the registered verdict, in the runner's result contract (a script that grades nothing lands producer_failed)
-        v = grade_history(man, parity_symbol, None)
+        v = grade_history(man, parity_symbol)
         (out / "verdict.json").write_text(json.dumps({**v, "rule": HISTORY_RULE, "measurement": man}, indent=1, default=str) + "\n")
     return man
 
