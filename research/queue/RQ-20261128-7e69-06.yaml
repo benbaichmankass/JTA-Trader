@@ -1,9 +1,9 @@
 # Authored 2026-11-28 by lane INFRA-BUILD-20261128 (row NO-WAIT-HAND-BUILDS, item 3): the BACKWARD no-wait twin of RQ-20261126-5bd9-01. Rule registered BEFORE any run; rule thresholds UNCHANGED.
-# Gates this adds or changes: none. Blocked on the panel backfill (blocked_on.clears_when).
+# Gates this adds or changes: none. Unblocked 2026-11-28: the panel months 2022-10..2023-09 are complete on main (planner: hours_final == hours_expected for each of the 12).
 id: RQ-20261128-7e69-06
 title: 'NEWS-ALPHA U05 wave-2 BACKWARD out-of-time confirmation: do U05''s six LEADS (listing_etf abnormal RV 1h/4h; macro_shock CAR 1h and abnormal RV 1h/4h/1d)
   hold on GDELT news events BEFORE U05''s discovery panel (2022-10..2023-09), data U05 never read?'
-status: blocked
+status: queued
 cadence: once
 theme: macro
 priority: 2
@@ -180,10 +180,3 @@ related:
 - .claude/skills/macro-research/SKILL.md
 - RQ-20261126-5bd9-01
 - .github/workflows/news-gdelt-panel.yml
-blocked_on:
-- kind: data_build
-  ref: comms/news_alpha/gdelt_panel/panel_2022-10..2023-09
-  what: the GDELT hourly panel months 2022-10..2023-09 (12 months) built by the frozen builder
-  clears_when: news-gdelt-panel.yml has been dispatched with first_month=2022-10 (max_months 12) and the 12 months 2022-10..2023-09 are complete on main (python3
-    scripts/research/news_hist_fetch.py --out comms/news_alpha/gdelt_panel --plan-months 2022-10 shows complete for each); then git-mv this file to research/queue/
-    with status queued; rule unchanged
