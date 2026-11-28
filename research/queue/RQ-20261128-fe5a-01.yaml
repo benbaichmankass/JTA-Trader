@@ -1,6 +1,6 @@
 # Authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc): rebuild qqq_pullback_1h's evidence record after #29931 changed its fingerprinted params. Gates this adds or changes: none.
 id: RQ-20261128-fe5a-01
-title: 'Regenerate the qqq_pullback_1h forming-bar evidence record at the CURRENT config (side_filter long, #29931): the committed record''s fingerprint is stale
+title: 'Regenerate the qqq_pullback_1h forming-bar evidence record at the LONG-ONLY config (--cfg-set side_filter=long; #29931 / revert #29954): the committed record''s fingerprint is stale
   and main is red on test_fingerprint_agrees_with_every_committed_record'
 status: queued
 cadence: once
@@ -9,7 +9,7 @@ theme: live_strategy
 priority: 1
 roadmap:
 - L-LADDER
-question: Does qqq_pullback_1h at its current config (side_filter long, Tier-3 2026-11-28) regenerate a faithful forming-bar record over the same window and feed
+question: Does qqq_pullback_1h at the LONG-ONLY candidate config (side_filter long via --cfg-set, Tier-3 2026-11-28; main is temporarily two-sided pending this record) regenerate a faithful forming-bar record over the same window and feed
   as the committed record (Alpaca iex 1Hour + 1Min, us_equity_intraday), and is its net_r_oos > 0 net of the harness cost stack (RULE-D1, n floor 10)?
 why_this_matters: '#29931 changed the leg''s fingerprinted params without rebuilding its evidence record, so comms/strategy_evidence/qqq_pullback_1h.json (fingerprint
   ee7d105c) is STALE against the live config (a4cedd32) and the repo test suite is red. The record can only be rebuilt on a runner with the Alpaca key. A session
@@ -44,6 +44,8 @@ run:
   - '10'
   - --leg
   - qqq_pullback_1h
+  - --cfg-set
+  - qqq_pullback_1h.side_filter="long"
   timeout_minutes: 60
   workflow: research-script-run.yml
   inputs:
