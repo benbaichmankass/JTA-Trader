@@ -5869,6 +5869,27 @@ def qqq_pullback_1h_signal_builder(settings: dict) -> Dict[str, Any]:
             "meta": {"strategy_name": "qqq_pullback_1h", "reason": str(exc)},
         })
 
+    # DIRECTIONAL gate (side_filter), the same _resolve_side_filter / _side_filter_suppresses pair the trend, _htf_pullback_variant_builder
+    # and tlt_pullback_1h legs use. Added 2026-11-28 with the qqq_pullback_1h long-only declare (RQ-20261124-bd30-02 discovery,
+    # RQ-20261125-0838-05 confirmation; docs/research/qqq-pullback-1h-long-only-tier3-packet-2026-11-28.md): this builder never read
+    # side_filter, so the key would have been INERT (tests/test_side_filter_builder_coverage.py fails an inert key). No key (or `both`) is
+    # byte-for-byte unchanged.
+    _side_filter = _resolve_side_filter(cfg_yaml)
+    if _side_filter_suppresses(pkg["direction"], _side_filter):
+        _reason = _side_filter_reason(_side_filter)
+        logger.info("qqq_pullback_1h: signal suppressed (side_filter=%s)", _side_filter)
+        try:
+            log_signal(_stamp_regime({
+                "event": "qqq_pullback_1h_eval", "strategy": "qqq_pullback_1h", "symbol": symbol,
+                "timeframe": timeframe, "side": "none", "reason": _reason,
+            }, candles_df))
+        except Exception:  # noqa: BLE001
+            logger.exception("qqq_pullback_1h: dedicated audit emit failed")
+        return _with_signal_package("qqq_pullback_1h", {
+            "symbol": symbol, "side": "none",
+            "meta": {"strategy_name": "qqq_pullback_1h", "reason": _reason},
+        })
+
     side = "buy" if pkg["direction"] == "long" else "sell"
     logger.info(
         "qqq_pullback_1h: %s signal at %s (entry=%s sl=%s tp=%s confidence=%.3f)",

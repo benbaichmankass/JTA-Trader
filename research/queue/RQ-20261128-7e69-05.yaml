@@ -2,7 +2,7 @@
 id: RQ-20261128-7e69-05
 title: 'ENTRY-EQ frozen 5-seed structure ensemble (tau 0.25) SYMBOL-HOLDOUT read: liquid ETFs OUTSIDE the 173-ETF training pool, scored on the 2025-07-15..2026-10-31
   window, never trained on'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 roadmap:
@@ -110,3 +110,14 @@ related:
 - NO-WAIT-HAND-BUILDS
 population: 'EXTRA_RULE (scripts/research/ml_entry_equity.py): active, tradable us_equity ETFs (nasdaqtraded ETF=Y) NOT in the registered POOL_RULE pool (sha256 e9702661...), median daily dollar volume >= 50 M USD over 2025-01-01..2025-06-30.'
 last_dispatched_at: '2026-11-28T16:00:12+00:00'
+grading:
+  attested: RULE-RQ20261128-7E69-05-ENS-SYMBOL-HOLDOUT
+  auto: true
+  decision_rule_id: RULE-RQ20261128-7E69-05-ENS-SYMBOL-HOLDOUT
+  evidence:
+  - research/results/RQ-20261128-7e69-05/46144128054.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  verdict: pass

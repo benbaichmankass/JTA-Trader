@@ -2,7 +2,7 @@
 # Gates this adds or changes: none.
 id: RQ-20261128-f4d8-02
 title: 'D8 neg25 exit-now head on bp2_third60, DESCRIPTIVE re-run of f4d8-01 with per-trade records persisted: median / 5%-trimmed / winsorised net dR, fired-only mean, top-1% share (informs the Tier-3 candidate packet; does not re-decide f4d8-01)'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -165,3 +165,14 @@ related:
 - research/programmes/02-ai-trader.yaml P2-PR1125-D8-exit-now-powered
 - scripts/research/exit_head_kaggle_bakeoff.py (--universe bp2_third60, --grade-on net, --control-arm; builds B2/B4)
 last_dispatched_at: '2026-11-28T16:07:30+00:00'
+grading:
+  attested: RULE-RQ20261128-f4d8-02-D8-NEG25-DESCRIPTIVE
+  auto: true
+  decision_rule_id: RULE-RQ20261128-f4d8-02-D8-NEG25-DESCRIPTIVE
+  evidence:
+  - research/results/RQ-20261128-f4d8-02/46163474642.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  verdict: pass

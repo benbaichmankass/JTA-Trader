@@ -1,0 +1,152 @@
+# Authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc) from the bd30-04 PASS (its registered follow-up). Rule registered before any run. Gates this adds or changes: none.
+id: RQ-20261128-bd30-06
+title: 'CONFIRMATION of the cooldown_bars 16 filter on the disjoint symbol ada_pullback_2h (bd30-04 PASS on xrp_pullback_2h: CD16 net +32.29 R
+  vs the incumbent +16.85 R, >= 3 of 4 folds, n 101 vs 132): does the same lever hold on ADAUSDT 2h over the same window the XRP discovery used?'
+status: queued
+cadence: once
+theme: live_strategy
+priority: 2
+kind: experiment
+question: On ada_pullback_2h (ADAUSDT 2h, same arms recipe and window 2020-01-07..2021-11-24 as bd30-04), does cooldown_bars 16 beat the incumbent
+  by >= 0.02 R/trade x n(A) net of the full cost stack, in >= 3 of 4 folds, within 1.35x the incumbent's max drawdown?
+why_this_matters: 'ada_pullback_2h is a production leg whose map holds the only fold-stable gains of any family; the decision is whether adx_max=40
+  (the cheapest, most-supported lever) goes to a Tier-3 declare proposal. On PASS the manager gets the proposal with the 4-arm denominator; on
+  FAIL the lead is an artefact of 2020+ and the next pass runs regime_gating cells. HONEST LIMIT: 2018-06..2019-12 is a bear/chop XRP regime unlike
+  2024-26 (when the record''s edge appears), so a FAIL is partly a regime statement, not only a no-edge one; a PASS in the opposite regime is
+  the stronger read.'
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: the declared leg produced ~53 trades on the 2024-10..2026-10 record window and ~415 on 2020-01..2026-10 (ae17-05); scaled
+    by 1.6 years this is ~60-100. Not a measurement of this window; below the 25 floor (E35 39 is unreachable on 1.6 years) the unit grades INDETERMINATE,
+    never FAIL.'
+  design: one_sample
+  effect_units: sd
+  expected_n: 60
+  feasibility:
+    accrual_basis: Re-measurement on freshly fetched public candles over a pinned window; nothing accrues.
+    source: none
+  min_detectable_effect: 0.45
+  power: 0.8
+decision_rule:
+  id: RULE-RQ20261129-bd30-06-CD16-ADA
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  statistic: 'scripts/research/exit_lever_ablation.py --leg ada_pullback_2h --grade replace, window 2018-06-01 .. 2019-12-31, 4 folds by entry
+    time, net of the full cost stack. Arms fixed now: A=; AX40=--adx-max=40; AX50=--adx-max=50; CD16=--cooldown-bars=16; AX40CD16=--adx-max=40;--cooldown-bars=16.
+    Per arm: n, net_total_r, max_drawdown_r, net R per fold.'
+  rule: 'Registered 2026-11-28 before any run. Same statistic and bars as RQ-20261124-bd30-04, symbol changed, ONE candidate arm: CD16 PASSES
+    iff net_r(CD16) > net_r(A) AND delta >= 0.02 R x n(A) AND net R(CD16) >= net R(A) in >= 3 of 4 folds AND maxDD(CD16) <= 1.35 x maxDD(A); n(A)
+    >= 25 else INDETERMINATE (also if CD16 is byte-identical to A, the lever never fired). FAIL iff n(A) >= 25 and CD16 does not pass. A PASS
+    is a Tier-3 declare PROPOSAL for the manager (never a config edit). Thresholds are not changed after any result.'
+  regime_robustness: 'Reported with the result, not graded here (the grade is the rule above): per-year net R table for every arm, long-side and
+    short-side net R separately, and the largest single year share of total net R. Set before the run.'
+  what_it_does_not_do: Edits no config and no roster, places no order, is not a promotion case.
+practice_precedent: 'M4, M5, M13 (docs/reference/trading-and-model-practice-principles.md): pre-registered arm grid, every arm counted, baseline
+  = the declared leg, confirmation on an in-hand window the lead was not read on'
+intervention_controls:
+  not_applicable: a Stage-0 / parameter-ablation re-measurement of the declared leg through the harness, not an in-trade action or active-management
+    intervention
+iteration:
+  subject: ada_pullback_2h
+  subject_kind: strategy_leg
+  from_result: RQ-20261124-bd30-04
+  verdict_read: pass
+  attempt: 1
+  due_by: '2026-12-08'
+  diagnosis: 'bd30-04 PASSED on xrp_pullback_2h (arms A, AX40, AX50, CD16, AX40CD16; 4 candidates are the denominator): CD16 net +32.29 R vs A
+    +16.85 R (delta +15.44), CD16 >= A in folds 2-4 but BELOW A in fold 1 (11.23 vs 14.92), max DD 5.78 R vs cap 13.76 R, trades 101 vs 132. AX50
+    also passed (delta +3.03, 3/4 folds); AX40 and AX40CD16 did not pass the fold majority. The bd30-04 rule names the follow-up: ONE confirmation
+    unit on a disjoint symbol or venue, then a Tier-3 proposal. This is that unit, on ADAUSDT, CD16 only (the best arm; AX50''s delta is 5x smaller
+    and a second arm would add a denominator). SYMBOL-disjoint but NOT time-disjoint from the XRP discovery window (2020-01-07..2021-11-24) and
+    crypto pullback legs share market beta: a PASS says the lever is not XRP-specific, not that it generalises out of time.'
+  search: one lever (cooldown_bars 16) vs the incumbent on a disjoint symbol, same window and bars as bd30-04
+  levers:
+  - filter
+  map_entries:
+  - research/levers/xrp_pullback_2h.yaml#levers.filter.cooldown_bars
+compute: cpu_light
+value:
+  basis: planning weight for a lever/confirmation cell on a rostered or Stage-0-passing leg; an estimate, not a measurement
+  bucket: structural
+  confidence: 0.1
+  usd_at_stake_per_month: 150
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  needs_internet: true
+  peak_memory_gb: 4.0
+  est_minutes: 35
+  why_runner: Fetches keyless public candles for a pinned window; reads no trainer data; CPU only.
+  basis: Estimate from comparable exit_lever_ablation runs (b163-*, f3a8-01); the first run replaces it.
+run:
+  command:
+  - python3
+  - scripts/research/exit_lever_ablation.py
+  - --leg
+  - ada_pullback_2h
+  - --arm
+  - A=
+  - --arm
+  - CD16=--cooldown-bars=16
+  - --days
+  - '2550'
+  - --start
+  - '2020-01-07'
+  - --end
+  - 2021-11-24 23:59
+  - --grade
+  - replace
+  - --baseline
+  - A
+  - --delta-r
+  - '0'
+  - --delta-r-per-trade
+  - '0.02'
+  - --folds
+  - '4'
+  - --fold-majority
+  - '3'
+  - --dd-tol-frac
+  - '0.35'
+  - --n-floor
+  - '25'
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261128-bd30-06
+  timeout_minutes: 150
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+programme: P3
+roadmap:
+- L-LADDER
+related:
+- research/levers/ada_pullback_2h.yaml
+- RQ-20261017-ae17-05
+- 'RQ-20261124-bd30-04 (PASS: CD16 on xrp_pullback_2h)'
+amendments:
+- date: '2026-11-25'
+  before_any_run: true
+  by: research-ops RESEARCH-OPS-20261125-1822
+  change: 'window 2018-06-01..2019-12-31 -> 2020-01-07..2021-11-24. The Bybit ADAUSDT perp feed starts 2020-01-06 (run 45447813912: ValueError
+    empty window 2020-01-06 .. 2019-12-31, producer_failed, no verdict was produced), so the registered pre-dev window held no data. The new window
+    is the pre-dev history earlier than the b18a-04 dev window (starts 2021-11-25) on the same feed. Arms, bars and rule unchanged.'
+grading:
+  attested: RULERQ20261124bd3004
+  auto: true
+  decision_rule_id: RULERQ20261124bd3004
+  evidence:
+  - research/results/RQ-20261128-bd30-06/45432785102.jsonl
+  - research/results/RQ-20261128-bd30-06/45447813912.jsonl
+  - research/results/RQ-20261128-bd30-06/45726142837.jsonl
+  graded_at: '2026-11-26'
+  grader: scripts/research/queue_grade.py
+  needs_review: true
+  reason: 'read_state not unanimously measured: [''producer_failed'']'
+  rows: 3
+  verdict: null
+pre_run_reads: bd30-04 read XRPUSDT with arms A/AX40/AX50/CD16/AX40CD16; nothing of ADAUSDT under these arms has been read (the ada_pullback_2h
+  committed record is a different window).
+last_dispatched_at: '2026-11-28T20:02:33+00:00'

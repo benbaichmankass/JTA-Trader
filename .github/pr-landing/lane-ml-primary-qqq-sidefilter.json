@@ -1,0 +1,7 @@
+{
+  "tier": 3,
+  "landing": "hold",
+  "hold_reason": "tier3_manager_decision",
+  "hold_text": "Tier-3 DATA-BACKED config change decided by Manager 28e: side_filter: long on qqq_pullback_1h, a TESTING leg on alpaca_paper only (paper money). Evidence record: docs/research/qqq-pullback-1h-long-only-tier3-packet-2026-11-28.md (#29920): discovery bd30-02 (+11.17 R over both-sides, 4/6 folds) and confirmation 0838-05 on a window the discovery never saw (+18.50 R, 5/6 folds). Companion builder gate in src/runtime/strategy_signal_builders.py (the builder never read side_filter; test_side_filter_builder_coverage fails an inert key), no-key behaviour byte-for-byte unchanged. Rollback: delete the side_filter line. The manager lands it together with #29920.",
+  "why": "Rising-index caveat disclosed in the packet; reversible; paper only."
+}

@@ -4,7 +4,7 @@
 id: RQ-20261128-d3e1-01
 title: 'ml_entry D3 TREND-CONDITIONED SIDE (P2-PR1125-D3): does taking a LONG only when the symbol''s own 4h trend is aligned (ret_72 > 0), shorts
   unchanged, beat both-sides and a random mute of the same share of longs by +0.0068 R/decision on the dev folds?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -134,3 +134,17 @@ related:
 - ML-ENTRY-REDESIGN
 - IPW-ML-ENTRY-SIDE-SPLIT
 last_dispatched_at: '2026-11-28T11:52:19+00:00'
+grading:
+  attested: RULE-RQ-20261128-d3e1-01
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ-20261128-d3e1-01
+  evidence:
+  - research/results/RQ-20261128-d3e1-01/46139511947.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 2 row(s), all measured, all indeterminate
+  rows: 2
+  verdict: indeterminate

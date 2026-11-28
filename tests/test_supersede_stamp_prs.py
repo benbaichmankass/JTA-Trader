@@ -70,6 +70,20 @@ def test_close_list_is_only_older_fully_covered_queue_only_readable_prs(tmp_path
     assert [p["number"] for p in ssp.superseded(tmp_path, prs, 9)] == [1, 2]
 
 
+def test_a_real_stamp_pr_with_its_own_landing_declarations_is_still_queue_only(tmp_path):
+    """MEASURED #29907 (run 46175246292): commit-to-main adds merge-slot, pr-landing and pr-automerge-requests files for
+    the PR's own branch. The first version read them as 'not queue-only' and closed nothing."""
+    _unit(tmp_path, A, "2030-01-01T11:00:00+00:00")
+    slug = "automation-research-queue-stamp-1-1"
+    decl = [{"filename": f".github/merge-slots/{slug}.json", "patch": "+{}"},
+            {"filename": f".github/pr-landing/{slug}.json", "patch": "+{}"},
+            {"filename": f".github/pr-automerge-requests/{slug}.txt", "patch": "+armed"}]
+    other = [{"filename": "docs/claude/work/x.json", "patch": "+{}"}]
+    files = {1: decl + [_f(A, "2030-01-01T10:00:00+00:00")], 2: other + [_f(A, "2030-01-01T10:00:00+00:00")]}
+    prs = ssp.list_open_stamp_prs(_api([_pr(1), _pr(2)], files))
+    assert [p["number"] for p in ssp.superseded(tmp_path, prs, 9)] == [1]
+
+
 def test_a_failed_listing_changes_nothing_and_exits_zero(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(ssp, "list_open_stamp_prs", lambda *a, **k: None)
     monkeypatch.setattr(ssp, "_tree_has_stamp_changes", lambda q: True)

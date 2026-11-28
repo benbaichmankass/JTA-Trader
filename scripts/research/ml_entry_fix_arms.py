@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -239,6 +239,72 @@ def meta_take_proba(train: pd.DataFrame, test: pd.DataFrame, linear: bool) -> np
                              subsample_freq=1, colsample_bytree=0.8, random_state=SEED, verbose=-1)
     clf.fit(xtr, y)
     return clf.predict_proba(xte)[:, 1]
+#: R1c (RQ-20261128-a1e0-04, authorized by Manager 28e 2026-11-28): ONE read of the gbdt meta arm on the sealed ml-entry window. The dev folds
+#: CHOSE the arm (a1e0-01 descriptive twin: delta +0.0572, t 2.67, 6/8 folds, 4/4 years); the held-out window GRADES it. This read SPENDS
+#: the window for R1. Rule fixed before any run; FAIL closes R1 with no second look.
+HOLDOUT_ARM = "meta_rule_gbdt_holdout"
+HOLDOUT_END = "2026-11-20"
+HOLDOUT_RULE = {"id": "RULE-ML-ENTRY-R1C-HOLDOUT-20261128", "min_n": 3000, "min_delta_r": 0.010,
+                "statistic": "week-clustered paired delta of mean net R per decision, arm (take iff gbdt P(rule side nets > 0) > META_P 0.5) minus "
+                             "rule_always, over the window; control = random take at the arm's own take rate (100 draws)",
+                "pass": "n_arm >= 3000 AND delta(arm - rule_always) >= +0.010 AND t >= the M13 point bar holdout_lock.bar_for(N).point_t_min "
+                        "(N = ledger read count at claim time, >= 33) AND delta(arm - control) >= +0.010",
+                "fail": "n_arm >= 3000 AND the 80% upper bound delta + 1.2816 x se < +0.010 (the held-out evidence EXCLUDES the dev floor)",
+                "indeterminate": "n_arm < 3000, OR n_arm >= 3000 with neither PASS nor FAIL (the window cannot decide at its power); R1 stays open, "
+                                 "this window is NOT re-read"}
+
+
+def holdout_verdict(diffs: dict, bar: dict, rule: dict = HOLDOUT_RULE) -> tuple[str, str]:
+    """The registered held-out rule as a pure function: PASS / FAIL / INDETERMINATE and the reason, from the two paired diffs and the
+    M13 bar the ledger returned at claim time."""
+    base, ctl = diffs["vs_base"], diffs["vs_control"]
+    n = int(base.get("n_a") or 0)
+    if n < rule["min_n"] or base.get("delta") is None:
+        return "indeterminate", f"arm n {n} < {rule['min_n']} (or no delta); the window is spent"
+    tmin = float(bar["point_t_min"])
+    t = base.get("t")
+    ok = {"delta": base["delta"] >= rule["min_delta_r"], "t": t is not None and t >= tmin,
+          "control": ctl.get("delta") is not None and ctl["delta"] >= rule["min_delta_r"]}
+    why = (f"delta {base['delta']:+.4f} (need >= {rule['min_delta_r']:+.3f}), t {t if t is None else round(t, 3)} (need >= {tmin} at N={bar['n_tries']}), "
+           f"vs control {ctl.get('delta') if ctl.get('delta') is None else round(ctl['delta'], 4)} (need >= {rule['min_delta_r']:+.3f}), n {n}")
+    if all(ok.values()):
+        return "pass", why
+    se = base.get("se_week_clustered")
+    if se is not None and base["delta"] + 1.2816 * se < rule["min_delta_r"]:
+        return "fail", why + f"; 80% upper bound {base['delta'] + 1.2816 * se:+.4f} < {rule['min_delta_r']:+.3f}"
+    return "indeterminate", why + "; neither PASS nor an 80%-upper-bound FAIL (underpowered window)"
+
+
+def run_holdout_meta(tab: pd.DataFrame, unit: str, reader: str, ledger: Path | None = None) -> dict:
+    import holdout_lock as HL
+    a = pd.Timestamp(M.HOLDOUT_START, tz="UTC")
+    b = pd.Timestamp(HOLDOUT_END, tz="UTC") + pd.Timedelta(days=1)
+    test = tab[(tab.ts >= a) & (tab.ts < b - pd.Timedelta(hours=M.HORIZON_H + 1))]
+    train = M.purge_train(tab[tab.ts < a], a)
+    # the fit reads TRAIN rows only and the test FEATURES only (no held-out outcome); the read is claimed BEFORE any outcome is touched
+    proba = meta_take_proba(train, test, linear=False)
+    claim = HL.claim_read(f"ENTRY-v1-{unit}", M.HOLDOUT_START, HOLDOUT_END, unit, reader, ledger or HL.LEDGER,
+                          train_end=str((a - pd.Timedelta(days=1)).date()))
+    side_te = test.ret_168.to_numpy() > 0
+    ones = np.ones(len(test))
+    rule_l, rule_s = np.where(side_te, ones, -np.inf), np.where(~side_te, ones, -np.inf)
+    seq = Seq(test)
+    take = proba > META_P
+    rate = float(take.mean()) if len(take) else 0.0
+    rng = np.random.default_rng(SEED)
+    tk = {"rule_always": seq.run(rule_l, rule_s),
+          "arm": seq.run(np.where(take, rule_l, -np.inf), np.where(take, rule_s, -np.inf))}
+    tk["control"] = pd.concat([seq.run(np.where(r, rule_l, -np.inf), np.where(r, rule_s, -np.inf))
+                               for r in (rng.random(len(take)) < rate for _ in range(DRAWS))], ignore_index=True)
+    diffs = {"vs_base": M.arm_diff(tk["arm"], tk["rule_always"]), "vs_control": M.arm_diff(tk["arm"], tk["control"])}
+    v, why = holdout_verdict(diffs, claim["bar"])
+    q = lambda df: {str(k): round(float(g.net_r.mean()), 4) for k, g in df.groupby(pd.to_datetime(df.ts, utc=True).dt.to_period("Q"))}  # noqa: E731
+    return {"arm": HOLDOUT_ARM, "diffs": diffs, "verdict": v, "why": why, "n": diffs["vs_base"]["n_a"], "rule": HOLDOUT_RULE,
+            "holdout_claim": claim, "take_rate": rate, "n_train_rows": int(len(train)), "n_test_rows": int(len(test)),
+            "descriptive_by_quarter": {"arm": q(tk["arm"]), "rule_always": q(tk["rule_always"])},
+            "populations": {"chose_the_arm": f"dev folds {M.DEV_FOLDS[0]}..{M.HOLDOUT_START}", "grades_it": f"{M.HOLDOUT_START}..{HOLDOUT_END}"}}
+
+
 def meta_train_prevalence(train: pd.DataFrame) -> float:
     """Share of TRAIN rows whose RULE side nets > 0 (the label meta_take_proba fits): the threshold of the R1b arm."""
     side_tr = train.ret_168.to_numpy() > 0
@@ -1112,11 +1178,17 @@ def main(argv=None) -> int:
     fetch_report = R.fetch_through(cache, M.universe(), R.plan(date.fromisoformat(a.run_date))) if a.fetch else None
     data_fp = cache_fingerprint(cache, M.universe(), fetch_report)
     tab, alt = build(cache, a.arm)
-    res = run_arm(tab, a.arm, alt, folds_lim=a.folds)
+    if a.arm == HOLDOUT_ARM:
+        res = run_holdout_meta(tab, a.unit or "unregistered-run", "lane ML-PRIMARY (research-script-run)")
+    else:
+        res = run_arm(tab, a.arm, alt, folds_lim=a.folds)
     series = res.pop("_series", None)
     if a.emit_series and series is not None:
         (out / "series.json").write_text(json.dumps(series | {"arm": a.arm, "unit": a.unit}) + "\n")
-    pop = (f"registered recipe refit per dev fold {M.DEV_FOLDS[0]}..{M.HOLDOUT_START} (60-perp frozen universe, {tab.symbol.nunique()} symbols, "
+    pop = (f"gbdt meta arm trained on rows before {M.HOLDOUT_START} (purged), scored ONCE on the sealed window {M.HOLDOUT_START}..{HOLDOUT_END} "
+           f"(60-perp frozen universe, {tab.symbol.nunique()} symbols, {len(tab)} rows); dev folds chose the arm, this window grades it"
+           if a.arm == HOLDOUT_ARM else
+           f"registered recipe refit per dev fold {M.DEV_FOLDS[0]}..{M.HOLDOUT_START} (60-perp frozen universe, {tab.symbol.nunique()} symbols, "
            f"{len(tab)} rows), tau {TAU}, net R fee {M.FEE_BPS}+slip 3+funding 1 bps/8h, week-clustered se; arm {a.arm}"
            + (f"; DIAGNOSTIC first {a.folds} folds only" if a.folds else ""))
     res |= {"data_fingerprint": data_fp, "schema": "ml_entry_fix_arms/1", "unit": a.unit, "git_sha": M._git_sha(), "population": pop, "elapsed_s": round(time.time() - t0),

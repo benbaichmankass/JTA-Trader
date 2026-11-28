@@ -1682,6 +1682,76 @@ def tirex2_features(cache: Path, tab: pd.DataFrame, model_dir: str | None = None
     return out, info
 
 
+#: RQ-20261128-e2c0-02 (the next iteration after e2c0-01's null): does the frozen TiRex-2 forecast carry ANY directional rank information
+#: about the 24 h outcome, off the GBDT? y = net_long - net_short (the payoff of being long rather than short at the decision bar); the
+#: statistic is the Spearman IC of each forecast column with y over the DEV rows (< HOLDOUT_START; the sealed window is never touched),
+#: with a week-block bootstrap (resample ISO weeks) so the 24 h overlapping outcomes do not fake precision.
+TIREX_IC_RULE = {"id": "RULE-RQ20261128-E2C0-02-TIREX-IC", "col": "tx_med_24", "min_ic": 0.01, "boot": 2000, "min_years_same_sign": 3,
+                 "pass": "pooled Spearman IC of tx_med_24 vs y >= +0.01 AND its week-block bootstrap 95% lower bound > 0 AND the same sign in >= 3 of 4 years",
+                 "fail": "the week-block 95% UPPER bound < +0.01 (the data exclude an IC at the floor)",
+                 "indeterminate": "otherwise, or the forecaster did not finish"}
+
+
+def _rank_pearson_week_boot(xr: np.ndarray, yr: np.ndarray, weeks: np.ndarray, boot: int, seed: int) -> dict:
+    """Pearson correlation of two already-ranked vectors with a week-block bootstrap from per-week sufficient statistics."""
+    ok = np.isfinite(xr) & np.isfinite(yr)
+    xr, yr, weeks = xr[ok], yr[ok], weeks[ok]
+    n = len(xr)
+    if n < 100:
+        return {"n": int(n), "ic": None, "lo95": None, "hi95": None}
+    wk, inv = np.unique(weeks, return_inverse=True)
+    S = np.zeros((len(wk), 6))
+    for j, v in enumerate((np.ones(n), xr, yr, xr * yr, xr * xr, yr * yr)):
+        S[:, j] = np.bincount(inv, weights=v, minlength=len(wk))
+
+    def corr(T: np.ndarray) -> float:
+        N, sx, sy, sxy, sxx, syy = T
+        den = np.sqrt(max(N * sxx - sx * sx, 0.0) * max(N * syy - sy * sy, 0.0))
+        return float((N * sxy - sx * sy) / den) if den > 0 else float("nan")
+    rng = np.random.default_rng(seed)
+    draws = np.array([corr(S[rng.integers(0, len(wk), len(wk))].sum(axis=0)) for _ in range(boot)])
+    return {"n": int(n), "ic": corr(S.sum(axis=0)), "lo95": float(np.nanpercentile(draws, 2.5)), "hi95": float(np.nanpercentile(draws, 97.5)),
+            "n_weeks": int(len(wk))}
+
+
+def tirex_rank_ic(tab: pd.DataFrame, tirex_x: np.ndarray, rule: dict = TIREX_IC_RULE) -> dict:
+    """Rank IC of every forecast column vs y = net_long - net_short over the dev rows, pooled and per calendar year."""
+    dev = (tab.ts < pd.Timestamp(HOLDOUT_START, tz="UTC")).to_numpy()
+    y = (tab.net_long - tab.net_short).to_numpy(float)
+    ts = pd.to_datetime(tab.ts, utc=True)
+    weeks = ts.dt.strftime("%G-%V").to_numpy()
+    years = ts.dt.year.to_numpy()
+    out: dict = {"y": "net_long - net_short (payoff of long over short)", "dev_rows": int(dev.sum()), "cols": {}}
+    for k, c in enumerate(TIREX_FEATURES):
+        x = tirex_x[:, k].astype(float)
+        m = dev & np.isfinite(x) & np.isfinite(y)
+        xr = pd.Series(x[m]).rank().to_numpy()
+        yr = pd.Series(y[m]).rank().to_numpy()
+        rec = _rank_pearson_week_boot(xr, yr, weeks[m], rule["boot"], seed=1000 + k)
+        by_year = {}
+        for yv in sorted(set(years[m].tolist())):
+            mm = years[m] == yv
+            r = _rank_pearson_week_boot(pd.Series(x[m][mm]).rank().to_numpy(), pd.Series(y[m][mm]).rank().to_numpy(), weeks[m][mm], 200, 7)
+            by_year[str(yv)] = {"n": r["n"], "ic": r["ic"]}
+        out["cols"][c] = rec | {"by_year": by_year}
+    return out
+
+
+def tirex_ic_verdict(ic: dict, rule: dict = TIREX_IC_RULE) -> tuple[str, str]:
+    r = ic["cols"].get(rule["col"]) or {}
+    if r.get("ic") is None:
+        return "indeterminate", f"no usable rows for {rule['col']}"
+    years = [v["ic"] for v in r["by_year"].values() if v["ic"] is not None]
+    same = sum(1 for v in years if v > 0)
+    why = (f"{rule['col']} IC {r['ic']:+.4f} (95% week-block [{r['lo95']:+.4f}, {r['hi95']:+.4f}], n {r['n']}, weeks {r.get('n_weeks')}), "
+           f"positive in {same}/{len(years)} years")
+    if r["ic"] >= rule["min_ic"] and r["lo95"] > 0 and same >= rule["min_years_same_sign"]:
+        return "pass", why
+    if r["hi95"] < rule["min_ic"]:
+        return "fail", why
+    return "indeterminate", why
+
+
 def permute_within(x: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     """Rows of ``x`` in a seeded random order (the placebo keeps each column's marginal, breaks its link to the row)."""
     return x[rng.permutation(len(x))]
@@ -1868,6 +1938,16 @@ def lever_arms_cmd(args) -> int:
         if tirex_info["budget_cut"]:
             return _unavailable(f"tirex2 arm budget-cut: features for {tirex_info['rows_with_features']}/{len(tab)} rows after "
                                 f"{tirex_info['elapsed_s']} s (--tsfm-budget-min {budget}); a partial table is never graded")
+    if getattr(args, "ic_only", False) and tirex_x is not None:
+        ic = tirex_rank_ic(tab, tirex_x)
+        v, why = tirex_ic_verdict(ic)
+        (out / "forecast_ic.json").write_text(json.dumps({"rule": TIREX_IC_RULE, "tirex2": tirex_info, "ic": ic}, indent=1, default=str) + "\n")
+        (out / "verdict.json").write_text(json.dumps({"verdict": v, "read_state": "measured", "n": ic["cols"][TIREX_IC_RULE["col"]].get("n"),
+                                                      "note": why, "rule": TIREX_IC_RULE, "arm": "tirex2_ic",
+                                                      "population": f"dev rows < {HOLDOUT_START}, {len(tab)} table rows, frozen NX-AI/TiRex-2, y = net_long - net_short",
+                                                      "measurement": {"ic": ic, "tirex2": tirex_info}}, indent=1, default=str) + "\n")
+        print(json.dumps({"arm": "tirex2_ic", "verdict": v, "why": why}), flush=True)
+        return 0
     if "regime" in arms:
         tab = pd.concat([tab.reset_index(drop=True), regime_columns(cache, universe(), tab)], axis=1)
         tab = tab.dropna(subset=REGIME_FEATURES).reset_index(drop=True)
@@ -2128,6 +2208,7 @@ def main(argv=None) -> int:
     ap.add_argument("--tau", type=float, default=None, help="side-by-fold: tau (default: the first --frozen model's)")
     ap.add_argument("--gate", action="append", default=[], choices=["trend", "short_only"], help="side-by-fold: also run this side gate vs both sides on the dev folds")
     ap.add_argument("--ext-folds", action="store_true", help="side-by-fold: also refit-score the post-dev quarters (claims a holdout read)")
+    ap.add_argument("--ic-only", dest="ic_only", action="store_true", help="lever-arms with --arm tirex2: stop after the forecast pass and grade the rank IC (e2c0-02)")
     ap.add_argument("--arm", action="append", default=[], choices=["regime", "top1", "tsfm", "tirex2", *ARM_SPECS, *CAP_ARMS, *CAL_ARMS],
                     help="lever-arms: which arm(s); default regime + top1")
     ap.add_argument("--cache-source", dest="cache_source", choices=("fetch", "published"), default="fetch",

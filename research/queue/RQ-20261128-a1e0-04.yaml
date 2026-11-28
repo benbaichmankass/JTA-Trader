@@ -1,0 +1,152 @@
+# Authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc) on Manager 28e's authorization. HELD (status blocked) for a power decision. Rule registered before any run.
+# Gates this adds or changes: none.
+baseline:
+  definition: The registered recipe (20 FEATURES, LGB_PARAMS) refit per dev fold, better predicted side if > tau 0.10, one open position per symbol,
+    SL 2 / TP 3 ATR14, 24 h time stop, full cost stack (fee 11 bps rt + slip 3 + funding 1 bps/8h).
+  net_of_cost: true
+cadence: once
+compute: cpu_long
+decision_rule:
+  id: RULE-ML-ENTRY-R1C-HOLDOUT-20261128
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  min_n: 3000
+  statistic: week-clustered paired delta of mean net R per decision, arm (gbdt take iff P > 0.5) minus rule_always, over 2025-10-01..2026-11-20;
+    control = random take at the arm's own take rate (100 draws). Claimed in the holdout ledger as ENTRY-v1-<unit> BEFORE any held-out outcome
+    is scored.
+  rule: 'PASS iff n_arm >= 3000 AND delta(arm - rule_always) >= +0.010 AND t >= holdout_lock.bar_for(N).point_t_min (N = ledger read count at
+    claim time, >= 33; 2.1124 at N=33) AND delta(arm - control) >= +0.010. FAIL iff n_arm >= 3000 AND the 80% upper bound delta + 1.2816 x se
+    < +0.010. INDETERMINATE otherwise (n < 3000, or neither): R1 stays open and this window is NOT re-read. Fixed now; nothing changes after a
+    result. A PASS opens a data-backed Tier-3 challenger packet; a FAIL closes R1 and moves to R2 with no second look.'
+  what_it_does_not_do: 'Edits no config, model or order path. Spends the held-out window for R1 (named so): the dev folds chose the arm, the window
+    grades it. Reads no live data.'
+evidence_class:
+  claim: edge
+  holdout: none
+id: RQ-20261128-a1e0-04
+intervention_controls:
+  best_static:
+    excludes_test_folds: true
+    grid:
+    - recipe (live)
+    - control (see matched_random)
+    note: nothing is tuned on a fold; the arm is one fixed definition, no grid
+  bootstrap_group: week
+  hold_to_bracket: true
+  hold_to_bracket_note: every arm holds the same 2/3 ATR bracket and 24 h stop; only which side may trade differs
+  matched_random:
+    draws: 100
+    note: 'COMPUTED: 100 seeded draws per fold muting each long candidate at random with probability = the fold''s measured share of long candidates
+      inside the mute cell, pooled into one control mean. AMENDED 2026-11-24 before merge, decision rule unchanged: the first runs (45484674095
+      / 45484678545) used 30 draws; research-queue-design-fields-guard requires >= 100, so the unit is re-run at 100 and the 30-draw runs are
+      superseded diagnostics'
+iteration:
+  attempt: 3
+  diagnosis: 'a1e0-03 (linear, threshold = train prevalence) read delta +0.0050 t 0.56 at a 63% take rate: the threshold hypothesis is refuted
+    and the linear family has no usable edge here. The descriptive gbdt twin on the SAME dev folds read delta +0.0572 t 2.67, 6/8 folds, 4/4 years
+    (arm n 28,690, take rate 6.5-20.6%): the signal is nonlinear. A second dev read of the gbdt arm would re-read data that already produced the
+    number; the clean test is ONE read of a window no one has graded for this arm. (Manager 28e authorized the build and the read, 2026-11-28
+    ~19:00Z.)'
+  due_by: '2026-12-15'
+  from_result: RQ-20261128-a1e0-03
+  levers:
+  - model_family
+  - window
+  map_entries:
+  - research/levers/ml-entry.yaml
+  search: target redesign (meta-labelling) + non-gbdt family (elastic-net logistic on quantile-normalised features); gbdt twin descriptive
+  subject: ml-entry
+  subject_kind: ml_model
+  verdict_read: indeterminate
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  book: money
+  consumer: ML-ENTRY-LIVE-ADAPTER
+  decision: ml_entry long_mute (see question)
+  legs:
+  - ml_entry
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE (not measured on this window): the held-out week-clustered se of the arm-minus-rule delta is the dev se 0.0214 (n 28,690 arm
+    decisions, ~196 weeks) scaled by sqrt(196/59) = ~0.039. Expected arm n ~3,400 (fold-8 arm n 1,370 per half-year x ~2.45 half-years; take rate
+    6.5-9% in 2024-2025). Power to clear t >= 2.11: ~26% if the true delta is the dev +0.0572, ~7% if it is the 2024-2025 fold average (~+0.025).
+    The unit is registered at this power on purpose: its INDETERMINATE band exists so a window that cannot decide never reads as a kill.'
+  design: paired
+  effect_units: R
+  expected_n: 3400
+  min_detectable_effect: 0.11
+  power: 0.8
+  sd: null
+  feasibility:
+    accrual_basis: Replays public candles over a fixed, already-complete window; nothing accrues for this read.
+    source: none
+practice_precedent: one-factor arm vs the registered recipe with a matched control and week-clustered se (principles M6, M13); docs/research/ml-entry-review-2026-11-24.md.
+pre_run_reads: Dev folds 2022-01-01..2025-10-01 were read three times for R1 (a1e0-01 linear 0.5 + gbdt twin, a1e0-03 linear prevalence); the
+  gbdt dev delta +0.0572 is the selection. The held-out window 2025-10-01..2026-11-20 carries 32 ledger reads for the ENTRY family (read_ledger.py,
+  2026-11-28); this read is the 33rd or later. No held-out outcome of the gbdt meta arm has been read.
+priority: 1
+programme: P2
+question: Trained on rows before 2025-10-01 (purged and embargoed), does the gbdt meta arm (take iff its P(net R of the rule side > 0) > 0.5;
+  the rule side = sign(ret_168)) beat taking the rule's trade every time and a random take at the same rate on 2025-10-01..2026-11-20, by >= +0.010
+  R/decision net of the full cost stack, at the M13 point bar for the ledger's read count N (>= 33)?
+related:
+- ML-ENTRY-REDESIGN
+- RQ-20261128-d3e1-01
+- RQ-20261128-b0f1-01
+- RQ-20261123-d3a1-01
+- 'RQ-20261128-a1e0-01 (INDETERMINATE: arm n 349 < 3000)'
+- 'RQ-20261128-a1e0-03 (INDETERMINATE: linear no edge)'
+- RQ-20261128-a1e0-01 (descriptive gbdt twin +0.0572)
+roadmap:
+- L-ML-LIVE
+routing:
+  basis: 'ESTIMATE from RQ-20261124-e1a7-02 (MEASURED there: fetch + 8 base refits + 100 random draws completed inside one runner job).'
+  est_minutes: 45
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 10.0
+  why_runner: Keyless public Binance Vision data; LightGBM pair refits on CPU.
+run:
+  commands:
+  - - python3
+    - scripts/research/ml_entry_fix_arms.py
+    - --arm
+    - meta_rule_gbdt_holdout
+    - --fetch
+    - --run-date
+    - '2026-11-22'
+    - --cache
+    - /tmp/ml_entry_klines
+    - --unit
+    - '{unit}'
+    - --out
+    - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261128-a1e0-04
+  timeout_minutes: 300
+status: blocked
+theme: ml_health
+title: 'ml_entry REDESIGN R1c: ONE read of the gbdt meta arm (take iff P > 0.5) on the sealed ml-entry window 2025-10-01..2026-11-20 at holdout_lock.bar_for(N>=33).
+  The dev folds CHOSE the arm (a1e0-01 descriptive twin: delta +0.0572, t 2.67, 6/8 folds, 4/4 years); this window GRADES it. Spends the held-out
+  window for R1.'
+value:
+  basis: 'ESTIMATE: ml_entry real-money closes 11-16..11-24 on bybit_2 summed -5.8 R over 26 trades (journal, MEASURED in docs/research/ml-entry-review-2026-11-24.md);
+    this arm targets one named cause of that loss.'
+  bucket: ai_trader
+  confidence: 0.15
+  usd_at_stake_per_month: 300
+why_this_matters: 'Row ML-ENTRY-REDESIGN (operator 2026-11-28 ''Step back: redesign (Recommended)'', relayed by Manager 2026-11-28b): arm R1 of
+  the registered redesign. PASS on dev -> ONE confirming read on 2025-10-01..2026-11-20 at holdout_lock.bar_for(N >= 33) in its own unit; that
+  read decides whether R1 becomes a Tier-3 challenger to the live incumbent.'
+blocked_reason: 'BLOCKED on purpose, decision (b) by Manager 28e 2026-11-28 ~19:04Z: the sealed ml-entry window 2025-10-01..2026-11-20 stays UNREAD.
+  Do not re-arm blind. ESTIMATE (not measured on this window): held-out week-clustered se of the delta ~0.039 (dev se 0.0214 over ~196 weeks scaled
+  to this window''s ~59 weeks); power to clear the point bar t >= ~2.11 is ~26% at the dev delta +0.0572 and ~7% at the 2024-2025 fold average
+  (~+0.025). UNBLOCK CONDITION (28e): a window long enough for 80% power at the 2024-2025 fold delta. Arithmetic, same scaling: 80% power needs
+  se <= delta / (2.11 + 0.84); at delta +0.025 that is se <= 0.0085, i.e. ~59 x (0.039 / 0.0085)^2 = ~1,240 weeks (~24 years) of window; at the
+  dev delta +0.0572 (se <= 0.0194) it is ~240 weeks (~4.6 years). So the gbdt meta lead cannot be confirmed by a held-out window on any realistic
+  horizon; the only routes are a larger-effect arm (R2) or live accrual. Until then this unit stays blocked and R1''s linear family stays closed
+  (a1e0-03).'

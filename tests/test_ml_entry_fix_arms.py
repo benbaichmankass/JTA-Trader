@@ -253,3 +253,20 @@ def test_xs_hour_is_an_hour_the_decision_table_can_actually_emit():
     import ml_decision_entry as M
     import ml_entry_fix_arms as A
     assert (A.XS_HOUR + 1) % M.DECISION_EVERY_H == 0 and A.XS_HOUR == 23
+
+
+def test_r1c_holdout_verdict_is_the_registered_rule_and_fails_closed():
+    """RQ-20261128-a1e0-04: PASS needs n >= 3000, delta >= +0.010, t >= the M13 point bar at N, delta vs control >= +0.010; FAIL needs the
+    80% upper bound below +0.010; anything else is INDETERMINATE (an underpowered window never reads as a kill)."""
+    import ml_entry_fix_arms as A
+    import holdout_lock as HL
+    bar = HL.bar_for(33)
+    d = lambda n, dl, t, c, se=0.01: {"vs_base": {"n_a": n, "delta": dl, "t": t, "se_week_clustered": se}, "vs_control": {"delta": c}}   # noqa: E731
+    assert A.holdout_verdict(d(5000, 0.020, 2.5, 0.02), bar)[0] == "pass"
+    assert A.holdout_verdict(d(5000, 0.020, 2.0, 0.02, se=0.04), bar)[0] == "indeterminate"   # t short, upper bound still above +0.010
+    assert A.holdout_verdict(d(5000, -0.030, -3.0, -0.02), bar)[0] == "fail"                  # 80% upper bound -0.0172 < +0.010
+    assert A.holdout_verdict(d(5000, 0.009, 0.9, 0.02), bar)[0] == "indeterminate"
+    assert A.holdout_verdict(d(5000, 0.020, 3.0, 0.005), bar)[0] == "indeterminate"            # does not beat the random take, not excluded
+    assert A.holdout_verdict(d(2999, 0.050, 9.0, 0.05), bar)[0] == "indeterminate"            # n floor
+    assert A.holdout_verdict(d(5000, None, None, None), bar)[0] == "indeterminate"
+    assert A.HOLDOUT_ARM in A.ARMS and A.HOLDOUT_RULE["min_delta_r"] == 0.010 and A.HOLDOUT_END == "2026-11-20"

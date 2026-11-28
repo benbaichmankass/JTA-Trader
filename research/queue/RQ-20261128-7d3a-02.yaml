@@ -6,7 +6,7 @@ title: 'D7 v3 keep-open action BE_TIGHTEN on the donchian twin corpus, NET of co
   trade (bp2, 60 perps), does ''be_tighten'' (move the stop to the entry price at the fire bar''s close) beat holding the declared exit by >=
   +0.02 R per OOS trade net of the full cost stack, beat the same action at causal random ages at the 97.5th percentile, and hold in >= 4 of 5
   pooled folds?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -174,3 +174,16 @@ related:
 - RQ-20261128-f4d8-01
 - RQ-20261124-b5a1-05
 last_dispatched_at: '2026-11-28T14:20:22+00:00'
+grading:
+  attested: RULE-RQ20261128-7d3a-02-D7V3-BETIGHTEN
+  auto: true
+  decision_rule_id: RULE-RQ20261128-7d3a-02-D7V3-BETIGHTEN
+  evidence:
+  - research/results/RQ-20261128-7d3a-02/46154166017.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 2 row(s), all measured, all fail
+  rows: 2
+  verdict: fail

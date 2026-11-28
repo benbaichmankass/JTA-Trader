@@ -1,0 +1,134 @@
+# Authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc) on Manager 28e's direction (~19:10Z). Rule registered before any run. Gates this adds or changes: none.
+cadence: once
+compute: cpu_long
+decision_rule:
+  id: RULE-RQ20261128-C5A1-02-ENS-POST-WINDOW
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  min_n: 60
+  statistic: mean net R per trade over the post-window trades (iid se AND the month-clustered se reported; one month cannot be clustered by month,
+    so week-clustered is reported beside it)
+  rule: 'UNCHANGED from RULE-RQ20261108-98e3-13-ENS-FORWARD / 7e69-05: INDETERMINATE IF pooled n < 60. Otherwise PASS IF (a) mean net R >= +0.10
+    AND (b) mean - 1.2816 x iid se > 0 AND (c) the dev OOF mean of tau 0.25 (+0.1323) > 0. FAIL otherwise. Thresholds never change after any result.
+    EXPECTED: n < 60 on 4 weeks of post-window data (7e69-05 averaged ~16 trades/month on its symbols), so INDETERMINATE is the likely verdict;
+    the unit''s job is the out-of-time sign and the measured n per month, which sizes the forward unit.'
+  what_it_does_not_do: Edits no config, model or order path; promotes nothing.
+id: RQ-20261128-c5a1-02
+intervention_controls:
+  not_applicable: a frozen-model scoring read (no bracket or stop action is tested)
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  consumer: ML-ENTRY-EQUITY-NATIVE
+  decision: whether a Tier-3 Stage-1 testing leg for the structure ensemble on alpaca_paper is justified by symbols outside the training pool
+  legs:
+  - iaum_pullback_1d
+population: 'EXTRA_RULE (scripts/research/ml_entry_equity.py): active, tradable us_equity ETFs (nasdaqtraded ETF=Y) NOT in the registered POOL_RULE
+  pool (sha256 e9702661...), median daily dollar volume >= 50 M USD over 2025-01-01..2025-06-30.'
+power:
+  alpha: 0.1
+  basis: 'ESTIMATE: 7e69-05 produced 244 trades over ~15.5 months on its symbols (~16/month); ~4 weeks gives n ~ 16, below the 60 floor by design.
+    The unit is registered at that power on purpose: its output is the out-of-time sign and the measured monthly n.'
+  design: one_sample
+  effect_units: metric
+  expected_n: 16
+  feasibility:
+    accrual_basis: Historical Alpaca 1h RTH bars (read-only paper key); nothing accrues.
+    source: none
+  min_detectable_effect: 0.33
+  power: 0.8
+  sd: 1.09
+practice_precedent: 'M13 (docs/reference/trading-and-model-practice-principles.md): the confirming population is loaded by no training path; here
+  it is disjoint by SYMBOL rather than by time (operator 2026-11-28: no research waits months for data; operator 2026-11-04: an ML trades the
+  whole population its registered pooled test passed on).'
+priority: 1
+question: On liquid ETFs outside the 173-ETF training pool, scored with the frozen 5-seed tau-0.25 ensemble over 2026-11-01..2026-11-27 (dates
+  after every prior read), is the mean net R per trade >= +0.10 with the one-sided 80% lower bound above zero, at n >= 60?
+related:
+- RQ-20261108-98e3-13
+- RQ-20261107-98e3-06
+- scripts/research/ml_entry_equity.py
+- NO-WAIT-HAND-BUILDS
+- RQ-20261128-7e69-05 (the concentrated PASS this answers)
+- docs/research/ml-entry-equity-native-evidence-packet-2026-11-28.md
+roadmap:
+- L-ML-MECE
+routing:
+  basis: 'ESTIMATE: a41f-01 took 25 min for 173 ETFs of 1h bars; the extra population adds its own bars and the 5 fits ~15-30 min.'
+  est_minutes: 180
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 8.0
+  why_runner: Alpaca market data (read-only, paper key) + LightGBM fits; the 173-pool re-fetch plus the extra symbols' 1h bars.
+run:
+  command:
+  - python3
+  - scripts/research/ml_entry_equity.py
+  - forward
+  - --cache
+  - /tmp/ml_entry_equity
+  - --out
+  - '{out_dir}'
+  - --unit
+  - '{unit}'
+  - --where
+  - research-script-run
+  - --tau
+  - '0.25'
+  - --ensemble-seeds
+  - 1,2,3,4,5
+  - --dev-oof-mean
+  - '0.1323'
+  - --min-mean
+  - '0.10'
+  - --min-n
+  - '60'
+  - --lb-z
+  - '1.2816'
+  - --fwd-start
+  - '2026-11-01'
+  - --fwd-end
+  - '2026-11-27'
+  - --extra-symbols
+  - auto
+  - --rule-id
+  - RULE-RQ20261128-C5A1-02-ENS-POST-WINDOW
+  - --registered-at
+  - '2026-11-28'
+  inputs:
+    research_unit: RQ-20261128-c5a1-02
+  timeout_minutes: 330
+  workflow: research-script-run.yml
+status: queued
+theme: ml_health
+title: 'ENTRY-EQ frozen 5-seed structure ensemble (tau 0.25), OUT-OF-TIME backtest read on the first post-window dates 2026-11-01..2026-11-27
+  (every earlier read of this model used 2025-07-15..2026-10-31): symbols outside the training pool, never trained on. Reads whatever post-window
+  data already exists; its n is also the MEASURED accrual rate the forward unit needs.'
+value:
+  basis: 'stand-in: the operator goal (an ML decision maker live on the Alpaca book); not a P&L measurement.'
+  bucket: ai_trader
+  confidence: 0.2
+  usd_at_stake_per_month: 60
+why_this_matters: The forward read needs five months of new bars; a symbol holdout needs none. A PASS on ETFs the model never saw is evidence
+  the edge is not a property of the 173 chosen names; a FAIL says the pool read was selection on the pool. Either is evidence for the Tier-3 decision
+  on a Stage-1 testing leg, weighed with the forward read when it lands.
+iteration:
+  subject: ml_entry_eq_struct
+  subject_kind: ml_model
+  from_result: RQ-20261128-7e69-05
+  verdict_read: pass
+  attempt: 1
+  due_by: '2026-12-12'
+  diagnosis: 7e69-05 PASSED its registered rule (+0.3537 R, n 244, iid t 4.84) but 162 of 244 trades are March+April 2026, the other 82 average
+    ~-0.28 R, and the run's own month-clustered se (0.326) gives t 1.08. All 8 ledger reads of this model share the dates 2025-07-15..2026-10-31,
+    so none is out-of-time; no read of the first dates after the window exists. The model is already live on alpaca_live/alpaca_portfolio, so
+    out-of-time evidence is the missing piece. (Manager 28e direction 2026-11-28.)
+  search: one frozen model, one new window, rule unchanged
+  levers:
+  - window
+pre_run_reads: 'None on these dates: every prior read of this model ended 2026-10-31. The live mirror''s closed trades since 2026-11-16 are a
+  different population (journal) and are not read here.'
+last_dispatched_at: '2026-11-28T19:56:36+00:00'

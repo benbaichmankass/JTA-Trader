@@ -1,0 +1,107 @@
+# Authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc) on Manager 28e's direction (~19:10Z). Rule registered before any run. Gates this adds or changes: none.
+cadence: once
+compute: cpu_light
+decision_rule:
+  id: RULE-RQ20261128-C5A1-01-LIVE-BAR-ENTRYEQ
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  min_n: 20
+  statistic: the committed live-bar feed's own verdict for leg ml_entry_eq_struct (comms/live_bar/latest.json, written daily by live-bar.yml),
+    copied, never recomputed here (scripts/research/live_bar_leg_read.py)
+  rule: "PASS iff the feed verdict is pass (n >= 20 confirmed closed live trades, sum R > 0, mean - 0.84 x sd/sqrt(n) > 0). FAIL iff the feed\
+    \ verdict is fail (n >= 20, not pass). INDETERMINATE iff n_short (n < 20) or the feed is stale/absent (no_data: the dispatcher re-runs). Thresholds\
+    \ are OPERATING-PLAN \xA7 2's and never change after a result."
+  what_it_does_not_do: Edits no config; a PASS is a data-backed promotion-path input for the manager/operator, a FAIL is a demotion-signal input.
+    Pools demo-floor and real-money trades of the same leg configuration, as the plan says, and the feed's pooled block records it.
+id: RQ-20261128-c5a1-01
+intervention_controls:
+  not_applicable: a frozen-model scoring read (no bracket or stop action is tested)
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  consumer: ML-ENTRY-EQUITY-NATIVE
+  decision: whether a Tier-3 Stage-1 testing leg for the structure ensemble on alpaca_paper is justified by symbols outside the training pool
+  legs:
+  - iaum_pullback_1d
+population: 'EXTRA_RULE (scripts/research/ml_entry_equity.py): active, tradable us_equity ETFs (nasdaqtraded ETF=Y) NOT in the registered POOL_RULE
+  pool (sha256 e9702661...), median daily dollar volume >= 50 M USD over 2025-01-01..2025-06-30.'
+power:
+  alpha: 0.05
+  basis: 'Accrual-gated, not power-gated: the live bar is a fixed rule (n >= 20). Accrual ESTIMATE ~0.4 closed trades/day since 2026-11-16 (bursty;
+    zero packages 2026-11-19..2026-11-28), so n 20 is expected ~2027-01-05 at the earliest. MDE 0.66 sd = a one-sample two-sided alpha 0.05 test at n 20 and power 0.8 (ESTIMATE, standard normal-approximation arithmetic); the verdict itself is the fixed live-bar rule, not this test.'
+  design: one_sample
+  effect_units: sd
+  expected_n: 20
+  min_detectable_effect: 0.66
+  power: 0.8
+  sd: null
+  feasibility:
+    accrual_basis: live closed trades of ml_entry_eq_struct (comms/live_bar/latest.json)
+    source: none
+practice_precedent: 'M13 (docs/reference/trading-and-model-practice-principles.md): the confirming population is loaded by no training path; here
+  it is disjoint by SYMBOL rather than by time (operator 2026-11-28: no research waits months for data; operator 2026-11-04: an ML trades the
+  whole population its registered pooled test passed on).'
+priority: 1
+question: Does ml_entry_eq_struct clear the live bar (>= 20 closed live trades with R on declared_initial, total R > 0, one-sided 80% lower bound
+  of the mean > 0), pooled across alpaca_live and alpaca_portfolio?
+related:
+- RQ-20261108-98e3-13
+- RQ-20261107-98e3-06
+- scripts/research/ml_entry_equity.py
+- NO-WAIT-HAND-BUILDS
+- RQ-20261128-7e69-05 (the concentrated PASS this answers)
+- docs/research/ml-entry-equity-native-evidence-packet-2026-11-28.md
+roadmap:
+- L-ML-MECE
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 0.5
+  est_minutes: 2
+  why_runner: reads the committed daily live-bar feed; no secret, no VM
+  basis: 'MEASURED: the same script ran locally in under 2 s on the committed feed'
+run:
+  workflow: research-script-run.yml
+  timeout_minutes: 20
+  command:
+  - python3
+  - scripts/research/live_bar_leg_read.py
+  - --leg
+  - ml_entry_eq_struct
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261128-c5a1-01
+status: queued
+theme: ml_health
+title: "ENTRY-EQ live-bar forward read for ml_entry_eq_struct (alpaca_live + alpaca_portfolio, pooled), post-2026-11-16 live trades: OPERATING-PLAN\
+  \ \xA7 2 live bar (>= 20 closed live trades with R on declared signal-time risk, sum R > 0, one-sided 80% lower bound > 0), read from the committed\
+  \ daily feed; accrual-gated."
+value:
+  basis: 'stand-in: the operator goal (an ML decision maker live on the Alpaca book); not a P&L measurement.'
+  bucket: ai_trader
+  confidence: 0.2
+  usd_at_stake_per_month: 60
+why_this_matters: The forward read needs five months of new bars; a symbol holdout needs none. A PASS on ETFs the model never saw is evidence
+  the edge is not a property of the 173 chosen names; a FAIL says the pool read was selection on the pool. Either is evidence for the Tier-3 decision
+  on a Stage-1 testing leg, weighed with the forward read when it lands.
+iteration:
+  subject: ml_entry_eq_struct
+  subject_kind: ml_model
+  from_result: RQ-20261128-7e69-05
+  verdict_read: pass
+  attempt: 1
+  due_by: '2027-01-12'
+  diagnosis: 'Live-bar feed at 2026-11-28 14:40Z: ml_entry_eq_struct n 5 (4 mirror/paper-pooled, 1 real money), mean R -0.0508, sum R -0.254,
+    80% LCB -0.162, verdict n_short. Journal order_packages (latest-1000 sample 2026-09-17..2026-11-28): 23 ml_entry_eq_struct packages, ALL on
+    2026-11-16..18 (19 rejected no_fill_all_accounts, 4 closed), none since 2026-11-18 (10 days, incl. the Thanksgiving week). Accrual is therefore
+    bursty, not steady: ~0.4 closed/day measured over the 12.6 days since the first package (ESTIMATE), 15 more closed trades ~38 days -> ~2027-01-05,
+    and it could be later. Gate the read on that, never run it daily.'
+  search: one grading of the live leg, no new arm
+  levers:
+  - accrual
+not_before: '2027-01-05T00:00:00Z'
+pre_run_reads: The feed row above (n 5) was read to size the accrual; no >= 20 read exists.
