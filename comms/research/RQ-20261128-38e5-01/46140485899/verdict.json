@@ -1,0 +1,225 @@
+{
+  "verdict": "indeterminate",
+  "read_state": "measured",
+  "population": "trend_donchian_avax_4h: 40 trades in the baseline arm 'A' on AVAXUSDT 1d candles 2021-11-24 00:00:00+00:00 .. 2026-11-27 00:00:00+00:00, net of fee+slippage+funding (the harness's venue-aware stack); arms ['A']",
+  "n": 40,
+  "measurement": {
+    "leg": "trend_donchian_avax_4h",
+    "label": "underpowered",
+    "grade": {
+      "verdict": "indeterminate",
+      "label": "underpowered",
+      "boundary": "2025-08-26 00:00:00+00:00",
+      "end": "2026-11-27 00:00:00+00:00",
+      "discovery": {
+        "n": 31,
+        "net_r": 1.2483,
+        "expectancy_r": 0.0403,
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-24 00:00:00+00:00",
+            "end": "2022-11-01 18:00:00+00:00",
+            "trades": 7,
+            "net_r": 3.1341
+          },
+          {
+            "fold": 2,
+            "start": "2022-11-01 18:00:00+00:00",
+            "end": "2023-10-10 12:00:00+00:00",
+            "trades": 7,
+            "net_r": -2.036
+          },
+          {
+            "fold": 3,
+            "start": "2023-10-10 12:00:00+00:00",
+            "end": "2024-09-17 06:00:00+00:00",
+            "trades": 8,
+            "net_r": -0.6688
+          },
+          {
+            "fold": 4,
+            "start": "2024-09-17 06:00:00+00:00",
+            "end": "2025-08-26 00:00:00+00:00",
+            "trades": 9,
+            "net_r": 0.819
+          }
+        ],
+        "folds_positive": 2
+      },
+      "holdout": {
+        "n": 9,
+        "net_r": 3.4559,
+        "expectancy_r": 0.384
+      },
+      "ci_z": null,
+      "discovery_ci_lower_r_per_trade": null,
+      "n_floor": 39,
+      "fold_majority": 3,
+      "n_folds": 4,
+      "holdout_min_n": 25,
+      "n_straddling_boundary": 0,
+      "control": null,
+      "why": "discovery n=31 < n_floor 39"
+    },
+    "arms": {
+      "A": {
+        "reach_ge_6r": 0.0,
+        "n": 40,
+        "net_r": 4.7046,
+        "net_r_fee_only": 5.4028,
+        "max_drawdown_r": 4.1099,
+        "by_outcome": {
+          "take_profit": 23,
+          "stop": 17
+        },
+        "mean_bars_held": 4.9,
+        "net_r_per_capital_day": 0.024,
+        "cost_stack": {
+          "fee_bps_roundtrip": 11.0,
+          "slippage_bps_roundtrip": 3.0,
+          "funding_bps_per_window": 1.0
+        },
+        "params": {
+          "donchian": 20,
+          "atr_stop_mult": 1.5,
+          "trail_mult": 5.0,
+          "min_confidence": 0.7,
+          "trail_decay_arm_r": 0.0,
+          "trail_decay_stall_bars": 6,
+          "trail_decay_tight_mult": 2.5
+        },
+        "data_start": "2021-11-24 00:00:00+00:00",
+        "data_end": "2026-11-27 00:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-24 00:00:00+00:00",
+            "end": "2022-11-01 18:00:00+00:00",
+            "trades": 7,
+            "net_r": 3.1341
+          },
+          {
+            "fold": 2,
+            "start": "2022-11-01 18:00:00+00:00",
+            "end": "2023-10-10 12:00:00+00:00",
+            "trades": 7,
+            "net_r": -2.036
+          },
+          {
+            "fold": 3,
+            "start": "2023-10-10 12:00:00+00:00",
+            "end": "2024-09-17 06:00:00+00:00",
+            "trades": 8,
+            "net_r": -0.6688
+          },
+          {
+            "fold": 4,
+            "start": "2024-09-17 06:00:00+00:00",
+            "end": "2025-08-26 00:00:00+00:00",
+            "trades": 9,
+            "net_r": 0.819
+          }
+        ],
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+          "--donchian",
+          "20",
+          "--data",
+          "<data>",
+          "--symbol",
+          "AVAXUSDT",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "1.5",
+          "--trail-mult",
+          "5.0",
+          "--min-confidence",
+          "0.7",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-38e5-01/46140485899/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-38e5-01/46140485899/arms/A__bt.json",
+          "--trail-decay-stall-bars",
+          "6",
+          "--trail-decay-tight-mult",
+          "2.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ]
+      }
+    },
+    "window": {
+      "start": null,
+      "end": null,
+      "fetch_days": 1830,
+      "feed": {
+        "source": "binance",
+        "ticker": "AVAXUSDT",
+        "interval": "240",
+        "resample": "1d"
+      },
+      "fold_edges": [
+        "2021-11-24 00:00:00+00:00",
+        "2022-11-01 18:00:00+00:00",
+        "2023-10-10 12:00:00+00:00",
+        "2024-09-17 06:00:00+00:00",
+        "2025-08-26 00:00:00+00:00"
+      ]
+    },
+    "argv": {
+      "A": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+          "--donchian",
+          "20",
+          "--data",
+          "<data>",
+          "--symbol",
+          "AVAXUSDT",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "1.5",
+          "--trail-mult",
+          "5.0",
+          "--min-confidence",
+          "0.7",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-38e5-01/46140485899/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-38e5-01/46140485899/arms/A__bt.json",
+          "--trail-decay-stall-bars",
+          "6",
+          "--trail-decay-tight-mult",
+          "2.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ],
+        "cfg_set": {},
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      }
+    }
+  },
+  "note": "INDETERMINATE / underpowered: discovery n=31 < n_floor 39"
+}
