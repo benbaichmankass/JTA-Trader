@@ -2,8 +2,8 @@
 import importlib.util
 from pathlib import Path
 
-_R = Path(__file__).resolve().parents[1]
-_s = importlib.util.spec_from_file_location("markout_adjust", _R / "scripts" / "research" / "markout_adjust.py")
+REPO = Path(__file__).resolve().parents[1]
+_s = importlib.util.spec_from_file_location("markout_adjust", REPO / "scripts" / "research" / "markout_adjust.py")
 M = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(M)
 
@@ -20,5 +20,5 @@ def test_adjustment_is_report_only_and_beside_net():
 
 
 def test_build_strategy_evidence_carries_the_default_none_fields():
-    src = (_R / "scripts" / "ops" / "build_strategy_evidence.py").read_text()
+    src = (REPO / "scripts" / "ops" / "build_strategy_evidence.py").read_text()
     assert '"net_r_oos_markout_adjusted": None' in src and "markout_adjust.adjust(trades)" in src
