@@ -288,6 +288,49 @@ def census_row(a, harness_legs: list[dict], built: dict, spans: dict) -> dict[st
                             "harness_legs": harness_legs}}
 
 
+def export_head(a, fam_dir: Path, out: Path) -> dict[str, Any]:
+    """Train the registered head on ALL harness rows of the built corpus and write the served-artifact JSON beside verdict.json
+    (scripts/ml/export_exit_head.py; Tier-2 serving prerequisite for D8 A+B, operator 2026-11-28). Then RELOAD the artifact the way the
+    live scorer does (booster_txt -> Booster, artifact feature order) and compare its probabilities with the in-process model on the
+    same rows: a serialization / feature-order parity check. It is NOT an out-of-sample replay: the artifact is fitted on every row."""
+    import numpy as np
+    sys.path.insert(0, str(_REPO / "scripts" / "ml"))
+    import export_exit_head as X
+    import train_exit_head as teh
+    art_p = out / f"{a.export_head}.json"
+    rc = X.main(["export_exit_head", "--family-dir", str(fam_dir), "--tf", TF, "--family", "donchian", "--model-id", a.export_head,
+                 "--target", a.export_target, "--stage", "advisory", "--tau", "0.10", "--below-r", "0.5",
+                 "--evidence", f"research unit {a.unit}; recipe = cf48-04 corpus ({a.universe or a.legs})", "--out", str(art_p)])
+    if rc != 0 or not art_p.exists():
+        return {"read_state": "producer_failed", "note": f"export_exit_head rc {rc}"}
+    art = json.loads(art_p.read_text())
+    import lightgbm as lgb
+    rows = [r for r in teh.load_rows(fam_dir / "rows.jsonl") if r["source"] == "harness"]
+    teh.TARGET = a.export_target
+    X_, _y = teh.matrix(rows)
+    ref = teh.train_model(rows).predict_proba(X_)[:, 1]
+    booster = lgb.Booster(model_str=art["booster_txt"])
+    feats = [[float(r.get(f) or 0.0) for f in art["features"]] for r in rows]
+    got = booster.predict(np.asarray(feats, dtype=float))
+    maxdiff = float(np.max(np.abs(got - ref)))
+    published = None
+    if getattr(a, "export_publish_dir", None) and maxdiff < 1e-9:
+        # Tier-2 serving step (operator 2026-11-28 "A+B"): drop the artifact in the trainer-mirror exit_head dir, which
+        # publish_trainer_mirror.sh syncs to the live VM. A NEW file only: an existing head is never overwritten.
+        dst = Path(a.export_publish_dir) / f"{a.export_head}.json"
+        if dst.exists():
+            return {"read_state": "producer_failed", "note": f"refusing to overwrite an existing served artifact {dst}"}
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_text(art_p.read_text())
+        published = str(dst)
+    return {"read_state": "measured", "published_to": published, "model_id": a.export_head, "artifact": str(art_p), "target": art["target"], "tf": art["tf"],
+            "family": art["family"], "stage": art["stage"], "n_symbols": len(art.get("symbols") or []),
+            "train_rows": art["train_rows"], "train_trades": art["train_trades"], "train_start": art["train_start"],
+            "train_end": art["train_end"], "shape": art["shape"], "reload_parity_max_abs_diff": maxdiff,
+            "reload_parity_n": len(rows), "reload_parity_ok": maxdiff < 1e-9,
+            "note": "reload parity only; the artifact is fitted on all rows so it has no OOS replay of its own"}
+
+
 def run(a) -> int:
     root = Path(a.data_root or os.environ.get("ML_DATA_ROOT") or "")
     out = Path(a.out)
@@ -361,6 +404,17 @@ def run(a) -> int:
         (out / "verdict.json").write_text(json.dumps(row, indent=1, default=str) + "\n")
         print(json.dumps({k: row[k] for k in ("read_state", "verdict", "note")}))
         return 2
+    if getattr(a, "export_head", None):
+        ex = export_head(a, Path(built["rows_path"]).parent, out)
+        extra["head_export"] = ex
+        if a.export_only:
+            row = {"schema_version": 1, "research_unit": a.unit, "read_state": ex["read_state"],
+                   "verdict": "not_applicable", "n": ex.get("train_trades", 0),
+                   "note": "head EXPORT only (no OOS read; the verdict is cf48-04 / f4d8-01); " + str(ex.get("note", "")),
+                   "measurement": extra}
+            (out / "verdict.json").write_text(json.dumps(row, indent=1, default=str) + "\n")
+            print(json.dumps({k: row[k] for k in ("read_state", "verdict", "note")}))
+            return 0 if ex["read_state"] == "measured" else 2
     if a.census_only:
         row = census_row(a, harness_legs, built, spans)
         (out / "verdict.json").write_text(json.dumps(row, indent=1, default=str) + "\n")
@@ -489,6 +543,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="the head under test for the random control + exit_now judge (default the champion holding_pays); it must be in --arms")
     ap.add_argument("--action-mode", dest="action_mode", choices=("close", "partial50", "be_tighten"), default="close",
                     help="B1: what the champion head's fire does (D8 close-all, or the D7 keep-open actions); random control matches it")
+    ap.add_argument("--export-head", dest="export_head", default=None, help="after the row build, train + write the served exit-head artifact with this model id (Tier-2 serving prerequisite)")
+    ap.add_argument("--export-target", dest="export_target", default="holding_pays_neg25", choices=("holding_pays", "holding_pays_neg25"))
+    ap.add_argument("--export-publish-dir", dest="export_publish_dir", default=None, help="with --export-head: also write the artifact (new file only) here, e.g. runtime_logs/trainer_mirror/exit_head on the trainer")
+    ap.add_argument("--export-only", dest="export_only", action="store_true", help="with --export-head: stop after the export (no bake-off)")
     ap.add_argument("--census-only", action="store_true", help="stop after the row build; write the power recount")
     ap.add_argument("--power-sd", type=float, default=0.99, help="census: per-trade dR sd in R (default f7c1-02 measured)")
     ap.add_argument("--power-mde", type=float, default=0.05, help="census: the MDE bar in R (D8 node: 0.05)")

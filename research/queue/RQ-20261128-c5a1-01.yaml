@@ -31,16 +31,16 @@ population: 'EXTRA_RULE (scripts/research/ml_entry_equity.py): active, tradable 
 power:
   alpha: 0.05
   basis: 'Accrual-gated, not power-gated: the live bar is a fixed rule (n >= 20). Accrual ESTIMATE ~0.4 closed trades/day since 2026-11-16 (bursty;
-    zero packages 2026-11-19..2026-11-28), so n 20 is expected ~2027-01-05 at the earliest.'
-  design: single_sample
-  effect_units: R
+    zero packages 2026-11-19..2026-11-28), so n 20 is expected ~2027-01-05 at the earliest. MDE 0.66 sd = a one-sample two-sided alpha 0.05 test at n 20 and power 0.8 (ESTIMATE, standard normal-approximation arithmetic); the verdict itself is the fixed live-bar rule, not this test.'
+  design: one_sample
+  effect_units: sd
   expected_n: 20
-  min_detectable_effect: null
-  power: null
+  min_detectable_effect: 0.66
+  power: 0.8
   sd: null
   feasibility:
-    accrual_basis: live closed trades of ml_entry_eq_struct
-    source: comms/live_bar/latest.json
+    accrual_basis: live closed trades of ml_entry_eq_struct (comms/live_bar/latest.json)
+    source: none
 practice_precedent: 'M13 (docs/reference/trading-and-model-practice-principles.md): the confirming population is loaded by no training path; here
   it is disjoint by SYMBOL rather than by time (operator 2026-11-28: no research waits months for data; operator 2026-11-04: an ML trades the
   whole population its registered pooled test passed on).'
