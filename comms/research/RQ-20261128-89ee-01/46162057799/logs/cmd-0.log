@@ -1,0 +1,7 @@
+candle dataset: served binance__SOLUSDT__60 (43801 rows, last 2026-11-17 23:00:00+00:00) from metis-research-candles
+[A] /usr/bin/python3 /tmp/repo/scripts/backtest_trend.py --donchian 20 --data <data> --symbol SOLUSDT --resample 2h --atr-period 14 --atr-stop-mult 2.5 --trail-mult 5.0 --min-confidence 0.8 --fee-bps-roundtrip 11.0 --emit-trades comms/research/RQ-20261128-89ee-01/46162057799/arms/A__trades.jsonl --json comms/research/RQ-20261128-89ee-01/46162057799/arms/A__bt.json --long-only --tp-cap-pct 0.099 --tp-r 50.0
+{
+ "verdict": "fail",
+ "label": "not_replicated",
+ "why": "discovery passes; holdout net_r=-0.8032 <= 0 on n=31"
+}
