@@ -74,6 +74,33 @@ def parity(built: pd.DataFrame, committed_path: Path) -> Dict[str, Any]:
             "tolerance": CLOSE_TOL}
 
 
+#: RULE-RQ20261128-9D4B-01-GDX-HOURLY-HISTORY (registered before any run). The history is trusted only if the 1-minute aggregation REPRODUCES the
+#: committed hourly file over their overlap; older bars are then usable by RQ-20261113-e44a-04.
+HISTORY_RULE = {"id": "RULE-RQ20261128-9D4B-01-GDX-HOURLY-HISTORY", "min_overlap_bars": 200, "min_close_match": 0.95, "min_rows_before_committed": 14000,
+                "pass": "parity measured AND n_both >= 200 AND close_match_frac >= 0.95 (|close_a/close_b - 1| <= 10 bps) AND >= 14,000 built bars before the committed file starts",
+                "fail": "parity measured with n_both >= 200 and close_match_frac < 0.95 (the aggregation does not reproduce the committed bars: do NOT trust the older history)",
+                "indeterminate": "no data, no overlap, n_both < 200, or fewer than 14,000 older bars (a partial history is never graded as built)"}
+
+
+def grade_history(man: Dict[str, Any], symbol: str, committed_start: Optional[str], rule: Dict[str, Any] = HISTORY_RULE) -> Dict[str, Any]:
+    """The registered rule as a pure function of the manifest: {verdict, read_state, n, note}."""
+    rec = (man.get("symbols") or {}).get(symbol) or {}
+    if rec.get("read_state") != "measured":
+        return {"verdict": "indeterminate", "read_state": "could_not_look", "n": 0, "note": f"{symbol}: no history returned ({rec.get('read_state') or 'absent'})"}
+    par = rec.get("parity") or {}
+    older = rec.get("rows_before_committed")
+    if par.get("read_state") != "measured" or int(par.get("n_both") or 0) < rule["min_overlap_bars"]:
+        return {"verdict": "indeterminate", "read_state": "measured", "n": rec.get("rows"),
+                "note": f"parity unreadable or overlap too small (n_both {par.get('n_both')} < {rule['min_overlap_bars']}): the aggregation is not proven"}
+    cm = float(par.get("close_match_frac") or 0.0)
+    note = f"rows {rec.get('rows')}, older-than-committed {older}, overlap {par.get('n_both')} bars, close_match_frac {cm} (need >= {rule['min_close_match']})"
+    if cm < rule["min_close_match"]:
+        return {"verdict": "fail", "read_state": "measured", "n": rec.get("rows"), "note": "parity FAILED: " + note}
+    if older is None or int(older) < rule["min_rows_before_committed"]:
+        return {"verdict": "indeterminate", "read_state": "measured", "n": rec.get("rows"), "note": "history too short: " + note}
+    return {"verdict": "pass", "read_state": "measured", "n": rec.get("rows"), "note": "BUILT: " + note}
+
+
 def fetch_symbol(client: Any, sym: str, start: str, end: str, feed: str = "sip") -> pd.DataFrame:
     """One year-sized request per page loop keeps memory bounded; returns hourly bars for the whole span."""
     frames, calls = [], 0
@@ -107,7 +134,12 @@ def run(symbols: List[str], start: str, end: str, out: Path, parity_path: Option
             p = parity(h, parity_path)
             (out / f"parity_{s}.json").write_text(json.dumps(p, indent=1) + "\n")
             man["symbols"][s]["parity"] = p
+            if p.get("read_state") == "measured":
+                man["symbols"][s]["rows_before_committed"] = int((h.index < pd.Timestamp(p["span"][0])).sum())
     (out / "history_manifest.json").write_text(json.dumps(man, indent=1) + "\n")
+    if parity_path:      # the registered verdict, in the runner's result contract (a script that grades nothing lands producer_failed)
+        v = grade_history(man, parity_symbol, None)
+        (out / "verdict.json").write_text(json.dumps({**v, "rule": HISTORY_RULE, "measurement": man}, indent=1, default=str) + "\n")
     return man
 
 

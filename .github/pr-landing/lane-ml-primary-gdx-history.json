@@ -1,0 +1,7 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "unvouchable_paths",
+  "hold_text": "Research tooling + queue: alpaca_hourly_history.py now grades itself (registered rule, pure function grade_history, writes verdict.json) with a test; adds research/queue/RQ-20261128-9d4b-01.yaml (GDX hourly history 2016-01-01..2024-11-30 from Alpaca SIP 1-minute bars, parity vs the committed GDX_60.csv over 2024-10-21..2024-11-30); and replaces the accrual blocker on research/queue/blocked/RQ-20261113-e44a-04.yaml with a unit dependency on 9d4b-01 (the CPI list and grader already exist). research/queue/ is unvouchable by R5, so the manager merges. Revert: git revert.",
+  "why": "28d handoff item (c): clear e44a-04's data blocker now instead of waiting ~6 months for accrual."
+}
