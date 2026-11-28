@@ -1,0 +1,15 @@
+{
+  "due_when": {
+    "due_date": "2026-12-02",
+    "kind": "date"
+  },
+  "id": "PI-20261128-MKUACVPA-0001",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "session",
+    "ref": "am:OPS session_01AFoLuJuDcYdZt3MkUAcvPA 2026-11-28 ~02:00Z, found during row IB-PAPER-MGC-ORPHAN-1127 (trades read via /api/diag/journal?table=trades&limit=400)",
+    "rerun": "GET /api/diag/journal?table=trades&limit=400 and list ib_paper MGC rows with status exchange_rejected (ids 8532-8611); then journalctl ict-trader-live (grep=8532|exchange_rejected|MGC) around 2026-11-25 14:44-14:50Z for the IB reject reason; and read trade 8522 exit_price/pnl."
+  },
+  "state": "queued",
+  "what": "ib_paper MGC: ~80 trades rows with status exchange_rejected on 2026-11-25 14:45Z-17:25Z (ids 8532-8611; mgc_trend_1h short 25-27, ict_scalp_mgc_15m long 38 at 8610/8611) right after #8522 (short 35) closed at 14:44Z as exchange_flat_reconciled. Rejection REASON not read; not investigated (manager 28a: file only). Also: #8522 closed with exit_price and pnl both null (an unmeasured close; the IB execution history reach is about one trading day so a broker-truth backfill for 11-25 is likely impossible; the label/provenance treatment is the question)."
+}

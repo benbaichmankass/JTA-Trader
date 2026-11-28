@@ -1,12 +1,12 @@
 id: RQ-20261125-0838-06
-title: 'CONFIRMATION of the spy_pullback_1h long-only side filter on 2012-01..2018-05 (bd30-05 PASS on 2018-06..2020-06 but the 2020-07+ read failed on folds): which
+title: 'CONFIRMATION of the spy_pullback_1h long-only side filter on 2017-03..2018-05 (bd30-05 PASS on 2018-06..2020-06 but the 2020-07+ read failed on folds): which
   window is the outlier?'
 status: queued
 cadence: once
 theme: live_strategy
 priority: 2
 kind: experiment
-question: Same leg, arms (A=, LONG=--side-filter=long) and bars as bd30-05; window 2012-01-01..2018-05-31 (Dukascopy SPY history earlier than every prior read), 3
+question: Same leg, arms (A=, LONG=--side-filter=long) and bars as bd30-05; window 2017-03-01..2018-05-31 (Dukascopy SPY history earlier than every prior read), 3
   folds.
 why_this_matters: spy_pullback_1h is a testing leg with a negative record (-8.55 R) and one lever that responds; this settles whether that lever is a 2020+ artefact
   (its 203c-01 failure) or an early-slice artefact (its 003 pass). PASS -> the manager gets a Tier-3 declare proposal with the QQQ read (bd30-02) as the cross-symbol
@@ -80,9 +80,9 @@ run:
   - --arm
   - LONG=--side-filter=long
   - --days
-  - '5480'
+  - '3700'
   - --start
-  - '2012-01-01'
+  - '2017-03-01'
   - --end
   - 2018-05-31 23:59
   - --non-crypto-source
@@ -120,7 +120,8 @@ related:
 - RQ-20261111-203c-01
 - research/levers/spy_pullback_1h.yaml
 - RQ-20261124-bd30-05
-last_dispatched_at: '2026-11-26T01:24:55+00:00'  # re-armed 2026-11-26 by ML-PRIMARY research-ops pass: 3 runs producer_failed with 'empty window' -- exit_lever_ablation fetches --days back from TODAY, so --days 2300 never reached --start; --days raised to 5480 (covers --start + 30 d). Rule, arms and window unchanged. Dukascopy depth before 2019 is unverified for the 0838 units: an empty window again is a data-depth finding, not a verdict
+last_dispatched_at: '2026-11-28T14:20:22+00:00'  # re-armed 2026-11-28 (28c 11:46Z, RESEARCH-NO-WAIT-FOR-DATA): the 11-26 re-arm left a timestamp here, so the retry cap kept it parked; window moved onto data that exists (MEASURED 2026-11-28 by ML-PRIMARY (scripts/ops/fetch_backtest_candles.py --source dukascopy --interval 60): QQQ 1h first bar 2017-03-01, SPY 1h first bar 2017-02-16; nothing earlier exists on this source (yfinance serves ~730 d of 1h)). Rule, arms and bars unchanged; the start moved from 2012-01-01 to 2017-03-01, still before bd30-05's 2018-06 window. n may fall under the floor of 25, which reads INDETERMINATE by rule
+rearmed_at: '2026-11-28T12:30:00+00:00'
 grading:
   attested: RULE-RQ20261125083806-LONGONLY-CONFIRM
   auto: true

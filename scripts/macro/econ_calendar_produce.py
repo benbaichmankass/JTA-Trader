@@ -209,6 +209,27 @@ def _superseded(r: dict, rows) -> bool:
     return False
 
 
+#: Measured 2026-11-28 on comms/macro/econ_calendar_upcoming.json (generated 04:11Z, 106 events 0..14 d ahead, source bigdata:fxstreet):
+#: 0 of 53 events 7-14 d ahead carried a consensus, 17 of 53 within 7 d did. The feed posts a consensus about a week before the release,
+#: so a null beyond this horizon is "not yet published", not "we could not look". ESTIMATED (one snapshot); change here, not in readers.
+CONSENSUS_HORIZON_DAYS = 7
+
+
+def consensus_state(row: dict, reference_iso: Optional[str]) -> str:
+    """Why an upcoming row's ``expected.consensus`` is what it is (row ECON-CAL-CONSENSUS-AND-STALE-ROWS, item a): a bare null renders the
+    same whether the source has not published yet or the capture missed it. ``published`` | ``not_yet_published`` (null, release more than
+    CONSENSUS_HORIZON_DAYS after the reference snapshot) | ``missing_within_horizon`` (null although the release is inside the horizon: the
+    gap worth chasing) | ``could_not_look`` (no usable scheduled_at or reference, so the horizon cannot be judged)."""
+    if (row.get("expected") or {}).get("consensus") is not None:
+        return "published"
+    try:
+        t = _dt.datetime.fromisoformat(str(row.get("scheduled_at")).replace("Z", "+00:00"))
+        ref = _dt.datetime.fromisoformat(str(reference_iso).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return "could_not_look"
+    return "not_yet_published" if (t - ref).total_seconds() > CONSENSUS_HORIZON_DAYS * 86400 else "missing_within_horizon"
+
+
 def build_news_config_events(
     upcoming: list[dict], *, as_of: str, horizon_days: int = 45, min_impact: float = 0.5
 ) -> list[dict]:
@@ -417,9 +438,15 @@ def produce(
         if upcoming_path is not None:
             up = Path(upcoming_path)
             up.parent.mkdir(parents=True, exist_ok=True)
+            ref_obs = obs[-1] if obs else None
+            up_events = [{**r, "consensus_state": consensus_state(r, ref_obs)} for r in upcoming]   # a copy: config emit below reads `upcoming` unchanged
+            states = {}
+            for r in up_events:
+                states[r["consensus_state"]] = states.get(r["consensus_state"], 0) + 1
             up.write_text(json.dumps(
-                {"generated_from_observed_at": obs[-1] if obs else None,
-                 "countries": countries, "count": len(upcoming), "events": upcoming},
+                {"generated_from_observed_at": ref_obs,
+                 "countries": countries, "count": len(upcoming), "consensus_states": states,
+                 "consensus_horizon_days": CONSENSUS_HORIZON_DAYS, "events": up_events},
                 indent=2, default=str), encoding="utf-8")
         if emit_config is not None:
             ref = as_of or _dt.datetime.now(_dt.timezone.utc).date().isoformat()

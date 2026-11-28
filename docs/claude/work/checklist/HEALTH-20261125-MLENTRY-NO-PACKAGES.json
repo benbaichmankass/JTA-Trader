@@ -1,7 +1,7 @@
 {
   "id": "HEALTH-20261125-MLENTRY-NO-PACKAGES",
   "title": "ml_entry (real money bybit_2) has emitted 0 crypto packages since ~11-24 12Z: NOT an outage. At the 4h decision bar it scores and returns no_signal on all 5 symbols (16:02Z 11-25: BTC/ETH/SOL/XRP/ADA bars=399 no_signal). The 'no candle data ... skipping this tick' errors are skips at bar open before the reference set fills (pending 8+52 owed). Open question: why no signals for ~8 bars running",
-  "state": "queued",
+  "state": "done",
   "owner": "manager",
   "lane": null,
   "model": null,
@@ -14,8 +14,8 @@
   "prs": [],
   "blocked_on": [],
   "due_by": "2026-11-27",
-  "note": "HEALTH-REVIEW-20261125, from the manager's PERF-REVIEW-PREP input (PI-20261125-PREP1125-0004). Evidence: trader journalctl grep ml_entry 16:00-16:20Z and 06:00-19:10Z 11-25 (ETH/BTC no_signal at 08/12/16Z bars, pending then no_signal). Candidate cause for /ml-review: the reference set is permanently 52/60, because ml_entry_refs gave up on 8 delisted refs (BAL, BLZ, DEFI, FLM, FTM, ICX, MKR, OMG USDT). If the features use a cross-sectional rank over 60 refs, a 52-ref set may shift scores under the threshold (p~0.3); genuine quiet regime (p~0.6); a defect elsewhere (p~0.1). Check: the score distribution of the last 10 decision bars against the threshold, and against the scores before 11-24. Closes when the cause is named, or a package is emitted.",
+  "note": "HEALTH-REVIEW-20261125, from the manager's PERF-REVIEW-PREP input (PI-20261125-PREP1125-0004). Evidence: trader journalctl grep ml_entry 16:00-16:20Z and 06:00-19:10Z 11-25 (ETH/BTC no_signal at 08/12/16Z bars, pending then no_signal). Candidate cause for /ml-review: the reference set is permanently 52/60, because ml_entry_refs gave up on 8 delisted refs (BAL, BLZ, DEFI, FLM, FTM, ICX, MKR, OMG USDT). If the features use a cross-sectional rank over 60 refs, a 52-ref set may shift scores under the threshold (p~0.3); genuine quiet regime (p~0.6); a defect elsewhere (p~0.1). Check: the score distribution of the last 10 decision bars against the threshold, and against the scores before 11-24. Closes when the cause is named, or a package is emitted. CLOSING on its own criterion 2026-11-28 ~11:30Z (am:OPS, read-only). MEASURED: /api/diag/journal?table=order_packages&limit=600 (window 2026-11-06T14:31..11-28T11:01), strategy_name ml_entry / ml_entry_v2: 84 packages; per day 11-20: 36, 11-21: 9, 11-22: 5, 11-24: 16 (last 12:02Z, BTC/ETH/SOL/XRP), 11-25: 0 (the quiet stretch the row describes), 11-26: 4 (first 16:03:54Z XRP, ADA), 11-27: 10 (16:03-16:05Z BTC/ETH/SOL/XRP/ADA, 20:03-20:05Z all five), 11-28: 4 (00:03 SOL emitted, 04:01 SOL emitted, XRP rejected, ADA closed). So a package WAS emitted again from 11-26 16:03Z: the row's 'a package is emitted' close test is MET. NOT answered, and left to /ml-review: WHY it was silent 11-24 12Z..11-26 16Z (candidate: reference set 52/60; or a quiet regime): the row's question about the score distribution is not read here. Also NOT shown: which of these packages reached bybit_2 real money (the package table has no account column; the journal trades table would), so 'real-money emission resumed' is not claimed.",
   "phase": null,
-  "updated_at": "2026-11-25T19:25:13Z",
-  "updated_by": "session_01AFoLuMH8nrsuFCQzohVsUA"
+  "updated_at": "2026-11-28T11:14:45Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
 }

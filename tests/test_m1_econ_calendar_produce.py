@@ -148,3 +148,31 @@ def test_latest_upcoming_drops_a_rescheduled_release():
     assert "evt-core-pce-mom-2026-11-27-us" not in ids
     assert {"evt-core-pce-mom-2026-11-25-us", "evt-core-pce-mom-2026-12-18-us",
             "evt-claims-2026-11-26-us", "evt-claims-2026-12-03-us"} <= ids
+
+
+def test_consensus_state_distinguishes_not_yet_published_from_missing():
+    from scripts.macro.econ_calendar_produce import consensus_state
+    ref = "2026-11-28T04:11:13Z"
+    have = {"scheduled_at": "2026-12-02T13:15:00Z", "expected": {"consensus": 80.0}}
+    far = {"scheduled_at": "2026-12-10T13:30:00Z", "expected": {"consensus": None}}
+    near = {"scheduled_at": "2026-12-02T13:30:00Z", "expected": {"consensus": None}}
+    edge = {"scheduled_at": "2026-12-05T04:11:13Z", "expected": {"consensus": None}}        # exactly 7 d: inside the horizon
+    assert consensus_state(have, ref) == "published"
+    assert consensus_state(far, ref) == "not_yet_published"
+    assert consensus_state(near, ref) == "missing_within_horizon"
+    assert consensus_state(edge, ref) == "missing_within_horizon"
+    assert consensus_state(far, None) == "could_not_look" and consensus_state({"expected": {}}, ref) == "could_not_look"
+    assert consensus_state({"scheduled_at": "2026-12-02T13:30:00Z"}, ref) == "missing_within_horizon"   # no expected block at all
+    # a consensus of 0.0 is a value, not a null
+    assert consensus_state({"scheduled_at": "2026-12-10T13:30:00Z", "expected": {"consensus": 0.0}}, ref) == "published"
+
+
+def test_upcoming_json_carries_consensus_state_and_config_events_are_unchanged(tmp_path):
+    caps = tmp_path / "caps"
+    caps.mkdir()
+    _write_capture(caps, "US-20260729T063800Z.md", "<!-- country: US  observed_at: 2026-07-29T06:38:00Z -->\n" + FIXTURE)
+    up = tmp_path / "up.json"
+    produce(captures_dir=caps, snapshots_path=tmp_path / "s.jsonl", upcoming_path=up)
+    d = json.loads(up.read_text())
+    assert d["consensus_horizon_days"] == 7 and sum(d["consensus_states"].values()) == d["count"]
+    assert all(e["consensus_state"] in ("published", "not_yet_published", "missing_within_horizon", "could_not_look") for e in d["events"])
