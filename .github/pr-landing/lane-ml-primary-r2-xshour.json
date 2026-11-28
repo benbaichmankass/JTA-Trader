@@ -1,0 +1,7 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "unvouchable_paths",
+  "hold_text": "Research harness + queue: ml_entry_fix_arms.py XS_HOUR 0 -> 23 (decision rows carry the bar OPEN time; the 00:00 UTC decision opens at 23:00, so hour 0 matched nothing and every R2 arm read 0 trades in a1e0-02), a regression test, and rearmed_at on research/queue/RQ-20261128-a1e0-02.yaml so R2 re-runs with the fix. Rule and bars unchanged. research/queue/ is unvouchable by R5, so the manager merges. Revert: git revert.",
+  "why": "R2 read INDETERMINATE (arm n=0) because of a producer defect, not a result; manager 28e directed the lane to R2."
+}
