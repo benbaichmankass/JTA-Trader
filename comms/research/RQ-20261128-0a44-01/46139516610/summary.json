@@ -1,0 +1,173 @@
+{
+  "leg": "spy_pullback_1h",
+  "grade": {
+    "verdict": "pass",
+    "label": "stage0_edge_confirmed",
+    "boundary": "2025-08-25 00:00:00+00:00",
+    "end": "2026-11-27 16:00:00+00:00",
+    "discovery": {
+      "n": 87,
+      "net_r": 82.2731,
+      "expectancy_r": 0.9457,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2024-01-17 14:30:00+00:00",
+          "end": "2024-06-11 22:52:30+00:00",
+          "trades": 24,
+          "net_r": 33.733
+        },
+        {
+          "fold": 2,
+          "start": "2024-06-11 22:52:30+00:00",
+          "end": "2024-11-05 07:15:00+00:00",
+          "trades": 21,
+          "net_r": 16.3051
+        },
+        {
+          "fold": 3,
+          "start": "2024-11-05 07:15:00+00:00",
+          "end": "2025-03-31 15:37:30+00:00",
+          "trades": 19,
+          "net_r": 31.8537
+        },
+        {
+          "fold": 4,
+          "start": "2025-03-31 15:37:30+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 23,
+          "net_r": 0.3813
+        }
+      ],
+      "folds_positive": 4
+    },
+    "holdout": {
+      "n": 59,
+      "net_r": 50.9121,
+      "expectancy_r": 0.8629
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 0,
+    "control": null,
+    "why": "discovery net_r=82.2731 on n=87, 4/4 folds; holdout net_r=50.9121 on n=59"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.226,
+      "n": 146,
+      "net_r": 133.1855,
+      "net_r_fee_only": 145.1596,
+      "max_drawdown_r": 11.6007,
+      "by_outcome": {
+        "trail_stop": 55,
+        "stop": 88,
+        "timeout": 1,
+        "take_profit": 2
+      },
+      "mean_bars_held": 24.021,
+      "net_r_per_capital_day": 0.9114,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "trend_lookback": 60,
+        "pullback_lookback": 12,
+        "pullback_frac": 0.618,
+        "atr_stop_mult": 1.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0
+      },
+      "data_start": "2024-01-17 14:00:00+00:00",
+      "data_end": "2026-11-27 16:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2024-01-17 14:30:00+00:00",
+          "end": "2024-06-11 22:52:30+00:00",
+          "trades": 24,
+          "net_r": 33.733
+        },
+        {
+          "fold": 2,
+          "start": "2024-06-11 22:52:30+00:00",
+          "end": "2024-11-05 07:15:00+00:00",
+          "trades": 21,
+          "net_r": 16.3051
+        },
+        {
+          "fold": 3,
+          "start": "2024-11-05 07:15:00+00:00",
+          "end": "2025-03-31 15:37:30+00:00",
+          "trades": 19,
+          "net_r": 31.8537
+        },
+        {
+          "fold": 4,
+          "start": "2025-03-31 15:37:30+00:00",
+          "end": "2025-08-25 00:00:00+00:00",
+          "trades": 23,
+          "net_r": 0.3813
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "60",
+        "--pullback-lookback",
+        "12",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "GLD",
+        "--resample",
+        "1h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "1.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-0a44-01/46139516610/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-0a44-01/46139516610/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "yahoo",
+      "ticker": "GLD",
+      "interval": "60m",
+      "resample": "1h"
+    },
+    "fold_edges": [
+      "2024-01-17 14:30:00+00:00",
+      "2024-06-11 22:52:30+00:00",
+      "2024-11-05 07:15:00+00:00",
+      "2025-03-31 15:37:30+00:00",
+      "2025-08-25 00:00:00+00:00"
+    ]
+  }
+}
