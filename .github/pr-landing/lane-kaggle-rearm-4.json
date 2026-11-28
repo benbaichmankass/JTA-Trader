@@ -1,1 +1,7 @@
-{"tier":1,"landing":"self","why":"Dated re-arm (null stamp + rearmed_at) of four once-units whose Kaggle kernel never started (7ba2-01, e618-01, 228c-01, e2c0-02), after the start-deadline fix #29982 is on main. Queue bookkeeping only; rules, arms and windows unchanged; no trading path."}
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "unvouchable_paths",
+  "hold_text": "Dated re-arm (last_dispatched_at null + rearmed_at) of four once-units under research/queue/ whose Kaggle kernel never started; the fix #29982 is on main. Queue bookkeeping only; rules, arms and windows unchanged; no trading path. Manager merges. Revert: git revert.",
+  "why": "Free the four units the stuck Kaggle GPU kernel left producer_failed/cancelled so the dispatcher can re-run them."
+}
