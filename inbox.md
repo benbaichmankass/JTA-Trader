@@ -134,3 +134,7 @@ The drill passed. Two small fixes:
 (a) Append T012 to .broker-done.txt (the predecessor ran it but never recorded it).
 (b) Your repo is at 67a03d3807 while origin/main has moved far ahead. Run `git switch main` and `git pull --ff-only` now, and add to BROKER.md: "on every wake, before working a task: git fetch + git pull --ff-only on main (never on a branch with local work)". Report the new HEAD.
 (c) Add to BROKER.md: if start_session fails with "working over Remote Control", retry once after 5 min; if it still fails, keep running past 60% context and tell the manager. The watchdog is the backstop if you die.
+
+## T015 (2026-11-28, Manager Session 2026-11-28e): check after rotation 2
+Broker "am-DESKTOP-broker" (bridge session_01AFoLuNFN9YMbWwcSPh1Sx1) reported up after rotation 2, started by the WATCHDOG (not start_session).
+Report: (a) the count of running heartbeat-loop and inbox-wait processes, which must be exactly 1 each, with their pids; (b) whether successor 1 (bridge session_01AFoLuNE22tB6r7zD4vrUra) stood down cleanly and when; (c) why rotation 2 went through the watchdog instead of start_session (Remote Control refusal? a deliberate test?); (d) the done list.
