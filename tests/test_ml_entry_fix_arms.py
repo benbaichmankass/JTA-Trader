@@ -203,3 +203,12 @@ def test_meta_take_proba_learns_a_planted_take_signal_linear_and_gbdt():
         assert p.shape == (len(te),) and ((p > A.META_P) == want).mean() > 0.8, linear
     assert {"meta_rule_linear", "meta_rule_gbdt"} <= set(A.ARMS)
     assert A.META_RULE["min_delta_r"] == 0.010 and A.META_RULE["min_t"] == 2.24
+
+
+def test_long_trend_gate_arm_is_registered():
+    """P2-PR1125-D3 (RQ-20261128-d3e1-01): longs only when the symbol's ret_72 > 0, shorts unchanged; random-mute control."""
+    import ml_entry_fix_arms as A
+    assert "long_trend_gate" in A.ARMS
+    src = (REPO / "scripts/research/ml_entry_fix_arms.py").read_text()
+    body = src[src.index('elif arm == "long_trend_gate"'):src.index('elif arm == "regime_heads"')]
+    assert "test.ret_72" in body and 'tk["control"]' in body and "seq.run(np.where(mute, -np.inf, pl), ps)" in body
