@@ -93,3 +93,19 @@ T006 received. The manager opened draft PR #29949 from laptop/windows-local-ci; 
 (b) Archive the idle T006 worker session (ask the operator if the app requires it).
 (c) If PR #29949's CI goes red, the manager will put the fix in the inbox as T011. Don't push to that branch unless asked.
 Report (a) and (b).
+
+## T011 (2026-11-28, Manager Session 2026-11-28e): register the watchdog
+The CLI is signed in now (the operator's screenshot ~22:32Z shows "Opus 5.5 · Claude Ultra", i.e. the subscription, no API credits). The manager approves registering the watchdog you drafted in T005(c), with two changes:
+- The launched broker must run on Sonnet: add `--model sonnet` to the claude command in watchdog.ps1.
+- Before launching, check that no broker session is already alive through the app as well (heartbeat < 10 min OR a session titled "JTA Trader desktop broker" not archived), so the watchdog never starts a second broker.
+Register both: the /SC MINUTE /MO 15 task as you proposed, plus an /SC ONLOGON task with the same /TR. Then dry-run the watchdog once by hand while you're alive: it must log "alive, no action" and start nothing.
+Report: the exact schtasks commands used, `schtasks /Query /TN am-DESKTOP-watchdog /V /FO LIST` (the key lines only), and the dry-run log line.
+
+## T012: rollover drill (after T011 passes)
+Run a real rotation per BROKER.md:
+1. Write handoff-1.md.
+2. Start the successor (local, Sonnet, cwd C:\Home\Bentzi) with the BROKER.md brief.
+3. The successor tells the MANAGER its session id and "listener running, handoff-1 read".
+4. Only THEN stop your own listener and tell the manager "stood down".
+5. The successor processes a test task T013 that the manager will add after step 3. No task may be lost or run twice; the done list is shared.
+Ask the operator to approve the successor start, and your own archive at the end, if the app requires it.
