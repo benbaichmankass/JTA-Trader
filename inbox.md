@@ -86,3 +86,10 @@ T006 is approved by the operator. Their goal for today: have the laptop doing re
 
 ## T009a (2026-11-28, Manager Session 2026-11-28e): correction to T009
 My delete of the remote branch was refused (this cloud session can only delete branches it created). Delete it from the laptop instead: `git push origin --delete laptop/push-test`, then `git branch -D laptop/push-test`. Report the result.
+
+## T010 (2026-11-28, Manager Session 2026-11-28e)
+T006 received. The manager opened draft PR #29949 from laptop/windows-local-ci; cloud CI checks Linux now.
+(a) T009a: the operator already asked for the test branch to be cleaned up ("can we try a test push now", then the manager's verify-and-delete plan), so delete it: `git push origin --delete laptop/push-test` and `git branch -D laptop/push-test`.
+(b) Archive the idle T006 worker session (ask the operator if the app requires it).
+(c) If PR #29949's CI goes red, the manager will put the fix in the inbox as T011. Don't push to that branch unless asked.
+Report (a) and (b).
