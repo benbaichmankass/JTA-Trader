@@ -1,0 +1,226 @@
+{
+  "verdict": "fail",
+  "read_state": "measured",
+  "population": "htf_pullback_trend_2h: 212 trades in the baseline arm 'A' on BTCUSDT 4h candles 2021-11-24 00:00:00+00:00 .. 2026-11-27 20:00:00+00:00, net of fee+slippage+funding (the harness's venue-aware stack); arms ['A']",
+  "n": 212,
+  "measurement": {
+    "leg": "htf_pullback_trend_2h",
+    "label": "stage0_no_edge",
+    "grade": {
+      "verdict": "fail",
+      "label": "stage0_no_edge",
+      "boundary": "2025-08-26 00:00:00+00:00",
+      "end": "2026-11-27 20:00:00+00:00",
+      "discovery": {
+        "n": 158,
+        "net_r": 0.6791,
+        "expectancy_r": 0.0043,
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-24 00:00:00+00:00",
+            "end": "2022-11-01 18:00:00+00:00",
+            "trades": 37,
+            "net_r": -2.1055
+          },
+          {
+            "fold": 2,
+            "start": "2022-11-01 18:00:00+00:00",
+            "end": "2023-10-10 12:00:00+00:00",
+            "trades": 38,
+            "net_r": -0.5268
+          },
+          {
+            "fold": 3,
+            "start": "2023-10-10 12:00:00+00:00",
+            "end": "2024-09-17 06:00:00+00:00",
+            "trades": 42,
+            "net_r": 5.8285
+          },
+          {
+            "fold": 4,
+            "start": "2024-09-17 06:00:00+00:00",
+            "end": "2025-08-26 00:00:00+00:00",
+            "trades": 41,
+            "net_r": -2.5171
+          }
+        ],
+        "folds_positive": 1
+      },
+      "holdout": {
+        "n": 53,
+        "net_r": 2.1672,
+        "expectancy_r": 0.0409
+      },
+      "ci_z": null,
+      "discovery_ci_lower_r_per_trade": null,
+      "n_floor": 39,
+      "fold_majority": 3,
+      "n_folds": 4,
+      "holdout_min_n": 25,
+      "n_straddling_boundary": 1,
+      "control": null,
+      "why": "1/4 folds positive < 3"
+    },
+    "arms": {
+      "A": {
+        "reach_ge_6r": 0.0,
+        "n": 212,
+        "net_r": 3.2748,
+        "net_r_fee_only": 12.8736,
+        "max_drawdown_r": 11.8691,
+        "by_outcome": {
+          "stop": 45,
+          "take_profit": 47,
+          "trail_stop": 119,
+          "timeout": 1
+        },
+        "mean_bars_held": 36.33,
+        "net_r_per_capital_day": 0.0026,
+        "cost_stack": {
+          "fee_bps_roundtrip": 11.0,
+          "slippage_bps_roundtrip": 3.0,
+          "funding_bps_per_window": 1.0
+        },
+        "params": {
+          "trend_lookback": 40,
+          "pullback_lookback": 10,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 3.0,
+          "trail_mult": 4.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2021-11-24 00:00:00+00:00",
+        "data_end": "2026-11-27 20:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-24 00:00:00+00:00",
+            "end": "2022-11-01 18:00:00+00:00",
+            "trades": 37,
+            "net_r": -2.1055
+          },
+          {
+            "fold": 2,
+            "start": "2022-11-01 18:00:00+00:00",
+            "end": "2023-10-10 12:00:00+00:00",
+            "trades": 38,
+            "net_r": -0.5268
+          },
+          {
+            "fold": 3,
+            "start": "2023-10-10 12:00:00+00:00",
+            "end": "2024-09-17 06:00:00+00:00",
+            "trades": 42,
+            "net_r": 5.8285
+          },
+          {
+            "fold": 4,
+            "start": "2024-09-17 06:00:00+00:00",
+            "end": "2025-08-26 00:00:00+00:00",
+            "trades": 42,
+            "net_r": -2.0884
+          }
+        ],
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "BTCUSDT",
+          "--resample",
+          "4h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "3",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-bacb-01/46164702720/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-bacb-01/46164702720/arms/A__bt.json",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ]
+      }
+    },
+    "window": {
+      "start": null,
+      "end": null,
+      "fetch_days": 1830,
+      "feed": {
+        "source": "binance",
+        "ticker": "BTCUSDT",
+        "interval": "120",
+        "resample": "4h"
+      },
+      "fold_edges": [
+        "2021-11-24 00:00:00+00:00",
+        "2022-11-01 18:00:00+00:00",
+        "2023-10-10 12:00:00+00:00",
+        "2024-09-17 06:00:00+00:00",
+        "2025-08-26 00:00:00+00:00"
+      ]
+    },
+    "argv": {
+      "A": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "BTCUSDT",
+          "--resample",
+          "4h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "3",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "11.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-bacb-01/46164702720/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-bacb-01/46164702720/arms/A__bt.json",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ],
+        "cfg_set": {},
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      }
+    }
+  },
+  "note": "FAIL / stage0_no_edge: 1/4 folds positive < 3"
+}

@@ -1,0 +1,90 @@
+# Authored 2026-11-28 by lane INFRA-BUILD-20261128 (row NO-WAIT-HAND-BUILDS, item 1). A DATA BUILD: it emits the config-exact twin corpus that
+# RQ-20261126-c7e5-01 needs; it grades no edge. Gates this adds or changes: none.
+id: RQ-20261128-7e69-04
+title: 'ict_scalp_5m config-exact TWIN corpus on symbols the leg has never traded in the committed corpus (ADA, DOGE, BNB, LINK, LTC, DOT; 5m, ~5 y): the disjoint
+  population for the AM Q10 tighten read, available now'
+status: done
+cadence: once
+theme: ml_health
+roadmap:
+- L-ML-MECE
+priority: 3
+kind: experiment
+question: 'Does the leg''s own committed-record backtest (exit_lever_ablation.py --leg ict_scalp_5m --symbol X, every other config field unchanged) produce
+  >= 150 trades per symbol on at least 4 of the 6 twin symbols over ~1,830 days, so that RQ-20261126-c7e5-01 can be replayed on a population that no
+  cut that chose the leg ever read?'
+why_this_matters: 'RQ-20261126-c7e5-01 waits to 2027-06 for BTC trades entering after 2026-11-23, because every committed ict_scalp_5m trade (BTC, ETH, SOL,
+  XRP, AVAX) was read in the c7e3 cuts that chose the leg. These symbols have no committed ict_scalp_5m trade, so their trades are a disjoint
+  population (a symbol hold-out) that exists today (operator 2026-11-28: no research waits months for data). Landed trade files are corpus by the
+  cf_bulk glob (comms/research/**/*trades*.jsonl*).'
+power:
+  expected_n: 150
+  min_detectable_effect: 0.05
+  effect_units: metric
+  sd: 0.3
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'This unit builds data, it does not test an effect. The count target (>= 150 per symbol, >= 4 symbols) is chosen so the c7e5-01 holdout n* = 283
+    is met by the 2026 entries alone (ESTIMATE: ict_scalp_5m produced 90 trades in a 12-month BTC window; 6 symbols x ~90 x 1 y of 2026 is ~500).'
+  feasibility:
+    source: none
+    accrual_basis: Historical re-read of keyless Binance Vision klines; nothing accrues.
+decision_rule:
+  id: RULE-RQ20261128-7E69-04-TWIN-CORPUS-BUILT
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  statistic: 'twin_manifest.json: per symbol the row count of arms/A__trades.jsonl (n_s) and read_state.'
+  rule: 'BUILT iff n_s >= 150 on at least 4 of the 6 symbols. PARTIAL (indeterminate) if 1-3 symbols reach it. FAILED if none (producer failure recorded). No edge is read.'
+  what_it_does_not_do: Grades no strategy edge, changes no config, roster or order path, promotes nothing.
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 3.0
+  est_minutes: 120
+  why_runner: fetches ~5 y of 5m klines per symbol from Binance Vision (keyless) and replays the harness; no secret
+  basis: 'ESTIMATE: one leg over 1,095 d took ~39 s locally for m16_longhistory; 6 symbols x 1,830 d of 5m bars plus the stage0 folds is ~60-120 min.'
+run:
+  workflow: research-script-run.yml
+  timeout_minutes: 240
+  command:
+  - python3
+  - scripts/research/twin_corpus_emit.py
+  - --leg
+  - ict_scalp_5m
+  - --symbols
+  - ADAUSDT,DOGEUSDT,BNBUSDT,LINKUSDT,LTCUSDT,DOTUSDT
+  - --days
+  - '1830'
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261128-7e69-04
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261126-c7e5-01
+- scripts/research/twin_corpus_emit.py
+- scripts/research/exit_lever_ablation.py
+- NO-WAIT-HAND-BUILDS
+compute: cpu_long
+practice_precedent: 'M3 (docs/reference/trading-and-model-practice-principles.md): a symbol hold-out disjoint from the population that chose the config; the corpus is built before any grading rule runs on it'
+ml_consumer:
+  not_applicable: Builds trade files for a later research replay; no served model, no order path.
+intervention_controls:
+  not_applicable: a data build (it emits backtest trade files); the tighten it feeds is graded by RQ-20261126-c7e5-01, which carries its own controls
+rearmed_at: '2026-11-28T16:40:00+00:00'
+last_dispatched_at: '2026-11-28T15:39:58+00:00'
+grading:
+  attested: RULE-RQ20261128-7E69-04-TWIN-CORPUS-BUILT
+  auto: true
+  decision_rule_id: RULE-RQ20261128-7E69-04-TWIN-CORPUS-BUILT
+  evidence:
+  - research/results/RQ-20261128-7e69-04/46161071877.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  verdict: pass

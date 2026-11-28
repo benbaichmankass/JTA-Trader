@@ -1,0 +1,187 @@
+# Hand-authored 2026-11-28 by lane ML-PRIMARY (session_01AFoLuLpCY5gABbqk3EBUeV): D7 v3 dev read, arm 1 of 2 (Manager 2026-11-28c
+# 11:13Z order: B2 -> B1 -> D8 third-universe read -> D7 v3 dev on bp2). Design: docs/research/d7-active-management-diagnosis-2026-11-28.md.
+# Needs the --control-quantile / --min-folds-positive judge (lane/ml-primary-exithead-judge) on main first. Gates this adds or changes: none.
+id: RQ-20261128-7d3a-01
+title: 'D7 v3 keep-open action PARTIAL50 on the donchian twin corpus, NET of cost: when the exit-now head fires on a trend_donchian_eth_4h twin
+  trade (bp2, 60 perps), does ''partial50'' (take half off at the fire bar''s close, the rest rides the declared exit) beat holding the declared
+  exit by >= +0.02 R per OOS trade net of the full cost stack, beat the same action at causal random ages at the 97.5th percentile, and hold in
+  >= 4 of 5 pooled folds?'
+status: done
+cadence: once
+theme: ml_health
+priority: 1
+programme: P2
+kind: experiment
+roadmap:
+- L-ML-LIVE
+plan_node: research/programmes/02-ai-trader.yaml P2-PR1125-D8-exit-now-powered (cf48-04 PASS; confirmation on disjoint data before any Tier-3
+  candidate)
+iteration:
+  subject: ml-exit-head-donchian-1h
+  subject_kind: ml_model
+  from_result: RQ-20261124-b5a1-05
+  verdict_read: fail
+  attempt: 1
+  due_by: '2026-12-12'
+  diagnosis: 'docs/research/d7-active-management-diagnosis-2026-11-28.md: the AM v2 policies failed on an edge-less pooled corpus (random re-timings
+    beat HOLD by +0.011 R/trade), the money-leg corpus was underpowered, and pooled families mixed opposite signs. The one in-trade signal with
+    skill is the exit-now head on ONE recipe''s twin corpus (cf48-04 / 1e75-01 beat their causal controls by +0.089 / +0.056 R). D7 v3 applies
+    that signal as an action that keeps the position open.'
+  search: one action (partial50) fired by the champion holding_pays exit-now head (hyper-parameters as cf48-04); the sibling action is RQ-20261128-7d3a-02
+  levers:
+  - action_class
+  map_entries:
+  - research/levers/ml-exit-head-donchian-1h.yaml
+question: On the cf48-04 population (trend_donchian_eth_4h twins on the 60 bp2 perps, 4h Binance USD-M 2020-06-01..run date, 5 pooled folds, 7-day
+  embargo), when the exit-now head fires, is mean R per OOS trade with 'partial50' (take half off at the fire bar's close, the rest rides the
+  declared exit) higher than the declared exit by >= +0.02 R NET of fee + slippage + funding on the actual hold plus 5 bps on each early exit
+  (weighted by the share that exits early), higher than the same action placed at causal random ages (97.5th percentile of 500 draws, priced the
+  same way), and positive in >= 4 of 5 pooled folds?
+why_this_matters: 'PASS -> a keep-open in-trade action (D7) with net-of-cost evidence on one recipe: it goes to ONE confirming read on a population
+  no D7 run has graded (bp2_third60, as its own unit; that population is also read by the D8 unit f4d8-01, so the read ledger raises that bar),
+  then a data-backed Tier-3 packet against the D7 incumbent Labrador-1b. FAIL -> this action class is closed on donchian twins; the sibling action
+  and the family split (pullback recipe, B3) continue.'
+decision_rule:
+  id: RULE-RQ20261128-7d3a-01-D7V3-PARTIAL50
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  min_n: 3000
+  statistic: 'verdict.json from exit_head_kaggle_bakeoff.py --judge exit_now --grade-on net --action-mode partial50 --control-quantile 0.975 --min-folds-positive
+    4: measurement.legs[POOLED].random_control.net = {n_oos, head_mean_net_dr_per_trade, control_quantiles[''0.975''] (500 causal draws of the
+    same action, priced net), folds_positive}.'
+  rule: PASS iff n_oos >= 3000 AND head_mean_net_dr_per_trade >= +0.02 R AND > the net control's 97.5th percentile (Sidak for the 2 D7 v3 arms,
+    7d3a-01 partial50 and 7d3a-02 be_tighten, graded as one family) AND the net mean dR > 0 in >= 4 of 5 pooled folds. FAIL iff n_oos >= 3000
+    and any clause fails. INDETERMINATE iff n_oos < 3000, the pooled leg / control / net block is absent; producer_failed is a route fault. Thresholds
+    from docs/research/d7-active-management-diagnosis-2026-11-28.md § 3, fixed before any run; nothing is changed after a result.
+  what_it_does_not_do: Edits no config, roster, model or order path; serves nothing; promotes nothing. The head is the cf48-04 champion recipe
+    retrained per fold; the action replay is apply_action (exit_head_label_bakeoff, B1), the costs are B2's.
+intervention_controls:
+  hold_to_bracket: true
+  hold_to_bracket_note: the declared exit (arm B) is every OOS trade's pair; only the head's close decision differs, replayed by the live predicate
+  matched_random:
+    draws: 500
+    note: CAUSAL matched random version of the SAME action (partial50) at ages drawn from the head's fold-level fire ages, priced net the same
+      way (same draws, same seed); GATING at the 97.5th percentile.
+  best_static:
+    grid:
+    - partial50 on head fire (arm under test)
+    - declared exit (hold)
+    excludes_test_folds: true
+    note: each fold trains on rows with bar_t <= fold start - 7 d only
+  bootstrap_group: trade
+pre_run_reads: 'DISCLOSED: cf48-04 already read this population with the CLOSE action (head +0.0524 R gross); no run of any keep-open action and
+  no net-of-cost read has been made on it. The keep-open actions are new interventions on the same head signal.'
+evidence_class:
+  holdout: walk_forward
+  claim: edge
+power:
+  expected_n: 9590
+  min_detectable_effect: 0.0283
+  effect_units: R
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  sd: 0.99
+  basis: 'MEASURED population: cf48-04 pooled OOS n 9,590 (same command and folds); sd 0.99 R per-trade dR from f7c1-02 (MEASURED there). A keep-open
+    action changes fewer R than a full close, so its per-trade sd is likely lower; the MDE is the conservative full-close figure.'
+  feasibility:
+    source: none
+    accrual_basis: Replays public candles over a fixed window; nothing accrues.
+ml_consumer:
+  consumer: research/programmes/02-ai-trader.yaml
+  decision: whether 'partial50' on the exit-now head becomes a D7 candidate (keep-open in-trade action) for trend_donchian legs against Labrador-1b
+  legs:
+  - trend_donchian_eth_4h
+  book: money
+practice_precedent: 'T1 (docs/reference/trading-and-model-practice-principles.md): an intervention judged against the declared setting and a matched
+  random intervention, out of sample, net of cost, on a population disjoint from every population that selected it.'
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 120
+  confidence: 0.25
+  basis: plan node P2-PR1125-D8-exit-now-powered value (usd 120); confidence raised from 0.15 to 0.25 on the cf48-04 PASS.
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 150
+  why_runner: fetches 4h candles for the 60 bp2 perps (the Kaggle candle dataset holds 6, the rest from data.binance.vision); the kernel has no
+    internet
+  basis: 'MEASURED: cf48-04 (same population, replay and 500 draws) completed inside 330 min on the runner; the action replay adds arithmetic
+    only.'
+run:
+  command:
+  - python3
+  - scripts/research/exit_head_kaggle_bakeoff.py
+  - --universe
+  - bp2
+  - --leg-template
+  - trend_donchian_eth_4h
+  - --timeframe
+  - 4h
+  - --candle-source
+  - candle_dataset
+  - --start
+  - '2020-06-01'
+  - --pool-folds
+  - --random-control
+  - '500'
+  - --judge
+  - exit_now
+  - --n-floor
+  - '3000'
+  - --pass-dr
+  - '0.02'
+  - --arms
+  - holding_pays_neg25
+  - --num-folds
+  - '5'
+  - --embargo-days
+  - '7'
+  - --fetch-workers
+  - '12'
+  - --rule-id
+  - RULE-RQ20261128-7d3a-01-D7V3-PARTIAL50
+  - --registered-at
+  - '2026-11-28'
+  - --grade-on
+  - net
+  - --head-close-extra-bps
+  - '5.0'
+  - --action-mode
+  - partial50
+  - --control-quantile
+  - '0.975'
+  - --min-folds-positive
+  - '4'
+  - --unit
+  - '{unit}'
+  - --out
+  - '{out_dir}'
+  timeout_minutes: 330
+  inputs:
+    research_unit: RQ-20261128-7d3a-01
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- docs/research/d7-active-management-diagnosis-2026-11-28.md
+- RQ-20261125-cf48-04
+- RQ-20261126-1e75-01
+- RQ-20261128-7d3a-02
+- RQ-20261128-f4d8-01
+- RQ-20261124-b5a1-05
+last_dispatched_at: '2026-11-28T14:35:15+00:00'
+grading:
+  attested: RULE-RQ20261128-7d3a-01-D7V3-PARTIAL50
+  auto: true
+  decision_rule_id: RULE-RQ20261128-7d3a-01-D7V3-PARTIAL50
+  evidence:
+  - research/results/RQ-20261128-7d3a-01/46153264435.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  reason: 1 row(s), all measured, all pass
+  rows: 1
+  verdict: pass

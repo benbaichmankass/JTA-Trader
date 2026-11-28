@@ -54,6 +54,14 @@ TARGETS = {
     "holding_pays_neg25": ("future_r_delta", lambda v: 1 if float(v) >= -0.25 else 0),
 }
 DEFAULT_ARMS = ("holding_pays_0", "more_mfe")   # aadc-04's registered arms
+# THRESHOLD family (lane ML-PRIMARY, 2026-11-28; research/levers/ml-exit-head-donchian-1h.yaml `threshold: untested`; orphan drain):
+# the champion TARGET and FEATURES, a different firing threshold `tau` on the live below_half_r policy (live tau 0.10). One knob.
+THRESHOLD_ARMS = {"thr_tau05": 0.05, "thr_tau20": 0.20, "thr_tau30": 0.30}
+
+
+def arm_shape(arm: str) -> dict:
+    """The policy shape an arm replays with: SHAPE, with tau replaced for a THRESHOLD arm."""
+    return {**SHAPE, "tau": THRESHOLD_ARMS[arm]} if arm in THRESHOLD_ARMS else SHAPE
 # FEATURE family (lane ML-PRIMARY-17, 2026-11-20; research/levers/ml-exit-head-donchian-1h.yaml `features: untested` after the
 # neg25 label lever closed): same champion TARGET and hyper-parameters, a different FEATURE LIST. Each arm is a pure function of
 # train_exit_head.FEATURES / FEATURES_EXH, resolved at run time. Every listed column is emitted by the live
@@ -146,7 +154,7 @@ def peak_derivable_share(src: Dict[str, Any]) -> float:
 
 def with_target(rows: List[dict], arm: str) -> Optional[List[dict]]:
     """Copies of `rows` carrying the arm's target under train_exit_head.TARGET's name; None if the source column is absent."""
-    if arm == CHAMPION or arm in FEATURE_ARMS:
+    if arm == CHAMPION or arm in FEATURE_ARMS or arm in THRESHOLD_ARMS:
         return rows
     src, fn = TARGETS[arm]
     have = [r for r in rows if r.get(src) is not None]
@@ -244,7 +252,7 @@ def run_leg(strategy: str, symbol: str, rows: List[dict], arms: List[str], a, ha
             if feature_coverage(tr, feats, teh.FEATURES) < FEATURE_COVERAGE_MIN:
                 continue   # could_not_look: the added columns are absent from these rows; never trained on NaN
             booster = train_with_features(teh, tr, feats)
-            art = {"features": feats, "shape": SHAPE}
+            art = {"features": feats, "shape": arm_shape(arm)}
 
             def predict(vec, _b=booster):
                 # provenance: predict_proba — P(class=1) (was .predict = the class label, fixed 2026-11-18) of the binary booster for this arm's target (holding_pays-shaped)
@@ -266,6 +274,74 @@ def run_leg(strategy: str, symbol: str, rows: List[dict], arms: List[str], a, ha
             "n_total_trades": len(ordered), "block_n": block_n, "folds": folds, "records": recs}
 
 
+def _bar_hours(tf: str) -> float:
+    """'1h' -> 1.0, '4h' -> 4.0, '15m' -> 0.25 (the replay's bar length, for funding on the actual hold)."""
+    tf = str(tf).strip().lower()
+    return float(tf[:-1]) / 60.0 if tf.endswith("m") else float(tf[:-1]) if tf.endswith("h") else float(tf[:-1]) * 24.0
+
+
+def trade_cost_r(entry: float, risk: float, cost: Optional[Dict[str, Any]], hold_bars: float, bar_h: float,
+                 extra_bps: float = 0.0) -> Optional[float]:
+    """Full cost of ONE round trip in R (EXITHEAD-NETCOST, D7 v3 build B2; docs/research/d7-active-management-diagnosis-
+    2026-11-28.md): (fee + slippage round trip + ``extra_bps``) on notional, plus funding per window over the ACTUAL hold,
+    converted to R by notional / risk (1 R = the stop distance per unit, notional per unit = entry). ``cost`` is the venue
+    cost policy dict exit_head_replay._apply_venue_cost_policy returns; None (or a non-positive risk) = not computable."""
+    if not cost or not risk or risk <= 0 or not entry:
+        return None
+    bps = float(cost.get("fee_bps_roundtrip", 0.0)) + float(cost.get("slippage_bps_roundtrip", 0.0)) + float(extra_bps)
+    win = float(cost.get("funding_window_hours") or 8.0)
+    fund = float(cost.get("funding_bps_per_window", 0.0)) * max(0.0, float(hold_bars)) * bar_h / win
+    return (bps + fund) / 1e4 * float(entry) / float(risk)
+
+
+def _cost_fn(costs: Dict[str, Dict[str, Any]], bar_h: float, extra_bps: float):
+    """(symbol, trade, hold_bars, early) -> cost in R; an early market exit by a head (or the random control) pays
+    ``extra_bps`` on top (it replaces the declared bracket exit), the declared exit never does. ``early`` may be a float
+    weight in [0, 1]: the share of the position that left early (partial50 = 0.5)."""
+    def fn(sym: str, t, hold_bars: float, early) -> Optional[float]:
+        return trade_cost_r(float(t.entry), float(t.risk), costs.get(sym), hold_bars, bar_h, extra_bps * float(early))
+    return fn
+
+
+# D7 v3 build B1 (docs/research/d7-active-management-diagnosis-2026-11-28.md § 3): the SAME head signal (or random age)
+# applied as an action that KEEPS the position open. "close" is the D8 exit-now replay, unchanged.
+ACTION_MODES = ("close", "partial50", "be_tighten")
+
+
+def apply_action(mode: str, df, t, i: int) -> tuple:
+    """The trade's R under ``mode`` acted at bar ``i`` (entry_index < i <= exit_index), from the candles and the declared
+    trade alone. Returns (r, hold_bars for funding, early-exit weight for the extra-bps charge).
+    - close: exit the whole position at bar i's close (the exit-now replay).
+    - partial50: half exits at bar i's close, the other half rides the declared exit (its rules do not depend on size).
+      Fee + slippage are proportional to notional, so the total round-trip cost is unchanged; funding is the average hold.
+    - be_tighten: the stop moves to the entry price at bar i's close. A later bar (i+1 .. exit_index) that reaches entry
+      exits there (at the bar's open when it gaps past entry); otherwise the declared exit stands. Valid because a bar
+      before exit_index that reaches entry proves the declared trail was at or below entry (else the trade had already
+      exited), and on the exit bar a declared loss (r < 0) means the price crossed entry first or gapped through it."""
+    is_long = t.direction == "long"
+    risk, entry = float(t.risk), float(t.entry)
+    hold_decl = int(t.exit_index) - int(t.entry_index)
+    if mode == "close":
+        close = float(df["close"].iloc[i])
+        return ((close - entry) if is_long else (entry - close)) / risk, i - int(t.entry_index), 1.0
+    if mode == "partial50":
+        close = float(df["close"].iloc[i])
+        r_i = ((close - entry) if is_long else (entry - close)) / risk
+        return 0.5 * r_i + 0.5 * float(t.r_multiple), 0.5 * (i - int(t.entry_index)) + 0.5 * hold_decl, 0.5
+    if mode == "be_tighten":
+        last = int(t.exit_index)
+        for j in range(i + 1, last + 1):
+            o, lo, hi = float(df["open"].iloc[j]), float(df["low"].iloc[j]), float(df["high"].iloc[j])
+            touched = lo <= entry if is_long else hi >= entry
+            if not touched or (j == last and float(t.r_multiple) >= 0):
+                continue
+            gap = (o < entry) if is_long else (o > entry)
+            r = (((o - entry) if is_long else (entry - o)) / risk) if gap else 0.0
+            return max(r, float(t.r_multiple)) if j == last else r, j - int(t.entry_index), 1.0
+        return float(t.r_multiple), hold_decl, 0.0
+    raise ValueError(f"unknown action mode {mode!r} (one of {ACTION_MODES})")
+
+
 def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) -> List[Dict[str, Any]]:
     """POOLED calendar folds across legs (COMPUTE-FILL-W48, 2026-11-25; plan node P2-PR1125-D8-exit-now-powered: the D8
     exit head on a WIDENED POOLED corpus). Per-leg folding (run_leg) needs >= MIN_FOLD_TEST_N (64) test trades per fold per
@@ -274,15 +350,21 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
     entry time and cut by exit_head_walkforward_multifold._fold_boundaries on the POOLED entry times; per fold ONE head per
     arm is trained on rows with bar_t <= fold start - embargo (the rows are already pooled), and every test trade is
     replayed on ITS OWN symbol's candles. Floors are unchanged (64 test trades, 500 train rows per fold). Costs: the
-    replay's delta is on gross r_multiple exactly as in run_leg (the trade loop reads no cost term)."""
+    replay's delta is on gross r_multiple exactly as in run_leg (the trade loop reads no cost term); since B2 each record
+    also carries risk_bps, both arms' holds and per-arm costs, and random_control.net grades the same draws net of cost."""
     import exit_head_walkforward_multifold as MF
     import train_exit_head as teh
     from exit_head_replay import _apply_venue_cost_policy, _load_harness, replay_trade
 
-    pool, out_legs = [], []
+    pool, out_legs, costs = [], [], {}
+    bar_h = _bar_hours(getattr(a, "timeframe", "1h"))
+    extra_bps = float(getattr(a, "head_close_extra_bps", 0.0) or 0.0)
+    cfn = _cost_fn(costs, bar_h, extra_bps)
+    mode = getattr(a, "action_mode", "close") or "close"
+    head_arm = getattr(a, "control_arm", None) or CHAMPION   # the head under test for the random control and the judge
     for strategy, symbol in legs:
         harness = _load_harness()
-        _apply_venue_cost_policy(harness, symbol)
+        costs[symbol] = _apply_venue_cost_policy(harness, symbol)
         bt = _leg_backtest(strategy, symbol, a, harness, conf)
         if bt.get("read_state") == "producer_failed":
             out_legs.append(bt)
@@ -293,7 +375,7 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
     pool.sort(key=lambda x: x[0])
     fold_defs, block_n = MF._fold_boundaries([x[0] for x in pool], a.num_folds) if pool else ([], 0)
     emb = a.embargo_days * 86400
-    folds, recs, ctl_folds = [], [], []
+    folds, recs, ctl_folds, ctl_net_folds = [], [], [], []
     for fd in fold_defs:
         test = pool[fd["test_start_idx"]:fd["test_end_idx"]]
         cut = fd["test_start_ts"] - emb
@@ -313,7 +395,7 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
             if feature_coverage(tr, feats, teh.FEATURES) < FEATURE_COVERAGE_MIN:
                 continue
             booster = train_with_features(teh, tr, feats)
-            art = {"features": feats, "shape": SHAPE}
+            art = {"features": feats, "shape": arm_shape(arm)}
 
             def predict(vec, _b=booster):
                 # provenance: predict_proba — P(class=1) of the binary booster for this arm's target (as run_leg)
@@ -324,29 +406,55 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
             folds.append(f)
             continue
         for i, x in enumerate(test):
-            recs.append({"leg": x[1], "symbol": x[2], "fold": fd["index"], "baseline_r": float(x[4].r_multiple),
-                         **{f"r_{arm}": float(per_arm[arm][i]["replayed_r"]) for arm in per_arm},
-                         **{f"fired_{arm}": bool(per_arm[arm][i]["exit_head_fired"]) for arm in per_arm}})
+            t = x[4]
+            hold_decl = int(t.exit_index) - int(t.entry_index)
+            rec = {"leg": x[1], "symbol": x[2], "fold": fd["index"], "baseline_r": float(t.r_multiple),
+                   **{f"r_{arm}": float(per_arm[arm][i]["replayed_r"]) for arm in per_arm},
+                   **{f"fired_{arm}": bool(per_arm[arm][i]["exit_head_fired"]) for arm in per_arm},
+                   # B2 (EXITHEAD-NETCOST): what a net-of-cost grade needs, persisted per trade
+                   "risk_bps": (round(float(t.risk) / float(t.entry) * 1e4, 3) if t.entry else None),
+                   "hold_bars_declared": hold_decl, "cost_baseline_r": cfn(x[2], t, hold_decl, False)}
+            for arm in per_arm:
+                pr = per_arm[arm][i]
+                if pr.get("exit_head_fired"):
+                    r_a, hb, w = apply_action(mode, x[3], t, int(pr["exit_bar_index"]))
+                    rec[f"r_{arm}"] = float(r_a)        # == the replay's replayed_r when mode is 'close'
+                else:
+                    hb, w = hold_decl, 0.0
+                rec[f"hold_bars_{arm}"] = hb
+                rec[f"cost_r_{arm}"] = cfn(x[2], t, hb, w)
+            recs.append(rec)
         f.update({"read_state": "measured", "arms_trained": sorted(per_arm),
                   "n_fired": {arm: sum(1 for r in per_arm[arm] if r["exit_head_fired"]) for arm in per_arm}})
-        if a.random_control > 0:
-            ctl_folds.append(_causal_random_fold(test, per_arm[CHAMPION], a.random_control, seed=1000 + fd["index"]))
+        if a.random_control > 0 and head_arm in per_arm:
+            ctl_folds.append(_causal_random_fold(test, per_arm[head_arm], a.random_control, seed=1000 + fd["index"],
+                                                 mode=mode))
+            # the SAME draws (same seed) priced net of cost: a random early close also saves funding and pays extra_bps
+            ctl_net_folds.append(_causal_random_fold(test, per_arm[head_arm], a.random_control, seed=1000 + fd["index"],
+                                                     cost_fn=cfn, mode=mode))
         folds.append(f)
         print(json.dumps({"pooled": True, **{k: f[k] for k in ("fold_index", "n_test_trades", "n_fired")}}), flush=True)
     pooled = {"leg": "POOLED", "symbol": "*", "read_state": "measured" if recs else "unestablishable",
               "n_total_trades": len(pool), "block_n": block_n, "folds": folds, "records": recs}
-    if a.random_control > 0 and recs:
-        pooled["random_control"] = _causal_random_summary(recs, ctl_folds, a.random_control)
+    if a.random_control > 0 and recs and ctl_folds and all(f"r_{head_arm}" in r for r in recs):
+        pooled["random_control"] = (_causal_random_summary(recs, ctl_folds, a.random_control, arm=head_arm)
+                                    | {"action_mode": mode, "head_arm": head_arm})
+        net = _causal_random_summary_net(recs, ctl_net_folds, a.random_control, arm=head_arm)
+        if net is not None:
+            pooled["random_control"]["net"] = net | {"head_close_extra_bps": extra_bps, "bar_hours": bar_h,
+                                                     "cost_basis": {k: costs[k] for k in sorted(costs)}}
     out_legs.append(pooled)
     return out_legs
 
 
-def _causal_random_fold(test: list, champ: List[dict], draws: int, seed: int) -> List[float]:
+def _causal_random_fold(test: list, champ: List[dict], draws: int, seed: int, cost_fn=None, mode: str = "close") -> List[float]:
     """CAUSAL matched random-exit control for one fold (the AM v2 lesson: c7e3-05's control placed actions with exit-time
     knowledge, docs/reviews/2026-11-25-weekly-walkthrough.md). Each draw picks as many test trades as the champion head
     closed in this fold; each picked trade gets an age k sampled from the head's close AGES in this fold (a fold-level
     distribution, no per-trade information) and the rule 'close at bar age k if still open' -- decided before the trade
-    runs, so a trade that ends before age k keeps its declared exit. Returns, per draw, the summed dR (random minus declared)."""
+    runs, so a trade that ends before age k keeps its declared exit. Returns, per draw, the summed dR (random minus declared).
+    With ``cost_fn`` (B2) each early close is priced net: dR - (cost of the shorter hold + extra bps - declared cost); the
+    rng sequence is identical, so the same seed gives the same draws gross and net."""
     rng = random.Random(seed)
     ages = [int(r["exit_bar_index"]) - (x[4].entry_index + 1) for x, r in zip(test, champ) if r.get("exit_head_fired")]
     if not ages:
@@ -359,23 +467,84 @@ def _causal_random_fold(test: list, champ: List[dict], draws: int, seed: int) ->
             _ts, _leg, _sym, df, t = test[j]
             i = t.entry_index + 1 + rng.choice(ages)
             if i <= t.exit_index:
-                close = float(df["close"].iloc[i])
-                r = ((close - t.entry) if t.direction == "long" else (t.entry - close)) / t.risk
-                tot += r - float(t.r_multiple)
+                r, hb, w = apply_action(mode, df, t, i)      # B1: the same action the head takes, at a random age
+                d = r - float(t.r_multiple)
+                if cost_fn is not None:
+                    c_new = cost_fn(_sym, t, hb, w)
+                    c_old = cost_fn(_sym, t, int(t.exit_index) - int(t.entry_index), False)
+                    d -= (c_new - c_old) if (c_new is not None and c_old is not None) else 0.0
+                tot += d
         sums.append(tot)
     return sums
 
 
-def _causal_random_summary(recs: List[dict], ctl_folds: List[List[float]], draws: int) -> Dict[str, Any]:
-    """Head mean dR per trade (champion replay minus declared, every OOS trade) vs the causal control's distribution."""
+def _folds_positive(recs: List[dict], arm: str, net: bool = False) -> Dict[str, int]:
+    """Per pooled fold, is the head-under-test's mean dR (net of cost when ``net``) > 0? {"positive": k, "folds": n}."""
+    by: Dict[Any, List[float]] = {}
+    for r in recs:
+        d = (r[f"r_{arm}"] - r["baseline_r"]) if not net else \
+            ((r[f"r_{arm}"] - r[f"cost_r_{arm}"]) - (r["baseline_r"] - r["cost_baseline_r"]))
+        by.setdefault(r.get("fold"), []).append(d)
+    return {"positive": sum(1 for v in by.values() if v and sum(v) / len(v) > 0), "folds": len(by)}
+
+
+def _quantiles(ctl: List[float]) -> Dict[str, float]:
+    """Upper quantiles of the sorted control distribution a judge may gate on (0.95 default; 0.975 = Sidak for 2 arms)."""
+    q = lambda p: ctl[min(len(ctl) - 1, int(p * len(ctl)))]   # noqa: E731
+    return {k: round(q(float(k)), 5) for k in ("0.95", "0.975", "0.99")}
+
+
+def _causal_random_summary(recs: List[dict], ctl_folds: List[List[float]], draws: int, arm: str = CHAMPION) -> Dict[str, Any]:
+    """Head mean dR per trade (the head-under-test replay minus declared, every OOS trade) vs the causal control's distribution."""
     n = len(recs)
-    head = sum(r[f"r_{CHAMPION}"] - r["baseline_r"] for r in recs) / n
+    head = sum(r[f"r_{arm}"] - r["baseline_r"] for r in recs) / n
     ctl = sorted(sum(f[d] for f in ctl_folds) / n for d in range(draws))
     q = lambda p: ctl[min(len(ctl) - 1, int(p * len(ctl)))]   # noqa: E731
     return {"n_oos": n, "draws": draws, "head_mean_dr_per_trade": round(head, 5), "control_p50": round(q(0.5), 5),
             "control_p95": round(q(0.95), 5), "head_beats_share": round(sum(1 for c in ctl if head > c) / len(ctl), 4),
+            "control_quantiles": _quantiles(ctl), "folds_positive": _folds_positive(recs, arm),
             "design": "causal: per fold, matched count of trades closed at an age drawn from the head's fold-level close ages; "
                       "a trade shorter than the age keeps its declared exit"}
+
+
+def _causal_random_summary_net(recs: List[dict], ctl_folds: List[List[float]], draws: int,
+                               arm: str = CHAMPION) -> Optional[Dict[str, Any]]:
+    """B2: the head's mean NET dR per trade ((champion replay - its cost) - (declared - declared cost)) vs the same causal
+    draws priced net. None when any record lacks a cost (a symbol with no cost basis), so a partial net grade never exists."""
+    if not recs or not ctl_folds or any(r.get("cost_baseline_r") is None or r.get(f"cost_r_{arm}") is None for r in recs):
+        return None
+    n = len(recs)
+    head = sum((r[f"r_{arm}"] - r[f"cost_r_{arm}"]) - (r["baseline_r"] - r["cost_baseline_r"]) for r in recs) / n
+    ctl = sorted(sum(f[d] for f in ctl_folds) / n for d in range(draws))
+    q = lambda p: ctl[min(len(ctl) - 1, int(p * len(ctl)))]   # noqa: E731
+    fired = sum(1 for r in recs if r.get(f"fired_{arm}"))
+    return {"n_oos": n, "draws": draws, "head_mean_net_dr_per_trade": round(head, 5), "control_p50": round(q(0.5), 5),
+            "control_p95": round(q(0.95), 5), "head_beats_share": round(sum(1 for c in ctl if head > c) / len(ctl), 4),
+            "head_fire_share": round(fired / n, 4), "control_quantiles": _quantiles(ctl),
+            "folds_positive": _folds_positive(recs, arm, net=True),
+            "mean_cost_baseline_r": round(sum(r["cost_baseline_r"] for r in recs) / n, 5),
+            "mean_cost_head_r": round(sum(r[f"cost_r_{arm}"] for r in recs) / n, 5),
+            "descriptive_robustness": _robustness(recs, arm)}
+
+
+def _robustness(recs: List[dict], arm: str) -> Dict[str, Any]:
+    """DESCRIPTIVE only (never a verdict input; f4d8-01 re-run): median / 5%-trimmed / 1%-winsorised mean of the per-trade NET dR,
+    the mean on trades where the head fired and where it did not (those are exactly 0 by construction), and the share of the
+    total net dR carried by the top 1% of trades by |dR|."""
+    d = sorted((r[f"r_{arm}"] - r[f"cost_r_{arm}"]) - (r["baseline_r"] - r["cost_baseline_r"]) for r in recs)
+    n = len(d)
+    k5, k1 = int(n * 0.05), int(n * 0.01)
+    trimmed = d[k5:n - k5] or d
+    wins = [min(max(x, d[k1]), d[n - 1 - k1]) for x in d]
+    fired = [(r[f"r_{arm}"] - r[f"cost_r_{arm}"]) - (r["baseline_r"] - r["cost_baseline_r"]) for r in recs if r.get(f"fired_{arm}")]
+    tot = sum(d)
+    top = sorted(d, key=abs, reverse=True)[:max(1, k1)]
+    return {"n": n, "mean": round(tot / n, 5), "median": round(d[n // 2], 5), "trimmed5_mean": round(sum(trimmed) / len(trimmed), 5),
+            "winsor1_mean": round(sum(wins) / n, 5), "fired_n": len(fired),
+            "fired_mean": round(sum(fired) / len(fired), 5) if fired else None,
+            "top1pct_share_of_total": round(sum(top) / tot, 4) if tot else None,
+            "share_trades_positive": round(sum(1 for x in d if x > 0) / n, 4),
+            "share_trades_negative": round(sum(1 for x in d if x < 0) / n, 4)}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -389,6 +558,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--candles-dir", default=None, help="local override: <dir>/<SYM>_<tf>.csv instead of the trainer resolver")
     ap.add_argument("--arms", default=",".join(DEFAULT_ARMS), help=f"label arms vs the champion, from {sorted(TARGETS)}; 'none' = feature arms only")
     ap.add_argument("--feature-arms", default="", help=f"feature arms vs the champion (champion target), from {sorted(FEATURE_ARMS)}")
+    ap.add_argument("--threshold-arms", default="", help=f"threshold arms vs the champion (champion target + features), from {sorted(THRESHOLD_ARMS)}")
     ap.add_argument("--unit", default=UNIT)
     ap.add_argument("--exclude-train-symbol", action="append", default=[],
                     help="drop rows.jsonl rows of this symbol from every fold's training (a held-out-symbol read); repeatable")
@@ -403,6 +573,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="with --pool-folds: draws of the CAUSAL matched random-exit control (0 = off)")
     ap.add_argument("--pool-folds", action="store_true",
                     help="calendar folds on the POOLED entry times of every leg (run_pooled), not per leg")
+    ap.add_argument("--head-close-extra-bps", dest="head_close_extra_bps", type=float, default=0.0,
+                    help="pooled mode (B2): extra bps charged on every head / random early close on top of the venue cost policy")
+    ap.add_argument("--control-arm", dest="control_arm", default=None,
+                    help="pooled mode: the head under test for the causal random control and the exit_now judge (default the champion)")
+    ap.add_argument("--action-mode", dest="action_mode", choices=ACTION_MODES, default="close",
+                    help="pooled mode (B1): what a head fire (and each causal random draw) does: close all, partial50, be_tighten")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -417,8 +593,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     unknown_f = [x for x in feat_arms if x not in FEATURE_ARMS]
     if unknown_f:
         ap.error(f"unknown feature arm(s) {unknown_f}; known {sorted(FEATURE_ARMS)}")
-    if not label_arms and not feat_arms:
-        ap.error("no arm to judge: pass --arms and/or --feature-arms")
+    thr_arms = [x for x in a.threshold_arms.split(",") if x]
+    unknown_t = [x for x in thr_arms if x not in THRESHOLD_ARMS]
+    if unknown_t:
+        ap.error(f"unknown threshold arm(s) {unknown_t}; known {sorted(THRESHOLD_ARMS)}")
+    if not label_arms and not feat_arms and not thr_arms:
+        ap.error("no arm to judge: pass --arms, --feature-arms and/or --threshold-arms")
     try:
         from scripts.ml._heavy_queue import take_heavy_queue
         _lock = take_heavy_queue("exit-head-label-bakeoff")   # noqa: F841 — held for the process lifetime
@@ -437,10 +617,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     excl = set(a.exclude_train_symbol)
     if excl:
         rows = [r for r in rows if str(r.get("symbol") or "unknown") not in excl]
-    arms = [CHAMPION] + label_arms + feat_arms
+    arms = [CHAMPION] + label_arms + feat_arms + thr_arms
     coverage = {arm: (sum(1 for r in rows if r.get(TARGETS[arm][0]) is not None) / len(rows) if rows else 0.0)
                 for arm in label_arms}
     coverage.update({arm: round(feature_coverage(rows, arm_features(teh, arm), teh.FEATURES), 4) for arm in feat_arms})
+    coverage.update({arm: 1.0 for arm in thr_arms})   # same rows, target and features as the champion
     arm_feature_lists = {arm: arm_features(teh, arm) for arm in arms}
     conf = yaml.safe_load(open(os.path.join(_REPO_ROOT, "config/strategies.yaml"), encoding="utf-8"))
     legs = [tuple(x.split(":")) for x in a.legs.split(",") if x]
@@ -454,7 +635,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         cost[symbol] = _apply_venue_cost_policy(harness, symbol)
         out_legs.append(run_leg(strategy, symbol, rows, arms, a, harness, conf))
     recs = [r for lg in out_legs for r in lg.get("records", [])]
-    arm_d = {arm: [r[f"r_{arm}"] - r[f"r_{CHAMPION}"] for r in recs if f"r_{arm}" in r] for arm in label_arms + feat_arms}
+    arm_d = {arm: [r[f"r_{arm}"] - r[f"r_{CHAMPION}"] for r in recs if f"r_{arm}" in r] for arm in label_arms + feat_arms + thr_arms}
     j = judge(arm_d, a.z, a.pass_dr)
     context = {arm: paired([r[f"r_{arm}"] - r["baseline_r"] for r in recs if f"r_{arm}" in r]) for arm in arms}
     fired = {arm: sum(1 for r in recs if r.get(f"fired_{arm}")) for arm in arms}
@@ -480,6 +661,11 @@ def main(argv: Optional[List[str]] = None) -> int:
            "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "produced_by": {"tool": "python3 scripts/research/exit_head_label_bakeoff.py"}}
     open(a.json_out, "w", encoding="utf-8").write(json.dumps(row, indent=1, default=str) + "\n")
+    if recs:   # per-trade records persisted beside the verdict (f4d8-01 re-run): gz jsonl, one row per OOS trade
+        import gzip
+        with gzip.open(os.path.join(os.path.dirname(a.json_out) or ".", "records.jsonl.gz"), "wt", encoding="utf-8") as fh:
+            for r in recs:
+                fh.write(json.dumps(r, default=str) + "\n")
     print(json.dumps({k: row[k] for k in ("read_state", "verdict", "note", "n")}))
     return 0 if measured else 2
 

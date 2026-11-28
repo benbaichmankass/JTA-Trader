@@ -1,0 +1,15 @@
+{
+  "due_when": {
+    "due_date": "2026-12-05",
+    "kind": "date"
+  },
+  "id": "PI-20261128-MKUACVPA-0004",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "session",
+    "ref": "am:OPS session_01AFoLuJuDcYdZt3MkUAcvPA 2026-11-28 ~08:00Z backlog drain, from the open tail of row LTR-ROWS-BRANCH-MISSING-BRIEF",
+    "rerun": "git rev-parse origin/main:.claude/skills/live-trade-review/REVIEWER-BRIEF.md and origin/live-review/rows:.claude/skills/live-trade-review/REVIEWER-BRIEF.md (must be equal); grep -n 'json.load' .claude/skills/live-trade-review/REVIEWER-BRIEF.md (absent = not yet done); read the LTR-ROWS-BRANCH-MISSING-BRIEF row note for the 11-16 incident."
+  },
+  "state": "queued",
+  "what": "REVIEWER-BRIEF.md (.claude/skills/live-trade-review/) should require a reviewer to json.load the row it is about to push, and to read back and parse it after the push, because of the 2026-11-16 truncated-row incident (a row on live-review/rows that did not parse). It is a text change to the brief and needs an AMENDMENTS.md entry (the brief and AMENDMENTS are kept byte-identical between main and the rows branch; at 2026-11-28 ~08:00Z both blobs match: brief 7729890a70, amendments 586dbe817b). Split out of row LTR-ROWS-BRANCH-MISSING-BRIEF, whose done-condition (brief on the rows branch byte-identical to main) is met; that row is closed by am:OPS with this item as the pointer. Do NOT edit the brief on the rows branch directly: change it on main, add the AMENDMENTS entry, and re-sync byte-exact."
+}

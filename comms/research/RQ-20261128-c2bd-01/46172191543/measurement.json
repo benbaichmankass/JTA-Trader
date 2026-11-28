@@ -1,0 +1,238 @@
+{
+  "leg": "trend_donchian_sol_prop",
+  "label": "not_replicated",
+  "grade": {
+    "verdict": "fail",
+    "label": "not_replicated",
+    "boundary": "2025-08-26 00:00:00+00:00",
+    "end": "2026-11-27 23:00:00+00:00",
+    "discovery": {
+      "n": 219,
+      "net_r": 40.6227,
+      "expectancy_r": 0.1855,
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-24 00:00:00+00:00",
+          "end": "2022-11-01 18:00:00+00:00",
+          "trades": 55,
+          "net_r": -0.8158
+        },
+        {
+          "fold": 2,
+          "start": "2022-11-01 18:00:00+00:00",
+          "end": "2023-10-10 12:00:00+00:00",
+          "trades": 49,
+          "net_r": 15.6092
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-10 12:00:00+00:00",
+          "end": "2024-09-17 06:00:00+00:00",
+          "trades": 58,
+          "net_r": 5.3984
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-17 06:00:00+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 57,
+          "net_r": 20.4309
+        }
+      ],
+      "folds_positive": 3
+    },
+    "holdout": {
+      "n": 79,
+      "net_r": -5.8413,
+      "expectancy_r": -0.0739
+    },
+    "ci_z": null,
+    "discovery_ci_lower_r_per_trade": null,
+    "n_floor": 39,
+    "fold_majority": 3,
+    "n_folds": 4,
+    "holdout_min_n": 25,
+    "n_straddling_boundary": 0,
+    "control": null,
+    "why": "discovery passes; holdout net_r=-5.8413 <= 0 on n=79"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 298,
+      "net_r": 34.7807,
+      "net_r_fee_only": 40.9295,
+      "max_drawdown_r": 18.455,
+      "by_outcome": {
+        "stop": 119,
+        "take_profit": 62,
+        "trail_stop": 117
+      },
+      "mean_bars_held": 25.419,
+      "net_r_per_capital_day": 0.1102,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "donchian": 20,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 4.5,
+        "min_confidence": 0.8
+      },
+      "data_start": "2021-11-24 00:00:00+00:00",
+      "data_end": "2026-11-27 23:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-24 00:00:00+00:00",
+          "end": "2022-11-01 18:00:00+00:00",
+          "trades": 55,
+          "net_r": -0.8158
+        },
+        {
+          "fold": 2,
+          "start": "2022-11-01 18:00:00+00:00",
+          "end": "2023-10-10 12:00:00+00:00",
+          "trades": 49,
+          "net_r": 15.6092
+        },
+        {
+          "fold": 3,
+          "start": "2023-10-10 12:00:00+00:00",
+          "end": "2024-09-17 06:00:00+00:00",
+          "trades": 58,
+          "net_r": 5.3984
+        },
+        {
+          "fold": 4,
+          "start": "2024-09-17 06:00:00+00:00",
+          "end": "2025-08-26 00:00:00+00:00",
+          "trades": 57,
+          "net_r": 20.4309
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--resample",
+        "1h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "4.5",
+        "--min-confidence",
+        "0.8",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-c2bd-01/46172191543/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-c2bd-01/46172191543/arms/A__bt.json",
+        "--long-only",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "6.0"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "AVAXUSDT",
+      "interval": "60",
+      "resample": "1h"
+    },
+    "fold_edges": [
+      "2021-11-24 00:00:00+00:00",
+      "2022-11-01 18:00:00+00:00",
+      "2023-10-10 12:00:00+00:00",
+      "2024-09-17 06:00:00+00:00",
+      "2025-08-26 00:00:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--resample",
+        "1h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "4.5",
+        "--min-confidence",
+        "0.8",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261128-c2bd-01/46172191543/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261128-c2bd-01/46172191543/arms/A__bt.json",
+        "--long-only",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "6.0"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [
+        "decision_bar"
+      ],
+      "routed_cfg_keys": []
+    }
+  },
+  "read_ledger": {
+    "subject": "trend_donchian_sol_prop",
+    "window": [
+      "2021-11-24",
+      "2025-08-26"
+    ],
+    "window_basis": "measurement.window.fold_edges",
+    "decisive": false,
+    "read_state": "measured",
+    "prior_reads": 6,
+    "prior_units": [
+      "RQ-20261106-032",
+      "RQ-20261126-091",
+      "RQ-20261126-092",
+      "RQ-20261126-137",
+      "RQ-20261126-138",
+      "RQ-20261126-181"
+    ],
+    "bar": {
+      "n_tries": 7,
+      "alpha_one_sided": 0.00361,
+      "ci_level": 0.992779,
+      "ci_z": 2.6865,
+      "ci_lo_percentile": 0.361,
+      "point_t_min": 1.3868,
+      "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+    }
+  }
+}

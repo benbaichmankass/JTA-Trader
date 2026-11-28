@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "long_mute", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -151,6 +151,166 @@ MAKER_BPS, TAKER_BPS = 2.0, 5.5       # Bybit linear per side, the same constant
 H48 = 48                              # sl_xwide_h48_retrain: the label / time-stop horizon in 1h bars (registered 24)
 H8 = 8                                # h8_retrain: the SHORT horizon form (registered fail_action of f1a0-31/33), registered 2/3 ATR bracket
 LEVER = dict(M.LEVER_RULE, id="RULE-ML-ENTRY-FIX-ARMS-20261124")
+#: ML-ENTRY-REDESIGN R1 (docs/research/ml-entry-redesign-2026-11-28.md § 2.1 / § 3, registered 2026-11-28 before any run): a
+#: fixed causal rule picks the SIDE (sign of ret_168); the model only decides take/skip. Graded vs taking the rule's trade
+#: every time ("rule_always") and a random take at the same rate. Bar: +0.010 R/decision, t >= 2.24 (Sidak k = 2 graded arms).
+META_RULE = dict(LEVER, id="RULE-ML-ENTRY-REDESIGN-R1-20261128", min_delta_r=0.010, min_t=2.24)
+META_P = 0.5                           # take iff P(net R of the rule side > 0) > 0.5 (fixed, not tuned)
+META_ARMS = ("meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base")
+#: R1b (RQ-20261128-a1e0-03, from a1e0-01's diagnosis): the SAME elastic-net, taking iff P(net R of the rule side > 0) exceeds the TRAIN
+#: prevalence of that label (one number from the training rows, never tuned) instead of the fixed 0.5, which a base rate < 0.5 and a
+#: heavily regularised fit can never clear (a1e0-01 linear: take rate 0.0 in 6 of 8 folds, n 349).
+META_BASE_ARM = "meta_rule_linear_base"
+
+
+#: ML-ENTRY-REDESIGN R2 (design § 2.1): a market-neutral cross-sectional book. Once a day (00:00 UTC bars) rank the
+#: universe by the model's score; long the top XS_K (their net_long bracket R) and short the bottom XS_K (net_short).
+#: Each leg row carries leg R / XS_K so a bar's rows sum to the book R. Baseline: the same book ranked by raw ret_24 with
+#: its sign (momentum vs reversal) chosen on the TRAIN fold only. Control: random ranks. Same META_RULE bar.
+XS_ARMS = ("xs_rank_ridge", "xs_rank_gbdt")
+XS_K = 5
+XS_HOUR = 0
+
+
+def _xs_rank_gauss(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    """Per-decision-bar cross-sectional rank of each feature, mapped to N(0,1) quantiles (missing -> 0, the median)."""
+    from scipy.stats import norm  # noqa: PLC0415
+    g = df.groupby("ts")[cols]
+    r = g.rank(method="average")
+    n = g.transform("count")
+    z = norm.ppf(((r - 0.5) / n).clip(1e-6, 1 - 1e-6))
+    return pd.DataFrame(z, index=df.index, columns=cols).fillna(0.0)
+
+
+def xs_scores(train: pd.DataFrame, test: pd.DataFrame, ridge: bool) -> np.ndarray:
+    """Score each test row by its predicted cross-sectionally demeaned directional payoff ((net_long - net_short) / 2 minus
+    the bar mean), fit on train rows only. ridge: RidgeCV on rank-gaussianised features; else a LightGBM twin (descriptive)."""
+    feats = list(M.FEATURES)
+    y = (train.net_long.to_numpy() - train.net_short.to_numpy()) / 2.0
+    y = y - pd.Series(y, index=train.index).groupby(train.ts).transform("mean").to_numpy()
+    xtr, xte = _xs_rank_gauss(train, feats), _xs_rank_gauss(test, feats)
+    if ridge:
+        from sklearn.linear_model import RidgeCV  # noqa: PLC0415
+        return RidgeCV(alphas=[1.0, 10.0, 100.0, 1000.0]).fit(xtr, y).predict(xte)
+    import lightgbm as lgb  # noqa: PLC0415
+    m = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.03, num_leaves=31, min_child_samples=500, subsample=0.8,
+                          subsample_freq=1, colsample_bytree=0.8, random_state=SEED, verbose=-1)
+    return m.fit(xtr, y).predict(xte)
+
+
+def xs_book(test: pd.DataFrame, score: np.ndarray, k: int = XS_K, hour: int = XS_HOUR) -> pd.DataFrame:
+    """The daily market-neutral book: per 00:00 UTC bar with >= 2k symbols, long top-k / short bottom-k by score."""
+    t = test.assign(_s=score)
+    t = t[pd.to_datetime(t.ts, utc=True).dt.hour == hour]
+    rows = []
+    for ts, g in t.groupby("ts", sort=True):
+        if len(g) < 2 * k:
+            continue
+        g = g.sort_values("_s", kind="stable")
+        for side, sub, col in (("long", g.tail(k), "net_long"), ("short", g.head(k), "net_short")):
+            for _, r in sub.iterrows():
+                rows.append({"symbol": r["symbol"], "ts": ts, "side": side, "net_r": float(r[col]) / k,
+                             "gross_r": float(r[col.replace("net", "gross")]) / k if col.replace("net", "gross") in r else np.nan,
+                             "cost_r": float(r[col.replace("net", "cost")]) / k if col.replace("net", "cost") in r else np.nan,
+                             "reason": 0, "pred": float(r["_s"])})
+    return pd.DataFrame(rows, columns=["symbol", "ts", "side", "net_r", "gross_r", "cost_r", "reason", "pred"])
+
+
+def meta_take_proba(train: pd.DataFrame, test: pd.DataFrame, linear: bool) -> np.ndarray:
+    """P(net R of the RULE side > 0) for each test row, fit on train rows only. linear: elastic-net logistic regression on
+    quantile-normalised features, penalty chosen on 3 time-ordered inner folds of the training span; else a LightGBM
+    classifier twin (descriptive). Missing values take the TRAIN median."""
+    side_tr = train.ret_168.to_numpy() > 0
+    y = (np.where(side_tr, train.net_long.to_numpy(), train.net_short.to_numpy()) > 0).astype(int)
+    med = train[M.FEATURES].median()
+    xtr, xte = train[M.FEATURES].fillna(med), test[M.FEATURES].fillna(med)
+    if linear:
+        from sklearn.linear_model import LogisticRegressionCV  # noqa: PLC0415
+        from sklearn.model_selection import TimeSeriesSplit  # noqa: PLC0415
+        from sklearn.preprocessing import QuantileTransformer  # noqa: PLC0415
+        order = np.argsort(train.ts.to_numpy(), kind="stable")
+        qt = QuantileTransformer(n_quantiles=1000, output_distribution="normal", random_state=SEED).fit(xtr)
+        clf = LogisticRegressionCV(Cs=[0.01, 0.1, 1.0], penalty="elasticnet", solver="saga", l1_ratios=[0.5],
+                                   cv=TimeSeriesSplit(n_splits=3), max_iter=300, random_state=SEED, n_jobs=-1)
+        clf.fit(qt.transform(xtr.iloc[order]), y[order])
+        return clf.predict_proba(qt.transform(xte))[:, 1]
+    import lightgbm as lgb  # noqa: PLC0415
+    clf = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.03, num_leaves=31, min_child_samples=500, subsample=0.8,
+                             subsample_freq=1, colsample_bytree=0.8, random_state=SEED, verbose=-1)
+    clf.fit(xtr, y)
+    return clf.predict_proba(xte)[:, 1]
+#: R1c (RQ-20261128-a1e0-04, authorized by Manager 28e 2026-11-28): ONE read of the gbdt meta arm on the sealed ml-entry window. The dev folds
+#: CHOSE the arm (a1e0-01 descriptive twin: delta +0.0572, t 2.67, 6/8 folds, 4/4 years); the held-out window GRADES it. This read SPENDS
+#: the window for R1. Rule fixed before any run; FAIL closes R1 with no second look.
+HOLDOUT_ARM = "meta_rule_gbdt_holdout"
+HOLDOUT_END = "2026-11-20"
+HOLDOUT_RULE = {"id": "RULE-ML-ENTRY-R1C-HOLDOUT-20261128", "min_n": 3000, "min_delta_r": 0.010,
+                "statistic": "week-clustered paired delta of mean net R per decision, arm (take iff gbdt P(rule side nets > 0) > META_P 0.5) minus "
+                             "rule_always, over the window; control = random take at the arm's own take rate (100 draws)",
+                "pass": "n_arm >= 3000 AND delta(arm - rule_always) >= +0.010 AND t >= the M13 point bar holdout_lock.bar_for(N).point_t_min "
+                        "(N = ledger read count at claim time, >= 33) AND delta(arm - control) >= +0.010",
+                "fail": "n_arm >= 3000 AND the 80% upper bound delta + 1.2816 x se < +0.010 (the held-out evidence EXCLUDES the dev floor)",
+                "indeterminate": "n_arm < 3000, OR n_arm >= 3000 with neither PASS nor FAIL (the window cannot decide at its power); R1 stays open, "
+                                 "this window is NOT re-read"}
+
+
+def holdout_verdict(diffs: dict, bar: dict, rule: dict = HOLDOUT_RULE) -> tuple[str, str]:
+    """The registered held-out rule as a pure function: PASS / FAIL / INDETERMINATE and the reason, from the two paired diffs and the
+    M13 bar the ledger returned at claim time."""
+    base, ctl = diffs["vs_base"], diffs["vs_control"]
+    n = int(base.get("n_a") or 0)
+    if n < rule["min_n"] or base.get("delta") is None:
+        return "indeterminate", f"arm n {n} < {rule['min_n']} (or no delta); the window is spent"
+    tmin = float(bar["point_t_min"])
+    t = base.get("t")
+    ok = {"delta": base["delta"] >= rule["min_delta_r"], "t": t is not None and t >= tmin,
+          "control": ctl.get("delta") is not None and ctl["delta"] >= rule["min_delta_r"]}
+    why = (f"delta {base['delta']:+.4f} (need >= {rule['min_delta_r']:+.3f}), t {t if t is None else round(t, 3)} (need >= {tmin} at N={bar['n_tries']}), "
+           f"vs control {ctl.get('delta') if ctl.get('delta') is None else round(ctl['delta'], 4)} (need >= {rule['min_delta_r']:+.3f}), n {n}")
+    if all(ok.values()):
+        return "pass", why
+    se = base.get("se_week_clustered")
+    if se is not None and base["delta"] + 1.2816 * se < rule["min_delta_r"]:
+        return "fail", why + f"; 80% upper bound {base['delta'] + 1.2816 * se:+.4f} < {rule['min_delta_r']:+.3f}"
+    return "indeterminate", why + "; neither PASS nor an 80%-upper-bound FAIL (underpowered window)"
+
+
+def run_holdout_meta(tab: pd.DataFrame, unit: str, reader: str, ledger: Path | None = None) -> dict:
+    import holdout_lock as HL
+    a = pd.Timestamp(M.HOLDOUT_START, tz="UTC")
+    b = pd.Timestamp(HOLDOUT_END, tz="UTC") + pd.Timedelta(days=1)
+    test = tab[(tab.ts >= a) & (tab.ts < b - pd.Timedelta(hours=M.HORIZON_H + 1))]
+    train = M.purge_train(tab[tab.ts < a], a)
+    # the fit reads TRAIN rows only and the test FEATURES only (no held-out outcome); the read is claimed BEFORE any outcome is touched
+    proba = meta_take_proba(train, test, linear=False)
+    claim = HL.claim_read(f"ENTRY-v1-{unit}", M.HOLDOUT_START, HOLDOUT_END, unit, reader, ledger or HL.LEDGER,
+                          train_end=str((a - pd.Timedelta(days=1)).date()))
+    side_te = test.ret_168.to_numpy() > 0
+    ones = np.ones(len(test))
+    rule_l, rule_s = np.where(side_te, ones, -np.inf), np.where(~side_te, ones, -np.inf)
+    seq = Seq(test)
+    take = proba > META_P
+    rate = float(take.mean()) if len(take) else 0.0
+    rng = np.random.default_rng(SEED)
+    tk = {"rule_always": seq.run(rule_l, rule_s),
+          "arm": seq.run(np.where(take, rule_l, -np.inf), np.where(take, rule_s, -np.inf))}
+    tk["control"] = pd.concat([seq.run(np.where(r, rule_l, -np.inf), np.where(r, rule_s, -np.inf))
+                               for r in (rng.random(len(take)) < rate for _ in range(DRAWS))], ignore_index=True)
+    diffs = {"vs_base": M.arm_diff(tk["arm"], tk["rule_always"]), "vs_control": M.arm_diff(tk["arm"], tk["control"])}
+    v, why = holdout_verdict(diffs, claim["bar"])
+    q = lambda df: {str(k): round(float(g.net_r.mean()), 4) for k, g in df.groupby(pd.to_datetime(df.ts, utc=True).dt.to_period("Q"))}  # noqa: E731
+    return {"arm": HOLDOUT_ARM, "diffs": diffs, "verdict": v, "why": why, "n": diffs["vs_base"]["n_a"], "rule": HOLDOUT_RULE,
+            "holdout_claim": claim, "take_rate": rate, "n_train_rows": int(len(train)), "n_test_rows": int(len(test)),
+            "descriptive_by_quarter": {"arm": q(tk["arm"]), "rule_always": q(tk["rule_always"])},
+            "populations": {"chose_the_arm": f"dev folds {M.DEV_FOLDS[0]}..{M.HOLDOUT_START}", "grades_it": f"{M.HOLDOUT_START}..{HOLDOUT_END}"}}
+
+
+def meta_train_prevalence(train: pd.DataFrame) -> float:
+    """Share of TRAIN rows whose RULE side nets > 0 (the label meta_take_proba fits): the threshold of the R1b arm."""
+    side_tr = train.ret_168.to_numpy() > 0
+    return float((np.where(side_tr, train.net_long.to_numpy(), train.net_short.to_numpy()) > 0).mean())
+
+
 SPLIT_RULE = {"id": "RULE-ML-ENTRY-FIX-ARMS-20261124", "noninferiority_margin_r": 0.0068, "min_t": 2.0, "min_bars": 3000,
               "max_dd_ratio": 0.7, "min_folds_sharpe_better": 5}
 
@@ -588,6 +748,30 @@ def clf_predict(train: pd.DataFrame, test: pd.DataFrame, n_jobs: int | None = No
     return out[0], out[1], info
 
 
+def weekly_series(cat: dict[str, pd.DataFrame]) -> dict:
+    """Per-configuration per-ISO-week SUM of net R (the T x N matrix PBO/CSCV needs; design
+    docs/research/measure-read-ledger-pbo-design-2026-11-28.md § 4, row MEASURE-READ-LEDGER-PBO).
+
+    One column per taken-trade set in ``cat`` that is ONE configuration. Pooled random-control draws
+    (``control``, DRAWS concatenated) are not a configuration and are left out. Week = ISO week of the
+    entry ``ts`` (the se_week_clustered unit). A week where a configuration took no trade is 0.0 R,
+    stated in ``zero_fill``; a configuration absent from the run is absent, never zero-filled."""
+    cols = {k: v for k, v in cat.items() if k != "control" and isinstance(v, pd.DataFrame) and "net_r" in v and "ts" in v}
+    weeks: set[str] = set()
+    per: dict[str, pd.Series] = {}
+    for k, v in cols.items():
+        ts = pd.to_datetime(v["ts"], utc=True)
+        iso = ts.dt.isocalendar()
+        key = iso["year"].astype(str) + "-W" + iso["week"].astype(str).str.zfill(2)
+        per[k] = v["net_r"].groupby(key.to_numpy()).sum()
+        weeks |= set(per[k].index)
+    order = sorted(weeks)
+    return {"schema": "weekly_net_r/1", "period": "iso_week_of_entry", "zero_fill": "a week with no trade for a config is 0.0",
+            "configs": sorted(per), "weeks": order,
+            "matrix": {k: [round(float(per[k].get(w, 0.0)), 6) for w in order] for k in sorted(per)},
+            "n_trades": {k: int(len(cols[k])) for k in sorted(per)}}
+
+
 def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs: int | None = None, folds_lim: int | None = None) -> dict:
     bounds = [pd.Timestamp(x, tz="UTC") for x in M.DEV_FOLDS] + [pd.Timestamp(M.HOLDOUT_START, tz="UTC")]
     dev = tab[tab.ts < bounds[-1]]
@@ -614,6 +798,38 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
             tk["short_only"] = seq.run(np.full(len(pl), -np.inf), ps)
             tk["long_tau_020"] = seq.run(np.where(pl > 0.20, pl, -np.inf), ps)
             info |= {"mute_rate_of_long_candidates": rate, "rows_in_mute_cell": float(mute.mean())}
+        elif arm in META_ARMS:
+            side_te = test.ret_168.to_numpy() > 0
+            ones = np.ones(len(test))
+            rule_l, rule_s = np.where(side_te, ones, -np.inf), np.where(~side_te, ones, -np.inf)
+            tk["rule_always"] = seq.run(rule_l, rule_s)
+            proba = meta_take_proba(train, test, linear=arm != "meta_rule_gbdt")
+            thr = meta_train_prevalence(train) if arm == META_BASE_ARM else META_P
+            take = proba > thr
+            tk["arm"] = seq.run(np.where(take, rule_l, -np.inf), np.where(take, rule_s, -np.inf))
+            rate = float(take.mean()) if len(take) else 0.0
+            tk["control"] = pd.concat([seq.run(np.where(r, rule_l, -np.inf), np.where(r, rule_s, -np.inf))
+                                       for r in (rng.random(len(take)) < rate for _ in range(DRAWS))], ignore_index=True)
+            info |= {"take_rate": rate, "rule_long_share": float(side_te.mean()), "take_threshold": float(thr),
+                     "proba_max": float(np.max(proba)) if len(proba) else None, "proba_median": float(np.median(proba)) if len(proba) else None}
+        elif arm in XS_ARMS:
+            # train-only sign of the raw ret_24 baseline (momentum +1 / reversal -1), chosen on the TRAIN book's net R
+            tr_mom = xs_book(train, train.ret_24.to_numpy())
+            sign = 1.0 if (tr_mom.net_r.sum() if len(tr_mom) else 0.0) >= 0 else -1.0
+            tk["xs_baseline"] = xs_book(test, sign * test.ret_24.to_numpy())
+            tk["arm"] = xs_book(test, xs_scores(train, test, ridge=arm == "xs_rank_ridge"))
+            tk["control"] = pd.concat([xs_book(test, rng.random(len(test))) for _ in range(DRAWS)], ignore_index=True)
+            info |= {"baseline_sign": sign, "book_bars": int(tk["arm"].ts.nunique()) if len(tk["arm"]) else 0}
+        elif arm == "long_trend_gate":
+            # P2-PR1125-D3 (registered 2026-11-28, RQ-20261128-d3e1-01): a LONG is taken only when the symbol's own 4h
+            # trend is aligned (ret_72 > 0: the trailing ~18 four-hour bars are up); shorts unchanged. Control: the same
+            # share of long candidates muted at random (as long_mute), so the arm must beat muting that many arbitrary longs.
+            mute = ~(test.ret_72.to_numpy() > 0)
+            cand = (pl >= ps) & (pl > TAU)
+            rate = float(mute[cand].mean()) if cand.any() else 0.0
+            tk["arm"] = seq.run(np.where(mute, -np.inf, pl), ps)
+            tk["control"] = pd.concat([seq.run(np.where(rng.random(len(pl)) < rate, -np.inf, pl), ps) for _ in range(DRAWS)], ignore_index=True)
+            info |= {"mute_rate_of_long_candidates": rate, "rows_trend_not_aligned": float(mute.mean())}
         elif arm == "regime_heads":
             up_tr = train.btc_ret168.to_numpy() >= 0
             up_te = test.btc_ret168.to_numpy() >= 0
@@ -820,7 +1036,8 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         folds.append(info)
         print(json.dumps({"fold": info["test_start"]} | {k: (info[k]["all"]["n"], info[k]["all"]["mean_net_r"]) for k in tk}), flush=True)
     cat = {k: pd.concat(v, ignore_index=True) for k, v in pooled.items()}
-    res = {"arm": arm, "folds": folds, "pooled": {k: M.split_by_side(v) | {"bar_risk": M.bar_risk(v)} for k, v in cat.items()}}
+    res = {"arm": arm, "folds": folds, "pooled": {k: M.split_by_side(v) | {"bar_risk": M.bar_risk(v)} for k, v in cat.items()},
+           "_series": weekly_series(cat)}
     if arm in ("bar_split", "rsz_xwide"):
         base = cat["base"] if arm == "bar_split" else cat["fixed"]
         w = np.concatenate([e[1] for e in extra])
@@ -840,7 +1057,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         res |= {"diffs": {"split_vs_base_per_1R": d}, "bar_sharpe": sh, "drawdown": dd, "folds_sharpe_better": folds_sh,
                 "verdict": v, "why": why, "n": len(bb), "rule": SPLIT_RULE if arm == "bar_split" else RSZ_RULE}
         return res
-    ref = "uniform" if arm == "rsw_xwide_h48" else ("fixed" if arm in ("volsl_retrain", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose") else "base")      # rsw: the one factor is the weighting, so the comparator is the same recipe unweighted
+    ref = "rule_always" if arm in META_ARMS else "xs_baseline" if arm in XS_ARMS else "uniform" if arm == "rsw_xwide_h48" else ("fixed" if arm in ("volsl_retrain", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose") else "base")      # rsw: the one factor is the weighting, so the comparator is the same recipe unweighted
     diffs = {"vs_base": M.arm_diff(cat["arm"], cat[ref]), "vs_control": M.arm_diff(cat["arm"], cat["control"])}
     if arm == "rsw_xwide_h48":
         diffs["uniform_vs_registered_base"] = M.arm_diff(cat["uniform"], cat["base"])
@@ -848,9 +1065,10 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         diffs["control_alt_vs_base_bracket"] = M.arm_diff(cat["control"], cat["control_base_bracket"])
     fb, yearly, ys = years_and_folds(cat, folds, "arm", ref)
     ctl_gates = arm not in ("sl_wide", "sl_wide_retrain", "sl_xwide_retrain", "sl_xwide_h48_retrain", "volsl_retrain", "lim_fallback", "h8_retrain")
-    v, why = M.lever_verdict(diffs, fb, ys, rule=LEVER, control="vs_control" if ctl_gates else None)
+    rule = META_RULE if arm in META_ARMS + XS_ARMS else LEVER
+    v, why = M.lever_verdict(diffs, fb, ys, rule=rule, control="vs_control" if ctl_gates else None)
     res |= {"diffs": diffs, "folds_better": fb, "n_folds": len(folds), "yearly_delta": yearly, "years_positive": ys,
-            "verdict": v, "why": why, "n": diffs["vs_base"]["n_a"], "rule": LEVER, "control_gates": ctl_gates}
+            "verdict": v, "why": why, "n": diffs["vs_base"]["n_a"], "rule": rule, "control_gates": ctl_gates}
     return res
 
 
@@ -942,6 +1160,8 @@ def main(argv=None) -> int:
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--run-date", default="2026-11-22")
     ap.add_argument("--folds", type=int, default=None, help="diagnostic only: first N dev folds (never for a registered read)")
+    ap.add_argument("--emit-series", action="store_true",
+                    help="also write <out>/series.json: per-config per-ISO-week net R (the PBO/CSCV input); off by default")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -958,8 +1178,17 @@ def main(argv=None) -> int:
     fetch_report = R.fetch_through(cache, M.universe(), R.plan(date.fromisoformat(a.run_date))) if a.fetch else None
     data_fp = cache_fingerprint(cache, M.universe(), fetch_report)
     tab, alt = build(cache, a.arm)
-    res = run_arm(tab, a.arm, alt, folds_lim=a.folds)
-    pop = (f"registered recipe refit per dev fold {M.DEV_FOLDS[0]}..{M.HOLDOUT_START} (60-perp frozen universe, {tab.symbol.nunique()} symbols, "
+    if a.arm == HOLDOUT_ARM:
+        res = run_holdout_meta(tab, a.unit or "unregistered-run", "lane ML-PRIMARY (research-script-run)")
+    else:
+        res = run_arm(tab, a.arm, alt, folds_lim=a.folds)
+    series = res.pop("_series", None)
+    if a.emit_series and series is not None:
+        (out / "series.json").write_text(json.dumps(series | {"arm": a.arm, "unit": a.unit}) + "\n")
+    pop = (f"gbdt meta arm trained on rows before {M.HOLDOUT_START} (purged), scored ONCE on the sealed window {M.HOLDOUT_START}..{HOLDOUT_END} "
+           f"(60-perp frozen universe, {tab.symbol.nunique()} symbols, {len(tab)} rows); dev folds chose the arm, this window grades it"
+           if a.arm == HOLDOUT_ARM else
+           f"registered recipe refit per dev fold {M.DEV_FOLDS[0]}..{M.HOLDOUT_START} (60-perp frozen universe, {tab.symbol.nunique()} symbols, "
            f"{len(tab)} rows), tau {TAU}, net R fee {M.FEE_BPS}+slip 3+funding 1 bps/8h, week-clustered se; arm {a.arm}"
            + (f"; DIAGNOSTIC first {a.folds} folds only" if a.folds else ""))
     res |= {"data_fingerprint": data_fp, "schema": "ml_entry_fix_arms/1", "unit": a.unit, "git_sha": M._git_sha(), "population": pop, "elapsed_s": round(time.time() - t0),

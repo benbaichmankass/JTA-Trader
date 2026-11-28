@@ -87,3 +87,178 @@ def test_h8_retrain_relabels_on_the_registered_bracket_with_an_8h_time_stop(tmp_
     assert lab8["net_long"].notna().all() and len(lab8) == len(tab)
     assert lab8[["bars_long", "bars_short"]].max().max() <= 8
     assert lab24[["bars_long", "bars_short"]].max().max() > 8
+
+
+def test_score_band_cap_threshold_and_control_remove_the_same_count():
+    """CAP arms (lever `score_band_cap`): the cap is fitted on TRAIN predictions only, abstains above it, and the random control
+    removes exactly as many above-tau rows, so the arm is graded against blind removal of the same size."""
+    import numpy as np
+    import ml_decision_entry as M
+    rng = np.random.default_rng(0)
+    train_best = rng.normal(0.15, 0.1, 5000)
+    cap = M.cap_threshold(train_best, 0.10, 0.90)
+    above = train_best[train_best > 0.10]
+    assert abs(cap - np.quantile(above, 0.90)) < 1e-12
+    assert M.cap_threshold(np.full(10, 0.5), 0.10, 0.9) is None            # < 50 above tau -> no cap, arm == base
+    pl, ps = rng.normal(0.12, 0.1, 2000), rng.normal(0.12, 0.1, 2000)
+    cl, cs = M.capped(pl, ps, cap)
+    removed = np.isinf(cl) & np.isinf(cs)
+    assert removed.sum() == int((np.maximum(pl, ps) > cap).sum()) and removed.sum() > 0
+    assert not np.isinf(cl[~removed]).any()                                 # every other row untouched
+    rl, rs = M.random_capped(pl, ps, 0.10, cap, np.random.default_rng(1))
+    r_removed = np.isinf(rl) & np.isinf(rs)
+    assert r_removed.sum() == removed.sum()                                 # same count
+    assert (np.maximum(pl, ps)[r_removed] > 0.10).all()                     # drawn only from above-tau rows
+    assert M.capped(pl, ps, None)[0] is pl and M.random_capped(pl, ps, 0.1, None, np.random.default_rng(1))[0] is pl
+
+
+def test_cap_arms_are_on_the_cli_and_paired_with_their_random_control():
+    src = (REPO / "scripts/research/ml_decision_entry.py").read_text()
+    assert "*ARM_SPECS, *CAP_ARMS" in src
+    assert 'pairs[arm] = {"vs_base": "base", "vs_random": f"random_{arm}"}' in src
+
+
+def test_cap_arms_count_toward_the_sidak_family_bar():
+    """Three cap arms in one unit must be graded at the k=3 family bar (t >= 2.3909), not the single-arm 2.0."""
+    src = (REPO / "scripts/research/ml_decision_entry.py").read_text()
+    assert "k_new = sum(1 for x in arms if x in ARM_SPECS or x in CAP_ARMS" in src
+
+
+def test_calibration_maps_fit_on_the_slice_and_the_control_keeps_the_values():
+    """CAL arms (lever `calibration`): iso is monotone, bin10 returns per-decile means (may be non-monotone), and the control
+    bin10_perm uses the SAME decile means permuted (the remap's size without its information)."""
+    import numpy as np
+    import ml_decision_entry as M
+    rng = np.random.default_rng(0)
+    pred = rng.normal(0, 1, 4000)
+    real = np.where(pred > 1.3, -1.0, pred)                    # a losing top band: what the declared hypothesis describes
+    iso = M.calib_map(pred, real, "iso")
+    xs = np.linspace(-3, 3, 50)
+    assert (np.diff(iso(xs)) >= -1e-12).all()                  # monotone non-decreasing
+    b10 = M.calib_map(pred, real, "bin10")
+    assert b10(np.array([3.0]))[0] < b10(np.array([1.0]))[0]   # non-monotone: the top decile maps below the one under it
+    perm = M.calib_map(pred, real, "bin10_perm", np.random.default_rng(3))
+    grid = np.quantile(pred, np.linspace(0.05, 0.95, 10))
+    assert sorted(np.round(b10(grid), 10)) == sorted(np.round(perm(grid), 10))   # same values, different order
+
+
+def test_cal_arms_on_cli_paired_and_counted_in_the_family_bar():
+    src = (REPO / "scripts/research/ml_decision_entry.py").read_text()
+    assert "*CAP_ARMS, *CAL_ARMS]" in src
+    assert 'pairs["cal_bin10"] = {"vs_base": "base", "vs_random": "random_cal_bin10"}' in src
+    assert "or x in CAL_ARMS)" in src
+
+
+def test_exit_head_threshold_arms_change_only_tau():
+    """THRESHOLD arms (lever `threshold` on ml-exit-head-donchian-1h): champion target and features, tau replaced."""
+    import exit_head_label_bakeoff as L
+    assert L.arm_shape("holding_pays") == L.SHAPE
+    for arm, tau in L.THRESHOLD_ARMS.items():
+        s = L.arm_shape(arm)
+        assert s["tau"] == tau and {k: v for k, v in s.items() if k != "tau"} == {k: v for k, v in L.SHAPE.items() if k != "tau"}
+        rows = [{"holding_pays": 1}, {"holding_pays": 0}]
+        assert L.with_target(rows, arm) is rows                     # the champion's target, unchanged
+
+
+def test_weekly_series_matrix():
+    """--emit-series: per-config per-ISO-week net R sums; control draws excluded; empty week zero-filled."""
+    import pandas as pd
+
+    import ml_entry_fix_arms as A
+    cat = {
+        "base": pd.DataFrame({"ts": pd.to_datetime(["2025-01-06", "2025-01-07", "2025-01-20"], utc=True), "net_r": [1.0, -0.5, 2.0]}),
+        "arm": pd.DataFrame({"ts": pd.to_datetime(["2025-01-06"], utc=True), "net_r": [0.25]}),
+        "control": pd.DataFrame({"ts": pd.to_datetime(["2025-01-06"], utc=True), "net_r": [9.0]}),
+    }
+    s = A.weekly_series(cat)
+    assert s["configs"] == ["arm", "base"]
+    assert s["weeks"] == ["2025-W02", "2025-W04"]
+    assert s["matrix"]["base"] == [0.5, 2.0]
+    assert s["matrix"]["arm"] == [0.25, 0.0]
+    assert s["n_trades"] == {"arm": 1, "base": 3}
+
+
+def _meta_frames(n=4000, seed=7):
+    import numpy as np
+    import pandas as pd
+
+    import ml_decision_entry as M
+    rng = np.random.default_rng(seed)
+    df = pd.DataFrame({f: rng.normal(size=n) for f in M.FEATURES})
+    df["ts"] = pd.date_range("2022-01-01", periods=n, freq="h", tz="UTC")
+    # planted: the rule side's net R is positive iff the first feature is high (a learnable take/skip signal)
+    edge = np.where(df[M.FEATURES[0]] > 0, 0.5, -0.5) + rng.normal(scale=0.5, size=n)
+    df["net_long"], df["net_short"] = edge, edge
+    return df.iloc[: n // 2].reset_index(drop=True), df.iloc[n // 2:].reset_index(drop=True)
+
+
+def test_meta_take_proba_learns_a_planted_take_signal_linear_and_gbdt():
+    """ML-ENTRY-REDESIGN R1: the model decides take/skip on the RULE side; a planted signal must be found by both families."""
+    import ml_decision_entry as M
+    import ml_entry_fix_arms as A
+    tr, te = _meta_frames()
+    want = te[M.FEATURES[0]].to_numpy() > 0
+    for linear in (True, False):
+        p = A.meta_take_proba(tr, te, linear=linear)
+        assert p.shape == (len(te),) and ((p > A.META_P) == want).mean() > 0.8, linear
+    assert {"meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base"} <= set(A.ARMS)
+    assert "meta_rule_linear_base" in A.META_ARMS
+    prev = A.meta_train_prevalence(tr)
+    assert 0.0 < prev < 1.0
+    # a base rate below 0.5 puts the R1b threshold under the fixed 0.5: the take set can only grow, never shrink
+    assert (prev < A.META_P) == bool(prev < 0.5)
+    assert A.META_RULE["min_delta_r"] == 0.010 and A.META_RULE["min_t"] == 2.24
+
+
+def test_xs_book_is_market_neutral_and_ridge_finds_a_planted_cross_sectional_signal():
+    """ML-ENTRY-REDESIGN R2: daily long top-k / short bottom-k; a planted relative signal must lift the book over random."""
+    import numpy as np
+    import pandas as pd
+
+    import ml_decision_entry as M
+    import ml_entry_fix_arms as A
+    rng = np.random.default_rng(3)
+    days, syms = 120, [f"S{i}" for i in range(30)]
+    rows = []
+    for d in range(days):
+        ts = pd.Timestamp("2023-01-01", tz="UTC") + pd.Timedelta(days=d)
+        mkt = rng.normal(scale=1.0)                                    # common market move: cancels in a neutral book
+        for s in syms:
+            f = {c: rng.normal() for c in M.FEATURES}
+            rel = 0.4 * f[M.FEATURES[0]] + rng.normal(scale=0.5)       # planted relative edge on feature 0
+            rows.append({**f, "ts": ts, "symbol": s, "net_long": mkt + rel, "net_short": -mkt - rel,
+                         "gross_long": mkt + rel, "gross_short": -mkt - rel, "cost_long": 0.0, "cost_short": 0.0})
+    df = pd.DataFrame(rows)
+    tr, te = df[df.ts < df.ts.min() + pd.Timedelta(days=60)], df[df.ts >= df.ts.min() + pd.Timedelta(days=60)]
+    book = A.xs_book(te, A.xs_scores(tr, te, ridge=True))
+    per_bar = book.groupby("ts").size()
+    assert (per_bar == 2 * A.XS_K).all() and set(book.side) == {"long", "short"}
+    rnd = A.xs_book(te, rng.random(len(te)))
+    assert book.net_r.sum() > rnd.net_r.sum() + 5.0                    # the model book beats a random book
+    assert {"xs_rank_ridge", "xs_rank_gbdt"} <= set(A.ARMS)
+
+
+def test_long_trend_gate_arm_is_registered():
+    """P2-PR1125-D3 (RQ-20261128-d3e1-01): longs only when the symbol's ret_72 > 0, shorts unchanged; random-mute control."""
+    import ml_entry_fix_arms as A
+    assert "long_trend_gate" in A.ARMS
+    src = (REPO / "scripts/research/ml_entry_fix_arms.py").read_text()
+    body = src[src.index('elif arm == "long_trend_gate"'):src.index('elif arm == "regime_heads"')]
+    assert "test.ret_72" in body and 'tk["control"]' in body and "seq.run(np.where(mute, -np.inf, pl), ps)" in body
+
+
+def test_r1c_holdout_verdict_is_the_registered_rule_and_fails_closed():
+    """RQ-20261128-a1e0-04: PASS needs n >= 3000, delta >= +0.010, t >= the M13 point bar at N, delta vs control >= +0.010; FAIL needs the
+    80% upper bound below +0.010; anything else is INDETERMINATE (an underpowered window never reads as a kill)."""
+    import ml_entry_fix_arms as A
+    import holdout_lock as HL
+    bar = HL.bar_for(33)
+    d = lambda n, dl, t, c, se=0.01: {"vs_base": {"n_a": n, "delta": dl, "t": t, "se_week_clustered": se}, "vs_control": {"delta": c}}   # noqa: E731
+    assert A.holdout_verdict(d(5000, 0.020, 2.5, 0.02), bar)[0] == "pass"
+    assert A.holdout_verdict(d(5000, 0.020, 2.0, 0.02, se=0.04), bar)[0] == "indeterminate"   # t short, upper bound still above +0.010
+    assert A.holdout_verdict(d(5000, -0.030, -3.0, -0.02), bar)[0] == "fail"                  # 80% upper bound -0.0172 < +0.010
+    assert A.holdout_verdict(d(5000, 0.009, 0.9, 0.02), bar)[0] == "indeterminate"
+    assert A.holdout_verdict(d(5000, 0.020, 3.0, 0.005), bar)[0] == "indeterminate"            # does not beat the random take, not excluded
+    assert A.holdout_verdict(d(2999, 0.050, 9.0, 0.05), bar)[0] == "indeterminate"            # n floor
+    assert A.holdout_verdict(d(5000, None, None, None), bar)[0] == "indeterminate"
+    assert A.HOLDOUT_ARM in A.ARMS and A.HOLDOUT_RULE["min_delta_r"] == 0.010 and A.HOLDOUT_END == "2026-11-20"

@@ -1,13 +1,13 @@
 id: RQ-20261125-0838-05
-title: 'CONFIRMATION of the qqq_pullback_1h long-only side filter (bd30-02 PASS, +11.2R over bidirectional on 2019..2026): does it hold on 2013-01..2018-12, a window
+title: 'CONFIRMATION of the qqq_pullback_1h long-only side filter (bd30-02 PASS, +11.2R over bidirectional on 2019..2026): does it hold on 2017-03-15..2018-12-31, a window
   the discovery never saw?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
 kind: experiment
-question: Same leg, arms (A= declared bidirectional, SL=--side-filter=long), cost stack and bars as bd30-02; window 2013-01-01..2018-12-31 (pre-discovery in-hand
-  Dukascopy history, 6 calendar folds). Does SL beat A?
+question: Same leg, arms (A= declared bidirectional, SL=--side-filter=long), cost stack and bars as bd30-02; window 2017-03-15..2018-12-31 (pre-discovery Dukascopy history, whose first QQQ 1h bar is
+  2017-03-01, so 2013-2016 does not exist; 6 calendar folds). Does SL beat A?
 why_this_matters: Decides whether the short half of qqq_pullback_1h is worth keeping on the road to real money (the record says it loses gross and net) and whether
   the SPY long-only lead generalises to a second index ETF. On PASS the follow-up is a confirmation on the other disjoint QQQ window (2025-06+ record window is NOT
   disjoint from this one; use the QQQM series bd30-01) and the Tier-3 declare proposal for the manager; on FAIL the direction family on this leg is closed for this
@@ -81,9 +81,9 @@ run:
   - --arm
   - SL=--side-filter=long
   - --days
-  - '5110'
+  - '3700'
   - --start
-  - '2013-01-01'
+  - '2017-03-15'
   - --end
   - 2018-12-31 23:59
   - --non-crypto-source
@@ -123,18 +123,16 @@ related:
 - research/levers/qqq_pullback_1h.yaml
 - research/levers/spy_pullback_1h.yaml
 - RQ-20261124-bd30-02
-last_dispatched_at: '2026-11-26T01:24:57+00:00'  # re-armed 2026-11-26 by ML-PRIMARY research-ops pass: 3 runs producer_failed with 'empty window' -- exit_lever_ablation fetches --days back from TODAY, so --days 2200 never reached --start; --days raised to 5110 (covers --start + 30 d). Rule, arms and window unchanged. Dukascopy depth before 2019 is unverified for the 0838 units: an empty window again is a data-depth finding, not a verdict
+last_dispatched_at: '2026-11-28T16:00:21+00:00'  # re-armed 2026-11-28 (28c 11:46Z, RESEARCH-NO-WAIT-FOR-DATA): the 11-26 re-arm left a timestamp here, so the retry cap kept it parked; window moved onto data that exists (MEASURED 2026-11-28 by ML-PRIMARY (scripts/ops/fetch_backtest_candles.py --source dukascopy --interval 60): QQQ 1h first bar 2017-03-01, SPY 1h first bar 2017-02-16; nothing earlier exists on this source (yfinance serves ~730 d of 1h)). Rule, arms and bars unchanged; the start moved from 2013-01-01 to 2017-03-15, still before the 2019-01 discovery window. n may fall under the floor of 39, which reads INDETERMINATE by rule
+rearmed_at: '2026-11-28T12:30:00+00:00'
 grading:
   attested: RULE-RQ20261125083805-LONGONLY-CONFIRM
   auto: true
   decision_rule_id: RULE-RQ20261125083805-LONGONLY-CONFIRM
   evidence:
-  - research/results/RQ-20261125-0838-05/45718620098.jsonl
-  - research/results/RQ-20261125-0838-05/45732334396.jsonl
-  - research/results/RQ-20261125-0838-05/45733684561.jsonl
-  graded_at: '2026-11-26'
+  - research/results/RQ-20261125-0838-05/46155465460.jsonl
+  graded_at: '2026-11-28'
   grader: scripts/research/queue_grade.py
-  needs_review: true
-  reason: 'read_state not unanimously measured: [''producer_failed'']'
-  rows: 4
-  verdict: null
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  verdict: pass

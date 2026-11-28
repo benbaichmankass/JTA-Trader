@@ -1,0 +1,123 @@
+# Authored 2026-11-28 by lane INFRA-BUILD-20261128 (row NO-WAIT-HAND-BUILDS, item 2): the no-wait twin of RQ-20261108-98e3-13. Rule UNCHANGED. Gates this adds or changes: none.
+id: RQ-20261128-7e69-05
+title: 'ENTRY-EQ frozen 5-seed structure ensemble (tau 0.25) SYMBOL-HOLDOUT read: liquid ETFs OUTSIDE the 173-ETF training pool, scored on the 2025-07-15..2026-10-31
+  window, never trained on'
+status: done
+cadence: once
+theme: ml_health
+roadmap:
+- L-ML-MECE
+priority: 1
+kind: experiment
+practice_precedent: 'M13 (docs/reference/trading-and-model-practice-principles.md): the confirming population is loaded by no training path; here it is disjoint by SYMBOL
+  rather than by time (operator 2026-11-28: no research waits months for data; operator 2026-11-04: an ML trades the whole population its registered pooled test passed on).'
+question: 'RQ-20261107-98e3-06 passed (n 207, mean net R +0.4922) on the pool and RQ-20261108-98e3-13 waits to 2027-04 for post-2026-10-31 bars. The SAME frozen model (config B,
+  mean of 5 pinned LightGBM fits at seeds 1-5 refit on rows <= 2025-06-30, purge 10 d, structure exit pivot=5;sl_only, SL 2 / TP 3 ATR14, same costs) is scored ONCE at the fixed
+  tau 0.25 on decisions closing 2025-07-15..2026-10-31 for ETFs that were never in the pool and never in training (EXTRA_RULE: active tradable us_equity ETFs outside the pool
+  with median daily dollar volume >= 50 M USD over 2025-01-01..2025-06-30). Cross-sectional features are measured against the POOL''s values at each bar. Does it earn?'
+why_this_matters: 'The forward read needs five months of new bars; a symbol holdout needs none. A PASS on ETFs the model never saw is evidence the edge is not a property of the 173 chosen
+  names; a FAIL says the pool read was selection on the pool. Either is evidence for the Tier-3 decision on a Stage-1 testing leg, weighed with the forward read when it lands.'
+power:
+  expected_n: 60
+  min_detectable_effect: 0.33
+  effect_units: metric
+  sd: 1.09
+  design: one_sample
+  alpha: 0.1
+  power: 0.8
+  basis: 'ESTIMATE: the pool read gave ~13 trades/month on 173 ETFs; the extra population size is not known until the run (it is a function of EXTRA_RULE), so n is reported and the
+    rule keeps its n >= 60 floor; below it the verdict is INDETERMINATE, not a result.'
+  feasibility:
+    source: none
+    accrual_basis: Historical Alpaca 1h RTH bars (read-only paper key); nothing accrues.
+decision_rule:
+  id: RULE-RQ20261128-7E69-05-ENS-SYMBOL-HOLDOUT
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  statistic: 'scripts/research/ml_entry_equity.py forward --extra-symbols auto --fwd-start 2025-07-15 --fwd-end 2026-10-31 --tau 0.25 --ensemble-seeds 1,2,3,4,5 --dev-oof-mean 0.1323
+    --min-mean 0.10 --min-n 60 --lb-z 1.2816: pooled restricted-long mean net R per decision over the EXTRA symbols only, n, n_symbols, iid se (month-clustered se reported).'
+  rule: 'UNCHANGED from RULE-RQ20261108-98e3-13-ENS-FORWARD: INDETERMINATE IF pooled n < 60. Otherwise PASS IF (a) mean net R >= +0.10 AND (b) mean - 1.2816 x iid se > 0 AND (c) the dev
+    OOF mean of tau 0.25 (+0.1323) > 0. FAIL otherwise. Thresholds never change after any result.'
+  what_it_does_not_do: No retraining on the extra symbols, no tau or config change, no export, no order, no roster change. Says nothing about the forward window (RQ-20261108-98e3-13 keeps it).
+  min_n: 60 pooled decisions
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 60
+  confidence: 0.2
+  basis: 'stand-in: the operator goal (an ML decision maker live on the Alpaca book); not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 8.0
+  est_minutes: 180
+  why_runner: Alpaca market data (read-only, paper key) + LightGBM fits; the 173-pool re-fetch plus the extra symbols' 1h bars.
+  basis: 'ESTIMATE: a41f-01 took 25 min for 173 ETFs of 1h bars; the extra population adds its own bars and the 5 fits ~15-30 min.'
+run:
+  workflow: research-script-run.yml
+  command:
+  - python3
+  - scripts/research/ml_entry_equity.py
+  - forward
+  - --cache
+  - /tmp/ml_entry_equity
+  - --out
+  - '{out_dir}'
+  - --unit
+  - '{unit}'
+  - --where
+  - research-script-run
+  - --tau
+  - '0.25'
+  - --ensemble-seeds
+  - 1,2,3,4,5
+  - --dev-oof-mean
+  - '0.1323'
+  - --min-mean
+  - '0.10'
+  - --min-n
+  - '60'
+  - --lb-z
+  - '1.2816'
+  - --fwd-start
+  - '2025-07-15'
+  - --fwd-end
+  - '2026-10-31'
+  - --extra-symbols
+  - auto
+  - --rule-id
+  - RULE-RQ20261128-7E69-05-ENS-SYMBOL-HOLDOUT
+  - --registered-at
+  - '2026-11-28'
+  timeout_minutes: 330
+  inputs:
+    research_unit: RQ-20261128-7e69-05
+ml_consumer:
+  consumer: ML-ENTRY-EQUITY-NATIVE
+  decision: whether a Tier-3 Stage-1 testing leg for the structure ensemble on alpaca_paper is justified by symbols outside the training pool
+  legs:
+  - iaum_pullback_1d
+intervention_controls:
+  not_applicable: a frozen-model scoring read (no bracket or stop action is tested)
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261108-98e3-13
+- RQ-20261107-98e3-06
+- scripts/research/ml_entry_equity.py
+- NO-WAIT-HAND-BUILDS
+population: 'EXTRA_RULE (scripts/research/ml_entry_equity.py): active, tradable us_equity ETFs (nasdaqtraded ETF=Y) NOT in the registered POOL_RULE pool (sha256 e9702661...), median daily dollar volume >= 50 M USD over 2025-01-01..2025-06-30.'
+last_dispatched_at: '2026-11-28T16:00:12+00:00'
+grading:
+  attested: RULE-RQ20261128-7E69-05-ENS-SYMBOL-HOLDOUT
+  auto: true
+  decision_rule_id: RULE-RQ20261128-7E69-05-ENS-SYMBOL-HOLDOUT
+  evidence:
+  - research/results/RQ-20261128-7e69-05/46144128054.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  verdict: pass

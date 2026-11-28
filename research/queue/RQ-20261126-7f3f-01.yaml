@@ -123,3 +123,17 @@ blocked_by: '(1) #29052 deployed on the trader (the live artifact carries fc_pha
   with scripts/ml/build_forecasts.py at or after a9f4e19350; (3) a fresh snapshot committed at comms/live_parity/vol_featdiff_post_stride/BTCUSDT_shadow.jsonl from
   GET /api/diag/log_file?name=shadow_predictions&grep=btc-regime-15m-lgbm-fc-pcv-v2, rows AFTER the deploy only (README.json with source, fetched_at, first/last,
   as 7f3d-01''s). Owner ML-PRIMARY; pipeline item filed.'
+last_dispatched_at: '2026-11-28T18:16:39+00:00'
+grading:
+  attested: RULE-RQ-20261126-7f3f-01-FEATDIFF
+  auto: true
+  decision_rule_id: RULE-RQ-20261126-7f3f-01-FEATDIFF
+  evidence:
+  - research/results/RQ-20261126-7f3f-01/46174275188.jsonl
+  - research/results/RQ-20261126-7f3f-01/46174993165.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  needs_review: true
+  reason: 'read_state not unanimously measured: [''producer_failed'']'
+  rows: 2
+  verdict: null

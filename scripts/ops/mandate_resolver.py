@@ -25,7 +25,7 @@ evidence yet". The operator's ruling is the fix:
     "either we have enough data to decide, or we don't and then getting that
     data becomes a task which needs to happen so that a decision can be made"
 
-So there are three verdicts, never two:
+So there are three verdicts, never two (plus, for S2 -> S1 ONLY, ``REPLACEMENT-SEARCH``: see below):
 
   ``FIRE``        every clause read a DECISIVE measurement, and all of them
                   passed. Act -- open the PR the proposal names.
@@ -243,6 +243,24 @@ MIRROR_DIR_REL = "comms/mandate_evidence/mirror_window"
 FIRINGS_DIR_REL = "comms/mandate_firings"
 
 FIRE, REFUSE, NEEDS_DATA = "FIRE", "REFUSE", "NEEDS-DATA"
+#: A FOURTH verdict, S2 -> S1 only (operator amendment of MD-DEMOTE-S2-S1, 2026-11-28 ~09:40Z, popup "Amend: never the sole
+#: incumbent (Recommended)", from the operator's rule "we have to have something live for each decision. So if there's not a better
+#: option yet, then we don't demote"): the demotion evidence HOLDS, but the leg is the SOLE tested incumbent of an ML decision step
+#: with no passed replacement. Nothing is demoted; a replacement search starts and the operator is alerted. Like NEEDS_DATA it is
+#: NEVER a FIRE: every consumer gates on `verdict != FIRE`, so it can never edit a roster. Ordinary strategy legs keep auto-demotion.
+REPLACEMENT_SEARCH = "REPLACEMENT-SEARCH"
+
+#: Where the incumbents of the ML decision steps are recorded (one source: the iterative ML dev plan, which already names every
+#: model's slot D1-D10, stage, books and consumer legs). No second hand-written list.
+ML_PLAN_REL = "docs/plans/ml-dev-plan.yaml"
+#: Decision slots whose MODEL IS THE LEG: the model originates the trades, so demoting the leg removes the decision step's
+#: only live decision. Today that is D3 (ENTRY: ml_entry, ml_entry_eq_struct). The other slots (D4 overlay, D6/D7/D8 brackets and
+#: exits, D9 fills) are models a leg USES; demoting the leg takes the leg off real money, it does not leave the step without a
+#: decision-maker, so they are not incumbents of a leg. Widen this set only with the plan line that proves the model is the leg.
+LEG_ORIGINATING_SLOTS = frozenset({"D3"})
+#: A line in the same slot at one of these stages is a PASSED REPLACEMENT (passed offline, waiting to go live). `testing_book` is a
+#: paper leg that has not passed; `failed`/`idea`/`iterating` are not replacements.
+PASSED_REPLACEMENT_STAGES = frozenset({"passed_waiting"})
 STAGES = ("S0", "S1", "S2", "OFF")
 
 #: RULE-R3-GATE1-COST-FIDELITY-v1's five verdicts. Mirrored from
@@ -906,6 +924,15 @@ class _Refuse(Exception):
         self.clause, self.detail = clause, detail
 
 
+class _ReplacementSearch(Exception):
+    """The demotion evidence held, but the leg is the sole tested incumbent of an ML decision step with no passed replacement
+    (see REPLACEMENT_SEARCH). Carries `data_task` in the same shape as `_NeedsData` so the alert / pipeline filer can reuse it."""
+
+    def __init__(self, clause: str, detail: str, data_task: Dict[str, Any]):
+        super().__init__(f"{clause}: {detail}")
+        self.clause, self.detail, self.data_task = clause, detail, data_task
+
+
 class _NeedsData(Exception):
     """A clause could not find a decisive measurement at all -- missing,
     below a stated floor, or a non-decisive R3 verdict. Carries `data_task`,
@@ -937,6 +964,9 @@ def resolve(leg: str, from_stage: str, to_stage: str, account: str, *,
     except _NeedsData as nd:
         ctx["proposal"] = None
         return _result(NEEDS_DATA, nd.clause, nd.detail, ctx, data_task=nd.data_task)
+    except _ReplacementSearch as rs:
+        ctx["proposal"] = None
+        return _result(REPLACEMENT_SEARCH, rs.clause, rs.detail, ctx, data_task=rs.data_task)
     except _Refuse as r:
         ctx["proposal"] = None
         return _result(REFUSE, r.clause, r.detail, ctx)
@@ -1022,6 +1052,10 @@ def _decide(leg: str, frm: str, to: str, account: str, root: Path,
         _s1_cut_on_stage0_fail(leg, account, exchange, m, rosters, acfg, root, ctx)
     elif (frm, to) == ("S2", "S1"):
         _demote_s2(leg, root, ctx)
+        # The demotion evidence HOLDS. One more thing must be true before it fires: this leg must not be the only live
+        # decision-maker of an ML decision step (operator amendment 2026-11-28). Checked AFTER the evidence clauses so a
+        # leg whose evidence does not support a demotion still answers REFUSE / NEEDS-DATA exactly as before.
+        _sole_incumbent_guard(leg, account, root, ctx)
     else:
         _demote_s1_off(leg, venue, m, root, ctx)
     ctx["proposal"] = {
@@ -1032,6 +1066,10 @@ def _decide(leg: str, frm: str, to: str, account: str, root: Path,
         "pr_title": f"{mid}: {leg} {frm} -> {to} ({account})",
         "then": "ping in realtime; show the evidence in §1 of the next daily brief",
     }
+    if ctx["evidence"].get("promotion_path") == "live_bar":
+        ctx["proposal"]["fidelity_unit_required"] = (
+            f"draft a research/queue fidelity-check unit for {leg} (why did the backtest disagree with the live bar?) "
+            "in the SAME PR as the roster edit (OPERATING-PLAN § 2, conflict rule)")
 
 
 def _delta(leg: str, frm: str, to: str, account: str, exchange: str,
@@ -1099,93 +1137,107 @@ def _add_risk(leg: str, frm: str, to: str, account: str, exchange: str,
         if bar.get("soak_passed"):
             _soak_passed(leg, soak, m, root, ctx, account)
 
-    # ── the committed record ────────────────────────────────────────────────
-    rec_rel = f"{EVIDENCE_DIR_REL}/{leg}.json"
-    record = b1.load_record(leg, root / EVIDENCE_DIR_REL)
-    if record is None:
-        raise _NeedsData("R-RECORD-MISSING", f"no readable committed record at {rec_rel}",
-                         _record_missing_data_task(leg, frm, to))
-    ev = ctx["evidence"]
-    ev.update({"record": rec_rel, "harness": record.get("harness"),
-               "n_trades_oos": record.get("n_trades_oos"),
-               "expectancy_r_oos": record.get("expectancy_r_oos"),
-               "net_r_oos": record.get("net_r_oos"), "folds": record.get("folds"),
-               "folds_positive": record.get("folds_positive"),
-               "cost_stack": record.get("cost_stack"),
-               "decision_rule": (record.get("decision_rule") or {}).get("id"),
-               "source_run": record.get("source_run")})
-    if not in_repo(root, record.get("source_run")):
-        raise _Refuse("R-SOURCE-RUN-ABSENT", f"source_run {record.get('source_run')!r} is not a "
-                                             "committed file in the repo")
+    # LIVE-BAR READ (S1 -> S2 only): REPORTED on every result, and decisive only through `bar.live_bar_path` below.
+    live = _live_bar_read(leg, root) if (frm, to) == ("S1", "S2") else None
+    if live is not None:
+        live["decision"] = _live_bar_decision(live)
+        ctx["evidence"]["live_bar"] = live
 
-    # ── B1's clauses + identity, verbatim ───────────────────────────────────
-    # C5 (fidelity, operator 2026-10-11) binds only a NEW RISK-BEARING add: the
-    # operator's rule is "Stage-0 evidence for a real-money roster add", so a
-    # Stage-0 -> Stage-1 move onto a paper soak account is not refused on it.
-    # `account`/`leg` are passed so the guard's FIDELITY_BASELINE applies to the
-    # slot actually being edited. Same risk-bearing predicate the guard uses.
-    c5_binds = b1.is_risk_bearing(rosters[account]["class"])
-    for clause, ok, detail in b1.clause_verdicts(record, account, leg):
-        if clause == "C5" and not c5_binds:
-            continue
+    def _stage0() -> None:
+        # ── the committed record ────────────────────────────────────────────────
+        rec_rel = f"{EVIDENCE_DIR_REL}/{leg}.json"
+        record = b1.load_record(leg, root / EVIDENCE_DIR_REL)
+        if record is None:
+            raise _NeedsData("R-RECORD-MISSING", f"no readable committed record at {rec_rel}",
+                             _record_missing_data_task(leg, frm, to))
+        ev = ctx["evidence"]
+        ev.update({"record": rec_rel, "harness": record.get("harness"),
+                   "n_trades_oos": record.get("n_trades_oos"),
+                   "expectancy_r_oos": record.get("expectancy_r_oos"),
+                   "net_r_oos": record.get("net_r_oos"), "folds": record.get("folds"),
+                   "folds_positive": record.get("folds_positive"),
+                   "cost_stack": record.get("cost_stack"),
+                   "decision_rule": (record.get("decision_rule") or {}).get("id"),
+                   "source_run": record.get("source_run")})
+        if not in_repo(root, record.get("source_run")):
+            raise _Refuse("R-SOURCE-RUN-ABSENT", f"source_run {record.get('source_run')!r} is not a "
+                                                 "committed file in the repo")
+
+        # ── B1's clauses + identity, verbatim ───────────────────────────────────
+        # C5 (fidelity, operator 2026-10-11) binds only a NEW RISK-BEARING add: the
+        # operator's rule is "Stage-0 evidence for a real-money roster add", so a
+        # Stage-0 -> Stage-1 move onto a paper soak account is not refused on it.
+        # `account`/`leg` are passed so the guard's FIDELITY_BASELINE applies to the
+        # slot actually being edited. Same risk-bearing predicate the guard uses.
+        c5_binds = b1.is_risk_bearing(rosters[account]["class"])
+        for clause, ok, detail in b1.clause_verdicts(record, account, leg):
+            if clause == "C5" and not c5_binds:
+                continue
+            if not ok:
+                raise _Refuse(f"R-B1-{clause}", detail)
+        strategies = (_yaml(root, STRATEGIES_REL) or {}).get("strategies") or {}
+        ok, detail = b1.identity_verdict(record, leg, strategies)
         if not ok:
-            raise _Refuse(f"R-B1-{clause}", detail)
-    strategies = (_yaml(root, STRATEGIES_REL) or {}).get("strategies") or {}
-    ok, detail = b1.identity_verdict(record, leg, strategies)
-    if not ok:
-        raise _Refuse("R-B1-IDENTITY", detail)
+            raise _Refuse("R-B1-IDENTITY", detail)
 
-    # ── the mandate's bar ───────────────────────────────────────────────────
-    min_n = bar.get("min_n_closed")
-    n = record.get("n_trades_oos")
-    if not isinstance(min_n, int) or isinstance(min_n, bool):
-        raise _Refuse("R-MANDATE-NOT-GRANTED", f"bar.min_n_closed={min_n!r} is not an integer")
-    if n < min_n:
-        raise _NeedsData("R-N", f"n_trades_oos={n} < {min_n} closed",
-                         _n_floor_data_task(leg, n, min_n))
-    exp = record.get("expectancy_r_oos")
-    net = record.get("net_r_oos")
-    if not isinstance(exp, (int, float)) or isinstance(exp, bool) or exp <= 0 \
-            or not isinstance(net, (int, float)) or net <= 0:
-        raise _Refuse("R-EXPECTANCY", f"expectancy_r_oos={exp!r}, net_r_oos={net!r} -- not > 0 "
-                                      "net of the full cost stack")
-    # Cross-check with arithmetic, not a re-read: expectancy must be net / n.
-    if abs(net / n - exp) > 0.01:
-        raise _Refuse("R-EXPECTANCY", f"expectancy_r_oos={exp} != net_r_oos/n = {net / n:.4f} -- "
-                                      "the record disagrees with itself")
-    folds, pos = record.get("folds"), record.get("folds_positive")
-    detail_rows = record.get("fold_detail")
-    if not isinstance(folds, int) or not isinstance(pos, int) or folds < 1:
-        raise _Refuse("R-FOLDS", f"folds={folds!r}, folds_positive={pos!r} -- not stated")
-    if isinstance(detail_rows, list):
-        counted = sum(1 for f in detail_rows if isinstance(f, dict)
-                      and isinstance(f.get("net_r"), (int, float)) and f["net_r"] > 0)
-        if len(detail_rows) != folds or counted != pos:
-            raise _Refuse("R-FOLDS", f"fold_detail shows {counted}/{len(detail_rows)} positive but "
-                                     f"the record states {pos}/{folds}")
-    if not 2 * pos > folds:
-        raise _Refuse("R-FOLDS", f"positive in {pos} of {folds} folds -- not a majority")
+        # ── the mandate's bar ───────────────────────────────────────────────────
+        min_n = bar.get("min_n_closed")
+        n = record.get("n_trades_oos")
+        if not isinstance(min_n, int) or isinstance(min_n, bool):
+            raise _Refuse("R-MANDATE-NOT-GRANTED", f"bar.min_n_closed={min_n!r} is not an integer")
+        if n < min_n:
+            raise _NeedsData("R-N", f"n_trades_oos={n} < {min_n} closed",
+                             _n_floor_data_task(leg, n, min_n))
+        exp = record.get("expectancy_r_oos")
+        net = record.get("net_r_oos")
+        if not isinstance(exp, (int, float)) or isinstance(exp, bool) or exp <= 0 \
+                or not isinstance(net, (int, float)) or net <= 0:
+            raise _Refuse("R-EXPECTANCY", f"expectancy_r_oos={exp!r}, net_r_oos={net!r} -- not > 0 "
+                                          "net of the full cost stack")
+        # Cross-check with arithmetic, not a re-read: expectancy must be net / n.
+        if abs(net / n - exp) > 0.01:
+            raise _Refuse("R-EXPECTANCY", f"expectancy_r_oos={exp} != net_r_oos/n = {net / n:.4f} -- "
+                                          "the record disagrees with itself")
+        folds, pos = record.get("folds"), record.get("folds_positive")
+        detail_rows = record.get("fold_detail")
+        if not isinstance(folds, int) or not isinstance(pos, int) or folds < 1:
+            raise _Refuse("R-FOLDS", f"folds={folds!r}, folds_positive={pos!r} -- not stated")
+        if isinstance(detail_rows, list):
+            counted = sum(1 for f in detail_rows if isinstance(f, dict)
+                          and isinstance(f.get("net_r"), (int, float)) and f["net_r"] > 0)
+            if len(detail_rows) != folds or counted != pos:
+                raise _Refuse("R-FOLDS", f"fold_detail shows {counted}/{len(detail_rows)} positive but "
+                                         f"the record states {pos}/{folds}")
+        if not 2 * pos > folds:
+            raise _Refuse("R-FOLDS", f"positive in {pos} of {folds} folds -- not a majority")
 
-    # ── affordability (S1 -> S2 only) ───────────────────────────────────────
-    # Before cost fidelity on purpose: a leg the real-money account cannot
-    # size is a DECISIVE refusal, and filing a "collect more fills" data task
-    # for it would be work towards a promotion that can never trade.
-    if (frm, to) == ("S1", "S2"):
-        _affordability(leg, account, exchange, record, acfg, root, ctx)
+        # ── affordability (S1 -> S2 only) ───────────────────────────────────────
+        # Before cost fidelity on purpose: a leg the real-money account cannot
+        # size is a DECISIVE refusal, and filing a "collect more fills" data task
+        # for it would be work towards a promotion that can never trade.
+        if (frm, to) == ("S1", "S2"):
+            _affordability(leg, account, exchange, record, acfg, root, ctx)
 
-    # ── holdout confirmation (both promotions, bar.holdout_required) ────────
-    # After affordability for the same reason cost fidelity is: an unaffordable
-    # leg must never file a data task (here, a holdout re-run) towards a
-    # promotion that can never trade.
-    if bar.get("holdout_required"):
-        _holdout(leg, frm, to, record, bar, m, root, ctx)
+        # ── holdout confirmation (both promotions, bar.holdout_required) ────────
+        # After affordability for the same reason cost fidelity is: an unaffordable
+        # leg must never file a data task (here, a holdout re-run) towards a
+        # promotion that can never trade.
+        if bar.get("holdout_required"):
+            _holdout(leg, frm, to, record, bar, m, root, ctx)
 
-    # ── DSR: REPORTED, NEVER A REFUSAL (operator 2026-11-06 ~19:35Z, option 3 "Holdout governs; promote") ──
-    ctx["evidence"]["dsr_probation"] = dsr_probation(leg, root)
+        # ── DSR: REPORTED, NEVER A REFUSAL (operator 2026-11-06 ~19:35Z, option 3 "Holdout governs; promote") ──
+        ctx["evidence"]["dsr_probation"] = dsr_probation(leg, root)
 
-    # ── Stage-1 cost fidelity (S1 -> S2 only) ───────────────────────────────
-    if (frm, to) == ("S1", "S2"):
-        _cost_fidelity(leg, venue, record, m, root, ctx)
+        # ── Stage-1 cost fidelity (S1 -> S2 only) ───────────────────────────────
+        if (frm, to) == ("S1", "S2"):
+            _cost_fidelity(leg, venue, record, m, root, ctx)
+
+    try:
+        _stage0()
+    except (_Refuse, _NeedsData) as e:
+        if not _live_bar_may_carry(e, bar, live):
+            raise
+        _live_bar_path(leg, account, e, live, root, acfg, ctx)
 
     # ── the cap ─────────────────────────────────────────────────────────────
     if cap.get("basis") != CAP_BASIS:
@@ -1211,6 +1263,169 @@ def _add_risk(leg: str, frm: str, to: str, account: str, exchange: str,
     if used > share * budget + 1e-12:
         raise _Refuse("R-CAP", f"auto-promoted declared risk {used:.4f} > {share:.0%} of "
                                f"{account}'s budget {budget:.4f} ({auto_after}/{roster_after} legs)")
+
+
+# ── LIVE-BAR PATH: a second way up for S1 -> S2 (OPERATING-PLAN § 2 "Live-performance promotion path") ───
+# Operator, 2026-11-17 (popups, verbatim): live bar "20+ trades, clearly positive (Recommended)"; conflict "Live wins +
+# fix backtest (Recommended)"; scope "Both strategies and MLs (Recommended)". A leg that clears the LIVE BAR promotes even
+# when Stage 0 failed or is missing, and a fidelity-check unit is drafted WITH the promotion.
+#
+# GRANT SCOPE. MD-PROMOTE-S1-S2 grants "add a leg to a REAL-MONEY roster on Stage-0 evidence". Reading live-bar evidence
+# as a FIRE widens that grant, and widening a grant is the operator's act (CLAUDE.md § "The daily sync": a session may
+# PROPOSE, only the operator GRANTS). So the path is decisive ONLY when the granted entry's `bar:` states
+# `live_bar_path: true` (the same keyed-field pattern as `soak_step: retired`). Without it, the live-bar read is still
+# REPORTED as evidence on every S1 -> S2 result, so the manager can act on it under the standing data-backed rule.
+#
+# What the path does and does not replace:
+#   replaces  the Stage-0 record clauses: record present, B1 C1-C5 + identity, the bar's n / expectancy / folds, the
+#             holdout, and Stage-1 cost fidelity (live R is already net of the venue's real costs).
+#   keeps     everything that runs before the record, affordability (a decisive R-AFFORD REFUSE is never carried:
+#             a leg the account cannot size cannot trade, whatever its live record), and the cap.
+#   needs     a FRESH feed (comms/live_bar/latest.json, <= LIVE_BAR_MAX_AGE_H old) whose leg row passes, re-checked
+#             from its own n / sum_r / lcb80, AND whose venue-MEASURED-pnl subset also passes at n >= 20.
+# The swap rule (a demo-floor variant takes a real-money variant's slot) is a demotion of the incumbent and stays a
+# separate MD-DEMOTE-S2-S1 decision; same-symbol-allocation-guard still checks the roster PR.
+#
+# DISJOINT DATA (operator 2026-11-23, OPERATING-PLAN § 2 "A number measured only over the grading window never promotes"):
+# the live bar's population is venue fills taken AFTER the leg went on a book, which no Stage-0 grading set contains
+# (Stage 0 replays candles), so it is "live after the decision" by construction. Stated limitation: live_bar.py pools
+# by strategy name, so a leg whose config changed mid-record pools fills from both configs; the read reports `pooled`.
+#
+# PROMOTION EXCLUSIONS (operator 2026-11-25, W48 Q3): live_bar.py drops comms/promotion_exclusions.yaml trades BEFORE it
+# grades, and writes them to the feed's `excluded_from_promotion_read`. The resolver HONOURS that: a feed WITHOUT the key
+# cannot show the exclusions were applied, so it reads `unreadable` (never decisive), and the leg's excluded rows are
+# reported beside its verdict (`excluded_for_leg`), never dropped silently.
+#
+# PER-LEG DECISION (LIVE-BAR-LADDER-FEED resolver half, 2026-11-28, Manager 2026-11-28b): every read also carries
+# `decision`: FIRE (the bar passes on declared R AND the venue-measured subset), REFUSE (the bar fails at n >= 20), or
+# NEEDS_DATA (feed stale / absent / unreadable, n < 20, or a declared-R pass whose measured subset is short). It is
+# REPORTED on every S1 -> S2 result; only `bar.live_bar_path: true` on the GRANTED entry makes a FIRE decisive.
+LIVE_BAR_REL = "comms/live_bar/latest.json"
+LIVE_BAR_MAX_AGE_H = 26.0  # the feed runs daily (live-bar.yml); one late run plus slack, beyond that it reads as stale
+LIVE_BAR_SCHEMA = 1
+LIVE_BAR_PASS = "pass"
+LIVE_BAR_MIN_N = 20  # OPERATING-PLAN § 2: ">= 20 closed live trades"
+
+
+def _live_bar_read(leg: str, root: Path) -> Dict[str, Any]:
+    """The leg's live-bar row from the committed daily feed, with an explicit read_state (never a collapsed 0/None)."""
+    from datetime import datetime, timezone
+    out: Dict[str, Any] = {"feed": LIVE_BAR_REL, "read_state": "could_not_look", "verdict": None, "n": None,
+                           "sum_r": None, "mean_r": None, "lcb80": None, "measured_subset_verdict": None,
+                           "measured_subset_n": None, "pooled": None, "generated_at": None, "age_h": None,
+                           "rule": None}
+    doc = _json(root / LIVE_BAR_REL)
+    if doc is None:
+        out["why"] = f"{LIVE_BAR_REL} is absent or unreadable"
+        return out
+    if doc.get("schema") != LIVE_BAR_SCHEMA:
+        out["why"] = f"{LIVE_BAR_REL} schema={doc.get('schema')!r}, this resolver reads {LIVE_BAR_SCHEMA}"
+        return out
+    if not isinstance(doc.get("excluded_from_promotion_read"), list):
+        out["read_state"] = "unreadable"
+        out["why"] = (f"{LIVE_BAR_REL} carries no excluded_from_promotion_read list: it cannot show that "
+                      "comms/promotion_exclusions.yaml was applied (W48 Q3)")
+        return out
+    ts = _parse_ts(doc.get("generated_at"))
+    if ts is None:
+        out["why"] = f"{LIVE_BAR_REL} carries no parseable generated_at"
+        return out
+    age_h = (datetime.now(timezone.utc) - ts).total_seconds() / 3600.0
+    out.update({"generated_at": doc.get("generated_at"), "age_h": round(age_h, 2), "rule": doc.get("rule")})
+    if age_h > LIVE_BAR_MAX_AGE_H or age_h < -1.0:
+        out["read_state"] = "stale"
+        out["why"] = f"{LIVE_BAR_REL} is {age_h:.1f} h old (allowed 0..{LIVE_BAR_MAX_AGE_H:g} h)"
+        return out
+    row = (doc.get("legs") or {}).get(leg)
+    if not isinstance(row, dict):
+        out["read_state"] = "leg_absent"
+        out["why"] = f"{leg} is not in {LIVE_BAR_REL}"
+        return out
+    sub = row.get("pnl_measured_subset")
+    out["excluded_for_leg"] = [{k: x.get(k) for k in ("trade_id", "account_id", "decided", "reason")}
+                               for x in doc["excluded_from_promotion_read"]
+                               if isinstance(x, dict) and x.get("strategy") == leg]
+    out.update({"read_state": "read", "verdict": row.get("verdict"), "n": row.get("n"), "sum_r": row.get("sum_r"),
+                "mean_r": row.get("mean_r"), "lcb80": row.get("lcb80"), "pooled": row.get("pooled"),
+                "measured_subset_verdict": sub.get("verdict") if isinstance(sub, dict) else None,
+                "measured_subset_n": sub.get("n") if isinstance(sub, dict) else None})
+    return out
+
+
+def _live_bar_passes(live: Optional[Dict[str, Any]]) -> bool:
+    """The row's label AND its own numbers (cross-check, RULE ONE 4): n >= 20, sum R > 0, lcb80 > 0; AND the
+    venue-MEASURED-pnl subset passes the same bar on its own n (manager design requirement 2026-11-19, relayed by
+    AM-OPS-4: "net of real costs" must rest on measured pnl, not only on declared R over estimated pnl)."""
+    if not live or live.get("read_state") != "read" or live.get("verdict") != LIVE_BAR_PASS:
+        return False
+    sub_n = live.get("measured_subset_n")
+    if live.get("measured_subset_verdict") != LIVE_BAR_PASS or not isinstance(sub_n, int) or isinstance(sub_n, bool) \
+            or sub_n < LIVE_BAR_MIN_N:
+        return False
+    n, s, lb = live.get("n"), live.get("sum_r"), live.get("lcb80")
+    return (isinstance(n, int) and not isinstance(n, bool) and n >= LIVE_BAR_MIN_N
+            and _num(s) and _finite(s) and s > 0 and _num(lb) and _finite(lb) and lb > 0)
+
+
+def _live_bar_decision(live: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """FIRE / REFUSE / NEEDS_DATA for ONE leg against the live bar, with the clause and the reason (never a bare label)."""
+    if not live or live.get("read_state") != "read":
+        rs = (live or {}).get("read_state") or "could_not_look"
+        return {"verdict": NEEDS_DATA, "clause": f"R-LIVE-BAR-{rs.upper().replace('_', '-')}",
+                "why": (live or {}).get("why") or "no live-bar read"}
+    n = live.get("n")
+    if not isinstance(n, int) or isinstance(n, bool) or n < LIVE_BAR_MIN_N:
+        return {"verdict": NEEDS_DATA, "clause": "R-LIVE-BAR-N",
+                "why": f"n={n!r} confirmed-R closed trades < {LIVE_BAR_MIN_N}"}
+    if _live_bar_passes(live):
+        return {"verdict": FIRE, "clause": "R-LIVE-BAR-PASS",
+                "why": (f"n={n}, sum R {live.get('sum_r')}, lcb80 {live.get('lcb80')}; venue-measured subset pass at "
+                        f"n={live.get('measured_subset_n')}")}
+    s, lb = live.get("sum_r"), live.get("lcb80")
+    declared_ok = (live.get("verdict") == LIVE_BAR_PASS and _num(s) and _finite(s) and s > 0
+                   and _num(lb) and _finite(lb) and lb > 0)
+    sub_n = live.get("measured_subset_n")
+    if declared_ok and live.get("measured_subset_verdict") != "fail" and (
+            not isinstance(sub_n, int) or isinstance(sub_n, bool) or sub_n < LIVE_BAR_MIN_N):
+        return {"verdict": NEEDS_DATA, "clause": "R-LIVE-BAR-MEASURED-N",
+                "why": f"declared-R bar passes at n={n}, but the venue-measured subset has n={sub_n!r} < {LIVE_BAR_MIN_N}"}
+    return {"verdict": REFUSE, "clause": "R-LIVE-BAR-FAIL",
+            "why": (f"n={n}, sum R {s}, lcb80 {lb}, label {live.get('verdict')!r}, measured subset "
+                    f"{live.get('measured_subset_verdict')!r} at n={sub_n!r}: the live bar is not cleared")}
+
+
+def _live_bar_may_carry(e: Exception, bar: Dict[str, Any], live: Optional[Dict[str, Any]]) -> bool:
+    if bar.get("live_bar_path") is not True:
+        return False
+    if isinstance(e, _Refuse) and getattr(e, "clause", None) == "R-AFFORD":
+        return False  # decisive: the account cannot size the leg
+    return _live_bar_passes(live)
+
+
+def _live_bar_path(leg: str, account: str, stage0: Exception, live: Dict[str, Any], root: Path,
+                   acfg: Dict[str, Any], ctx: Dict[str, Any]) -> None:
+    verdict = REFUSE if isinstance(stage0, _Refuse) else NEEDS_DATA
+    clause = getattr(stage0, "clause", None)
+    ctx["evidence"]["promotion_path"] = "live_bar"
+    ctx["evidence"]["stage0_path"] = {"verdict": verdict, "clause": clause,
+                                      "detail": getattr(stage0, "detail", str(stage0))}
+    if clause == "R-AFFORD":
+        raise stage0  # an affordability NEEDS_DATA stays NEEDS_DATA: the live bar measures edge, not sizing
+    # Affordability still binds. With a committed record, the sizer runs against its setups, as on the Stage-0 path;
+    # without one there is nothing to size, so it is NEEDS_DATA (never a pass by default).
+    record = b1.load_record(leg, root / EVIDENCE_DIR_REL)
+    if record is None or not in_repo(root, record.get("source_run")):
+        why = (f"{leg} clears the live bar, but no committed record with a source_run gives the sizer setups to "
+               f"size on {account}")
+        raise _NeedsData("R-AFFORD", why, _afford_data_task(account, why))
+    exchange = str((acfg.get(account) or {}).get("exchange") or "")
+    _affordability(leg, account, exchange, record, acfg, root, ctx)
+    ctx["caveats"] = list(dict.fromkeys(ctx["caveats"]))  # the Stage-0 attempt may already have run it
+    ctx["caveats"].append(
+        f"LIVE-BAR PATH: promoted on the live bar (n={live.get('n')}, sum R {live.get('sum_r')}, lcb80 "
+        f"{live.get('lcb80')}; venue-measured subset pass at n={live.get('measured_subset_n')}; pooled "
+        f"{live.get('pooled')}); Stage 0 read {verdict} at {clause}. The conflict rule "
+        "(live wins) requires a fidelity-check unit drafted WITH this promotion, never after it.")
 
 
 # ── R-HOLDOUT: a pass on a pre-registered, never-seen latest span ────────────
@@ -1337,6 +1552,68 @@ def _venue_fee_bps(symbol: Any) -> Optional[float]:
     return float(v) if v is not None else None
 
 
+# READ LEDGER (row MEASURE-READ-LEDGER-PBO, design docs/research/measure-read-ledger-pbo-design-2026-11-28.md § 5b): REPORT-ONLY.
+# The holdout clause trusts the record's own `evaluations_on_holdout`; the subject-wide read ledger
+# (scripts/research/read_ledger.py -> comms/research/read_ledger.json) counts the graded reads that overlap the record's
+# held-back window. The count and the M13 bar it implies are reported beside the decision, and a disagreement is named
+# R-HOLDOUT-LEDGER-MISMATCH. It NEVER changes the decision: making the ledger's count decisive is operator proposal D-A.
+READ_LEDGER_REL = "comms/research/read_ledger.json"
+#: The weekly trial-ledger unit also writes read_ledger.json into its run dir (comms/research/<unit>/<run>/); the newest
+#: copy is read when no canonical snapshot is committed.
+READ_LEDGER_RUN_GLOB = "comms/research/RQ-20261016-6013-01/*/read_ledger.json"
+LEDGER_MISMATCH_CLAUSE = "R-HOLDOUT-LEDGER-MISMATCH"
+
+
+def _read_ledger_path(root: Path) -> Optional[Path]:
+    canon = root / READ_LEDGER_REL
+    if canon.is_file():
+        return canon
+    runs = sorted(root.glob(READ_LEDGER_RUN_GLOB), key=lambda p: p.parent.name)
+    print(f"mandate_resolver: no committed {READ_LEDGER_REL}; {len(runs)} run copy(ies) found", file=sys.stderr)
+    chosen = runs[-1] if runs else None   # the newest run copy; the choice is printed below and recorded as out["ledger"]
+    print(f"mandate_resolver: read ledger chosen = {chosen}", file=sys.stderr)
+    return chosen
+
+
+def _ledger_read(leg: str, hc: Dict[str, Any], root: Path) -> Dict[str, Any]:
+    """Overlapping graded reads of the record's held-back window, from the committed read ledger, with a read_state."""
+    out: Dict[str, Any] = {"ledger": READ_LEDGER_REL, "read_state": "could_not_look", "n_reads": None,
+                           "n_unclaimed": None, "next_bar": None, "mismatch": None, "decisive": False}
+    lp = _read_ledger_path(root)
+    doc = _json(lp) if lp is not None else None
+    if lp is not None:
+        out["ledger"] = str(lp.relative_to(root))
+    hold = hc.get("holdout") if isinstance(hc, dict) else None
+    s, e = (_parse_ts((hold or {}).get("start")), _parse_ts((hold or {}).get("end"))) if isinstance(hold, dict) else (None, None)
+    if not isinstance(doc, dict) or not isinstance(doc.get("subjects"), list):
+        out["why"] = f"no read ledger ({READ_LEDGER_REL} or {READ_LEDGER_RUN_GLOB}) is committed or readable"
+        return out
+    if s is None or e is None:
+        out["why"] = "the record's holdout window is not stated"
+        return out
+    s_d, e_d = s.date().isoformat(), e.date().isoformat()
+    best = None
+    for sub in doc["subjects"]:
+        if not isinstance(sub, dict) or sub.get("subject") not in (leg, f"leg:{leg}"):
+            continue
+        for w in sub.get("windows") or []:
+            if isinstance(w, dict) and str(w.get("start")) <= e_d and s_d <= str(w.get("end")):
+                if best is None or (w.get("n_reads") or 0) > (best.get("n_reads") or 0):
+                    best = w
+    if best is None:
+        out.update(read_state="no_reads", n_reads=0, why=f"no ledger read of {leg} overlaps {s_d}..{e_d}")
+    else:
+        out.update(read_state="measured", n_reads=best.get("n_reads"), n_unclaimed=best.get("n_unclaimed"),
+                   next_bar=best.get("next_bar"), window=[best.get("start"), best.get("end")])
+    claimed = hc.get("evaluations_on_holdout")
+    if out["read_state"] in ("measured", "no_reads") and isinstance(claimed, int) and out["n_reads"] != claimed:
+        out["mismatch"] = {"clause": LEDGER_MISMATCH_CLAUSE, "record_says": claimed, "ledger_counts": out["n_reads"],
+                           "note": "reported only; the decision above is unchanged (operator proposal D-A would make it decisive)"}
+    elif out["read_state"] in ("measured", "no_reads"):
+        out["mismatch"] = False
+    return out
+
+
 def _holdout(leg: str, frm: str, to: str, record: Dict[str, Any], bar: Dict[str, Any],
              m: Dict[str, Any], root: Path, ctx: Dict[str, Any]) -> None:
     hc = record.get(HOLDOUT_FIELD)
@@ -1356,6 +1633,10 @@ def _holdout(leg: str, frm: str, to: str, record: Dict[str, Any], bar: Dict[str,
              "tested once on a held-back span")
     ev["block"] = {k: hc.get(k) for k in ("verdict", "research_unit", "n_holdout", "net_r_holdout",
                                           "expectancy_r_holdout", "selected_from", "source_run")}
+    try:
+        ev["ledger"] = _ledger_read(leg, hc, root)
+    except Exception as exc:  # noqa: BLE001  # allow-silent: a report-only read must never change the clause; the failure is recorded
+        ev["ledger"] = {"read_state": "could_not_look", "why": f"{type(exc).__name__}: {exc}"[:200], "decisive": False}
     verdict = hc.get("verdict")
     if verdict not in (HOLDOUT_PASS,) + HOLDOUT_FAIL + HOLDOUT_THIN:
         need(f"`{HOLDOUT_FIELD}.verdict`={verdict!r} is not one of "
@@ -1684,6 +1965,70 @@ def _finite(v: Any) -> bool:
     `NaN` / `Infinity` literals, and an infinite equity would size anything."""
     import math
     return _num(v) and math.isfinite(v)
+
+
+def sole_incumbent(leg: str, account: str, root: Path = REPO) -> Optional[Dict[str, Any]]:
+    """The ML decision step this leg is the SOLE tested incumbent of on `account`, with no passed replacement; else None.
+
+    Read from ML_PLAN_REL. A leg is an incumbent of slot S when a `kind: model`, `stage: production` plan line in a
+    LEG_ORIGINATING_SLOTS slot lists it in `consumer.legs` and the demoted account (or its Stage-2 mirror) in `consumer.books`.
+    It is NOT sole if another production model line in that slot serves the same book with a different leg (the step keeps a
+    live decision), and a PASSED REPLACEMENT (another line in the slot at a PASSED_REPLACEMENT_STAGES stage) means a demotion
+    leaves something to go live, so it is not blocked. Raises `_NeedsData` when the plan cannot be read for a leg that could be
+    an ML leg (`ml_` prefix): "we could not look" must not demote a decision step's only incumbent."""
+    plan = _yaml(root, ML_PLAN_REL)
+    lines = (plan or {}).get("lines") if isinstance(plan, dict) else None
+    if not isinstance(lines, list):
+        if leg.startswith("ml_"):
+            raise _NeedsData("R-INCUMBENT-UNREADABLE", f"{ML_PLAN_REL} is absent or unreadable -- could not look up whether "
+                                                       f"{leg} is the sole incumbent of an ML decision step",
+                             {"what": f"{ML_PLAN_REL} must be readable to decide whether {leg} is a decision step's sole incumbent",
+                              "clears_when": f"{ML_PLAN_REL} is committed and parses with a `lines:` list",
+                              "check_every_days": 1, "next_action": "check_observation"})
+        return None
+    books = {account, MIRROR_OF.get(account)} - {None}
+
+    def _legs(ln: Dict[str, Any]) -> List[str]:
+        c = ln.get("consumer") if isinstance(ln.get("consumer"), dict) else {}
+        return [x for x in (c.get("legs") or []) if isinstance(x, str)]
+
+    def _books(ln: Dict[str, Any]) -> set:
+        c = ln.get("consumer") if isinstance(ln.get("consumer"), dict) else {}
+        return {x for x in (c.get("books") or []) if isinstance(x, str)}
+
+    models = [ln for ln in lines if isinstance(ln, dict) and ln.get("kind") == "model"]
+    for slot in sorted({str(ln.get("slot")) for ln in models} & LEG_ORIGINATING_SLOTS):
+        in_slot = [ln for ln in models if str(ln.get("slot")) == slot]
+        mine = [ln for ln in in_slot if ln.get("stage") == "production" and leg in _legs(ln) and (_books(ln) & books)]
+        if not mine:
+            continue
+        other_live = [ln for ln in in_slot if ln.get("stage") == "production" and leg not in _legs(ln) and (_books(ln) & books)]
+        if other_live:
+            continue
+        replacement = [ln for ln in in_slot if ln.get("stage") in PASSED_REPLACEMENT_STAGES and leg not in _legs(ln)]
+        if replacement:
+            continue
+        return {"slot": slot, "line": mine[0].get("id"), "subject": str(mine[0].get("subject"))[:160],
+                "books": sorted(_books(mine[0]) & books), "plan": ML_PLAN_REL}
+    return None
+
+
+def _sole_incumbent_guard(leg: str, account: str, root: Path, ctx: Dict[str, Any]) -> None:
+    inc = sole_incumbent(leg, account, root)
+    if inc is None:
+        return
+    ctx["evidence"]["sole_incumbent"] = inc
+    raise _ReplacementSearch(
+        "R-SOLE-INCUMBENT",
+        f"{leg} is the sole tested incumbent of ML decision step {inc['slot']} ({inc['line']}) on {account} with no passed "
+        f"replacement; the demotion evidence holds but the step would be left with no live decision (operator amendment "
+        f"2026-11-28: \"we have to have something live for each decision\"). Nothing is demoted: start a replacement search "
+        f"and alert the operator",
+        {"what": f"{leg}'s demotion evidence holds but it is the sole incumbent of {inc['slot']} ({inc['line']}); find or build a "
+                 f"replacement for decision step {inc['slot']} (a plan line in that slot at stage passed_waiting) and alert the operator",
+         "clears_when": f"a {inc['slot']} line other than {leg}'s reaches stage passed_waiting in {ML_PLAN_REL} (the next resolver run "
+                        f"then FIREs the demotion) or the operator decides otherwise",
+         "check_every_days": 1, "next_action": "start_replacement_search"})
 
 
 def _demote_s2(leg: str, root: Path, ctx: Dict[str, Any]) -> None:
