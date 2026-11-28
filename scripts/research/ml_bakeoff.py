@@ -48,6 +48,15 @@ THE UNIT BLOCK (``ml_bakeoff:`` in the unit YAML — registered BEFORE the run, 
         #        layers, epochs, lr, seed)
         ...
       rule: {...}                     # machine form of decision_rule.rule — see ``evaluate_rule``
+      # optional NULL CONTROLS (row ML-BAKEOFF-NULL-ARM, MG2): the SAME learners and the SAME registered rule are re-run on data with NO
+      # signal; a candidate that clears pass_if on a null FAILS the bakeoff (the rule is not selective, so its pass is not evidence).
+      null_controls: {kinds: [shuffled_target, synthetic_martingale], seed: 20261128, always: false}
+      #   shuffled_target       the target permuted WITHIN each of cv.folds+1 contiguous time segments (marginal and segment balance kept,
+      #                         feature-target association destroyed); synthetic_martingale = the target regenerated from i.i.d. mean-zero
+      #                         increments (regression: N(0, sd of y); classification: the same class proportions assigned by the rank of the
+      #                         increment). Only baseline + candidates are re-run (controls skipped). ``always: false`` (default) runs the
+      #                         nulls ONLY when the real run would PASS (a null can only demote a pass); ``always: true`` reports them on any verdict.
+      #                         Absent block = every output byte-identical to before.
 
 A learner arm whose library/weights are unavailable is recorded ``status: unavailable`` with the
 reason; it is NEVER silently dropped and NEVER scored. A FAIL requires every declared candidate to
@@ -1169,6 +1178,66 @@ def metric_caveats(metric: str, baseline_kind: Optional[str], k: int) -> List[st
     return out
 
 
+NULL_KINDS = ("shuffled_target", "synthetic_martingale")
+
+
+def null_variant(df, spec: Dict[str, Any], kind: str, seed: int):
+    """A copy of ``df`` (sorted exactly as ``run_group`` sorts it) whose TARGET carries no information about the features. ``kind`` in NULL_KINDS."""
+    import pandas as pd
+    ds = spec["dataset"]
+    ts_col, target, ent = ds.get("ts_col", "ts"), ds["target"], ds.get("entity_col")
+    d = df.dropna(subset=[target])
+    d = (d.sort_values([ts_col, ent], kind="mergesort") if ent else d.sort_values(ts_col)).reset_index(drop=True)
+    n, rng = len(d), np.random.default_rng(seed)
+    y = d[target].to_numpy()
+    if kind == "shuffled_target":
+        out = y.copy()
+        for seg in np.array_split(np.arange(n), int((spec.get("cv") or {}).get("folds", 5)) + 1):
+            out[seg] = y[rng.permutation(seg)]
+        d[target] = out
+    elif kind == "synthetic_martingale":
+        e = rng.standard_normal(n)                       # i.i.d. mean-zero increments: no predictable component by construction
+        if spec.get("task", "classification") == "classification":
+            classes = sorted(pd.Series(y).dropna().unique().tolist(), key=str)
+            share = np.array([np.sum(y == c) for c in classes], dtype=float) / max(n, 1)
+            rank = np.argsort(np.argsort(e)) / max(n, 1)
+            idx = np.minimum(np.searchsorted(np.cumsum(share), rank, side="right"), len(classes) - 1)
+            d[target] = pd.Series([classes[i] for i in idx], index=d.index)
+        else:
+            d[target] = e * float(np.nanstd(y.astype(float)))
+    else:
+        raise ValueError(f"unknown null control {kind!r} (expected one of {NULL_KINDS})")
+    return d
+
+
+def run_null_controls(spec: Dict[str, Any], gdata: Dict[str, Any], learners: Dict[str, Any], status: Dict[str, Optional[str]],
+                      metric: str, better_high: bool, baseline: str, candidates: List[str], windows: List[str],
+                      rule: Dict[str, Any]) -> Dict[str, Any]:
+    """Re-run baseline + candidates on each null variant and apply the REGISTERED rule unchanged. Returns {kind: {verdict, cleared, passing, why}}."""
+    nc = spec.get("null_controls") or {}
+    kinds = list(nc.get("kinds") or NULL_KINDS)
+    seed = int(nc.get("seed", 20261128))
+    sub = {n: learners[n] for n in [baseline, *candidates]}
+    out: Dict[str, Any] = {}
+    for ki, kind in enumerate(kinds):
+        groups = {g: run_group(null_variant(df, spec, kind, seed + 1000 * ki + gi), spec, sub, metric, status)
+                  for gi, (g, df) in enumerate(sorted(gdata.items()))}
+        arm_status = {}
+        for n in sub:
+            sts = {gr["arms"][n]["status"] for gr in groups.values()}
+            arm_status[n] = "ok" if sts == {"ok"} else sorted(sts - {"ok"})[0]
+        deltas = build_deltas(groups, list(candidates), [baseline], windows, better_high)
+        if (spec.get("cv") or {}).get("row_bootstrap"):
+            _attach_bootstrap(deltas, groups, metric, better_high, spec["cv"]["row_bootstrap"])
+        _strip_private(groups)
+        folds = min((len((gr["arms"][baseline].get("windows") or {}).get("cv", {}).get("fold_metric") or [])
+                     for gr in groups.values()), default=0)
+        g = evaluate_rule(rule, deltas, list(candidates), baseline, arm_status, int(rule.get("min_folds", 3)), folds)
+        out[kind] = {"verdict": g["verdict"], "cleared": g["verdict"] == "pass", "passing": g.get("passing", []), "why": g["why"],
+                     "arm_status": arm_status, "n_folds_cv_min_over_groups": folds, "seed": seed + 1000 * ki}
+    return out
+
+
 def run_spec(spec: Dict[str, Any], *, unit: str = "(inline)") -> Dict[str, Any]:
     """Run one ml_bakeoff block end to end; returns the verdict.json dict."""
     t0 = time.time()
@@ -1201,6 +1270,15 @@ def run_spec(spec: Dict[str, Any], *, unit: str = "(inline)") -> Dict[str, Any]:
     rule = spec.get("rule") or {}
     graded = evaluate_rule(rule, deltas, candidates, baseline, arm_status,
                            int(rule.get("min_folds", 3)), folds_seen)
+    null_block = None
+    nc_spec = spec.get("null_controls")
+    if nc_spec is not None and (graded["verdict"] == "pass" or nc_spec.get("always")):
+        null_block = run_null_controls(spec, gdata, learners, status, metric, better_high, baseline, candidates, windows, rule)
+        cleared = sorted(k for k, v in null_block.items() if v["cleared"])
+        if cleared and graded["verdict"] == "pass":
+            graded = {**graded, "verdict": "fail", "null_control_cleared": cleared,
+                      "why": f"NULL CONTROL CLEARED: the registered pass_if also passes on {cleared} (data with no signal), so the pass is not evidence; "
+                             f"real-data result was: {graded['why']}"}
     base_ok = arm_status.get(baseline) == "ok"
     rows = sum(gr["arms"][baseline].get("windows", {}).get("cv", {}).get("n_test_rows", 0)
                for gr in groups.values() if base_ok)
@@ -1218,6 +1296,8 @@ def run_spec(spec: Dict[str, Any], *, unit: str = "(inline)") -> Dict[str, Any]:
                    "headline_checks": headline_checks(rule, deltas, baseline),
                    "licences": licences, "n_folds_cv_min_over_groups": folds_seen,
                    "seconds": round(time.time() - t0, 1)}
+    if null_block is not None:
+        measurement["null_controls"] = null_block
     if POOLED_FILES:   # pooled population, named file by file (ML-GRU-POOLED-BP2)
         measurement["pooled_files"] = {"n": len(POOLED_FILES), "files": [os.path.relpath(f, os.environ.get("ML_DATA_ROOT") or ".")
                                                                         for f in POOLED_FILES]}
@@ -1297,6 +1377,59 @@ def _self_test() -> int:
     o = np.eye(3)[y] * 0.8 + 0.1
     z = block_bootstrap_delta(y, o, o, "macro_f1", [0, 1, 2], 1.0, 10, 100, 0)
     assert z["mean"] == 0.0 and z["ci95"] == [0.0, 0.0], z
+    # NULL CONTROLS (ML-BAKEOFF-NULL-ARM): absent = byte-identical; a selective rule keeps its pass; a permissive rule is demoted
+    assert "null_controls" not in v["measurement"]
+    import tempfile
+    import pandas as pd
+    # The built-in synthetic frame hides its signal in an x0*x1 interaction and |x2| that a linear logit cannot learn (its macro_f1 'win' over
+    # the prior is the metric artefact in metric_caveats, not signal), so the null-control checks use a frame with a LINEAR signal, as a CSV.
+    _rng = np.random.default_rng(3)
+    _n = 2400
+    _x = _rng.normal(size=(_n, 4))
+    _lat = 2.0 * _x[:, 0] + _rng.normal(size=_n)
+    _fr = pd.DataFrame({"ts": pd.date_range("2024-01-01", periods=_n, freq="15min", tz="UTC"), "x0": _x[:, 0], "x1": _x[:, 1],
+                        "x2": _x[:, 2], "x3": _x[:, 3], "label": np.digitize(_lat, np.quantile(_lat, [1 / 3, 2 / 3]))})
+    _tmp = tempfile.NamedTemporaryFile(suffix=".csv", delete=False)
+    _fr.to_csv(_tmp.name, index=False)
+    sn = json.loads(json.dumps(spec))
+    sn["dataset"] = {"kind": "csv", "path": _tmp.name, "ts_col": "ts", "target": "label", "features": ["x0", "x1", "x2", "x3"]}
+    sn["candidates"] = ["logit"]
+    sn["learners"].pop("ghost")
+    # macro_f1 against the constant prior is NOT selective (metric_caveats): on pure noise a model that guesses all three classes scores
+    # ~0.33 against the prior's ~0.2, so a macro_f1 `> 0.05` rule is cleared by a null. That is what the controls exist to expose; the
+    # selective check below uses accuracy, where noise gains nothing over the prior.
+    sn["metric"] = "accuracy"
+    sn["rule"] = {"min_folds": 3, "pass_if": [{"group": ["ALL"], "vs": "baseline", "op": ">", "value": 0.05}]}
+    base = run_spec(sn, unit="selftest-nonull")
+    assert base["verdict"] == "pass" and "null_controls" not in base["measurement"], base["note"]
+    sn["null_controls"] = {"seed": 7}
+    sel = run_spec(sn, unit="selftest-null-selective")
+    nb = sel["measurement"]["null_controls"]
+    assert set(nb) == set(NULL_KINDS) and not any(x["cleared"] for x in nb.values()), nb          # signal 2.0 beats the prior; noise does not
+    assert sel["verdict"] == "pass" and sel["measurement"]["deltas"] == base["measurement"]["deltas"]   # real-data numbers untouched
+    sn["rule"] = {"min_folds": 3, "pass_if": [{"group": ["ALL"], "vs": "baseline", "op": ">=", "value": -1.0}]}   # passes on anything
+    perm = run_spec(sn, unit="selftest-null-permissive")
+    assert perm["verdict"] == "fail" and "NULL CONTROL CLEARED" in perm["note"], perm["note"]
+    assert perm["measurement"]["rule_evaluation"].get("null_control_cleared") == sorted(NULL_KINDS)
+    # a rule that FAILS on real data never runs the nulls unless asked (a null can only demote a pass); always: true reports them
+    sn["rule"] = {"min_folds": 3, "pass_if": [{"group": ["ALL"], "vs": "baseline", "op": ">", "value": 99.0}]}
+    nof = run_spec(sn, unit="selftest-null-notpass")
+    assert nof["verdict"] != "pass" and "null_controls" not in nof["measurement"]
+    sn["null_controls"] = {"seed": 7, "always": True}
+    assert "null_controls" in run_spec(sn, unit="selftest-null-always")["measurement"]
+    # the variants: shuffled keeps the marginal per segment, martingale keeps the class shares and is independent of the real target
+    import pandas as pd
+    fr = pd.DataFrame({"ts": pd.date_range("2025-01-01", periods=600, freq="h", tz="UTC"), "x": np.arange(600.0),
+                       "label": np.repeat(["a", "b", "c"], 200)})
+    sp = {"dataset": {"ts_col": "ts", "target": "label"}, "cv": {"folds": 4}, "task": "classification"}
+    sh = null_variant(fr, sp, "shuffled_target", 1)
+    assert sorted(sh["label"]) == sorted(fr["label"]) and (sh["label"].to_numpy() != fr["label"].to_numpy()).any()
+    mg = null_variant(fr, sp, "synthetic_martingale", 1)
+    assert {c: int((mg["label"] == c).sum()) for c in "abc"} == {"a": 200, "b": 200, "c": 200}
+    assert (null_variant(fr, sp, "shuffled_target", 1)["label"].to_numpy() == sh["label"].to_numpy()).all()    # seeded: reproducible
+    rg = null_variant(fr.assign(label=np.arange(600.0)), {**sp, "task": "regression"}, "synthetic_martingale", 1)
+    assert abs(float(rg["label"].mean())) < 0.3 * float(np.arange(600.0).std())                               # mean-zero increments
+    os.unlink(_tmp.name)
     print("ml_bakeoff self-test OK:", v["verdict"], v["note"][:80])
     return 0
 
