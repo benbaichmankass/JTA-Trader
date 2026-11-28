@@ -1,0 +1,3057 @@
+{
+ "schema_version": 1,
+ "research_unit": "RQ-20261128-7d3a-01",
+ "read_state": "measured",
+ "verdict": "pass",
+ "note": "exit_now judge (net): head +0.0222 R/trade >= 0.02 and > control q0.975 -0.0047, folds 5/5",
+ "n": 11130,
+ "population": "BACKTEST-SOURCE ROWS ONLY (rebuilt in-run from Binance USD-M perp 4h candles (metis-research-candles, else data.binance.vision); no journal trades) -- OOS harness trades of ['trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h', 'trend_donchian_eth_4h'] (4h), 5-fold sequential walk-forward on POOLED entry times, one head per target retrained per fold on pooled rows.jsonl (n 261380) bar_t <= fold start - 7.0 d; paired per-trade replayed R vs the holding_pays champion",
+ "decision_rule": {
+  "id": "RULE-RQ20261128-7d3a-01-D7V3-PARTIAL50",
+  "registered_at": "2026-11-28",
+  "registered_before_run": true
+ },
+ "measurement": {
+  "judge": {
+   "verdict": "fail",
+   "chosen": null,
+   "why": "every arm's deflated CI upper bound < +0.01 R/trade",
+   "arms": {
+    "holding_pays_neg25": {
+     "n": 11130,
+     "mean": 0.00725,
+     "se": 0.00378,
+     "ci": [
+      -0.00016,
+      0.01465
+     ],
+     "z": 1.96
+    }
+   }
+  },
+  "arm_dr_vs_hold_context": {
+   "holding_pays": {
+    "n": 11130,
+    "mean": 0.02448,
+    "se": 0.00667,
+    "ci": [
+     0.0114,
+     0.03756
+    ],
+    "z": 1.96
+   },
+   "holding_pays_neg25": {
+    "n": 11130,
+    "mean": 0.03172,
+    "se": 0.00595,
+    "ci": [
+     0.02006,
+     0.04339
+    ],
+    "z": 1.96
+   }
+  },
+  "fired": {
+   "holding_pays": 6309,
+   "holding_pays_neg25": 4009
+  },
+  "target_coverage": {
+   "holding_pays_neg25": 1.0
+  },
+  "arm_features": {
+   "holding_pays": [
+    "age_bars",
+    "open_r",
+    "mfe_r",
+    "mae_r",
+    "giveback_r",
+    "chop_frac_so_far",
+    "stagnation_run",
+    "dist_to_stop_r",
+    "vol_ratio_vs_entry",
+    "atr_ratio_vs_entry",
+    "donchian_mid_dist_atr",
+    "hour_of_day",
+    "dayofweek",
+    "is_long"
+   ],
+   "holding_pays_neg25": [
+    "age_bars",
+    "open_r",
+    "mfe_r",
+    "mae_r",
+    "giveback_r",
+    "chop_frac_so_far",
+    "stagnation_run",
+    "dist_to_stop_r",
+    "vol_ratio_vs_entry",
+    "atr_ratio_vs_entry",
+    "donchian_mid_dist_atr",
+    "hour_of_day",
+    "dayofweek",
+    "is_long"
+   ]
+  },
+  "peak_is_in_source": null,
+  "cost_basis": {
+   "ADAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BCHUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BTCUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ETCUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ETHUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "LINKUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "LTCUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "TRXUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "XLMUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "XRPUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ATOMUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BATUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BNBUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "DASHUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "IOSTUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "IOTAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "NEOUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ONTUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "QTUMUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "VETUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "XMRUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "XTZUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ZECUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "THETAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ALGOUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "COMPUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "KNCUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ZILUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ZRXUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BANDUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "DOGEUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "KAVAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "OMGUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "RLCUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "DEFIUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "DOTUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "MKRUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "SNXUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "WAVESUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "YFIUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "AVAXUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BALUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BLZUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "CRVUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "EGLDUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ENJUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "FLMUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "FTMUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ICXUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "RUNEUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "SOLUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "STORJUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "SUSHIUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "TRBUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "UNIUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "AAVEUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "FILUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "KSMUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "LRCUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "NEARUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   }
+  },
+  "lookback": 500,
+  "rows_by_symbol": {
+   "ADAUSDT": 4207,
+   "BCHUSDT": 4812,
+   "BTCUSDT": 5365,
+   "ETCUSDT": 4238,
+   "ETHUSDT": 5549,
+   "LINKUSDT": 5023,
+   "LTCUSDT": 4637,
+   "TRXUSDT": 3839,
+   "XLMUSDT": 4518,
+   "XRPUSDT": 3024,
+   "ATOMUSDT": 4292,
+   "BATUSDT": 4217,
+   "BNBUSDT": 3784,
+   "DASHUSDT": 4647,
+   "IOSTUSDT": 4279,
+   "IOTAUSDT": 4853,
+   "NEOUSDT": 5014,
+   "ONTUSDT": 4667,
+   "QTUMUSDT": 4635,
+   "VETUSDT": 5010,
+   "XMRUSDT": 3095,
+   "XTZUSDT": 4734,
+   "ZECUSDT": 4428,
+   "THETAUSDT": 4817,
+   "ALGOUSDT": 4880,
+   "COMPUSDT": 4255,
+   "KNCUSDT": 3970,
+   "ZILUSDT": 4595,
+   "ZRXUSDT": 4308,
+   "BANDUSDT": 4665,
+   "DOGEUSDT": 3039,
+   "KAVAUSDT": 4845,
+   "OMGUSDT": 3771,
+   "RLCUSDT": 4006,
+   "DEFIUSDT": 4371,
+   "DOTUSDT": 4632,
+   "MKRUSDT": 3092,
+   "SNXUSDT": 5304,
+   "WAVESUSDT": 2712,
+   "YFIUSDT": 3338,
+   "AVAXUSDT": 4513,
+   "BALUSDT": 3715,
+   "BLZUSDT": 3306,
+   "CRVUSDT": 4147,
+   "EGLDUSDT": 5484,
+   "ENJUSDT": 4575,
+   "FLMUSDT": 3899,
+   "FTMUSDT": 3356,
+   "ICXUSDT": 4320,
+   "RUNEUSDT": 5604,
+   "SOLUSDT": 4846,
+   "STORJUSDT": 3863,
+   "SUSHIUSDT": 5676,
+   "TRBUSDT": 4171,
+   "UNIUSDT": 5037,
+   "AAVEUSDT": 4658,
+   "FILUSDT": 3688,
+   "KSMUSDT": 4795,
+   "LRCUSDT": 3412,
+   "NEARUSDT": 4848
+  },
+  "excluded_train_symbols": [],
+  "train_rows_after_exclusion": 261380,
+  "z": 1.96,
+  "pass_dr": 0.02,
+  "legs": [
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ADAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ADAUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 265
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BCHUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/BCHUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 246
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BTCUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/BTCUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 236
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ETCUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ETCUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 234
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ETHUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ETHUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 236
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "LINKUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/LINKUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 236
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "LTCUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/LTCUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14196
+    },
+    "read_state": "pooled",
+    "n_total_trades": 237
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "TRXUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/TRXUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14196
+    },
+    "read_state": "pooled",
+    "n_total_trades": 276
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "XLMUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/XLMUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14196
+    },
+    "read_state": "pooled",
+    "n_total_trades": 249
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "XRPUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/XRPUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14196
+    },
+    "read_state": "pooled",
+    "n_total_trades": 280
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ATOMUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ATOMUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 242
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BATUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/BATUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 207
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BNBUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/BNBUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 272
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "DASHUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/DASHUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 234
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "IOSTUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/IOSTUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 247
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "IOTAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/IOTAUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14196
+    },
+    "read_state": "pooled",
+    "n_total_trades": 248
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "NEOUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/NEOUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 241
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ONTUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ONTUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 237
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "QTUMUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/QTUMUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 245
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "VETUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/VETUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14196
+    },
+    "read_state": "pooled",
+    "n_total_trades": 227
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "XMRUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/XMRUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 241
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "XTZUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/XTZUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 218
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ZECUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ZECUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14196
+    },
+    "read_state": "pooled",
+    "n_total_trades": 238
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "THETAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/THETAUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14226
+    },
+    "read_state": "pooled",
+    "n_total_trades": 241
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ALGOUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ALGOUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14134
+    },
+    "read_state": "pooled",
+    "n_total_trades": 233
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "COMPUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/COMPUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14050
+    },
+    "read_state": "pooled",
+    "n_total_trades": 224
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "KNCUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/KNCUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14068
+    },
+    "read_state": "pooled",
+    "n_total_trades": 235
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ZILUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ZILUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14092
+    },
+    "read_state": "pooled",
+    "n_total_trades": 223
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ZRXUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ZRXUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14086
+    },
+    "read_state": "pooled",
+    "n_total_trades": 247
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BANDUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/BANDUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13877
+    },
+    "read_state": "pooled",
+    "n_total_trades": 213
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "DOGEUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/DOGEUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13990
+    },
+    "read_state": "pooled",
+    "n_total_trades": 255
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "KAVAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/KAVAUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13883
+    },
+    "read_state": "pooled",
+    "n_total_trades": 214
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "OMGUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/OMGUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 14008
+    },
+    "read_state": "pooled",
+    "n_total_trades": 154
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "RLCUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/RLCUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13835
+    },
+    "read_state": "pooled",
+    "n_total_trades": 219
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "DEFIUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/DEFIUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13697
+    },
+    "read_state": "pooled",
+    "n_total_trades": 179
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "DOTUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/DOTUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13733
+    },
+    "read_state": "pooled",
+    "n_total_trades": 221
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "MKRUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/MKRUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13757
+    },
+    "read_state": "pooled",
+    "n_total_trades": 176
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "SNXUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/SNXUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13781
+    },
+    "read_state": "pooled",
+    "n_total_trades": 213
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "WAVESUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/WAVESUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13763
+    },
+    "read_state": "pooled",
+    "n_total_trades": 137
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "YFIUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/YFIUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13649
+    },
+    "read_state": "pooled",
+    "n_total_trades": 228
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "AVAXUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/AVAXUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13541
+    },
+    "read_state": "pooled",
+    "n_total_trades": 243
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BALUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/BALUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13673
+    },
+    "read_state": "pooled",
+    "n_total_trades": 161
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BLZUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/BLZUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13577
+    },
+    "read_state": "pooled",
+    "n_total_trades": 143
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "CRVUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/CRVUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13673
+    },
+    "read_state": "pooled",
+    "n_total_trades": 223
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "EGLDUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/EGLDUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13595
+    },
+    "read_state": "pooled",
+    "n_total_trades": 201
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ENJUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ENJUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13505
+    },
+    "read_state": "pooled",
+    "n_total_trades": 223
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "FLMUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/FLMUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13475
+    },
+    "read_state": "pooled",
+    "n_total_trades": 179
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "FTMUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/FTMUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13505
+    },
+    "read_state": "pooled",
+    "n_total_trades": 154
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ICXUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/ICXUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13589
+    },
+    "read_state": "pooled",
+    "n_total_trades": 218
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "RUNEUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/RUNEUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13655
+    },
+    "read_state": "pooled",
+    "n_total_trades": 237
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "SOLUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/SOLUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13565
+    },
+    "read_state": "pooled",
+    "n_total_trades": 223
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "STORJUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/STORJUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13553
+    },
+    "read_state": "pooled",
+    "n_total_trades": 218
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "SUSHIUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/SUSHIUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13625
+    },
+    "read_state": "pooled",
+    "n_total_trades": 208
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "TRBUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/TRBUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13631
+    },
+    "read_state": "pooled",
+    "n_total_trades": 207
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "UNIUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/UNIUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13571
+    },
+    "read_state": "pooled",
+    "n_total_trades": 221
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "AAVEUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/AAVEUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13403
+    },
+    "read_state": "pooled",
+    "n_total_trades": 222
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "FILUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/FILUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13373
+    },
+    "read_state": "pooled",
+    "n_total_trades": 245
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "KSMUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/KSMUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13385
+    },
+    "read_state": "pooled",
+    "n_total_trades": 205
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "LRCUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/LRCUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13355
+    },
+    "read_state": "pooled",
+    "n_total_trades": 202
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "NEARUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_xayk67lv/candles/NEARUSDT_4h.csv",
+     "resampled_to": null,
+     "bars": 13378
+    },
+    "read_state": "pooled",
+    "n_total_trades": 223
+   },
+   {
+    "leg": "POOLED",
+    "symbol": "*",
+    "read_state": "measured",
+    "n_total_trades": 13360,
+    "block_n": 2226,
+    "folds": [
+     {
+      "fold_index": 1,
+      "n_test_trades": 2226,
+      "train_rows_n": 33474,
+      "test_symbols": 60,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 1336,
+       "holding_pays_neg25": 859
+      }
+     },
+     {
+      "fold_index": 2,
+      "n_test_trades": 2226,
+      "train_rows_n": 79978,
+      "test_symbols": 60,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 1221,
+       "holding_pays_neg25": 800
+      }
+     },
+     {
+      "fold_index": 3,
+      "n_test_trades": 2226,
+      "train_rows_n": 132784,
+      "test_symbols": 60,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 1292,
+       "holding_pays_neg25": 801
+      }
+     },
+     {
+      "fold_index": 4,
+      "n_test_trades": 2226,
+      "train_rows_n": 173271,
+      "test_symbols": 59,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 1242,
+       "holding_pays_neg25": 776
+      }
+     },
+     {
+      "fold_index": 5,
+      "n_test_trades": 2226,
+      "train_rows_n": 219219,
+      "test_symbols": 53,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 1218,
+       "holding_pays_neg25": 773
+      }
+     }
+    ],
+    "random_control": {
+     "n_oos": 11130,
+     "draws": 500,
+     "head_mean_dr_per_trade": 0.02448,
+     "control_p50": -0.02451,
+     "control_p95": -0.01219,
+     "head_beats_share": 1.0,
+     "control_quantiles": {
+      "0.95": -0.01219,
+      "0.975": -0.00957,
+      "0.99": -0.00763
+     },
+     "folds_positive": {
+      "positive": 5,
+      "folds": 5
+     },
+     "design": "causal: per fold, matched count of trades closed at an age drawn from the head's fold-level close ages; a trade shorter than the age keeps its declared exit",
+     "action_mode": "partial50",
+     "head_arm": "holding_pays",
+     "net": {
+      "n_oos": 11130,
+      "draws": 500,
+      "head_mean_net_dr_per_trade": 0.02219,
+      "control_p50": -0.01944,
+      "control_p95": -0.00722,
+      "head_beats_share": 1.0,
+      "head_fire_share": 0.5668,
+      "control_quantiles": {
+       "0.95": -0.00722,
+       "0.975": -0.00471,
+       "0.99": -0.00276
+      },
+      "folds_positive": {
+       "positive": 5,
+       "folds": 5
+      },
+      "mean_cost_baseline_r": 0.08456,
+      "mean_cost_head_r": 0.08684,
+      "head_close_extra_bps": 5.0,
+      "bar_hours": 4.0,
+      "cost_basis": {
+       "AAVEUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ADAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ALGOUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ATOMUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "AVAXUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BALUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BANDUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BATUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BCHUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BLZUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BNBUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BTCUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "COMPUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "CRVUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "DASHUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "DEFIUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "DOGEUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "DOTUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "EGLDUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ENJUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ETCUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ETHUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "FILUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "FLMUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "FTMUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ICXUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "IOSTUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "IOTAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "KAVAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "KNCUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "KSMUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "LINKUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "LRCUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "LTCUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "MKRUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "NEARUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "NEOUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "OMGUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ONTUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "QTUMUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "RLCUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "RUNEUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "SNXUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "SOLUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "STORJUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "SUSHIUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "THETAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "TRBUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "TRXUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "UNIUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "VETUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "WAVESUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "XLMUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "XMRUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "XRPUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "XTZUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "YFIUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ZECUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ZILUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ZRXUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       }
+      }
+     }
+    }
+   }
+  ],
+  "rows_source": "harness_only (backtest-source rows; NO journal trades: nothing OURS is read or published)",
+  "published_shard_spans": {
+   "ADAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BCHUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BTCUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ETCUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ETHUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "LINKUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "LTCUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14196,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "TRXUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14196,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "XLMUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14196,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "XRPUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14196,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ATOMUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BATUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BNBUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "DASHUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "IOSTUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "IOTAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14196,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "NEOUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ONTUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "QTUMUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "VETUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14196,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "XMRUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "XTZUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ZECUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14196,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "THETAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14226,
+    "first_ts": "2020-06-01T00:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ALGOUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14134,
+    "first_ts": "2020-06-16T08:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "COMPUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14050,
+    "first_ts": "2020-06-30T08:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "KNCUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14068,
+    "first_ts": "2020-06-22T08:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ZILUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14092,
+    "first_ts": "2020-06-18T08:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ZRXUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14086,
+    "first_ts": "2020-06-24T08:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BANDUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13877,
+    "first_ts": "2020-07-29T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "DOGEUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13990,
+    "first_ts": "2020-07-10T08:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "KAVAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13883,
+    "first_ts": "2020-07-28T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "OMGUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 14008,
+    "first_ts": "2020-07-02T08:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "RLCUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13835,
+    "first_ts": "2020-07-31T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "DEFIUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13697,
+    "first_ts": "2020-08-28T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "DOTUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13733,
+    "first_ts": "2020-08-22T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "MKRUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13757,
+    "first_ts": "2020-08-13T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "SNXUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13781,
+    "first_ts": "2020-08-14T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "WAVESUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13763,
+    "first_ts": "2020-08-12T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "YFIUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13649,
+    "first_ts": "2020-08-31T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "AVAXUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13541,
+    "first_ts": "2020-09-23T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BALUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13673,
+    "first_ts": "2020-09-01T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BLZUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13577,
+    "first_ts": "2020-09-17T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "CRVUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13673,
+    "first_ts": "2020-09-01T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "EGLDUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13595,
+    "first_ts": "2020-09-14T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ENJUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13505,
+    "first_ts": "2020-09-29T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "FLMUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13475,
+    "first_ts": "2020-09-29T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "FTMUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13505,
+    "first_ts": "2020-09-24T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ICXUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13589,
+    "first_ts": "2020-09-15T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "RUNEUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13655,
+    "first_ts": "2020-09-04T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "SOLUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13565,
+    "first_ts": "2020-09-14T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "STORJUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13553,
+    "first_ts": "2020-09-16T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "SUSHIUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13625,
+    "first_ts": "2020-09-04T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "TRBUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13631,
+    "first_ts": "2020-09-03T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "UNIUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13571,
+    "first_ts": "2020-09-18T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "AAVEUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13403,
+    "first_ts": "2020-10-16T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "FILUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13373,
+    "first_ts": "2020-10-16T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "KSMUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13385,
+    "first_ts": "2020-10-14T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "LRCUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13355,
+    "first_ts": "2020-10-19T04:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "NEARUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 13378,
+    "first_ts": "2020-10-15T08:00:00Z",
+    "last_ts": "2026-11-27T20:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   }
+  },
+  "harness_legs": [
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ADAUSDT",
+    "read_state": "measured",
+    "n_trades": 265,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BCHUSDT",
+    "read_state": "measured",
+    "n_trades": 246,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BTCUSDT",
+    "read_state": "measured",
+    "n_trades": 236,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ETCUSDT",
+    "read_state": "measured",
+    "n_trades": 234,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ETHUSDT",
+    "read_state": "measured",
+    "n_trades": 236,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "LINKUSDT",
+    "read_state": "measured",
+    "n_trades": 236,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "LTCUSDT",
+    "read_state": "measured",
+    "n_trades": 237,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "TRXUSDT",
+    "read_state": "measured",
+    "n_trades": 276,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "XLMUSDT",
+    "read_state": "measured",
+    "n_trades": 249,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "XRPUSDT",
+    "read_state": "measured",
+    "n_trades": 280,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ATOMUSDT",
+    "read_state": "measured",
+    "n_trades": 242,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BATUSDT",
+    "read_state": "measured",
+    "n_trades": 207,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BNBUSDT",
+    "read_state": "measured",
+    "n_trades": 272,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "DASHUSDT",
+    "read_state": "measured",
+    "n_trades": 234,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "IOSTUSDT",
+    "read_state": "measured",
+    "n_trades": 247,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "IOTAUSDT",
+    "read_state": "measured",
+    "n_trades": 248,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "NEOUSDT",
+    "read_state": "measured",
+    "n_trades": 241,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ONTUSDT",
+    "read_state": "measured",
+    "n_trades": 237,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "QTUMUSDT",
+    "read_state": "measured",
+    "n_trades": 245,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "VETUSDT",
+    "read_state": "measured",
+    "n_trades": 227,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "XMRUSDT",
+    "read_state": "measured",
+    "n_trades": 241,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "XTZUSDT",
+    "read_state": "measured",
+    "n_trades": 218,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ZECUSDT",
+    "read_state": "measured",
+    "n_trades": 238,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "THETAUSDT",
+    "read_state": "measured",
+    "n_trades": 241,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ALGOUSDT",
+    "read_state": "measured",
+    "n_trades": 233,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "COMPUSDT",
+    "read_state": "measured",
+    "n_trades": 224,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "KNCUSDT",
+    "read_state": "measured",
+    "n_trades": 235,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ZILUSDT",
+    "read_state": "measured",
+    "n_trades": 223,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ZRXUSDT",
+    "read_state": "measured",
+    "n_trades": 247,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BANDUSDT",
+    "read_state": "measured",
+    "n_trades": 213,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "DOGEUSDT",
+    "read_state": "measured",
+    "n_trades": 255,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "KAVAUSDT",
+    "read_state": "measured",
+    "n_trades": 214,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "OMGUSDT",
+    "read_state": "measured",
+    "n_trades": 154,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "RLCUSDT",
+    "read_state": "measured",
+    "n_trades": 219,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "DEFIUSDT",
+    "read_state": "measured",
+    "n_trades": 179,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "DOTUSDT",
+    "read_state": "measured",
+    "n_trades": 221,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "MKRUSDT",
+    "read_state": "measured",
+    "n_trades": 176,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "SNXUSDT",
+    "read_state": "measured",
+    "n_trades": 213,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "WAVESUSDT",
+    "read_state": "measured",
+    "n_trades": 137,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "YFIUSDT",
+    "read_state": "measured",
+    "n_trades": 228,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "AVAXUSDT",
+    "read_state": "measured",
+    "n_trades": 243,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BALUSDT",
+    "read_state": "measured",
+    "n_trades": 161,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "BLZUSDT",
+    "read_state": "measured",
+    "n_trades": 143,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "CRVUSDT",
+    "read_state": "measured",
+    "n_trades": 223,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "EGLDUSDT",
+    "read_state": "measured",
+    "n_trades": 201,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ENJUSDT",
+    "read_state": "measured",
+    "n_trades": 223,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "FLMUSDT",
+    "read_state": "measured",
+    "n_trades": 179,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "FTMUSDT",
+    "read_state": "measured",
+    "n_trades": 154,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "ICXUSDT",
+    "read_state": "measured",
+    "n_trades": 218,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "RUNEUSDT",
+    "read_state": "measured",
+    "n_trades": 237,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "SOLUSDT",
+    "read_state": "measured",
+    "n_trades": 223,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "STORJUSDT",
+    "read_state": "measured",
+    "n_trades": 218,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "SUSHIUSDT",
+    "read_state": "measured",
+    "n_trades": 208,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "TRBUSDT",
+    "read_state": "measured",
+    "n_trades": 207,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "UNIUSDT",
+    "read_state": "measured",
+    "n_trades": 221,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "AAVEUSDT",
+    "read_state": "measured",
+    "n_trades": 222,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "FILUSDT",
+    "read_state": "measured",
+    "n_trades": 245,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "KSMUSDT",
+    "read_state": "measured",
+    "n_trades": 205,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "LRCUSDT",
+    "read_state": "measured",
+    "n_trades": 202,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   },
+   {
+    "leg": "trend_donchian_eth_4h",
+    "symbol": "NEARUSDT",
+    "read_state": "measured",
+    "n_trades": 223,
+    "cost_basis": {
+     "fee_bps_roundtrip": 7.5,
+     "slippage_bps_roundtrip": 3.0,
+     "funding_bps_per_window": 1.0,
+     "funding_window_hours": 8.0
+    }
+   }
+  ],
+  "rows_build": {
+   "rc": 0,
+   "rows_path": "/tmp/exithead_kaggle_xayk67lv/rows/donchian/rows.jsonl",
+   "rows_exist": true,
+   "rows_by_source": {
+    "harness": 261380
+   },
+   "build_report": {
+    "generated_at": "2026-11-28T14:17:02.939111+00:00",
+    "tf": "4h",
+    "trades_in": 13360,
+    "skipped": {
+     "no_candles": 0,
+     "unresolvable": 2463
+    },
+    "entry_alignment": "live_fill_bar_v2",
+    "skipped_at_load": {},
+    "rows_seen_at_load": 13360,
+    "rows_loaded_at_load": 13360,
+    "per_family_load": {
+     "donchian": {
+      "seen": 13360,
+      "loaded": 13360
+     }
+    },
+    "families_starved": [],
+    "holding_pays_threshold_r": 0.25,
+    "families": {
+     "donchian": {
+      "rows": 261380,
+      "trades": {
+       "harness": 10897
+      },
+      "holding_pays_pos": 83970,
+      "holding_pays_rate": 0.3213,
+      "rows_by_source": {
+       "harness": 261380
+      },
+      "rows_by_year": {
+       "2020": 16966,
+       "2021": 36793,
+       "2022": 53328,
+       "2023": 36190,
+       "2024": 46082,
+       "2025": 39214,
+       "2026": 32807
+      }
+     }
+    }
+   }
+  }
+ },
+ "generated_at": "2026-11-28T14:27:01Z",
+ "produced_by": {
+  "tool": "python3 scripts/research/exit_head_kaggle_bakeoff.py (-> exit_head_label_bakeoff.py)"
+ },
+ "label_arm_judge_note": "every arm's deflated CI upper bound < +0.01 R/trade"
+}
