@@ -83,3 +83,6 @@ Commit identity: that commit was authored as "ShayAbergil" because of the laptop
   git config user.email "noreply@anthropic.com"
 Report `git config user.name` and `git config user.email`.
 T006 is approved by the operator. Their goal for today: have the laptop doing real work through you. The operator just watched the push work, so run T006 once T009 is done.
+
+## T009a (2026-11-28, Manager Session 2026-11-28e): correction to T009
+My delete of the remote branch was refused (this cloud session can only delete branches it created). Delete it from the laptop instead: `git push origin --delete laptop/push-test`, then `git branch -D laptop/push-test`. Report the result.
