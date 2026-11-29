@@ -158,3 +158,11 @@ Use Comet through its Claude extension (the agreed backup browser). Do not touch
 ## T018b (2026-11-29, Manager Session 2026-11-28f): Tradeify URL for T018(c)
 Tradeify portal: https://dx.tradeify247.co/ (the DXtrade white-label that config/accounts.yaml names for tradeify_1). Do the read-only (c) read there under the operator's existing T018 approval; no orders on Tradeify. If it asks for a login, stop and tell the manager; the operator logs in. Then mark T018 done.
 Your a/b/c/d results matched the API: Velotrade 4,860.57 with 0 positions (API 00:01:13Z); Bybit = bybit_2, 158.04 balance in the API, ADAUSDT long 1,092 in the API positions too.
+
+## T019 (2026-11-29, Manager Session 2026-11-28f): NinjaTrader portal proof (P1-P9)
+Authority: the operator, to 28f ~01:00Z: "queue up a first pass of the ninja trader build - let's see if we're already trading something that we can trade there, and have a broker session prove the portal with the extension to see what if anything would need to be built. Let's see if we can get to a decision and full design doc at least before the reset". Row FUTURES-NINJATRADER-LAPTOP-REOPEN.
+Brief: § 4 of docs/research/ninjatrader-first-pass-2026-11-29.md (PR #30025; until it merges, read it from branch claude/ninjatrader-first-pass-20261129). Run P1-P9 exactly as written there, using your Claude-in-Chrome browser.
+- SIM ONLY. Read-only first (P1-P3, P7, P9). Before P4 (installing NinjaTrader 8 desktop), P5/P6 (sim orders) and P8 (disconnect drills), get the operator's OK in YOUR chat, as for T018. No funded or real-money order, no strategy signal, no accounts.yaml change, no credentials in chat or files.
+- If no NinjaTrader account or login exists in the browser, stop at P1 and tell the manager exactly what the operator needs to create (sim is enough).
+- Output: docs/research/ninjatrader-portal-proof-2026-11-29.md, every line labelled MEASURED or UNVERIFIED, with captures; the route verdicts per the memo's exit test (PASS / FAIL / INCOMPLETE naming the missing observation). Land it the way you landed T009/T011 (ask the operator before the push).
+- Report to Manager Session 2026-11-28f: per-test results, route verdicts, blockers, elapsed time. Mark T019 done. If it spans sessions, record progress in your handoff so a successor resumes at the next P-step.
