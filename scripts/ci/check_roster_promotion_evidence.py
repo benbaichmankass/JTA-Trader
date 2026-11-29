@@ -235,7 +235,13 @@ FIDELITY_OPERATOR_WAIVER: Dict[Tuple[str, str], str] = {
 #: "Both strategies and MLs (Recommended)". Each entry names its decision; the exact per-trade
 #: live-bar check and a backtest fidelity re-test are owed after the 2026-11-18 reset. This is a
 #: PATH (it admits a slot), not a gate. Remove an entry if the exact live-bar check fails.
-LIVE_BAR_PROMOTION: Dict[Tuple[str, str], str] = {}
+LIVE_BAR_PROMOTION: Dict[Tuple[str, str], str] = {
+    # 2026-11-29: MD-PROMOTE-S1-S2 LIVE-BAR PATH FIRE (bar.live_bar_path, operator grant 2026-11-28 ~09:00Z "Grant it
+    # (Recommended)"; popup ~22:12Z "Fix + auto-promote (Recommended)"). Feed comms/live_bar/latest.json 2026-11-29T14:36Z:
+    # n 56, sum R +12.3892, lcb80 +0.0376, venue-measured subset n 25 pass; firing record
+    # comms/mandate_firings/20261129T2223Z-ict_scalp_sol_15m-promote.json; fidelity unit RQ-20261129-5c15-01.
+    ("bybit_2", "ict_scalp_sol_15m"): "MD-PROMOTE-S1-S2 live-bar FIRE 2026-11-29 (n 56, +12.39R, lcb80 0.038)",
+}
 
 
 #: OPERATOR PER-TRADE-APPROVAL EXCEPTION (operator, 2026-11-29) -- the discretionary macro desk's
