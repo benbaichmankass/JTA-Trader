@@ -1,0 +1,276 @@
+{
+  "arm": "mlp_rank",
+  "pooled": {
+    "base": {
+      "long": {
+        "n": 25793,
+        "mean_net_r": -0.006281106772456531,
+        "se_net_r": 0.006652973366614509,
+        "se_week_clustered": 0.03557026249311635,
+        "mean_gross_r": 0.04970430683736651,
+        "mean_cost_r": 0.05598541360982305
+      },
+      "short": {
+        "n": 45541,
+        "mean_net_r": 0.008229532308386458,
+        "se_net_r": 0.00527869867646938,
+        "se_week_clustered": 0.024683948214447592,
+        "mean_gross_r": 0.07677095000233711,
+        "mean_cost_r": 0.06854141769395064
+      },
+      "all": {
+        "n": 71334,
+        "mean_net_r": 0.0029827647948279376,
+        "se_net_r": 0.004140573793926027,
+        "se_week_clustered": 0.018347229429089226,
+        "mean_gross_r": 0.06698417332986553,
+        "mean_cost_r": 0.06400140853503761
+      },
+      "bar_risk": {
+        "n_bars": 6039,
+        "mean_r_per_bar": 0.03523307565395866,
+        "sd_r_per_bar": 14.254562743748641,
+        "mean_over_sd": 0.0024717051155715157,
+        "max_dd_r": 1603.8292593576268,
+        "mean_entries_per_bar": 11.812220566318928
+      }
+    },
+    "arm": {
+      "long": {
+        "n": 26534,
+        "mean_net_r": -0.09143631848382285,
+        "se_net_r": 0.006623378809640381,
+        "se_week_clustered": 0.02338021815272262,
+        "mean_gross_r": -0.02572067355086023,
+        "mean_cost_r": 0.06571564493296261
+      },
+      "short": {
+        "n": 31862,
+        "mean_net_r": -0.034088992417563115,
+        "se_net_r": 0.006134456338801627,
+        "se_week_clustered": 0.019883712516683485,
+        "mean_gross_r": 0.033452867407364875,
+        "mean_cost_r": 0.06754185982492798
+      },
+      "all": {
+        "n": 58396,
+        "mean_net_r": -0.06014649549726268,
+        "se_net_r": 0.004502649248154929,
+        "se_week_clustered": 0.008138780694667313,
+        "mean_gross_r": 0.00656556800696853,
+        "mean_cost_r": 0.06671206350423121
+      },
+      "bar_risk": {
+        "n_bars": 8098,
+        "mean_r_per_bar": -0.43372619795729217,
+        "sd_r_per_bar": 3.862161896301657,
+        "mean_over_sd": -0.11230140258299925,
+        "max_dd_r": 3566.2622375705264,
+        "mean_entries_per_bar": 7.211163250185231
+      }
+    },
+    "control": {
+      "long": {
+        "n": 23843,
+        "mean_net_r": -0.11149124562474091,
+        "se_net_r": 0.006986511777289189,
+        "se_week_clustered": 0.020410308134770266,
+        "mean_gross_r": -0.04338491966741222,
+        "mean_cost_r": 0.0681063259573287
+      },
+      "short": {
+        "n": 24811,
+        "mean_net_r": -0.0483208533800382,
+        "se_net_r": 0.006916716465195111,
+        "se_week_clustered": 0.02010023707922441,
+        "mean_gross_r": 0.02254889188194897,
+        "mean_cost_r": 0.07086974526198718
+      },
+      "all": {
+        "n": 48654,
+        "mean_net_r": -0.07927764341354926,
+        "se_net_r": 0.004917620373565053,
+        "se_week_clustered": 0.006937515545034653,
+        "mean_gross_r": -0.00976211787616791,
+        "mean_cost_r": 0.06951552553738134
+      },
+      "bar_risk": {
+        "n_bars": 8100,
+        "mean_r_per_bar": -0.4761943781040525,
+        "sd_r_per_bar": 3.107553101486466,
+        "mean_over_sd": -0.15323772838387534,
+        "max_dd_r": 3913.4628110703284,
+        "mean_entries_per_bar": 6.006666666666667
+      }
+    }
+  },
+  "diffs": {
+    "vs_base": {
+      "n_a": 58396,
+      "n_b": 71334,
+      "mean_a": -0.06014649549726268,
+      "mean_b": 0.0029827647948279376,
+      "delta": -0.06312926029209061,
+      "se_week_clustered": 0.01690663726994091,
+      "t": -3.7339927085518676
+    },
+    "vs_control": {
+      "n_a": 58396,
+      "n_b": 48654,
+      "mean_a": -0.06014649549726268,
+      "mean_b": -0.07927764341354926,
+      "delta": 0.019131147916286582,
+      "se_week_clustered": 0.00748297684658036,
+      "t": 2.5566226260648275
+    }
+  },
+  "folds_better": 0,
+  "n_folds": 8,
+  "yearly_delta": {
+    "2022": -0.04253691258191454,
+    "2023": -0.07644737158213391,
+    "2024": -0.07108180698131708,
+    "2025": -0.07071600899188026
+  },
+  "years_positive": 0,
+  "verdict": "fail",
+  "why": "delta -0.0631 + 2.39 se 0.0169 < 0.01",
+  "n": 58396,
+  "rule": {
+    "id": "RULE-ML-ENTRY-V2B-20261129",
+    "min_delta_r": 0.01,
+    "min_t": 2.39,
+    "min_n": 3000,
+    "min_folds_better": 6,
+    "min_years_same_sign": 3
+  },
+  "control_gates": true,
+  "data_fingerprint": {
+    "sha256": "185c0c0992b128de9d019246652e49876fd5c29f6120e9c4a3d156f351356c31",
+    "n_symbols": 60,
+    "missing_archives": {
+      "DEFIUSDT": [
+        "2020-07"
+      ],
+      "DOTUSDT": [
+        "2020-07"
+      ],
+      "MKRUSDT": [
+        "2020-07"
+      ],
+      "SNXUSDT": [
+        "2020-07"
+      ],
+      "WAVESUSDT": [
+        "2020-07"
+      ],
+      "YFIUSDT": [
+        "2020-07"
+      ],
+      "AVAXUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "BALUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "BLZUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "CRVUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "EGLDUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "ENJUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "FLMUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "FTMUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "ICXUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "RUNEUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "SOLUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "STORJUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "SUSHIUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "TRBUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "UNIUSDT": [
+        "2020-07",
+        "2020-08"
+      ],
+      "AAVEUSDT": [
+        "2020-07",
+        "2020-08",
+        "2020-09"
+      ],
+      "FILUSDT": [
+        "2020-07",
+        "2020-08",
+        "2020-09"
+      ],
+      "KSMUSDT": [
+        "2020-07",
+        "2020-08",
+        "2020-09"
+      ],
+      "LRCUSDT": [
+        "2020-07",
+        "2020-08",
+        "2020-09"
+      ],
+      "NEARUSDT": [
+        "2020-07",
+        "2020-08",
+        "2020-09"
+      ]
+    },
+    "provenance": "MEASURED (read from the klines cache this run used)"
+  },
+  "schema": "ml_entry_fix_arms/1",
+  "unit": "RQ-20261129-e7a2-01",
+  "git_sha": "b79816ee46a8f4831da5e5d7b4e764096dec2f2b",
+  "population": "registered recipe refit per dev fold 2022-01-01..2025-10-01 (60-perp frozen universe, 60 symbols, 791234 rows), tau 0.1, net R fee 11.0+slip 3+funding 1 bps/8h, week-clustered se; arm mlp_rank",
+  "elapsed_s": 1920,
+  "read_state": "measured",
+  "read_ledger": {
+    "subject": "ml-entry",
+    "window": [
+      null,
+      null
+    ],
+    "window_basis": "window_unstated",
+    "decisive": false,
+    "read_state": "window_unstated",
+    "prior_reads": null,
+    "bar": null
+  }
+}
