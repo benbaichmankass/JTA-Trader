@@ -17,6 +17,7 @@ from src.prop import prop_fills_staleness as fs
 
 
 NOW = datetime(2026, 8, 23, 12, 0, tzinfo=timezone.utc)
+SETTLED = NOW + timedelta(minutes=30)   # past the balance-settle window (default 20 min)
 
 
 def _snap(i, bal, when):
@@ -424,14 +425,36 @@ class TestRunPath:
                               _snap(10, 5036.23, NOW - timedelta(days=2))],
                    fills=[])
         sent = []
-        out = fs.run_prop_fills_staleness(now=NOW, force=True, alerter=sent.append)
+        out = fs.run_prop_fills_staleness(now=SETTLED, force=True, alerter=sent.append)
         assert out["checked"] is True
         assert len(sent) == 1 and "$111.86" in sent[0]
 
         out2 = fs.run_prop_fills_staleness(
-            now=NOW + timedelta(minutes=1), force=True, alerter=sent.append)
+            now=SETTLED + timedelta(minutes=1), force=True, alerter=sent.append)
         assert len(sent) == 1, "a latched finding must not re-fire"
         assert out2["alerted"] == []
+
+    def test_a_move_younger_than_the_settle_is_not_yet_a_finding(self, monkeypatch):
+        """2026-11-29 tradeify_1: venue close 08:08Z, journaled 08:18:43Z (two-tick debounce); the alert fired 08:12Z."""
+        snaps = [_snap(11, 4924.37, NOW), _snap(10, 5036.23, NOW - timedelta(minutes=5))]
+        self._wire(monkeypatch, snapshots=snaps, fills=[])
+        sent = []
+        out = fs.run_prop_fills_staleness(now=NOW + timedelta(minutes=4), force=True, alerter=sent.append)
+        assert sent == [] and out["alerted"] == []
+        # the same pair, once settled and still without a fill, IS the finding
+        fs.run_prop_fills_staleness(now=SETTLED, force=True, alerter=sent.append)
+        assert len(sent) == 1
+
+    def test_a_close_journaled_inside_the_settle_explains_the_move(self, monkeypatch):
+        snaps = [_snap(11, 4924.37, NOW), _snap(10, 5036.23, NOW - timedelta(minutes=5))]
+        fill = {"id": 1, "account_id": "breakout_1", "status": "closed",
+                "closed_at": (NOW - timedelta(minutes=3)).isoformat(),
+                "reported_at": (NOW + timedelta(minutes=10)).isoformat(),
+                "created_at": (NOW + timedelta(minutes=10)).isoformat()}
+        self._wire(monkeypatch, snapshots=snaps, fills=[fill])
+        sent = []
+        fs.run_prop_fills_staleness(now=SETTLED, force=True, alerter=sent.append)
+        assert sent == []
 
     def test_a_crossed_unreported_position_alerts_then_recovers_on_close(
             self, monkeypatch):
@@ -462,7 +485,7 @@ class TestRunPath:
                               _snap(10, 5036.23, NOW - timedelta(days=2))],
                    fills=[])
         sent = []
-        fs.run_prop_fills_staleness(now=NOW, force=True, alerter=sent.append)
+        fs.run_prop_fills_staleness(now=SETTLED, force=True, alerter=sent.append)
         assert len(sent) == 1
 
         later = NOW + timedelta(days=1)
