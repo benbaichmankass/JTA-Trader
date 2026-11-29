@@ -1,0 +1,187 @@
+{
+ "_why": "Known-legacy findings on rows written before the live-review brief/schema rules tightened. reviews.jsonl is an append-only ledger, so these rows are not rewritten. Each entry exempts ONLY the exact finding text listed for that review_id; any other finding on these rows, and every finding on every other row, still fails the FULL check. The check prints the legacy count separately. Generated 2026-11-29 from origin/live-review/rows @4bc418b3c7 (32 findings, 27 rows).",
+ "legacy": {
+  "LR-20261026T2311Z-pkg-6a8e3fb325464be3": [
+   {
+    "code": "review_id_suffix",
+    "message": "review_id LR-20261026T2311Z-pkg-6a8e3fb325464be3 does not end with its order_package_id pkg-465a5d7d27644027"
+   },
+   {
+    "code": "insufficient_n_refused",
+    "message": "real-money/prop row: basis insufficient_n is refused; make a call (hold / tighten_sl with basis judgement + judgement_confidence + reason) or record could_not_look"
+   },
+   {
+    "code": "no_recommendation_basis",
+    "message": "real-money/prop row: no_recommendation requires basis could_not_look and a reason"
+   }
+  ],
+  "LR-20261101T1136Z-pkg-f07b659a7db94e8a": [
+   {
+    "code": "packet_sha_mismatch",
+    "message": "packet_sha does not match LR-20261101T1136Z-pkg-f07b659a7db94e8a.json"
+   }
+  ],
+  "LR-20261104T1037Z-pkg-4e74f4bdc6d44735": [
+   {
+    "code": "judged_row_no_forecast",
+    "message": "a judged row (basis judgement) needs a forecast: thesis, direction, target_px, p_target, invalidation_px, horizon_bars, timeframe (REVIEWER-BRIEF section 2b)"
+   }
+  ],
+  "LR-20261104T2123Z-pkg-430a556efc974643": [
+   {
+    "code": "judged_row_no_forecast",
+    "message": "a judged row (basis preference_within_bound) needs a forecast: thesis, direction, target_px, p_target, invalidation_px, horizon_bars, timeframe (REVIEWER-BRIEF section 2b)"
+   }
+  ],
+  "LR-20261105T0101Z-pkg-b8c979715c904ac7": [
+   {
+    "code": "trigger_no_level",
+    "message": "trigger.event structure_break names a due event but no level (copy event AND level from the wake entry)"
+   }
+  ],
+  "LR-20261105T0113Z-pkg-b8c979715c904ac7": [
+   {
+    "code": "judged_row_no_forecast",
+    "message": "a judged row (basis ev_positive) needs a forecast: thesis, direction, target_px, p_target, invalidation_px, horizon_bars, timeframe (REVIEWER-BRIEF section 2b)"
+   }
+  ],
+  "LR-20261105T0402Z-pkg-bba44210885c4180": [
+   {
+    "code": "trigger_no_level",
+    "message": "trigger.event structure_break names a due event but no level (copy event AND level from the wake entry)"
+   },
+   {
+    "code": "judged_row_no_forecast",
+    "message": "a judged row (basis judgement) needs a forecast: thesis, direction, target_px, p_target, invalidation_px, horizon_bars, timeframe (REVIEWER-BRIEF section 2b)"
+   }
+  ],
+  "LR-20261105T0440Z-pkg-95bb5174d9514a8c": [
+   {
+    "code": "judged_row_no_forecast",
+    "message": "a judged row (basis ev_positive) needs a forecast: thesis, direction, target_px, p_target, invalidation_px, horizon_bars, timeframe (REVIEWER-BRIEF section 2b)"
+   }
+  ],
+  "LR-20261105T0501Z-pkg-95bb5174d9514a8c": [
+   {
+    "code": "judged_row_no_forecast",
+    "message": "a judged row (basis ev_positive) needs a forecast: thesis, direction, target_px, p_target, invalidation_px, horizon_bars, timeframe (REVIEWER-BRIEF section 2b)"
+   }
+  ],
+  "LR-20261105T0700Z-pkg-b76b0655d305485e": [
+   {
+    "code": "judged_row_no_forecast",
+    "message": "a judged row (basis ev_positive) needs a forecast: thesis, direction, target_px, p_target, invalidation_px, horizon_bars, timeframe (REVIEWER-BRIEF section 2b)"
+   }
+  ],
+  "LR-20261110T0843Z-pkg-633f05fad1ee4c1d": [
+   {
+    "code": "judged_row_no_forecast",
+    "message": "a judged row (basis judgement) needs a forecast: thesis, direction, target_px, p_target, invalidation_px, horizon_bars, timeframe (REVIEWER-BRIEF section 2b)"
+   },
+   {
+    "code": "packet_defect_unreported",
+    "message": "packet_health is degraded and defect 'all_options_unpriced:insufficient_n' at 'priced_options.options' (6/6) is not reported: add it to `packet_defects` or a context_flags entry 'packet_defect: priced_options.options ...' (REVIEWER-BRIEF section 2d); the call is still made"
+   }
+  ],
+  "LR-20261111T0403Z-pkg-50f5eed272f64197": [
+   {
+    "code": "packet_defect_unreported",
+    "message": "packet_health is degraded and defect 'could_not_price' at 'priced_options' (1/1) is not reported: add it to `packet_defects` or a context_flags entry 'packet_defect: priced_options ...' (REVIEWER-BRIEF section 2d); the call is still made"
+   },
+   {
+    "code": "packet_defect_unreported",
+    "message": "packet_health is degraded and defect 'context_null:state.open_r' at 'state.open_r' (1/1) is not reported: add it to `packet_defects` or a context_flags entry 'packet_defect: state.open_r ...' (REVIEWER-BRIEF section 2d); the call is still made"
+   }
+  ],
+  "LR-20261111T0404Z-pkg-8c89e54e01764207": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T0420Z-pkg-50f5eed272f64197": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T0601Z-pkg-8c89e54e01764207": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T0805Z-pkg-50f5eed272f64197": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T1003Z-pkg-89f533dcc9374c9d": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T1042Z-pkg-3de13868d406447a": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T1209Z-pkg-89f533dcc9374c9d": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T1401Z-pkg-8c89e54e01764207": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T1540Z-pkg-3de13868d406447a": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T1603Z-pkg-89f533dcc9374c9d": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T1857Z-pkg-3de13868d406447a": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'keep' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T2001Z-pkg-50f5eed272f64197": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'carry' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T2006Z-pkg-462cfc59b2a1469b": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'none' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T2007Z-pkg-6df5f9dfb83e47b8": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'none' not in ['confirm', 'revise', 'exit']"
+   }
+  ],
+  "LR-20261111T2008Z-pkg-9c60d10d49be487c": [
+   {
+    "code": "handoff_verdict_enum",
+    "message": "reviews.handoff.verdict: 'none' not in ['confirm', 'revise', 'exit']"
+   }
+  ]
+ }
+}
