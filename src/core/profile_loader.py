@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -124,6 +125,13 @@ def load_instrument_profiles(
 # is the one definition (M0b layer-drain, BL-20260723-DB-LAYER-IMPURITY).
 _CONTRACT_VALUE_USD_CACHE: dict[str, float] | None = None
 
+#: OCC option symbol: ROOT (1-6 letters) + YYMMDD + C|P + 8-digit strike (e.g. SLV261231P00034000). A standard US
+#: equity option contract controls 100 shares, so one unit of premium is worth 100 USD per contract. Without this an
+#: OCC symbol fell through to the 1.0 default and local P&L on an alpaca_options_paper leg read 100x too small
+#: (OCC-OPTION-MULTIPLIER-UNRESOLVED; legs 8612/8613: venue -2.00/-8.00, local compute -0.02/-0.08).
+_OCC_OPTION_RE = re.compile(r"^[A-Z]{1,6}\d{6}[CP]\d{8}$")
+_OCC_OPTION_MULTIPLIER = 100.0
+
 
 def contract_value_usd_for(symbol: str) -> float:
     """USD-per-point contract value for *symbol* (default 1.0).
@@ -145,7 +153,12 @@ def contract_value_usd_for(symbol: str) -> float:
             }
         except Exception:  # noqa: BLE001 — best-effort; default keeps crypto correct
             _CONTRACT_VALUE_USD_CACHE = {}
-    return _CONTRACT_VALUE_USD_CACHE.get(symbol, 1.0)
+    got = _CONTRACT_VALUE_USD_CACHE.get(symbol)
+    if got is not None:
+        return got
+    if _OCC_OPTION_RE.match(str(symbol).strip().upper()):
+        return _OCC_OPTION_MULTIPLIER
+    return 1.0
 
 
 _TICK_SIZE_CACHE: dict[str, float] | None = None
