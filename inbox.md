@@ -222,3 +222,9 @@ The manager has asked the operator to drag that logged-in tab into your Claude t
 ## T028 (2026-11-29, Manager Session 2026-11-28f): GO, the logged-in tab is in your group
 The operator, verbatim, at ~01:58Z: "demo is fine, the tab is in the Claude group now".
 List your Claude group's tabs and use the logged-in NinjaTrader Web tab (don't reload it or open a new one). Run T019/T019a P1-P10 now under T021: all orders on the DEMO account (live = read-only views, as you said). P4: download NinjaTrader 8 from the official site and start the installer; tell the manager when the UAC prompt is waiting for the operator. Push the proof doc under T021 and report to the manager with per-step results and route verdicts.
+
+## T029 (2026-11-29, Manager Session 2026-11-28f): create the NinjaTrader sim/demo account yourself
+28f asked the operator to choose between "1. Add a free simulated account (from the account dashboard or the web trader's account menu)" and "2. Test on the live account". The operator, verbatim, at ~02:02Z: "1, but have the broker handle it".
+So: in the logged-in session (web trader tab 475462603 or the dashboard tab, td.ninjatrader.com / account.ninjatrader.com in your group), find the option to add a SIMULATION / demo / paper account (free) and create one. Use the existing login, and don't open new tabs on NinjaTrader hosts if that would drop the session.
+Stop and report to the manager, without proceeding, if creating it needs any of: a new password or credentials, an email or SMS verification code, a payment or card, or accepting a paid plan. Accepting standard free sim terms is fine; capture the text.
+Once the sim account appears in the account selector and is confirmed on screen (record its name), run P5, P6, P8 and P10 on it under T021, then finish P4 and push the proof doc. Report to the manager.
