@@ -147,6 +147,7 @@ RSZ_RULE = {"id": "RULE-ML-ENTRY-FIX-ARMS-20261124", "noninferiority_margin_r": 
             "max_dd_ratio": 0.85, "min_folds_sharpe_better": 5}
 LIM_K, LIM_W = 0.5, 4                 # lim_xwide: limit LIM_K x ATR14 better than bar t+1's open, resting LIM_W 1h bars (fixed, no grid)
 LIM_TICK_BPS = 1.0                    # strict fill: the bar must trade 1 bp THROUGH the limit (queue position)
+DECISION_SINK: list | None = None     # opt-in: ml_entry_limit_fillmodel.py sets a list to receive the lim_paired market arm's taken rows per fold; None = unchanged
 MAKER_BPS, TAKER_BPS = 2.0, 5.5       # Bybit linear per side, the same constants as ml_entry_maker_replay.py (delta_F: 5.5 - 2.0 if filled)
 H48 = 48                              # sl_xwide_h48_retrain: the label / time-stop horizon in 1h bars (registered 24)
 H8 = 8                                # h8_retrain: the SHORT horizon form (registered fail_action of f1a0-31/33), registered 2/3 ATR bracket
@@ -918,6 +919,8 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
             fl_, fs_ = M.fit_predict(tr_fix, test, None, n_jobs)
             mk = Seq(test, fixed.loc[test.index]).run(fl_, fs_)
             tk["fixed"] = mk
+            if DECISION_SINK is not None:
+                DECISION_SINK.append(mk.assign(fold=fi))
             key = test[["symbol", "ts"]].assign(**{c: lim.loc[test.index, c].to_numpy() for c in lab})
             key["ts"] = pd.to_datetime(key.ts, utc=True)
             m = mk.assign(ts=pd.to_datetime(mk.ts, utc=True)).merge(key, on=["symbol", "ts"], how="left", validate="one_to_one")

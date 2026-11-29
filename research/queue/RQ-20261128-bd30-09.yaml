@@ -2,7 +2,7 @@
 id: RQ-20261128-bd30-09
 title: 'DISJOINT read of the cooldown_bars 16 filter on avax_pullback_2h (AVAXUSDT 2h) over 2020-01-07..2024-10-04, a window and symbol CD16 was never selected or
   read on: does the lever bd30-04 (XRP) and bd30-06 (ADA) found hold out of sample?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
@@ -124,3 +124,16 @@ related:
 pre_run_reads: CD16 on avax_pullback_2h was read only on 2024-10-05..2026-10-04 (research/levers/avax_pullback_2h.yaml). Nothing of 2020-01-07..2024-10-04 under these
   arms has been read.
 last_dispatched_at: '2026-11-28T22:00:59+00:00'
+grading:
+  attested: RULE-RQ20261128-bd30-09-CD16-DISJOINT
+  auto: true
+  decision_rule_id: RULE-RQ20261128-bd30-09-CD16-DISJOINT
+  evidence:
+  - research/results/RQ-20261128-bd30-09/46192639049.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
