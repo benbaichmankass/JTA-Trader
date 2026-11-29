@@ -247,7 +247,7 @@ def test_real_yaml_loads():
     # 61 -> 62 on 2026-11-08: ml_entry_eq_struct, the structure-exit 5-seed ensemble on alpaca_live + alpaca_portfolio (ML-ENTRY-EQ-STRUCT-LIVE, Tier-3).
     # 62 -> 63 on 2026-11-25: index_capitulation_1x, daily capitulation bounce on alpaca_live + alpaca_portfolio (INDEX-CAPIT-1X-LEG, Tier-3).
     # 63 -> 64 on 2026-11-29: ada_pullback_2h_hd, the exit-head twin of ada_pullback_2h on the bybit_1 demo floor (PULLBACK-EXIT-HEAD-ROUTE, Tier-3 data-backed, held).
-    assert len(strategies) == 64
+    assert len(strategies) == 65
 
 
 def test_real_yaml_has_required_strategies():
@@ -276,6 +276,7 @@ def test_real_yaml_has_required_strategies():
         "sol_pullback_2h", "xrp_pullback_2h", "ada_pullback_2h", "avax_pullback_2h",
         # exit-head twin of ada_pullback_2h on the bybit_1 demo floor (2026-11-29, Tier-3 data-backed, held):
         "ada_pullback_2h_hd",
+        "trend_donchian_eth_4h_hd",
         # swap-robust prop variant — breakout_1 shadow soak (DRAFT, Tier-3, 2026-06-25):
         "eth_pullback_prop_2h",
         # daily ETF pullback pair on alpaca_paper + alpaca_live (2026-06-27, Tier-3):

@@ -180,7 +180,7 @@ def test_every_enabled_leg_routes_except_the_non_harness_legs():
     # unrouted list; every leg still unrouted is one with no harness-family params by design.
     # 59 -> 60 on 2026-11-25: index_capitulation_1x (INDEX-CAPIT-1X-LEG), UNROUTED like e4_oi_shock_1h: a daily index capitulation EVENT rule
     # with no harness-family params; its Stage 0 is scripts/research/index_signal_etf_harness.py, not this matrix.
-    assert len(legs) == 61   # 60 -> 61 on 2026-11-29: ada_pullback_2h_hd, the exit-head twin on bybit_1 (PULLBACK-EXIT-HEAD-ROUTE)
+    assert len(legs) == 62   # 60 -> 61 on 2026-11-29: ada_pullback_2h_hd, the exit-head twin on bybit_1 (PULLBACK-EXIT-HEAD-ROUTE)
     assert unrouted == ["claude_desk", "e4_oi_shock_1h", "index_capitulation_1x", "ml_entry", "ml_entry_eq", "ml_entry_eq_struct", "ml_entry_v2"]
     assert rdm.classify(legs["turtle_soup"]) == "turtle_soup"
 

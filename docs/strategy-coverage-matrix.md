@@ -4,7 +4,7 @@
 
 One row per `execution: live` strategy. `regime`: **cell** = has a `config/regime_policy.yaml` entry; **exempt** = permanently regime-gating-N/A (reasoned); **debt** = grandfathered, owed a cell (paid down by Phase-2 / the system-review). `desc` = has a `config/strategy_descriptions.json` entry.
 
-**Coverage:** 6 celled · 21 exempt · **34 in debt** (ceiling 34). The debt count must trend to 0.
+**Coverage:** 6 celled · 22 exempt · **34 in debt** (ceiling 34). The debt count must trend to 0.
 
 | strategy | regime | desc |
 |---|---|---|
@@ -60,6 +60,7 @@ One row per `execution: live` strategy. `regime`: **cell** = has a `config/regim
 | `trend_donchian_avax_4h` | 🟠 debt | ✅ |
 | `trend_donchian_eth` | 🟠 debt | ✅ |
 | `trend_donchian_eth_4h` | 🟠 debt | ✅ |
+| `trend_donchian_eth_4h_hd` | ➖ exempt | ✅ |
 | `trend_donchian_eth_prop` | ➖ exempt | ✅ |
 | `trend_donchian_sol` | 🟠 debt | ✅ |
 | `trend_donchian_sol_4h` | 🟠 debt | ✅ |

@@ -106,6 +106,7 @@ from src.runtime.strategy_signal_builders import (
     trend_donchian_eth_prop_signal_builder,
     trend_donchian_sol_prop_signal_builder,
     trend_donchian_eth_4h_signal_builder,
+    trend_donchian_eth_4h_hd_signal_builder,
     ml_entry_signal_builder,
     ml_entry_v2_signal_builder,
     ml_entry_eq_signal_builder,
@@ -317,6 +318,7 @@ def _default_intent_builders() -> Dict[str, IntentBuilder]:
         # account) so arbitration never fires. Builders honour the YAML
         # `enabled` flag.
         "trend_donchian_eth_4h": trend_donchian_eth_4h_signal_builder,
+        "trend_donchian_eth_4h_hd": trend_donchian_eth_4h_hd_signal_builder,
         # ML ENTRY decision model (row ML-ENTRY-LIVE-ADAPTER; evidence RQ-20261101-c692-01/-06).
         "ml_entry": ml_entry_signal_builder,
         # ML ENTRY v2 candidate: bybit_1 demo testing leg (evidence RQ-20261101-b608-01 dev stack; W1 read FAIL b609-01).

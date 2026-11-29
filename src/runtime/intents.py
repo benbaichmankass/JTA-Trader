@@ -405,6 +405,7 @@ DEFAULT_PRIORITIES: Dict[str, int] = {
     # They arbitrate on every tick where two of them fire the same side.
     # Value 0 held pending the Tier-3 ordering decision.
     "trend_donchian_eth_4h": 0,
+    "trend_donchian_eth_4h_hd": 0,   # exit-head twin on bybit_1 (2026-11-29); control is on other accounts, per-account election
     # ML ENTRY decision model (ML-ENTRY-LIVE-ADAPTER, 2026-11-01): lowest priority, same as the money legs it
     # shares symbols with; ordering stays the pending Tier-3 decision noted above.
     "ml_entry": 0,
