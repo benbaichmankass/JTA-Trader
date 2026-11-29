@@ -1,6 +1,6 @@
 # Macro brief → operator email → decisions → execution (design)
 
-> **Doc status:** `live` · category `architecture` · last verified `2026-11-29` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md)
+> **Doc status:** `unknown` · category `evidence` · last verified `never` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md) · **nobody has verified this document's status — do not act on it as current**
 
 > Lane MACRO-BRIEF-TO-EXECUTION · 2026-11-29 · row `MACRO-BRIEF-TO-EXECUTION` · dispatched by Manager Session 2026-11-29c.
 > A design for the operator's answers in § 10. The Tier-1 parts in § 9 are built; nothing here grants a mandate.

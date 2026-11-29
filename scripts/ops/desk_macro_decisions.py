@@ -193,7 +193,7 @@ def questions(pl: dict) -> list[dict]:
 
 def repo_slug() -> str:
     try:
-        u = subprocess.run(["git", "remote", "get-url", "origin"], cwd=REPO, capture_output=True, text=True, timeout=10).stdout
+        u = subprocess.run(["git", "remote", "get-url", "origin"], cwd=REPO, capture_output=True, text=True, timeout=10, check=False).stdout
         return u.strip().rstrip("/").removesuffix(".git").split("github.com/")[-1] or "JTA-Trader"
     except (OSError, subprocess.SubprocessError):  # allow-silent: the link falls back to a plain path
         return ""
@@ -218,7 +218,7 @@ def email(b: dict, pl: dict, brief_path: str, decisions_url: str | None = None) 
                  f"{r['paper']['route']} | {r['real_money']['decision']} |")
     for r, t in zip(pl["trades"], b.get("trades") or []):
         m = t.get("management") or {}
-        L += ["", f"{r['trade']} {t['proposal']['symbol']} {t['proposal']['side']}: {t['proposal'].get('thesis', '')}",
+        L += ["", f"{r['trade']} {t['proposal']['symbol']} {t['proposal']['side']}: " + str(t["proposal"].get("thesis", "")),
               f"  invalidated by: {t.get('invalidation')}", f"  expected path: {m.get('expected_path')}"]
     L += ["", "DECISIONS FOR YOU", ""]
     if not qs:
@@ -231,9 +231,9 @@ def email(b: dict, pl: dict, brief_path: str, decisions_url: str | None = None) 
     cal = pl["calibration"]
     L += ["", "WHY THESE ROUTES", "",
           "- Paper (demo floor): every routable trade goes automatically through the existing desk path. No answer needed.",
-          f"- Real money: no route exists yet and {MANDATE_ID} is {'granted' if pl['mandate']['granted'] else 'not granted'}; "
-          f"the desk's record is {'calibrated' if cal.get('calibrated') else 'not calibrated yet: ' + str(cal.get('reason'))}. "
-          "An approval is recorded and executes once the route and mandate exist.", "",
+          (f"- Real money: no route exists yet and {MANDATE_ID} is {'granted' if pl['mandate']['granted'] else 'not granted'}; "
+           f"the desk's record is {'calibrated' if cal.get('calibrated') else 'not calibrated yet: ' + str(cal.get('reason'))}. "
+           "An approval is recorded and executes once the route and mandate exist."), "",
           f"Full brief: {link}", "Data gaps and notes are in the brief's notes field."]
     return {"subject": subj, "body": "\n".join(L) + "\n", "questions": qs}
 
