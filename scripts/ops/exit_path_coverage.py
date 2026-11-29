@@ -770,13 +770,15 @@ def _self_test() -> int:
         ("positive: pullback gained stale_stop via the shared lever module",
          "stale_stop" in module_close_reasons(
              units.get("htf_pullback_trend_2h", ""))),
-        # The replacement NEGATIVE, so the detector is not just answering yes.
-        # exit_head is deliberately NOT given to this family: it needs an
-        # advisory-stage trained head and the pullback family has none, so
-        # shipping the plumbing would be a capability that can never fire.
-        ("negative: htf_pullback_trend_2h still has NO exit_head",
-         "exit_head" not in module_close_reasons(
+        # exit_head was withheld from this family until 2026-11-29 (no advisory-stage head existed for it). Manager 29b's GO on the
+        # pullback exit-head route (RQ-20261129-a4b1-01 + a4c1-01) wired the consumer, declare-gated, so it is a POSITIVE now; the
+        # detector's NEGATIVE is a unit source that really has no exit-head call, so it is still not just answering yes.
+        ("positive: htf_pullback_trend_2h implements exit_head (declare-gated, 2026-11-29)",
+         "exit_head" in module_close_reasons(
              units.get("htf_pullback_trend_2h", ""))),
+        ("negative: a unit source with no exit-head call has NO exit_head",
+         "exit_head" not in module_close_reasons(
+             "def monitor(cfg, candles_df, open_pkg):\n    return None\n")),
         ("negative: a unit importing only since_entry gains no close reason",
          module_close_reasons(
              "from src.runtime.exit_levers import since_entry") == []),
