@@ -169,3 +169,32 @@ def test_discontinuity_still_refused_when_1h_disagrees_or_absent(tmp_path):
     b2 = (d2 / "SPY_1d.csv").read_text()
     e.main(["--data-dir", str(d2), "--lake", str(l2), "--apply"])
     assert (d2 / "SPY_1d.csv").read_text() == b2
+
+
+def test_alpaca_store_corroborates_when_no_1h_file(tmp_path, monkeypatch):
+    (tmp_path / "a").mkdir()
+    data, lake = _gap_case(tmp_path / "a", None)          # no SPY_1h.csv
+    seen = {}
+
+    def fake(root, sym, d0, d1):
+        seen["args"] = (sym, d0, d1)
+        return 0.099                                      # the lake's own ~+9.9% gap, from an independent source
+    monkeypatch.setattr(e, "alpaca_store_return", fake)
+    before = (data / "SPY_1d.csv").read_text()
+    e.main(["--data-dir", str(data), "--lake", str(lake), "--apply"])
+    after = (data / "SPY_1d.csv").read_text()
+    assert after.startswith(before) and len(after) > len(before)
+    assert seen["args"][0] == "SPY"                       # keyed by the LAKE symbol
+    assert '"corroborated_by": "alpaca_1m_store"' in (data / "SPY_1d.csv.splice.json").read_text()
+
+
+def test_alpaca_store_disagreement_or_absence_still_refuses(tmp_path, monkeypatch):
+    (tmp_path / "a").mkdir()
+    data, lake = _gap_case(tmp_path / "a", None)
+    before = (data / "SPY_1d.csv").read_text()
+    monkeypatch.setattr(e, "alpaca_store_return", lambda *a: 0.01)
+    e.main(["--data-dir", str(data), "--lake", str(lake), "--apply"])
+    assert (data / "SPY_1d.csv").read_text() == before
+    monkeypatch.setattr(e, "alpaca_store_return", lambda *a: None)
+    e.main(["--data-dir", str(data), "--lake", str(lake), "--apply"])
+    assert (data / "SPY_1d.csv").read_text() == before
