@@ -362,6 +362,7 @@ def run_backtest(df: pd.DataFrame, *, trend_lookback: int, pullback_lookback: in
                  tp_geometry: Optional[_tpg.TPGeometrySpec] = None,
                  subbar_df: Optional[pd.DataFrame] = None,
                  exit_grain: str = "leg",
+                 trades_out: Optional[List["Trade"]] = None,
                  vol_pctl_override: Optional[Sequence[float]] = None,
                  entry_override: Optional[Dict[int, Dict[str, Any]]] = None,
                  decision_bar: str = "closed",
@@ -1195,6 +1196,8 @@ def run_backtest(df: pd.DataFrame, *, trend_lookback: int, pullback_lookback: in
         i = next_idx
     if emit_paths_path and _prec is not None:
         _prec.write(emit_paths_path)
+    if trades_out is not None:     # D7 v3 B3: the engine's Trade objects for an in-process caller (exit-head bake-offs); off = unchanged
+        trades_out.extend(trades)
     if emit_path:
         Path(emit_path).parent.mkdir(parents=True, exist_ok=True)
         with open(emit_path, "w", encoding="utf-8") as fh:
@@ -1561,7 +1564,7 @@ from src.backtest.module_globals import restores_globals  # noqa: E402  (restore
 
 
 @restores_globals('FEE_BPS_ROUNDTRIP', 'FUNDING_BPS_PER_WINDOW', 'FUNDING_WINDOW_HOURS', 'SLIPPAGE_BPS_ROUNDTRIP', '_LIMIT_FEE_BPS')
-def main(argv: List[str]) -> int:
+def main(argv: List[str], *, trades_out: Optional[List["Trade"]] = None) -> int:
     global FEE_BPS_ROUNDTRIP, SLIPPAGE_BPS_ROUNDTRIP, FUNDING_BPS_PER_WINDOW, FUNDING_WINDOW_HOURS, _LIMIT_FEE_BPS
     p = argparse.ArgumentParser(description="HTF pullback trend-continuation backtest (net-of-cost: fee+slippage+funding).")
     p.add_argument("--data", default=None)
@@ -2095,7 +2098,8 @@ def main(argv: List[str]) -> int:
                        htf_long_gate=htf_gate,
                        tp_geometry=args.tp_geometry,
                        subbar_df=subbar_df,
-                       exit_grain=args.exit_grain)
+                       exit_grain=args.exit_grain,
+                       trades_out=trades_out)
     print(_fmt(out))
     if args.json_out:
         payload = json.dumps(out, indent=2, default=str)
