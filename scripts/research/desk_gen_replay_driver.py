@@ -518,7 +518,7 @@ class LegList:
 
 # The arm under test is not part of "the strategies' book" it is compared with: it has no Stage-0 list (it is a
 # proposal-queue leg, not a candle strategy), and left in it makes every non-duplicate cell `unclassifiable`.
-DESK_OWN_LEGS = frozenset({"claude_desk"})
+DESK_OWN_LEGS = frozenset({"claude_desk", "claude_desk_macro"})   # + the real-money alias (MACRO-REAL-MONEY-ROUTE)
 
 
 def rostered_legs(symbols: Iterable[str]) -> Dict[str, set]:

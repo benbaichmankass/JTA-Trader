@@ -30,7 +30,8 @@ def _brief(tmp: Path, bid: str, trades, judged=NOW - timedelta(minutes=20), supe
 def _run(tmp, logs, **kw):
     base = dict(apply=True, root=tmp, logs=logs, now_fn=lambda: NOW, mandates_fn=lambda: {"mandates": [
         {"id": "MD-TRADE-DESK", "functions": {"entry_generation": {}}}]}, leg_fn=lambda: True,
-        accounts_fn=lambda: {"accounts": {}}, symbols_fn=lambda: ["SPY", "GLD"])
+        accounts_fn=lambda: {"accounts": {}}, symbols_fn=lambda: ["SPY", "GLD"], approvals_fn=lambda: {},
+        rm_symbols_fn=lambda: ["SPY", "GLD"])
     base.update(kw)
     return di.run_macro_pass(**base)
 
@@ -61,7 +62,7 @@ def test_new_trades_are_judged_by_the_desk_rules_and_queued(tmp_path):
     q = [json.loads(x) for x in (logs / "accepted_proposals.jsonl").read_text().splitlines()]
     assert len(q) == 1 and q[0]["source"] == "desk_macro" and q[0]["proposal"]["symbol"] == "SPY"
     assert q[0]["intent_id"] == "MI-DMB-2-T1" and q[0]["management"] == {"design": "d"}
-    assert st["verdicts"] == {"accepted": 1, "refused": 2}
+    assert st["verdicts"] == {"accepted": 1, "refused": 2, "held_for_operator": 2}   # T1 + T2 held for real money
     assert _run(briefs, logs)["new"] == 0                      # once
 
 
@@ -128,3 +129,94 @@ def test_tick_exempt_legs_leave_the_static_fetch_set():
     t = tick_strategies_cfg(cfg)
     assert t["a"]["symbols"] == ["X"] and t["q"]["symbols"] == [] and t["p"]["symbols"] == []
     assert is_tick_exempt(cfg["q"]) and not is_tick_exempt(cfg["a"])
+
+
+def test_a_macro_trade_carries_its_time_exit_from_horizon_bars(tmp_path):
+    """MACRO-BRIEF-TO-EXECUTION: the brief's horizon_bars becomes the leg's max_hold_min (else no time exit at all)."""
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)                                         # seed (empty)
+    etf = _trade("SPY")
+    etf["proposal"].update(horizon_bars=5, venue_class="etf")
+    keep = _trade("GLD")
+    keep["proposal"].update(horizon_bars=5, venue_class="etf", max_hold_min=90)
+    _brief(briefs, "DMB-3", [etf, keep])
+    _run(briefs, logs)
+    q = [json.loads(x) for x in (logs / "accepted_proposals.jsonl").read_text().splitlines()]
+    assert [r["proposal"]["max_hold_min"] for r in q] == [7 * 1440, 90]
+
+
+def test_macro_max_hold_conversion():
+    assert di.macro_max_hold_min({"timeframe": "1d", "horizon_bars": 5, "venue_class": "perp"}) == 5 * 1440
+    assert di.macro_max_hold_min({"timeframe": "1d", "horizon_bars": 3, "venue_class": "etf"}) == 7 * 1440
+    assert di.macro_max_hold_min({"timeframe": "1d", "horizon_bars": 6, "venue_class": "future"}) == 14 * 1440
+    assert di.macro_max_hold_min({"timeframe": "1d", "horizon_bars": 0}) is None
+    assert di.macro_max_hold_min({"timeframe": "4h", "horizon_bars": 5}) is None
+    assert di.macro_proposal({"timeframe": "1d"}) == {"timeframe": "1d"}
+
+
+# ---- MACRO-REAL-MONEY-ROUTE: the real-money book is released ONLY by the operator's per-trade approval ----------------
+def _ans(decision, trade="T1", bid="DMB-4", quote="yes, T1"):
+    return {("DMB-4", trade): {"brief_id": bid, "trade": trade, "decision": decision, "by": "operator", "quote": quote,
+                               "channel": "console", "at": NOW.isoformat()}}
+
+
+def _rm_rows(logs):
+    p = logs / "accepted_proposals.jsonl"
+    return [r for r in (json.loads(x) for x in p.read_text().splitlines()) if r.get("book") == "real_money"] if p.exists() else []
+
+
+def test_no_answer_never_reaches_real_money(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)
+    _brief(briefs, "DMB-4", [_trade("SPY")])
+    st = _run(briefs, logs)
+    assert st["held"] == 1 and _rm_rows(logs) == []
+    assert any(r["verdict"] == "held_for_operator" and r["decision_id"] == "DMB-4/T1#real_money" for r in _log(logs))
+
+
+def test_an_operator_approval_releases_a_real_money_row(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)
+    t = _trade("SPY")
+    t["proposal"].update(horizon_bars=5, venue_class="etf")
+    _brief(briefs, "DMB-4", [t])
+    _run(briefs, logs)
+    st = _run(briefs, logs, approvals_fn=lambda: _ans("approve"))
+    rows = _rm_rows(logs)
+    assert len(rows) == 1 and rows[0]["decision_id"] == "DMB-4/T1#real_money" and rows[0]["intent_id"] == "MI-DMB-4-T1-RM"
+    assert rows[0]["approval"]["quote"] == "yes, T1" and rows[0]["proposal"]["max_hold_min"] == 7 * 1440
+    assert st["held"] == 0 and _run(briefs, logs, approvals_fn=lambda: _ans("approve"))["verdicts"] == {}   # once
+
+
+def test_a_reject_drops_and_an_unquoted_or_non_operator_answer_is_ignored(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)
+    _brief(briefs, "DMB-4", [_trade("SPY")])
+    _run(briefs, logs)
+    ap = tmp_path / "approvals.jsonl"
+    ap.write_text("\n".join(json.dumps(r) for r in (
+        {"brief_id": "DMB-4", "trade": "T1", "decision": "approve", "by": "manager", "quote": "x"},
+        {"brief_id": "DMB-4", "trade": "T1", "decision": "approve", "by": "operator", "quote": " "})) + "\n")
+    assert di.macro_approvals(ap) == {}
+    st = _run(briefs, logs, approvals_fn=lambda: _ans("reject", quote="no"))
+    assert st["verdicts"] == {"declined_by_operator": 1} and st["held"] == 0 and _rm_rows(logs) == []
+
+
+def test_an_unanswered_hold_expires_after_the_entry_window(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)
+    _brief(briefs, "DMB-4", [_trade("SPY")])            # good_till_bars 3 -> ceil(4.2)+1 = 6 days
+    _run(briefs, logs)
+    st = _run(briefs, logs, now_fn=lambda: NOW + timedelta(days=7), approvals_fn=lambda: _ans("approve"))
+    assert st["verdicts"] == {"expired_awaiting_operator": 1} and _rm_rows(logs) == []
+
+
+def test_the_books_split_the_queue_between_the_two_legs():
+    from src.units.strategies import claude_desk as cd
+    assert cd.queue_book({"book": "real_money"}) == "real_money"
+    assert cd.queue_book({}) == "paper" and cd.queue_book({"book": "bogus"}) == "paper"

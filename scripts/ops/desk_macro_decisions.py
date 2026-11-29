@@ -13,7 +13,8 @@ Tier 1. Nothing here places, sizes or amends an order, and nothing writes config
               judge_prior Brier beats the base-rate Brier by CAL_SKILL); the trade is HIGH CONFIDENCE (judge_prior >=
               HC_PRIOR and expected_r_net >= HC_ER); and it needs NO capital-allocation decision (it is alone in its
               competition group). Everything else is "operator". Real-money execution has no route yet (no real-money
-              account rosters claude_desk), so an approval is recorded as an execution request in state awaiting_route.
+              account rosters claude_desk), so an approval is recorded in approvals.jsonl; the VM's desk_intake then queues the trade
+              for the real-money alias leg claude_desk_macro (MACRO-REAL-MONEY-ROUTE).
 
 Competition group (a capital-allocation decision): trades that share a forecast_id, share a catalyst, or sit in the same
 asset group (every crypto perp is one group, whatever the side). Two or more trades in a group compete for one risk budget.
@@ -46,7 +47,6 @@ from scripts.ops.desk_macro_write import taxonomy  # noqa: E402
 MACRO_DIR = REPO / "comms" / "desk" / "macro"
 OUTCOMES = MACRO_DIR / "outcomes.jsonl"
 APPROVALS = MACRO_DIR / "approvals.jsonl"
-EXEC_REQUESTS = MACRO_DIR / "execution_requests.jsonl"
 MANDATES = REPO / "config" / "mandates.yaml"
 STRATEGIES = REPO / "config" / "strategies.yaml"
 MANDATE_ID = "MD-MACRO-BRIEF-ENTRY"     # PROPOSED in the design doc; only the operator grants it
@@ -168,7 +168,7 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
                      "expected_r_net": er, "taxonomy": taxonomy(t), "group": gid.get(i), "high_confidence": hc,
                      "paper": paper,
                      "real_money": {"decision": "operator" if reasons else "auto", "why": reasons or ["all auto conditions met"],
-                                    "execution": "awaiting_route (no real-money account rosters claude_desk)"}})
+                                    "execution": "on the operator's approve: desk_intake queues it for claude_desk_macro"}})
     return {"schema": "desk_macro_decisions/1", "brief_id": b.get("brief_id"), "judged_at": b.get("judged_at"),
             "calibration": cal, "mandate": {"id": MANDATE_ID, "granted": granted},
             "groups": [{"group": f"G{n + 1}", "trades": [tid(i) for i in g]} for n, g in enumerate(groups)], "trades": rows}
@@ -248,8 +248,9 @@ def console_doc(b: dict, pl: dict, url: str) -> dict:
 
 
 def answer(b: dict, pl: dict, trade: str, decision: str, channel: str, quote: str, group: str | None = None,
-           approvals: Path = APPROVALS, requests: Path = EXEC_REQUESTS, now: datetime | None = None) -> dict:
-    """Record ONE operator answer (append-only). An approve also appends an execution request (awaiting_route)."""
+           approvals: Path = APPROVALS, now: datetime | None = None) -> dict:
+    """Record ONE operator answer (append-only, comms/desk/macro/approvals.jsonl). The VM's desk_intake reads it: an
+    approve releases the held real-money row for claude_desk_macro, a reject drops it."""
     if decision not in DECISIONS:
         raise ValueError(f"decision must be one of {DECISIONS}")
     if not quote.strip():
@@ -263,15 +264,9 @@ def answer(b: dict, pl: dict, trade: str, decision: str, channel: str, quote: st
     approvals.parent.mkdir(parents=True, exist_ok=True)
     with approvals.open("a") as f:
         f.write(json.dumps(rec) + "\n")
-    if decision == "approve":
-        t = (b.get("trades") or [])[int(trade[1:]) - 1]
-        req = {"schema": "desk_macro_exec_request/1", "at": _iso(now), "request_id": f"MX-{b.get('brief_id')}-{trade}",
-               "brief_id": b.get("brief_id"), "trade": trade, "book": "real_money", "mandate": MANDATE_ID,
-               "state": "awaiting_route", "proposal": t.get("proposal"), "management": t.get("management"),
-               "taxonomy": row["taxonomy"], "approval": rec}
-        with requests.open("a") as f:
-            f.write(json.dumps(req) + "\n")
-        rec = dict(rec, execution_request=req["request_id"])
+    # MACRO-REAL-MONEY-ROUTE (operator 15:42Z: no new executor): there is no separate execution-request ledger. An approve in
+    # approvals.jsonl is read by the VM's desk_intake.run_real_money_holds, which queues the trade's real_money row for the
+    # claude_desk_macro leg (coordinator -> each real-money account's existing broker path); a reject drops the hold.
     return rec
 
 
@@ -325,14 +320,17 @@ def self_test() -> int:
     check("console doc is open with its question count", cd["data"]["status"] == "open" and cd["data"]["questions"] == 3)
     with tempfile.TemporaryDirectory() as td:
         ap, rq = Path(td) / "a.jsonl", Path(td) / "r.jsonl"
-        r = answer(b, pl0, "T1", "approve", "chat", "T1 approve", approvals=ap, requests=rq)
-        check("an approve writes an approval and an awaiting_route execution request",
-              r.get("execution_request") == "MX-DMB-20261129T1320Z-T1" and json.loads(rq.read_text())["state"] == "awaiting_route")
-        answer(b, pl0, "T4", "reject", "chat", "no", approvals=ap, requests=rq)
-        check("a reject writes no execution request", len(rq.read_text().splitlines()) == 1 and len(ap.read_text().splitlines()) == 2)
+        answer(b, pl0, "T1", "approve", "chat", "T1 approve", approvals=ap)
+        answer(b, pl0, "T4", "reject", "chat", "no", approvals=ap)
+        check("answers append to approvals.jsonl only (no execution-request ledger; desk_intake reads approvals)",
+              len(ap.read_text().splitlines()) == 2 and not rq.exists())
+        sys.path.insert(0, str(REPO / "scripts" / "ops"))
+        import desk_intake as _di
+        check("desk_intake reads this ledger's rows as operator answers",
+              _di.macro_approvals(ap)[("DMB-20261129T1320Z", "T1")]["decision"] == "approve")
         for bad_kw in ({"decision": "maybe", "quote": "x"}, {"decision": "approve", "quote": " "}):
             try:
-                answer(b, pl0, "T1", bad_kw["decision"], "chat", bad_kw["quote"], approvals=ap, requests=rq)
+                answer(b, pl0, "T1", bad_kw["decision"], "chat", bad_kw["quote"], approvals=ap)
                 check(f"refused: {bad_kw}", False)
             except ValueError:
                 check(f"refused: {bad_kw}", True)

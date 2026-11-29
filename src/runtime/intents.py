@@ -430,6 +430,7 @@ DEFAULT_PRIORITIES: Dict[str, int] = {
     # claude_desk (DESK-17): the desk leg. 0 = it never out-votes an established leg on a shared
     # symbol; a proposal that loses a bar's arbitration is retried until it expires.
     "claude_desk": 0,
+    "claude_desk_macro": 0,   # MACRO-REAL-MONEY-ROUTE: the desk's real-money alias; never out-votes an established leg
     # e4_oi_shock_1h (E4-DEMO-LEG): an untested-live event leg; 0 = it never out-votes an established leg.
     "e4_oi_shock_1h": 0,
     # Alpaca ETF legs added 2026-09-10 (Option-A roster change) WITHOUT a row

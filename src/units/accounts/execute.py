@@ -603,6 +603,10 @@ def execute_pkg(
                              observed=observed)
 
     sl_order_id = tp_order_id = None
+    if str(account_cfg.get("exchange") or "").lower() == "ninjatrader" and not is_dry:
+        # NT8-VM-BRIDGE: the bracket's legs are named from its base id, so the
+        # journal can carry them for modify / close (close derives the base).
+        sl_order_id, tp_order_id = f"{trade_id}-SL", f"{trade_id}-TP"
     if _tpsl_pre_leg_ids is not None:
         sl_order_id, tp_order_id = _classify_new_partial_tpsl_legs(
             exchange_client, _bybit_category(account_cfg), order["symbol"],
@@ -1418,6 +1422,40 @@ def _submit_order(client: Any, order: dict, account_cfg: dict,
         # backstops any caller that reaches _submit_order directly.
         from src.prop.breakout_executor import emit_prop_ticket
         return emit_prop_ticket(order, account_cfg)
+
+    if exchange == "ninjatrader":
+        # NT8-VM-BRIDGE-AND-GOLIVE-LIST: NinjaTrader 8 on the operator's laptop.
+        # The bracket (entry + STOP + LIMIT target, one OCO) is QUEUED for the
+        # laptop to pull; the returned id is the bracket's base id (the journal's
+        # broker_order_id), and the fill arrives later as a RESULT read-back.
+        from src.units.accounts.nt8.client import NT8BridgeClient
+        if client is None:
+            raise RuntimeError(
+                f"ninjatrader live placement: account "
+                f"'{account_cfg.get('account_id') or 'unknown'}' has no "
+                f"NT8BridgeClient (nt8_account unset in config/accounts.yaml)."
+            )
+        if not isinstance(client, NT8BridgeClient):
+            raise TypeError(
+                f"ninjatrader _submit_order: expected NT8BridgeClient, got "
+                f"{type(client).__name__}"
+            )
+        resp = client.place({
+            "symbol": order["symbol"],
+            "side": order["side"],
+            "direction": order.get("direction"),
+            "entry": order.get("entry"),
+            "sl": order.get("sl"),
+            "tp": order.get("tp"),
+            "qty": order["qty"],
+            "strategy": order.get("strategy"),
+        }) or {}
+        if resp.get("retCode") in (0, "0"):
+            return str((resp.get("result") or {}).get("orderId"))
+        raise RuntimeError(
+            f"NinjaTrader bridge refused order for {order['symbol']}: "
+            f"{resp.get('retMsg') or resp}"
+        )
 
     # Interactive Brokers (MES futures via ib_insync). Dispatches to the
     # injected IBClient, mirroring the other broker branches' retCode-style
@@ -2906,13 +2944,13 @@ def _ping_desk_refusal(pkg: OrderPackage, account_cfg: dict, *, reason: str, sta
     the coordinator's own ``_emit_execution_failure_ping`` skips this strategy so a refusal is never pinged
     twice. A deliberate dry dispatch or an expected policy skip stays quiet. Never raises."""
     try:
-        if getattr(pkg, "strategy", None) != "claude_desk" or is_dry:
+        if getattr(pkg, "strategy", None) not in ("claude_desk", "claude_desk_macro") or is_dry:
             return
         from src.runtime.execution_diagnostics import enqueue_execution_failure, is_expected_dispatch_skip
         if is_expected_dispatch_skip(reason):
             return
         enqueue_execution_failure(
-            account=str(account_cfg.get("account_id") or "?"), strategy="claude_desk", symbol=pkg.symbol,
+            account=str(account_cfg.get("account_id") or "?"), strategy=str(pkg.strategy), symbol=pkg.symbol,
             side=("buy" if pkg.direction == "long" else "sell"), qty=sized_qty,
             reason=f"{status}: {reason}", demo=bool(account_cfg.get("demo")))
     except Exception:  # noqa: BLE001 -- a ping failure must not disturb failure handling
@@ -3558,9 +3596,29 @@ def modify_open_order(
             return {"ok": False, "exchange_response": None,
                     "error": f"{type(exc).__name__}: {exc}"}
 
+    if exchange == "ninjatrader":
+        # NT8-VM-BRIDGE: queue CHANGE requests for THIS trade's own -SL / -TP legs
+        # (named by entry_order_id = the bracket base id). ok means queued; the
+        # venue read-back arrives as RESULT lines and a mismatch is flagged by the
+        # bridge's needs-attention list, never assumed.
+        from src.units.accounts.nt8.client import NT8BridgeClient
+        if not isinstance(exchange_client, NT8BridgeClient):
+            return {"ok": False, "exchange_response": None,
+                    "error": (f"ninjatrader modify: expected NT8BridgeClient, got "
+                              f"{type(exchange_client).__name__}")}
+        if not entry_order_id or not side or not qty:
+            return {"ok": False, "exchange_response": None,
+                    "error": "ninjatrader modify needs entry_order_id, side and qty"}
+        resp = exchange_client.modify_protective(
+            str(entry_order_id), symbol=symbol, side=side, qty=int(qty), sl=sl, tp=tp) or {}
+        if resp.get("retCode") in (0, "0"):
+            return {"ok": True, "exchange_response": resp, "error": None}
+        return {"ok": False, "exchange_response": resp,
+                "error": str(resp.get("retMsg") or resp)}
+
     return {"ok": False, "exchange_response": None,
             "error": (f"unsupported exchange {exchange!r} "
-                      "(wired: bybit, interactive_brokers, alpaca)")}
+                      "(wired: bybit, interactive_brokers, alpaca, ninjatrader)")}
 
 
 def _alpaca_direction(side: Optional[str]) -> Optional[str]:
@@ -4315,6 +4373,25 @@ def close_open_position(
             return {"ok": False, "exchange_response": None,
                     "exchange_order_id": None,
                     "error": f"{type(exc).__name__}: {exc}"}
+
+    if exchange == "ninjatrader":
+        # NT8-VM-BRIDGE: cancel this bracket's resting legs, then a MARKET order on
+        # the opposite side (held until both cancels read back). Needs the
+        # bracket base id: the journal's broker_order_id, passed as trade_id's
+        # broker id by the caller when known.
+        from src.units.accounts.nt8.client import NT8BridgeClient
+        base_id = str(sl_order_id or "").rsplit("-", 1)[0] if sl_order_id else None
+        if not isinstance(exchange_client, NT8BridgeClient) or not base_id:
+            return {"ok": False, "exchange_response": None, "exchange_order_id": None,
+                    "error": ("ninjatrader close needs an NT8BridgeClient and the "
+                              "bracket's sl_order_id (<base>-SL)")}
+        resp = exchange_client.close(base_id, symbol=symbol, side=side, qty=int(qty)) or {}
+        if resp.get("retCode") in (0, "0"):
+            return {"ok": True, "exchange_response": resp,
+                    "exchange_order_id": (resp.get("result") or {}).get("orderId"),
+                    "error": None}
+        return {"ok": False, "exchange_response": resp, "exchange_order_id": None,
+                "error": str(resp.get("retMsg") or resp)}
 
     if exchange == "oanda":
         # OandaClient.close: idempotent v20 closeout (PUT

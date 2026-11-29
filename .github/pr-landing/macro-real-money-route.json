@@ -1,0 +1,7 @@
+{
+  "tier": 3,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "operator_approval": "Operator 2026-11-29, relayed by Manager Session 2026-11-29c (session_01AFoLuL5t6HDbNbGm71Gfqu): ~15:45Z verbatim \"I already approved you to make the config change when I asked you to do this. I don't know why you need so many layers of approval. Just get it done. It's not complicated.\"; popup ~15:54Z verbatim \"Grant it, per-trade approval (Recommended)\" (alias leg claude_desk_macro on bybit_2+bybit_portfolio and alpaca_live+alpaca_portfolio; every real-money macro entry needs the operator's per-trade approval until MD-MACRO-BRIEF-ENTRY is granted).",
+  "why": "Row MACRO-REAL-MONEY-ROUTE: real-money execution of operator-approved macro-brief trades through the EXISTING path (desk_intake -> accepted-proposal queue -> claude_desk unit -> coordinator -> each account's broker executor). Adds the alias leg claude_desk_macro (real_money queue book only) and the per-trade approval hold in desk_intake. No new executor; no automatic path to real money. The manager merges once CI is green."
+}

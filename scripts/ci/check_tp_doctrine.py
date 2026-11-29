@@ -373,6 +373,12 @@ BASELINE_2026_10_06: dict[str, frozenset[str]] = {
     # no_target / no_tp_verdict. A visible, deliberate line until the scan measures proposal TPs
     # (design § 3.7 "check_tp_doctrine.py measures the desk leg on the proposals' tp.basis"; row DESK-17).
     "bybit_1/claude_desk": ER,
+    # 2026-11-29 MACRO-REAL-MONEY-ROUTE: claude_desk_macro is the real-money alias of claude_desk (same
+    # builder and unit, same per-proposal TP level), so the same reason applies; operator-approved per trade.
+    "bybit_2/claude_desk_macro": ER,
+    "bybit_portfolio/claude_desk_macro": ER,
+    "alpaca_live/claude_desk_macro": ER,
+    "alpaca_portfolio/claude_desk_macro": ER,
     # 2026-10-30 E4-DEMO-LEG (Tier-3, operator-approved bybit_1 demo only): the frozen E4 rule carries a REAL
     # declared entry TP (tp_r 2.0 = 3.0 ATR14 on the 1.5 ATR14 stop, the level the held-out replay scored,
     # RQ-20261030-e18g-02 / PR #21720; the leg's absolute Stage 0 FAILED, it is a demo mechanics test only). tp_revision is undeclared ON PURPOSE: a TP revision is a different rule

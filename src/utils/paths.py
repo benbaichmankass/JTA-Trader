@@ -432,6 +432,35 @@ def trade_snapshots_db_path() -> str:
     return str(Path(trade_journal_db_path()).parent / _TRADE_SNAPSHOTS_DB_BASENAME)
 
 
+_ENV_NT8_BRIDGE_DB = "NT8_BRIDGE_DB"
+_NT8_BRIDGE_DB_BASENAME = "nt8_bridge.db"
+
+
+def nt8_bridge_db_path() -> str:
+    """Return the canonical absolute path to the NinjaTrader bridge queue DB (NT8-VM-BRIDGE-AND-GOLIVE-LIST).
+
+    The VM↔laptop order queue (requests the laptop pulls, results it posts back, heartbeats, needs-attention rows)
+    lives in its OWN SQLite file beside the trade journal, so a laptop poll every 2 s can never take the journal's
+    write lock. Written by the trader (enqueue) and the web API (deliver / record results).
+
+    Resolution (same as ``work_store_db_path``):
+      1. ``NT8_BRIDGE_DB`` env -- exact path.
+      2. ``$DATA_DIR/nt8_bridge.db`` -- the umbrella data root.
+      3. beside ``trade_journal_db_path()``.
+    Always absolute.
+    """
+    env = os.environ.get(_ENV_NT8_BRIDGE_DB)
+    if env:
+        return str(Path(env).expanduser())
+    umbrella = os.environ.get(_ENV_UMBRELLA)
+    if umbrella:
+        umbrella_root = Path(umbrella).expanduser()
+        if not umbrella_root.is_absolute():
+            umbrella_root = Path(repo_root()) / umbrella_root
+        return str(umbrella_root / _NT8_BRIDGE_DB_BASENAME)
+    return str(Path(trade_journal_db_path()).parent / _NT8_BRIDGE_DB_BASENAME)
+
+
 def describe_roots() -> dict[str, str]:
     """Return a debug map of the resolved roots and their env source.
 

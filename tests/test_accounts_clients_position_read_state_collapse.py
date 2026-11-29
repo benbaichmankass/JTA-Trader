@@ -389,7 +389,8 @@ class TestRosterCrossCheckAlreadyExists:
             account_open_positions(account)
 
         scoped = [c.get("symbol") for c in client.calls if "symbol" in c]
-        assert scoped == ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT"], (
+        # + AVAXUSDT, BNBUSDT on 2026-11-29: claude_desk_macro joined the bybit_2 roster (MACRO-REAL-MONEY-ROUTE, Tier-3).
+        assert scoped == ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT", "AVAXUSDT", "BNBUSDT"], (
             "an empty cfg roster must be backfilled from accounts.yaml"
         )
 

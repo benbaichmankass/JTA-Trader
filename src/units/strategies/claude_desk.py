@@ -245,6 +245,16 @@ def limit_touch(pkg: Dict[str, Any], price: Optional[float], now: Optional[datet
     return out, "touched"
 
 
+#: The queue's two books (MACRO-REAL-MONEY-ROUTE): `paper` rows feed this leg (the demo floor); `real_money` rows feed
+#: the alias leg claude_desk_macro and exist only for an operator-approved macro-brief trade. A row with no book is paper.
+BOOKS = ("paper", "real_money")
+
+
+def queue_book(row: Dict[str, Any]) -> str:
+    b = row.get("book") if isinstance(row, dict) else None
+    return b if b in BOOKS else "paper"
+
+
 def read_queue(path: Optional[Path] = None) -> List[Dict[str, Any]]:
     """Every parseable row of the accepted-proposals queue; a missing file is an empty queue."""
     q = path or queue_path()
@@ -366,7 +376,7 @@ R_HELD_BY_DESK = "symbol_held_by_desk_leg"
 #: "Paper now, v2 for live (Rec.)"): on alpaca_paper it enters only a flat symbol and other legs wait while it holds,
 #: so a pooled-model entry never nets into a strategy leg's position (or its time-stop close flattens one).
 #: Mirrored by scripts/ci/check_same_symbol_allocation.py::EXCLUSIVE_HOLD_LEGS (asserted equal there).
-EXCLUSIVE_HOLD_LEGS = (NAME, "ml_entry")
+EXCLUSIVE_HOLD_LEGS = (NAME, "claude_desk_macro", "ml_entry")
 
 
 def exclusive_hold_refusal(strategy: Any, current_signed_qty: Any, desk_holds_open: Any,

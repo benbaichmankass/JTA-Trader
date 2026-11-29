@@ -90,7 +90,7 @@ GRANDFATHERED: Dict[str, Dict[str, Any]] = {
 #: arrival per package, journalled (``src/units/strategies/claude_desk.py::exclusive_hold_refusal``, called from
 #: ``Coordinator.multi_account_execute``; DESK-PAPER-ACCOUNTS 2026-10-27). Such a leg is not part of a shared slot, so it
 #: is left out of the group. ``self_test`` pins the coordinator call: delete the refusal and this guard goes red.
-EXCLUSIVE_HOLD_LEGS: frozenset = frozenset({"claude_desk", "ml_entry"})  # == claude_desk.EXCLUSIVE_HOLD_LEGS (self-test)
+EXCLUSIVE_HOLD_LEGS: frozenset = frozenset({"claude_desk", "claude_desk_macro", "ml_entry"})  # == claude_desk.EXCLUSIVE_HOLD_LEGS (self-test)
 COORDINATOR_REL = "src/core/coordinator.py"
 
 

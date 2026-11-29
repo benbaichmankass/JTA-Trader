@@ -6689,6 +6689,26 @@ def _desk_journal_db():
 
 
 def claude_desk_signal_builder(settings: dict) -> Dict[str, Any]:
+    """The Claude trading desk's DEMO-FLOOR leg: the paper book of the accepted-proposal queue. See _claude_desk_build."""
+    return _claude_desk_build(settings, "claude_desk", "paper")
+
+
+def claude_desk_macro_signal_builder(settings: dict) -> Dict[str, Any]:
+    """MACRO-REAL-MONEY-ROUTE (operator 2026-11-29, popup ~15:54Z, verbatim "Grant it, per-trade approval (Recommended)"):
+    the desk's REAL-MONEY alias leg. The same queue and unit as ``claude_desk``, but it trades ONLY rows of the
+    ``real_money`` book, which ``scripts/ops/desk_intake.py`` writes solely for a macro-brief trade the operator approved
+    (comms/desk/macro/approvals.jsonl); there is no automatic path. Rostered on the real-money accounts + their mirrors;
+    ``claude_desk`` stays on the demo floor (strategy-status-guard: one leg, one book)."""
+    return _claude_desk_build(settings, "claude_desk_macro", "real_money")
+
+
+# The alias's unit (the max-hold close lives in units/strategies/claude_desk). Table form so check_tp_doctrine's alias probe
+# (and pipeline.monitor_unit_for) resolve it like every other aliased leg.
+for _b, _mu in ((claude_desk_macro_signal_builder, "claude_desk"),):
+    _b.monitor_unit = _mu
+
+
+def _claude_desk_build(settings: dict, name: str, book: str) -> Dict[str, Any]:
     """The Claude trading desk's leg (DESK-17, design § 3.7) — accepted proposals, not candles.
 
     Reads ``runtime_logs/desk/accepted_proposals.jsonl`` (written by ``scripts/ops/desk_intake.py``
@@ -6705,7 +6725,6 @@ def claude_desk_signal_builder(settings: dict) -> Dict[str, Any]:
     from src.units.strategies import claude_desk as cd
     from src.units.strategies import load_strategy_config
 
-    name = cd.NAME
     symbol = cd.norm_symbol(settings.get("SYMBOL", settings.get("symbol", "")))
 
     def _none(reason: str) -> Dict[str, Any]:
@@ -6718,7 +6737,8 @@ def claude_desk_signal_builder(settings: dict) -> Dict[str, Any]:
         return _none(f"config_unreadable: {exc}")
     if not bool(cfg.get("enabled", False)):
         return _none("disabled")
-    rows = _desk_tick_read(("queue", str(cd.queue_path())), cd.read_queue)
+    rows = [r for r in (_desk_tick_read(("queue", str(cd.queue_path())), cd.read_queue) or [])
+            if isinstance(r, dict) and cd.queue_book(r) == book]
     if not rows:
         return _none("no_accepted_proposals")
     try:
