@@ -208,6 +208,13 @@ lands:                       # R2 — a run's deliverable is a LANDED result
 last_dispatched_at: null     # stamped by the dispatcher; drives cadence
 ```
 
+**Re-arming a unit after a defect fix (2026-11-29, ML-PRIMARY).** `rearmed_at: '<ISO ts>'` alone does NOT re-run a `cadence: once` unit whose
+`last_dispatched_at` is set: `dispatch_queue.is_due` honours `rearmed_at` only when `last_dispatched_at` is null (`if not last and _ra ...`), and a
+stamped once-unit reads `cadence=once and it ran at ...` (five units sat dead for hours on 2026-11-28). To re-run one: set `last_dispatched_at: null`
+(and `status: queued` if the grader marked it `done`), keep `rearmed_at` so the earlier non-verdict rows stop counting toward the retry cap, add a dated
+`amendments:` entry, then confirm with `python3 scripts/research/dispatch_queue.py --json --only <id>` that the outcome is `would_dispatch`
+(or `deferred` for a trainer window) and not `not_due`.
+
 ## Scheduling: themes, fair share, aging, preconditions
 
 **Order is not FIFO and not strict priority.** Until 2026-09-30 `load_queue` sorted by id and the dispatcher
