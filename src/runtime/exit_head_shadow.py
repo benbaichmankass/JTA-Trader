@@ -352,6 +352,9 @@ def _feature_row(candles_df, entry: float, risk: float, direction: str,
 _ACCEPTED_FAMILIES: dict = {
     "donchian": {"donchian", "trend_donchian"},
     "ict_scalp": {"ict_scalp", "scalp"},
+    # The pullback family (htf_pullback_trend_2h.monitor declares family="pullback"; 2026-11-29, Manager 29b GO on the
+    # pullback exit-head route: RQ-20261129-a4b1-01 + a4c1-01). export_exit_head --family pullback mints the first token.
+    "pullback": {"pullback", "htf_pullback", "htf_pullback_trend_2h"},
 }
 
 

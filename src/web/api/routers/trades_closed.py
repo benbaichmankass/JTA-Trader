@@ -101,6 +101,9 @@ _KNOWN_REASONS = {"tp", "sl", "manual"}
 _CROSS_REASONS = {"sl_cross": "sl", "tp_cross": "tp"}
 
 
+from src.web.api.close_reasons import close_reason_label, raw_close_reason  # noqa: E402
+
+
 def _normalise_side(direction: Any) -> str:
     if not isinstance(direction, str):
         return str(direction or "")
@@ -263,6 +266,9 @@ def _row_to_wire(row: sqlite3.Row,
         "openedAt": row["timestamp"],
         "closedAt": closed_at,
         "closeReason": _normalise_close_reason(row["exit_reason"]),
+        # The truth behind the legacy bucket above (operator 2026-11-29).
+        "closeReasonRaw": raw_close_reason(row["exit_reason"]),
+        "closeReasonLabel": close_reason_label(row["exit_reason"]),
     }
 
 
