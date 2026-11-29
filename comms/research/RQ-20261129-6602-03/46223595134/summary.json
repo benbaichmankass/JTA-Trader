@@ -1,0 +1,274 @@
+{
+ "schema": "ml_entry_limit_fillmodel/1",
+ "unit": "RQ-20261129-6602-03",
+ "rule_id": "RULE-ML-ENTRY-FILLMODEL-20261129",
+ "population": "the registered recipe's market-entry decisions (ml_entry_fix_arms lim_paired, per dev fold 2022-01-01..2025-10-01, 60-perp frozen universe), 52071 decisions, a uniform random sample of 5000 (seed 20261129), of which 4804 readable on Bybit prints (196 unreadable, dropped from both arms); limit 0.5 ATR14 / 4 h, SL 4.0 / TP 6.0, maker entry fee; fill by fill_model.first_fill_q over kappa grid [0.0, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, inf]",
+ "elapsed_s": 16140,
+ "git_sha": "a2763303e7330997f02db32460f38231bb670dfc",
+ "kappa_star": null,
+ "per_kappa": [
+  {
+   "n_a": 4804,
+   "n_b": 4804,
+   "mean_a": 0.011163591520755913,
+   "mean_b": 0.011222968718343707,
+   "delta": -5.937719758779443e-05,
+   "se_week_clustered": 0.009780345105910387,
+   "t": -0.006071073867517419,
+   "kappa": "0.0",
+   "fill_rate": 0.6384263114071607,
+   "vs_random": {
+    "delta": 0.004508228723273066,
+    "t": 0.6387907997741331,
+    "draws": 100
+   },
+   "holds": false
+  },
+  {
+   "n_a": 4804,
+   "n_b": 4804,
+   "mean_a": 0.011341568913858464,
+   "mean_b": 0.011222968718343707,
+   "delta": 0.00011860019551475712,
+   "se_week_clustered": 0.009798254174265423,
+   "t": 0.012104217078411176,
+   "kappa": "0.05",
+   "fill_rate": 0.638218151540383,
+   "vs_random": {
+    "delta": 0.004659383952634687,
+    "t": 0.6596393245027388,
+    "draws": 100
+   },
+   "holds": false
+  },
+  {
+   "n_a": 4804,
+   "n_b": 4804,
+   "mean_a": 0.011341568913858464,
+   "mean_b": 0.011222968718343707,
+   "delta": 0.00011860019551475712,
+   "se_week_clustered": 0.009798254174265423,
+   "t": 0.012104217078411176,
+   "kappa": "0.1",
+   "fill_rate": 0.638218151540383,
+   "vs_random": {
+    "delta": 0.004659383952634687,
+    "t": 0.6596393245027388,
+    "draws": 100
+   },
+   "holds": false
+  },
+  {
+   "n_a": 4804,
+   "n_b": 4804,
+   "mean_a": 0.011330848374601962,
+   "mean_b": 0.011222968718343707,
+   "delta": 0.0001078796562582543,
+   "se_week_clustered": 0.00979911940662893,
+   "t": 0.011009117430008621,
+   "kappa": "0.25",
+   "fill_rate": 0.638218151540383,
+   "vs_random": {
+    "delta": 0.004648663413378182,
+    "t": 0.6581165496502988,
+    "draws": 100
+   },
+   "holds": false
+  },
+  {
+   "n_a": 4804,
+   "n_b": 4804,
+   "mean_a": 0.011330848374601962,
+   "mean_b": 0.011222968718343707,
+   "delta": 0.0001078796562582543,
+   "se_week_clustered": 0.00979911940662893,
+   "t": 0.011009117430008621,
+   "kappa": "0.5",
+   "fill_rate": 0.638218151540383,
+   "vs_random": {
+    "delta": 0.004648663413378182,
+    "t": 0.6581165496502988,
+    "draws": 100
+   },
+   "holds": false
+  },
+  {
+   "n_a": 4804,
+   "n_b": 4804,
+   "mean_a": 0.011330848374601962,
+   "mean_b": 0.011222968718343707,
+   "delta": 0.0001078796562582543,
+   "se_week_clustered": 0.00979911940662893,
+   "t": 0.011009117430008621,
+   "kappa": "1.0",
+   "fill_rate": 0.638218151540383,
+   "vs_random": {
+    "delta": 0.004648663413378182,
+    "t": 0.6581165496502988,
+    "draws": 100
+   },
+   "holds": false
+  },
+  {
+   "n_a": 4804,
+   "n_b": 4804,
+   "mean_a": 0.011330848374601962,
+   "mean_b": 0.011222968718343707,
+   "delta": 0.0001078796562582543,
+   "se_week_clustered": 0.00979911940662893,
+   "t": 0.011009117430008621,
+   "kappa": "2.0",
+   "fill_rate": 0.638218151540383,
+   "vs_random": {
+    "delta": 0.004648663413378182,
+    "t": 0.6581165496502988,
+    "draws": 100
+   },
+   "holds": false
+  },
+  {
+   "n_a": 4804,
+   "n_b": 4804,
+   "mean_a": 0.011338532557535936,
+   "mean_b": 0.011222968718343707,
+   "delta": 0.00011556383919222868,
+   "se_week_clustered": 0.00979822124479645,
+   "t": 0.011794369233456661,
+   "kappa": "5.0",
+   "fill_rate": 0.638218151540383,
+   "vs_random": {
+    "delta": 0.00465634759631216,
+    "t": 0.6592013307104612,
+    "draws": 100
+   },
+   "holds": false
+  },
+  {
+   "n_a": 4804,
+   "n_b": 4804,
+   "mean_a": 0.011325514759867327,
+   "mean_b": 0.011222968718343707,
+   "delta": 0.00010254604152361985,
+   "se_week_clustered": 0.00979694298020293,
+   "t": 0.010467146918262022,
+   "kappa": "inf",
+   "fill_rate": 0.638218151540383,
+   "vs_random": {
+    "delta": 0.00464332979864355,
+    "t": 0.6574624279372497,
+    "draws": 100
+   },
+   "holds": false
+  }
+ ],
+ "n_population": 52071,
+ "n_decisions": 5000,
+ "n_readable": 4804,
+ "n_unreadable": 196,
+ "unreadable_head": [
+  {
+   "symbol": "BALUSDT",
+   "ts": "2022-01-04 19:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BALUSDT/BALUSDT2022-01-04.csv."
+  },
+  {
+   "symbol": "BALUSDT",
+   "ts": "2022-01-12 23:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BALUSDT/BALUSDT2022-01-12.csv."
+  },
+  {
+   "symbol": "BALUSDT",
+   "ts": "2022-01-20 03:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BALUSDT/BALUSDT2022-01-20.csv."
+  },
+  {
+   "symbol": "BALUSDT",
+   "ts": "2022-02-01 07:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BALUSDT/BALUSDT2022-02-01.csv."
+  },
+  {
+   "symbol": "BALUSDT",
+   "ts": "2022-02-17 11:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BALUSDT/BALUSDT2022-02-17.csv."
+  },
+  {
+   "symbol": "BALUSDT",
+   "ts": "2022-02-27 11:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BALUSDT/BALUSDT2022-02-27.csv."
+  },
+  {
+   "symbol": "BALUSDT",
+   "ts": "2022-03-27 11:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BALUSDT/BALUSDT2022-03-27.csv."
+  },
+  {
+   "symbol": "BALUSDT",
+   "ts": "2022-04-01 03:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BALUSDT/BALUSDT2022-04-01.csv."
+  },
+  {
+   "symbol": "BALUSDT",
+   "ts": "2022-04-02 07:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BALUSDT/BALUSDT2022-04-02.csv."
+  },
+  {
+   "symbol": "BANDUSDT",
+   "ts": "2022-01-05 15:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BANDUSDT/BANDUSDT2022-01-05.cs"
+  },
+  {
+   "symbol": "BANDUSDT",
+   "ts": "2022-01-16 15:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BANDUSDT/BANDUSDT2022-01-16.cs"
+  },
+  {
+   "symbol": "BANDUSDT",
+   "ts": "2022-01-21 23:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BANDUSDT/BANDUSDT2022-01-21.cs"
+  },
+  {
+   "symbol": "BANDUSDT",
+   "ts": "2022-01-28 07:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BANDUSDT/BANDUSDT2022-01-28.cs"
+  },
+  {
+   "symbol": "BANDUSDT",
+   "ts": "2022-02-20 15:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BANDUSDT/BANDUSDT2022-02-20.cs"
+  },
+  {
+   "symbol": "BLZUSDT",
+   "ts": "2022-01-23 23:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BLZUSDT/BLZUSDT2022-01-23.csv."
+  },
+  {
+   "symbol": "BLZUSDT",
+   "ts": "2022-01-24 11:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BLZUSDT/BLZUSDT2022-01-24.csv."
+  },
+  {
+   "symbol": "BLZUSDT",
+   "ts": "2022-01-29 11:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BLZUSDT/BLZUSDT2022-01-29.csv."
+  },
+  {
+   "symbol": "BLZUSDT",
+   "ts": "2022-02-01 15:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BLZUSDT/BLZUSDT2022-02-01.csv."
+  },
+  {
+   "symbol": "BLZUSDT",
+   "ts": "2022-02-19 11:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BLZUSDT/BLZUSDT2022-02-19.csv."
+  },
+  {
+   "symbol": "BLZUSDT",
+   "ts": "2022-02-23 07:00:00+00:00",
+   "why": "fetch failed for https://public.bybit.com/trading/BLZUSDT/BLZUSDT2022-02-23.csv."
+  }
+ ],
+ "days_fetched": 6451,
+ "days_failed": 193,
+ "verdict": "fail",
+ "why": "even with an empty queue (kappa 0) delta -0.0001 R + 2.0 se < 0.02: no queue assumption rescues the limit entry"
+}
