@@ -1,0 +1,448 @@
+{
+  "leg": "ict_scalp_sol_5m",
+  "grade": {
+    "verdict": "pass",
+    "label": "reachable_lever_beats_removed",
+    "best": "displacement_atr_mult_hi",
+    "baseline": "A",
+    "candidates": {
+      "displacement_atr_mult_lo": {
+        "delta_net_r": -145.687,
+        "delta_max_drawdown_r": 141.9306,
+        "fold_wins": 0,
+        "passes": false
+      },
+      "displacement_atr_mult_hi": {
+        "delta_net_r": 45.6318,
+        "delta_max_drawdown_r": -46.5841,
+        "fold_wins": 4,
+        "passes": true
+      },
+      "min_displacement_body_to_range_lo": {
+        "delta_net_r": -2.9267,
+        "delta_max_drawdown_r": 2.4518,
+        "fold_wins": 1,
+        "passes": false
+      },
+      "min_displacement_body_to_range_hi": {
+        "delta_net_r": 10.4853,
+        "delta_max_drawdown_r": -10.6524,
+        "fold_wins": 3,
+        "passes": true
+      }
+    },
+    "delta_r_bar": 4.0,
+    "fold_majority": 3,
+    "n_floor": 39,
+    "control": null,
+    "why": "displacement_atr_mult_hi beats the removed-lever baseline by 45.6318 R with no worse drawdown and >= 3/4 fold wins: a Tier-3 proposal to declare it (not done here)"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.005,
+      "n": 605,
+      "net_r": -71.8365,
+      "net_r_fee_only": -49.7097,
+      "max_drawdown_r": 80.1241,
+      "by_outcome": {
+        "timeout": 255,
+        "tp_hit": 133,
+        "sl_hit": 198,
+        "be_stop": 19
+      },
+      "mean_bars_held": 17.445,
+      "net_r_per_capital_day": -1.9603,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-27 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 05:58:45+00:00",
+          "trades": 157,
+          "net_r": -9.9323
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 05:58:45+00:00",
+          "end": "2024-05-27 11:57:30+00:00",
+          "trades": 131,
+          "net_r": -12.1568
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 11:57:30+00:00",
+          "end": "2025-08-27 17:56:15+00:00",
+          "trades": 171,
+          "net_r": -21.0558
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-27 17:56:15+00:00",
+          "end": "2026-11-27 23:55:00+00:00",
+          "trades": 146,
+          "net_r": -28.6915
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "SOLUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_sol_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-033/46235229725/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-033/46235229725/arms/A__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven"
+      ]
+    },
+    "displacement_atr_mult_lo": {
+      "reach_ge_6r": 0.003,
+      "n": 1355,
+      "net_r": -217.5235,
+      "net_r_fee_only": -161.3107,
+      "max_drawdown_r": 222.0547,
+      "by_outcome": {
+        "tp_hit": 328,
+        "timeout": 480,
+        "sl_hit": 504,
+        "be_stop": 43
+      },
+      "mean_bars_held": 16.1,
+      "net_r_per_capital_day": -2.8717,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-27 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 05:58:45+00:00",
+          "trades": 360,
+          "net_r": -20.6798
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 05:58:45+00:00",
+          "end": "2024-05-27 11:57:30+00:00",
+          "trades": 307,
+          "net_r": -46.2154
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 11:57:30+00:00",
+          "end": "2025-08-27 17:56:15+00:00",
+          "trades": 382,
+          "net_r": -78.2866
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-27 17:56:15+00:00",
+          "end": "2026-11-27 23:55:00+00:00",
+          "trades": 306,
+          "net_r": -72.3424
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "SOLUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_sol_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-033/46235229725/arms/displacement_atr_mult_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-033/46235229725/arms/displacement_atr_mult_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=0.975"
+      ]
+    },
+    "displacement_atr_mult_hi": {
+      "reach_ge_6r": 0.0038,
+      "n": 260,
+      "net_r": -26.2047,
+      "net_r_fee_only": -18.4509,
+      "max_drawdown_r": 33.54,
+      "by_outcome": {
+        "tp_hit": 46,
+        "sl_hit": 73,
+        "timeout": 132,
+        "be_stop": 9
+      },
+      "mean_bars_held": 18.627,
+      "net_r_per_capital_day": -1.5583,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-27 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 05:58:45+00:00",
+          "trades": 79,
+          "net_r": -5.923
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 05:58:45+00:00",
+          "end": "2024-05-27 11:57:30+00:00",
+          "trades": 54,
+          "net_r": 7.7614
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 11:57:30+00:00",
+          "end": "2025-08-27 17:56:15+00:00",
+          "trades": 64,
+          "net_r": -13.7213
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-27 17:56:15+00:00",
+          "end": "2026-11-27 23:55:00+00:00",
+          "trades": 63,
+          "net_r": -14.322
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "SOLUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_sol_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-033/46235229725/arms/displacement_atr_mult_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-033/46235229725/arms/displacement_atr_mult_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=1.625"
+      ]
+    },
+    "min_displacement_body_to_range_lo": {
+      "reach_ge_6r": 0.0049,
+      "n": 616,
+      "net_r": -74.7632,
+      "net_r_fee_only": -52.4028,
+      "max_drawdown_r": 82.5759,
+      "by_outcome": {
+        "timeout": 263,
+        "tp_hit": 134,
+        "sl_hit": 200,
+        "be_stop": 19
+      },
+      "mean_bars_held": 17.531,
+      "net_r_per_capital_day": -1.9939,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-27 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 05:58:45+00:00",
+          "trades": 160,
+          "net_r": -8.3801
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 05:58:45+00:00",
+          "end": "2024-05-27 11:57:30+00:00",
+          "trades": 135,
+          "net_r": -14.0038
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 11:57:30+00:00",
+          "end": "2025-08-27 17:56:15+00:00",
+          "trades": 174,
+          "net_r": -22.5257
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-27 17:56:15+00:00",
+          "end": "2026-11-27 23:55:00+00:00",
+          "trades": 147,
+          "net_r": -29.8535
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "SOLUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_sol_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-033/46235229725/arms/min_displacement_body_to_range_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-033/46235229725/arms/min_displacement_body_to_range_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.4125"
+      ]
+    },
+    "min_displacement_body_to_range_hi": {
+      "reach_ge_6r": 0.0036,
+      "n": 549,
+      "net_r": -61.3512,
+      "net_r_fee_only": -41.0236,
+      "max_drawdown_r": 69.4717,
+      "by_outcome": {
+        "timeout": 231,
+        "tp_hit": 124,
+        "sl_hit": 178,
+        "be_stop": 16
+      },
+      "mean_bars_held": 17.37,
+      "net_r_per_capital_day": -1.8529,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-27 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 05:58:45+00:00",
+          "trades": 138,
+          "net_r": -5.7615
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 05:58:45+00:00",
+          "end": "2024-05-27 11:57:30+00:00",
+          "trades": 121,
+          "net_r": -12.0302
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 11:57:30+00:00",
+          "end": "2025-08-27 17:56:15+00:00",
+          "trades": 159,
+          "net_r": -21.4128
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-27 17:56:15+00:00",
+          "end": "2026-11-27 23:55:00+00:00",
+          "trades": 131,
+          "net_r": -22.1464
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "SOLUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_sol_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-033/46235229725/arms/min_displacement_body_to_range_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-033/46235229725/arms/min_displacement_body_to_range_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.6875"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "SOLUSDT",
+      "interval": "5",
+      "resample": "5m"
+    },
+    "fold_edges": [
+      "2021-11-25 00:00:00+00:00",
+      "2023-02-25 05:58:45+00:00",
+      "2024-05-27 11:57:30+00:00",
+      "2025-08-27 17:56:15+00:00",
+      "2026-11-27 23:55:00+00:00"
+    ]
+  }
+}
