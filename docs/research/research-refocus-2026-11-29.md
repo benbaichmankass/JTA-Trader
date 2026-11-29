@@ -24,7 +24,7 @@ Strategy status (`scripts/ops/strategy_status.py`): 66 legs in `config/strategie
 | D4 signal filter | **claimed**: overlay-td-v1 `reduce` on trend_donchian_xrp_4h (`config/overlay_policy.yaml`) | its read RQ-20261112-0f87-02 is blocked: whether the multiplier is persisted per trade is itself UNVERIFIED (unit text) |
 | D5 aggregation | no | 0104-08 PASS dev, 0838-01 and d5f1-01 FAIL confirm: closed (stop list) |
 | D6 bracket | no ML; static ETH-donchian 1.0 ATR stop **merged** (#29651) | no ML head exists for D6 |
-| D7 in-trade | **yes**: tp_revision extend-only on ml_entry | forward +0.0081 R/trade, CI spans 0; read 0f87-03 blocked on accrual (>= 300 closed ml_entry trades after 11-12) |
+| D7 in-trade | **yes**: tp_revision extend-only on ml_entry | forward +0.0081 R/trade, CI spans 0; read 0f87-03 blocked on accrual (>= 300 closed ml_entry trades after 11-12; checked: research/queue/blocked/RQ-20261112-0f87-03.yaml, and scripts/research/ml_entry_tp_revision.py has no date-window flag to replay instead) |
 | D8 exit now | no on real money; exit-head twins `ada_pullback_2h_hd` (#30221) and `trend_donchian_eth_4h_hd` (#30266) **merged** to the bybit_1 demo floor | best research line: 13 units, 7 PASS incl. disjoint confirms (cf48-04, f4d8-01, a4b1-01 + a4c1-01), one disjoint FAIL (1e75-01) |
 | D9 execution | no | limit entry through the fill model FAIL (6602-03) |
 | D10 review | no | parked |
