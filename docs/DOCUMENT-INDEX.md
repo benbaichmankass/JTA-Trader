@@ -1079,6 +1079,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/research/m20-unlanded-runs-disposition-2026-11-12.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/m20-what-remains-2026-08-13.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/m30-to-m16-integration-backbone-DESIGN.md` | architecture | unknown | — | never | `name:design-declares-a-contract / not-assessed` | — |
+| `docs/research/macro-brief-to-execution-2026-11-29.md` | architecture | live | — | 2026-11-29 | `name:design-declares-a-contract / read:MACRO-BRIEF-TO-EXECUTION-lane-authored-it-2026-11-29` | macro brief -> email -> operator decisions -> execution; taxonomy, auto vs approval rule, proposed MD-MACRO-BRIEF-ENTRY |
 | `docs/research/market-alternatives-2026-06-10.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/ninjatrader-first-pass-2026-11-29.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/measure-read-ledger-pbo-design-2026-11-28.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |

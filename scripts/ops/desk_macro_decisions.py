@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+# wiring: row MACRO-BRIEF-TO-EXECUTION (design docs/research/macro-brief-to-execution-2026-11-29.md); run by the daily
+# DESK-MACRO-DAILY lane after desk_macro_write.py (email + console doc), and by the manager when the operator answers.
+"""Macro brief -> routes, the operator's email, the console decision doc, and recorded answers.
+
+Tier 1. Nothing here places, sizes or amends an order, and nothing writes config/. It reads a written brief
+(comms/desk/macro/<day>.json) and says, per trade, where it goes:
+
+  paper       the demo floor. ALREADY automatic: scripts/ops/desk_intake.py --macro queues every head-brief trade for the
+              claude_desk leg under MD-TRADE-DESK entry_generation (state live_demo). This file only reports that route.
+  real_money  "auto" only when ALL of: the proposed mandate MD-MACRO-BRIEF-ENTRY is GRANTED in config/mandates.yaml (only
+              the operator grants it); the desk's record is CALIBRATED (desk_macro_outcomes: n_replayed >= CAL_MIN_N and the
+              judge_prior Brier beats the base-rate Brier by CAL_SKILL); the trade is HIGH CONFIDENCE (judge_prior >=
+              HC_PRIOR and expected_r_net >= HC_ER); and it needs NO capital-allocation decision (it is alone in its
+              competition group). Everything else is "operator". Real-money execution has no route yet (no real-money
+              account rosters claude_desk), so an approval is recorded as an execution request in state awaiting_route.
+
+Competition group (a capital-allocation decision): trades that share a forecast_id, share a catalyst, or sit in the same
+asset group (every crypto perp is one group, whatever the side). Two or more trades in a group compete for one risk budget.
+
+  python3 scripts/ops/desk_macro_decisions.py plan BRIEF.json
+  python3 scripts/ops/desk_macro_decisions.py email BRIEF.json [--out comms/desk/macro/<day>.email.md] [--decisions-url URL]
+  python3 scripts/ops/desk_macro_decisions.py console-doc BRIEF.json --url URL
+  python3 scripts/ops/desk_macro_decisions.py answer BRIEF.json --trade T1 --decision approve|reject --channel email|console|popup|chat \\
+      --quote "<the operator's words, verbatim>" [--group G1]   (a group choice = one approve/reject per trade, each --group G1)
+  python3 scripts/ops/desk_macro_decisions.py --self-test
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+for _p in (REPO, REPO / "scripts" / "ops"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+from scripts.ops.desk_macro_write import taxonomy  # noqa: E402
+
+MACRO_DIR = REPO / "comms" / "desk" / "macro"
+OUTCOMES = MACRO_DIR / "outcomes.jsonl"
+APPROVALS = MACRO_DIR / "approvals.jsonl"
+EXEC_REQUESTS = MACRO_DIR / "execution_requests.jsonl"
+MANDATES = REPO / "config" / "mandates.yaml"
+STRATEGIES = REPO / "config" / "strategies.yaml"
+MANDATE_ID = "MD-MACRO-BRIEF-ENTRY"     # PROPOSED in the design doc; only the operator grants it
+DESK_LEG = "claude_desk"
+CONSOLE_URL = "https://claude.ai/artifact/YU4ZwddDFB1AD2xWV2oE3g"
+# Numbers the design doc (section 3) states; change them there and here together.
+CAL_MIN_N = 30          # replayed brief trades before judge_prior counts as calibrated
+CAL_SKILL = 0.9         # judge_prior Brier must be <= 0.9 x the base-rate Brier (hit_rate * (1 - hit_rate))
+HC_PRIOR = 0.55         # high confidence: P(TP before SL) at least this
+HC_ER = 0.10            # ... and expected net R at least this
+PAPER_CLASSES = ("perp", "etf", "equity", "future")
+DECISIONS = ("approve", "reject")
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _iso(t: datetime) -> str:
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def tid(i: int) -> str:
+    return f"T{i + 1}"
+
+
+def calibration(outcomes: Path = OUTCOMES) -> dict:
+    """Is the desk's judge_prior calibrated on its own record? A missing record is 'not yet', never 'yes'."""
+    try:
+        import desk_macro_outcomes as dmo
+        s = dmo.summary(outcomes)
+    except Exception as exc:  # noqa: BLE001  # allow-silent: could_not_look, named; it only ever blocks auto
+        return {"calibrated": False, "read_state": "could_not_look", "reason": f"{type(exc).__name__}: {exc}"[:200]}
+    n, hr, br = s.get("n_replayed") or 0, s.get("hit_rate"), s.get("brier_judge_prior")
+    base = hr * (1 - hr) if hr is not None else None
+    ok = bool(n >= CAL_MIN_N and br is not None and base and br <= CAL_SKILL * base)
+    why = (f"n_replayed {n} < {CAL_MIN_N}" if n < CAL_MIN_N else
+           f"judge_prior Brier {br} vs base-rate {round(base, 4) if base else None} (needs <= {CAL_SKILL} x)")
+    return {"calibrated": ok, "read_state": s.get("read_state"), "n_replayed": n, "hit_rate": hr,
+            "brier_judge_prior": br, "brier_base_rate": round(base, 4) if base else None, "reason": "calibrated" if ok else why}
+
+
+def mandate_granted(path: Path = MANDATES) -> bool:
+    try:
+        doc = yaml.safe_load(path.read_text()) or {}
+    except (OSError, yaml.YAMLError):  # allow-silent: an unreadable file grants nothing
+        return False
+    return any(isinstance(m, dict) and m.get("id") == MANDATE_ID and m.get("granted_by") for m in doc.get("mandates") or [])
+
+
+def desk_symbols(path: Path = STRATEGIES) -> set:
+    try:
+        s = yaml.safe_load(path.read_text()) or {}
+        return set(((s.get("strategies") or s).get(DESK_LEG) or {}).get("symbols") or [])
+    except (OSError, yaml.YAMLError, AttributeError):  # allow-silent: an unreadable roster routes nothing
+        return set()
+
+
+def asset_group(p: dict) -> str:
+    return "crypto" if p.get("venue_class") == "perp" else str(p.get("symbol"))
+
+
+def competition_groups(trades: list[dict]) -> list[list[int]]:
+    """Union-find over trades sharing a forecast_id, a catalyst or an asset group. Returns groups of size >= 2."""
+    parent = list(range(len(trades)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    keys: dict = {}
+    for i, t in enumerate(trades):
+        ks = [("f", f) for f in t.get("forecast_ids") or []] + [("c", str(t.get("catalyst") or "").strip().lower()),
+                                                                ("a", asset_group(t.get("proposal") or {}))]
+        for k in ks:
+            if k[1] == "":
+                continue
+            if k in keys:
+                parent[find(i)] = find(keys[k])
+            else:
+                keys[k] = i
+    groups: dict = {}
+    for i in range(len(trades)):
+        groups.setdefault(find(i), []).append(i)
+    return sorted([g for g in groups.values() if len(g) >= 2])
+
+
+def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols: set | None = None) -> dict:
+    cal = cal if cal is not None else calibration()
+    granted = mandate_granted() if granted is None else granted
+    symbols = desk_symbols() if symbols is None else symbols
+    trades = b.get("trades") or []
+    groups = competition_groups(trades)
+    gid = {i: f"G{n + 1}" for n, g in enumerate(groups) for i in g}
+    rows = []
+    for i, t in enumerate(trades):
+        p = t.get("proposal") or {}
+        vc, sym = p.get("venue_class"), p.get("symbol")
+        if vc not in PAPER_CLASSES:
+            paper = {"route": "not_routable", "why": f"venue_class {vc} is read-only (no executor yet)"}
+        elif sym not in symbols:
+            paper = {"route": "not_routable", "why": f"{sym} is not on the {DESK_LEG} leg's symbols"}
+        else:
+            paper = {"route": "auto", "why": "demo floor: desk_intake --macro -> claude_desk (MD-TRADE-DESK entry_generation live_demo)"}
+        jp, er = t.get("judge_prior"), p.get("expected_r_net")
+        hc = bool(cal.get("calibrated") and jp is not None and er is not None and jp >= HC_PRIOR and er >= HC_ER)
+        reasons = []
+        if not granted:
+            reasons.append(f"{MANDATE_ID} not granted")
+        if not cal.get("calibrated"):
+            reasons.append(f"record not calibrated ({cal.get('reason')})")
+        elif not hc:
+            reasons.append(f"not high confidence (judge_prior {jp} < {HC_PRIOR} or expected_r_net {er} < {HC_ER})")
+        if i in gid:
+            reasons.append(f"competes for capital in {gid[i]}")
+        rows.append({"trade": tid(i), "symbol": sym, "side": p.get("side"), "venue_class": vc, "judge_prior": jp,
+                     "expected_r_net": er, "taxonomy": taxonomy(t), "group": gid.get(i), "high_confidence": hc,
+                     "paper": paper,
+                     "real_money": {"decision": "operator" if reasons else "auto", "why": reasons or ["all auto conditions met"],
+                                    "execution": "awaiting_route (no real-money account rosters claude_desk)"}})
+    return {"schema": "desk_macro_decisions/1", "brief_id": b.get("brief_id"), "judged_at": b.get("judged_at"),
+            "calibration": cal, "mandate": {"id": MANDATE_ID, "granted": granted},
+            "groups": [{"group": f"G{n + 1}", "trades": [tid(i) for i in g]} for n, g in enumerate(groups)], "trades": rows}
+
+
+def questions(pl: dict) -> list[dict]:
+    """The operator's decisions: one per competition group (choose), one per lone operator trade (approve/reject)."""
+    out, grouped = [], set()
+    for g in pl["groups"]:
+        ts = [r for r in pl["trades"] if r["trade"] in g["trades"]]
+        grouped |= set(g["trades"])
+        out.append({"id": g["group"], "kind": "choose",
+                    "ask": f"These trades compete for the same risk budget: {', '.join(r['trade'] + ' ' + r['symbol'] + ' ' + r['side'] for r in ts)}. "
+                           "Which should get real-money capital once the route exists?",
+                    "options": ["all, equal risk", "highest expected R only"] + [f"{r['trade']} only" for r in ts][:2] + ["none"]})
+    for r in pl["trades"]:
+        if r["real_money"]["decision"] == "operator" and r["trade"] not in grouped:
+            out.append({"id": r["trade"], "kind": "approve", "ask": f"Approve {r['trade']} {r['symbol']} {r['side']} for real money "
+                        "once the route exists?", "options": ["approve", "reject"]})
+    return out
+
+
+def repo_slug() -> str:
+    try:
+        u = subprocess.run(["git", "remote", "get-url", "origin"], cwd=REPO, capture_output=True, text=True, timeout=10).stdout
+        return u.strip().rstrip("/").removesuffix(".git").split("github.com/")[-1] or "JTA-Trader"
+    except (OSError, subprocess.SubprocessError):  # allow-silent: the link falls back to a plain path
+        return ""
+
+
+def email(b: dict, pl: dict, brief_path: str, decisions_url: str | None = None) -> dict:
+    day = str(b.get("judged_at", ""))[:10]
+    qs = questions(pl)
+    n_t = len(pl["trades"])
+    subj = f"Macro brief {day}: {n_t} trade{'s' * (n_t != 1)}, {len(qs)} decision{'s' * (len(qs) != 1)} for you"
+    slug = repo_slug()
+    link = f"https://github.com/{slug}/blob/main/{brief_path}" if slug else brief_path
+    rg = b.get("regime") or {}
+    L = [f"Regime: {rg.get('call')} (confidence {rg.get('confidence')}).", "", str(rg.get("basis") or ""), "",
+         "TRADES", "", "| # | symbol | side | entry | stop | target (P hit) | exp. net R | class | expected hold | review on | paper | real money |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r, t in zip(pl["trades"], b.get("trades") or []):
+        p, tx = t["proposal"], r["taxonomy"]
+        L.append(f"| {r['trade']} | {p['symbol']} | {p['side']} | {p['entry']['type']} {p['entry']['level']} | {p['stop']['level']} | "
+                 f"{p['tp']['level']} ({p['tp']['p_hit']}) | {p.get('expected_r_net')} | {tx['horizon_class']} | "
+                 f"{tx['expected_bars']['lo']}-{tx['expected_bars']['hi']} {tx['timeframe']} bars | {tx['review_baseline']} | "
+                 f"{r['paper']['route']} | {r['real_money']['decision']} |")
+    for r, t in zip(pl["trades"], b.get("trades") or []):
+        m = t.get("management") or {}
+        L += ["", f"{r['trade']} {t['proposal']['symbol']} {t['proposal']['side']}: {t['proposal'].get('thesis', '')}",
+              f"  invalidated by: {t.get('invalidation')}", f"  expected path: {m.get('expected_path')}"]
+    L += ["", "DECISIONS FOR YOU", ""]
+    if not qs:
+        L.append("None today.")
+    for q in qs:
+        L.append(f"- [{q['id']}] {q['ask']} Options: {' / '.join(q['options'])}.")
+    if qs:
+        L += ["", "Answer on the console decision doc" + (f": {decisions_url}" if decisions_url else f" (console: {CONSOLE_URL})")
+              + ", or reply to this email with e.g. \"G1: highest expected R only; T1 approve\"."]
+    cal = pl["calibration"]
+    L += ["", "WHY THESE ROUTES", "",
+          "- Paper (demo floor): every routable trade goes automatically through the existing desk path. No answer needed.",
+          f"- Real money: no route exists yet and {MANDATE_ID} is {'granted' if pl['mandate']['granted'] else 'not granted'}; "
+          f"the desk's record is {'calibrated' if cal.get('calibrated') else 'not calibrated yet: ' + str(cal.get('reason'))}. "
+          "An approval is recorded and executes once the route and mandate exist.", "",
+          f"Full brief: {link}", "Data gaps and notes are in the brief's notes field."]
+    return {"subject": subj, "body": "\n".join(L) + "\n", "questions": qs}
+
+
+def console_doc(b: dict, pl: dict, url: str) -> dict:
+    qs = questions(pl)
+    day = str(b.get("judged_at", ""))[:10]
+    return {"collection": "decisions", "doc_id": f"macro-{day.replace('-', '')}",
+            "data": {"title": f"Macro brief {day}: {len(qs)} trade decision(s)", "url": url, "questions": len(qs), "answered": 0,
+                     "counted_at": _iso(_now()), "created_at": _iso(_now()), "status": "open" if qs else "closed",
+                     "row": "MACRO-BRIEF-TO-EXECUTION", "brief_id": b.get("brief_id")}}
+
+
+def answer(b: dict, pl: dict, trade: str, decision: str, channel: str, quote: str, group: str | None = None,
+           approvals: Path = APPROVALS, requests: Path = EXEC_REQUESTS, now: datetime | None = None) -> dict:
+    """Record ONE operator answer (append-only). An approve also appends an execution request (awaiting_route)."""
+    if decision not in DECISIONS:
+        raise ValueError(f"decision must be one of {DECISIONS}")
+    if not quote.strip():
+        raise ValueError("the operator's words are required verbatim (--quote)")
+    row = next((r for r in pl["trades"] if r["trade"] == trade), None)
+    if row is None:
+        raise ValueError(f"{trade} is not a trade of {b.get('brief_id')}")
+    now = now or _now()
+    rec = {"schema": "desk_macro_approval/1", "at": _iso(now), "brief_id": b.get("brief_id"), "trade": trade, "group": group,
+           "symbol": row["symbol"], "decision": decision, "by": "operator", "channel": channel, "quote": quote}
+    approvals.parent.mkdir(parents=True, exist_ok=True)
+    with approvals.open("a") as f:
+        f.write(json.dumps(rec) + "\n")
+    if decision == "approve":
+        t = (b.get("trades") or [])[int(trade[1:]) - 1]
+        req = {"schema": "desk_macro_exec_request/1", "at": _iso(now), "request_id": f"MX-{b.get('brief_id')}-{trade}",
+               "brief_id": b.get("brief_id"), "trade": trade, "book": "real_money", "mandate": MANDATE_ID,
+               "state": "awaiting_route", "proposal": t.get("proposal"), "management": t.get("management"),
+               "taxonomy": row["taxonomy"], "approval": rec}
+        with requests.open("a") as f:
+            f.write(json.dumps(req) + "\n")
+        rec = dict(rec, execution_request=req["request_id"])
+    return rec
+
+
+# ---- self-test ------------------------------------------------------------------------------------------------------------
+def _brief() -> dict:
+    def tr(sym, vc, side, fid, cat, jp=0.6, er=0.2):
+        return {"proposal": {"symbol": sym, "venue_class": vc, "side": side, "timeframe": "1d", "horizon_bars": 5,
+                             "entry": {"type": "limit", "level": 100, "good_till_bars": 3}, "stop": {"level": 95, "basis": "x"},
+                             "tp": {"level": 110, "basis": "x", "p_hit": 0.4}, "expected_r_net": er, "thesis": "t"},
+                "judge_prior": jp, "catalyst": cat, "invalidation": "i", "forecast_ids": [fid],
+                "management": {"expected_path": "p"}}
+    return {"brief_id": "DMB-20261129T1320Z", "judged_at": "2026-11-29T13:20:00Z", "regime": {"call": "risk_off", "confidence": 0.5},
+            "trades": [tr("USO", "etf", "long", "F1", "oil"), tr("BTCUSDT", "perp", "long", "F2", "crypto a"),
+                       tr("ETHUSDT", "perp", "short", "F3", "crypto b"), tr("MES", "futures_nt8", "long", "F4", "fed")]}
+
+
+def self_test() -> int:
+    ok = True
+
+    def check(name, cond):
+        nonlocal ok
+        ok &= bool(cond)
+        print(("PASS " if cond else "FAIL ") + name)
+
+    b = _brief()
+    syms = {"USO", "BTCUSDT", "ETHUSDT", "MES"}
+    cal_yes = {"calibrated": True, "reason": "calibrated"}
+    pl0 = plan(b, cal={"calibrated": False, "reason": "n_replayed 0 < 30"}, granted=False, symbols=syms)
+    check("crypto perps form one competition group, whatever the side", pl0["groups"] == [{"group": "G1", "trades": ["T2", "T3"]}])
+    check("with no calibration and no mandate, every real-money trade goes to the operator",
+          all(r["real_money"]["decision"] == "operator" for r in pl0["trades"]))
+    check("paper is auto for a routable symbol", pl0["trades"][0]["paper"]["route"] == "auto")
+    check("futures_nt8 is not routable on paper (read-only)", pl0["trades"][3]["paper"]["route"] == "not_routable")
+    pl1 = plan(b, cal=cal_yes, granted=True, symbols=syms)
+    check("granted + calibrated + high confidence + alone => auto", pl1["trades"][0]["real_money"]["decision"] == "auto")
+    check("a trade competing for capital still goes to the operator", pl1["trades"][1]["real_money"]["decision"] == "operator")
+    b2 = _brief()
+    b2["trades"][0]["judge_prior"] = 0.4
+    check("low judge_prior => operator", plan(b2, cal=cal_yes, granted=True, symbols=syms)["trades"][0]["real_money"]["decision"] == "operator")
+    b3 = _brief()
+    b3["trades"][3]["forecast_ids"] = ["F1"]
+    check("a shared forecast_id joins a group", any(g["trades"] == ["T1", "T4"] for g in plan(b3, cal=cal_yes, granted=True, symbols=syms)["groups"]))
+    qs = questions(pl0)
+    check("one choose question per group plus one approve per lone operator trade",
+          [q["kind"] for q in qs] == ["choose", "approve", "approve"])
+    e = email(b, pl0, "comms/desk/macro/2026-11-29.json", decisions_url="https://example.invalid/doc")
+    check("the email subject counts trades and decisions", e["subject"] == "Macro brief 2026-11-29: 4 trades, 3 decisions for you")
+    check("the email names every trade and the answer channel", all(s in e["body"] for s in ("USO", "MES", "[G1]", "example.invalid")))
+    check("the email carries no address", "@" not in e["body"])
+    cd = console_doc(b, pl0, "https://example.invalid/doc")
+    check("console doc is open with its question count", cd["data"]["status"] == "open" and cd["data"]["questions"] == 3)
+    with tempfile.TemporaryDirectory() as td:
+        ap, rq = Path(td) / "a.jsonl", Path(td) / "r.jsonl"
+        r = answer(b, pl0, "T1", "approve", "chat", "T1 approve", approvals=ap, requests=rq)
+        check("an approve writes an approval and an awaiting_route execution request",
+              r.get("execution_request") == "MX-DMB-20261129T1320Z-T1" and json.loads(rq.read_text())["state"] == "awaiting_route")
+        answer(b, pl0, "T4", "reject", "chat", "no", approvals=ap, requests=rq)
+        check("a reject writes no execution request", len(rq.read_text().splitlines()) == 1 and len(ap.read_text().splitlines()) == 2)
+        for bad_kw in ({"decision": "maybe", "quote": "x"}, {"decision": "approve", "quote": " "}):
+            try:
+                answer(b, pl0, "T1", bad_kw["decision"], "chat", bad_kw["quote"], approvals=ap, requests=rq)
+                check(f"refused: {bad_kw}", False)
+            except ValueError:
+                check(f"refused: {bad_kw}", True)
+    check("the real calibration reads without raising", "calibrated" in calibration())
+    check("the proposed mandate is not granted today", mandate_granted() is False)
+    print("SELF-TEST " + ("PASS" if ok else "FAIL"))
+    return 0 if ok else 1
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", nargs="?", choices=("plan", "email", "console-doc", "answer"))
+    ap.add_argument("brief", nargs="?")
+    ap.add_argument("--out")
+    ap.add_argument("--decisions-url")
+    ap.add_argument("--url")
+    ap.add_argument("--trade")
+    ap.add_argument("--group")
+    ap.add_argument("--decision", choices=DECISIONS)
+    ap.add_argument("--channel", choices=("email", "console", "popup", "chat"))
+    ap.add_argument("--quote", default="")
+    ap.add_argument("--self-test", action="store_true")
+    a = ap.parse_args(argv)
+    if a.self_test:
+        return self_test()
+    if not (a.cmd and a.brief):
+        ap.error("plan|email|console-doc|answer BRIEF.json, or --self-test")
+    bp = Path(a.brief)
+    b = json.loads(bp.read_text())
+    pl = plan(b)
+    rel = str(bp.resolve().relative_to(REPO)) if bp.resolve().is_relative_to(REPO) else str(bp)
+    if a.cmd == "plan":
+        print(json.dumps(pl, indent=1))
+    elif a.cmd == "email":
+        e = email(b, pl, rel, a.decisions_url)
+        text = f"Subject: {e['subject']}\n\n{e['body']}"
+        if a.out:
+            Path(a.out).write_text(text)
+        print(text)
+    elif a.cmd == "console-doc":
+        if not a.url:
+            ap.error("--url (the decision doc artifact) is required")
+        print(json.dumps(console_doc(b, pl, a.url), indent=1))
+    else:
+        if not (a.trade and a.decision and a.channel):
+            ap.error("answer needs --trade, --decision and --channel")
+        try:
+            print(json.dumps(answer(b, pl, a.trade, a.decision, a.channel, a.quote, a.group)))
+        except ValueError as e:
+            print(f"refused: {e}")
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
