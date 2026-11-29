@@ -1,0 +1,114 @@
+# Authored 2026-11-29 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc). Rule UNCHANGED from 9d4b-01 (200-bar floor, 95%/10bps, 14,000 older bars), registered before run. Gates this adds or changes: none.
+cadence: once
+cadence: once
+compute: cpu_light
+decision_rule:
+  id: RULE-RQ20261128-9D4B-02-GDX-HOURLY-HISTORY
+  registered_at: '2026-11-28'
+  registered_before_run: true
+  min_n: 200
+  statistic: 'scripts/research/alpaca_hourly_history.py grade_history over history_manifest.json: parity n_both (bars in both), close_match_frac
+    (share with |close_a/close_b - 1| <= 10 bps), rows_before_committed (built bars before the committed file starts).'
+  rule: BUILT (pass) iff parity measured AND n_both >= 200 AND close_match_frac >= 0.95 AND rows_before_committed >= 14,000. FAIL iff parity measured
+    with n_both >= 200 and close_match_frac < 0.95 (the older history must NOT be used). INDETERMINATE otherwise (no data, no overlap, n_both
+    < 200, or a partial history); a partial history is never graded as built. Fixed now; nothing changes after a result.
+  what_it_does_not_do: 'Reads no edge: it grades the DATA BUILD only. Places no order, edits no config. Read-only Alpaca market data (the paper
+    key pair already passed to research-script-run.yml, operator 2026-11-05).'
+id: RQ-20261129-9d4b-02
+intervention_controls:
+  not_applicable: a data build; the CPI follow it feeds carries its own rule (RULE-RQ20261113e44a04-GDX-CPI-FOLLOW).
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  not_applicable: a data build for a Stage-0 macro event read (e44a-04); no served model, no order path.
+power:
+  expected_n: 900
+  min_detectable_effect: 0.05
+  effect_units: metric
+  sd: 0.3
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'This unit builds data, it does not test an effect. The metric is the share of overlapping bars whose close differs by more than 10 bps
+    (MDE 0.05 = the 5% mismatch the rule tolerates, sd 0.3 is a conservative ESTIMATE of a 0/1 mismatch indicator). The committed GDX_60.csv holds
+    ~900 bars in the 2024-10-21..2024-11-30 overlap (ESTIMATE: ~7 bars x ~30 trading days x ~4.3 weeks), well above the required ~280 and the
+    rule''s 200-bar floor.'
+  feasibility:
+    source: none
+    accrual_basis: Public historical bars; nothing accrues.
+practice_precedent: 'M3 (docs/reference/trading-and-model-practice-principles.md): a symbol hold-out disjoint from the population that chose the
+  config; the corpus is built before any grading rule runs on it'
+priority: 3
+question: Do Alpaca SIP 1-minute bars aggregated to 09:30-ET hourly RTH bars reproduce the committed GDX_60.csv closes over 2024-10-21..2024-11-30
+  (>= 95% within 10 bps over >= 200 bars), and does the build return >= 14,000 older bars (2016-01-01..2024-10-20)?
+related:
+- RQ-20261126-c7e5-01
+- scripts/research/twin_corpus_emit.py
+- scripts/research/exit_lever_ablation.py
+- NO-WAIT-HAND-BUILDS
+- RQ-20261113-e44a-04 (blocked; this clears its data blocker)
+- scripts/research/alpaca_hourly_history.py
+- scripts/research/event_follow_read.py
+- comms/macro/cpi_release_list_20261128/
+roadmap:
+- L-ML-MECE
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 45
+  why_runner: pages ~9 years of Alpaca SIP 1-minute GDX bars (read-only paper key pair, already passed to research-script-run.yml)
+  basis: 'ESTIMATE: ~98k one-minute bars per year x 9 years, year-sized page loops (fetch_symbol); no measured run yet'
+run:
+  workflow: research-script-run.yml
+  timeout_minutes: 240
+  command:
+  - python3
+  - scripts/research/alpaca_hourly_history.py
+  - --symbols
+  - GDX
+  - --start
+  - '2016-01-01'
+  - --end
+  - '2025-01-31'
+  - --parity-against
+  - comms/research/RQ-20261018-ef5d-01/39121076582/data/GDX_60.csv
+  - --parity-symbol
+  - GDX
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261129-9d4b-02
+status: queued
+theme: ml_health
+title: 'ITERATION 2 (9d4b-01 read n_both 199 < 200, one bar short): the same build with the parity overlap widened to 2025-01-31 (committed GDX_60 runs to 2026-10-16). GDX hourly history 2016-01-01..2024-11-30 from Alpaca SIP 1-minute bars (09:30-ET-aligned RTH bars), with a PARITY check against the committed
+  GDX_60.csv over their overlap (2024-10-21..2024-11-30): builds the 2016-2024 CPI-release bars RQ-20261113-e44a-04 needs now instead of waiting
+  ~6 months for accrual.'
+why_this_matters: 'RQ-20261126-c7e5-01 waits to 2027-06 for BTC trades entering after 2026-11-23, because every committed ict_scalp_5m trade (BTC,
+  ETH, SOL, XRP, AVAX) was read in the c7e3 cuts that chose the leg. These symbols have no committed ict_scalp_5m trade, so their trades are a
+  disjoint population (a symbol hold-out) that exists today (operator 2026-11-28: no research waits months for data). Landed trade files are corpus
+  by the cf_bulk glob (comms/research/**/*trades*.jsonl*).'
+iteration:
+  subject: gdx_cpi_follow
+  subject_kind: lever
+  from_result: RQ-20261113-e44a-04
+  verdict_read: blocked
+  attempt: 1
+  due_by: '2026-12-12'
+  diagnosis: 'e44a-04 (GDX post-CPI follow, n >= 31 needed) is blocked on accrual: the committed GDX 1h corpus starts 2024-10-21 and holds ~24
+    US CPI releases (about 7 more monthly releases, ~2027-05). The release list is not the limit (129 releases 2016-01..2026-10 built and lane-verified,
+    comms/macro/cpi_release_list_20261128) and the grader exists (event_follow_read.py, reproduces the PPI n 23 +145.0 bps t 2.28). The limit
+    is the BARS: Alpaca SIP 1-minute history exists back to 2016. alpaca_hourly_history.py builds 09:30-ET hourly bars from it and proves the
+    aggregation reproduces the committed file before the older bars are trusted. This unit is that build + proof; it grades only the aggregation,
+    never the CPI follow.'
+  search: one data build, one parity proof, no edge read
+  levers:
+  - data
+amendments:
+- date: '2026-11-28'
+  before_any_regraded_run: true
+  by: ML-PRIMARY
+  change: 'Run 46197706416 landed producer_failed (script_run: verdict.json malformed: population is required): alpaca_hourly_history.py wrote a verdict.json without the runner contract field population. Fixed in the script (population string; the self-test now asserts the contract). Rule, thresholds and arms unchanged; the unit re-runs from scratch.'

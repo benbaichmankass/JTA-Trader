@@ -102,7 +102,7 @@ run:
     research_unit: RQ-20261128-c5a1-02
   timeout_minutes: 330
   workflow: research-script-run.yml
-status: queued
+status: done
 theme: ml_health
 title: 'ENTRY-EQ frozen 5-seed structure ensemble (tau 0.25), OUT-OF-TIME backtest read on the first post-window dates 2026-11-01..2026-11-27
   (every earlier read of this model used 2025-07-15..2026-10-31): symbols outside the training pool, never trained on. Reads whatever post-window
@@ -132,3 +132,17 @@ iteration:
 pre_run_reads: 'None on these dates: every prior read of this model ended 2026-10-31. The live mirror''s closed trades since 2026-11-16 are a
   different population (journal) and are not read here.'
 last_dispatched_at: '2026-11-28T19:56:36+00:00'
+grading:
+  attested: RULE-RQ20261128-C5A1-02-ENS-POST-WINDOW
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261128-C5A1-02-ENS-POST-WINDOW
+  evidence:
+  - research/results/RQ-20261128-c5a1-02/46183785857.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 2 row(s), all measured, all indeterminate
+  rows: 2
+  verdict: indeterminate
