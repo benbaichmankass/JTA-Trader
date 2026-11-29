@@ -121,3 +121,27 @@ def test_a_failed_or_unreadable_lookup_rearms_and_a_real_pending_cycle_does_not(
     calls = _run_snippet(snippet, tmp_path, gh_out=gh_out, gh_rc=gh_rc)
     fired = any(c.startswith("gh workflow run research-queue-dispatch.yml") for c in calls)
     assert fired is rearms, (gh_out, gh_rc, calls)
+
+
+def test_rearm_guards_count_only_runs_newer_than_this_one():
+    """RQ-DISPATCH-CHAIN-STALL-1129: run #2311 counted an OLDER run as 'pending' and skipped its re-arm; no successor existed."""
+    wf = _wf()
+    inline = next(s for s in wf["jobs"]["dispatch"]["steps"] if s.get("id") == "rearm_inline")["run"]
+    job = "\n".join(s.get("run", "") for s in wf["jobs"]["rearm"]["steps"])
+    for text in (inline, job):
+        jq = next(ln for ln in text.splitlines() if 'select(.status=="queued"' in ln)
+        assert "select(.id > (env.THIS_RUN|tonumber))" in jq
+        assert "!= env.THIS_RUN" not in jq
+
+
+def test_backstop_dispatches_when_work_is_left_and_no_newer_run_is_open():
+    job = _wf()["jobs"]["backstop"]
+    assert job["needs"] == ["dispatch", "land"]
+    assert "always()" in job["if"] and "needs.dispatch.outputs.deferred != '0'" in job["if"]
+    assert "needs.dispatch.result != 'skipped'" in job["if"] and "needs.dispatch.result != 'cancelled'" in job["if"]
+    assert "concurrency" not in job and job["permissions"]["actions"] == "write"
+    text = "\n".join(s.get("run", "") for s in job["steps"])
+    jq = next(ln for ln in text.splitlines() if "select(.id > (env.THIS_RUN|tonumber))" in ln)
+    assert 'select(.status!="completed")' in jq  # a newer run in ANY open state is the successor
+    assert "gh workflow run research-queue-dispatch.yml --ref main" in text
+    assert "newer=0" in text  # unknown is not 'pending': an unreadable API answer dispatches
