@@ -101,7 +101,7 @@ run:
     research_unit: RQ-20261129-c5a1-03
   timeout_minutes: 330
   workflow: research-script-run.yml
-status: queued
+status: done
 theme: ml_health
 title: 'ENTRY-EQ frozen 5-seed structure ensemble (tau 0.25), SYMBOL-HOLDOUT read over 2025-07-15..2026-10-31 on the 155 liquid ETFs outside the training pool (never trained on; train_end 2025-06-30). Follows c5a1-02 (n=6, indeterminate): the window is the lever that buys n.'
 value:
@@ -126,3 +126,14 @@ iteration:
 pre_run_reads: 'None on these dates: every prior read of this model ended 2026-10-31. The live mirror''s closed trades since 2026-11-16 are a
   different population (journal) and are not read here.'
 last_dispatched_at: '2026-11-29T08:42:50+00:00'
+grading:
+  attested: RULE-RQ20261128-C5A1-03-ENS-POST-WINDOW
+  auto: true
+  decision_rule_id: RULE-RQ20261128-C5A1-03-ENS-POST-WINDOW
+  evidence:
+  - research/results/RQ-20261129-c5a1-03/46225112574.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  reason: 1 row(s), all measured, all pass
+  rows: 1
+  verdict: pass

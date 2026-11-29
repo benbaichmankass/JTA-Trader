@@ -4,7 +4,7 @@
 id: RQ-20261118-f7c1-04
 title: 'P8-Q8 Foxhound-4 HORIZON: does a 48- or 72-bar time stop, or one DAILY decision per session, beat the live 24-bar 4h-cadence recipe on the
   alpaca_live cash book, on the ETF-pool dev walk-forward?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 2
@@ -155,14 +155,11 @@ grading:
   auto: true
   decision_rule_id: RULE-RQ20261118-f7c1-04-HORIZON
   evidence:
-  - research/results/RQ-20261118-f7c1-04/44529609459.jsonl
-  graded_at: '2026-11-21'
+  - research/results/RQ-20261118-f7c1-04/46209422071.jsonl
+  graded_at: '2026-11-29'
   grader: scripts/research/queue_grade.py
-  needs_review: true
-  owner: PI-20261121-UGKSAUWU-0001
-  owner_reason: 'cause READ 2026-11-21: the run''s log stops mid-fetch at Alpaca 1h bar 136 of 173 after
-    7,007 calls and 254 HTTP 429s (rate limit), no verdict; NOT re-armed: a re-run hits the same 429 wall;
-    the fix needs a cached bar store or a throttled fetcher (code); owner PI-20261121-UGKSAUWU-0001'
-  reason: 'read_state not unanimously measured: [''producer_failed'']'
-  rows: 1
-  verdict: null
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 2 row(s), all measured, all fail
+  rows: 2
+  verdict: fail

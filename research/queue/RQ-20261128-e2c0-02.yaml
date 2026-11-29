@@ -122,7 +122,7 @@ run:
     research_unit: RQ-20261128-e2c0-02
   timeout_minutes: 300
   workflow: research-script-run-kaggle.yml
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry ZERO-SHOT TSFM FORECAST, rank-IC read OFF the GBDT: does the frozen TiRex-2 24 h forecast (median log return at h 24) carry any
   directional rank information about the decision''s payoff of long over short (net_long - net_short) on the dev rows? Next iteration after e2c0-01''s
@@ -159,3 +159,17 @@ pre_run_reads: e2c0-01 read the same forecast columns only through the 8-fold Li
   no rank IC of them has been read. The sealed ml-entry window is untouched.
 last_dispatched_at: '2026-11-29T02:14:06+00:00'  # re-armed 2026-11-28 (lane KAGGLE-KERNEL-QUEUED-TIMEOUT): the Kaggle kernel stayed QUEUED for the whole poll, so the unit's script never ran; the 25-min start deadline (#29982) now ends such a run. Rule, arms and window unchanged
 rearmed_at: '2026-11-28T23:15:00+00:00'
+grading:
+  attested: RULE-RQ20261128-E2C0-02-TIREX-IC
+  auto: true
+  decision_rule_id: RULE-RQ20261128-E2C0-02-TIREX-IC
+  evidence:
+  - research/results/RQ-20261128-e2c0-02/46185460666.jsonl
+  - research/results/RQ-20261128-e2c0-02/46204472611.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 2 row(s), all measured, all fail (2 earlier producer_failed / re-graded wiring_only row(s) superseded)
+  rows: 2
+  verdict: fail

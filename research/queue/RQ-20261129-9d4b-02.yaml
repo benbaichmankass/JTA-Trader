@@ -82,7 +82,7 @@ run:
   - '{out_dir}'
   inputs:
     research_unit: RQ-20261129-9d4b-02
-status: queued
+status: done
 theme: ml_health
 title: 'ITERATION 2 (9d4b-01 read n_both 199 < 200, one bar short): the same build with the parity overlap widened to 2025-01-31 (committed GDX_60 runs to 2026-10-16). GDX hourly history 2016-01-01..2024-11-30 from Alpaca SIP 1-minute bars (09:30-ET-aligned RTH bars), with a PARITY check against the committed
   GDX_60.csv over their overlap (2024-10-21..2024-11-30): builds the 2016-2024 CPI-release bars RQ-20261113-e44a-04 needs now instead of waiting
@@ -113,3 +113,14 @@ amendments:
   by: ML-PRIMARY
   change: 'Run 46197706416 landed producer_failed (script_run: verdict.json malformed: population is required): alpaca_hourly_history.py wrote a verdict.json without the runner contract field population. Fixed in the script (population string; the self-test now asserts the contract). Rule, thresholds and arms unchanged; the unit re-runs from scratch.'
 last_dispatched_at: '2026-11-29T01:57:39+00:00'
+grading:
+  attested: RULE-RQ20261128-9D4B-02-GDX-HOURLY-HISTORY
+  auto: true
+  decision_rule_id: RULE-RQ20261128-9D4B-02-GDX-HOURLY-HISTORY
+  evidence:
+  - research/results/RQ-20261129-9d4b-02/46212616276.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  reason: 1 row(s), all measured, all pass
+  rows: 1
+  verdict: pass
