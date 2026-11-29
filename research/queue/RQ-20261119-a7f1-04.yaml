@@ -2,7 +2,7 @@
 # re-run of a result whose input was a FROZEN trainer data file (TRAINER-1D-STALE-ROSTERED blast radius).
 id: RQ-20261119-a7f1-04
 title: RE-RUN on current data of RQ-20261015-24ca-05 (Tradeify USOIL trend, FAIL on a sample ending 2026-06-03)
-status: queued
+status: done
 cadence: once
 theme: new_strategy_prop
 priority: 2
@@ -149,3 +149,16 @@ rerun_of:
   reason: input trainer data/USO_1h.csv frozen; sample ended 2026-06-03
   blast_radius: TRAINER-1D-STALE-ROSTERED (2026-11-19)
 last_dispatched_at: '2026-11-29T16:49:30+00:00'
+grading:
+  attested: RULE-RQ-20261015-24ca-05
+  auto: true
+  decision_rule_id: RULE-RQ-20261015-24ca-05
+  evidence:
+  - research/results/RQ-20261119-a7f1-04/46286168798.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
