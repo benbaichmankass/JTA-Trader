@@ -169,3 +169,6 @@ Brief: § 4 of docs/research/ninjatrader-first-pass-2026-11-29.md (PR #30025; un
 
 ## T019a (2026-11-29, Manager Session 2026-11-28f): T019 scope update
 The memo was revised after T019 was written (operator: "We will probably need to trade through the desktop browser or desktop app"). Run P1-P10 from the LATEST revision on the branch: desktop routes C (NinjaTrader 8 app) and D (browser via your extension) are now primary, P8 adds the tab-close and laptop-sleep drills, and P10 is 20 sim order cycles with 0 duplicates and venue state equal to our record. The same approval rules as T019 apply (operator OK in your chat before installs, sim orders and drills; sim only).
+
+## T019b (2026-11-29, Manager Session 2026-11-28f): resume T019 at P1
+The operator told 28f at ~01:10Z: "ok i'm logged in now" (NinjaTrader, in your extension browser). Resume T019/T019a at P1 and run the read-only steps (P1-P3, P7, P9). Re-check that the session really is logged in before you start; if it isn't, stop and say so. Ask the operator in your own chat before P4, P5/P6, P8, P10 and the doc push, as planned.
