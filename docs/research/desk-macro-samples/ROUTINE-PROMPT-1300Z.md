@@ -46,10 +46,25 @@ built here."
    is the primary trade signal (operator 2026-11-26: "The best edge that we can get from this is when we think we know
    better than what the consensus is."). Add any own asset
    forecasts, and list each trade's forecast_ids.
+   Each trade also carries a `review` block (taxonomy; design docs/research/macro-brief-to-execution-2026-11-29.md s2):
+   entry_conditions[] (the conditions that justify the entry, each {signal, source_ids?, check?}; the live reviewer re-checks
+   them on the review baseline), expected_bars {lo, hi} from your analysis (hi <= good_till_bars + horizon_bars), and
+   baseline_timeframe only to make it COARSER than the class default (tactical 1-3 bars: 4h; swing 4-10: 1d; position 11+: 1d).
 6. Set packet_path, packet_sha, fetch_paths and analysis_paths in the brief. Then run: python3 scripts/ops/desk_macro_write.py validate BRIEF.json, then
    write BRIEF.json. Commit the packet, every fetch and analysis file, the brief JSON and its .md render together on main (Tier 1). Report to the manager:
    the trade list, n sources, and every part whose read_state was not measured.
+7. The operator's email (row MACRO-BRIEF-TO-EXECUTION; operator 2026-11-29: "I want to get the macro brief as an email ...
+   including any decisions needed from me"). Run:
+   python3 scripts/ops/desk_macro_decisions.py email comms/desk/macro/<day>.json --out comms/desk/macro/<day>.email.md
+   and commit the .email.md beside the brief (it is the logged copy). Send it with the Gmail connector (send_message) to the
+   operator's own inbox (the account's own address, from your session context; never write an address in the repo): subject =
+   the file's first line after "Subject: ", body = the rest. If you have no Gmail connector, report the path and the manager sends it.
+   If the email lists any decision, also print the console entry:
+   python3 scripts/ops/desk_macro_decisions.py console-doc comms/desk/macro/<day>.json --url <decision doc url or the console url>
+   and put it in your report; the manager posts it (ArtifactData set on the console, collection decisions) and records each
+   answer with desk_macro_decisions.py answer ... --quote "<verbatim>".
 
-Constraints: advice-only. Never place, size or amend an order, and never write config/. Use the model tier (opus-tier) in the
+Constraints: never place, size or amend an order, and never write config/ (paper routing of the brief's trades is the VM's
+desk_intake --macro, not yours). Use the model tier (opus-tier) in the
 brief, never a model id. No secrets and no balances.
 ```

@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Tier-1 trainer data tooling (scripts/ops/extend_data_from_lake.py + its test). The extender refused SPY/QQQ/TQQQ/SPLG 1d (stale since 2026-11-19) on its 4 x file-sd splice-discontinuity check; the symbol's own 1h file (an independent source) shows the same return (SPY lake -3.64% vs 1h -3.67%, QQQ -5.67% vs -5.58%), so it was a real market move, not a bad splice. The check now accepts a discontinuity only when the 1h file agrees within 0.005; absent or disagreeing 1h keeps the refusal. No src/, no config/, no order path; trainer data/ files only. Row TRAINER-1D-STALE-ROSTERED."
+}

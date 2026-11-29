@@ -129,3 +129,72 @@ def test_unrecognised_spelling_is_refused_untouched(tmp_path):
     assert (data / "TLT_1d.csv").read_text() == before
     state = e.plan_one(data / "TLT_1d.csv", e.read_lake(lake / "TLT/1d/v002/data.jsonl"), 2e-3, 20)[0]
     assert state == "refused_timestamp_spelling"
+
+
+def _gap_case(tmp_path, hourly_close_after):
+    data, lake = tmp_path / "data", tmp_path / "lake"
+    data.mkdir()
+    days = _days(25)
+    (data / "SPY_1d.csv").write_text(HDR + "".join(
+        f"{d} 00:00:00+00:00,1,1,1,{100.0 + 0.01 * i},5\n" for i, d in enumerate(days)))
+    rows = [{"ts": f"{d}T00:00:00Z", "open": 1, "high": 1, "low": 1, "close": 90.0 + 0.01 * i, "volume": 5}
+            for i, d in enumerate(days)]
+    rows.append({"ts": "2026-01-26T00:00:00Z", "open": 1, "high": 1, "low": 1, "close": 99.0, "volume": 5})
+    p = lake / "SPY/1d/v002/data.jsonl"
+    p.parent.mkdir(parents=True)
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    if hourly_close_after is not None:  # 1h file: last bar of 01-25 = 100.24 (file close), last bar of 01-26 as given
+        (data / "SPY_1h.csv").write_text(HDR + "2026-01-25 20:00:00+00:00,1,1,1,100.24,5\n"
+                                         + f"2026-01-26 20:00:00+00:00,1,1,1,{hourly_close_after},5\n")
+    return data, lake
+
+
+def test_discontinuity_accepted_when_1h_file_corroborates(tmp_path):
+    # file last close 100.24, lake first bar scales to ~110.2 (+9.9%); the 1h file shows the same +9.9%
+    data, lake = _gap_case(tmp_path, 100.24 * 1.099)
+    before = (data / "SPY_1d.csv").read_text()
+    e.main(["--data-dir", str(data), "--lake", str(lake), "--apply"])
+    after = (data / "SPY_1d.csv").read_text()
+    assert after.startswith(before) and len(after) > len(before)
+    assert "corroborated_by" in (data / "SPY_1d.csv.splice.json").read_text()
+
+
+def test_discontinuity_still_refused_when_1h_disagrees_or_absent(tmp_path):
+    data, lake = _gap_case(tmp_path, 100.24 * 1.01)   # 1h says +1%, the lake says ~+9.9%
+    before = (data / "SPY_1d.csv").read_text()
+    e.main(["--data-dir", str(data), "--lake", str(lake), "--apply"])
+    assert (data / "SPY_1d.csv").read_text() == before
+    (tmp_path / "b").mkdir()
+    d2, l2 = _gap_case(tmp_path / "b", None)          # no 1h file at all
+    b2 = (d2 / "SPY_1d.csv").read_text()
+    e.main(["--data-dir", str(d2), "--lake", str(l2), "--apply"])
+    assert (d2 / "SPY_1d.csv").read_text() == b2
+
+
+def test_alpaca_store_corroborates_when_no_1h_file(tmp_path, monkeypatch):
+    (tmp_path / "a").mkdir()
+    data, lake = _gap_case(tmp_path / "a", None)          # no SPY_1h.csv
+    seen = {}
+
+    def fake(root, sym, d0, d1):
+        seen["args"] = (sym, d0, d1)
+        return 0.099                                      # the lake's own ~+9.9% gap, from an independent source
+    monkeypatch.setattr(e, "alpaca_store_return", fake)
+    before = (data / "SPY_1d.csv").read_text()
+    e.main(["--data-dir", str(data), "--lake", str(lake), "--apply"])
+    after = (data / "SPY_1d.csv").read_text()
+    assert after.startswith(before) and len(after) > len(before)
+    assert seen["args"][0] == "SPY"                       # keyed by the LAKE symbol
+    assert '"corroborated_by": "alpaca_1m_store"' in (data / "SPY_1d.csv.splice.json").read_text()
+
+
+def test_alpaca_store_disagreement_or_absence_still_refuses(tmp_path, monkeypatch):
+    (tmp_path / "a").mkdir()
+    data, lake = _gap_case(tmp_path / "a", None)
+    before = (data / "SPY_1d.csv").read_text()
+    monkeypatch.setattr(e, "alpaca_store_return", lambda *a: 0.01)
+    e.main(["--data-dir", str(data), "--lake", str(lake), "--apply"])
+    assert (data / "SPY_1d.csv").read_text() == before
+    monkeypatch.setattr(e, "alpaca_store_return", lambda *a: None)
+    e.main(["--data-dir", str(data), "--lake", str(lake), "--apply"])
+    assert (data / "SPY_1d.csv").read_text() == before

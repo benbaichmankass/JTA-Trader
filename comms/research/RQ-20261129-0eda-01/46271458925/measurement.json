@@ -1,0 +1,743 @@
+{
+  "leg": "ict_scalp_avax_5m",
+  "label": "confirmed",
+  "grade": {
+    "verdict": "pass",
+    "label": "confirmed",
+    "selected": "displacement_atr_mult_hi",
+    "selected_from": 4,
+    "discovery_grade": {
+      "verdict": "pass",
+      "label": "reachable_lever_beats_removed",
+      "best": "displacement_atr_mult_hi",
+      "baseline": "A",
+      "candidates": {
+        "displacement_atr_mult_lo": {
+          "delta_net_r": -253.6778,
+          "delta_max_drawdown_r": 258.5123,
+          "fold_wins": 0,
+          "passes": false
+        },
+        "displacement_atr_mult_hi": {
+          "delta_net_r": 86.4107,
+          "delta_max_drawdown_r": -89.9648,
+          "fold_wins": 4,
+          "passes": true
+        },
+        "min_displacement_body_to_range_lo": {
+          "delta_net_r": -0.2638,
+          "delta_max_drawdown_r": -0.1051,
+          "fold_wins": 1,
+          "passes": false
+        },
+        "min_displacement_body_to_range_hi": {
+          "delta_net_r": 21.8506,
+          "delta_max_drawdown_r": -16.3555,
+          "fold_wins": 4,
+          "passes": true
+        }
+      },
+      "delta_r_bar": 4.0,
+      "fold_majority": 3,
+      "n_floor": 39,
+      "control": null,
+      "why": "displacement_atr_mult_hi beats the removed-lever baseline by 86.4107 R with no worse drawdown and >= 3/4 fold wins: a Tier-3 proposal to declare it (not done here)"
+    },
+    "plan": {
+      "boundary": "2025-08-28 11:56:15+00:00",
+      "share": 0.25,
+      "baseline_n_holdout": 244,
+      "grown": false,
+      "short_at_cap": false,
+      "discovery_fold_edges": [
+        "2021-11-25 00:00:00+00:00",
+        "2022-11-03 02:59:03.750000+00:00",
+        "2023-10-12 05:58:07.500000+00:00",
+        "2024-09-19 08:57:11.250000+00:00",
+        "2025-08-28 11:56:15+00:00"
+      ],
+      "straddling_excluded": {
+        "A": 0,
+        "displacement_atr_mult_lo": 0,
+        "displacement_atr_mult_hi": 0,
+        "min_displacement_body_to_range_lo": 0,
+        "min_displacement_body_to_range_hi": 0
+      }
+    },
+    "holdout_min_trades": 25,
+    "discovery_n_floor": 39,
+    "evaluations_on_holdout": 1,
+    "holdout": {
+      "n": 103,
+      "net_r": -19.1492,
+      "max_drawdown_r": 23.3508,
+      "expectancy_r": -0.1859
+    },
+    "holdout_baseline": {
+      "n": 244,
+      "net_r": -53.6054,
+      "max_drawdown_r": 57.2256,
+      "expectancy_r": -0.2197
+    },
+    "holdout_delta": {
+      "delta_net_r": 34.4562,
+      "delta_max_drawdown_r": -33.8748
+    },
+    "why": "displacement_atr_mult_hi (selected on discovery from 4 candidate(s)) holds on the held-back span, read once: dR +34.4562 R, dmaxDD -33.8748 R vs A over n=244 baseline trades",
+    "raw_flag_warning": "displacement_atr_mult_hi carries raw harness flags ['--cfg-set', 'displacement_atr_mult=1.625'] the config fingerprint does not see: a record cannot be bound to it"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0009,
+      "n": 1067,
+      "net_r": -202.5774,
+      "net_r_fee_only": -165.6408,
+      "max_drawdown_r": 207.7227,
+      "by_outcome": {
+        "tp_hit": 174,
+        "timeout": 517,
+        "sl_hit": 349,
+        "be_stop": 27
+      },
+      "mean_bars_held": 18.47,
+      "net_r_per_capital_day": -2.9605,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-28 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 11:58:45+00:00",
+          "trades": 271,
+          "net_r": -58.8516
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 11:58:45+00:00",
+          "end": "2024-05-27 23:57:30+00:00",
+          "trades": 258,
+          "net_r": -52.0606
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 23:57:30+00:00",
+          "end": "2025-08-28 11:56:15+00:00",
+          "trades": 294,
+          "net_r": -38.0615
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-28 11:56:15+00:00",
+          "end": "2026-11-28 23:55:00+00:00",
+          "trades": 244,
+          "net_r": -53.6054
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/A__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven"
+      ]
+    },
+    "displacement_atr_mult_lo": {
+      "reach_ge_6r": 0.0014,
+      "n": 2208,
+      "net_r": -565.4253,
+      "net_r_fee_only": -459.7208,
+      "max_drawdown_r": 575.1618,
+      "by_outcome": {
+        "timeout": 929,
+        "tp_hit": 399,
+        "sl_hit": 816,
+        "be_stop": 64
+      },
+      "mean_bars_held": 17.24,
+      "net_r_per_capital_day": -4.2778,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-28 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 11:58:45+00:00",
+          "trades": 550,
+          "net_r": -113.7066
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 11:58:45+00:00",
+          "end": "2024-05-27 23:57:30+00:00",
+          "trades": 531,
+          "net_r": -136.8975
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 23:57:30+00:00",
+          "end": "2025-08-28 11:56:15+00:00",
+          "trades": 642,
+          "net_r": -152.0474
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-28 11:56:15+00:00",
+          "end": "2026-11-28 23:55:00+00:00",
+          "trades": 485,
+          "net_r": -162.777
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/displacement_atr_mult_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/displacement_atr_mult_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=0.975"
+      ]
+    },
+    "displacement_atr_mult_hi": {
+      "reach_ge_6r": 0.0022,
+      "n": 448,
+      "net_r": -81.7115,
+      "net_r_fee_only": -66.7384,
+      "max_drawdown_r": 83.1947,
+      "by_outcome": {
+        "timeout": 247,
+        "sl_hit": 123,
+        "be_stop": 15,
+        "tp_hit": 63
+      },
+      "mean_bars_held": 19.451,
+      "net_r_per_capital_day": -2.7006,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-28 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 11:58:45+00:00",
+          "trades": 119,
+          "net_r": -24.2743
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 11:58:45+00:00",
+          "end": "2024-05-27 23:57:30+00:00",
+          "trades": 112,
+          "net_r": -12.9404
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 23:57:30+00:00",
+          "end": "2025-08-28 11:56:15+00:00",
+          "trades": 114,
+          "net_r": -25.3483
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-28 11:56:15+00:00",
+          "end": "2026-11-28 23:55:00+00:00",
+          "trades": 103,
+          "net_r": -19.1492
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/displacement_atr_mult_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/displacement_atr_mult_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=1.625"
+      ]
+    },
+    "min_displacement_body_to_range_lo": {
+      "reach_ge_6r": 0.0009,
+      "n": 1075,
+      "net_r": -203.9489,
+      "net_r_fee_only": -166.7431,
+      "max_drawdown_r": 209.0942,
+      "by_outcome": {
+        "tp_hit": 175,
+        "timeout": 521,
+        "sl_hit": 351,
+        "be_stop": 28
+      },
+      "mean_bars_held": 18.472,
+      "net_r_per_capital_day": -2.958,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-28 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 11:58:45+00:00",
+          "trades": 274,
+          "net_r": -58.7605
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 11:58:45+00:00",
+          "end": "2024-05-27 23:57:30+00:00",
+          "trades": 259,
+          "net_r": -52.0378
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 23:57:30+00:00",
+          "end": "2025-08-28 11:56:15+00:00",
+          "trades": 295,
+          "net_r": -38.4392
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-28 11:56:15+00:00",
+          "end": "2026-11-28 23:55:00+00:00",
+          "trades": 247,
+          "net_r": -54.713
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/min_displacement_body_to_range_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/min_displacement_body_to_range_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.4125"
+      ]
+    },
+    "min_displacement_body_to_range_hi": {
+      "reach_ge_6r": 0.0,
+      "n": 1003,
+      "net_r": -179.3309,
+      "net_r_fee_only": -145.982,
+      "max_drawdown_r": 184.9243,
+      "by_outcome": {
+        "tp_hit": 165,
+        "timeout": 483,
+        "sl_hit": 327,
+        "be_stop": 28
+      },
+      "mean_bars_held": 18.476,
+      "net_r_per_capital_day": -2.7871,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-11-25 00:00:00+00:00",
+      "data_end": "2026-11-28 23:55:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-25 00:00:00+00:00",
+          "end": "2023-02-25 11:58:45+00:00",
+          "trades": 247,
+          "net_r": -54.7809
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-25 11:58:45+00:00",
+          "end": "2024-05-27 23:57:30+00:00",
+          "trades": 243,
+          "net_r": -48.7942
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-27 23:57:30+00:00",
+          "end": "2025-08-28 11:56:15+00:00",
+          "trades": 282,
+          "net_r": -23.548
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-28 11:56:15+00:00",
+          "end": "2026-11-28 23:55:00+00:00",
+          "trades": 231,
+          "net_r": -52.2093
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/min_displacement_body_to_range_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/min_displacement_body_to_range_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.6875"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "AVAXUSDT",
+      "interval": "5",
+      "resample": "5m"
+    },
+    "fold_edges": [
+      "2021-11-25 00:00:00+00:00",
+      "2023-02-25 11:58:45+00:00",
+      "2024-05-27 23:57:30+00:00",
+      "2025-08-28 11:56:15+00:00",
+      "2026-11-28 23:55:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/A__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": []
+    },
+    "displacement_atr_mult_lo": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/displacement_atr_mult_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/displacement_atr_mult_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=0.975"
+      ],
+      "cfg_set": {
+        "displacement_atr_mult": 0.975
+      },
+      "cfg_unset": [],
+      "extra_flags": [
+        "--cfg-set",
+        "displacement_atr_mult=0.975"
+      ],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": [
+        "--cfg-set=displacement_atr_mult=0.975"
+      ]
+    },
+    "displacement_atr_mult_hi": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/displacement_atr_mult_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/displacement_atr_mult_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=1.625"
+      ],
+      "cfg_set": {
+        "displacement_atr_mult": 1.625
+      },
+      "cfg_unset": [],
+      "extra_flags": [
+        "--cfg-set",
+        "displacement_atr_mult=1.625"
+      ],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": [
+        "--cfg-set=displacement_atr_mult=1.625"
+      ]
+    },
+    "min_displacement_body_to_range_lo": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/min_displacement_body_to_range_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/min_displacement_body_to_range_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.4125"
+      ],
+      "cfg_set": {
+        "min_displacement_body_to_range": 0.4125
+      },
+      "cfg_unset": [],
+      "extra_flags": [
+        "--cfg-set",
+        "min_displacement_body_to_range=0.4125"
+      ],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": [
+        "--cfg-set=min_displacement_body_to_range=0.4125"
+      ]
+    },
+    "min_displacement_body_to_range_hi": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "AVAXUSDT",
+        "--timeframe",
+        "5m",
+        "--strategy-name",
+        "ict_scalp_avax_5m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/min_displacement_body_to_range_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261129-0eda-01/46271458925/arms/min_displacement_body_to_range_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.6875"
+      ],
+      "cfg_set": {
+        "min_displacement_body_to_range": 0.6875
+      },
+      "cfg_unset": [],
+      "extra_flags": [
+        "--cfg-set",
+        "min_displacement_body_to_range=0.6875"
+      ],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": [
+        "--cfg-set=min_displacement_body_to_range=0.6875"
+      ]
+    }
+  },
+  "holdout_confirmation": {
+    "verdict": "confirmed",
+    "research_unit": "RQ-20261129-0eda-01",
+    "decision_rule": {
+      "id": "RULE-RQ-20261129-0eda-01",
+      "registered_before_run": true
+    },
+    "selected_label": "displacement_atr_mult_hi",
+    "selected_config_fingerprint": "sha256:eff8dc6274aeba7609c690fec6038537",
+    "selected_from": 4,
+    "evaluations_on_holdout": 1,
+    "discovery": {
+      "start": "2021-11-25 00:00:00+00:00",
+      "end": "2025-08-28 11:56:14+00:00"
+    },
+    "holdout": {
+      "start": "2025-08-28 11:56:15+00:00",
+      "end": "2026-11-28 23:55:00+00:00",
+      "share": 0.25,
+      "short_at_cap": false
+    },
+    "n_holdout": 103,
+    "net_r_holdout": -19.1492,
+    "expectancy_r_holdout": -0.1859,
+    "cost_stack": {
+      "fees": 11.0,
+      "slippage": 3.0,
+      "funding": 1.0,
+      "unit": "bps_roundtrip (funding: bps per funding window)"
+    },
+    "source_run": null
+  },
+  "read_ledger": {
+    "subject": "ict_scalp_avax_5m",
+    "window": [
+      "2021-11-25",
+      "2026-11-28"
+    ],
+    "window_basis": "measurement.window.fold_edges",
+    "decisive": false,
+    "read_state": "measured",
+    "prior_reads": 4,
+    "prior_units": [
+      "RQ-20261101-78fc-47",
+      "RQ-20261105-029",
+      "RQ-20261118-abab-26",
+      "RQ-20261118-abab-27"
+    ],
+    "bar": {
+      "n_tries": 5,
+      "alpha_one_sided": 0.005051,
+      "ci_level": 0.989898,
+      "ci_z": 2.5723,
+      "ci_lo_percentile": 0.5051,
+      "point_t_min": 1.1926,
+      "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+    }
+  }
+}
