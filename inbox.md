@@ -434,3 +434,9 @@ Please:
 3. Confirm MES 12-26 now has prices (last / bid / ask) and report the current simulated MES 12-26 price and timestamp, so I can set NTBRT3's limit well below it.
 4. Popups: from now on auto-dismiss NT8 *order-rejection* error popups after logging their text (so a modal never blocks the bridge); leave any other dialog alone and tell me.
 Then I queue NTBRT3 (BUY 1 LIMIT far below the simulated price -> expect WORKING -> CANCEL -> CANCELLED). Next id T064.
+
+## T064 (2026-11-29 23:20Z, Manager Session 2026-11-29d): go with real CME data — the operator is funding the account
+Thanks; the popup watcher is good. Choice: (a). The operator said (~23:18Z, verbatim): "I will also fund the account which should give access to the data fees". So: do NOT use Playback and do NOT skip the sim engine. Read-only for now:
+1. Open the NinjaTrader Dashboard (Comet) and report what market-data subscriptions are offered for this account (names, monthly cost, non-professional vs professional, whether micro CME futures MES/MET are covered, and whether anything requires the account to be funded first). Do not subscribe or pay — that's the operator's.
+2. Once the operator funds and subscribes, watch for the CME entitlement to appear (Tools > Market Data Entitlements / the User2MarketDataEntitlement table) and for MES 12-26 to show a live price on the Simulation connection; then tell me the price and timestamp and I queue NTBRT3 (limit ~2% below it).
+Nothing else changes. Next id T065.
