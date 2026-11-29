@@ -16,6 +16,19 @@
 # when the record states only a verdict. provenance MEASURED = a graded run's number. When a record is regenerated,
 # update the entry here in the same PR.
 models:
+  ml-decision-entry-v1r20261129:
+    stage: advisory
+    stage_basis: "the artifact ml/served/ENTRY_SERVED.json points at once this ml-entry-retrain run 46264746335 promotion lands; serves every ml_entry consumer"
+    headline_metric:
+      name: promotion_grade_mean_net_r_per_trade
+      value: -0.3553
+      n: 161
+      window: "2026-11-22..2026-11-28"
+      population: "candidate refit vs served ml-decision-entry-v1 on the 7-day CONFIRMATION half, disjoint from the selection half 2026-11-15..2026-11-21 that chose it (RULE-ENTRY-PROMOTE-20261106 Amendment 4; served -0.5234 R, n 200), net of the full cost stack"
+      verdict: pass
+      rule: RULE-ENTRY-PROMOTE-20261106
+      provenance: MEASURED
+      source: comms/research/ml_entry_grade/46264746335/grade_evidence.json
   ml-decision-entry-v1r20261122:
     stage: advisory
     stage_basis: "the artifact ml/served/ENTRY_SERVED.json points at once this ml-entry-retrain run 45021344426 promotion lands; serves every ml_entry consumer"
