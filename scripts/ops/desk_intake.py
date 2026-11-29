@@ -496,6 +496,39 @@ def macro_briefs(root: Optional[Path] = None) -> List[Dict[str, Any]]:
     return [b for b in out if str(b["brief_id"]) not in superseded]
 
 
+#: The brief's time exit (row MACRO-BRIEF-TO-EXECUTION, design docs/research/macro-brief-to-execution-2026-11-29.md s2.2:
+#: "if neither bracket is hit, the trade closes at the end of bar horizon_bars after the fill"). The claude_desk leg closes a
+#: package once its proposal's ``max_hold_min`` has passed since it opened (claude_desk.max_hold_verdict), but a brief
+#: proposal carries ``horizon_bars`` (daily bars), not ``max_hold_min`` -- so until this the macro trades had NO time exit
+#: (MEASURED 2026-11-29: pkg-e9983a4846504cb6, DMB-20261127T1350Z/T2, open on bybit_1 with max_hold_min None). A crypto
+#: perp's daily bars are calendar days. An exchange-traded symbol's daily bars are trading days, rounded UP to whole weeks
+#: so the close lands on the same weekday and time: the leg refuses an entry whose max-hold end falls while that market
+#: is closed (strategy_signal_builders, market_closes_before_max_hold), so a fractional-week hold would refuse Friday-
+#: to-Saturday spans. A proposal that already states max_hold_min keeps it.
+MACRO_PERP_CLASSES = ("perp",)
+
+
+def macro_max_hold_min(prop: Optional[Dict[str, Any]]) -> Optional[int]:
+    """Minutes the claude_desk leg holds a macro trade before its time exit, from ``horizon_bars``. Pure; None = unknown."""
+    if not isinstance(prop, dict) or prop.get("timeframe") != "1d":
+        return None
+    h = prop.get("horizon_bars")
+    if not isinstance(h, int) or isinstance(h, bool) or h < 1:
+        return None
+    days = h if prop.get("venue_class") in MACRO_PERP_CLASSES else math.ceil(h / 5) * 7
+    return int(days * 1440)
+
+
+def macro_proposal(prop: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """The proposal as queued for the leg: the brief's own, plus ``max_hold_min`` from its horizon when it has none."""
+    if not isinstance(prop, dict):
+        return prop
+    if prop.get("max_hold_min") is not None:
+        return prop
+    mh = macro_max_hold_min(prop)
+    return dict(prop, max_hold_min=mh) if mh is not None else prop
+
+
 def macro_decision_id(brief_id: str, i: int) -> str:
     return f"{brief_id}/T{i + 1}"
 
@@ -564,7 +597,7 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                 _append(accepted_path, {"at": seen_at.isoformat(), "decision_id": did, "intent_id": intent,
                                         "packet_id": b.get("packet_path"), "packet_sha": b.get("packet_sha"),
                                         "ref": b.get("_path"), "source": MACRO_SOURCE, "brief_id": b.get("brief_id"),
-                                        "proposal": trade.get("proposal"), "management": trade.get("management")})
+                                        "proposal": macro_proposal(trade.get("proposal")), "management": trade.get("management")})
             else:
                 rec["verdict"] = "would_accept"
         counts[rec["verdict"]] = counts.get(rec["verdict"], 0) + 1
