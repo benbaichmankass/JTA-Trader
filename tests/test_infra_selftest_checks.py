@@ -70,3 +70,34 @@ def test_related_paths_exist_flags_a_missing_path_only(monkeypatch):
     _patch(monkeypatch, [("RQ-A", {"related": ["scripts/research/infra_selftest.py", "RQ-20260101-001", "docs/nope.md"]})])
     v = ist.related_paths_exist()
     assert v["verdict"] == "fail" and v["measurement"]["missing"] == [{"unit": "RQ-A", "path": "docs/nope.md"}]
+
+
+# RQ-20261025-005 (kaggle-cpu run 46217634077, 2026-11-29): an empty population shipped n 0 with a pass/fail verdict and the
+# collector refused it (research_result.validate: read_state != measured needs verdict not_applicable AND n null).
+def test_no_data_is_normalised_to_not_applicable_with_null_n_and_a_reason(monkeypatch):
+    _patch(monkeypatch, [])
+    raw = ist.never_dispatched_age()
+    assert raw["read_state"] == "no_data" and raw["n"] == 0                      # the shape the collector refused
+    v = ist._normalise_no_data(raw, "never_dispatched_age")
+    assert v["verdict"] == "not_applicable" and v["n"] is None and v["read_state"] == "no_data"
+    assert "never_dispatched_age" in v["no_data_why"]
+
+
+def test_no_data_without_a_repo_checkout_says_so(monkeypatch, tmp_path):
+    monkeypatch.setattr(ist, "ROOT", tmp_path)                                   # no research/queue under it
+    v = ist._normalise_no_data({"verdict": "pass", "read_state": "no_data", "n": 0}, "value_coverage")
+    assert "without the repo checkout" in v["no_data_why"] and v["n"] is None
+
+
+def test_measured_results_are_untouched_including_n_zero(monkeypatch):
+    m = {"verdict": "pass", "read_state": "measured", "n": 0, "measurement": {}}
+    assert ist._normalise_no_data(m, "x") == m                                   # n 0 on a MEASURED read is "looked, found nothing"
+
+
+def test_main_writes_an_admissible_no_data_verdict(monkeypatch, tmp_path):
+    _patch(monkeypatch, [])
+    monkeypatch.setattr(sys, "argv", ["infra_selftest.py", "--check", "never_dispatched_age", "--out", str(tmp_path)])
+    assert ist.main() == 0
+    import json
+    d = json.loads((tmp_path / "verdict.json").read_text())
+    assert d["read_state"] == "no_data" and d["verdict"] == "not_applicable" and d["n"] is None
