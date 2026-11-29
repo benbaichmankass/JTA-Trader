@@ -489,7 +489,7 @@ jobs:
           set -uo pipefail
           sleep 60
           other=$(gh api "repos/${GH_REPO}/actions/workflows/research-queue-dispatch.yml/runs?per_page=20" \
-            --jq '[.workflow_runs[] | select((.id|tostring) != env.THIS_RUN) | select(.status=="queued" or .status=="waiting" or .status=="requested" or .status=="pending")] | length' 2>/dev/null) || other=""
+            --jq '[.workflow_runs[] | select(.id > (env.THIS_RUN|tonumber)) | select(.status=="queued" or .status=="waiting" or .status=="requested" or .status=="pending")] | length' 2>/dev/null) || other=""
           # GH-API-RATE-LIMIT-1126 (2026-11-26): when the API call fails (an exhausted installation token answers HTTP 403), `gh api`
           # puts the error JSON on stdout and `|| echo 0` appended to it, so `other` held JSON, `[ "${other}" != "0" ]` read it as
           # "another cycle is pending", and the chain never re-armed (the dispatcher sat idle ~2 h). Anything that is not a plain
@@ -563,11 +563,13 @@ jobs:
           if [ "${DISPATCHED:-0}" != "0" ] || [ "${DEFERRED:-0}" != "0" ]; then wait_s=150; else wait_s=1800; fi
           echo "dispatched=${DISPATCHED:-0} deferred=${DEFERRED:-0} -> re-arming in ${wait_s}s"
           sleep "${wait_s}"
+          # RQ-DISPATCH-CHAIN-STALL-1129 (2026-11-29, MEASURED): only a run NEWER than this one (higher run id) can be the next cycle.
+          # Run #2311 counted one OLDER run as 'pending', skipped its re-arm, and the chain idled 02:52Z-04:00Z with no successor.
           # Another cycle already WAITING to start (keeper, cron, a human): that one is the next cycle. An in_progress run is
           # NOT counted: the previous cycle's `land` / `research-store` jobs keep its run open for minutes after its
           # `dispatch` job ended, and counting it would end the chain after one hop.
           other=$(gh api "repos/${GH_REPO}/actions/workflows/research-queue-dispatch.yml/runs?per_page=20" \
-            --jq '[.workflow_runs[] | select((.id|tostring) != env.THIS_RUN) | select(.status=="queued" or .status=="waiting" or .status=="requested" or .status=="pending")] | length' 2>/dev/null) || other=""
+            --jq '[.workflow_runs[] | select(.id > (env.THIS_RUN|tonumber)) | select(.status=="queued" or .status=="waiting" or .status=="requested" or .status=="pending")] | length' 2>/dev/null) || other=""
           # GH-API-RATE-LIMIT-1126 (2026-11-26): when the API call fails (an exhausted installation token answers HTTP 403), `gh api`
           # puts the error JSON on stdout and `|| echo 0` appended to it, so `other` held JSON, `[ "${other}" != "0" ]` read it as
           # "another cycle is pending", and the chain never re-armed (the dispatcher sat idle ~2 h). Anything that is not a plain
@@ -580,6 +582,36 @@ jobs:
           if [ "${other}" != "0" ]; then echo "another cycle is already pending; not re-arming"; exit 0; fi
           gh workflow run research-queue-dispatch.yml --ref main \
             || echo "::error::could not re-arm research-queue-dispatch -- schedule-keeper / the cron are the backstop"
+
+  # RQ-DISPATCH-CHAIN-STALL-1129 (2026-11-29): the last word on the heartbeat. After the land job has finished, if work was left
+  # and NO run newer than this one exists in ANY open state (queued, waiting, in_progress), the chain is dead: dispatch the next
+  # cycle. A duplicate is harmless (the dispatch concurrency group collapses it); a missed re-arm idles every backend.
+  backstop:
+    needs: [dispatch, land]
+    if: ${{ always() && needs.dispatch.result != 'skipped' && needs.dispatch.result != 'cancelled' && (needs.dispatch.outputs.dispatched != '0' || needs.dispatch.outputs.deferred != '0') }}
+    runs-on: ubuntu-latest  # B13 (COMPUTE-ALLOCATION): research never lands on the ops pool; not vars.INFRA_RUNS_ON
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch the next cycle if no newer run exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          THIS_RUN: ${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          sleep 90
+          newer=$(gh api "repos/${GH_REPO}/actions/workflows/research-queue-dispatch.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.id > (env.THIS_RUN|tonumber)) | select(.status!="completed")] | length' 2>/dev/null) || newer=""
+          case "${newer}" in
+            ''|*[!0-9]*) echo "::warning::could not read newer dispatch runs (not an integer: $(printf '%.80s' "${newer}")); treating as none and dispatching"; newer=0 ;;
+          esac
+          echo "newer open dispatch runs: ${newer}"
+          if [ "${newer}" != "0" ]; then echo "a successor cycle exists; nothing to do"; exit 0; fi
+          gh workflow run research-queue-dispatch.yml --ref main \
+            || echo "::error::backstop could not dispatch research-queue-dispatch -- schedule-keeper / the cron are the last resort"
 
   research-store:
     needs: dispatch
