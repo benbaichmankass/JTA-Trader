@@ -1,0 +1,120 @@
+{
+  "schema_version": 2,
+  "strategy": "mgc_trend_1h",
+  "symbol": "MGC",
+  "timeframe": "1h",
+  "config_fingerprint": "sha256:96314917bfb558d736d5d81d99f9c86a",
+  "basis": "harness_timefolds",
+  "coverage_state": "measured",
+  "fidelity": "approximate",
+  "omitted_levers": [
+    "decision_bar"
+  ],
+  "net_r_oos": 15.3815,
+  "expectancy_r_oos": 0.0663,
+  "n_trades_oos": 232,
+  "folds": 4,
+  "fold_detail": [
+    {
+      "fold": 1,
+      "trades": 58,
+      "net_r": -14.9226,
+      "expectancy_r": -0.2573,
+      "start": "2024-07-24 03:00:00+00:00",
+      "end": "2025-02-25 16:00:00+00:00"
+    },
+    {
+      "fold": 2,
+      "trades": 58,
+      "net_r": 19.3362,
+      "expectancy_r": 0.3334,
+      "start": "2025-02-27 15:00:00+00:00",
+      "end": "2025-10-20 12:00:00+00:00"
+    },
+    {
+      "fold": 3,
+      "trades": 58,
+      "net_r": 11.0148,
+      "expectancy_r": 0.1899,
+      "start": "2025-10-21 13:00:00+00:00",
+      "end": "2026-05-12 14:00:00+00:00"
+    },
+    {
+      "fold": 4,
+      "trades": 58,
+      "net_r": -0.0469,
+      "expectancy_r": -0.0008,
+      "start": "2026-05-14 20:00:00+00:00",
+      "end": "2026-11-25 21:00:00+00:00"
+    }
+  ],
+  "folds_positive": 2,
+  "window_days": 1095,
+  "fee_bps_roundtrip": 7.5,
+  "path_stats": {
+    "series_location": "source_run (the per-trade rows, in order, with net_r)",
+    "n": 232,
+    "max_drawdown_r": 21.4742,
+    "max_drawdown_at_trade": 221,
+    "final_equity_r": 15.3815,
+    "max_equity_r": 26.0777,
+    "worst_trade_r": -1.3133,
+    "best_trade_r": 8.5367,
+    "worst_day_r": -2.4837,
+    "worst_day_date": "2024-08-29",
+    "trades_without_exit_time": 0,
+    "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+    "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+  },
+  "cost_stack": {
+    "fees": 7.5,
+    "slippage": 5.0,
+    "funding": 0.0,
+    "unit": "bps_roundtrip (funding: bps per funding window)",
+    "source": "comms/research/RQ-20261128-7e69-03/46206781370/work/mgc_trend_1h__bt.json"
+  },
+  "net_r_oos_fee_only": 28.4846,
+  "net_r_oos_markout_adjusted": null,
+  "markout_adjustment": {
+    "read_state": "rows_lack_entry_or_risk",
+    "fills_per_trade": 2,
+    "report_only": true,
+    "population": "pooled +1 h markout-minus-recorded-cost gap over 2,375 closed journal fills / 1,189 trades (RQ-20261118-a5b3-03); 1,790 of the fills are bybit_1; applied to every leg as a PLACEHOLDER for a per-venue term",
+    "n_trades_unadjustable": 232
+  },
+  "decision_rule": {
+    "id": "RULE-D1-STAGE0-NET-OF-FULL-COST",
+    "rule": "Stage 0 requires net_r_oos -- pooled net_total_r from the harness's out-of-sample time-folds, net of the FULL cost stack (fee + slippage + funding) -- to be > 0. Restates the existing promotion-ladder Stage-0 bar as a checkable predicate over this record's own fields; does not itself authorize or perform any roster change.",
+    "registered_at": "2026-09-22T05:34:08Z",
+    "verdict": "pass"
+  },
+  "param_selection_provenance": "not_established",
+  "generated_at": "2026-11-29T01:01:45.725995+00:00",
+  "generated_by": "scripts/ops/build_strategy_evidence.py",
+  "source_run": "comms/research/RQ-20261128-7e69-03/46206781370/work/mgc_trend_1h__trades.jsonl",
+  "error": null,
+  "harness": "trend",
+  "reproduce": {
+    "window_days": 1095,
+    "window_days_source": "--days",
+    "folds": 4,
+    "data_start": "2024-07-19 04:00:00+00:00",
+    "data_end": "2026-11-27 17:00:00+00:00",
+    "git_sha": "8934fa5c3cedf828fbfd22d8138a7926af973607",
+    "argv": [
+      "python3",
+      "scripts/ops/build_strategy_evidence.py",
+      "--strategy",
+      "mgc_trend_1h",
+      "--days",
+      "1095",
+      "--folds",
+      "4",
+      "--window-start",
+      "2024-07-19 04:00:00+00:00",
+      "--window-end",
+      "2026-11-27 17:00:00+00:00"
+    ]
+  },
+  "venue_bracket_arm": null
+}
