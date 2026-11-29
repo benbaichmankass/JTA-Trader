@@ -139,7 +139,14 @@ def run(symbols: List[str], start: str, end: str, out: Path, parity_path: Option
     (out / "history_manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     if parity_path:      # the registered verdict, in the runner's result contract (a script that grades nothing lands producer_failed)
         v = grade_history(man, parity_symbol)
-        (out / "verdict.json").write_text(json.dumps({**v, "rule": HISTORY_RULE, "measurement": man}, indent=1, default=str) + "\n")
+        rec = (man.get("symbols") or {}).get(parity_symbol) or {}
+        par = rec.get("parity") or {}
+        # script_run.py requires `population` (a non-empty string) and `n` in verdict.json; without it the run lands producer_failed
+        # (run 46197706416: "verdict.json malformed: population is required")
+        pop = (f"{parity_symbol}: Alpaca SIP 1-minute bars aggregated to 09:30-ET hourly RTH bars, {start}..{end}, {rec.get('rows')} bars built; "
+               f"parity vs the committed hourly file over {par.get('n_both')} overlapping bars (close_match_frac {par.get('close_match_frac')}); "
+               f"{rec.get('rows_before_committed')} bars before the committed file starts")
+        (out / "verdict.json").write_text(json.dumps({**v, "population": pop, "rule": HISTORY_RULE, "measurement": man}, indent=1, default=str) + "\n")
     return man
 
 
@@ -194,6 +201,8 @@ def _self_test() -> None:
         v = run(["ZZZ", "NOPE"], "2025-01-01", "2026-01-01", Path(td) / "o", cp, "ZZZ", client=fake)
         assert set(fake.requests) == {("1Min", "sip", "split")}, fake.requests      # 1-minute SIP bars, split-adjusted, every call
         assert v["symbols"]["ZZZ"]["rows"] == 7 and v["symbols"]["NOPE"]["read_state"] == "no_data" and v["symbols"]["ZZZ"]["parity"]["n_both"] == 6
+        vj = json.loads((Path(td) / "o" / "verdict.json").read_text())     # the runner's result contract (script_run.py): population (non-empty str), n, verdict, read_state
+        assert str(vj.get("population") or "").strip() and "n" in vj and vj["verdict"] in ("pass", "fail", "indeterminate") and vj["read_state"], vj
     print("alpaca_hourly_history self-test OK (winter+summer alignment, RTH filter, half-hour close bar, parity, fetch loop)")
 
 
