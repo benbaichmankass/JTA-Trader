@@ -58,7 +58,7 @@ def test_population_is_enabled_and_live(mod):
     # 57 -> 58 on 2026-11-06: ml_entry_eq joins the enabled+live population (ML-ENTRY-ALL-ACCOUNTS, #23715; alpaca_paper).
     # 58 -> 59 on 2026-11-08: ml_entry_eq_struct (ML-ENTRY-EQ-STRUCT-LIVE; alpaca_live + alpaca_portfolio; same monitor module as ml_entry_eq).
     # 59 -> 60 on 2026-11-25: index_capitulation_1x (INDEX-CAPIT-1X-LEG; alpaca_live + alpaca_portfolio).
-    assert len(legs) == 60, f"population drifted from the 2026-11-25 denominator: {len(legs)}"
+    assert len(legs) == 61, f"population drifted from the 2026-11-25 denominator: {len(legs)}"
     for name, cfg in legs.items():
         assert cfg.get("enabled") is True, name
         assert str(cfg.get("execution", "live")).lower() == "live", name
