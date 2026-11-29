@@ -732,6 +732,36 @@ def monitor(cfg, candles_df, open_pkg):
     except Exception:  # noqa: BLE001 — a lever must never break the monitor
         pass
 
+    # M20 exit head for the PULLBACK family (2026-11-29, Manager 29b GO; evidence: RQ-20261129-a4b1-01 + RQ-20261129-a4c1-01,
+    # the exit-now head's CLOSE action on pullback twins, two PASSes of one pre-registered rule on symbol-disjoint populations).
+    # THIS MIRRORS trend_donchian.monitor step 2.6; it does not re-implement it: the same `maybe_score_exit_head` (which
+    # carries the in-distribution guard: the artifact's (tf, symbols) and, here, `family="pullback"` must admit this leg) and the
+    # same `exit_head_apply.exit_head_verdict` (the firing rule). Scoring is observe-only (shadow_predictions + exit_lever_soak);
+    # the CLOSE needs ALL of: the leg's YAML declares `exit_head_action: close` (threaded into meta for new packages, live cfg
+    # for open ones), the artifact is at stage "advisory", and the optional `exit_head_model` pin matches. A leg that declares
+    # nothing is scored and logged but never closed by this block. Until a pullback artifact is published to the mirror
+    # `maybe_score_exit_head` finds no candidate and this is a cheap no-op. Rollback = delete the YAML lines and/or demote the
+    # artifact stage. Real-money use of the head is NOT part of the GO; it needs its own population test.
+    # THE DECLARE IS THE GATE (as on the levers above): a leg that declares no `exit_head_action` (annotate | close) is not
+    # scored at all, so this block is byte-identical for every pullback leg live today. (Scoring an undeclared 1h leg would
+    # also make the family guard WARN on every tick against the donchian 1h artifacts, which are out of family for it.)
+    _eh_declared = str(meta.get("exit_head_action") or cfg_dict.get("exit_head_action") or "").strip().lower()
+    if _eh_declared in ("annotate", "close"):
+        try:
+            from src.runtime.exit_head_shadow import maybe_score_exit_head
+
+            _eh_rec = maybe_score_exit_head(meta, open_pkg, candles_df, direction, family="pullback")
+        except Exception:  # noqa: BLE001 — scoring must never affect the monitor
+            _eh_rec = None
+        try:
+            from src.runtime.exit_head_apply import exit_head_verdict
+
+            _eh_verdict = exit_head_verdict(_eh_rec, meta, cfg_dict, current_price)
+        except Exception:  # noqa: BLE001 — fail-closed, never a spurious close
+            _eh_verdict = None
+        if _eh_verdict is not None:
+            return _eh_verdict
+
     # TP doctrine B1 (TPX-PULLBACK-PRODUCER): the leg's declared TP-revision
     # rule, merged into whatever the trail decides below. A close verdict above
     # has already returned; a revision never rides on a close. Undeclared =

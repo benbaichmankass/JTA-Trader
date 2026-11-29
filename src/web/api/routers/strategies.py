@@ -22,7 +22,7 @@ Response shape:
           "win_rate_pct": 66.7,
           "total_pnl": 124.50,
           "avg_pnl_per_trade": 2.97,
-          "exit_reasons": { "sl": 14, "tp": 6, "vwap_cross": 18, "other": 4 }
+          "exit_reasons": { "sl": 14, "tp": 6, "vwap_cross": 18, "live_review_close": 4 }
         },
         "changelog": [
           { "date": "2026-05-12", "ref": "PR #1031", "summary": "..." }
@@ -38,6 +38,7 @@ import logging
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
+from src.web.api.close_reasons import raw_close_reason
 from typing import Any, Dict, List, Optional
 
 import yaml
@@ -247,20 +248,20 @@ def _query_stats(db_path: Path) -> Dict[str, Dict[str, Any]]:
 
 
 def _normalise_exit_reason(raw: Optional[str]) -> str:
-    if not raw:
-        return "other"
-    r = raw.strip().lower()
+    """Bucket key for ``exit_reasons``. Folds only the pairs that mean the
+    same exit (cross variants, reconciler*); every other reason keeps its own
+    code so it matches ``closeReasonRaw`` on closed-trades (never "other").
+    A null reason is "—" (rule 3)."""
+    r = raw_close_reason(raw)
+    if r is None:
+        return "—"
     if r in ("sl", "sl_cross"):
         return "sl"
     if r in ("tp", "tp_cross"):
         return "tp"
-    if r == "vwap_cross":
-        return "vwap_cross"
-    if r == "time_decay":
-        return "time_decay"
     if r.startswith("reconciler"):
         return "reconciler"
-    return "other"
+    return r
 
 
 def _empty_stats() -> Dict[str, Any]:

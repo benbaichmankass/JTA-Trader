@@ -72,3 +72,29 @@ def test_reload_parity_keeps_missing_features_as_nan(tmp_path, monkeypatch):
     assert np.isnan(X[0, teh.FEATURES.index("open_r")]) and np.isnan(X[0, teh.FEATURES.index("vol_ratio_vs_entry")])
     src = (REPO / "scripts/research/exit_head_kaggle_bakeoff.py").read_text()
     assert "else np.nan) for f in art[\"features\"]" in src and "or 0.0) for f in art" not in src
+
+
+def test_pullback_family_exports_a_servable_artifact_with_reload_parity(tmp_path, monkeypatch):
+    """2026-11-29 (Manager 29b GO, pullback exit-head route): the pullback family exports the way donchian does: family token
+    'pullback' (what htf_pullback_trend_2h declares to the scorer), tf 2h, target holding_pays (the champion head arm a4b1-01 / a4c1-01
+    graded), advisory stage, and the reload parity that gates publishing."""
+    import pandas as pd
+
+    def synth2h(seed, n=9000):
+        rows = _synth(seed, n)
+        for i, r in enumerate(rows):
+            r["timestamp"] = (1_600_000_000 + 7200 * i) * 1000
+        return rows
+
+    monkeypatch.setattr(K, "fetch_binance_vision_candles",
+                        lambda sym, dst, start, end=None: K._csv_from_df(pd.DataFrame(synth2h(abs(hash(sym)) % 997)), dst))
+    out = tmp_path / "o"
+    rc = K.main(["--unit", "RQ-TEST", "--out", str(out), "--candle-source", "binance_vision", "--timeframe", "2h",
+                 "--legs", "ada_pullback_2h:ADAUSDT,ada_pullback_2h:SOLUSDT",
+                 "--export-head", "exit-head-test-2h-v1", "--export-target", "holding_pays", "--export-only"])
+    v = json.loads((out / "verdict.json").read_text())
+    ex = v["measurement"]["head_export"]
+    assert rc == 0 and ex["read_state"] == "measured" and ex["reload_parity_ok"] is True, ex
+    art = json.loads((out / "exit-head-test-2h-v1.json").read_text())
+    assert art["family"] == "pullback" and art["tf"] == "2h" and art["target"] == "holding_pays" and art["stage"] == "advisory"
+    assert set(art["symbols"]) == {"ADAUSDT", "SOLUSDT"}

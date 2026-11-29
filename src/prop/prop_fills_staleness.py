@@ -135,6 +135,11 @@ _LAST_CHECK_KEY = "__last_check__"
 _DEFAULT_CHECK_SECONDS = 3600
 _DEFAULT_BALANCE_DELTA_USD = 25.0
 _DEFAULT_CROSSED_GRACE_HOURS = 6.0
+# Detector B reads only snapshots at least this old. The executor journals a close after TWO consecutive absent
+# terminal reads (prop_executor ``absent[k] >= 2``) plus a terminal-history read, so a close lands 5-11 min after
+# the venue fill (tradeify_1 fill 402: venue 08:08Z, reported 08:18:43Z, while this alert fired at 08:12Z). A
+# snapshot younger than the settle is not yet evidence that a fill is missing. 20 min = the 2-tick debounce + slack.
+_DEFAULT_BALANCE_SETTLE_SECONDS = 1200
 
 
 # ── small helpers ─────────────────────────────────────────────────────
@@ -575,6 +580,9 @@ def run_prop_fills_staleness(
     grace_hours = _float_knob(
         "PROP_FILLS_STALENESS_CROSSED_GRACE_HOURS", _DEFAULT_CROSSED_GRACE_HOURS
     )
+    settle_s = _int_knob(
+        "PROP_FILLS_STALENESS_BALANCE_SETTLE_SECONDS", _DEFAULT_BALANCE_SETTLE_SECONDS
+    )
 
     from src.prop import prop_journal
 
@@ -623,7 +631,12 @@ def run_prop_fills_staleness(
 
         # --- detector B -------------------------------------------------
         try:
-            snapshots = prop_journal.list_account_status(aid, limit=2)
+            snapshots = prop_journal.list_account_status(aid, limit=2 + 8)
+            # Settle: drop snapshots too young for their closes to have been journaled (see the constant).
+            cutoff = now - timedelta(seconds=settle_s)
+            snapshots = [r for r in snapshots
+                         if (_parse_iso(r.get("reported_at")) or _EPOCH) <= cutoff
+                         or _parse_iso(r.get("reported_at")) is None][:2]
         except Exception as exc:  # noqa: BLE001
             logger.warning(
                 "prop_fills_staleness: status read failed for %s: %s", aid, exc

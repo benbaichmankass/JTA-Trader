@@ -49,6 +49,8 @@ REGISTERED_AT = "2026-11-18"
 LEGS: list[tuple[str, str]] = [("trend_donchian", "BTCUSDT"), ("trend_donchian_eth", "ETHUSDT"), ("trend_donchian_sol", "SOLUSDT")]
 SHARD = "datasets-out/market_raw/{sym}/1h/v002/data.jsonl"
 TF = "1h"                                  # set from --timeframe in run() (1h | 2h | 4h)
+#: Families a served exit head may be exported for: each has a consuming monitor that declares its family to the scorer.
+SERVED_FAMILIES = ("donchian", "pullback")
 _INTERVAL = {"1h": "60", "2h": "120", "4h": "240"}      # Bybit interval codes, as fetch_backtest_candles / candle_dataset speak them
 
 
@@ -292,8 +294,8 @@ def export_head(a, fam_dir: Path, out: Path) -> dict[str, Any]:
     (scripts/ml/export_exit_head.py; Tier-2 serving prerequisite for D8 A+B, operator 2026-11-28). Then RELOAD the artifact the way the
     live scorer does (booster_txt -> Booster, artifact feature order) and compare its probabilities with the in-process model on the
     same rows: a serialization / feature-order parity check. It is NOT an out-of-sample replay: the artifact is fitted on every row."""
-    if fam_dir.name != "donchian":     # the live scorer accepts the donchian family only (exit_head_shadow._ACCEPTED_FAMILIES); a pullback head is not servable yet
-        return {"read_state": "producer_failed", "note": f"--export-head is for the donchian family only (rows dir {fam_dir.name!r}): no served consumer for it"}
+    if fam_dir.name not in SERVED_FAMILIES:     # the families exit_head_shadow._ACCEPTED_FAMILIES has a consuming unit for: donchian (trend_donchian.monitor) and pullback (htf_pullback_trend_2h.monitor, 2026-11-29)
+        return {"read_state": "producer_failed", "note": f"--export-head is for the {'/'.join(SERVED_FAMILIES)} families only (rows dir {fam_dir.name!r}): no served consumer for it"}
     import numpy as np
 
     from scripts.ml._heavy_queue import take_heavy_queue
@@ -302,7 +304,7 @@ def export_head(a, fam_dir: Path, out: Path) -> dict[str, Any]:
     import export_exit_head as X
     import train_exit_head as teh
     art_p = out / f"{a.export_head}.json"
-    rc = X.main(["export_exit_head", "--family-dir", str(fam_dir), "--tf", TF, "--family", "donchian", "--model-id", a.export_head,
+    rc = X.main(["export_exit_head", "--family-dir", str(fam_dir), "--tf", TF, "--family", fam_dir.name, "--model-id", a.export_head,
                  "--target", a.export_target, "--stage", "advisory", "--tau", "0.10", "--below-r", "0.5",
                  "--evidence", f"research unit {a.unit}; recipe = cf48-04 corpus ({a.universe or a.legs})", "--out", str(art_p)])
     if rc != 0 or not art_p.exists():
