@@ -1,14 +1,14 @@
 {
  "schema": "stage_aware_v1",
- "generated_at": "2026-11-28T05:21:22.805932+00:00",
- "utc_date": "2026-11-28",
+ "generated_at": "2026-11-29T05:51:58.736347+00:00",
+ "utc_date": "2026-11-29",
  "generated_by": "scripts/ops/strategy_review_stage_aware.py",
  "graded": 57,
- "verdict_reached": 8,
+ "verdict_reached": 9,
  "actionable": 2,
  "by_action": {
-  "S1:healthy": 5,
-  "S1:insufficient-data": 40,
+  "S1:healthy": 6,
+  "S1:insufficient-data": 39,
   "S1:tweak": 2,
   "S2:abstain": 9,
   "S2:hold": 1
@@ -35,7 +35,7 @@
   "verdict_source": "scripts/ops/soak_book_grade.py (R5)",
   "window_hours": 168,
   "n_legs": 47,
-  "verdict_reached": 7,
+  "verdict_reached": 8,
   "actionable": 2,
   "mechanics_read_state": "measured",
   "cost_fidelity_read_state": "measured"
@@ -80,8 +80,8 @@
    "disposition": "insufficient-data",
    "execution": "live",
    "n_needed": null,
-   "eta": "next scheduled run",
-   "reason": "mechanics read_state=unreadable (could not query intents and/or received source this run) — we did not look, not 'nothing happened'"
+   "eta": "wait for a signal; re-check next scheduled pass",
+   "reason": "no_intents: the strategy produced zero actionable signals this window — nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either"
   },
   {
    "stage": "S1",
@@ -122,8 +122,8 @@
    "disposition": "insufficient-data",
    "execution": "live",
    "n_needed": null,
-   "eta": "next scheduled run",
-   "reason": "mechanics read_state=unreadable (could not query intents and/or received source this run) — we did not look, not 'nothing happened'"
+   "eta": "wait for a signal; re-check next scheduled pass",
+   "reason": "no_intents: the strategy produced zero actionable signals this window — nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either"
   },
   {
    "stage": "S1",
@@ -149,9 +149,9 @@
    "actionable": false,
    "disposition": "insufficient-data",
    "execution": "live",
-   "n_needed": null,
-   "eta": "next scheduled run",
-   "reason": "mechanics read_state=unreadable (could not query intents and/or received source this run) — we did not look, not 'nothing happened'"
+   "n_needed": "needs 9 more entry fill(s) and 9 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=1, exit=1); no fill-rate basis to date an ETA from this run alone — re-check next scheduled pass",
+   "eta": "re-check next scheduled pass",
+   "reason": "flowing; cost fidelity insufficient_n (entry n=1, exit n=1; need >= 10 each)"
   },
   {
    "stage": "S1",
@@ -235,7 +235,7 @@
    "execution": "live",
    "n_needed": null,
    "eta": null,
-   "reason": "flowing (intents=4, received=2); cost fidelity consistent (n=68, roundtrip_mean=0.179bps vs modelled 3.0bps)"
+   "reason": "flowing (intents=1, received=1); cost fidelity consistent (n=68, roundtrip_mean=0.179bps vs modelled 3.0bps)"
   },
   {
    "stage": "S1",
@@ -249,7 +249,7 @@
    "execution": "live",
    "n_needed": null,
    "eta": null,
-   "reason": "flowing (intents=44, received=3); cost fidelity consistent (n=12, roundtrip_mean=-4.799bps vs modelled 3.0bps)"
+   "reason": "flowing (intents=44, received=3); cost fidelity consistent (n=12, roundtrip_mean=-4.948bps vs modelled 3.0bps)"
   },
   {
    "stage": "S1",
@@ -261,9 +261,9 @@
    "actionable": false,
    "disposition": "insufficient-data",
    "execution": "live",
-   "n_needed": "more fills on both sides than currently measured (n=21); no fixed floor for this state",
+   "n_needed": "more fills on both sides than currently measured (n=22); no fixed floor for this state",
    "eta": "re-check next scheduled pass",
-   "reason": "flowing; cost fidelity inconclusive: CI95 [-3.483, 10.815] straddles the 5.0bps threshold over n=21 — more fills would resolve it"
+   "reason": "flowing; cost fidelity inconclusive: CI95 [-3.368, 10.951] straddles the 5.0bps threshold over n=22 — more fills would resolve it"
   },
   {
    "stage": "S1",
@@ -277,7 +277,7 @@
    "execution": "live",
    "n_needed": null,
    "eta": null,
-   "reason": "flowing (intents=12, received=4); cost fidelity consistent (n=33, roundtrip_mean=-1.898bps vs modelled 3.0bps)"
+   "reason": "flowing (intents=24, received=6); cost fidelity consistent (n=34, roundtrip_mean=-1.824bps vs modelled 3.0bps)"
   },
   {
    "stage": "S1",
@@ -291,7 +291,7 @@
    "execution": "live",
    "n_needed": null,
    "eta": null,
-   "reason": "flowing (intents=17, received=2); cost fidelity consistent (n=21, roundtrip_mean=-1.566bps vs modelled 3.0bps)"
+   "reason": "flowing (intents=3, received=2); cost fidelity consistent (n=21, roundtrip_mean=-1.566bps vs modelled 3.0bps)"
   },
   {
    "stage": "S1",
@@ -305,7 +305,7 @@
    "execution": "live",
    "n_needed": null,
    "eta": null,
-   "reason": "flowing (intents=8, received=3); cost fidelity consistent (n=28, roundtrip_mean=1.043bps vs modelled 3.0bps)"
+   "reason": "flowing (intents=8, received=3); cost fidelity consistent (n=29, roundtrip_mean=1.011bps vs modelled 3.0bps)"
   },
   {
    "stage": "S1",
@@ -541,9 +541,9 @@
    "actionable": false,
    "disposition": "insufficient-data",
    "execution": "live",
-   "n_needed": "needs 4 more entry fill(s) and 4 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=6, exit=6); no fill-rate basis to date an ETA from this run alone — re-check next scheduled pass",
+   "n_needed": "a per-tick account-election read (e.g. the conviction_arbitration/arbitration_fanout_soak log, or a live dispatch trace) showing this leg either winning at least once, or never winning across a large contested-tick sample",
    "eta": "re-check next scheduled pass",
-   "reason": "flowing; cost fidelity insufficient_n (entry n=6, exit n=6; need >= 10 each)"
+   "reason": "starved (23 intent(s), 0 received, no open position) but contends its symbol on this SAME account against live sibling(s) ['claude_desk', 'e4_oi_shock_1h', 'fade_breakout_4h', 'fvg_range_15m', 'htf_pullback_trend_2h', 'ict_scalp_5m', 'ml_entry_v2', 'squeeze_breakout_4h', 'trend_donchian_1h', 'turtle_soup'] — src/runtime/intents.py elects only ONE strategy per (account, symbol) per tick, so losing that election every time produces this exact shape without the leg ever being mechanically dead. Cannot be graded kill without a live per-tick election trace."
   },
   {
    "stage": "S1",
@@ -569,23 +569,23 @@
    "actionable": false,
    "disposition": "insufficient-data",
    "execution": "live",
-   "n_needed": "needs 0 more entry fill(s) and 4 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=11, exit=6); no fill-rate basis to date an ETA from this run alone — re-check next scheduled pass",
+   "n_needed": "needs 0 more entry fill(s) and 4 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=10, exit=6); no fill-rate basis to date an ETA from this run alone — re-check next scheduled pass",
    "eta": "re-check next scheduled pass",
-   "reason": "flowing; cost fidelity insufficient_n (entry n=11, exit n=6; need >= 10 each)"
+   "reason": "flowing; cost fidelity insufficient_n (entry n=10, exit n=6; need >= 10 each)"
   },
   {
    "stage": "S1",
    "account": "bybit_1",
    "strategy": "trend_donchian_avax_4h",
    "verdict_source": "scripts/ops/soak_book_grade.py (R5)",
-   "proposed_action": "S1:insufficient-data",
-   "verdict_reached": false,
+   "proposed_action": "S1:healthy",
+   "verdict_reached": true,
    "actionable": false,
-   "disposition": "insufficient-data",
+   "disposition": "healthy",
    "execution": "live",
-   "n_needed": "more fills on both sides than currently measured (n=10); no fixed floor for this state",
-   "eta": "re-check next scheduled pass",
-   "reason": "flowing; cost fidelity inconclusive: CI95 [-7.706, 7.37] straddles the 5.0bps threshold over n=10 — more fills would resolve it"
+   "n_needed": null,
+   "eta": null,
+   "reason": "flowing (intents=5, received=2); cost fidelity consistent (n=10, roundtrip_mean=-2.845bps vs modelled 3.0bps)"
   },
   {
    "stage": "S1",
@@ -639,9 +639,9 @@
    "actionable": false,
    "disposition": "insufficient-data",
    "execution": "live",
-   "n_needed": "needs 0 more entry fill(s) and 5 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=11, exit=5); no fill-rate basis to date an ETA from this run alone — re-check next scheduled pass",
+   "n_needed": "needs 0 more entry fill(s) and 5 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=10, exit=5); no fill-rate basis to date an ETA from this run alone — re-check next scheduled pass",
    "eta": "re-check next scheduled pass",
-   "reason": "flowing; cost fidelity insufficient_n (entry n=11, exit n=5; need >= 10 each)"
+   "reason": "flowing; cost fidelity insufficient_n (entry n=10, exit n=5; need >= 10 each)"
   },
   {
    "stage": "S1",
@@ -667,9 +667,9 @@
    "actionable": false,
    "disposition": "insufficient-data",
    "execution": "live",
-   "n_needed": "needs 7 more entry fill(s) and 7 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=3, exit=3); no fill-rate basis to date an ETA from this run alone — re-check next scheduled pass",
-   "eta": "re-check next scheduled pass",
-   "reason": "flowing; cost fidelity insufficient_n (entry n=3, exit n=3; need >= 10 each)"
+   "n_needed": null,
+   "eta": "wait for a signal; re-check next scheduled pass",
+   "reason": "no_intents: the strategy produced zero actionable signals this window — nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either"
   },
   {
    "stage": "S1",
@@ -695,9 +695,9 @@
    "actionable": false,
    "disposition": "insufficient-data",
    "execution": "live",
-   "n_needed": "needs 0 more entry fill(s) and 2 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=14, exit=8); no fill-rate basis to date an ETA from this run alone — re-check next scheduled pass",
-   "eta": "re-check next scheduled pass",
-   "reason": "flowing; cost fidelity insufficient_n (entry n=14, exit n=8; need >= 10 each)"
+   "n_needed": null,
+   "eta": "wait for a signal; re-check next scheduled pass",
+   "reason": "no_intents: the strategy produced zero actionable signals this window — nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either"
   },
   {
    "stage": "S2",
@@ -759,16 +759,16 @@
    "pnl_coverage_measured": 1.0,
    "coverage_floor": 0.6,
    "min_trades": 40,
-   "net_usd_measured": -25.9244,
-   "net_r_net_of_full_cost": -11.3379,
+   "net_usd_measured": -26.7641,
+   "net_r_net_of_full_cost": -11.4978,
    "r_population": 40,
    "t3_windows_r": [
-    -6.2377,
-    -5.1002
+    -5.9716,
+    -5.5262
    ],
    "t3_p10": -5.653779,
    "abstain": null,
-   "reason": "T3 not met: window R [-6.2377, -5.1002] not both below min(p10 -5.6538, 0)"
+   "reason": "T3 not met: window R [-5.9716, -5.5262] not both below min(p10 -5.6538, 0)"
   },
   {
    "stage": "S2",
@@ -876,7 +876,7 @@
    "net_r_net_of_full_cost": 4.6551,
    "r_population": 19,
    "t3_windows_r": [],
-   "t3_p10": -6.66603,
+   "t3_p10": -8.28292,
    "abstain": "thin",
    "reason": "fewer than 40 closed trades on either book: 19 closed rows < min_trades 40"
   },
