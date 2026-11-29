@@ -354,3 +354,11 @@ Reply to 29b in ONE message (no building yet, keep it short):
 3. Rough size of each (lines / hours) and what YOU would still do afterwards (setup, repair, upgrades only?).
 4. Any blocker you see.
 After replying: go LOW-ACTIVITY. No new work beyond T048's watcher and the post-23:00Z sim retest; wake only on a scheduled check, an ensure-task failure (nt8-needs-code / needs-human file), or a new inbox task.
+
+## T050 (2026-11-29, Manager Session 2026-11-29b): GO — build the local NT8 execution scripts now (sim only); stop before the bot connection
+Operator, ~10:55Z, verbatim: "We can toggle between ML and building the scripts. So we can maintain one lane, but can also keep both of those things going. And when we get to the stage where we need to make the changes so that it connects directly to the bot, let me know, and we can circle back and see how much usage we have then and if we're willing to make that build now or if we're going to wait till after the reset."
+So (this replaces T049's "scope only"; still send the T049 scope reply first if not sent):
+1. Turn the proven manual steps into standalone, logged scripts under C:\Home\Bentzi\.broker\ninja\: (a) order writer that WRITES incoming\oif*.txt directly from a simple local order request file/queue (PLACE/CANCEL/CHANGE), (b) the Sim101-only Confirm-Order watcher (T048), (c) outgoing\ state + fill/position read-back into a local results file (JSON lines), (d) retries + a needs-attention file on any error. Run them from the JTA-NT8-Ensure mechanism so they survive restarts.
+2. Prove it end to end on Sim101 after CME opens (Sunday 23:00Z): request file -> order placed -> auto-confirmed -> WORKING read back -> cancel -> CANCELLED read back, no hands.
+3. STOP before connecting to the trading bot. Do NOT build the VM-side intake/report-back or anything that lets the bot send orders. When the local scripts pass, report to 29b: what is built, the drill result, and what the bot connection would need (intake source, report-back target, size estimate). The operator decides then, against usage, whether that build happens now or after the reset.
+Keep it lean: write the scripts, test, report; no exploratory reading. Sim only, Live 1753042 untouched.
