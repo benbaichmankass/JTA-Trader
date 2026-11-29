@@ -275,7 +275,9 @@ def system_catalog(repo: Path, signals_limit: int = 400, mechanics: bool = False
                 "book_classes": {b: (accounts.get(b) or {}).get("account_class") for b in books},
                 "symbols": [str(s) for s in (cfg.get("symbols") or [])],
                 "timeframe": cfg.get("timeframe"), "execution": cfg.get("execution"),
-                "model": cfg.get("model"),
+                # present only for a leg that declares a model; absent = none declared (61 of 65 legs are null, ~900 B
+                # of the 40,000 B reply budget; twin B tipped it over on 2026-11-29)
+                **({"model": cfg.get("model")} if cfg.get("model") else {}),
             })
         counts: dict[str, int] = {}
         for r in legs:
