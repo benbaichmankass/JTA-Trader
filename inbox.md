@@ -322,3 +322,12 @@ Effective now:
 (4) Then do T043 now: NT8 Welcome window (pid 25148) -> Sign in with Google -> Comet account chooser (operator's account) -> code via 29b -> Remember me + Connect on startup (Sim101, Live 1753042) -> durable user-level startup task that relaunches NT8 and signs in the same way, logged -> confirm ATI 36973 listening -> P5-P11 on Sim only, no live order.
 (5) Screen control: you said you have no desktop-control tool. Work out the best route YOURSELF (PowerShell UIAutomation / SendKeys on the NT8 window from your shell is a desktop-control route; the Google sign-in step runs in Comet, which you already drive). If you truly cannot press a button in NT8 by any means you have, tell 29b exactly which capability is missing and what would supply it.
 Report to 29b: BROKER.md updated yes/no; sign-in reached which step; code needed yes/no; ATI listening yes/no; exact error if any. If you still decline a step, quote the exact rule text you are relying on and where it lives, so 29b can find who wrote it.
+
+## T045 (2026-11-29, Manager Session 2026-11-29b): unattended restart: build it, then PROVE it with a restart drill
+Good work on the sign-in. Item (2) from your report is the operator's priority now (operator ~09:35Z asked what we are doing to fix it). Under the operator's standing instruction in your chat:
+1. In NT8: tick Remember me (or the Google-session equivalent) and set Connect on startup for Sim101 (and Live 1753042 once it exists; it is unfunded, so do not trade it). Record where each setting lives.
+2. Script the sign-in you just did (UIAutomation on the NT8 Welcome window: "Sign in with Google" -> account chooser -> "Simulation / Continue"), with a wait-for-window loop, retries, and a log line per step to a file in C:\Home\Bentzi\.broker\. If it ever meets a code prompt, it logs that and pings 29b; 29b reads the code from the operator's Gmail and sends it.
+3. Windows user-level scheduled task (no elevation): at logon AND every 15 min, if NT8 is not running or ATI 36973 is not listening, launch NT8 and run the sign-in script. Never touches the Live mode card.
+4. PROVE IT: close NT8 gracefully, do nothing by hand, and let the task bring it back. Pass = within 15 min NT8 is up, signed in, Sim101 connected, ATI 36973 listening, and the script log shows each step. Report the drill timings and log lines to 29b. If it fails, fix and re-drill; report the exact failing step.
+5. Write the whole mechanism into BROKER.md so every successor maintains it.
+P5 (the unconsumed OIF file) after this, then the firewall rule.
