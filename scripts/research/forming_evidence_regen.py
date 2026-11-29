@@ -292,7 +292,7 @@ def assemble(records: List[Dict[str, Any]], legs: List[str]) -> Dict[str, Any]:
             "note": why, "records": records}
 
 
-def apply_proxy_and_window(rows: List[Dict[str, Any]], proxies: List[str], window: Optional[str]) -> List[str]:
+def apply_proxy_and_window(rows: List[Dict[str, Any]], proxies: List[str], window: Optional[tuple] = None) -> List[str]:
     """Swap a leg's symbol for a cheaper PROXY and/or widen its window; return the ``--cfg-set`` items the swap needs.
 
     The proxy row keeps the leg's committed numbers (``committed``) so the verdict still prints the full-size leg's record beside
@@ -307,11 +307,10 @@ def apply_proxy_and_window(rows: List[Dict[str, Any]], proxies: List[str], windo
             raise SystemExit(f"--proxy {it!r} must be LEG=SYMBOL")
         px[leg] = sym.strip().upper()
     win = None
-    if window:
-        lo, _, hi = window.partition("..")
-        if not (lo and hi):
-            raise SystemExit(f"--window {window!r} must be START..END")
-        win = (lo, hi)
+    if window and any(window):
+        if not (window[0] and window[1]):
+            raise SystemExit("--window-start and --window-end must be given together")
+        win = (window[0], window[1])
     for row in rows:
         if win and not row.get("skip"):
             import pandas as pd
@@ -344,9 +343,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="measure LEG's exact config on a cheaper PROXY symbol (QQQ -> QQQM: the same index at ~40%% of the share "
                          "price). The leg's other params, window and rule are unchanged; the symbol and its data feed are swapped and "
                          "the record says so (cfg_overrides.symbols). Never writes the committed record.")
-    ap.add_argument("--window", metavar="START..END",
-                    help="override the window of every leg (YYYY-MM-DD..YYYY-MM-DD): a proxy with longer history than the "
-                         "committed record's window can be read over it")
+    ap.add_argument("--window-start", metavar="YYYY-MM-DD",
+                    help="override the window start of every leg (with --window-end): a proxy with longer history than the "
+                         "committed record's window can be read over it. Two flags, not START..END: the research-script-run "
+                         "guard refuses a '..' inside an argv token")
+    ap.add_argument("--window-end", metavar="YYYY-MM-DD", help="see --window-start")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -359,7 +360,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     tmp = Path(tempfile.mkdtemp(prefix="forming_regen_"))
     rows = plan(a.leg)
     cfg_set = list(a.cfg_set)
-    cfg_set += apply_proxy_and_window(rows, a.proxy, a.window)
+    cfg_set += apply_proxy_and_window(rows, a.proxy, (a.window_start, a.window_end))
     (out / "plan.json").write_text(json.dumps(rows, indent=1, default=str))
     m1_cache: Dict[str, Path] = {}
     records = []
@@ -403,13 +404,13 @@ def _self_test() -> int:
           assemble([lo, leg_record(row, ok, None, n_floor=10)], ["L", "L"])["verdict"] == "pass")
     check("all legs below the floor -> indeterminate", assemble([lo], ["L"])["verdict"] == "indeterminate")
     rows = [{"leg": "qqq_pullback_1h", "symbol": "QQQ", "timeframe": "1h", "data_start": "2025-06-02", "data_end": "2026-11-11", "window_days": 528}]
-    cs = apply_proxy_and_window(rows, ["qqq_pullback_1h=qqqm"], "2020-11-01..2026-11-13")
+    cs = apply_proxy_and_window(rows, ["qqq_pullback_1h=qqqm"], ("2020-11-01", "2026-11-13"))
     check("proxy swaps the symbol, keeps the leg, names what it proxies",
           rows[0]["symbol"] == "QQQM" and rows[0]["proxy_of"] == "QQQ" and rows[0]["mode"] == "us_equity_intraday")
     check("proxy needs the leg's symbols overridden for the harness", cs == ['qqq_pullback_1h.symbols=["QQQM"]'])
     check("window override widens the data window", rows[0]["data_start"] == "2020-11-01" and rows[0]["window_days"] > 2000)
     check("no proxy / no window leaves the rows alone",
-          apply_proxy_and_window([{"leg": "L", "symbol": "X", "timeframe": "1h"}], [], None) == [])
+          apply_proxy_and_window([{"leg": "L", "symbol": "X", "timeframe": "1h"}], [], (None, None)) == [])
     check("source_mode: futures refused", source_mode({"source": "yahoo", "ticker": "GC=F"}, "1d").startswith("skip:"))
     check("source_mode: 1h equity -> us_equity_intraday", source_mode({"source": "yahoo", "ticker": "SLV"}, "1h") == "us_equity_intraday")
     check("source_mode: 2h equity refused", source_mode({"source": "yahoo", "ticker": "SLV"}, "2h").startswith("skip:"))

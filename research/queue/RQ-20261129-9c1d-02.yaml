@@ -45,8 +45,10 @@ run:
   - qqq_pullback_1h.side_filter="long"
   - --proxy
   - qqq_pullback_1h=QQQM
-  - --window
-  - 2020-11-01..2026-11-13
+  - --window-start
+  - '2020-11-01'
+  - --window-end
+  - '2026-11-13'
   timeout_minutes: 90
   workflow: research-script-run.yml
   inputs:
@@ -58,7 +60,7 @@ decision_rule:
   statistic: 'scripts/research/forming_evidence_regen.py --proxy qqq_pullback_1h=QQQM: Alpaca iex bars + 1Min through equity_1m_source.build for QQQM, then build_strategy_evidence
     with qqq_pullback_1h''s config (side_filter long) and symbols overridden to QQQM; net_r_oos and n_trades_oos from the regenerated record, the harness cost stack.'
   rule: 'Same rule as RULE-RQ20261128-fe5a-01-QQQ-REGEN (RULE-D1) on the proxy: INDETERMINATE iff not measured or the regenerated record is not faithful; if n_trades_oos <
-    100, INDETERMINATE-below-floor; else PASS iff net_r_oos > 0, FAIL otherwise. Window: 2020-11-01..2026-11-13 (the --window override; QQQM''s own history, longer than the
+    100, INDETERMINATE-below-floor; else PASS iff net_r_oos > 0, FAIL otherwise. Window: 2020-11-01..2026-11-13 (the --window-start/--window-end override; QQQM''s own history, longer than the
     committed QQQ window). The proxy leg is admitted only if BOTH sibling units (RQ-20261129-9c1d-01 same window, RQ-20261129-9c1d-02 full QQQM history) PASS.'
   what_it_does_not_do: 'Changes no config, roster or order, and writes no comms/strategy_evidence/ record: the regenerated proxy record lands under <out_dir>/evidence. The
     proxy leg, its roster entry and the mirror change are a separate held PR the manager merges (data-backed Tier-3).'
