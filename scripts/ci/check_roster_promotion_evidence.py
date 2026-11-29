@@ -238,6 +238,18 @@ FIDELITY_OPERATOR_WAIVER: Dict[Tuple[str, str], str] = {
 LIVE_BAR_PROMOTION: Dict[Tuple[str, str], str] = {}
 
 
+#: OPERATOR PER-TRADE-APPROVAL EXCEPTION (operator, 2026-11-29) -- the discretionary macro desk's
+#: real-money alias leg has no Stage-0 record by nature; every real-money entry is held until the
+#: operator approves that specific trade (scripts/ops/desk_intake.py run_real_money_holds), and no
+#: automatic path exists until mandate MD-MACRO-BRIEF-ENTRY is granted. Operator popup ~15:54Z,
+#: verbatim: "Grant it, per-trade approval (Recommended)". Scope: these four slots only; row
+#: MACRO-REAL-MONEY-ROUTE. Remove if the per-trade approval hold is removed.
+OPERATOR_PER_TRADE_APPROVAL: Dict[Tuple[str, str], str] = {
+    (acct, "claude_desk_macro"): 'operator 2026-11-29 ~15:54Z: "Grant it, per-trade approval (Recommended)"'
+    for acct in ("bybit_2", "bybit_portfolio", "alpaca_live", "alpaca_portfolio")
+}
+
+
 #: C5 PENDING RE-MEASURE -- (account, leg) -> (owning row, expiry YYYY-MM-DD). See the
 #: module docstring: NOT a waiver, NOT a baseline, read by NO verdict (C5 stays fail-closed);
 #: only the exactness test reads it, and it fails on or after the expiry date. Exactly one
@@ -625,6 +637,8 @@ def grade(found: Sequence[Dict[str, str]], strategies: Dict[str, Any],
         leg = item["leg"]
         if item["kind"] == "roster_add" and LIVE_BAR_PROMOTION.get((item["account"], leg)):
             continue  # admitted on the live-performance path (operator 2026-11-17); see LIVE_BAR_PROMOTION
+        if item["kind"] == "roster_add" and OPERATOR_PER_TRADE_APPROVAL.get((item["account"], leg)):
+            continue  # operator per-trade-approval exception (2026-11-29); see OPERATOR_PER_TRADE_APPROVAL
         record = load_record(leg, evidence_dir)
         clauses = clause_verdicts(record, item["account"], leg)
         ident_ok, ident_detail = identity_verdict(record, leg, strategies)
