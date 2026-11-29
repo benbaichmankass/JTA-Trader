@@ -1,0 +1,130 @@
+# Hand-authored 2026-11-29 by lane ML-BUILD-RUNNER-ARMS-20261129 (dispatched by Manager Session 2026-11-28f). Programme node P2-PR1125-D9-limit-entry-through-fill-model
+# (row MLP-D9-WHIPPET). The harness (scripts/research/ml_entry_limit_fillmodel.py) lands in the same PR, self-tested; the end-to-end run needs lightgbm and the
+# runner, so it was NOT run before this unit. Decision rule registered BEFORE any run. Gates this adds or changes: none.
+id: RQ-20261129-6602-03
+title: 'D9 LIMIT ENTRY THROUGH THE FILL MODEL: on a registered random sample of the SL 4 / TP 6 refit''s market-entry decisions, does a post-only limit 0.5 ATR / 4 h
+  beat market entry by >= +0.02 R/decision (week-clustered t >= 2, unfilled = 0 R) at EVERY queue assumption kappa of fill_model.py, fills decided from Bybit trade prints?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 2
+roadmap:
+- L-ML-LIVE
+- L-ML-MECE
+programme: P2
+kind: experiment
+iteration:
+  subject: ml-entry
+  subject_kind: ml_model
+  from_result: RQ-20261125-f1a0-21
+  verdict_read: pending
+  diagnosis: 'Four limit-entry reads (f1a0-17/-21/-22/-27) were INDETERMINATE on a replay whose fill rule is a kline bar trading 1 bp through the limit: the answer
+    depends on the queue ahead of the order, which bars cannot show. fill_model.py (MLP-D9-WHIPPET) decides the fill from Bybit trade prints with one parameter
+    kappa (queue ahead in units of u, the median per-minute hitting-side volume of the prior 60 min); the claim is graded across the kappa grid, so the verdict
+    names the queue at which it flips instead of coming back INDETERMINATE for want of a fill model.'
+  search: 'same paired design as f1a0-21 (limit 0.5 ATR14, rests 4 h, SL 4 / TP 6 / 24 h, maker entry fee) with the fill from prints at kappa in {0, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, inf}; fixed before any run'
+  levers:
+  - execution
+  map_entries:
+  - research/levers/ml-entry.yaml
+  attempt: 15
+  due_by: '2026-12-06'
+question: 'On a uniform random sample (seed 20261129, N 5000) of exactly the decisions the SL 4 / TP 6 / 24 h refit takes with market entry on the 8 dev folds, is mean
+  net R per decision with a post-only limit entry 0.5 ATR14 better than bar t+1''s open (resting 4 h, fill from Bybit trade prints at queue kappa, maker entry
+  fee, unfilled = 0 R) at least +0.02 above market entry (week-clustered t >= 2) at every kappa in the grid?'
+why_this_matters: 'PASS (robust at every queue, strict included) -> a fresh-window confirmation on data DISJOINT from these dev folds (OPERATING-PLAN s 2 "A number measured
+  only over the grading window never promotes"), then a Tier-3 order-type proposal for ml_entry on bybit_2. FAIL (dead even with an empty queue) -> the limit entry closes
+  on prints, not just bars. INDETERMINATE names kappa*, the largest queue at which the claim holds: the one measurement (our real queue position on first post-only fills)
+  that would settle it becomes a row, not a guess.'
+power:
+  expected_n: 4500
+  min_detectable_effect: 0.02
+  effect_units: R_per_decision
+  sd: 1.1
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE, not derived: f1a0-21 paired on ~70,000 decisions with se(delta) ~0.005-0.010. A uniform sample of 5000 (readable ~4500) has se ~ 4x that, ~0.02-0.04,
+    so a true +0.02 R effect is NOT resolved at this n; the unit can return PASS only on a larger true effect, FAIL on a dead one, and INDETERMINATE is the likely outcome for a
+    small true effect. Why a sample: a full read needs the prints of most symbol-days of 60 perps over 5 years (hundreds of GB); a sample of 5000 is ~5000 symbol-days
+    (~3-30 MB gz each, estimate from HEAD sizes 2.5 MB ADA 2021, 8.3 MB ADA 2025, 32 MB BTC 2025). Stated now so a thin read is not read as a null.'
+  feasibility:
+    source: none
+    accrual_basis: Replays public Bybit trade prints and Binance Vision klines; nothing accrues.
+evidence_class:
+  holdout: none
+  claim: edge
+ml_consumer:
+  consumer: ML-ENTRY-LIVE-ADAPTER
+  decision: ml_entry entry order type on bybit_2 (market vs post-only with market fallback; Tier 3)
+  legs:
+  - ml_entry
+  book: money
+run:
+  command:
+  - python3
+  - scripts/research/ml_entry_limit_fillmodel.py
+  - --fetch
+  - --run-date
+  - '2026-11-22'
+  - --sample
+  - '5000'
+  - --cache
+  - /tmp/ml_entry_klines
+  - --prints-cache
+  - /tmp/bybit_prints
+  - --unit
+  - '{unit}'
+  - --out
+  - '{out_dir}'
+  timeout_minutes: 330
+  inputs:
+    research_unit: RQ-20261129-6602-03
+decision_rule:
+  id: RULE-ML-ENTRY-FILLMODEL-20261129
+  registered_at: '2026-11-29'
+  registered_before_run: true
+  baseline: the same decisions entered at market and held to the same SL 4 / TP 6 / 24 h bracket (the lim_paired comparator)
+  statistic: 'scripts/research/ml_entry_limit_fillmodel.py: the market arm of ml_entry_fix_arms lim_paired (unchanged; per dev fold) hands over its taken rows; a uniform
+    random sample of N 5000 (seed 20261129) is replayed per decision and per kappa in {0, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, inf}: limit = bar t+1 open -/+ 0.5 ATR14 resting 4 h,
+    fill = fill_model.first_fill_q on that symbol-day''s prints (kappa 0 = first print at the level; inf = only a trade-through), outcome = the lim_labels bracket arithmetic
+    from the fill bar (maker entry fee, taker + half slippage exit, funding), unfilled = 0 R. Per kappa: M.arm_diff(arm, market) on the readable decisions, week-clustered se.
+    Decisions whose prints cannot be read are dropped from BOTH arms and counted (n_unreadable), never scored 0 R.'
+  rule: 'holds(kappa) iff readable n >= 3000 AND delta >= +0.02 R AND t >= 2.0. PASS iff holds at EVERY kappa in the grid. FAIL iff at kappa 0 the readable n >= 3000 and
+    delta + 2.0 x se < +0.02 (no queue assumption rescues it). INDETERMINATE otherwise, naming kappa* (the largest grid kappa before the first failure). Fixed now, never changed after any result.'
+  proposal_mapping: pass -> a fresh-window confirmation on disjoint data, then a Tier-3 ml_entry order-type proposal; fail -> the limit entry closes on prints; indeterminate ->
+    the kappa* measurement (real queue position of first post-only fills) filed as a row, and a larger sample or a different offset authored from this diagnosis.
+  what_it_does_not_do: Changes no served model, config, sizing or order path; reads no held-out window (dev folds only); is not a promotion; adds no gate. Not modelled (as
+    fill_model.py) -- latency, post-only rejects, partial fills, own-size impact, hidden liquidity, cancel-and-requeue.
+  min_n: 3000
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 200
+  confidence: 0.2
+  basis: carried from programme node P2-PR1125-D9-limit-entry-through-fill-model (value block); not a P&L measurement.
+intervention_controls:
+  best_static:
+    excludes_test_folds: true
+    grid: [market entry on the same decisions (the registered comparator)]
+    note: one fixed limit policy (0.5 ATR, 4 h) from f1a0-21, not chosen on any fold; the only grid is the queue parameter kappa, graded jointly (PASS needs every kappa)
+  bootstrap_group: week
+  hold_to_bracket: true
+  hold_to_bracket_note: the comparator is the same decisions entered at market and held to the same bracket (no in-trade action in either arm)
+practice_precedent: one-factor arm vs the registered recipe on the same decisions with a week-clustered se (principles M6, M13); the fill-rule robustness grid of fill_model.py (breakeven kappa).
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 10.0
+  est_minutes: 240
+  why_runner: 'Keyless public Binance Vision klines (refit) and keyless public Bybit prints (public.bybit.com, reached by a3f1-01 on the runner); LightGBM refits on CPU.'
+  basis: 'ESTIMATE, not measured: the f1a0-21 shape (~50 min incl. 8 refits) plus ~5000 symbol-day downloads (3-30 MB gz) parsed with pandas; the print leg may take hours.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261125-f1a0-21
+- RQ-20261125-cf48-03
+- scripts/research/fill_model.py
+- scripts/research/ml_entry_fix_arms.py
