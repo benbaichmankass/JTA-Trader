@@ -111,6 +111,7 @@ def first_fire(rec: dict, models: Dict[float, Any], legs: List[str], margin: flo
             if r["L"] not in models:
                 continue
             m, mu, sd = models[r["L"]]
+            # provenance: predict — RidgeCV.predict is the regressed give-back-avoided R (a gain in R), not a probability
             p = float(m.predict(((np.array([[r[f] for f in feats]], float)) - mu) / sd)[0])
             if best is None or p > best[0]:
                 best = (p, r["L"])
