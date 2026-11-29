@@ -33,15 +33,28 @@ from pathlib import Path
 from typing import Any
 
 
-def load_series(paths: list[str]) -> tuple[list[str], dict[str, list[float]]]:
-    """Merge series.json files on the week key. A config in several files must carry the same values."""
+def load_series(paths: list[str], arm_columns: bool = False,
+                base_from: str | None = None) -> tuple[list[str], dict[str, list[float]]]:
+    """Merge series.json files on the week key. A config in several files must carry the same values.
+
+    ``arm_columns`` (b0f1-01: 12 ml_entry_fix_arms runs, one --arm each): every such file names its own configuration
+    ``arm`` in its matrix, so the 12 files collide on that name (the 2026-11-29 run aborted with "config 'arm' differs
+    between series files"). With the flag each file contributes ONLY its ``arm`` column, renamed to the file's own
+    ``arm`` id, plus the ONE ``base`` column of the file named by ``base_from`` (the registered recipe; the other files'
+    ``base`` columns are per-arm-family brackets with different trade sets, so they are not that configuration)."""
     weeks: set[str] = set()
     cols: dict[str, dict[str, float]] = {}
     for p in paths:
         d = json.loads(Path(p).read_text(encoding="utf-8"))
         w = list(d.get("weeks") or [])
         weeks |= set(w)
-        for name, vals in (d.get("matrix") or {}).items():
+        matrix = d.get("matrix") or {}
+        if arm_columns:
+            arm_id = str(d.get("arm") or Path(p).parent.name)
+            matrix = {arm_id: matrix["arm"]} if "arm" in matrix else {}
+            if base_from is not None and Path(p) == Path(base_from) and "base" in (d.get("matrix") or {}):
+                matrix["base"] = d["matrix"]["base"]
+        for name, vals in matrix.items():
             col = dict(zip(w, (float(v) for v in vals)))
             if name in cols:
                 shared = set(col) & set(cols[name])
@@ -112,6 +125,9 @@ def self_test() -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--series", nargs="*", default=[])
+    ap.add_argument("--arm-columns", action="store_true",
+                    help="one --arm run per series file: use each file's `arm` column under its arm id (see load_series)")
+    ap.add_argument("--base-from", default=None, help="with --arm-columns: the series file whose `base` column is the registered recipe")
     ap.add_argument("--blocks", type=int, default=16)
     ap.add_argument("--out", default=None)
     ap.add_argument("--verdict", action="store_true",
@@ -124,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     if not a.series:
         res: dict[str, Any] = {"read_state": "no_series", "why": "no --series file given"}
     else:
-        weeks, matrix = load_series(a.series)
+        weeks, matrix = load_series(a.series, a.arm_columns, a.base_from)
         res = cscv(matrix, a.blocks) | {"series": a.series, "period": "iso_week", "first": weeks[0] if weeks else None,
                                          "last": weeks[-1] if weeks else None}
     print(json.dumps(res, default=str))
