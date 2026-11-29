@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -170,6 +170,34 @@ META_BASE_ARM = "meta_rule_linear_base"
 #: its sign (momentum vs reversal) chosen on the TRAIN fold only. Control: random ranks. Same META_RULE bar.
 XS_ARMS = ("xs_rank_ridge", "xs_rank_gbdt")
 XS_K = 5
+
+#: ML-ENTRY-REDESIGN v2 arm V2-A (docs/research/ml-entry-redesign-v2-2026-11-29.md, amended 2026-11-29): the model never picks a
+#: side or a symbol. The rule side (sign of ret_168) is taken on every row EXCEPT when a ridge model on MARKET-STATE features only
+#: (one number per decision bar, the same for every symbol) predicts that bar's mean rule-side net R <= 0. Label: per train bar, the
+#: mean over the bar's rows of the rule-side net R (labels only, no model score, so no in-sample leakage). Graded vs taking the rule's
+#: trade every time ("rule_always") and a random abstain at the same take rate. Sidak k = 3 graded v2 arms => t >= 2.39.
+ABSTAIN_ARMS = ("abstain_state",)
+ABSTAIN_STATE = ["btc_ret24", "btc_vol24", "btc_ret168", "btc_vol_pct90d", "breadth_up24"]
+ABSTAIN_RULE = dict(META_RULE, id="RULE-ML-ENTRY-V2A-20261129", min_t=2.39)
+
+
+def abstain_scores(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+    """Predicted mean rule-side net R of each TEST row's decision bar from market-state features only, fit on train bars only.
+    A test row whose state is missing scores -inf (abstain), counted by the caller via the take rate, never silently taken."""
+    from sklearn.linear_model import RidgeCV  # noqa: PLC0415
+    y_row = np.where(train.ret_168.to_numpy() > 0, train.net_long.to_numpy(), train.net_short.to_numpy())
+    bars = pd.DataFrame({"ts": train.ts.to_numpy(), "y": y_row}).join(train[ABSTAIN_STATE].reset_index(drop=True))
+    bars = bars.groupby("ts", sort=True).agg({"y": "mean", **{c: "first" for c in ABSTAIN_STATE}}).dropna()
+    if len(bars) < 50:
+        return np.full(len(test), -np.inf)
+    mu, sd = bars[ABSTAIN_STATE].mean(), bars[ABSTAIN_STATE].std().replace(0.0, 1.0)
+    m = RidgeCV(alphas=[1.0, 10.0, 100.0, 1000.0]).fit(((bars[ABSTAIN_STATE] - mu) / sd).to_numpy(), bars["y"].to_numpy())
+    x = (test[ABSTAIN_STATE] - mu) / sd
+    out = np.full(len(test), -np.inf)
+    ok = x.notna().all(axis=1).to_numpy()
+    if ok.any():
+        out[ok] = m.predict(x[ok].to_numpy())
+    return out
 XS_HOUR = 23   # `ts` is the decision bar's OPEN time; the 00:00 UTC decision closes the bar opened at 23:00 (a1e0-02 read 0 trades with XS_HOUR 0)
 
 
@@ -817,6 +845,17 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
                                        for r in (rng.random(len(take)) < rate for _ in range(DRAWS))], ignore_index=True)
             info |= {"take_rate": rate, "rule_long_share": float(side_te.mean()), "take_threshold": float(thr),
                      "proba_max": float(np.max(proba)) if len(proba) else None, "proba_median": float(np.median(proba)) if len(proba) else None}
+        elif arm in ABSTAIN_ARMS:
+            side_te = test.ret_168.to_numpy() > 0
+            ones = np.ones(len(test))
+            rule_l, rule_s = np.where(side_te, ones, -np.inf), np.where(~side_te, ones, -np.inf)
+            tk["rule_always"] = seq.run(rule_l, rule_s)
+            take = abstain_scores(train, test) > 0.0
+            tk["arm"] = seq.run(np.where(take, rule_l, -np.inf), np.where(take, rule_s, -np.inf))
+            rate = float(take.mean()) if len(take) else 0.0
+            tk["control"] = pd.concat([seq.run(np.where(r, rule_l, -np.inf), np.where(r, rule_s, -np.inf))
+                                       for r in (rng.random(len(take)) < rate for _ in range(DRAWS))], ignore_index=True)
+            info |= {"take_rate": rate, "rule_long_share": float(side_te.mean())}
         elif arm in XS_ARMS:
             # train-only sign of the raw ret_24 baseline (momentum +1 / reversal -1), chosen on the TRAIN book's net R
             tr_mom = xs_book(train, train.ret_24.to_numpy())
@@ -1064,7 +1103,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         res |= {"diffs": {"split_vs_base_per_1R": d}, "bar_sharpe": sh, "drawdown": dd, "folds_sharpe_better": folds_sh,
                 "verdict": v, "why": why, "n": len(bb), "rule": SPLIT_RULE if arm == "bar_split" else RSZ_RULE}
         return res
-    ref = "rule_always" if arm in META_ARMS else "xs_baseline" if arm in XS_ARMS else "uniform" if arm == "rsw_xwide_h48" else ("fixed" if arm in ("volsl_retrain", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose") else "base")      # rsw: the one factor is the weighting, so the comparator is the same recipe unweighted
+    ref = "rule_always" if arm in META_ARMS + ABSTAIN_ARMS else "xs_baseline" if arm in XS_ARMS else "uniform" if arm == "rsw_xwide_h48" else ("fixed" if arm in ("volsl_retrain", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose") else "base")      # rsw: the one factor is the weighting, so the comparator is the same recipe unweighted
     diffs = {"vs_base": M.arm_diff(cat["arm"], cat[ref]), "vs_control": M.arm_diff(cat["arm"], cat["control"])}
     if arm == "rsw_xwide_h48":
         diffs["uniform_vs_registered_base"] = M.arm_diff(cat["uniform"], cat["base"])
@@ -1072,7 +1111,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         diffs["control_alt_vs_base_bracket"] = M.arm_diff(cat["control"], cat["control_base_bracket"])
     fb, yearly, ys = years_and_folds(cat, folds, "arm", ref)
     ctl_gates = arm not in ("sl_wide", "sl_wide_retrain", "sl_xwide_retrain", "sl_xwide_h48_retrain", "volsl_retrain", "lim_fallback", "h8_retrain")
-    rule = META_RULE if arm in META_ARMS + XS_ARMS else LEVER
+    rule = ABSTAIN_RULE if arm in ABSTAIN_ARMS else META_RULE if arm in META_ARMS + XS_ARMS else LEVER
     v, why = M.lever_verdict(diffs, fb, ys, rule=rule, control="vs_control" if ctl_gates else None)
     res |= {"diffs": diffs, "folds_better": fb, "n_folds": len(folds), "yearly_delta": yearly, "years_positive": ys,
             "verdict": v, "why": why, "n": diffs["vs_base"]["n_a"], "rule": rule, "control_gates": ctl_gates}
@@ -1083,7 +1122,7 @@ def build(cache: Path, arm: str) -> tuple[pd.DataFrame, pd.DataFrame | None]:
     syms = M.universe()
     tab = M.build_table(cache, syms)
     alt = None
-    if arm in ("long_mute", "regime_heads"):
+    if arm in ("long_mute", "regime_heads", "abstain_state"):
         tab = pd.concat([tab.reset_index(drop=True), M.regime_columns(cache, syms, tab)[M.REGIME_FEATURES]], axis=1)
         tab = tab.dropna(subset=["btc_ret168", "btc_vol_pct90d"]).reset_index(drop=True)
     if arm == "oi_feats":
