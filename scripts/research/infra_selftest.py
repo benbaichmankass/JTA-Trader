@@ -372,12 +372,29 @@ CHECKS = {"runner_deps": runner_deps, "results_readable": results_readable, "que
           "rule_registered_before_run": rule_registered_before_run}
 
 
+def _normalise_no_data(v: dict[str, Any], check: str) -> dict[str, Any]:
+    """research_result.validate: ``read_state != measured`` needs ``verdict: not_applicable`` AND ``n: null`` (never 0).
+
+    Every check above reads ``"measured" if <population> else "no_data"`` and also carries ``n = len(<population>)``, so an
+    empty population shipped ``n: 0`` with a pass/fail verdict and the collector refused the row (RQ-20261025-005,
+    kaggle-cpu run 46217634077, 2026-11-29: dispatcher run 46222864033 went red, the result was dropped). A run with no repo
+    checkout (a Kaggle kernel has no ``research/queue``) is the likeliest way to get an empty population here, so say
+    that when it is the case rather than leave a bare ``no_data``."""
+    if v.get("read_state") != "no_data":
+        return v
+    queue_present = (ROOT / "research" / "queue").is_dir()
+    why = (f"{check}: its population was empty" if queue_present else
+           f"{check}: no research/queue under {ROOT} -- this ran without the repo checkout (a Kaggle kernel has none), so nothing was read")
+    return {**v, "verdict": "not_applicable", "n": None, "no_data_why": why}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", choices=sorted(CHECKS), required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     v = CHECKS[a.check]()
+    v = _normalise_no_data(v, a.check)
     v["note"] = f"infra self-test {a.check}: pipeline plumbing only; says nothing about any strategy or model"
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
