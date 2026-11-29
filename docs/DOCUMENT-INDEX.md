@@ -1221,6 +1221,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/research/research-ops-benchmark-2026-10-16.md` | evidence | unknown | — | 2026-10-16 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/research-ops-redesign-2026-10-28.md` | evidence | unknown | — | 2026-10-28 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/research-queue-operationalisation-2026-08-30.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
+| `docs/research/research-refocus-2026-11-29.md` | evidence | live | — | 2026-11-29 | `read:RESEARCH-REFOCUS-20261129-lane-authored-and-measured-it-2026-11-29` | Research refocus: why research is not producing edge (measured), operator Q1-Q4 decisions, week plan to the 12-02 reset and the 2-week per-decision-step plan to 12-16; goes historical at 12-16 or when the next programme review supersedes § 6 |
 | `docs/research/research-to-results-cost-gate-DESIGN-2026-08-01.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/research-to-results-gap-2026-07-30.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/restart-gap-exit-first-2026-11-05.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |

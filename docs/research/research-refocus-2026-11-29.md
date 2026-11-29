@@ -1,0 +1,154 @@
+# Research refocus 2026-11-29: what changes, this week's plan, and the 2-week plan after the reset
+
+> **Doc status:** `live` · category `evidence` · last verified `2026-11-29` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md)
+
+**Gates this adds or changes:** none. Test design changes (§ 3, Q2) are the operator's "advice only" choice: P(PASS) is printed at authoring and
+nothing is refused. The stop list (§ 3, E) is an authoring rule for this plan's lanes, not a guard.
+
+Lane RESEARCH-REFOCUS-20261129, dispatched by Manager 2026-11-29d (session_01AFoLuN8qzQuP9v4G1ELUnP). Row
+`RESEARCH-REFOCUS-20261129` holds the operator's 14:50Z directive verbatim. This doc replaces the partial memo paused at 15:00Z (`c9ecde8e4`,
+on a branch that predates the main rewrite of 2026-11-29). Every number was re-read on `main@3b676b7c6`, 2026-11-29 22:05-23:00Z, unless a
+line says otherwise. The operator's goal (14:50Z): *"we want to get live MLs on every stage of the decision ladder, and we need to make sure
+that we have 2 weeks of iterative planning for improvements. Like once everything is live, then the next goal is obviously to prove
+everything has an edge, and then from there keep improving until each decision is combining to make real money."*
+
+## 1. Where we are, per decision step
+
+Strategy status (`scripts/ops/strategy_status.py`): 66 legs in `config/strategies.yaml`, 11 production, 52 testing, 3 inactive.
+
+| step | live ML on real money? | state (evidence) |
+|---|---|---|
+| D1 universe | no (a rule) | kept as a rule through the 2 weeks |
+| D2 regime gate | **claimed, not verified**: `docs/reference/env-vars.md` says BTC real-money enforce with `REGIME_ML_VERDICT_MODE=use` is live since 2026-06-28; no read of the VM's env this week | RQ-20261126-c4f2-01 FAIL: the live regime_hard_gate drops 09-01..11-26 did not save money |
+| D3 entry | **yes**: `ml_entry` (bybit_2, bybit_portfolio, tradeify_1, velotrade_1, + alpaca_paper) and `ml_entry_eq_struct` (alpaca_live + mirror) | ml_entry is **losing** (§ 2.1). eq_struct: live n 5, -0.25 R, too short to read |
+| D4 signal filter | **claimed**: overlay-td-v1 `reduce` on trend_donchian_xrp_4h (`config/overlay_policy.yaml`) | its read RQ-20261112-0f87-02 is blocked: whether the multiplier is persisted per trade is itself UNVERIFIED (unit text) |
+| D5 aggregation | no | 0104-08 PASS dev, 0838-01 and d5f1-01 FAIL confirm: closed (stop list) |
+| D6 bracket | no ML; static ETH-donchian 1.0 ATR stop **merged** (#29651) | no ML head exists for D6 |
+| D7 in-trade | **yes**: tp_revision extend-only on ml_entry | forward +0.0081 R/trade, CI spans 0; read 0f87-03 blocked on accrual (>= 300 closed ml_entry trades after 11-12) |
+| D8 exit now | no on real money; exit-head twins `ada_pullback_2h_hd` (#30221) and `trend_donchian_eth_4h_hd` (#30266) **merged** to the bybit_1 demo floor | best research line: 13 units, 7 PASS incl. disjoint confirms (cf48-04, f4d8-01, a4b1-01 + a4c1-01), one disjoint FAIL (1e75-01) |
+| D9 execution | no | limit entry through the fill model FAIL (6602-03) |
+| D10 review | no | parked |
+
+So live ML touches real money on D3 and D7 for sure, D2 and D4 by claim; none has a positive live read.
+
+## 2. Why research is not producing edge (measured)
+
+### 2.1 The largest real-money ML is negative, and the loss is on longs
+
+- **Live bar** (`comms/live_bar/latest.json`, generated 2026-11-29 14:36Z; confirmed-R trades, demo + real money pooled): ml_entry n 185
+  (80 real money, 105 paper), sum -37.37 R, mean -0.202 R, LCB80 -0.252; venue-measured subset n 180, -38.46 R.
+- **By side, live** (this lane, diag journal read ~22:20Z, 8,720 trades read, the same confirmed-R rule as `scripts/research/live_bar.py`,
+  ml_entry closes 2026-11-03..11-29): LONG n 115, -41.07 R, mean -0.357, LCB80 -0.405 (real money n 49, -20.85 R); SHORT n 70, +3.71 R, mean
+  +0.053, LCB80 -0.048 (real money n 31, +1.07 R).
+- **Replay** (RQ-20261127-c4e2-01, served v1 on 2026-11-01..11-26): n 867 decisions over 49 symbols, -0.085 R per decision net (bootstrap CI95
+  -0.161..-0.014); LONG -0.462 (n 381), SHORT +0.211 (n 486).
+- Both reads are the November window, on which 26 ml_entry variants were graded, so neither can promote or justify a fix. ml_entry_v2 (bybit_1)
+  is negative too: n 24, -8.59 R.
+
+### 2.2 The test design cannot pass a real effect at our size
+
+ml_entry + REGIME lever units (62): 44 INDETERMINATE, 14 FAIL, 2 PASS (partial memo count, 2026-11-29 14:50Z). The dev rule is a t-test on 8
+fold deltas (df 7) against a +0.010 R bar while fold sd is 0.02-0.05 R; the units state P(PASS | real effect) of 7-23% (e.g.
+RQ-20261127-26ac-02). Programme checks packet (`research_ops_checks.py --kind programme_review --since 7d`, 1,265 result rows,
+as_of 22:08Z): 408 units carry an uninformative power label; MODEL track 7d: 36 PASS / 62 FAIL / 56 IND.
+
+### 2.3 Effort goes to repeats, and twins are graded one at a time
+
+AM v2 state-block tighten: 14 FAIL of 19. GRU: 4 of 5 FAIL. D6 ceilings: the same question 4 times per leg (ETH-donchian 4 PASS, XRP-pullback
+4 FAIL). Trading units with id date 2026-11-22..29: 195 of 323 are config-exact symbol twins graded one at a time with no pooled decision.
+
+### 2.4 Live winners were not acted on, and the mandate to act already exists
+
+The live-bar path is **granted** (`config/mandates.yaml` MD-PROMOTE-S1-S2 `live_bar_path: true`, operator 2026-11-28 ~09:00Z). The partial memo
+and this lane's stage-1 note said otherwise; that was stale. The resolver now (`scripts/ops/mandate_resolver.py --leg X --from S1 --to S2
+--account bybit_2`, 2026-11-29 ~22:40Z):
+
+| leg | resolver | live bar (n, sum R, LCB80) | venue-measured subset | pool |
+|---|---|---|---|---|
+| ict_scalp_sol_15m | **FIRE** (live-bar path) | 56, +12.39, +0.038 | pass, n 25, +7.64 | bybit_1 only |
+| trend_donchian | **FIRE** (live-bar path) | 46, +40.84, +0.514 | pass, n 30, +11.40 | bybit_1 + 14 real-money rows |
+| trend_donchian_ada_4h | REFUSE (R-B1-C4) | 37, +13.60, +0.213 | n_short (15) | bybit_1 only |
+| trend_donchian_sol_4h | NEEDS-DATA (holdout) | 28, +9.50, +0.105 | n_short (12) | bybit_1 only |
+| e4_oi_shock_1h | NEEDS-DATA (no record) | 57, +11.42, +0.045 | **fail**, n 51, LCB80 -0.004 | bybit_1 only |
+
+Two legs are FIRE-ready and unexecuted. The de-dup issue (row LIVE-BAR-KEY-BY-CONFIG) only touches trend_donchian.
+
+### 2.5 PASSes rarely become real-money changes
+
+TRADING 7d: 161 PASS result rows. Real-money changes this week: index_capitulation_1x promoted, FB/INFO dropped from the eq pool, the D6 ETH
+stop 1.5 -> 1.0 ATR (#29651). The D8 exit heads went to the demo floor, not to the production legs they were tested on.
+
+### 2.6 Live ML reads wait on accrual
+
+D4 (0f87-02) and D7 (0f87-03) have been blocked since 11-12; meanwhile dev-fold lever units ran.
+
+### 2.7 The iteration loop is behind
+
+Programme packet `iteration`: strategy legs 58 subjects, 23 overdue, 4 orphan; ML models 13, 5 overdue, 1 orphan; live-review classes 7, 2
+overdue, 3 orphan. Pipeline: 31 runnable vs floor 80, 270 queued, 100 fired in 24 h.
+
+## 3. What changes (operator decisions 2026-11-29 ~22:12Z, popup to Manager 29d, verbatim labels)
+
+| Q | decision (verbatim label) | what it means for the plan |
+|---|---|---|
+| Q1 ml_entry | **"Leave as is"** | both sides keep trading. The rescue, and any long-side change, is graded on December data only (unit RQ-20261129-a5f1-01, not before 12-15). ML-PRIMARY keeps the rescue. |
+| Q2 test design | **"Pooled + bootstrap (Recommended)"** | default grading for a question asked over symbol twins is ONE pooled population test with a paired bootstrap on decisions; P(PASS) is printed at authoring as advice only. No new gate. Row REFOCUS-POOLED-GRADER. |
+| Q3 2-week focus | **"Coverage first (Recommended)"** | live ML on D2, D6, D7, D8 from lines that already passed disjoint confirms, plus the D3 rescue; D1, D5, D9, D10 stay rule-based. § 6. |
+| Q4 live winners | **"Fix + auto-promote (Recommended)"** | fix LIVE-BAR-KEY-BY-CONFIG this week. The live_bar_path mandate is already granted (§ 2.4), so no mandate text is needed; the FIRE-ready promotions are executed under it (row REFOCUS-LIVE-BAR-FIRE). |
+| E stop list | applied (operator did not object) | below |
+
+**Stop list (authoring rule for this plan's lanes, not a guard).** No new units on: the AM v2 STATE-BLOCK tighten (the model-free tighten and
+the operator's W48 Q10 re-scope, c7e3-05/-08 and c7e5-01/-02, are different designs and stay), ml_entry price/derivatives feature levers, the
+GRU beyond the one fair re-open 9e72-01 (FAIL closes the family on these features), and D5 aggregation. One question gets one unit: dedupe
+before authoring. Checked: no QUEUED unit falls in a stopped family (8 keyword hits, all outside it), so nothing is retired by this doc.
+
+## 4. Non-code changes stay off the code PR queue
+
+Operator tonight (row NONCODE-PR-AUDIT, relayed by the manager; no row file on main at 3b676b7c6): non-code changes should not ride the code PR queue. This plan adds no PR-heavy research plumbing:
+one Tier-1 PR lands this doc, one unit and the rows; the pooled grader is one tooling PR; promotions ride the existing mandate path.
+
+## 5. This week (2026-11-30 .. reset Wed 2026-12-02 18:00Z): lean, usage ~75%
+
+Research only, plus NinjaTrader go-live and trading-pipeline bugs (operator 14:50Z). ML-PRIMARY (session_01AFoLuKYxydjzYGjMu6EgbN) stays
+lean and owns ml_entry; nothing here collides with its units.
+
+| # | item | row | tier | est. effort | done when |
+|---|---|---|---|---|---|
+| W1 | execute the FIRE-ready live-bar promotion of ict_scalp_sol_15m (bybit_2 + bybit_portfolio), fidelity-check unit in the same PR | REFOCUS-LIVE-BAR-FIRE | 3, data-backed under MD-PROMOTE-S1-S2 | 1 lane-hour | merged + deployed + first real-money order observed |
+| W2 | fix live-bar keying (pool by config, count a mirror copy once); re-run the resolver for trend_donchian, then W1 for it if it still fires | LIVE-BAR-KEY-BY-CONFIG | 1 | 2 lane-hours | latest.json regenerated with the new key, resolver re-read |
+| W3 | pooled population grader with paired bootstrap; P(PASS) printed in authoring | REFOCUS-POOLED-GRADER | 1 | 3-4 lane-hours | one twin family re-graded pooled from existing rows |
+| W4 | verify D2 and D4 are live as claimed (VM env for `REGIME_ML_VERDICT_MODE`; overlay multiplier persisted per trade) | REFOCUS-D2-D4-LIVE-VERIFY | 1 (read) | 1 lane-hour | each claim reads MEASURED or is corrected on the D-slot table |
+| W5 | keep the pipeline running; no floor-fillers | — | — | — | — |
+
+## 6. The 2 weeks after the reset (2026-12-02 18:00Z .. 2026-12-16), per decision step
+
+Backend hours are ESTIMATES (runner / Kaggle / trainer), basis the nearest measured unit named.
+
+| step | current iteration | next experiments (in order) | depends on | backend h | live ML by 12-16? |
+|---|---|---|---|---|---|
+| D1 universe | rule | none (rule-based) | — | 0 | no, by decision |
+| D2 regime | BTC vol verdict claimed live; live gate drops did not save money (c4f2-01) | (1) W4 verify; (2) if live, a pooled read of the ML vol label vs frozen label across BTC-gated legs on Dec data | W4, W3 | 2 runner | yes if W4 confirms; otherwise re-enable is a Tier-3 proposal |
+| D3 entry | ml_entry negative (§ 2.1); ML-PRIMARY rescue in progress | (1) RQ-20261129-a5f1-01 side read on 12-01..12-14; (2) ML-PRIMARY challengers graded on >= 12-01 data only; (3) the NinjaTrader ML entry, ML-ENTRY-NT8-FUTURES (parallel, operator 16:31Z; named in the 29c handoff, no row on main at 3b676b7c6) | Dec data from 12-15 | 1 runner + ML-PRIMARY's own | yes (already live); the target is a challenger with a disjoint pass |
+| D4 filter | overlay-td-v1 reduce claimed; read blocked | (1) W4 verify the multiplier is persisted; (2) unblock 0f87-02 or replace it with a twin-corpus replay | W4 | 1 runner | yes if verified |
+| D5 aggregation | closed | none (stop list) | — | 0 | no, by decision |
+| D6 bracket | static 1.0 ATR merged; no ML head | (1) author a bracket-width head unit: per-entry stop multiple chosen by a model vs the static 1.0, pooled over the donchian legs, graded on the disjoint latest 25%; (2) if PASS, Tier-3 proposal | W3 | 4 runner / 2 Kaggle | stretch: unit graded; live only if it passes |
+| D7 in-trade | tp_revision extend-only live, +0.0081 R, CI spans 0; partial50-on-exit-head PASS + disjoint confirm (7d3a-01/-03) | (1) Tier-3 data-backed proposal: partial50 on trend_donchian_eth_4h (production) from 7d3a-01/-03; (2) replace 0f87-03's accrual wait with a replay on 11-13..12-14 | evidence on main | 1 runner | yes (two heads) |
+| D8 exit now | 7 PASS incl. disjoint confirms; twins merged to demo 2026-11-29 14:10-14:29Z | (1) Tier-3 data-backed proposal: exit-now head on ada_pullback_2h and trend_donchian_eth_4h production from cf48-04, f4d8-01, a4b1-01/a4c1-01 (Stage-0 pass goes to real money, no soak step); (2) the twins' first 1-2 clean demo trades check mechanics only | the HD twins' first trades | 0 | yes |
+| D9 execution | limit entry FAIL | none in the 2 weeks | — | 0 | no, by decision |
+| D10 review | parked | none | — | 0 | no, by decision |
+
+**Coverage at 12-16 if everything lands:** D2, D3, D4, D7, D8 live with real-money consumers, D6 graded. That is 5-6 of 10, with D1, D5, D9
+and D10 rule-based by decision. **Then the edge phase:** each live slot gets a pooled, disjoint, net-of-cost read on its own consumer's trades
+(the D-slot baselines of ML-SLOT-BASELINES-DECLARE), and a slot with a negative read is iterated, not left alone.
+
+## 7. What this doc files
+
+- Unit `RQ-20261129-a5f1-01` (D3 side read on December data, not before 2026-12-15).
+- Rows: REFOCUS-LIVE-BAR-FIRE, REFOCUS-POOLED-GRADER, REFOCUS-D2-D4-LIVE-VERIFY, REFOCUS-D7-D8-REAL-MONEY, REFOCUS-D6-ML-HEAD. Note on
+  LIVE-BAR-KEY-BY-CONFIG (rank raised, the trend_donchian resolver FIRE recorded).
+
+## 8. Corrections to this lane's own stage-1 note (sent to the manager 2026-11-29 ~22:10Z)
+
+1. "Mirror copies inflate the live-bar n of the 5 passing legs": only trend_donchian pools mirror/real-money rows; the other four are bybit_1 only.
+2. "The D6 bracket and the two D8 twins are HELD": all three were merged.
+3. "The live_bar_path mandate is not granted": it was granted 2026-11-28.
