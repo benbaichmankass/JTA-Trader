@@ -405,6 +405,7 @@ DEFAULT_PRIORITIES: Dict[str, int] = {
     # They arbitrate on every tick where two of them fire the same side.
     # Value 0 held pending the Tier-3 ordering decision.
     "trend_donchian_eth_4h": 0,
+    "trend_donchian_eth_4h_hd": 0,   # exit-head twin on bybit_1 (2026-11-29); control is on other accounts, per-account election
     # ML ENTRY decision model (ML-ENTRY-LIVE-ADAPTER, 2026-11-01): lowest priority, same as the money legs it
     # shares symbols with; ordering stays the pending Tier-3 decision noted above.
     "ml_entry": 0,
@@ -424,6 +425,7 @@ DEFAULT_PRIORITIES: Dict[str, int] = {
     "sol_pullback_2h": 0,
     "xrp_pullback_2h": 0,
     "ada_pullback_2h": 0,
+    "ada_pullback_2h_hd": 0,   # exit-head twin on bybit_1 (2026-11-29); the control ada_pullback_2h is on other accounts, per-account election
     "avax_pullback_2h": 0,
     # claude_desk (DESK-17): the desk leg. 0 = it never out-votes an established leg on a shared
     # symbol; a proposal that loses a bar's arbitration is retried until it expires.

@@ -289,6 +289,13 @@
    "summary": "Raised eth_pullback_2h risk_pct 0.3 -> 0.6. On the small (~$100) bybit_2 real-money test account the effective per-trade risk (account 0.01 x strategy 0.3 = 0.003 = 0.3% equity) sized ETH below Bybit's 0.01 ETH minimum order (~0.0084 ETH at a 2.5xATR(2h) ~$36 stop, ETH ~$1730), so the orders were rejected as sub-minimum and never opened. 0.6 (= 0.006 = 0.6% equity/trade) sizes ~0.0167 ETH at current vol, clearing 0.01 with ~67% ATR headroom; per-trade risk stays ~$0.60, well inside the account's 5% daily-loss cap. risk_pct is shared with bybit_1 (demo/paper), which also sizes 2x larger there (benign - paper money, R-multiples invariant). Strategy-level bump chosen because there is no per-(account,strategy) override and the account-level risk_pct would hit all 5 real-money strategies. ROLLBACK: restore risk_pct: 0.3."
   }
  ],
+ "ada_pullback_2h_hd": [
+  {
+   "date": "2026-11-29",
+   "ref": "Tier-3 (data-backed, Manager 29b GO) — pullback exit-head route; RQ-20261129-a4b1-01 + RQ-20261129-a4c1-01 (symbol-disjoint PASSes)",
+   "summary": "Created ada_pullback_2h_hd: ada_pullback_2h's entries and exits byte-identical, plus exit_head_action close with exit_head_model exit-head-pullback-2h-v1. Routed to bybit_1 (demo floor) only; the control ada_pullback_2h stays on bybit_2/bybit_portfolio."
+  }
+ ],
  "eth_pullback_prop_2h": [
   {
    "date": "2026-06-25",
@@ -357,6 +364,13 @@
    "date": "2026-11-25",
    "ref": "INDEX-CAPIT-1X-LEG, Tier 3; operator popups 2026-11-25 06:28Z / ~14:22Z / ~18:00Z",
    "summary": "New leg wired and rostered on alpaca_live + alpaca_portfolio at full size (Stage-0 RQ-20261124-1e06-06 + 1e06-08; no soak step, OPERATING-PLAN s2). Live path parity: 1,097/1,097 fixture trades (comms/research/INDEX-CAPIT-1X-LEG/live_parity.json)."
+  }
+ ],
+ "trend_donchian_eth_4h_hd": [
+  {
+   "date": "2026-11-29",
+   "ref": "Tier-3 (data-backed, Manager 29c GO) — exit-head route twin B; d8e1-01 PASS (exit-head-donchian-4h-neg25-v1 artifact)",
+   "summary": "Created trend_donchian_eth_4h_hd: trend_donchian_eth_4h's entries and bracket byte-identical, plus exit_head_action close with exit_head_model exit-head-donchian-4h-neg25-v1. Routed to bybit_1 (demo floor) only; the control stays on bybit_2/bybit_portfolio."
   }
  ]
 }

@@ -1,0 +1,92 @@
+{
+  "verdict": "fail",
+  "read_state": "measured",
+  "population": "1 leg(s) [uso_squeeze_1h], 146 committed trades in total; grade=pass_all_seeds, overall=all",
+  "n": 146,
+  "measurement": {
+    "leg_verdicts": {
+      "uso_squeeze_1h": "fail"
+    },
+    "grade": "pass_all_seeds",
+    "overall": "all",
+    "cells": 5
+  },
+  "note": "uso_squeeze_1h: FAIL: ev_net_usd_per_life <= 0 on at least one seed",
+  "records": [
+    {
+      "verdict": "fail",
+      "read_state": "measured",
+      "population": "uso_squeeze_1h: 146 committed trades from comms/research/RQ-20261119-a7f1-06/46275168518/trades.jsonl (pinned by --leg); prop_ev_sim path-mode over 1 arm(s) x 5 seed(s), --ruleset config/prop_rulesets/tradeify_247_1step.yaml --lev-cap uso_squeeze_1h=5 --no-hedge --swap-model prorated --funded-start fresh",
+      "n": 146,
+      "measurement": {
+        "leg": "uso_squeeze_1h",
+        "trades_file": "comms/research/RQ-20261119-a7f1-06/46275168518/trades.jsonl",
+        "arms": {
+          "A": {
+            "1": {
+              "ev": -109.18,
+              "ev_se": 0.92,
+              "p_net_positive": 0.0348,
+              "p_alive_at_horizon": 0.9865,
+              "p_pass_by_days": {
+                "30": 0.0,
+                "90": 0.0,
+                "180": 0.0003
+              },
+              "rule_v2_verdict": "fail"
+            },
+            "2": {
+              "ev": -108.63,
+              "ev_se": 0.99,
+              "p_net_positive": 0.0362,
+              "p_alive_at_horizon": 0.9845,
+              "p_pass_by_days": {
+                "30": 0.0,
+                "90": 0.0,
+                "180": 0.0
+              },
+              "rule_v2_verdict": "fail"
+            },
+            "3": {
+              "ev": -109.22,
+              "ev_se": 0.96,
+              "p_net_positive": 0.0338,
+              "p_alive_at_horizon": 0.9882,
+              "p_pass_by_days": {
+                "30": 0.0,
+                "90": 0.0,
+                "180": 0.0005
+              },
+              "rule_v2_verdict": "fail"
+            },
+            "4": {
+              "ev": -107.76,
+              "ev_se": 1.06,
+              "p_net_positive": 0.0345,
+              "p_alive_at_horizon": 0.9882,
+              "p_pass_by_days": {
+                "30": 0.0,
+                "90": 0.0,
+                "180": 0.0003
+              },
+              "rule_v2_verdict": "fail"
+            },
+            "5": {
+              "ev": -110.57,
+              "ev_se": 0.88,
+              "p_net_positive": 0.03,
+              "p_alive_at_horizon": 0.984,
+              "p_pass_by_days": {
+                "30": 0.0,
+                "90": 0.0,
+                "180": 0.0003
+              },
+              "rule_v2_verdict": "fail"
+            }
+          }
+        }
+      },
+      "note": "FAIL: ev_net_usd_per_life <= 0 on at least one seed"
+    }
+  ]
+}

@@ -51,6 +51,7 @@ def test_registry_roster_is_exactly_turtle_soup_and_vwap():
     # ({sol,xrp,ada,avax}_pullback_2h). WS-C k-fold paper_ready; demo-only soak.
     assert names == [
         "ada_pullback_2h",
+        "ada_pullback_2h_hd",
         "avax_pullback_2h",
         # the trading desk's leg (2026-10-27, DESK-17, Tier-3) — execution: shadow on bybit_1:
         "claude_desk",
@@ -115,6 +116,7 @@ def test_registry_roster_is_exactly_turtle_soup_and_vwap():
         "trend_donchian_avax_4h",
         "trend_donchian_eth",
         "trend_donchian_eth_4h",
+        "trend_donchian_eth_4h_hd",
         # Unit C prop EXIT variants — breakout_1 shadow soak (DRAFT, Tier-3, 2026-06-29):
         "trend_donchian_eth_prop",
         "trend_donchian_sol",

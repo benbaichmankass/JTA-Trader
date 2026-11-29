@@ -1,6 +1,6 @@
 {
  "_comment": "SOAK CONTRACTS \u2014 mechanical definitions of done (1-2 clean trades, no calendar), NOT state. State is computed live by scripts/ops/soak_state.py::soak_states(). Guarded by scripts/ci/check_soak_contracts.py.",
- "as_of": "2026-11-06",
+ "as_of": "2026-11-29",
  "soaks": [
   {
    "account": "alpaca_paper",
@@ -200,6 +200,37 @@
     "fill_and_fees"
    ],
    "design": "mechanical",
+   "disposition": {
+    "decided_at": "2026-10-10",
+    "evidence": [
+     "comms/strategy_evidence/qqq_pullback_1h.json",
+     "comms/research/soak_gate1_regrade/2026-10-10.json"
+    ],
+    "reason": "stage1 soak ended: leg is on NO roster since the 2026-10-05 cut (MD-S1-CUT-ON-STAGE0-FAIL, #16556); Stage-0 n=55, expectancy +0.197R, net +10.84R, folds 2/4, fidelity faithful, slippage 5.0bps RT; failing clauses: R-CUT-FOLDS 2/4 not a majority.",
+    "verdict": "KILLED"
+   },
+   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
+   "id": "SOAK-stage1-alpaca_paper-qqq_pullback_1h",
+   "kind": "stage1",
+   "leg": "qqq_pullback_1h",
+   "metric": "clean closed trades on alpaca_paper/qqq_pullback_1h (each = one entry + one journaled exit)",
+   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
+   "n_needed": 1,
+   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
+   "started": "2026-06-21",
+   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
+  },
+  {
+   "account": "alpaca_paper",
+   "checklist": [
+    "signal_fired",
+    "order_size_side",
+    "bracket_real_at_venue",
+    "management_no_fault",
+    "exit_journaled",
+    "fill_and_fees"
+   ],
+   "design": "mechanical",
    "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
    "id": "SOAK-stage1-alpaca_paper-qqq_trend_long_1d",
    "kind": "stage1",
@@ -267,14 +298,14 @@
    ],
    "design": "mechanical",
    "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
-   "id": "SOAK-stage1-alpaca_paper-slv_trend_1h",
+   "id": "SOAK-stage1-alpaca_paper-splg_trend_long_1d",
    "kind": "stage1",
-   "leg": "slv_trend_1h",
-   "metric": "clean closed trades on alpaca_paper/slv_trend_1h (each = one entry + one journaled exit)",
+   "leg": "splg_trend_long_1d",
+   "metric": "clean closed trades on alpaca_paper/splg_trend_long_1d (each = one entry + one journaled exit)",
    "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
    "n_needed": 1,
    "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
-   "started": "2026-10-27",
+   "started": "2026-07-07",
    "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
   },
   {
@@ -288,15 +319,24 @@
     "fill_and_fees"
    ],
    "design": "mechanical",
+   "disposition": {
+    "decided_at": "2026-10-10",
+    "evidence": [
+     "comms/strategy_evidence/spy_pullback_1h.json",
+     "comms/research/soak_gate1_regrade/2026-10-10.json"
+    ],
+    "reason": "stage1 soak ended: leg is on NO roster since the 2026-10-05 cut (MD-S1-CUT-ON-STAGE0-FAIL, #16556); Stage-0 n=75, expectancy -0.114R, net -8.55R, folds 2/4, fidelity approximate, slippage 5.0bps RT; failing clauses: R-CUT-EXPECTANCY exp=-0.114R net=-8.55R; R-CUT-FOLDS 2/4 not a majority.",
+    "verdict": "KILLED"
+   },
    "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
-   "id": "SOAK-stage1-alpaca_paper-splg_trend_long_1d",
+   "id": "SOAK-stage1-alpaca_paper-spy_pullback_1h",
    "kind": "stage1",
-   "leg": "splg_trend_long_1d",
-   "metric": "clean closed trades on alpaca_paper/splg_trend_long_1d (each = one entry + one journaled exit)",
+   "leg": "spy_pullback_1h",
+   "metric": "clean closed trades on alpaca_paper/spy_pullback_1h (each = one entry + one journaled exit)",
    "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
    "n_needed": 1,
    "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
-   "started": "2026-07-07",
+   "started": "2026-06-21",
    "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
   },
   {
@@ -434,26 +474,15 @@
     "fill_and_fees"
    ],
    "design": "mechanical",
-   "disposition": {
-    "decided_at": "2026-10-15",
-    "evidence": [
-     "comms/research/soak_mechanics/2026-10-15.json"
-    ],
-    "reason": "mechanical soak passed: clean: 4496 (after fault 4332)",
-    "trades": [
-     4496
-    ],
-    "verdict": "PASS"
-   },
    "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
-   "id": "SOAK-stage1-bybit_1-ada_pullback_2h",
+   "id": "SOAK-stage1-bybit_1-ada_pullback_2h_hd",
    "kind": "stage1",
-   "leg": "ada_pullback_2h",
-   "metric": "clean closed trades on bybit_1/ada_pullback_2h (each = one entry + one journaled exit)",
+   "leg": "ada_pullback_2h_hd",
+   "metric": "clean closed trades on bybit_1/ada_pullback_2h_hd (each = one entry + one journaled exit)",
    "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
    "n_needed": 1,
    "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
-   "started": "2026-06-18",
+   "started": "2026-11-29",
    "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
   },
   {
@@ -1099,26 +1128,15 @@
     "fill_and_fees"
    ],
    "design": "mechanical",
-   "disposition": {
-    "decided_at": "2026-10-15",
-    "evidence": [
-     "comms/research/soak_mechanics/2026-10-15.json"
-    ],
-    "reason": "mechanical soak passed: clean: 6238 (after fault 5925)",
-    "trades": [
-     6238
-    ],
-    "verdict": "PASS"
-   },
    "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
-   "id": "SOAK-stage1-bybit_1-trend_donchian_eth_4h",
+   "id": "SOAK-stage1-bybit_1-trend_donchian_eth_4h_hd",
    "kind": "stage1",
-   "leg": "trend_donchian_eth_4h",
-   "metric": "clean closed trades on bybit_1/trend_donchian_eth_4h (each = one entry + one journaled exit)",
+   "leg": "trend_donchian_eth_4h_hd",
+   "metric": "clean closed trades on bybit_1/trend_donchian_eth_4h_hd (each = one entry + one journaled exit)",
    "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
    "n_needed": 1,
    "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
-   "started": "2026-06-18",
+   "started": "2026-11-29",
    "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
   },
   {
@@ -1247,96 +1265,6 @@
     "fill_and_fees"
    ],
    "design": "mechanical",
-   "disposition": {
-    "decided_at": "2026-10-15",
-    "evidence": [
-     "comms/research/soak_mechanics/2026-10-15.json"
-    ],
-    "reason": "mechanical soak passed: clean: prop:pkg-c58bbadd9b9a492f",
-    "trades": [
-     "prop:pkg-c58bbadd9b9a492f"
-    ],
-    "verdict": "PASS"
-   },
-   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
-   "id": "SOAK-stage1-bybit_1-trend_donchian_sol_prop",
-   "kind": "stage1",
-   "leg": "trend_donchian_sol_prop",
-   "metric": "clean closed trades on bybit_1/trend_donchian_sol_prop (each = one entry + one journaled exit)",
-   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
-   "n_needed": 1,
-   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
-   "sources": [
-    {
-     "accounts": [
-      "breakout_2",
-      "tradeify_1",
-      "velotrade_1"
-     ],
-     "checklist": [
-      "signal_fired",
-      "order_size_side",
-      "ticket_bracket_real",
-      "bracket_real_at_venue",
-      "management_no_fault",
-      "exit_journaled",
-      "fill_recorded"
-     ],
-     "counts_as": "Stage-1 soak trades (operator amendment 2026-10-15: live prop trades count)",
-     "feeds": "MD-PROMOTE-S1-S2 -> a PR adding the leg to bybit_2 AND bybit_portfolio together (mirror equality tests, human merge, not auto-land)",
-     "kind": "prop_live",
-     "n_needed": 1,
-     "n_rule": "DISTINCT signals (one per order package; the same signal fills on up to 3 prop accounts and is counted once); a signal is clean when at least one account's fill clears the prop checklist; an account ADAPTER fault (no venue read, exit not journaled) is recorded against the adapter, not the leg",
-     "portfolio_overlap_required": "BEFORE promotion the evidence record must report overlap with the existing bybit_2 roster (correlation of signals/returns, combined drawdown)"
-    }
-   ],
-   "started": "2026-10-15",
-   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
-  },
-  {
-   "account": "bybit_1",
-   "checklist": [
-    "signal_fired",
-    "order_size_side",
-    "bracket_real_at_venue",
-    "management_no_fault",
-    "exit_journaled",
-    "fill_and_fees"
-   ],
-   "design": "mechanical",
-   "disposition": {
-    "decided_at": "2026-10-15",
-    "evidence": [
-     "comms/research/soak_mechanics/2026-10-15.json"
-    ],
-    "reason": "mechanical soak passed: clean: 5249 (after fault 3116)",
-    "trades": [
-     5249
-    ],
-    "verdict": "PASS"
-   },
-   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
-   "id": "SOAK-stage1-bybit_1-trend_donchian_xrp_4h",
-   "kind": "stage1",
-   "leg": "trend_donchian_xrp_4h",
-   "metric": "clean closed trades on bybit_1/trend_donchian_xrp_4h (each = one entry + one journaled exit)",
-   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
-   "n_needed": 1,
-   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
-   "started": "2026-06-18",
-   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
-  },
-  {
-   "account": "bybit_1",
-   "checklist": [
-    "signal_fired",
-    "order_size_side",
-    "bracket_real_at_venue",
-    "management_no_fault",
-    "exit_journaled",
-    "fill_and_fees"
-   ],
-   "design": "mechanical",
    "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
    "id": "SOAK-stage1-bybit_1-trend_donchian_xrp_adx25",
    "kind": "stage1",
@@ -1422,6 +1350,184 @@
    "recommended_fix": "enabled: false \u2014 nothing runs it; retire the strategy block or re-roster it with a fresh contract",
    "started": "2026-05-24",
    "verifies": "shadow MECHANICS: the signal fires, the package is complete (side, entry, real SL and TP), and every rostered account sizes it and records it DRY"
+  },
+  {
+   "account": "alpaca_paper",
+   "checklist": [
+    "signal_fired",
+    "order_size_side",
+    "bracket_real_at_venue",
+    "management_no_fault",
+    "exit_journaled",
+    "fill_and_fees"
+   ],
+   "design": "mechanical",
+   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
+   "id": "SOAK-stage1-alpaca_paper-slv_trend_1h",
+   "kind": "stage1",
+   "leg": "slv_trend_1h",
+   "metric": "clean closed trades on alpaca_paper/slv_trend_1h (each = one entry + one journaled exit)",
+   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
+   "n_needed": 1,
+   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
+   "started": "2026-10-27",
+   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
+  },
+  {
+   "account": "bybit_1",
+   "checklist": [
+    "signal_fired",
+    "order_size_side",
+    "bracket_real_at_venue",
+    "management_no_fault",
+    "exit_journaled",
+    "fill_and_fees"
+   ],
+   "design": "mechanical",
+   "disposition": {
+    "decided_at": "2026-10-15",
+    "evidence": [
+     "comms/research/soak_mechanics/2026-10-15.json"
+    ],
+    "reason": "mechanical soak passed: clean: 4496 (after fault 4332)",
+    "trades": [
+     4496
+    ],
+    "verdict": "PASS"
+   },
+   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
+   "id": "SOAK-stage1-bybit_1-ada_pullback_2h",
+   "kind": "stage1",
+   "leg": "ada_pullback_2h",
+   "metric": "clean closed trades on bybit_1/ada_pullback_2h (each = one entry + one journaled exit)",
+   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
+   "n_needed": 1,
+   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
+   "started": "2026-06-18",
+   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
+  },
+  {
+   "account": "bybit_1",
+   "checklist": [
+    "signal_fired",
+    "order_size_side",
+    "bracket_real_at_venue",
+    "management_no_fault",
+    "exit_journaled",
+    "fill_and_fees"
+   ],
+   "design": "mechanical",
+   "disposition": {
+    "decided_at": "2026-10-15",
+    "evidence": [
+     "comms/research/soak_mechanics/2026-10-15.json"
+    ],
+    "reason": "mechanical soak passed: clean: 6238 (after fault 5925)",
+    "trades": [
+     6238
+    ],
+    "verdict": "PASS"
+   },
+   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
+   "id": "SOAK-stage1-bybit_1-trend_donchian_eth_4h",
+   "kind": "stage1",
+   "leg": "trend_donchian_eth_4h",
+   "metric": "clean closed trades on bybit_1/trend_donchian_eth_4h (each = one entry + one journaled exit)",
+   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
+   "n_needed": 1,
+   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
+   "started": "2026-06-18",
+   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
+  },
+  {
+   "account": "bybit_1",
+   "checklist": [
+    "signal_fired",
+    "order_size_side",
+    "bracket_real_at_venue",
+    "management_no_fault",
+    "exit_journaled",
+    "fill_and_fees"
+   ],
+   "design": "mechanical",
+   "disposition": {
+    "decided_at": "2026-10-15",
+    "evidence": [
+     "comms/research/soak_mechanics/2026-10-15.json"
+    ],
+    "reason": "mechanical soak passed: clean: prop:pkg-c58bbadd9b9a492f",
+    "trades": [
+     "prop:pkg-c58bbadd9b9a492f"
+    ],
+    "verdict": "PASS"
+   },
+   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
+   "id": "SOAK-stage1-bybit_1-trend_donchian_sol_prop",
+   "kind": "stage1",
+   "leg": "trend_donchian_sol_prop",
+   "metric": "clean closed trades on bybit_1/trend_donchian_sol_prop (each = one entry + one journaled exit)",
+   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
+   "n_needed": 1,
+   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
+   "sources": [
+    {
+     "accounts": [
+      "breakout_2",
+      "tradeify_1",
+      "velotrade_1"
+     ],
+     "checklist": [
+      "signal_fired",
+      "order_size_side",
+      "ticket_bracket_real",
+      "bracket_real_at_venue",
+      "management_no_fault",
+      "exit_journaled",
+      "fill_recorded"
+     ],
+     "counts_as": "Stage-1 soak trades (operator amendment 2026-10-15: live prop trades count)",
+     "feeds": "MD-PROMOTE-S1-S2 -> a PR adding the leg to bybit_2 AND bybit_portfolio together (mirror equality tests, human merge, not auto-land)",
+     "kind": "prop_live",
+     "n_needed": 1,
+     "n_rule": "DISTINCT signals (one per order package; the same signal fills on up to 3 prop accounts and is counted once); a signal is clean when at least one account's fill clears the prop checklist; an account ADAPTER fault (no venue read, exit not journaled) is recorded against the adapter, not the leg",
+     "portfolio_overlap_required": "BEFORE promotion the evidence record must report overlap with the existing bybit_2 roster (correlation of signals/returns, combined drawdown)"
+    }
+   ],
+   "started": "2026-10-15",
+   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
+  },
+  {
+   "account": "bybit_1",
+   "checklist": [
+    "signal_fired",
+    "order_size_side",
+    "bracket_real_at_venue",
+    "management_no_fault",
+    "exit_journaled",
+    "fill_and_fees"
+   ],
+   "design": "mechanical",
+   "disposition": {
+    "decided_at": "2026-10-15",
+    "evidence": [
+     "comms/research/soak_mechanics/2026-10-15.json"
+    ],
+    "reason": "mechanical soak passed: clean: 5249 (after fault 3116)",
+    "trades": [
+     5249
+    ],
+    "verdict": "PASS"
+   },
+   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
+   "id": "SOAK-stage1-bybit_1-trend_donchian_xrp_4h",
+   "kind": "stage1",
+   "leg": "trend_donchian_xrp_4h",
+   "metric": "clean closed trades on bybit_1/trend_donchian_xrp_4h (each = one entry + one journaled exit)",
+   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
+   "n_needed": 1,
+   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
+   "started": "2026-06-18",
+   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
   },
   {
    "account": "bybit_1",
@@ -1540,68 +1646,6 @@
    "kind": "stage1",
    "leg": "gld_pullback_1h",
    "metric": "clean closed trades on alpaca_paper/gld_pullback_1h (each = one entry + one journaled exit)",
-   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
-   "n_needed": 1,
-   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
-   "started": "2026-06-21",
-   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
-  },
-  {
-   "account": "alpaca_paper",
-   "checklist": [
-    "signal_fired",
-    "order_size_side",
-    "bracket_real_at_venue",
-    "management_no_fault",
-    "exit_journaled",
-    "fill_and_fees"
-   ],
-   "design": "mechanical",
-   "disposition": {
-    "decided_at": "2026-10-10",
-    "evidence": [
-     "comms/strategy_evidence/qqq_pullback_1h.json",
-     "comms/research/soak_gate1_regrade/2026-10-10.json"
-    ],
-    "reason": "stage1 soak ended: leg is on NO roster since the 2026-10-05 cut (MD-S1-CUT-ON-STAGE0-FAIL, #16556); Stage-0 n=55, expectancy +0.197R, net +10.84R, folds 2/4, fidelity faithful, slippage 5.0bps RT; failing clauses: R-CUT-FOLDS 2/4 not a majority.",
-    "verdict": "KILLED"
-   },
-   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
-   "id": "SOAK-stage1-alpaca_paper-qqq_pullback_1h",
-   "kind": "stage1",
-   "leg": "qqq_pullback_1h",
-   "metric": "clean closed trades on alpaca_paper/qqq_pullback_1h (each = one entry + one journaled exit)",
-   "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
-   "n_needed": 1,
-   "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",
-   "started": "2026-06-21",
-   "verifies": "live MECHANICS: the signal fires, the order is placed with the right size and side, a real SL and TP rest at the venue, management works, the exit is journaled with a reason, and the fill and fees are recorded"
-  },
-  {
-   "account": "alpaca_paper",
-   "checklist": [
-    "signal_fired",
-    "order_size_side",
-    "bracket_real_at_venue",
-    "management_no_fault",
-    "exit_journaled",
-    "fill_and_fees"
-   ],
-   "design": "mechanical",
-   "disposition": {
-    "decided_at": "2026-10-10",
-    "evidence": [
-     "comms/strategy_evidence/spy_pullback_1h.json",
-     "comms/research/soak_gate1_regrade/2026-10-10.json"
-    ],
-    "reason": "stage1 soak ended: leg is on NO roster since the 2026-10-05 cut (MD-S1-CUT-ON-STAGE0-FAIL, #16556); Stage-0 n=75, expectancy -0.114R, net -8.55R, folds 2/4, fidelity approximate, slippage 5.0bps RT; failing clauses: R-CUT-EXPECTANCY exp=-0.114R net=-8.55R; R-CUT-FOLDS 2/4 not a majority.",
-    "verdict": "KILLED"
-   },
-   "fail_rule": "the most recent graded trade is a mechanical fault (a checklist item fails, or a reconciler / watchdog / orphan close) -> fix, then re-soak",
-   "id": "SOAK-stage1-alpaca_paper-spy_pullback_1h",
-   "kind": "stage1",
-   "leg": "spy_pullback_1h",
-   "metric": "clean closed trades on alpaca_paper/spy_pullback_1h (each = one entry + one journaled exit)",
    "monitoring": "ONGOING, not soak exit criteria: realized cost vs the Stage-0 model (R3, scripts/ops/r3_cost_fidelity.py) and live-vs-backtest (scripts/research/live_vs_backtest.py) feed the Gate-2 demotion signal and the underperformer first step",
    "n_needed": 1,
    "pass_rule": "1 clean trade(s) since the last mechanical fault, each clearing every checklist item",

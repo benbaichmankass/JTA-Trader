@@ -1,0 +1,167 @@
+{
+  "window": "2020-07-11..2026-11-27 (2330 d)",
+  "rule": "unconditioned",
+  "pooled": true,
+  "per_leg": {
+    "pooled:qqq_pullback_1h+spy_pullback_1h": {
+      "n": 376,
+      "n_is": 225,
+      "n_oos": 151,
+      "base_tp_r": 50.0,
+      "mfe_r_quantiles": {
+        "p50": 1.1835,
+        "p60": 1.851,
+        "p70": 2.599,
+        "p80": 3.659,
+        "p90": 5.7735
+      },
+      "reach_all_uncapped": {
+        "1.0": 0.5425531914893617,
+        "1.25": 0.4867021276595745,
+        "1.5": 0.4574468085106383,
+        "1.75": 0.4095744680851064,
+        "2.0": 0.39095744680851063,
+        "2.5": 0.31117021276595747,
+        "3.0": 0.24468085106382978,
+        "3.5": 0.2127659574468085,
+        "4.0": 0.1702127659574468,
+        "5.0": 0.1356382978723404,
+        "6.0": 0.09574468085106383,
+        "8.0": 0.061170212765957445
+      },
+      "selection": {
+        "cap_r_median_is": 10.918803011509437,
+        "curve": [
+          {
+            "k": 1.0,
+            "reach_is": 0.5777777777777777,
+            "mean_net_is": 0.08823244444444436,
+            "eligible": true
+          },
+          {
+            "k": 1.25,
+            "reach_is": 0.5155555555555555,
+            "mean_net_is": 0.09453111111111104,
+            "eligible": true
+          },
+          {
+            "k": 1.5,
+            "reach_is": 0.49777777777777776,
+            "mean_net_is": 0.1829648888888888,
+            "eligible": true
+          },
+          {
+            "k": 1.75,
+            "reach_is": 0.4577777777777778,
+            "mean_net_is": 0.20742622222222212,
+            "eligible": true
+          },
+          {
+            "k": 2.0,
+            "reach_is": 0.43555555555555553,
+            "mean_net_is": 0.2552040000000001,
+            "eligible": true
+          },
+          {
+            "k": 2.5,
+            "reach_is": 0.36444444444444446,
+            "mean_net_is": 0.25872088888888894,
+            "eligible": true
+          },
+          {
+            "k": 3.0,
+            "reach_is": 0.28888888888888886,
+            "mean_net_is": 0.20244133333333333,
+            "eligible": true
+          },
+          {
+            "k": 3.5,
+            "reach_is": 0.24444444444444444,
+            "mean_net_is": 0.20689866666666673,
+            "eligible": true
+          },
+          {
+            "k": 4.0,
+            "reach_is": 0.2088888888888889,
+            "mean_net_is": 0.2432871111111113,
+            "eligible": true
+          },
+          {
+            "k": 5.0,
+            "reach_is": 0.1688888888888889,
+            "mean_net_is": 0.32903047973843275,
+            "eligible": true
+          },
+          {
+            "k": 6.0,
+            "reach_is": 0.12,
+            "mean_net_is": 0.33342271113398825,
+            "eligible": true
+          },
+          {
+            "k": 8.0,
+            "reach_is": 0.08444444444444445,
+            "mean_net_is": 0.40002224267385433,
+            "eligible": false
+          }
+        ]
+      },
+      "k_star": 6.0,
+      "oos_mean_net_kstar": -0.21739502959650506,
+      "oos_mean_net_base": -0.13571732209832632,
+      "oos_delta_mean": -0.08167770749817871,
+      "oos_delta_ci95": [
+        -0.2670661930597542,
+        0.04101413966036337
+      ],
+      "reach_is_kstar": 0.12,
+      "reach_oos_kstar": 0.06622516556291391,
+      "calibration_gap": 0.05377483443708608,
+      "reach_oos_base": 0.033112582781456956,
+      "outcome": "FAIL",
+      "verdict": "fail",
+      "why": "OOS reach below floor"
+    }
+  },
+  "unreadable_rows": {
+    "qqq_pullback_1h": 0,
+    "spy_pullback_1h": 0
+  },
+  "constants": {
+    "grid": [
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0,
+      2.5,
+      3.0,
+      3.5,
+      4.0,
+      5.0,
+      6.0,
+      8.0
+    ],
+    "reach_floor": 0.1,
+    "is_frac": 0.6,
+    "min_oos": 39,
+    "noninf_margin_r": 0.05,
+    "cal_tol": 0.1,
+    "min_cell_is": 30,
+    "boot": 2000,
+    "seed": 20261015,
+    "venue_cap_pct": 0.099
+  },
+  "read_ledger": {
+    "subject": "qqq_pullback_1h",
+    "window": [
+      null,
+      null
+    ],
+    "window_basis": "window_unstated",
+    "decisive": false,
+    "read_state": "window_unstated",
+    "prior_reads": null,
+    "bar": null
+  }
+}
