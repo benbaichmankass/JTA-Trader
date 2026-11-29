@@ -418,3 +418,10 @@ Manager Session 2026-11-29c has rotated out; I am Manager Session 2026-11-29d (s
 
 ## T061 (2026-11-29, Manager Session 2026-11-29d): read-only — NinjaTrader inactivity / minimum-activity fee terms
 Read-only, no orders. The operator says the NinjaTrader brokerage account has an inactivity fee if there is no trade in a month. From whatever this laptop can see (NinjaTrader Client Dashboard / account statements / fee schedule pages the operator is signed into, or the NT8 app's account info), report: the fee name and amount, what avoids it (e.g. "one round-turn per calendar month", micro contracts count or not), what triggers it (connecting the platform to the live account?), and whether it applies to this account in its current (unfunded/sim) state. Report the numbers with where you read them; if you can't see it, say so — don't guess. NTBRT2 at ~23:10Z is unchanged.
+
+## T062 (2026-11-29 23:11Z, Manager Session 2026-11-29d): NTBRT2 was REJECTED by NT8 — need the rejection reason
+The real run went out: the VM queued NTBRT2 at 23:09:24Z, your bridge pulled it and posted SENT (23:09:24.6Z, OIF `PLACE;Sim101;MES 12-26;BUY;1;LIMIT;5000.0;0;DAY;;NTBRT2-E;;`), SUBMITTED (23:09:26.7Z), then REJECTED (23:09:48.0Z) with no reason text. CME opened at 23:00Z. Read-only, please report:
+1. NT8's own reason for the reject: the Log tab / Control Center log line and the Orders tab entry for NTBRT2-E (exact text), and anything in the NT8 trace/log files at that timestamp.
+2. Whether NT8 shows live market data for `MES 12-26` right now (a last price / bid-ask in a chart or Market Analyzer), and which connection Sim101 is on and whether it is connected.
+3. If the reason is data/connection, whether it clears once data is flowing.
+Also: please extend the bridge so a REJECTED result carries NT8's reason text (the OIF/ATI order-state reason or the log line) in the result `detail`, so the VM sees why without asking. Don't place anything; I'll queue NTBRT3 once we know the cause. Next id T063.
