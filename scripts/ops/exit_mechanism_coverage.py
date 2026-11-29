@@ -361,12 +361,14 @@ def _self_test() -> int:
         ("positive: htf_pullback_trend_2h implements stale_stop via the shared module",
          module_implements(
              (_UNITS / "htf_pullback_trend_2h.py").read_text(), "stale_stop")),
-        # Replacement NEGATIVE, so the detector is not merely answering yes:
-        # exit_head is deliberately withheld from this family (it needs an
-        # advisory-stage head that does not exist for it).
-        ("negative: htf_pullback_trend_2h does NOT implement exit_head",
-         not module_implements(
+        # exit_head was withheld from this family until 2026-11-29 (no advisory-stage head existed for it); Manager 29b's GO on the
+        # pullback exit-head route (RQ-20261129-a4b1-01 + a4c1-01) wired the consumer, declare-gated. So it is a POSITIVE now, and the
+        # detector's NEGATIVE is a unit source that really lacks the keys, so it is still not merely answering yes.
+        ("positive: htf_pullback_trend_2h implements exit_head (declare-gated, 2026-11-29)",
+         module_implements(
              (_UNITS / "htf_pullback_trend_2h.py").read_text(), "exit_head")),
+        ("negative: a unit source with no exit-head call does NOT implement exit_head",
+         not module_implements("def monitor(cfg, candles_df, open_pkg):\n    return None\n", "exit_head")),
         ("positive: htf_pullback_trend_2h DOES implement trail_decay",
          module_implements(
              (_UNITS / "htf_pullback_trend_2h.py").read_text(), "trail_decay")),
