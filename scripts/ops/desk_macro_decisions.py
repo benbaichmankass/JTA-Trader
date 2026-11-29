@@ -248,10 +248,9 @@ def console_doc(b: dict, pl: dict, url: str) -> dict:
 
 
 def answer(b: dict, pl: dict, trade: str, decision: str, channel: str, quote: str, group: str | None = None,
-           approvals: Path = APPROVALS, requests: Path | None = None, now: datetime | None = None) -> dict:
+           approvals: Path = APPROVALS, now: datetime | None = None) -> dict:
     """Record ONE operator answer (append-only, comms/desk/macro/approvals.jsonl). The VM's desk_intake reads it: an
-    approve releases the held real-money row for claude_desk_macro, a reject drops it. `requests` is unused (kept so old
-    callers do not break)."""
+    approve releases the held real-money row for claude_desk_macro, a reject drops it."""
     if decision not in DECISIONS:
         raise ValueError(f"decision must be one of {DECISIONS}")
     if not quote.strip():
@@ -321,8 +320,8 @@ def self_test() -> int:
     check("console doc is open with its question count", cd["data"]["status"] == "open" and cd["data"]["questions"] == 3)
     with tempfile.TemporaryDirectory() as td:
         ap, rq = Path(td) / "a.jsonl", Path(td) / "r.jsonl"
-        answer(b, pl0, "T1", "approve", "chat", "T1 approve", approvals=ap, requests=rq)
-        answer(b, pl0, "T4", "reject", "chat", "no", approvals=ap, requests=rq)
+        answer(b, pl0, "T1", "approve", "chat", "T1 approve", approvals=ap)
+        answer(b, pl0, "T4", "reject", "chat", "no", approvals=ap)
         check("answers append to approvals.jsonl only (no execution-request ledger; desk_intake reads approvals)",
               len(ap.read_text().splitlines()) == 2 and not rq.exists())
         sys.path.insert(0, str(REPO / "scripts" / "ops"))
@@ -331,7 +330,7 @@ def self_test() -> int:
               _di.macro_approvals(ap)[("DMB-20261129T1320Z", "T1")]["decision"] == "approve")
         for bad_kw in ({"decision": "maybe", "quote": "x"}, {"decision": "approve", "quote": " "}):
             try:
-                answer(b, pl0, "T1", bad_kw["decision"], "chat", bad_kw["quote"], approvals=ap, requests=rq)
+                answer(b, pl0, "T1", bad_kw["decision"], "chat", bad_kw["quote"], approvals=ap)
                 check(f"refused: {bad_kw}", False)
             except ValueError:
                 check(f"refused: {bad_kw}", True)
