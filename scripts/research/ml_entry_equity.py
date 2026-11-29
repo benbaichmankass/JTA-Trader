@@ -255,7 +255,7 @@ def purge_days_for(h: int) -> int:
 
 # ------------------------------------------------------------------------------------------------ P8-Q5 feature families (opt-in)
 # Each family is ADDED to config B's features by alpaca_live_book.py --section features; nothing below is called by default, and
-# build_table's output is unchanged. Every input is at or before the decision bar's close (causal). Not built: FOMC/CPI event flags --
+# build_table's output is unchanged. Every input is at or before the decision bar's close (causal). Built later: the cpi family (comms/macro CPI release list). Not built: FOMC event flags --
 # the repo has no point-in-time historical calendar (config/economic_calendar.yaml is forward-only from 2026-10-26 and
 # config/macro_events.yaml forbids a hardcoded release list), so that family is left out rather than fabricated.
 FAMILY_ANCHORS = ("SPY", "TLT", "GLD", "VIXY")   # equity-beta / rates / commodity / volatility anchors (GLD only if its bars exist)
@@ -265,7 +265,10 @@ FAMILY_FEATURES = {
     "volregime": ["vixy_ret24", "vixy_vol24", "pool_vol_med24", "pool_vol_pctile"],
     "familyrs": ["fam_rank_ret24", "fam_rank_ret168", "fam_rel_ret24"],
     "noise9": [f"noise_{k}" for k in range(9)],
+    "cpi": ["cpi_day", "cpi_hours_since", "cpi_post24"],
 }
+CPI_RELEASES = REPO / "comms" / "macro" / "cpi_release_list_20261128" / "cpi_releases.json"   # US headline CPI (YoY), 129 releases 2016-01..2026-10
+CPI_HOURS_CAP = 720.0                                                                          # a decision >= 30 days after a release reads the cap
 
 
 def _vol_regime(t: pd.DataFrame) -> pd.DataFrame:
@@ -333,6 +336,24 @@ def _noise9(t: pd.DataFrame, seed: int = 20261118) -> pd.DataFrame:
     return t.assign(**{f"noise_{k}": out[:, k] for k in range(9)})
 
 
+def _cpi_calendar(t: pd.DataFrame, releases=None) -> pd.DataFrame:
+    """P8-Q5 calendar arm (RQ-20261129-6602-02): US headline-CPI release timing. Point in time: ``cpi_hours_since`` / ``cpi_post24`` read only
+    the LATEST release at or before the decision bar's close (searchsorted on the release instants; a release after the bar never enters), and
+    ``cpi_day`` is 1 when the bar's New-York date is a release date -- the BLS schedule is published ahead, so the day flag is known before the
+    bar (declared). No next-release / hours-to-release feature is built (it would need the schedule to be right in the future). Before the first
+    release the hours read CPI_HOURS_CAP. FOMC is NOT built: the snapshot stores' completeness and point-in-time quality are unverified."""
+    if releases is None:
+        releases = [e["t"] for e in json.loads(CPI_RELEASES.read_text())["events"]]
+    rel = np.sort(pd.to_datetime(pd.Series(releases), utc=True).to_numpy())
+    ts = pd.to_datetime(t["ts"], utc=True)
+    idx = np.searchsorted(rel, ts.to_numpy(), side="right") - 1
+    hrs = np.where(idx >= 0, (ts.to_numpy() - rel[np.maximum(idx, 0)]) / np.timedelta64(1, "h"), CPI_HOURS_CAP)
+    hrs = np.minimum(hrs, CPI_HOURS_CAP)
+    days = set(pd.to_datetime(pd.Series(rel), utc=True).dt.tz_convert("America/New_York").dt.date)
+    return t.assign(cpi_day=ts.dt.tz_convert("America/New_York").dt.date.isin(days).astype(float).to_numpy(),
+                    cpi_hours_since=hrs, cpi_post24=(hrs < 24).astype(float))
+
+
 def add_feature_families(t: pd.DataFrame, bars: dict[str, pd.DataFrame], families) -> pd.DataFrame:
     """Add the named P8-Q5 families' columns to a build_table() frame (a copy; existing columns untouched)."""
     t = t.copy()
@@ -343,6 +364,8 @@ def add_feature_families(t: pd.DataFrame, bars: dict[str, pd.DataFrame], familie
             t = _family_rs(t, bars)
         elif f == "noise9":
             t = _noise9(t)
+        elif f == "cpi":
+            t = _cpi_calendar(t)
         else:
             raise ValueError(f"unknown feature family {f!r}; built: {sorted(FAMILY_FEATURES)}")
     return t
@@ -1217,7 +1240,7 @@ def self_test() -> int:
     assert 0 < len(td) < len(tab) and set(map(tuple, td[["symbol", "ts"]].to_numpy())) <= set(map(tuple, tab[["symbol", "ts"]].to_numpy()))
     assert purge_days_for(H) == PURGE_DAYS and purge_days_for(72) == 30 and purge_days_for(48) == 20
     # ---- P8-Q5 feature families: columns present, causal, deterministic
-    ff = add_feature_families(tab, bars, ["volregime", "familyrs", "noise9"])
+    ff = add_feature_families(tab, bars, ["volregime", "familyrs", "noise9", "cpi"])
     assert all(c in ff.columns for fam in FAMILY_FEATURES.values() for c in fam) and len(ff) == len(tab)
     assert ff["pool_vol_pctile"].dropna().between(0, 1).all() and ff["pool_vol_pctile"].notna().any()
     cut = ff.ts.sort_values().unique()[len(ff.ts.unique()) // 2]
