@@ -30,7 +30,10 @@ def _isolated_journal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_tradeify_goes_live_with_the_eth_sol_roster_at_half_percent():
     t = ACCOUNTS["tradeify_1"]
-    assert t["mode"] == "live"   # PR C go-live; PR B shipped dry_run
+    # PR C went live; 2026-11-29 (operator popup ~14:08Z, set-account-mode run 46271105680, "Set dry_run now"):
+    # the $10k eval looks breached (equity 9,391.16 vs the 9,400 floor), so tradeify_1 is dry_run. Every other
+    # field below is the roster as it stood and stays pinned. REVERT: set-account-mode tradeify_1 live.
+    assert t["mode"] == "dry_run"
     assert t["exchange"] == "breakout" and t["type"] == "prop" and t["account_class"] == "prop"
     # ict_scalp_xrp_15m dropped at go-live (operator 2026-10-03 "Drop it (Recommended)":
     # it fails its causal rebuild, #15603); XRPUSDT left the pull list with it.
@@ -203,7 +206,12 @@ def test_bare_prop_report_defaults_to_tradeify_1_with_breakout_1_dry_run(monkeyp
     from src.prop import telegram_report_handler as h
 
     monkeypatch.delenv("PROP_DEFAULT_ACCOUNT", raising=False)
-    assert h.default_prop_account() == "tradeify_1"
+    # 2026-11-29: tradeify_1 is dry_run too (operator popup ~14:08Z, run 46271105680). No manual-report prop
+    # account is live any more (velotrade_1 / breakout_2 are auto-executed and never count), so a bare
+    # report has no default: the handler asks the operator to name the account rather than guess.
+    assert h.default_prop_account() is None
+    monkeypatch.setenv("PROP_DEFAULT_ACCOUNT", "tradeify_1")
+    assert h.default_prop_account() == "tradeify_1"   # an explicit pin still wins
 
 
 def test_default_prop_account_rules(monkeypatch):
