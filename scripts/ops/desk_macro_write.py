@@ -20,6 +20,13 @@ Rules (spec section 2):
     watch_for[], catalyst_timing[], tighten_if[], exit_early_if[], do_not[], thesis_invalidated_by (watch_for non-empty; the other lists may be empty). watch_for / tighten_if /
     exit_early_if items are {signal, source_ids?, check?}; an optional check {kind: close_above|close_below|high_above|low_below,
     level} is machine-evaluated by desk_macro_outcomes on the replay window
+  - taxonomy (v1.2, row MACRO-BRIEF-TO-EXECUTION; operator 2026-11-29: "what kinds of trades there are and what the parameters
+    are, like how it's defining brackets, and like some sort of estimate for a time range ... what baseline time frame we're
+    checking against"): every trade's horizon class, expected time range and review baseline are DERIVED by taxonomy() from
+    horizon_bars / entry.good_till_bars (design docs/research/macro-brief-to-execution-2026-11-29.md section 2). An optional
+    trades[].review {baseline_timeframe: 4h|1d|1w, expected_bars {lo, hi}, entry_conditions[] ({signal, source_ids?, check?})}
+    overrides the derivation; when present it is validated (lo >= 1, hi <= good_till_bars + horizon_bars, a baseline no
+    finer than the class's own)
   - informs: leg exists in config/strategies.yaml; until > judged_at
   - events: class in the v1 taxonomy
   - packet: packet_path names the desk_macro_packet the brief was drafted from (scripts/ops/desk_macro_packet.py); its sha256 must
@@ -106,6 +113,62 @@ MGMT_TEXT = ("design", "expected_path", "thesis_invalidated_by")
 MGMT_LISTS = ("watch_for", "catalyst_timing", "tighten_if", "exit_early_if", "do_not")
 MGMT_NONEMPTY = ("watch_for",)   # the operator asked for "anything specific that they should look out for"
 CHECK_KINDS = ("close_above", "close_below", "high_above", "low_below")
+
+
+# Horizon classes (design section 2.1): (name, min horizon_bars, max horizon_bars or None, review baseline timeframe, what it is).
+HORIZON_CLASSES = (
+    ("tactical", 1, 3, "4h", "a catalyst trade: resolves within ~3 sessions; the entry conditions are re-checked on every closed 4h bar"),
+    ("swing", 4, 10, "1d", "a multi-day swing: re-checked on every daily close"),
+    ("position", 11, None, "1d", "a macro position: re-checked on every daily close, thesis re-read on every weekly close"),
+)
+BASELINE_ORDER = ("4h", "1d", "1w")
+
+
+def taxonomy(t: dict) -> dict:
+    """The trade's class, expected time range (bars of its timeframe) and review baseline. Derived; trades[].review overrides."""
+    p = t.get("proposal") or {}
+    h = int(p.get("horizon_bars") or 0)
+    gt = int((p.get("entry") or {}).get("good_till_bars") or 0)
+    cls = next((c for c in HORIZON_CLASSES if h >= c[1] and (c[2] is None or h <= c[2])), HORIZON_CLASSES[-1])
+    rv = t.get("review") or {}
+    exp = rv.get("expected_bars") or {"lo": 1, "hi": gt + h}
+    return {"horizon_class": cls[0], "class_meaning": cls[4], "timeframe": p.get("timeframe"), "horizon_bars": h,
+            "entry_valid_bars": gt, "expected_bars": {"lo": exp.get("lo"), "hi": exp.get("hi")},
+            "time_exit": f"close at the end of bar {h} after the fill if neither bracket hit",
+            "review_baseline": rv.get("baseline_timeframe") or cls[3],
+            "thesis_reread": "1w" if cls[0] == "position" else None,
+            "entry_conditions": rv.get("entry_conditions") or [],
+            "basis": "trades[].review" if rv else "derived from horizon_bars / entry.good_till_bars"}
+
+
+def review_problems(t: dict, tag: str, sids: set) -> list[str]:
+    rv = t.get("review")
+    if rv is None:
+        return []
+    if not isinstance(rv, dict):
+        return [f"{tag}.review: an object is required when present"]
+    out, tx = [], taxonomy(dict(t, review=None))
+    b = rv.get("baseline_timeframe")
+    if b is not None and (b not in BASELINE_ORDER or BASELINE_ORDER.index(b) < BASELINE_ORDER.index(tx["review_baseline"])):
+        out.append(f"{tag}.review.baseline_timeframe must be one of {BASELINE_ORDER} and no finer than the "
+                   f"{tx['horizon_class']} class's {tx['review_baseline']}")
+    e = rv.get("expected_bars")
+    if e is not None:
+        try:
+            lo, hi = int(e["lo"]), int(e["hi"])
+            ok = 1 <= lo <= hi <= tx["entry_valid_bars"] + tx["horizon_bars"]
+        except (KeyError, TypeError, ValueError):
+            ok = False
+        if not ok:
+            out.append(f"{tag}.review.expected_bars needs 1 <= lo <= hi <= good_till_bars + horizon_bars "
+                       f"({tx['entry_valid_bars'] + tx['horizon_bars']})")
+    ec = rv.get("entry_conditions")
+    if ec is not None and not isinstance(ec, list):
+        out.append(f"{tag}.review.entry_conditions: a list is required when present")
+    elif ec:
+        out += management_problems({"watch_for": ec, **{k: "x" for k in MGMT_TEXT},
+                                    **{k: [] for k in MGMT_LISTS if k != "watch_for"}}, tag + ".review(entry_conditions)", sids)
+    return out
 
 
 def management_problems(m, tag: str, sids: set) -> list[str]:
@@ -286,6 +349,7 @@ def trade_problems(t: dict, i: int, ev: dict, sids: set | None = None) -> list[s
         if not ok:
             out.append(f"{tag}: {p.get('symbol')} is not confirmed tradable as venue_class {p.get('venue_class')!r}: {basis}")
     out += management_problems(t.get("management"), tag, sids or set())
+    out += review_problems(t, tag, sids or set())
     if p.get("timeframe") != "1d":
         out.append(f"{tag}: timeframe must be 1d (a macro brief trades daily bars)")
     if not isinstance(p.get("horizon_bars"), int) or p["horizon_bars"] < 1:
@@ -447,11 +511,13 @@ def render(b: dict) -> str:
     L = [f"# Desk macro brief {b['brief_id']}", "", f"judged {b['judged_at']} · info cutoff {b['info_cutoff_at']} · {b['model']}", "",
          f"## Regime: {b['regime'].get('call')} (confidence {b['regime'].get('confidence')})", "", str(b["regime"].get("basis", "")), ""]
     if b["trades"]:
-        L += ["## Trades (shadow, advice-only)", "", "| symbol | side | entry | stop | tp (p_hit) | horizon | catalyst |", "|---|---|---|---|---|---|---|"]
+        L += ["## Trades (shadow, advice-only)", "", "| symbol | side | entry | stop | tp (p_hit) | horizon | class | expected | review on | catalyst |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
         for t in b["trades"]:
-            p = t["proposal"]
+            p, tx = t["proposal"], taxonomy(t)
             L.append(f"| {p['symbol']} | {p['side']} | {p['entry']['level']} | {p['stop']['level']} | {p['tp']['level']} ({p['tp']['p_hit']}) | "
-                     f"{p['horizon_bars']}d | {t['catalyst']} |")
+                     f"{p['horizon_bars']}d | {tx['horizon_class']} | {tx['expected_bars']['lo']}-{tx['expected_bars']['hi']} bars | "
+                     f"{tx['review_baseline']} | {t['catalyst']} |")
         for t in b["trades"]:
             m = t.get("management") or {}
             L += ["", f"### {t['proposal']['symbol']} {t['proposal']['side']}: management handoff (for live-trade-review)", "",
@@ -463,6 +529,9 @@ def render(b: dict) -> str:
             L += [f"- catalyst timing: {x}" for x in m.get("catalyst_timing") or []]
             L += [f"- do not: {x}" for x in m.get("do_not") or []]
             L.append(f"- thesis invalidated by: {m.get('thesis_invalidated_by')}")
+            for it in taxonomy(t)["entry_conditions"]:
+                ck = it.get("check")
+                L.append(f"- entry condition (still holds?): {it.get('signal')}" + (f" [check {ck['kind']} {ck['level']}]" if ck else ""))
     else:
         L += ["## Trades: none", "", str(b.get("no_trade_reason", ""))]
     if b.get("forecasts"):
@@ -656,6 +725,18 @@ def self_test() -> int:
             check("a correction superseding a NON-head brief is refused", False)
         except FileExistsError:
             check("a correction superseding a NON-head brief is refused", True)
+    tx = taxonomy(GOOD["trades"][0])
+    check("taxonomy: a 10-bar trade is a swing, reviewed on 1d", tx["horizon_class"] == "swing" and tx["review_baseline"] == "1d")
+    check("taxonomy: tactical <= 3 bars on 4h, position >= 11 with a weekly re-read",
+          taxonomy({"proposal": {"horizon_bars": 2}})["review_baseline"] == "4h"
+          and taxonomy({"proposal": {"horizon_bars": 20}})["thesis_reread"] == "1w")
+    check("a valid review block is accepted", not bad(lambda b: b["trades"][0].update(review={
+        "baseline_timeframe": "1w", "expected_bars": {"lo": 2, "hi": 8},
+        "entry_conditions": [{"signal": "close above SMA20", "check": {"kind": "close_above", "level": 90}}]})))
+    check("review.expected_bars beyond good_till + horizon is refused",
+          bad(lambda b: b["trades"][0].update(review={"expected_bars": {"lo": 1, "hi": 999}})))
+    check("a review baseline finer than the class's is refused",
+          bad(lambda b: b["trades"][0].update(review={"baseline_timeframe": "4h"})))
     real_legs = desk_universe()[1]
     check("the real roster loads (informs[] legs)", "claude_desk" in real_legs)
     print("SELF-TEST " + ("PASS" if ok else "FAIL"))
