@@ -254,7 +254,7 @@ def build_trades(corpora: List[Tuple[str, dict, List[dict]]], *, action: str, tr
                         act[T] = v
             recs.append({"leg": leg, "key": f"{leg}#{i}", "entry_time": str(t["entry_time"]),
                          "exit_time": str(t["exit_time"]), "net_r": float(t["net_r"]), "mfe_r": t.get("mfe_r"),
-                         "n_bars": last, "act": act, "at": at})
+                         "n_bars": last, "act": act, "at": at, "ctx": (t, path, atr_r)})
     return recs, excluded
 
 
