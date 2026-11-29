@@ -28,11 +28,14 @@ Every test order is Sim101 only. The laptop refuses any other account locally.
 
 ## Findings
 
-- **R2b rejected; cause UNKNOWN until NT8's reject text is read.** The laptop broker has been asked for it (manager, inbox T062), and also to carry NT8's reason text in REJECTED results. The VM needs no change for that: `record_results` stores the whole RESULT line, so an added `reason` field is kept. Candidate causes, most likely first:
-  1. **No market data for MES 12-26 on the Sim101 connection.** This matches the signature of the 13:48Z reject ("no market data", seen when CME was closed): SUBMITTED, then REJECTED about 20 s later. CME Globex reopened at 23:00Z (17:00 CT), so this would mean the NT8 data connection was not live or not subscribed for this instrument at 23:09Z. It is the first thing to check (NT8 Connections / Control Center log).
-  2. **Contract month.** The VM resolver names `MES 12-26`, which is valid until the 2026-12-18 expiry and matched the laptop's own Sim101 tests. If NT8's instrument list or merge policy points to `MES 03-27` instead, an order on 12-26 can still need its own data subscription.
-  3. **A price-distance check on a far-from-market limit.** 5000 sits well below MES. CME price-banding and NT8's own simulator usually accept a resting limit far from the market, but an account-level risk template can reject one. Re-test closer, with a limit about 2% below the last price.
-  4. **OIF field order: ruled out.** The line `PLACE;Sim101;MES 12-26;BUY;1;LIMIT;5000.0;0;DAY;;NTBRT2-E;;` matches NT8's documented `PLACE;ACCOUNT;INSTRUMENT;ACTION;QTY;ORDER TYPE;LIMIT;STOP;TIF;OCO;ORDER ID;STRATEGY;STRATEGY ID`. NT8 also accepted it far enough to report SUBMITTED.
+- **R2b rejected. Cause CONFIRMED: no market data.** NT8 log at 23:09:47Z (laptop broker, inbox T062): `Native error='There is no market data available to drive the simulation engine.'`
+  - The operator's NT8 user has **no market-data entitlement** (`User2MarketDataEntitlement` is empty).
+  - Sim101 runs on the `Simulation` connection, which has no feed behind it.
+  - NTBRT1 and every earlier laptop test were rejected the same way. So the plumbing run's REJECTED at 17:41Z had this cause too, not only "CME closed".
+  - The other candidates (contract month, price distance) are not needed to explain it. The OIF field order matched NT8's documented PLACE format and NT8 reported SUBMITTED, so it was never the cause.
+  - **Fix chosen by the operator (popup ~23:15Z): "Simulated feed now".** The broker connects NT8's Simulated Data Feed (inbox T063) and reports the simulated MES price. `NTBRT3` then rests a limit about 2% below that price, so it should read back WORKING, and then CANCELLED after the cancel (R2b/R3 re-run).
+  - **Real money will need a real feed:** a live 1753042 account needs a market-data entitlement on the operator's NinjaTrader account. That is the operator's purchase or setup, recorded here as a fact, not a gate.
+- **The laptop now carries NT8's reject text** in the RESULT detail (executor restarted 23:12:57Z). The VM stores the whole line, so the reason is now visible in `nt8_results.raw`.
 - **Bridge gap found (filed on `NT8-JOURNAL-RECONCILE`):** an ENTRY that reads back REJECTED retires its held legs, but it does **not** raise a needs-attention row. Only REFUSED/ERROR events and exit-leg rejects do. So a rejected entry shows only in `read_back`. That should be an `entry_rejected` attention row carrying the RESULT line.
 
 - **`result_for_unknown_id` × 2 (N1, N2).** These are the laptop's pre-bridge local test results from about 15:00Z, re-posted on its first upload. Stored and flagged as designed (needs-attention), and harmless. The laptop is being told to skip pre-bridge history (manager, 17:42Z).
