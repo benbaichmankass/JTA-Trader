@@ -55,6 +55,8 @@ def test_registry_roster_is_exactly_turtle_soup_and_vwap():
         "avax_pullback_2h",
         # the trading desk's leg (2026-10-27, DESK-17, Tier-3) — execution: shadow on bybit_1:
         "claude_desk",
+        # the desk's real-money alias leg (2026-11-29, MACRO-REAL-MONEY-ROUTE, Tier-3):
+        "claude_desk_macro",
         # the E4 OI-shock leg (2026-10-30, E4-DEMO-LEG, Tier-3) — execution: live on bybit_1 demo:
         "e4_oi_shock_1h",
         "eth_pullback_2h",

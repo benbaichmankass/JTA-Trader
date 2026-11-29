@@ -151,6 +151,7 @@ def test_run_checks_strategies_match_roster():
     # shadow on bybit_1; emits only accepted desk proposals.
     assert names == {
         "claude_desk",
+        "claude_desk_macro",  # 2026-11-29 MACRO-REAL-MONEY-ROUTE (Tier-3): the desk's real-money alias leg
         "e4_oi_shock_1h",  # 2026-10-30 E4-DEMO-LEG (Tier-3): the E4 OI-shock leg, bybit_1 demo
         "ml_entry",  # 2026-11-01 ML-ENTRY-LIVE-ADAPTER (Tier-3 held PR #22079): the ML ENTRY decision model leg
         "ml_entry_eq",  # 2026-11-06 ML-ENTRY-ALL-ACCOUNTS (#23715): equity-native ENTRY, alpaca_paper only

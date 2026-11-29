@@ -24,7 +24,9 @@ def test_money_legs_are_exactly_production_or_prop_and_every_one_has_a_family():
     assert all(t[lg]["status"] != ss.INACTIVE for lg in legs)
     fams = s1.money_families()
     assert sorted(lg for v in fams.values() for lg in v) == sorted(legs)      # every leg in exactly one family
-    assert all(f.rsplit("_", 1)[-1] == legs[v[0]]["timeframe"] for f, v in fams.items())  # key carries config tf
+    # .get: a desk leg (claude_desk_macro, MACRO-REAL-MONEY-ROUTE 2026-11-29) has no candle timeframe -- its brackets are each
+    # proposal's own -- so its family key is "None_None", the same unrouted/unknown shape family_of() builds.
+    assert all(f.rsplit("_", 1)[-1] == str(legs[v[0]].get("timeframe")) for f, v in fams.items())  # key carries config tf
 
 
 def test_timeframe_label_regression_and_cost_gap_are_not_covered():
