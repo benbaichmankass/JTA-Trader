@@ -1255,6 +1255,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/research/tradeify-feed-trip-2026-10-07.md` | evidence | unknown | — | 2026-10-07 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/tradeify-futures-frontier-2026-11-12.md` | evidence | unknown | — | 2026-11-12 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/tradeify-perps-scoping-2026-11-23.md` | evidence | unknown | — | 2026-11-23 | `dir:research-is-measurement / not-assessed` | — |
+| `docs/research/tradeify-replace-247-or-perps-2026-11-29.md` | evidence | unknown | — | 2026-11-29 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/tradeify-platforms-2026-10-15.md` | evidence | unknown | — | 2026-10-15 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/tradeify-portfolio-feasibility-2026-09-30.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/trail-ratchet-audit-2026-10-31/RESULT.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
