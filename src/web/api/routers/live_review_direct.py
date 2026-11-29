@@ -162,7 +162,7 @@ def list_trade_approvals(state: Optional[str] = None, _session: dict = Depends(r
     for a in asks[:200]:                     # a one-line description for every kind (trade, ops_job, macro_entry)
         try:
             out.append(dict(a, text=trade_approvals._action_text(a)))
-        except Exception:  # noqa: BLE001 -- an old or partial ask still lists, without text
+        except (KeyError, TypeError, ValueError):  # an old or partial ask still lists, without text
             out.append(a)
     return {"readState": "read", "count": len(asks), "asks": out}
 
