@@ -1,0 +1,3069 @@
+{
+ "schema_version": 1,
+ "research_unit": "RQ-20261129-a4c1-01",
+ "read_state": "measured",
+ "verdict": "pass",
+ "note": "exit_now judge (net): head +0.0494 R/trade >= 0.02 and > control q0.99 -0.0000, folds 5/5",
+ "n": 18110,
+ "population": "BACKTEST-SOURCE ROWS ONLY (rebuilt in-run from Binance USD-M perp 2h candles (metis-research-candles, else data.binance.vision); no journal trades) -- OOS harness trades of ['ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h', 'ada_pullback_2h'] (2h), 5-fold sequential walk-forward on POOLED entry times, one head per target retrained per fold on pooled rows.jsonl (n 429961) bar_t <= fold start - 7.0 d; paired per-trade replayed R vs the holding_pays champion",
+ "decision_rule": {
+  "id": "RULE-RQ20261129-A4C1-01-PULLBACK-CLOSE-CONFIRM",
+  "registered_at": "2026-11-29",
+  "registered_before_run": true
+ },
+ "measurement": {
+  "judge": {
+   "verdict": "fail",
+   "chosen": null,
+   "why": "every arm's deflated CI upper bound < +0.01 R/trade",
+   "arms": {
+    "holding_pays_neg25": {
+     "n": 18110,
+     "mean": 0.00471,
+     "se": 0.0026,
+     "ci": [
+      -0.00038,
+      0.0098
+     ],
+     "z": 1.96
+    }
+   }
+  },
+  "arm_dr_vs_hold_context": {
+   "holding_pays": {
+    "n": 18110,
+    "mean": 0.05677,
+    "se": 0.00329,
+    "ci": [
+     0.05032,
+     0.06323
+    ],
+    "z": 1.96
+   },
+   "holding_pays_neg25": {
+    "n": 18110,
+    "mean": 0.06148,
+    "se": 0.00243,
+    "ci": [
+     0.05671,
+     0.06625
+    ],
+    "z": 1.96
+   }
+  },
+  "fired": {
+   "holding_pays": 10759,
+   "holding_pays_neg25": 3449
+  },
+  "target_coverage": {
+   "holding_pays_neg25": 1.0
+  },
+  "arm_features": {
+   "holding_pays": [
+    "age_bars",
+    "open_r",
+    "mfe_r",
+    "mae_r",
+    "giveback_r",
+    "chop_frac_so_far",
+    "stagnation_run",
+    "dist_to_stop_r",
+    "vol_ratio_vs_entry",
+    "atr_ratio_vs_entry",
+    "donchian_mid_dist_atr",
+    "hour_of_day",
+    "dayofweek",
+    "is_long"
+   ],
+   "holding_pays_neg25": [
+    "age_bars",
+    "open_r",
+    "mfe_r",
+    "mae_r",
+    "giveback_r",
+    "chop_frac_so_far",
+    "stagnation_run",
+    "dist_to_stop_r",
+    "vol_ratio_vs_entry",
+    "atr_ratio_vs_entry",
+    "donchian_mid_dist_atr",
+    "hour_of_day",
+    "dayofweek",
+    "is_long"
+   ]
+  },
+  "peak_is_in_source": null,
+  "cost_basis": {
+   "RENUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "RSRUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ALPHAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "AXSUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BELUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "CTKUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "CVCUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "OCEANUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ZENUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "1INCHUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "GRTUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "SKLUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ANKRUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "CHZUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "SANDUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "LITUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "REEFUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "RVNUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "SFPUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "UNFIUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ALICEUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "CELRUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "CHRUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "COTIUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "DENTUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "HBARUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "HOTUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "LINAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "MANAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "MTLUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ONEUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "STMXUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "XEMUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "DGBUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "NKNUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "OGNUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "SCUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "1000SHIBUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BAKEUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ICPUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "BTCDOMUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "GTCUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "TLMUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ATAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "C98USDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "IOTXUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "MASKUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "RAYUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "1000XECUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ARUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "CELOUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "DYDXUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "GALAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ARPAUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "CTSIUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "KLAYUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ENSUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "LPTUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "PEOPLEUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   },
+   "ROSEUSDT": {
+    "fee_bps_roundtrip": 7.5,
+    "slippage_bps_roundtrip": 3.0,
+    "funding_bps_per_window": 1.0,
+    "funding_window_hours": 8.0
+   }
+  },
+  "lookback": 500,
+  "rows_by_symbol": {
+   "RENUSDT": 5650,
+   "RSRUSDT": 8229,
+   "ALPHAUSDT": 6608,
+   "AXSUSDT": 8054,
+   "BELUSDT": 8454,
+   "CTKUSDT": 6490,
+   "CVCUSDT": 5100,
+   "OCEANUSDT": 4850,
+   "ZENUSDT": 8247,
+   "1INCHUSDT": 8252,
+   "GRTUSDT": 8507,
+   "SKLUSDT": 7942,
+   "ANKRUSDT": 9896,
+   "CHZUSDT": 8688,
+   "SANDUSDT": 8081,
+   "LITUSDT": 6008,
+   "REEFUSDT": 5646,
+   "RVNUSDT": 9246,
+   "SFPUSDT": 7205,
+   "UNFIUSDT": 4598,
+   "ALICEUSDT": 8231,
+   "CELRUSDT": 7956,
+   "CHRUSDT": 7796,
+   "COTIUSDT": 7376,
+   "DENTUSDT": 7978,
+   "HBARUSDT": 8713,
+   "HOTUSDT": 9095,
+   "LINAUSDT": 4908,
+   "MANAUSDT": 9311,
+   "MTLUSDT": 8307,
+   "ONEUSDT": 7433,
+   "STMXUSDT": 5371,
+   "XEMUSDT": 5673,
+   "DGBUSDT": 4778,
+   "NKNUSDT": 6812,
+   "OGNUSDT": 7409,
+   "SCUSDT": 1481,
+   "1000SHIBUSDT": 9463,
+   "BAKEUSDT": 6312,
+   "ICPUSDT": 7307,
+   "BTCDOMUSDT": 9567,
+   "GTCUSDT": 7893,
+   "TLMUSDT": 7524,
+   "ATAUSDT": 6617,
+   "C98USDT": 8178,
+   "IOTXUSDT": 7379,
+   "MASKUSDT": 6611,
+   "RAYUSDT": 2012,
+   "1000XECUSDT": 9146,
+   "ARUSDT": 7376,
+   "CELOUSDT": 7351,
+   "DYDXUSDT": 6975,
+   "GALAUSDT": 7335,
+   "ARPAUSDT": 7582,
+   "CTSIUSDT": 7573,
+   "KLAYUSDT": 4902,
+   "ENSUSDT": 7184,
+   "LPTUSDT": 7382,
+   "PEOPLEUSDT": 6798,
+   "ROSEUSDT": 7115
+  },
+  "excluded_train_symbols": [],
+  "train_rows_after_exclusion": 429961,
+  "z": 1.96,
+  "pass_dr": 0.02,
+  "legs": [
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "RENUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/RENUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26841
+    },
+    "read_state": "pooled",
+    "n_total_trades": 325
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "RSRUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/RSRUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26709
+    },
+    "read_state": "pooled",
+    "n_total_trades": 445
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ALPHAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ALPHAUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26349
+    },
+    "read_state": "pooled",
+    "n_total_trades": 343
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "AXSUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/AXSUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26385
+    },
+    "read_state": "pooled",
+    "n_total_trades": 452
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "BELUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/BELUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26409
+    },
+    "read_state": "pooled",
+    "n_total_trades": 434
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CTKUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/CTKUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26392
+    },
+    "read_state": "pooled",
+    "n_total_trades": 348
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CVCUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/CVCUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26489
+    },
+    "read_state": "pooled",
+    "n_total_trades": 285
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "OCEANUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/OCEANUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26529
+    },
+    "read_state": "pooled",
+    "n_total_trades": 285
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ZENUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ZENUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26277
+    },
+    "read_state": "pooled",
+    "n_total_trades": 472
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "1INCHUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/1INCHUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25963
+    },
+    "read_state": "pooled",
+    "n_total_trades": 418
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "GRTUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/GRTUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25977
+    },
+    "read_state": "pooled",
+    "n_total_trades": 437
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "SKLUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/SKLUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 26109
+    },
+    "read_state": "pooled",
+    "n_total_trades": 433
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ANKRUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ANKRUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25581
+    },
+    "read_state": "pooled",
+    "n_total_trades": 438
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CHZUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/CHZUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25641
+    },
+    "read_state": "pooled",
+    "n_total_trades": 456
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "SANDUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/SANDUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25533
+    },
+    "read_state": "pooled",
+    "n_total_trades": 444
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "LITUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/LITUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25237
+    },
+    "read_state": "pooled",
+    "n_total_trades": 355
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "REEFUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/REEFUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25257
+    },
+    "read_state": "pooled",
+    "n_total_trades": 322
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "RVNUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/RVNUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25185
+    },
+    "read_state": "pooled",
+    "n_total_trades": 410
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "SFPUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/SFPUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25233
+    },
+    "read_state": "pooled",
+    "n_total_trades": 371
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "UNFIUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/UNFIUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25233
+    },
+    "read_state": "pooled",
+    "n_total_trades": 285
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ALICEUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ALICEUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24995
+    },
+    "read_state": "pooled",
+    "n_total_trades": 437
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CELRUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/CELRUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24837
+    },
+    "read_state": "pooled",
+    "n_total_trades": 395
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CHRUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/CHRUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25041
+    },
+    "read_state": "pooled",
+    "n_total_trades": 420
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "COTIUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/COTIUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25065
+    },
+    "read_state": "pooled",
+    "n_total_trades": 408
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "DENTUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/DENTUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24898
+    },
+    "read_state": "pooled",
+    "n_total_trades": 395
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "HBARUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/HBARUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24921
+    },
+    "read_state": "pooled",
+    "n_total_trades": 391
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "HOTUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/HOTUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24765
+    },
+    "read_state": "pooled",
+    "n_total_trades": 401
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "LINAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/LINAUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24897
+    },
+    "read_state": "pooled",
+    "n_total_trades": 301
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "MANAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/MANAUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24945
+    },
+    "read_state": "pooled",
+    "n_total_trades": 383
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "MTLUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/MTLUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24813
+    },
+    "read_state": "pooled",
+    "n_total_trades": 416
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ONEUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ONEUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24909
+    },
+    "read_state": "pooled",
+    "n_total_trades": 408
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "STMXUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/STMXUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24921
+    },
+    "read_state": "pooled",
+    "n_total_trades": 302
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "XEMUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/XEMUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 25089
+    },
+    "read_state": "pooled",
+    "n_total_trades": 279
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "DGBUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/DGBUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24563
+    },
+    "read_state": "pooled",
+    "n_total_trades": 224
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "NKNUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/NKNUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24705
+    },
+    "read_state": "pooled",
+    "n_total_trades": 349
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "OGNUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/OGNUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24741
+    },
+    "read_state": "pooled",
+    "n_total_trades": 386
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "SCUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/SCUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24669
+    },
+    "read_state": "pooled",
+    "n_total_trades": 83
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "1000SHIBUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/1000SHIBUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24328
+    },
+    "read_state": "pooled",
+    "n_total_trades": 430
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "BAKEUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/BAKEUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24225
+    },
+    "read_state": "pooled",
+    "n_total_trades": 343
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ICPUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ICPUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 24010
+    },
+    "read_state": "pooled",
+    "n_total_trades": 373
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "BTCDOMUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/BTCDOMUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 23831
+    },
+    "read_state": "pooled",
+    "n_total_trades": 307
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "GTCUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/GTCUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 23891
+    },
+    "read_state": "pooled",
+    "n_total_trades": 394
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "TLMUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/TLMUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 23177
+    },
+    "read_state": "pooled",
+    "n_total_trades": 391
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ATAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ATAUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22979
+    },
+    "read_state": "pooled",
+    "n_total_trades": 331
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "C98USDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/C98USDT_2h.csv",
+     "resampled_to": null,
+     "bars": 23063
+    },
+    "read_state": "pooled",
+    "n_total_trades": 382
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "IOTXUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/IOTXUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 23207
+    },
+    "read_state": "pooled",
+    "n_total_trades": 377
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "MASKUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/MASKUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22967
+    },
+    "read_state": "pooled",
+    "n_total_trades": 366
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "RAYUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/RAYUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 23111
+    },
+    "read_state": "pooled",
+    "n_total_trades": 91
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "1000XECUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/1000XECUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22775
+    },
+    "read_state": "pooled",
+    "n_total_trades": 387
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ARUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ARUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22643
+    },
+    "read_state": "pooled",
+    "n_total_trades": 363
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CELOUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/CELOUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22655
+    },
+    "read_state": "pooled",
+    "n_total_trades": 363
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "DYDXUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/DYDXUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22859
+    },
+    "read_state": "pooled",
+    "n_total_trades": 371
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "GALAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/GALAUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22763
+    },
+    "read_state": "pooled",
+    "n_total_trades": 380
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ARPAUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ARPAUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22391
+    },
+    "read_state": "pooled",
+    "n_total_trades": 344
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CTSIUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/CTSIUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22307
+    },
+    "read_state": "pooled",
+    "n_total_trades": 367
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "KLAYUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/KLAYUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22475
+    },
+    "read_state": "pooled",
+    "n_total_trades": 211
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ENSUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ENSUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 21887
+    },
+    "read_state": "pooled",
+    "n_total_trades": 344
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "LPTUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/LPTUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 22115
+    },
+    "read_state": "pooled",
+    "n_total_trades": 354
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "PEOPLEUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/PEOPLEUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 21538
+    },
+    "read_state": "pooled",
+    "n_total_trades": 377
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ROSEUSDT",
+    "candle_source": {
+     "path": "/tmp/exithead_kaggle_4vch_gc_/candles/ROSEUSDT_2h.csv",
+     "resampled_to": null,
+     "bars": 21455
+    },
+    "read_state": "pooled",
+    "n_total_trades": 352
+   },
+   {
+    "leg": "POOLED",
+    "symbol": "*",
+    "read_state": "measured",
+    "n_total_trades": 21734,
+    "block_n": 3622,
+    "folds": [
+     {
+      "fold_index": 1,
+      "n_test_trades": 3622,
+      "train_rows_n": 48368,
+      "test_symbols": 60,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 1999,
+       "holding_pays_neg25": 722
+      }
+     },
+     {
+      "fold_index": 2,
+      "n_test_trades": 3622,
+      "train_rows_n": 112469,
+      "test_symbols": 59,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 2125,
+       "holding_pays_neg25": 657
+      }
+     },
+     {
+      "fold_index": 3,
+      "n_test_trades": 3622,
+      "train_rows_n": 200315,
+      "test_symbols": 57,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 2066,
+       "holding_pays_neg25": 671
+      }
+     },
+     {
+      "fold_index": 4,
+      "n_test_trades": 3622,
+      "train_rows_n": 272057,
+      "test_symbols": 56,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 2323,
+       "holding_pays_neg25": 666
+      }
+     },
+     {
+      "fold_index": 5,
+      "n_test_trades": 3622,
+      "train_rows_n": 342998,
+      "test_symbols": 49,
+      "read_state": "measured",
+      "arms_trained": [
+       "holding_pays",
+       "holding_pays_neg25"
+      ],
+      "n_fired": {
+       "holding_pays": 2246,
+       "holding_pays_neg25": 733
+      }
+     }
+    ],
+    "random_control": {
+     "n_oos": 18110,
+     "draws": 500,
+     "head_mean_dr_per_trade": 0.05677,
+     "control_p50": -0.01308,
+     "control_p95": -0.0051,
+     "head_beats_share": 1.0,
+     "control_quantiles": {
+      "0.95": -0.0051,
+      "0.975": -0.00295,
+      "0.99": -0.00049
+     },
+     "folds_positive": {
+      "positive": 5,
+      "folds": 5
+     },
+     "design": "causal: per fold, matched count of trades closed at an age drawn from the head's fold-level close ages; a trade shorter than the age keeps its declared exit",
+     "action_mode": "close",
+     "head_arm": "holding_pays",
+     "net": {
+      "n_oos": 18110,
+      "draws": 500,
+      "head_mean_net_dr_per_trade": 0.04938,
+      "control_p50": -0.01285,
+      "control_p95": -0.00483,
+      "head_beats_share": 1.0,
+      "head_fire_share": 0.5941,
+      "control_quantiles": {
+       "0.95": -0.00483,
+       "0.975": -0.0025,
+       "0.99": -4e-05
+      },
+      "folds_positive": {
+       "positive": 5,
+       "folds": 5
+      },
+      "mean_cost_baseline_r": 0.04529,
+      "mean_cost_head_r": 0.05269,
+      "descriptive_robustness": {
+       "n": 18110,
+       "mean": 0.04938,
+       "median": 0.0,
+       "trimmed5_mean": 0.07478,
+       "winsor1_mean": 0.05614,
+       "fired_n": 10759,
+       "fired_mean": 0.08312,
+       "top1pct_share_of_total": -0.7104,
+       "share_trades_positive": 0.4452,
+       "share_trades_negative": 0.1489
+      },
+      "head_close_extra_bps": 5.0,
+      "bar_hours": 2.0,
+      "cost_basis": {
+       "1000SHIBUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "1000XECUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "1INCHUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ALICEUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ALPHAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ANKRUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ARPAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ARUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ATAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "AXSUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BAKEUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BELUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "BTCDOMUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "C98USDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "CELOUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "CELRUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "CHRUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "CHZUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "COTIUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "CTKUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "CTSIUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "CVCUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "DENTUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "DGBUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "DYDXUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ENSUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "GALAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "GRTUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "GTCUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "HBARUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "HOTUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ICPUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "IOTXUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "KLAYUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "LINAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "LITUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "LPTUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "MANAUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "MASKUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "MTLUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "NKNUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "OCEANUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "OGNUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ONEUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "PEOPLEUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "RAYUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "REEFUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "RENUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ROSEUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "RSRUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "RVNUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "SANDUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "SCUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "SFPUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "SKLUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "STMXUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "TLMUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "UNFIUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "XEMUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       },
+       "ZENUSDT": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0,
+        "funding_window_hours": 8.0
+       }
+      }
+     }
+    }
+   }
+  ],
+  "rows_source": "harness_only (backtest-source rows; NO journal trades: nothing OURS is read or published)",
+  "published_shard_spans": {
+   "RENUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26841,
+    "first_ts": "2020-10-13T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "RSRUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26709,
+    "first_ts": "2020-10-19T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ALPHAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26349,
+    "first_ts": "2020-11-23T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "AXSUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26385,
+    "first_ts": "2020-11-20T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BELUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26409,
+    "first_ts": "2020-11-18T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "CTKUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26392,
+    "first_ts": "2020-11-19T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "CVCUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26489,
+    "first_ts": "2020-11-11T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "OCEANUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26529,
+    "first_ts": "2020-11-03T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ZENUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26277,
+    "first_ts": "2020-11-24T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "1INCHUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25963,
+    "first_ts": "2020-12-25T10:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "GRTUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25977,
+    "first_ts": "2020-12-19T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "SKLUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 26109,
+    "first_ts": "2020-12-08T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ANKRUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25581,
+    "first_ts": "2021-01-26T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "CHZUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25641,
+    "first_ts": "2021-01-21T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "SANDUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25533,
+    "first_ts": "2021-01-25T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "LITUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25237,
+    "first_ts": "2021-02-18T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "REEFUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25257,
+    "first_ts": "2021-02-22T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "RVNUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25185,
+    "first_ts": "2021-02-23T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "SFPUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25233,
+    "first_ts": "2021-02-24T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "UNFIUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25233,
+    "first_ts": "2021-02-19T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ALICEUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24995,
+    "first_ts": "2021-03-16T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "CELRUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24837,
+    "first_ts": "2021-03-29T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "CHRUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25041,
+    "first_ts": "2021-03-12T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "COTIUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25065,
+    "first_ts": "2021-03-10T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "DENTUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24898,
+    "first_ts": "2021-03-24T04:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "HBARUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24921,
+    "first_ts": "2021-03-17T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "HOTUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24765,
+    "first_ts": "2021-03-30T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "LINAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24897,
+    "first_ts": "2021-03-19T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "MANAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24945,
+    "first_ts": "2021-03-15T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "MTLUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24813,
+    "first_ts": "2021-03-31T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ONEUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24909,
+    "first_ts": "2021-03-18T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "STMXUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24921,
+    "first_ts": "2021-03-22T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "XEMUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 25089,
+    "first_ts": "2021-03-03T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "DGBUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24563,
+    "first_ts": "2021-04-21T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "NKNUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24705,
+    "first_ts": "2021-04-09T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "OGNUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24741,
+    "first_ts": "2021-04-01T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "SCUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24669,
+    "first_ts": "2021-04-12T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "1000SHIBUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24328,
+    "first_ts": "2021-05-10T16:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BAKEUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24225,
+    "first_ts": "2021-05-19T06:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ICPUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 24010,
+    "first_ts": "2021-05-11T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "BTCDOMUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 23831,
+    "first_ts": "2021-06-21T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "GTCUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 23891,
+    "first_ts": "2021-06-11T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "TLMUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 23177,
+    "first_ts": "2021-07-16T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ATAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22979,
+    "first_ts": "2021-08-31T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "C98USDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 23063,
+    "first_ts": "2021-08-24T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "IOTXUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 23207,
+    "first_ts": "2021-08-12T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "MASKUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22967,
+    "first_ts": "2021-08-27T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "RAYUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 23111,
+    "first_ts": "2021-08-20T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "1000XECUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22775,
+    "first_ts": "2021-09-17T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ARUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22643,
+    "first_ts": "2021-09-28T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "CELOUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22655,
+    "first_ts": "2021-09-27T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "DYDXUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22859,
+    "first_ts": "2021-09-10T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "GALAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22763,
+    "first_ts": "2021-09-18T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ARPAUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22391,
+    "first_ts": "2021-10-19T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "CTSIUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22307,
+    "first_ts": "2021-10-26T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "KLAYUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22475,
+    "first_ts": "2021-10-12T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ENSUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 21887,
+    "first_ts": "2021-11-30T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "LPTUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 22115,
+    "first_ts": "2021-11-11T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "PEOPLEUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 21538,
+    "first_ts": "2021-12-24T04:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   },
+   "ROSEUSDT": {
+    "source": "candle_dataset (metis-research-candles) else binance_vision",
+    "read_state": "measured",
+    "bars": 21455,
+    "first_ts": "2021-12-31T02:00:00Z",
+    "last_ts": "2026-11-27T22:00:00Z",
+    "has_volume": true,
+    "served_by": "binance_vision",
+    "dataset_miss": "feed not in the mounted dataset"
+   }
+  },
+  "harness_legs": [
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "RENUSDT",
+    "read_state": "measured",
+    "n_trades": 325,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "RSRUSDT",
+    "read_state": "measured",
+    "n_trades": 445,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ALPHAUSDT",
+    "read_state": "measured",
+    "n_trades": 343,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "AXSUSDT",
+    "read_state": "measured",
+    "n_trades": 452,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "BELUSDT",
+    "read_state": "measured",
+    "n_trades": 434,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CTKUSDT",
+    "read_state": "measured",
+    "n_trades": 348,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CVCUSDT",
+    "read_state": "measured",
+    "n_trades": 285,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "OCEANUSDT",
+    "read_state": "measured",
+    "n_trades": 285,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ZENUSDT",
+    "read_state": "measured",
+    "n_trades": 472,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "1INCHUSDT",
+    "read_state": "measured",
+    "n_trades": 418,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "GRTUSDT",
+    "read_state": "measured",
+    "n_trades": 437,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "SKLUSDT",
+    "read_state": "measured",
+    "n_trades": 433,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ANKRUSDT",
+    "read_state": "measured",
+    "n_trades": 438,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CHZUSDT",
+    "read_state": "measured",
+    "n_trades": 456,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "SANDUSDT",
+    "read_state": "measured",
+    "n_trades": 444,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "LITUSDT",
+    "read_state": "measured",
+    "n_trades": 355,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "REEFUSDT",
+    "read_state": "measured",
+    "n_trades": 322,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "RVNUSDT",
+    "read_state": "measured",
+    "n_trades": 410,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "SFPUSDT",
+    "read_state": "measured",
+    "n_trades": 371,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "UNFIUSDT",
+    "read_state": "measured",
+    "n_trades": 285,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ALICEUSDT",
+    "read_state": "measured",
+    "n_trades": 437,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CELRUSDT",
+    "read_state": "measured",
+    "n_trades": 395,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CHRUSDT",
+    "read_state": "measured",
+    "n_trades": 420,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "COTIUSDT",
+    "read_state": "measured",
+    "n_trades": 408,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "DENTUSDT",
+    "read_state": "measured",
+    "n_trades": 395,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "HBARUSDT",
+    "read_state": "measured",
+    "n_trades": 391,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "HOTUSDT",
+    "read_state": "measured",
+    "n_trades": 401,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "LINAUSDT",
+    "read_state": "measured",
+    "n_trades": 301,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "MANAUSDT",
+    "read_state": "measured",
+    "n_trades": 383,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "MTLUSDT",
+    "read_state": "measured",
+    "n_trades": 416,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ONEUSDT",
+    "read_state": "measured",
+    "n_trades": 408,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "STMXUSDT",
+    "read_state": "measured",
+    "n_trades": 302,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "XEMUSDT",
+    "read_state": "measured",
+    "n_trades": 279,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "DGBUSDT",
+    "read_state": "measured",
+    "n_trades": 224,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "NKNUSDT",
+    "read_state": "measured",
+    "n_trades": 349,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "OGNUSDT",
+    "read_state": "measured",
+    "n_trades": 386,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "SCUSDT",
+    "read_state": "measured",
+    "n_trades": 83,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "1000SHIBUSDT",
+    "read_state": "measured",
+    "n_trades": 430,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "BAKEUSDT",
+    "read_state": "measured",
+    "n_trades": 343,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ICPUSDT",
+    "read_state": "measured",
+    "n_trades": 373,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "BTCDOMUSDT",
+    "read_state": "measured",
+    "n_trades": 307,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "GTCUSDT",
+    "read_state": "measured",
+    "n_trades": 394,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "TLMUSDT",
+    "read_state": "measured",
+    "n_trades": 391,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ATAUSDT",
+    "read_state": "measured",
+    "n_trades": 331,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "C98USDT",
+    "read_state": "measured",
+    "n_trades": 382,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "IOTXUSDT",
+    "read_state": "measured",
+    "n_trades": 377,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "MASKUSDT",
+    "read_state": "measured",
+    "n_trades": 366,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "RAYUSDT",
+    "read_state": "measured",
+    "n_trades": 91,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "1000XECUSDT",
+    "read_state": "measured",
+    "n_trades": 387,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ARUSDT",
+    "read_state": "measured",
+    "n_trades": 363,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CELOUSDT",
+    "read_state": "measured",
+    "n_trades": 363,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "DYDXUSDT",
+    "read_state": "measured",
+    "n_trades": 371,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "GALAUSDT",
+    "read_state": "measured",
+    "n_trades": 380,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ARPAUSDT",
+    "read_state": "measured",
+    "n_trades": 344,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "CTSIUSDT",
+    "read_state": "measured",
+    "n_trades": 367,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "KLAYUSDT",
+    "read_state": "measured",
+    "n_trades": 211,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ENSUSDT",
+    "read_state": "measured",
+    "n_trades": 344,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "LPTUSDT",
+    "read_state": "measured",
+    "n_trades": 354,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "PEOPLEUSDT",
+    "read_state": "measured",
+    "n_trades": 377,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   },
+   {
+    "leg": "ada_pullback_2h",
+    "symbol": "ROSEUSDT",
+    "read_state": "measured",
+    "n_trades": 352,
+    "cost_basis": {
+     "source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"
+    },
+    "family": "pullback",
+    "faithful": true,
+    "omitted_levers": []
+   }
+  ],
+  "rows_build": {
+   "rc": 0,
+   "rows_path": "/tmp/exithead_kaggle_4vch_gc_/rows/pullback/rows.jsonl",
+   "rows_exist": true,
+   "rows_by_source": {
+    "harness": 429961
+   },
+   "build_report": {
+    "generated_at": "2026-11-29T05:20:25.391019+00:00",
+    "tf": "2h",
+    "trades_in": 21734,
+    "skipped": {
+     "no_candles": 0,
+     "unresolvable": 710
+    },
+    "entry_alignment": "live_fill_bar_v2",
+    "skipped_at_load": {},
+    "rows_seen_at_load": 21734,
+    "rows_loaded_at_load": 21734,
+    "per_family_load": {
+     "pullback": {
+      "seen": 21734,
+      "loaded": 21734
+     }
+    },
+    "families_starved": [],
+    "holding_pays_threshold_r": 0.25,
+    "families": {
+     "pullback": {
+      "rows": 429961,
+      "trades": {
+       "harness": 21024
+      },
+      "holding_pays_pos": 164396,
+      "holding_pays_rate": 0.3824,
+      "rows_by_source": {
+       "harness": 429961
+      },
+      "rows_by_year": {
+       "2020": 1329,
+       "2021": 47261,
+       "2022": 82499,
+       "2023": 95071,
+       "2024": 75572,
+       "2025": 65158,
+       "2026": 63071
+      }
+     }
+    }
+   }
+  }
+ },
+ "generated_at": "2026-11-29T05:37:54Z",
+ "produced_by": {
+  "tool": "python3 scripts/research/exit_head_kaggle_bakeoff.py (-> exit_head_label_bakeoff.py)"
+ },
+ "label_arm_judge_note": "every arm's deflated CI upper bound < +0.01 R/trade"
+}
