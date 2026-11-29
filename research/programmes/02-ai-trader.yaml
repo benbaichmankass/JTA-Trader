@@ -2498,7 +2498,8 @@ nodes:
     after:
     - {unit: RQ-20261115-7e18-01, verdict: fail}
     authoring_blocked: 'BUILD-GATED on ML-AM-NEXT-LIVE (the in-trade policy) and TMBENCH-V2-TRAIN-INPUT; author once both land.'
-    needs_authoring: 'D7 (Labrador): Stage A passed (a9d1-01: target and invalidation heads separate outcomes) but acting on them
+    authoring_closed: '2026-11-29 ML-PRIMARY (Manager 28f): kill: SUPERSEDED by the D7 v3 redesign (docs/research/d7-active-management-diagnosis-2026-11-28.md): the AM v2 corpus the a9d1-01 heads were fit on has no edge (dev -0.027 R/trade, random re-timings beat HOLD, 0/100 controls beaten) and the money-leg corpus is underpowered (7e18-01 ~140 acted trades), so a v2 run on them is unpowered by construction. The per-recipe twin corpora ran instead: 7d3a-01 partial50 PASS +0.0222 R (n 11130), 7d3a-03 +0.0255, be_tighten FAIL; the pullback template (build B3) extends them to the pullback legs.'
+    authoring_closed_ask: 'D7 (Labrador): Stage A passed (a9d1-01: target and invalidation heads separate outcomes) but acting on them
       (Stage B, 7e18-01) did not beat hold. Stage B v2 runs the a9d1-01 heads through the in-trade policy (tighten / partial / close)
       against hold, the best static rule, the distance logit and matched-random, on the money legs, net of cost. Decision it changes:
       whether a new in-trade model is a Tier-3 candidate beside Labrador-1b. PASS iff mean delta net R per trade >= 0.03 R vs hold AND
