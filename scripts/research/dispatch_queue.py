@@ -1394,7 +1394,10 @@ def unit_pending_by_run(entry: Dict[str, Any], run_at: Optional[datetime], resul
     return True
 
 
-_STAMP_PATCH_RE = re.compile(r"^\+last_dispatched_at:\s*'?([^'\s]+)'?\s*$", re.M)
+# A re-armed unit's stamp line carries a trailing `# re-armed ...` comment (the sanctioned re-arm convention); a patch line with
+# that comment must still read as a stamp, or every stamp PR touching the unit is "unreadable" and never superseded
+# (stamp-PR pile, 11-28 ~23:15Z onward: #30009..#30046 left open "a stamp patch is unreadable").
+_STAMP_PATCH_RE = re.compile(r"^\+last_dispatched_at:\s*'?([^'\s#]+)'?\s*(?:#.*)?$", re.M)
 
 
 def stranded_stamp_adoptions(now: datetime, stale_hours: float = STRANDED_STAMP_HOURS,
