@@ -6519,6 +6519,13 @@ def ada_pullback_2h_signal_builder(settings: dict) -> Dict[str, Any]:
         "ada_pullback_2h", settings, default_symbol="ADAUSDT")
 
 
+def ada_pullback_2h_hd_signal_builder(settings: dict) -> Dict[str, Any]:
+    """ADAUSDT 2h HTF-pullback EXIT-HEAD TWIN — bybit_1 demo floor (Tier-3, 2026-11-29). Entries byte-identical to ada_pullback_2h;
+    its config block adds exit_head_action: close + exit_head_model (the control leg only annotates)."""
+    return _htf_pullback_variant_builder(
+        "ada_pullback_2h_hd", settings, default_symbol="ADAUSDT")
+
+
 def avax_pullback_2h_signal_builder(settings: dict) -> Dict[str, Any]:
     """AVAXUSDT 2h HTF-pullback — bybit_1 demo soak (paper_ready)."""
     return _htf_pullback_variant_builder(
@@ -6616,6 +6623,7 @@ for _builder, _monitor_unit in (
     (sol_pullback_2h_signal_builder, "htf_pullback_trend_2h"),
     (xrp_pullback_2h_signal_builder, "htf_pullback_trend_2h"),
     (ada_pullback_2h_signal_builder, "htf_pullback_trend_2h"),
+    (ada_pullback_2h_hd_signal_builder, "htf_pullback_trend_2h"),
     (avax_pullback_2h_signal_builder, "htf_pullback_trend_2h"),
 ):
     _builder.monitor_unit = _monitor_unit

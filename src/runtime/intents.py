@@ -424,6 +424,7 @@ DEFAULT_PRIORITIES: Dict[str, int] = {
     "sol_pullback_2h": 0,
     "xrp_pullback_2h": 0,
     "ada_pullback_2h": 0,
+    "ada_pullback_2h_hd": 0,   # exit-head twin on bybit_1 (2026-11-29); the control ada_pullback_2h is on other accounts, per-account election
     "avax_pullback_2h": 0,
     # claude_desk (DESK-17): the desk leg. 0 = it never out-votes an established leg on a shared
     # symbol; a proposal that loses a bar's arbitration is retried until it expires.

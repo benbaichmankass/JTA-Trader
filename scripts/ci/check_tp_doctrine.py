@@ -341,6 +341,10 @@ BASELINE_2026_10_06: dict[str, frozenset[str]] = {
     # absent / unreachable (a blocker for exit-refinement, prioritised below real-money legs), `R` = a real declared TP but nothing revises it.
     # Nothing here fakes a TP; the guard ratchet only shrinks from this point.
     "alpaca_paper/uso_trend_1h": R,
+    # 2026-11-29 PULLBACK-EXIT-HEAD-ROUTE (Tier-3 data-backed, Manager 29b GO): bybit_1 demo-floor TWIN of ada_pullback_2h. A real declared entry TP
+    # (tp_r 4, same as its control); tp_revision is undeclared: the twin's one difference is the exit head's CLOSE, which is a close, not a TP move.
+    # Same dimension as the control's own line (bybit_2 / bybit_portfolio ada_pullback_2h), visible debt on the demo floor only, not a real-money routing.
+    "bybit_1/ada_pullback_2h_hd": R,
     "bybit_1/avax_pullback_2h": ER,
     "bybit_1/eth_pullback_2h": ER,
     "bybit_1/eth_pullback_prop_2h": ER,

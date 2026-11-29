@@ -84,6 +84,7 @@ from src.runtime.strategy_signal_builders import (
     eth_pullback_prop_2h_signal_builder,
     sol_pullback_2h_signal_builder,
     xrp_pullback_2h_signal_builder,
+    ada_pullback_2h_hd_signal_builder,
     ada_pullback_2h_signal_builder,
     avax_pullback_2h_signal_builder,
     mgc_pullback_1d_signal_builder,
@@ -416,6 +417,7 @@ def _default_intent_builders() -> Dict[str, IntentBuilder]:
         "sol_pullback_2h": sol_pullback_2h_signal_builder,
         "xrp_pullback_2h": xrp_pullback_2h_signal_builder,
         "ada_pullback_2h": ada_pullback_2h_signal_builder,
+        "ada_pullback_2h_hd": ada_pullback_2h_hd_signal_builder,
         "avax_pullback_2h": avax_pullback_2h_signal_builder,
         # mgc_pullback_1d / mhg_pullback_1d: the WS-A metals sleeve (2026-06-02).
         # Micro Gold + Micro Copper daily HTF-pullback diversifiers on IBKR
