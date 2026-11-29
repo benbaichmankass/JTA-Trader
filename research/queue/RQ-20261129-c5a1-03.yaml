@@ -30,14 +30,14 @@ population: 'EXTRA_RULE (scripts/research/ml_entry_equity.py): active, tradable 
   pool (sha256 e9702661...), median daily dollar volume >= 50 M USD over 2025-01-01..2025-06-30.'
 power:
   alpha: 0.1
-  basis: 'ESTIMATE: c5a1-02 measured 6 trades in 27 days on these 155 ETFs (~6/month, MEASURED); 15.5 months (2025-07-15..2026-10-31) gives n ~ 90 >= 60. MDE = (1.2816+0.8416) x 1.09/sqrt(90) = 0.24 R.'
+  basis: 'ESTIMATE: c5a1-02 measured 6 trades in 27 days on these 155 ETFs (~6/month, MEASURED); 15.5 months (2025-07-15..2026-10-31) gives n ~ 90 >= 60. MDE at the queue gate (two-sided alpha 0.10, power 0.80) = (1.645+0.8416) x 1.09/sqrt(90) = 0.285 R, declared 0.30.'
   design: one_sample
   effect_units: metric
   expected_n: 90
   feasibility:
     accrual_basis: Historical Alpaca 1h RTH bars (read-only paper key); nothing accrues.
     source: none
-  min_detectable_effect: 0.24
+  min_detectable_effect: 0.3
   power: 0.8
   sd: 1.09
 practice_precedent: 'M13 (docs/reference/trading-and-model-practice-principles.md): the confirming population is loaded by no training path; here
