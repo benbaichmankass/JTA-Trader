@@ -1,0 +1,120 @@
+{
+  "schema_version": 2,
+  "strategy": "iwm_trend_long_1d",
+  "symbol": "IWM",
+  "timeframe": "1d",
+  "config_fingerprint": "sha256:e50b1a963a62ba0a644bd8e9920c9cdb",
+  "basis": "harness_timefolds",
+  "coverage_state": "measured",
+  "fidelity": "approximate",
+  "omitted_levers": [
+    "decision_bar"
+  ],
+  "net_r_oos": 4.0565,
+  "expectancy_r_oos": 0.2135,
+  "n_trades_oos": 19,
+  "folds": 4,
+  "fold_detail": [
+    {
+      "fold": 1,
+      "trades": 4,
+      "net_r": -0.3252,
+      "expectancy_r": -0.0813,
+      "start": "2022-10-28 00:00:00+00:00",
+      "end": "2023-07-11 00:00:00+00:00"
+    },
+    {
+      "fold": 2,
+      "trades": 4,
+      "net_r": 0.0398,
+      "expectancy_r": 0.01,
+      "start": "2023-11-14 00:00:00+00:00",
+      "end": "2024-05-15 00:00:00+00:00"
+    },
+    {
+      "fold": 3,
+      "trades": 4,
+      "net_r": 0.0578,
+      "expectancy_r": 0.0144,
+      "start": "2024-07-11 00:00:00+00:00",
+      "end": "2024-11-25 00:00:00+00:00"
+    },
+    {
+      "fold": 4,
+      "trades": 7,
+      "net_r": 4.2841,
+      "expectancy_r": 0.612,
+      "start": "2025-05-12 00:00:00+00:00",
+      "end": "2026-08-13 00:00:00+00:00"
+    }
+  ],
+  "folds_positive": 3,
+  "window_days": 1095,
+  "fee_bps_roundtrip": 0.0,
+  "path_stats": {
+    "series_location": "source_run (the per-trade rows, in order, with net_r)",
+    "n": 19,
+    "max_drawdown_r": 2.9211,
+    "max_drawdown_at_trade": 12,
+    "final_equity_r": 4.0565,
+    "max_equity_r": 5.373,
+    "worst_trade_r": -1.1111,
+    "best_trade_r": 2.9789,
+    "worst_day_r": -1.1111,
+    "worst_day_date": "2024-01-05",
+    "trades_without_exit_time": 0,
+    "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+    "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+  },
+  "cost_stack": {
+    "fees": 0.0,
+    "slippage": 5.0,
+    "funding": 0.0,
+    "unit": "bps_roundtrip (funding: bps per funding window)",
+    "source": "comms/research/RQ-20261128-7e69-03/46206781370/work/iwm_trend_long_1d__bt.json"
+  },
+  "net_r_oos_fee_only": 4.3361,
+  "net_r_oos_markout_adjusted": null,
+  "markout_adjustment": {
+    "read_state": "rows_lack_entry_or_risk",
+    "fills_per_trade": 2,
+    "report_only": true,
+    "population": "pooled +1 h markout-minus-recorded-cost gap over 2,375 closed journal fills / 1,189 trades (RQ-20261118-a5b3-03); 1,790 of the fills are bybit_1; applied to every leg as a PLACEHOLDER for a per-venue term",
+    "n_trades_unadjustable": 19
+  },
+  "decision_rule": {
+    "id": "RULE-D1-STAGE0-NET-OF-FULL-COST",
+    "rule": "Stage 0 requires net_r_oos -- pooled net_total_r from the harness's out-of-sample time-folds, net of the FULL cost stack (fee + slippage + funding) -- to be > 0. Restates the existing promotion-ladder Stage-0 bar as a checkable predicate over this record's own fields; does not itself authorize or perform any roster change.",
+    "registered_at": "2026-09-22T05:34:08Z",
+    "verdict": "pass"
+  },
+  "param_selection_provenance": "not_established",
+  "generated_at": "2026-11-29T01:01:43.312568+00:00",
+  "generated_by": "scripts/ops/build_strategy_evidence.py",
+  "source_run": "comms/research/RQ-20261128-7e69-03/46206781370/work/iwm_trend_long_1d__trades.jsonl",
+  "error": null,
+  "harness": "trend",
+  "reproduce": {
+    "window_days": 1095,
+    "window_days_source": "--days",
+    "folds": 4,
+    "data_start": "2022-07-20 00:00:00+00:00",
+    "data_end": "2026-11-27 00:00:00+00:00",
+    "git_sha": "8934fa5c3cedf828fbfd22d8138a7926af973607",
+    "argv": [
+      "python3",
+      "scripts/ops/build_strategy_evidence.py",
+      "--strategy",
+      "iwm_trend_long_1d",
+      "--days",
+      "1095",
+      "--folds",
+      "4",
+      "--window-start",
+      "2022-07-20 00:00:00+00:00",
+      "--window-end",
+      "2026-11-27 00:00:00+00:00"
+    ]
+  },
+  "venue_bracket_arm": null
+}

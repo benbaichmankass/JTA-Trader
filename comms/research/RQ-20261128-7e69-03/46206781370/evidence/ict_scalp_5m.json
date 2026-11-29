@@ -1,0 +1,130 @@
+{
+  "schema_version": 2,
+  "strategy": "ict_scalp_5m",
+  "symbol": "BTCUSDT",
+  "timeframe": "5m",
+  "config_fingerprint": "sha256:e3d41415592709621a0d53d5bf80fa3e",
+  "basis": "harness_timefolds",
+  "coverage_state": "measured",
+  "fidelity": "faithful",
+  "omitted_levers": [],
+  "net_r_oos": -108.2895,
+  "expectancy_r_oos": -0.3658,
+  "n_trades_oos": 296,
+  "folds": 4,
+  "fold_detail": [
+    {
+      "fold": 1,
+      "trades": 74,
+      "net_r": -38.5346,
+      "expectancy_r": -0.5207,
+      "start": "2023-12-03 19:30:00+00:00",
+      "end": "2024-08-13 19:40:00+00:00"
+    },
+    {
+      "fold": 2,
+      "trades": 74,
+      "net_r": -22.4889,
+      "expectancy_r": -0.3039,
+      "start": "2024-08-14 21:30:00+00:00",
+      "end": "2025-03-25 13:15:00+00:00"
+    },
+    {
+      "fold": 3,
+      "trades": 74,
+      "net_r": -24.9451,
+      "expectancy_r": -0.3371,
+      "start": "2025-03-30 21:40:00+00:00",
+      "end": "2026-02-01 23:00:00+00:00"
+    },
+    {
+      "fold": 4,
+      "trades": 74,
+      "net_r": -22.3209,
+      "expectancy_r": -0.3016,
+      "start": "2026-02-09 22:05:00+00:00",
+      "end": "2026-11-25 23:15:00+00:00"
+    }
+  ],
+  "folds_positive": 0,
+  "window_days": 1095,
+  "fee_bps_roundtrip": 11.0,
+  "path_stats": {
+    "series_location": "source_run (the per-trade rows, in order, with net_r)",
+    "n": 296,
+    "max_drawdown_r": 112.9608,
+    "max_drawdown_at_trade": 293,
+    "final_equity_r": -108.2895,
+    "max_equity_r": 1.9828,
+    "worst_trade_r": -15.9973,
+    "best_trade_r": 1.4496,
+    "worst_day_r": -17.8885,
+    "worst_day_date": "2024-08-13",
+    "trades_without_exit_time": 0,
+    "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+    "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+  },
+  "cost_stack": {
+    "fees": 11.0,
+    "slippage": 3.0,
+    "funding": 1.0,
+    "unit": "bps_roundtrip (funding: bps per funding window)",
+    "source": "comms/research/RQ-20261128-7e69-03/46206781370/work/ict_scalp_5m__bt.json"
+  },
+  "net_r_oos_fee_only": -85.31,
+  "net_r_oos_markout_adjusted": -163.832,
+  "markout_adjustment": {
+    "read_state": "measured",
+    "fills_per_trade": 2,
+    "report_only": true,
+    "population": "pooled +1 h markout-minus-recorded-cost gap over 2,375 closed journal fills / 1,189 trades (RQ-20261118-a5b3-03); 1,790 of the fills are bybit_1; applied to every leg as a PLACEHOLDER for a per-venue term",
+    "gap_bps_per_fill": 3.7799,
+    "gap_bps_lo": 0.3558,
+    "gap_bps_hi": 7.3413,
+    "source": "research/results/RQ-20261118-a5b3-03/44561843728.jsonl",
+    "n_trades_adjusted": 296,
+    "n_trades_unadjustable": 0,
+    "total_extra_cost_r": 55.5425,
+    "mean_extra_cost_r": 0.1876,
+    "net_r_oos_adjusted_at_ci_ends": [
+      -216.1639,
+      -113.5177
+    ],
+    "provenance": "ESTIMATED"
+  },
+  "decision_rule": {
+    "id": "RULE-D1-STAGE0-NET-OF-FULL-COST",
+    "rule": "Stage 0 requires net_r_oos -- pooled net_total_r from the harness's out-of-sample time-folds, net of the FULL cost stack (fee + slippage + funding) -- to be > 0. Restates the existing promotion-ladder Stage-0 bar as a checkable predicate over this record's own fields; does not itself authorize or perform any roster change.",
+    "registered_at": "2026-09-22T05:34:08Z",
+    "verdict": "fail"
+  },
+  "param_selection_provenance": "not_established",
+  "generated_at": "2026-11-29T00:35:27.396166+00:00",
+  "generated_by": "scripts/ops/build_strategy_evidence.py",
+  "source_run": "comms/research/RQ-20261128-7e69-03/46206781370/work/ict_scalp_5m__trades.jsonl",
+  "error": null,
+  "harness": "ict_scalp",
+  "reproduce": {
+    "window_days": 1095,
+    "window_days_source": "--days",
+    "folds": 4,
+    "data_start": "2023-11-30 00:00:00+00:00",
+    "data_end": "2026-11-27 23:55:00+00:00",
+    "git_sha": "8934fa5c3cedf828fbfd22d8138a7926af973607",
+    "argv": [
+      "python3",
+      "scripts/ops/build_strategy_evidence.py",
+      "--strategy",
+      "ict_scalp_5m",
+      "--days",
+      "1095",
+      "--folds",
+      "4",
+      "--window-start",
+      "2023-11-30 00:00:00+00:00",
+      "--window-end",
+      "2026-11-27 23:55:00+00:00"
+    ]
+  },
+  "venue_bracket_arm": null
+}

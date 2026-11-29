@@ -2,7 +2,7 @@
 id: RQ-20261128-fe5a-01
 title: 'Regenerate the qqq_pullback_1h forming-bar evidence record at the LONG-ONLY config (--cfg-set side_filter=long; #29931 / revert #29954): the committed record''s fingerprint is stale
   and main is red on test_fingerprint_agrees_with_every_committed_record'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -102,3 +102,14 @@ practice_precedent: 'R5 + M10 (docs/reference/trading-and-model-practice-princip
 follow_up: On a measured verdict a session reads <out_dir>/evidence/*.json and copies the faithful records to comms/strategy_evidence/ (Tier 1); a faithful slv_trend_1h
   record closes PI-20261113-AMML-0002. Per-leg FAILs go to the manager via AM-ML. The futures legs need a 1m-source decision.
 last_dispatched_at: '2026-11-28T22:01:00+00:00'
+grading:
+  attested: RULE-RQ20261128-fe5a-01-QQQ-REGEN
+  auto: true
+  decision_rule_id: RULE-RQ20261128-fe5a-01-QQQ-REGEN
+  evidence:
+  - research/results/RQ-20261128-fe5a-01/46193802857.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  reason: 1 row(s), all measured, all pass
+  rows: 1
+  verdict: pass

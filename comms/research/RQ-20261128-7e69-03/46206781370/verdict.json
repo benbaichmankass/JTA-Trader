@@ -1,0 +1,476 @@
+{
+ "rule_id": "RULE-RQ0930-601-M16-WITHIN-LEG-CONFIDENCE",
+ "census": {
+  "summaries": 52,
+  "not_measured": 2,
+  "no_ledger": 0,
+  "unreadable": 0,
+  "rows_dropped_non_numeric": 0,
+  "rows_dropped_bad_time": 0
+ },
+ "legs_excluded_thin": [
+  "gld_pullback_1d",
+  "iaum_pullback_1d",
+  "qqq_pullback_1h",
+  "scha_trend_long_1d",
+  "tlt_pullback_1d",
+  "tqqq_trend_long_1d",
+  "trend_donchian_eth_4h",
+  "trend_donchian_sol_4h",
+  "trend_donchian_sol_prop",
+  "trend_donchian_xrp_4h"
+ ],
+ "verdict": "fail",
+ "read_state": "measured",
+ "n": 1890,
+ "population": "16 measured legs with >= 40 usable trades (10 thinner legs excluded); 1890 trades after the 20-trade per-leg warm-up; full-cost net_r from each leg's committed source_run ledger",
+ "measurement": {
+  "rho": 0.033592921537209275,
+  "perm_p_one_sided": 0.10278972102789721,
+  "lofo": {
+   "ict_scalp": 0.06271452527317083,
+   "other": 0.030422277215685786,
+   "pullback": 0.060086306989452096,
+   "trend_donchian": -0.024698510164487642
+  },
+  "informational": {
+   "raw_tilt_weight_mean_by_leg": {
+    "ada_pullback_2h": 1.0212300835049277,
+    "avax_pullback_2h": 1.0282056733101428,
+    "eth_pullback_2h": 1.0173834852066155,
+    "eth_pullback_prop_2h": 1.0550278827931614,
+    "htf_pullback_trend_2h": 1.012089795607633,
+    "ict_scalp_5m": 0.9952562433548873,
+    "ict_scalp_sol_5m": 1.0203013237403211,
+    "slv_trend_1h": 0.999032458962708,
+    "sol_pullback_2h": 1.1643701369640527,
+    "tlt_pullback_1h": 1.0242984050650785,
+    "trend_donchian_1h": 0.9664266362343057,
+    "trend_donchian_ada_4h": 1.0127555657536584,
+    "trend_donchian_avax_4h": 0.9913618639188336,
+    "trend_donchian_eth_prop": 0.9919433922970357,
+    "uso_trend_1h": 1.0720012499891587,
+    "xrp_pullback_2h": 0.9860910324898624
+   },
+   "delta_net_r_total": 27.10933157023885,
+   "delta_net_r_per_trade": 0.014343561677375053,
+   "bottom_decile_n": 196,
+   "bottom_decile_mean_net_r": -0.12206989795918367,
+   "rest_mean_net_r": 0.036147284533648176,
+   "per_family": {
+    "ict_scalp": {
+     "n": 432,
+     "rho": -0.046532378240167926
+    },
+    "other": {
+     "n": 76,
+     "rho": 0.12152375023134838
+    },
+    "pullback": {
+     "n": 729,
+     "rho": -0.02973154853607646
+    },
+    "trend_donchian": {
+     "n": 653,
+     "rho": 0.1333341759021404
+    }
+   },
+   "per_leg": {
+    "ada_pullback_2h": {
+     "n": 107,
+     "rho": -0.1691769929172244
+    },
+    "avax_pullback_2h": {
+     "n": 134,
+     "rho": 0.08578135488054134
+    },
+    "eth_pullback_2h": {
+     "n": 119,
+     "rho": -0.1310150384011981
+    },
+    "eth_pullback_prop_2h": {
+     "n": 107,
+     "rho": -0.04379624305113897
+    },
+    "htf_pullback_trend_2h": {
+     "n": 112,
+     "rho": -0.1753059385970283
+    },
+    "ict_scalp_5m": {
+     "n": 184,
+     "rho": -0.0580244498911755
+    },
+    "ict_scalp_sol_5m": {
+     "n": 248,
+     "rho": -0.04160084715497088
+    },
+    "slv_trend_1h": {
+     "n": 43,
+     "rho": 0.20366033996245023
+    },
+    "sol_pullback_2h": {
+     "n": 28,
+     "rho": 0.09158027984937737
+    },
+    "tlt_pullback_1h": {
+     "n": 26,
+     "rho": -0.07644650083517174
+    },
+    "trend_donchian_1h": {
+     "n": 274,
+     "rho": 0.14721113140534559
+    },
+    "trend_donchian_ada_4h": {
+     "n": 62,
+     "rho": 0.22967636577665793
+    },
+    "trend_donchian_avax_4h": {
+     "n": 67,
+     "rho": 0.16521855064086807
+    },
+    "trend_donchian_eth_prop": {
+     "n": 250,
+     "rho": 0.06565946055076625
+    },
+    "uso_trend_1h": {
+     "n": 33,
+     "rho": 0.11992643422529164
+    },
+    "xrp_pullback_2h": {
+     "n": 96,
+     "rho": 0.06597745171122513
+    }
+   }
+  },
+  "conditions": {
+   "A_n_eval>=N_FLOOR": true,
+   "B_rho>=RHO_BAR": false,
+   "C_p<=P_BAR": false,
+   "D_min_lofo>=LOFO_BAR": false,
+   "E_delta>0": true
+  },
+  "bars": {
+   "N_FLOOR": 1500,
+   "RHO_BAR": 0.08,
+   "P_BAR": 0.05,
+   "LOFO_BAR": 0.04,
+   "PERM_N": 10000
+  }
+ },
+ "informational": {
+  "raw_tilt_weight_mean_by_leg": {
+   "ada_pullback_2h": 1.0212300835049277,
+   "avax_pullback_2h": 1.0282056733101428,
+   "eth_pullback_2h": 1.0173834852066155,
+   "eth_pullback_prop_2h": 1.0550278827931614,
+   "htf_pullback_trend_2h": 1.012089795607633,
+   "ict_scalp_5m": 0.9952562433548873,
+   "ict_scalp_sol_5m": 1.0203013237403211,
+   "slv_trend_1h": 0.999032458962708,
+   "sol_pullback_2h": 1.1643701369640527,
+   "tlt_pullback_1h": 1.0242984050650785,
+   "trend_donchian_1h": 0.9664266362343057,
+   "trend_donchian_ada_4h": 1.0127555657536584,
+   "trend_donchian_avax_4h": 0.9913618639188336,
+   "trend_donchian_eth_prop": 0.9919433922970357,
+   "uso_trend_1h": 1.0720012499891587,
+   "xrp_pullback_2h": 0.9860910324898624
+  },
+  "delta_net_r_total": 27.10933157023885,
+  "delta_net_r_per_trade": 0.014343561677375053,
+  "bottom_decile_n": 196,
+  "bottom_decile_mean_net_r": -0.12206989795918367,
+  "rest_mean_net_r": 0.036147284533648176,
+  "per_family": {
+   "ict_scalp": {
+    "n": 432,
+    "rho": -0.046532378240167926
+   },
+   "other": {
+    "n": 76,
+    "rho": 0.12152375023134838
+   },
+   "pullback": {
+    "n": 729,
+    "rho": -0.02973154853607646
+   },
+   "trend_donchian": {
+    "n": 653,
+    "rho": 0.1333341759021404
+   }
+  },
+  "per_leg": {
+   "ada_pullback_2h": {
+    "n": 107,
+    "rho": -0.1691769929172244
+   },
+   "avax_pullback_2h": {
+    "n": 134,
+    "rho": 0.08578135488054134
+   },
+   "eth_pullback_2h": {
+    "n": 119,
+    "rho": -0.1310150384011981
+   },
+   "eth_pullback_prop_2h": {
+    "n": 107,
+    "rho": -0.04379624305113897
+   },
+   "htf_pullback_trend_2h": {
+    "n": 112,
+    "rho": -0.1753059385970283
+   },
+   "ict_scalp_5m": {
+    "n": 184,
+    "rho": -0.0580244498911755
+   },
+   "ict_scalp_sol_5m": {
+    "n": 248,
+    "rho": -0.04160084715497088
+   },
+   "slv_trend_1h": {
+    "n": 43,
+    "rho": 0.20366033996245023
+   },
+   "sol_pullback_2h": {
+    "n": 28,
+    "rho": 0.09158027984937737
+   },
+   "tlt_pullback_1h": {
+    "n": 26,
+    "rho": -0.07644650083517174
+   },
+   "trend_donchian_1h": {
+    "n": 274,
+    "rho": 0.14721113140534559
+   },
+   "trend_donchian_ada_4h": {
+    "n": 62,
+    "rho": 0.22967636577665793
+   },
+   "trend_donchian_avax_4h": {
+    "n": 67,
+    "rho": 0.16521855064086807
+   },
+   "trend_donchian_eth_prop": {
+    "n": 250,
+    "rho": 0.06565946055076625
+   },
+   "uso_trend_1h": {
+    "n": 33,
+    "rho": 0.11992643422529164
+   },
+   "xrp_pullback_2h": {
+    "n": 96,
+    "rho": 0.06597745171122513
+   }
+  }
+ },
+ "note": "Stage-0 mechanism test on committed full-cost ledgers. A PASS authorises a budget-matched path A/B, never a config change.",
+ "harness": "scripts/research/m16_longhistory.py",
+ "days": 1095,
+ "committed_dir": "comms/strategy_evidence",
+ "population_note": "INDEPENDENT eval set: harness trades BEFORE each leg's committed window start (reproduce.data_start), rebuilt over 1095 days with the current config; only legs whose config fingerprint equals the committed record's",
+ "legs_requested": [
+  "ada_pullback_2h",
+  "avax_pullback_2h",
+  "e4_oi_shock",
+  "eth_pullback_2h",
+  "eth_pullback_prop_2h",
+  "fade_breakout_4h",
+  "fvg_range_15m",
+  "gdx_pullback_1d",
+  "gld_pullback_1d",
+  "gld_pullback_1h",
+  "htf_pullback_trend_2h",
+  "iaum_pullback_1d",
+  "ict_scalp_5m",
+  "ict_scalp_avax_5m",
+  "ict_scalp_eth_15m",
+  "ict_scalp_sol_15m",
+  "ict_scalp_sol_5m",
+  "ict_scalp_xrp_15m",
+  "ict_scalp_xrp_5m",
+  "ief_pullback_1d",
+  "iwm_trend_long_1d",
+  "mes_trend_long_1d",
+  "mgc_pullback_1d",
+  "mgc_trend_1h",
+  "mhg_pullback_1d",
+  "ml_entry",
+  "ml_entry_eq_struct",
+  "qld_trend_long_1d",
+  "qqq_pullback_1h",
+  "qqq_trend_long_1d",
+  "scha_trend_long_1d",
+  "slv_pullback_1d",
+  "slv_trend_1h",
+  "sol_pullback_2h",
+  "spy_pullback_1h",
+  "spy_trend_long_1d",
+  "squeeze_breakout_4h",
+  "tlt_pullback_1d",
+  "tlt_pullback_1h",
+  "tqqq_trend_long_1d",
+  "trend_donchian",
+  "trend_donchian_1h",
+  "trend_donchian_ada_4h",
+  "trend_donchian_avax_4h",
+  "trend_donchian_eth",
+  "trend_donchian_eth_4h",
+  "trend_donchian_eth_prop",
+  "trend_donchian_sol",
+  "trend_donchian_sol_4h",
+  "trend_donchian_sol_prop",
+  "trend_donchian_xrp_4h",
+  "trend_donchian_xrp_adx25",
+  "uso_trend_1h",
+  "xrp_pullback_2h"
+ ],
+ "legs_config_exact": [
+  "ada_pullback_2h",
+  "avax_pullback_2h",
+  "eth_pullback_2h",
+  "eth_pullback_prop_2h",
+  "gld_pullback_1d",
+  "htf_pullback_trend_2h",
+  "iaum_pullback_1d",
+  "ict_scalp_5m",
+  "ict_scalp_sol_5m",
+  "qqq_pullback_1h",
+  "scha_trend_long_1d",
+  "slv_trend_1h",
+  "sol_pullback_2h",
+  "tlt_pullback_1d",
+  "tlt_pullback_1h",
+  "tqqq_trend_long_1d",
+  "trend_donchian_1h",
+  "trend_donchian_ada_4h",
+  "trend_donchian_avax_4h",
+  "trend_donchian_eth_4h",
+  "trend_donchian_eth_prop",
+  "trend_donchian_sol_4h",
+  "trend_donchian_sol_prop",
+  "trend_donchian_xrp_4h",
+  "uso_trend_1h",
+  "xrp_pullback_2h"
+ ],
+ "legs_not_graded": {
+  "e4_oi_shock": "rebuilt summary absent or unreadable",
+  "fade_breakout_4h": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "fvg_range_15m": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "gdx_pullback_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "gld_pullback_1h": "rebuilt summary absent or unreadable",
+  "ict_scalp_avax_5m": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "ict_scalp_eth_15m": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "ict_scalp_sol_15m": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "ict_scalp_xrp_15m": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "ict_scalp_xrp_5m": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "ief_pullback_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "iwm_trend_long_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "mes_trend_long_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "mgc_pullback_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "mgc_trend_1h": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "mhg_pullback_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "ml_entry": "rebuilt coverage_state='no_harness'",
+  "ml_entry_eq_struct": "rebuilt coverage_state='no_harness'",
+  "qld_trend_long_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "qqq_trend_long_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "slv_pullback_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "spy_pullback_1h": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "spy_trend_long_1d": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "squeeze_breakout_4h": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "trend_donchian": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "trend_donchian_eth": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "trend_donchian_sol": "committed summary has no reproduce.data_start (cannot place the independent window)",
+  "trend_donchian_xrp_adx25": "committed summary has no reproduce.data_start (cannot place the independent window)"
+ },
+ "legs_not_buildable": [
+  "e4_oi_shock",
+  "gld_pullback_1h"
+ ],
+ "trades_rebuilt_per_leg": {
+  "ada_pullback_2h": 198,
+  "avax_pullback_2h": 219,
+  "eth_pullback_2h": 205,
+  "eth_pullback_prop_2h": 194,
+  "gld_pullback_1d": 32,
+  "htf_pullback_trend_2h": 226,
+  "iaum_pullback_1d": 32,
+  "ict_scalp_5m": 296,
+  "ict_scalp_sol_5m": 386,
+  "qqq_pullback_1h": 70,
+  "scha_trend_long_1d": 17,
+  "slv_trend_1h": 140,
+  "sol_pullback_2h": 67,
+  "tlt_pullback_1d": 25,
+  "tlt_pullback_1h": 97,
+  "tqqq_trend_long_1d": 34,
+  "trend_donchian_1h": 462,
+  "trend_donchian_ada_4h": 127,
+  "trend_donchian_avax_4h": 136,
+  "trend_donchian_eth_4h": 145,
+  "trend_donchian_eth_prop": 409,
+  "trend_donchian_sol_4h": 118,
+  "trend_donchian_sol_prop": 183,
+  "trend_donchian_xrp_4h": 37,
+  "uso_trend_1h": 110,
+  "xrp_pullback_2h": 173
+ },
+ "trades_before_window_per_leg": {
+  "ada_pullback_2h": 127,
+  "avax_pullback_2h": 154,
+  "eth_pullback_2h": 139,
+  "eth_pullback_prop_2h": 127,
+  "gld_pullback_1d": 21,
+  "htf_pullback_trend_2h": 132,
+  "iaum_pullback_1d": 21,
+  "ict_scalp_5m": 204,
+  "ict_scalp_sol_5m": 268,
+  "qqq_pullback_1h": 33,
+  "scha_trend_long_1d": 0,
+  "slv_trend_1h": 63,
+  "sol_pullback_2h": 48,
+  "tlt_pullback_1d": 0,
+  "tlt_pullback_1h": 46,
+  "tqqq_trend_long_1d": 0,
+  "trend_donchian_1h": 294,
+  "trend_donchian_ada_4h": 82,
+  "trend_donchian_avax_4h": 87,
+  "trend_donchian_eth_4h": 0,
+  "trend_donchian_eth_prop": 270,
+  "trend_donchian_sol_4h": 0,
+  "trend_donchian_sol_prop": 0,
+  "trend_donchian_xrp_4h": 0,
+  "uso_trend_1h": 53,
+  "xrp_pullback_2h": 116
+ },
+ "window_start_by_leg": {
+  "ada_pullback_2h": "2025-11-06 00:00:00+00:00",
+  "avax_pullback_2h": "2025-11-13 00:00:00+00:00",
+  "eth_pullback_2h": "2025-11-13 00:00:00+00:00",
+  "eth_pullback_prop_2h": "2025-11-13 00:00:00+00:00",
+  "gld_pullback_1d": "2025-05-23 00:00:00+00:00",
+  "htf_pullback_trend_2h": "2025-11-13 00:00:00+00:00",
+  "iaum_pullback_1d": "2025-05-23 00:00:00+00:00",
+  "ict_scalp_5m": "2025-11-19 00:00:00+00:00",
+  "ict_scalp_sol_5m": "2025-11-19 00:00:00+00:00",
+  "qqq_pullback_1h": "2025-06-02 15:00:00+00:00",
+  "scha_trend_long_1d": "2020-07-27 00:00:00+00:00",
+  "slv_trend_1h": "2025-06-02 15:00:00+00:00",
+  "sol_pullback_2h": "2025-11-13 00:00:00+00:00",
+  "tlt_pullback_1d": "2020-07-27 00:00:00+00:00",
+  "tlt_pullback_1h": "2025-06-02 15:00:00+00:00",
+  "tqqq_trend_long_1d": "2020-07-27 00:00:00+00:00",
+  "trend_donchian_1h": "2025-11-01 00:00:00+00:00",
+  "trend_donchian_ada_4h": "2025-11-13 00:00:00+00:00",
+  "trend_donchian_avax_4h": "2025-11-13 00:00:00+00:00",
+  "trend_donchian_eth_4h": "2023-10-29 00:00:00+00:00",
+  "trend_donchian_eth_prop": "2025-11-14 00:00:00+00:00",
+  "trend_donchian_sol_4h": "2023-11-14 00:00:00+00:00",
+  "trend_donchian_sol_prop": "2020-11-27 00:00:00+00:00",
+  "trend_donchian_xrp_4h": "2022-11-07 00:00:00+00:00",
+  "uso_trend_1h": "2025-06-02 15:00:00+00:00",
+  "xrp_pullback_2h": "2025-11-05 00:00:00+00:00"
+ }
+}
