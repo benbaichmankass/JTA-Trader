@@ -193,11 +193,24 @@ class OandaAPI:
 # Exchange registry
 # ---------------------------------------------------------------------------
 
+class NinjaTraderAPI:
+    """Registry stub for the NinjaTrader 8 bridge (NT8-VM-BRIDGE-AND-GOLIVE-LIST).
+
+    The live path is ``execute_pkg`` → ``execute._submit_order``'s ``ninjatrader``
+    branch → :class:`src.units.accounts.nt8.client.NT8BridgeClient`, which QUEUES
+    the bracket for the laptop to pull. This class only marks the integration in
+    ``EXCHANGE_MAP`` (the new-broker skill's registry, read by the caps guard).
+    """
+
+    exchange = "ninjatrader"
+
+
 EXCHANGE_MAP: dict[str, type] = {
     "bybit": BybitAPI,
     "breakout": BreakoutAPI,
     "oanda": OandaAPI,
     "alpaca": AlpacaAPI,
+    "ninjatrader": NinjaTraderAPI,
 }
 
 

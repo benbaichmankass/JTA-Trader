@@ -1,0 +1,489 @@
+"""NinjaTrader 8 bridge queue: the VM side of the VM <-> laptop order path (NT8-VM-BRIDGE-AND-GOLIVE-LIST).
+
+NinjaTrader 8 runs on the operator's Windows laptop and takes orders only as local OIF files. The laptop cannot be
+reached from the VM, so the laptop PULLS: it polls ``GET /api/bot/nt8/requests`` and posts every RESULT line back
+to ``POST /api/bot/nt8/results`` (``src/web/api/routers/nt8_bridge.py``). This module is the queue both sides
+share. It is a SQLite file of its own (``src.utils.paths.nt8_bridge_db_path``) so a 2-second poll can never lock
+``trade_journal.db``.
+
+Wire contract (the laptop's, built to exactly; design ``docs/research/nt8-vm-bridge-design-2026-11-29.md``):
+
+    REQUEST {"id","action":PLACE|CANCEL|CHANGE,"account","instrument","side":BUY|SELL,"qty",
+             "type":LIMIT|MARKET|STOP|STOPLIMIT,"limit","stop","tif","oco","orderid"}
+    RESULT  {"t","id","event":SENT|STATE|REFUSED|ERROR|NO_STATE,
+             "state":SUBMITTED|ACCEPTED|WORKING|FILLED|CANCELLED|REJECTED,"filled","avg","oif"}
+
+Rules this module keeps:
+
+* **Idempotency by id.** A request id is its primary key; enqueuing the same id twice is a no-op. Delivery is
+  at-least-once: a request is re-delivered on every poll until a terminal RESULT arrives, and the laptop dedupes
+  by id. A RESULT line is stored once, keyed by the hash of its canonical JSON, so a re-post is harmless.
+* **Bracket at entry (TP doctrine).** ``enqueue_bracket`` writes the entry plus its stop (STOP) and target (LIMIT)
+  legs at once, linked by one ``oco`` value. The two exit legs are HELD until the entry's FILLED is read back, so
+  an exit can never open a position on its own. NT8 then manages the OCO pair at the venue.
+* **No halting.** Every failure is contained to its own request: it is marked, written to ``nt8_attention`` and
+  reported once; the queue keeps serving every other request. Nothing here refuses new entries or flips a mode.
+* **Read-back is the truth.** An order's state is what the laptop read back from NT8's ``outgoing\\`` folder,
+  never what we sent.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+import time
+import uuid
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from typing import Any, Iterable, Iterator, Optional
+
+ACTIONS = frozenset({"PLACE", "CANCEL", "CHANGE"})
+ORDER_TYPES = frozenset({"LIMIT", "MARKET", "STOP", "STOPLIMIT"})
+EVENTS = frozenset({"SENT", "STATE", "REFUSED", "ERROR", "NO_STATE"})
+STATES = frozenset({"SUBMITTED", "ACCEPTED", "WORKING", "FILLED", "CANCELLED", "REJECTED"})
+TERMINAL_STATES = frozenset({"FILLED", "CANCELLED", "REJECTED"})
+TERMINAL_EVENTS = frozenset({"REFUSED", "ERROR"})
+
+#: An ENTRY nobody has picked up within this many seconds is expired, not sent late: a market order placed minutes
+#: after its signal is a different trade. Exit legs, cancels and changes never expire (protection must land).
+DEFAULT_ENTRY_TTL_S = 120
+#: A delivered request with no RESULT at all after this long is a needs-attention item (it is still re-delivered).
+DEFAULT_NO_RESULT_S = 90
+#: No poll from the laptop for this long while requests are pending is a needs-attention item.
+DEFAULT_HEARTBEAT_STALE_S = 120
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS nt8_requests (
+    id TEXT PRIMARY KEY,
+    account TEXT NOT NULL,
+    trade_id TEXT,
+    role TEXT NOT NULL,              -- entry | sl | tp | cancel | change | close
+    parent_id TEXT,                  -- the entry an exit leg waits for
+    target_id TEXT,                  -- the order a CANCEL / CHANGE acts on
+    payload TEXT NOT NULL,           -- the REQUEST json, exactly as delivered
+    status TEXT NOT NULL,            -- held | queued | delivered | acked | terminal | expired
+    created_at REAL NOT NULL,
+    released_at REAL,
+    expires_at REAL,
+    first_delivered_at REAL,
+    last_delivered_at REAL,
+    delivered_count INTEGER NOT NULL DEFAULT 0,
+    terminal_at REAL,
+    terminal_reason TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_nt8_req_status ON nt8_requests(account, status);
+CREATE INDEX IF NOT EXISTS ix_nt8_req_parent ON nt8_requests(parent_id);
+CREATE TABLE IF NOT EXISTS nt8_results (
+    line_hash TEXT PRIMARY KEY,
+    id TEXT NOT NULL,
+    t TEXT,
+    event TEXT,
+    state TEXT,
+    filled TEXT,
+    avg TEXT,
+    host TEXT,
+    received_at REAL NOT NULL,
+    raw TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_nt8_res_id ON nt8_results(id, received_at);
+CREATE TABLE IF NOT EXISTS nt8_heartbeat (
+    host TEXT NOT NULL,
+    account TEXT NOT NULL,
+    last_seen REAL NOT NULL,
+    polls INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (host, account)
+);
+CREATE TABLE IF NOT EXISTS nt8_attention (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    at REAL NOT NULL,
+    request_id TEXT,
+    kind TEXT NOT NULL,
+    detail TEXT,
+    resolved_at REAL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_nt8_att_open ON nt8_attention(request_id, kind) WHERE resolved_at IS NULL;
+"""
+
+
+def _iso(ts: float) -> str:
+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _num(v: Any) -> float:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def new_base_id() -> str:
+    """A short, OIF-safe base id (letters/digits only): ``J`` + 11 hex."""
+    return "J" + uuid.uuid4().hex[:11].upper()
+
+
+class BridgeStore:
+    """The queue. One instance per DB path; every method opens its own short connection (two processes share it)."""
+
+    def __init__(self, path: Optional[str] = None, *, clock=time.time):
+        if path is None:
+            from src.utils.paths import nt8_bridge_db_path
+            path = nt8_bridge_db_path()
+        self.path = path
+        self._clock = clock
+        with self._conn() as c:
+            c.executescript(_SCHEMA)
+
+    @contextmanager
+    def _conn(self) -> Iterator[sqlite3.Connection]:
+        c = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        c.row_factory = sqlite3.Row
+        try:
+            c.execute("PRAGMA journal_mode=WAL")
+            c.execute("PRAGMA busy_timeout=10000")
+            yield c
+        finally:
+            c.close()
+
+    # ------------------------------------------------------------------ enqueue
+    def _insert(self, c: sqlite3.Connection, req: dict, *, account: str, role: str, trade_id: Optional[str],
+                parent_id: Optional[str] = None, target_id: Optional[str] = None, held: bool = False,
+                ttl_s: Optional[float] = None) -> bool:
+        now = self._clock()
+        cur = c.execute(
+            "INSERT OR IGNORE INTO nt8_requests(id, account, trade_id, role, parent_id, target_id, payload, status,"
+            " created_at, released_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            (req["id"], account, trade_id, role, parent_id, target_id, json.dumps(req, sort_keys=True),
+             "held" if held else "queued", now, None if held else now,
+             (now + ttl_s) if ttl_s else None))
+        return cur.rowcount == 1
+
+    def enqueue_bracket(self, *, account: str, instrument: str, side: str, qty: int, sl: float, tp: float,
+                        entry_type: str = "MARKET", limit: float = 0.0, tif: str = "DAY",
+                        base_id: Optional[str] = None, trade_id: Optional[str] = None,
+                        entry_ttl_s: float = DEFAULT_ENTRY_TTL_S) -> str:
+        """Queue an entry with its linked stop + target. Returns the base id (the entry's id is ``<base>-E``).
+
+        The exit legs are GTC (they must outlive the session the entry filled in) and are held until the entry's
+        FILLED read-back. Raises ``ValueError`` on a malformed order: nothing partial is ever written.
+        """
+        side = str(side).upper()
+        if side in ("LONG",):
+            side = "BUY"
+        if side in ("SHORT",):
+            side = "SELL"
+        if side not in ("BUY", "SELL"):
+            raise ValueError(f"nt8 bracket: bad side {side!r}")
+        entry_type = str(entry_type).upper()
+        if entry_type not in ("MARKET", "LIMIT"):
+            raise ValueError(f"nt8 bracket: entry type must be MARKET or LIMIT, got {entry_type!r}")
+        q = int(qty)
+        if q < 1 or q != qty:
+            raise ValueError(f"nt8 bracket: qty must be a whole number of contracts >= 1, got {qty!r}")
+        sl, tp = float(sl), float(tp)
+        if not (sl > 0 and tp > 0):
+            raise ValueError("nt8 bracket: a real SL and TP are required at entry (TP doctrine)")
+        ref = float(limit) if entry_type == "LIMIT" else None
+        if ref is not None and not ((side == "BUY" and sl < ref < tp) or (side == "SELL" and tp < ref < sl)):
+            raise ValueError(f"nt8 bracket: SL/entry/TP out of order for {side} ({sl}/{ref}/{tp})")
+        if ref is None and not ((side == "BUY" and sl < tp) or (side == "SELL" and tp < sl)):
+            raise ValueError(f"nt8 bracket: SL/TP out of order for {side} ({sl}/{tp})")
+        base = base_id or new_base_id()
+        exit_side = "SELL" if side == "BUY" else "BUY"
+        oco = f"{base}-OCO"
+        entry = {"id": f"{base}-E", "action": "PLACE", "account": account, "instrument": instrument, "side": side,
+                 "qty": q, "type": entry_type, "limit": ref or 0, "stop": 0, "tif": tif, "oco": "",
+                 "orderid": f"{base}-E"}
+        stop = {"id": f"{base}-SL", "action": "PLACE", "account": account, "instrument": instrument,
+                "side": exit_side, "qty": q, "type": "STOP", "limit": 0, "stop": sl, "tif": "GTC", "oco": oco,
+                "orderid": f"{base}-SL"}
+        target = {"id": f"{base}-TP", "action": "PLACE", "account": account, "instrument": instrument,
+                  "side": exit_side, "qty": q, "type": "LIMIT", "limit": tp, "stop": 0, "tif": "GTC", "oco": oco,
+                  "orderid": f"{base}-TP"}
+        tid = trade_id or base
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                self._insert(c, entry, account=account, role="entry", trade_id=tid, ttl_s=entry_ttl_s)
+                self._insert(c, stop, account=account, role="sl", trade_id=tid, parent_id=entry["id"], held=True)
+                self._insert(c, target, account=account, role="tp", trade_id=tid, parent_id=entry["id"], held=True)
+                c.execute("COMMIT")
+            except Exception:
+                c.execute("ROLLBACK")
+                raise
+        return base
+
+    def enqueue_cancel(self, *, account: str, orderid: str, request_id: Optional[str] = None,
+                       trade_id: Optional[str] = None) -> str:
+        rid = request_id or f"{orderid}-X"
+        req = {"id": rid, "action": "CANCEL", "account": account, "orderid": orderid}
+        with self._conn() as c:
+            self._insert(c, req, account=account, role="cancel", trade_id=trade_id, target_id=orderid)
+        return rid
+
+    def enqueue_change(self, *, account: str, orderid: str, instrument: str, side: str, qty: int, order_type: str,
+                       stop: float = 0.0, limit: float = 0.0, trade_id: Optional[str] = None) -> str:
+        """Move a resting leg. The id carries the new price, so re-asking for the same move is idempotent."""
+        price = stop if order_type.upper() in ("STOP", "STOPLIMIT") else limit
+        digest = hashlib.sha1(f"{orderid}|{stop}|{limit}|{qty}".encode()).hexdigest()[:6].upper()
+        rid = f"{orderid}-C{digest}"
+        req = {"id": rid, "action": "CHANGE", "account": account, "instrument": instrument, "side": side.upper(),
+               "qty": int(qty), "type": order_type.upper(), "limit": float(limit), "stop": float(stop), "tif": "GTC",
+               "oco": "", "orderid": orderid}
+        if not price or float(price) <= 0:
+            raise ValueError(f"nt8 change: no price for {order_type} move of {orderid}")
+        with self._conn() as c:
+            self._insert(c, req, account=account, role="change", trade_id=trade_id, target_id=orderid)
+        return rid
+
+    def enqueue_close(self, *, account: str, base_id: str, instrument: str, entry_side: str, qty: int) -> str:
+        """Flatten one bracket: cancel its resting exit legs, then a MARKET order on the opposite side.
+
+        The market leg is HELD until both cancels read back CANCELLED (or the leg was already terminal), so a
+        resting stop can never fill on top of the flatten and leave the account reversed.
+        """
+        exit_side = "SELL" if str(entry_side).upper() in ("BUY", "LONG") else "BUY"
+        mkt_id = f"{base_id}-MX"
+        req = {"id": mkt_id, "action": "PLACE", "account": account, "instrument": instrument, "side": exit_side,
+               "qty": int(qty), "type": "MARKET", "limit": 0, "stop": 0, "tif": "DAY", "oco": "", "orderid": mkt_id}
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                for leg in ("SL", "TP"):
+                    oid = f"{base_id}-{leg}"
+                    row = c.execute("SELECT status FROM nt8_requests WHERE id=?", (oid,)).fetchone()
+                    if row is None or row["status"] in ("terminal", "expired"):
+                        continue
+                    if row["status"] == "held":  # never sent: retire it locally, nothing to cancel at the venue
+                        self._terminal(c, oid, "closed_before_release")
+                        continue
+                    self._insert(c, {"id": f"{oid}-X", "action": "CANCEL", "account": account, "orderid": oid},
+                                 account=account, role="cancel", trade_id=base_id, target_id=oid)
+                self._insert(c, req, account=account, role="close", trade_id=base_id, parent_id=f"{base_id}-E",
+                             held=True)
+                c.execute("COMMIT")
+            except Exception:
+                c.execute("ROLLBACK")
+                raise
+        self._release_close_if_ready(base_id)
+        return mkt_id
+
+    # ------------------------------------------------------------------ laptop side
+    def pending_requests(self, account: str, host: str = "") -> list[dict]:
+        """Requests the laptop should act on now (at-least-once). Records the poll as a heartbeat."""
+        now = self._clock()
+        out: list[dict] = []
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                c.execute(
+                    "INSERT INTO nt8_heartbeat(host, account, last_seen, polls) VALUES (?,?,?,1)"
+                    " ON CONFLICT(host, account) DO UPDATE SET last_seen=excluded.last_seen, polls=polls+1",
+                    (host or "?", account, now))
+                for r in c.execute("SELECT id FROM nt8_requests WHERE account=? AND status='queued'"
+                                   " AND role='entry' AND expires_at IS NOT NULL AND expires_at < ?"
+                                   " AND delivered_count=0", (account, now)).fetchall():
+                    self._expire_entry(c, r["id"], "entry_not_picked_up_in_time")
+                rows = c.execute("SELECT id, payload FROM nt8_requests WHERE account=? AND status IN"
+                                 " ('queued','delivered') ORDER BY created_at, id", (account,)).fetchall()
+                for r in rows:
+                    out.append(json.loads(r["payload"]))
+                    c.execute("UPDATE nt8_requests SET status='delivered', delivered_count=delivered_count+1,"
+                              " first_delivered_at=COALESCE(first_delivered_at, ?), last_delivered_at=? WHERE id=?",
+                              (now, now, r["id"]))
+                c.execute("COMMIT")
+            except Exception:
+                c.execute("ROLLBACK")
+                raise
+        return out
+
+    def record_results(self, lines: Iterable[Any], host: str = "") -> dict:
+        """Store RESULT lines (deduped by content) and apply each to its request. Returns counts.
+
+        A malformed line is counted ``invalid`` and skipped; it never fails the batch.
+        """
+        accepted = duplicate = invalid = 0
+        now = self._clock()
+        touched_bases: set[str] = set()
+        with self._conn() as c:
+            for raw in lines:
+                if not isinstance(raw, dict) or not str(raw.get("id") or "").strip() \
+                        or str(raw.get("event") or "").upper() not in EVENTS:
+                    invalid += 1
+                    continue
+                canon = json.dumps(raw, sort_keys=True, separators=(",", ":"))
+                h = hashlib.sha256(canon.encode()).hexdigest()
+                cur = c.execute(
+                    "INSERT OR IGNORE INTO nt8_results(line_hash, id, t, event, state, filled, avg, host,"
+                    " received_at, raw) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                    (h, str(raw["id"]), str(raw.get("t") or ""), str(raw.get("event") or "").upper(),
+                     str(raw.get("state") or "").upper(), str(raw.get("filled") or ""), str(raw.get("avg") or ""),
+                     host, now, canon))
+                if cur.rowcount != 1:
+                    duplicate += 1
+                    continue
+                accepted += 1
+                base = self._apply(c, raw)
+                if base:
+                    touched_bases.add(base)
+        for b in touched_bases:
+            self._release_close_if_ready(b)
+        return {"accepted": accepted, "duplicate": duplicate, "invalid": invalid}
+
+    # ------------------------------------------------------------------ apply one RESULT
+    def _terminal(self, c: sqlite3.Connection, rid: str, reason: str) -> None:
+        c.execute("UPDATE nt8_requests SET status='terminal', terminal_at=?, terminal_reason=?"
+                  " WHERE id=? AND status NOT IN ('terminal','expired')", (self._clock(), reason, rid))
+
+    def _attention(self, c: sqlite3.Connection, rid: Optional[str], kind: str, detail: str) -> None:
+        c.execute("INSERT OR IGNORE INTO nt8_attention(at, request_id, kind, detail) VALUES (?,?,?,?)",
+                  (self._clock(), rid, kind, detail[:500]))
+
+    def _expire_entry(self, c: sqlite3.Connection, entry_id: str, reason: str) -> None:
+        c.execute("UPDATE nt8_requests SET status='expired', terminal_at=?, terminal_reason=? WHERE id=?",
+                  (self._clock(), reason, entry_id))
+        for ch in c.execute("SELECT id FROM nt8_requests WHERE parent_id=? AND status='held'", (entry_id,)):
+            c.execute("UPDATE nt8_requests SET status='expired', terminal_at=?, terminal_reason=? WHERE id=?",
+                      (self._clock(), f"parent_{reason}", ch["id"]))
+        self._attention(c, entry_id, "entry_expired", reason)
+
+    def _apply(self, c: sqlite3.Connection, res: dict) -> Optional[str]:
+        rid = str(res["id"])
+        event = str(res.get("event") or "").upper()
+        state = str(res.get("state") or "").upper()
+        row = c.execute("SELECT * FROM nt8_requests WHERE id=?", (rid,)).fetchone()
+        if row is None:
+            # A RESULT for an id we never queued (a hand-placed order, or a laptop-side test id): keep it, flag it.
+            self._attention(c, rid, "result_for_unknown_id", json.dumps(res, sort_keys=True))
+            return None
+        role = row["role"]
+        base = str(row["trade_id"] or "")
+        if event in TERMINAL_EVENTS:
+            self._terminal(c, rid, f"{event.lower()}:{res.get('state') or ''}")
+            sev = "exit_leg_" if role in ("sl", "tp", "close") else ""
+            self._attention(c, rid, f"{sev}{event.lower()}", json.dumps(res, sort_keys=True))
+            if role == "entry":
+                self._retire_children(c, rid, f"parent_{event.lower()}")
+            return base
+        # Any RESULT proves the laptop holds this request: stop re-delivering it (it dedupes by id anyway).
+        c.execute("UPDATE nt8_requests SET status='acked' WHERE id=? AND status IN ('queued','delivered')", (rid,))
+        if event == "NO_STATE":
+            self._attention(c, rid, "no_state", json.dumps(res, sort_keys=True))
+            return None
+        if role == "change" and state in ("ACCEPTED", "WORKING"):
+            self._terminal(c, rid, f"change_{state.lower()}")
+            return base
+        if state not in TERMINAL_STATES:
+            return None
+        self._terminal(c, rid, state.lower())
+        if role == "cancel" and state == "CANCELLED" and row["target_id"]:
+            self._terminal(c, row["target_id"], "cancelled")
+            rid = row["target_id"]
+            role = "cancelled_target"
+        if role == "entry":
+            if state == "FILLED":
+                c.execute("UPDATE nt8_requests SET status='queued', released_at=? WHERE parent_id=? AND"
+                          " status='held' AND role IN ('sl','tp')", (self._clock(), rid))
+            else:
+                self._retire_children(c, rid, f"parent_{state.lower()}")
+        elif role in ("sl", "tp") and state == "REJECTED":
+            self._attention(c, rid, "exit_leg_rejected",
+                            "a protective leg was rejected at NT8: the position may be unprotected")
+        elif role in ("sl", "tp") and state == "FILLED":
+            # The OCO sibling is cancelled by NT8 itself; its CANCELLED read-back closes it here.
+            pass
+        elif role == "close" and state == "REJECTED":
+            self._attention(c, rid, "close_rejected", "the flatten order was rejected: position still open")
+        # A CANCEL / CHANGE request closes when its own id reaches a terminal state (handled above). A cancel's
+        # target that reads back CANCELLED also closes the cancel request.
+        for cx in c.execute("SELECT id FROM nt8_requests WHERE target_id=? AND role='cancel' AND status NOT IN"
+                            " ('terminal','expired')", (rid,)).fetchall():
+            self._terminal(c, cx["id"], f"target_{state.lower()}")
+        return base
+
+    def _retire_children(self, c: sqlite3.Connection, entry_id: str, reason: str) -> None:
+        for ch in c.execute("SELECT id FROM nt8_requests WHERE parent_id=? AND status='held'", (entry_id,)):
+            self._terminal(c, ch["id"], reason)
+
+    def _release_close_if_ready(self, base_id: str) -> None:
+        mkt_id = f"{base_id}-MX"
+        with self._conn() as c:
+            row = c.execute("SELECT status FROM nt8_requests WHERE id=?", (mkt_id,)).fetchone()
+            if row is None or row["status"] != "held":
+                return
+            pending = c.execute("SELECT COUNT(*) FROM nt8_requests WHERE trade_id=? AND role='cancel' AND status NOT"
+                                " IN ('terminal','expired')", (base_id,)).fetchone()[0]
+            if pending:
+                return
+            legs = {r["id"]: r for r in c.execute(
+                "SELECT id, status, terminal_reason FROM nt8_requests WHERE id IN (?,?)",
+                (f"{base_id}-SL", f"{base_id}-TP"))}
+            if any(r["terminal_reason"] == "filled" for r in legs.values()):
+                # A protective leg already filled: the position is flat at the venue; sending a market order
+                # would OPEN a new one. Retire the close and record why.
+                self._terminal(c, mkt_id, "position_already_closed_by_exit_leg")
+                return
+            c.execute("UPDATE nt8_requests SET status='queued', released_at=? WHERE id=?", (self._clock(), mkt_id))
+
+    # ------------------------------------------------------------------ reads
+    def order_state(self, order_id: str) -> dict:
+        """The latest read-back for one order id: ``{"state","filled","avg","event","t","read_state"}``.
+
+        ``read_state`` is ``"read"`` when at least one RESULT exists, ``"no_result_yet"`` otherwise (never a 0).
+        """
+        with self._conn() as c:
+            row = c.execute("SELECT * FROM nt8_results WHERE id=? AND state != '' ORDER BY received_at DESC,"
+                            " rowid DESC LIMIT 1", (order_id,)).fetchone()
+            req = c.execute("SELECT status, terminal_reason FROM nt8_requests WHERE id=?", (order_id,)).fetchone()
+        if row is None:
+            return {"id": order_id, "read_state": "no_result_yet", "state": None, "filled": None, "avg": None,
+                    "request_status": req["status"] if req else None}
+        return {"id": order_id, "read_state": "read", "state": row["state"], "filled": _num(row["filled"]),
+                "avg": _num(row["avg"]) or None, "event": row["event"], "t": row["t"],
+                "request_status": req["status"] if req else None,
+                "terminal_reason": req["terminal_reason"] if req else None}
+
+    def needs_attention(self, *, no_result_s: float = DEFAULT_NO_RESULT_S,
+                        heartbeat_stale_s: float = DEFAULT_HEARTBEAT_STALE_S) -> list[dict]:
+        """Open attention rows plus the computed ones (no result yet; laptop silent while work is pending)."""
+        now = self._clock()
+        out: list[dict] = []
+        with self._conn() as c:
+            for r in c.execute("SELECT * FROM nt8_attention WHERE resolved_at IS NULL ORDER BY seq"):
+                out.append({"kind": r["kind"], "request_id": r["request_id"], "at": _iso(r["at"]),
+                            "detail": r["detail"], "source": "recorded"})
+            for r in c.execute("SELECT r.id, r.first_delivered_at FROM nt8_requests r WHERE r.status='delivered'"
+                               " AND r.first_delivered_at < ? AND NOT EXISTS (SELECT 1 FROM nt8_results x"
+                               " WHERE x.id = r.id)", (now - no_result_s,)):
+                out.append({"kind": "delivered_no_result", "request_id": r["id"],
+                            "at": _iso(r["first_delivered_at"]), "detail": f"no RESULT after {no_result_s:.0f}s",
+                            "source": "computed"})
+            pend = c.execute("SELECT account, COUNT(*) n FROM nt8_requests WHERE status IN ('queued','delivered')"
+                             " GROUP BY account").fetchall()
+            for p in pend:
+                hb = c.execute("SELECT MAX(last_seen) FROM nt8_heartbeat WHERE account=?",
+                               (p["account"],)).fetchone()[0]
+                if hb is None or hb < now - heartbeat_stale_s:
+                    out.append({"kind": "laptop_silent", "request_id": None,
+                                "at": _iso(hb) if hb else None,
+                                "detail": f"{p['n']} request(s) pending for {p['account']}; last poll "
+                                          f"{'never' if hb is None else _iso(hb)}",
+                                "source": "computed"})
+        return out
+
+    def resolve_attention(self, request_id: Optional[str], kind: str) -> int:
+        with self._conn() as c:
+            cur = c.execute("UPDATE nt8_attention SET resolved_at=? WHERE kind=? AND resolved_at IS NULL AND"
+                            " (request_id IS ? OR request_id=?)", (self._clock(), kind, request_id, request_id))
+            return cur.rowcount
+
+    def status(self) -> dict:
+        now = self._clock()
+        with self._conn() as c:
+            hbs = [{"host": r["host"], "account": r["account"], "last_seen": _iso(r["last_seen"]),
+                    "age_s": round(now - r["last_seen"], 1), "polls": r["polls"]}
+                   for r in c.execute("SELECT * FROM nt8_heartbeat ORDER BY last_seen DESC")]
+            counts = {f"{r['account']}:{r['status']}": r["n"] for r in c.execute(
+                "SELECT account, status, COUNT(*) n FROM nt8_requests GROUP BY account, status")}
+            n_results = c.execute("SELECT COUNT(*) FROM nt8_results").fetchone()[0]
+        return {"as_of": _iso(now), "heartbeats": hbs, "request_counts": counts, "results_stored": n_results,
+                "needs_attention": self.needs_attention(), "read_state": "read"}
