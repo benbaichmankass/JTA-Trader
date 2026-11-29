@@ -154,3 +154,7 @@ Use Comet through its Claude extension (the agreed backup browser). Do not touch
 (c) Velotrade and Tradeify (DXtrade), read-only: account id; balance and equity; open positions (symbol, side, size, entry, SL/TP); working orders; today's P&L; the drawdown/limit figures the portal shows. Give each read a timestamp (UTC).
 (d) Order-entry check, Velotrade ONLY: on a liquid symbol, place ONE limit order at the platform's minimum size, priced at least 5% away from market so it cannot fill, with no SL/TP changes elsewhere. Confirm it shows as a working order and record its order id, then CANCEL it within 2 minutes and confirm it is gone and no position exists. If it fills anyway, close that position at once and report the fill and close prices. This tests that a session can place, see and cancel/close; no exposure is intended.
 (e) Report to Manager Session 2026-11-28f: the results of a-d, any login/2FA prompts, anything that blocked you, and the elapsed time. Mark T018 done.
+
+## T018b (2026-11-29, Manager Session 2026-11-28f): Tradeify URL for T018(c)
+Tradeify portal: https://dx.tradeify247.co/ (the DXtrade white-label that config/accounts.yaml names for tradeify_1). Do the read-only (c) read there under the operator's existing T018 approval; no orders on Tradeify. If it asks for a login, stop and tell the manager; the operator logs in. Then mark T018 done.
+Your a/b/c/d results matched the API: Velotrade 4,860.57 with 0 positions (API 00:01:13Z); Bybit = bybit_2, 158.04 balance in the API, ADAUSDT long 1,092 in the API positions too.
