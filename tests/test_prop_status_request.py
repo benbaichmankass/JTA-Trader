@@ -217,10 +217,12 @@ def test_real_config_declares_the_live_prop_account() -> None:
 
     ids = declared_prop_account_ids(live_only=True)
     assert ids is not None, "accounts.yaml must be readable from the repo root"
-    # 2026-10-05: breakout_1 is dry_run (operator), so the live-only set is
-    # tradeify_1; the dry_run account is enumerated only without live_only.
-    assert "tradeify_1" in ids and "breakout_1" not in ids
-    assert "breakout_1" in (declared_prop_account_ids(live_only=False) or [])
+    # 2026-10-05: breakout_1 is dry_run (operator); 2026-11-29 (operator popup ~14:08Z, set-account-mode run
+    # 46271105680): tradeify_1 is dry_run too. The live-only set is the remaining live prop accounts
+    # (velotrade_1); the dry_run accounts are enumerated only without live_only.
+    assert "velotrade_1" in ids and "breakout_1" not in ids and "tradeify_1" not in ids
+    every = declared_prop_account_ids(live_only=False) or []
+    assert "breakout_1" in every and "tradeify_1" in every
 
 
 def test_pause_knob(isolated_env: Path, captured,

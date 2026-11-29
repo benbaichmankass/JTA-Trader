@@ -400,6 +400,7 @@ def test_yesterdays_reading_is_not_todays_equity(tmp_path):
 def test_prop_accounts_are_observed_on_the_tick_from_their_status_row(tick_env, monkeypatch):
     accounts = yaml.safe_load((_REPO / "config/accounts.yaml").read_text())["accounts"]
     cfg = dict(accounts["tradeify_1"])
+    cfg["mode"] = "live"   # this test is about a LIVE prop account's tick, not tradeify_1's current mode (dry_run since 2026-11-29)
     cfg["risk"] = dict(cfg.get("risk") or {}, daily_dd_switch={"armed": True})
     tick_env["write_accounts"]({"tradeify_1": cfg})
     import src.prop.prop_balance as pb
