@@ -51,14 +51,21 @@ built here."
    them on the review baseline), expected_bars {lo, hi} from your analysis (hi <= good_till_bars + horizon_bars), and
    baseline_timeframe only to make it COARSER than the class default (tactical 1-3 bars: 4h; swing 4-10: 1d; position 11+: 1d).
 6. Set packet_path, packet_sha, fetch_paths and analysis_paths in the brief. Then run: python3 scripts/ops/desk_macro_write.py validate BRIEF.json, then
-   write BRIEF.json. Commit the packet, every fetch and analysis file, the brief JSON and its .md render together on main (Tier 1). Report to the manager:
-   the trade list, n sources, and every part whose read_state was not measured.
+   write BRIEF.json (stamp judged_at from `date -u`: the writer refuses a judged_at more than 120 s ahead of the clock). Commit the packet,
+   every fetch and analysis file, the brief JSON and its .md render together (Tier 1). A lane cannot push to main (branch protection:
+   required check "guards"), so land them by PR: branch lane/<slug>; python3 scripts/ops/claim_merge_slot.py --branch-claim
+   --branch <branch> --held-by <session>; commit .github/merge-slots/<slug>.json, .github/pr-landing/<slug>.json (tier 1, landing
+   self) and .github/pr-automerge-requests/<slug>.txt with the data; push, open the PR, enable auto-merge (squash; the merge guard
+   wants `touch /tmp/.claude-merge-claim-<session>-<pr>` first). Report to the manager: the trade list, n sources, and every part
+   whose read_state was not measured.
 7. The operator's email (row MACRO-BRIEF-TO-EXECUTION; operator 2026-11-29: "I want to get the macro brief as an email ...
    including any decisions needed from me"). Run:
    python3 scripts/ops/desk_macro_decisions.py email comms/desk/macro/<day>.json --out comms/desk/macro/<day>.email.md
-   and commit the .email.md beside the brief (it is the logged copy). Send it with the Gmail connector (send_message) to the
+   and commit the .email.md beside the brief (it is the logged copy; add it to the same PR if the PR is already open). Send it with the Gmail connector (send_message) to the
    operator's own inbox (the account's own address, from your session context; never write an address in the repo): subject =
    the file's first line after "Subject: ", body = the rest. If you have no Gmail connector, report the path and the manager sends it.
+   Real money is offered only for symbols on the claude_desk_macro list in config/strategies.yaml (read by the tool); every other trade is
+   paper_only and carries no question. The doc_id is brief-specific (macro-<brief stamp>).
    If the email lists any decision, also print the console entry:
    python3 scripts/ops/desk_macro_decisions.py console-doc comms/desk/macro/<day>.json --url <decision doc url or the console url>
    and put it in your report; the manager posts it (ArtifactData set on the console, collection decisions) and records each

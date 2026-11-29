@@ -56,7 +56,7 @@ import json
 import re
 import sys
 import tempfile
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -85,6 +85,10 @@ TAXONOMY = {
 }
 CLASSES = {f"{k}.{v}" for k, vs in TAXONOMY.items() for v in vs} | {"other"}
 SIZE_KEYS = {"qty", "quantity", "size", "notional", "units", "contracts", "risk_pct", "risk_usd", "leverage", "position_size"}
+
+
+#: judged_at may lead the wall clock by at most this many seconds (clock skew); a brief dated in the future is refused.
+JUDGED_AT_SKEW_S = 120
 
 
 def _ts(s) -> datetime:
@@ -430,6 +434,9 @@ def problems(b: dict, universe: set | None = None, legs: set | None = None, pack
         return out + ["judged_at / info_cutoff_at must be ISO timestamps"]
     if ct > jt:
         out.append("info_cutoff_at is after judged_at")
+    if jt > datetime.now(timezone.utc) + timedelta(seconds=JUDGED_AT_SKEW_S):
+        out.append(f"judged_at {b['judged_at']} is ahead of the wall clock by more than {JUDGED_AT_SKEW_S}s "
+                   "(stamp it from the clock: date -u)")
     if b["brief_id"] != f"DMB-{jt.strftime('%Y%m%dT%H%MZ')}":
         out.append(f"brief_id must be DMB-{jt.strftime('%Y%m%dT%H%MZ')} (from judged_at)")
     sup = b.get("supersedes")
@@ -641,6 +648,12 @@ def self_test() -> int:
         fn(b)
         return problems(b, uni, legs, pkt or PKT)
     check("a good brief passes", problems(GOOD, uni, legs, PKT) == [])
+    _fut = (datetime.now(timezone.utc) + timedelta(seconds=JUDGED_AT_SKEW_S + 600)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    check("a judged_at ahead of the wall clock (beyond skew) is refused",
+          any("ahead of the wall clock" in x for x in bad(lambda b: b.update(judged_at=_fut, info_cutoff_at="2026-11-26T13:00:00Z"))))
+    _near = (datetime.now(timezone.utc) + timedelta(seconds=20)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    check("a judged_at within the skew is not refused for the clock",
+          not any("ahead of the wall clock" in x for x in bad(lambda b: b.update(judged_at=_near, info_cutoff_at="2026-11-26T13:00:00Z"))))
     check("retrieved_at after judged_at is refused", bad(lambda b: b["sources"][0].update(retrieved_at="2026-11-26T13:30:00Z")))
     check("a model id instead of a tier is refused", bad(lambda b: b.update(model="claude-x-1")))
     check("wrong geometry is refused", bad(lambda b: b["trades"][0]["proposal"]["tp"].update(level=87.0)))
