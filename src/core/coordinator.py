@@ -2277,8 +2277,12 @@ class Coordinator:
                         # whole shares (sized_qty=0) is sized fractionally;
                         # protection = DAY stop re-armed each session + a
                         # system-held TP (docs/plans/fractional-etf-execution-design.md).
-                        fractional_fallback=fractional_fallback_ok(
-                            account.exchange, pkg.direction, pkg.symbol),
+                        # Passed only when it applies, so a RiskManager
+                        # subclass or test double that predates the keyword
+                        # (PropRiskManager did; CI caught it) is never handed
+                        # an argument it cannot take.
+                        **({"fractional_fallback": True} if fractional_fallback_ok(
+                            account.exchange, pkg.direction, pkg.symbol) else {}),
                     )
             except Exception as exc:  # noqa: BLE001
                 logger.exception(
