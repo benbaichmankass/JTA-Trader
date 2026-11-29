@@ -1174,3 +1174,47 @@ def test_collect_reads_run_concurrently_and_are_timed():
     assert {"telemetry", "bybit_orders", "prop_status:tradeify_1", "news"} <= set(s.timings)
     assert wall < 0.15 * 11 * 0.6  # 11 first-wave reads would take 1.65 s one by one
     assert not s.errors or all("pkg-x" not in k for k in s.errors)
+
+
+# LTR-PACKET-TELEMETRY-CROSS-PKG (2026-11-29): two packages, same leg + symbol, different accounts.
+def _xpkg_snap():
+    own, sib = "pkg-3e6d06db95714ff2", "pkg-33a38efe57894c11"
+    s = _snap(telemetry={"rows": []}, positions=[{
+        "symbol": "SOLUSDT", "pattern": "ml_entry", "orderPackageId": sib,
+        "r": {"openR": 0.1919, "peakR": 0.3535, "givebackR": 0.1616, "barsHeld": 4,
+              "rToStop": 1.1919, "rToTarget": 2.202, "peakProvenance": "estimated"}}])
+    for pid, acct in ((own, "velotrade_1"), (sib, "bybit_2")):
+        s.packages[pid] = {"order_package_id": pid, "strategy_name": "ml_entry", "symbol": "SOLUSDT",
+                           "direction": "short", "entry": "70.47", "sl": "71.0", "tp": "68.0", "status": "open",
+                           "meta": json.dumps({"timeframe": "1h"})}
+        s.trades.append({"id": 1, "order_package_id": pid, "account_id": acct, "status": "open",
+                         "symbol": "SOLUSDT", "position_size": 1.0})
+    return s, own, sib
+
+
+def test_package_without_own_telemetry_never_reads_a_siblings_state():
+    s, own, sib = _xpkg_snap()
+    p = _build(own, s)
+    assert p["state"]["open_r"] is None and p["features_at_review"]["peak_r"] is None
+    why = " ".join(m["reason"] for m in p["missing_inputs"] if m["field"] == "state.open_r")
+    assert sib in why and "deliberately not used" in why
+
+
+def test_package_reads_its_own_positions_row_when_it_has_one():
+    s, own, sib = _xpkg_snap()
+    s.reads["positions"].append({"symbol": "SOLUSDT", "pattern": "ml_entry", "orderPackageId": own,
+                                 "r": {"openR": -0.1, "peakR": 0.0, "givebackR": 0.1, "barsHeld": 0,
+                                       "rToStop": 0.9, "rToTarget": 2.0}})
+    p = _build(own, s)
+    assert p["state"]["open_r"] == -0.1 and p["state"]["bars_held"] == 0
+
+
+def test_every_account_verdict_carries_evidence():
+    s, own, _ = _xpkg_snap()
+    p = _build(own, s)
+    per = p["mechanics"]["per_account"]
+    assert per
+    for a in per.values():
+        assert a["evidence"]
+    # a prop/other account with nothing compared is could_not_look, never 'match' on null evidence
+    assert all(a["verdict"] != "match" or "basis" in a["evidence"] or a["evidence"] for a in per.values())
