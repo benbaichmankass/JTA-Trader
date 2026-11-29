@@ -88,6 +88,8 @@ def test_returns_closed_trade_with_full_shape(db, client):
         "openedAt": "2026-05-08T10:00:00Z",
         "closedAt": "2026-05-08T10:42:00Z",  # from order_packages.updated_at
         "closeReason": "tp",
+        "closeReasonRaw": "tp",
+        "closeReasonLabel": "Take profit hit",
         # no provenance recorded in this seed's notes — honestly "unverified",
         # never promoted to measured (P0.3, 2026-07-31)
         "pnlProvenance": "unverified",
@@ -227,7 +229,7 @@ def test_side_mapping(db, client, direction, expected_side):
         ("manual", "manual"),
         ("reconciler_filled", "reconciler"),
         ("reconciler_orphaned", "reconciler"),
-        ("trail_hit", "other"),
+        ("trail_hit", "other"),  # legacy bucket; real reason in closeReasonRaw/Label
         ("sl_cross", "sl"),
         ("tp_cross", "tp"),
         ("", None),
