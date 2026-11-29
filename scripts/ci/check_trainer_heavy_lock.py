@@ -188,6 +188,10 @@ DECLARED_LIGHT = {
         "REGIME-PROGRAM rostered-leg replay (units RQ-20261125-f1a0-24..28): --mode metastate fits five small LightGBM regressors (200 trees, "
         "15 leaves, one per calendar test year) on a few thousand replayed harness trades with public Binance Vision candles, on a GitHub "
         "runner (research-script-run.yml, compute cpu_light); never on the trainer VM.",
+    "scripts/research/ltr_policy_s0.py":
+        "LTR-TIGHTEN v2 learned per-bar tighten policy (units RQ-20261129-e8b1-01/-02): fits four small scikit-learn RidgeCV models "
+        "(one per stop level) per calendar fold on tens of thousands of state rows replayed from the committed Stage-0 corpora and "
+        "committed candles, on a GitHub runner (research-script-run.yml, compute cpu_light, seconds per leg); never on the trainer VM.",
     "scripts/research/tm_bench.py":
         "TM-BENCH trade-management bench: fits LightGBM / logit action-value heads on harness paths replayed from "
         "public Binance Vision candles in a lane container or a GitHub runner. Its queue units declare compute "
