@@ -900,7 +900,7 @@ def _compare_prop_levels(aid: str, symbol: str, direction: str, sl: Optional[flo
     return bad, ev, compared
 
 
-def _match_basis(a: dict, item: dict, symbol: str) -> str:
+def _match_basis(a: dict, item: dict) -> str:
     """A per-account verdict must carry the evidence it rests on (LTR-PACKET-TELEMETRY-CROSS-PKG): never a bare null."""
     tk, tr = a.get("ticket"), a.get("trade")
     if tk:
@@ -1081,7 +1081,7 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
         # LTR-MECHANICS-ROW-BLOCKS-DECISION: this account's OWN verdict, from the same checks as the package one
         per_account[aid] = {
             "verdict": "mismatch" if bad > bad0 else "could_not_look" if looked_fail > fail0 else "match",
-            "evidence": "; ".join(ev[ev0:]) or _match_basis(a, item, symbol),
+            "evidence": "; ".join(ev[ev0:]) or _match_basis(a, item),
             "by_design": next((e.split(": ", 1)[1] for e in ev[ev0:] if "by design" in e), None),
             # PI-20261124-RORTRAIL-0001: every mismatch on this account is a bracket-LEVEL difference with the
             # position resting at the venue. A close / reduce does not depend on a bracket level, so the
