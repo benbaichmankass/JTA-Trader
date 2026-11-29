@@ -120,7 +120,7 @@ before authoring. Checked: no QUEUED unit falls in a stopped family (8 keyword h
 
 ## 4. Non-code changes stay off the code PR queue
 
-Operator tonight (row NONCODE-PR-AUDIT, relayed by the manager; no row file on main at 3b676b7c6): non-code changes should not ride the code PR queue. This plan adds no PR-heavy research plumbing:
+Operator tonight (row NONCODE-PR-AUDIT, work store, queued): non-code changes should not ride the code PR queue. This plan adds no PR-heavy research plumbing:
 one Tier-1 PR lands this doc, one unit and the rows; the pooled grader is one tooling PR; promotions ride the existing mandate path.
 
 ## 5. This week (2026-11-30 .. reset Wed 2026-12-02 18:00Z): lean, usage ~75%
@@ -144,7 +144,7 @@ Backend hours are ESTIMATES (runner / Kaggle / trainer), basis the nearest measu
 |---|---|---|---|---|---|
 | D1 universe | rule | none (rule-based) | — | 0 | no, by decision |
 | **D2 regime (first-class)** | BTC vol verdict claimed live; live gate drops did not save money (c4f2-01); the November long-side loss is hypothesised to be regime (§ 3.1) | (1) W4 verify what is live (VM env, heads per symbol, which cells gate which legs); (2) the pre-registered regime-conditioning test in § 6.1 (row REFOCUS-D2-REGIME-CONDITION); (3) if it passes, a Tier-3 proposal to condition ml_entry entries on the regime verdict (an ML on D2 consumed by D3) | W4, W3 | 3 runner | yes if W4 confirms; the conditioning goes live only on a disjoint pass |
-| D3 entry | ml_entry negative (§ 2.1); ML-PRIMARY rescue in progress | (1) RQ-20261129-a5f1-01: December disjoint read, graded on overall net R, with the side gap read against the window's market direction (a regime diagnostic, never a side-cut input); (2) ML-PRIMARY challengers graded on >= 12-01 data only; (3) the NinjaTrader ML entry, ML-ENTRY-NT8-FUTURES (parallel, operator 16:31Z; named in the 29c handoff, no row on main at 3b676b7c6) | Dec data from 12-15 | 1 runner + ML-PRIMARY's own | yes (already live); the target is a challenger with a disjoint pass |
+| D3 entry | ml_entry negative (§ 2.1); ML-PRIMARY rescue in progress | (1) RQ-20261129-a5f1-01: December disjoint read, graded on overall net R, with the side gap read against the window's market direction (a regime diagnostic, never a side-cut input); (2) ML-PRIMARY challengers graded on >= 12-01 data only; (3) the NinjaTrader ML entry, ML-ENTRY-NT8-FUTURES (parallel, operator 16:31Z; work-store row, queued) | Dec data from 12-15 | 1 runner + ML-PRIMARY's own | yes (already live); the target is a challenger with a disjoint pass |
 | D4 filter | overlay-td-v1 reduce claimed; read blocked | (1) W4 verify the multiplier is persisted; (2) unblock 0f87-02 or replace it with a twin-corpus replay | W4 | 1 runner | yes if verified |
 | D5 aggregation | closed | none (stop list) | — | 0 | no, by decision |
 | D6 bracket | static 1.0 ATR merged; no ML head | (1) author a bracket-width head unit: per-entry stop multiple chosen by a model vs the static 1.0, pooled over the donchian legs, graded on the disjoint latest 25%; (2) if PASS, Tier-3 proposal | W3 | 4 runner / 2 Kaggle | stretch: unit graded; live only if it passes |
