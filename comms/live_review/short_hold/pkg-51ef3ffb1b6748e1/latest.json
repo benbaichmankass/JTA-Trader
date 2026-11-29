@@ -1,7 +1,7 @@
 {
  "bar": null,
  "bar_close": null,
- "built_at": "2026-11-29T05:15:32Z",
+ "built_at": "2026-11-29T05:20:35Z",
  "closed": false,
  "order_package_id": "pkg-51ef3ffb1b6748e1",
  "packet": {
@@ -17,7 +17,7 @@
     "evidence": "alpaca_orders: SL 707.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
     "mechanics": {
      "by_design": null,
-     "evidence": null,
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8640 status open; alpaca_orders: SL 707.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
      "verdict": "match"
     },
@@ -29,13 +29,15 @@
    {
     "account_class": "paper",
     "account_id": "ib_paper",
-    "evidence": "ib_paper ib_orders read_state=could_not_look",
+    "apply_paths": [],
+    "evidence": "ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
     "mechanics": {
      "by_design": null,
-     "evidence": null,
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
-     "verdict": "could_not_look"
+     "verdict": "match"
     },
+    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
     "read_if_amend": "unknown"
@@ -125,13 +127,13 @@
      "BTCUSDT",
      "long",
      "trend_donchian_1h",
-     -0.394
+     -0.382
     ],
     [
      "BTCUSDT",
      "long",
      "htf_pullback_trend_2h",
-     -0.207
+     -0.198
     ],
     [
      "SOLUSDT",
@@ -155,7 +157,7 @@
      "AVAXUSDT",
      "long",
      "e4_oi_shock_1h",
-     -0.176
+     -0.164
     ],
     [
      "MGC",
@@ -167,13 +169,13 @@
      "ETHUSDT",
      "short",
      "ml_entry",
-     0.0292
+     0.0297
     ],
     [
      "ADAUSDT",
      "long",
      "ada_pullback_2h",
-     -0.284
+     -0.243
     ],
     [
      "BTCUSDT",
@@ -197,7 +199,7 @@
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     0.161
+     0.0496
     ],
     [
      "SOLUSDT",
@@ -209,7 +211,7 @@
      "BTCUSDT",
      "short",
      "ml_entry",
-     -0.0986
+     -0.136
     ],
     [
      "BTCUSDT",
@@ -558,25 +560,25 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "cc276326e7",
+   "head": "0e6cda9e6d",
    "state": "current"
   },
-  "info_cutoff_at": "2026-11-29T05:15:46Z",
+  "info_cutoff_at": "2026-11-29T05:20:43Z",
   "leg": "claude_desk",
   "mechanics": {
-   "evidence": "1 account(s) could not be read",
+   "evidence": "package sl 707.0 / tp 745.0 agree with every readable account",
    "per_account": {
     "alpaca_paper": {
      "by_design": null,
-     "evidence": null,
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8640 status open; alpaca_orders: SL 707.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
      "verdict": "match"
     },
     "ib_paper": {
      "by_design": null,
-     "evidence": null,
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
-     "verdict": "could_not_look"
+     "verdict": "match"
     }
    },
    "verdict": "match"
@@ -630,12 +632,6 @@
     },
     {
      "count": 1,
-     "denominator": 2,
-     "field": "mechanics",
-     "reason": "venue_read_unreachable"
-    },
-    {
-     "count": 1,
      "denominator": 1,
      "field": "state.open_r",
      "reason": "context_null:state.open_r"
@@ -655,14 +651,14 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261129T0515Z-pkg-51ef3ffb1b6748e1",
+  "review_id": "LR-20261129T0520Z-pkg-51ef3ffb1b6748e1",
   "short_hold": {
    "atr": null,
    "bar": null,
    "bar_close": null,
    "entry": 721.93,
    "mark": null,
-   "minutes_held": 2315.9,
+   "minutes_held": 2320.9,
    "open_r_at_mark": null,
    "read_state": "could_not_look",
    "recent_bars": [],
@@ -694,14 +690,14 @@
    }
   ]
  },
- "packet_sha": "b0a96b55a7b34412c7882f8b37031765027af0f3c6fe9db26d37dded9af31161",
+ "packet_sha": "3be6daa3419436178765fa9e227c55a88710a5938f65b77dd05a993382376abd",
  "short_hold": {
   "atr": null,
   "bar": null,
   "bar_close": null,
   "entry": 721.93,
   "mark": null,
-  "minutes_held": 2315.9,
+  "minutes_held": 2320.9,
   "open_r_at_mark": null,
   "read_state": "could_not_look",
   "recent_bars": [],
