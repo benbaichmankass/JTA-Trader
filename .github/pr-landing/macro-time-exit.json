@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "why": "Order-path (Tier 2): scripts/ops/desk_intake.py run_macro_pass now copies a max_hold_min derived from the brief's horizon_bars onto each queued macro proposal, so the claude_desk leg's existing max_hold time exit (claude_desk.max_hold_verdict) applies to macro trades. Perp: horizon_bars x 24h; exchange-traded: ceil(horizon_bars/5) whole weeks (the leg refuses an entry whose max-hold end falls in a closed market). Demo floor only (the macro route is paper-only); no gate added. Row DESK-MACRO-DISPATCH-SCOPE-DROP (re-scoped)."
+}

@@ -128,3 +128,27 @@ def test_tick_exempt_legs_leave_the_static_fetch_set():
     t = tick_strategies_cfg(cfg)
     assert t["a"]["symbols"] == ["X"] and t["q"]["symbols"] == [] and t["p"]["symbols"] == []
     assert is_tick_exempt(cfg["q"]) and not is_tick_exempt(cfg["a"])
+
+
+def test_a_macro_trade_carries_its_time_exit_from_horizon_bars(tmp_path):
+    """MACRO-BRIEF-TO-EXECUTION: the brief's horizon_bars becomes the leg's max_hold_min (else no time exit at all)."""
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)                                         # seed (empty)
+    etf = _trade("SPY")
+    etf["proposal"].update(horizon_bars=5, venue_class="etf")
+    keep = _trade("GLD")
+    keep["proposal"].update(horizon_bars=5, venue_class="etf", max_hold_min=90)
+    _brief(briefs, "DMB-3", [etf, keep])
+    _run(briefs, logs)
+    q = [json.loads(x) for x in (logs / "accepted_proposals.jsonl").read_text().splitlines()]
+    assert [r["proposal"]["max_hold_min"] for r in q] == [7 * 1440, 90]
+
+
+def test_macro_max_hold_conversion():
+    assert di.macro_max_hold_min({"timeframe": "1d", "horizon_bars": 5, "venue_class": "perp"}) == 5 * 1440
+    assert di.macro_max_hold_min({"timeframe": "1d", "horizon_bars": 3, "venue_class": "etf"}) == 7 * 1440
+    assert di.macro_max_hold_min({"timeframe": "1d", "horizon_bars": 6, "venue_class": "future"}) == 14 * 1440
+    assert di.macro_max_hold_min({"timeframe": "1d", "horizon_bars": 0}) is None
+    assert di.macro_max_hold_min({"timeframe": "4h", "horizon_bars": 5}) is None
+    assert di.macro_proposal({"timeframe": "1d"}) == {"timeframe": "1d"}
