@@ -25,7 +25,8 @@ Rules (all enforced, none advisory):
     version; appended to on each splice) so a spliced file never looks native,
     (b) is re-checked: the return across the splice day must sit within
     --max-sigma standard deviations of the file's own daily returns, else the
-    file is left untouched, and (c) is refused when the ratio is outside
+    file is left untouched UNLESS the symbol's own 1h file shows the same return over the same days
+    (within 0.005; a real market move is not a bad splice; absent/disagreeing 1h keeps the refusal) or, with no 1h file, the Alpaca 1m store (data/etf_history, lake symbol key) does, and (c) is refused when the ratio is outside
     [0.8, 1.2] or the file has no common date with the lake.
   * report-only default: ``--apply`` is required to write.
 
@@ -104,8 +105,65 @@ def _returns(closes: list[float]) -> list[float]:
     return [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes)) if closes[i - 1]]
 
 
+def hourly_return(path: Path | None, day_from: str, day_to: str):
+    """Close-to-close return between two calendar days from the symbol's own 1h file (last bar per UTC date).
+
+    An INDEPENDENT source for the splice-discontinuity check (the 1h files come from the trainer's own
+    refresh, not from the 1d lake). None when the file is absent/unreadable or lacks either day: the caller
+    then keeps refusing (a missing corroboration never reads as agreement).
+    """
+    try:
+        if path is None or not path.exists():
+            return None
+        with open(path) as fh:
+            lines = [ln.rstrip("\n") for ln in fh if ln.strip()]
+        header = lines[0].split(",")
+        ci = header.index("close")
+        last: dict[str, float] = {}
+        for ln in lines[1:]:
+            parts = ln.split(",")
+            if len(parts) > ci and parts[ci] != "":
+                last[_day(parts[0])] = float(parts[ci])
+        a, b = last.get(day_from), last.get(day_to)
+        if not a or not b:
+            return None
+        return b / a - 1
+    except Exception:  # noqa: BLE001 - a corroboration problem must only ever fall back to refusing
+        return None
+
+
+def alpaca_store_return(root: Path | None, sym: str, day_from: str, day_to: str):
+    """Regular-session close-to-close return from the Alpaca 1m store (``data/etf_history``, scripts/ops/fetch_etf_history.py).
+
+    Second independent source, for symbols with no <SYM>_1h.csv (TQQQ, SPYM->SPLG). Keyed by the LAKE symbol, so the
+    SPYM->SPLG rename needs no special case. Needs pandas+pyarrow (the trainer's .venv, which the candle-refresh unit runs
+    under); under any other interpreter it returns None and the caller keeps refusing. None on any missing piece.
+    """
+    try:
+        if root is None or not Path(root).exists():
+            return None
+        import pandas as pd  # noqa: PLC0415 - optional dependency, see docstring
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from fetch_etf_history import read_bars  # noqa: PLC0415
+        b = read_bars(root, sym, "1m", start=day_from)
+        if b is None or len(b) == 0:
+            return None
+        t = pd.to_datetime(b["timestamp"], utc=True).dt.tz_convert("America/New_York")
+        mins = t.dt.hour * 60 + t.dt.minute
+        rth = b[(mins >= 9 * 60 + 30) & (mins < 16 * 60)].copy()
+        rth["d"] = t[rth.index].dt.strftime("%Y-%m-%d")
+        last = rth.groupby("d")["close"].last()
+        a, c = last.get(day_from), last.get(day_to)
+        if a is None or c is None or not a:
+            return None
+        return float(c) / float(a) - 1
+    except Exception:  # noqa: BLE001 - corroboration trouble only ever falls back to refusing
+        return None
+
+
 def plan_one(csv_path: Path, lake_rows: list[dict], tol: float, min_overlap: int,
-             max_sigma: float = 4.0):
+             max_sigma: float = 4.0, hourly_path: Path | None = None, corroborate_tol: float = 0.005,
+             alpaca_root: Path | None = None, lake_sym: str = ""):
     """Return (state, detail, new_lines|None, splice|None). Never raises on a data problem."""
     header, rows = read_csv_rows(csv_path)
     if header != _BASE:
@@ -155,8 +213,18 @@ def plan_one(csv_path: Path, lake_rows: list[dict], tol: float, min_overlap: int
         splice.update(splice_return=jump, file_daily_return_sd=sd, max_sigma=max_sigma,
                       first_appended_day=add[0][:10], last_appended_day=add[-1][:10], bars_appended=len(add))
         if sd > 0 and abs(jump) > max_sigma * sd:
-            return ("refused_splice_discontinuity",
-                    f"return across splice {jump:+.4f} exceeds {max_sigma} x file sd {sd:.4f}", None, None)
+            # A big return across the splice is either a bad splice or a REAL move (2026-11-20: SPY -3.7%, QQQ -5.6%).
+            # Accept it only when the symbol's own 1h file, an independent source, shows the same return over the
+            # same days (within corroborate_tol); no 1h file, a missing day or a disagreement keeps refusing.
+            source, h_ret = "1h", hourly_return(hourly_path, last_day, add[0][:10])
+            if h_ret is None and alpaca_root is not None and lake_sym:
+                source, h_ret = "alpaca_1m_store", alpaca_store_return(alpaca_root, lake_sym, last_day, add[0][:10])
+            if h_ret is None or abs(jump - h_ret) > corroborate_tol:
+                why = ("no independent corroboration (no 1h file, no Alpaca store bars)" if h_ret is None
+                       else f"{source} shows {h_ret:+.4f}, not within {corroborate_tol} of it")
+                return ("refused_splice_discontinuity",
+                        f"return across splice {jump:+.4f} exceeds {max_sigma} x file sd {sd:.4f}; {why}", None, None)
+            splice.update(corroborated_by=source, corroborating_return=h_ret, corroborate_tol=corroborate_tol)
         detail = (f"{len(add)} bars {last_day} -> {add[-1][:10]}; ratio {ratio:.5f}, splice return {jump:+.4f} "
                   f"(file sd {sd:.4f}), median diff before {med:.5f} over {len(diffs)} bars")
         return "splice", detail, add, splice
@@ -192,7 +260,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{lake_sym}->{csv_path.name}: SKIP lake={src.exists()} csv={csv_path.exists()} (extends, never creates)")
             continue
         try:
-            state, detail, add, splice = plan_one(csv_path, read_lake(src), args.tol, args.min_overlap, args.max_sigma)
+            state, detail, add, splice = plan_one(csv_path, read_lake(src), args.tol, args.min_overlap, args.max_sigma,
+                                                  hourly_path=Path(args.data_dir) / f"{stem}_1h.csv",
+                                                  alpaca_root=Path(args.data_dir) / "etf_history", lake_sym=lake_sym)
         except Exception as exc:  # noqa: BLE001 - one bad file must not block the others
             print(f"{lake_sym}->{csv_path.name}: FAILED {exc}", file=sys.stderr)
             rc = 1
