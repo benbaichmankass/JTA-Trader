@@ -67,7 +67,17 @@ API = "https://ict-bot.duckdns.org/api/bot/candles"
 TRADABLE_API = "https://ict-bot.duckdns.org/api/bot/tradable"
 FETCH_SCHEMA = "desk_macro_fetch/1"
 # venue_class (the brief's proposal field) -> the exchange names that can fill it (accounts.yaml `exchange:`)
-VENUE_EXCHANGES = {"perp": ("bybit", "breakout"), "etf": ("alpaca",), "equity": ("alpaca",), "future": ("interactive_brokers",)}
+VENUE_EXCHANGES = {"perp": ("bybit", "breakout"), "etf": ("alpaca",), "equity": ("alpaca",), "future": ("interactive_brokers",),
+                   "futures_nt8": ("ninjatrader",)}
+# NinjaTrader futures (row MACRO-BRIEF-TO-EXECUTION, operator 2026-11-29: "it needs to know to check the futures that are trading
+# now on Ninja as well, so that we can apply those symbols to the macro briefing"). READ-ONLY until the NT8 bridge exists (rows
+# NT8-VM-BRIDGE-AND-GOLIVE-LIST / FUTURES-NINJATRADER-LAPTOP-REOPEN): these symbols are always in the panel (bars + stats) and
+# each tradability row carries an `nt8` answer, but is_tradable(row, "futures_nt8") stays False until an accounts.yaml account
+# with `exchange: ninjatrader` rosters the symbol (no such account today). The listing is a CLAIM from NinjaTrader's pricing page
+# (docs/research/ninjatrader-first-pass-2026-11-29.md section 2) until proof P2 reads the instrument list inside the account.
+NT8_EXCHANGE = "ninjatrader"
+NT8_FUTURES = {"MES": "CME Micro E-mini S&P 500", "MGC": "COMEX Micro Gold", "MHG": "COMEX Micro Copper"}
+NT8_LISTING_BASIS = "claim: ninjatrader-first-pass-2026-11-29.md s2 (NinjaTrader pricing page); proof P2 pending"
 VISION = "https://data.binance.vision/data/futures/um/daily/metrics/{s}/{s}-metrics-{d}.zip"
 VISION_PREMIUM = "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/{s}/1h/{s}-1h-{d}.zip"
 VISION_FUNDING_M = "https://data.binance.vision/data/futures/um/monthly/fundingRate/{s}/{s}-fundingRate-{m}.zip"
@@ -102,7 +112,7 @@ def universe() -> list[str]:
     for cfg in _strategies().values():
         if isinstance(cfg, dict):
             out |= set(leg_symbols(cfg) or [])
-    return sorted(out)
+    return sorted(out | set(NT8_FUTURES))
 
 
 def rostered_on() -> dict[str, list[str]]:
@@ -458,10 +468,19 @@ def part_tradability(symbols: list[str], api: Callable[[list[str]], dict] = trad
         venue, v_state = {}, f"could_not_look: route_not_deployed: {exc}"[:200]
     except Exception as exc:  # noqa: BLE001  # allow-silent: after 3 tries; roster evidence still counts
         venue, v_state = {}, f"could_not_look: {type(exc).__name__} after 3 tries: {exc}"[:200]
-    rows = {s: {"rostered_on": ro.get(s, []), "venue": venue.get(s)} for s in symbols}
+    rows = {s: {"rostered_on": ro.get(s, []), "venue": venue.get(s), "nt8": nt8_answer(s, ro.get(s, []))} for s in symbols}
     state = "measured" if v_state == "measured" and ro_state == "measured" else (
         "partial" if (v_state == "measured") != (ro_state == "measured") else "could_not_look")
     return {"read_state": state, "venue_route": v_state, "roster": ro_state, "source": TRADABLE_API, "symbols": rows}
+
+
+def nt8_answer(symbol: str, rostered: list) -> dict:
+    """The NinjaTrader answer for one symbol: listed (a CLAIM until proof P2) and executable (an NT8 account rosters it)."""
+    listed = symbol in NT8_FUTURES
+    executable = NT8_EXCHANGE in (rostered or [])
+    return {"listed": listed, "listing_basis": NT8_LISTING_BASIS if listed else "not on the NT8 list", "executable": executable,
+            "executable_basis": "rostered on an exchange: ninjatrader account" if executable else
+            "read-only: no exchange: ninjatrader account rosters it (NT8 bridge row NT8-VM-BRIDGE-AND-GOLIVE-LIST)"}
 
 
 def is_tradable(row: dict | None, venue_class: str) -> tuple[bool, str]:
@@ -477,6 +496,9 @@ def is_tradable(row: dict | None, venue_class: str) -> tuple[bool, str]:
     hit = sorted(set(row.get("rostered_on") or []) & set(exch))
     if hit:
         return True, f"rostered on {hit}"
+    if venue_class == "futures_nt8":
+        n = row.get("nt8") or {}
+        return False, f"futures_nt8 is read-only: {n.get('executable_basis') or 'no NT8 answer'} (listed: {n.get('listed')})"
     return False, f"not confirmed tradable on {exch} (venue answer {v.get('read_state') or 'absent'}, not rostered there)"
 
 
@@ -571,6 +593,12 @@ def self_test() -> int:
     check("ATR14 of a steady 1.0 trend with +/-1 wicks is 3.0", abs(s["atr14"] - 3.0) < 1e-9)
     check("levels are ATR-scaled around the last close", s["levels_1atr"]["long"]["stop"] == s["last_close"] - s["atr14"])
     check("too few bars is could_not_look, never zeros", bar_stats(bars[:10], now)["read_state"] == "could_not_look")
+    nt8_row = {"rostered_on": ["interactive_brokers"], "venue": None, "nt8": nt8_answer("MES", ["interactive_brokers"])}
+    check("NT8 futures are always in the panel", set(NT8_FUTURES) <= set(universe()))
+    check("futures_nt8 is read-only until an NT8 account rosters the symbol", not is_tradable(nt8_row, "futures_nt8")[0])
+    check("an NT8-rostered symbol is tradable as futures_nt8",
+          is_tradable({"rostered_on": [NT8_EXCHANGE], "venue": None}, "futures_nt8")[0])
+    check("the NT8 answer says listed (a claim) and not executable", nt8_row["nt8"]["listed"] and not nt8_row["nt8"]["executable"])
     pp = part_prices(["A", "B"], now, lambda sym: bars if sym == "A" else (_ for _ in ()).throw(OSError("blocked")), retry_pause_s=0)
     check("one failing symbol -> partial, with its reason", pp["read_state"] == "partial" and "blocked" in pp["symbols"]["B"]["reason"])
     allfail = part_prices(["A"], now, lambda sym: (_ for _ in ()).throw(OSError("down")), retry_pause_s=0)
