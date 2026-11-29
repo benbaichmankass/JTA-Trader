@@ -1,0 +1,172 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261129T0550Z-pkg-e89a98f7248a4fcb",
+ "reviewed_at": "2026-11-29T05:58:00Z",
+ "order_package_id": "pkg-e89a98f7248a4fcb",
+ "trade_id": null,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-11-29T04:00:00+00:00",
+  "l0_snapshot_at": "2026-11-29T05:49:45.977492+00:00"
+ },
+ "info_cutoff_at": "2026-11-29T05:50:36Z",
+ "state": {
+  "open_r": -0.3062,
+  "peak_r": 0.3387,
+  "peak_provenance": "estimated",
+  "giveback_r": 0.6449,
+  "bars_held": 5,
+  "sl": 59769.06607143,
+  "tp": 57909.97857143,
+  "atr_now_over_entry": null,
+  "regime_cell_now": null,
+  "regime_cell_entry": null
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 4,
+  "giveback_r": 0.6449,
+  "open_r": -0.3062,
+  "peak_r": 0.3387,
+  "r_to_stop": 0.4513,
+  "r_to_target": 2.6043
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 59769.06607143 / tp 57909.97857143 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 8679 status open; bybit_orders: SL 59769.1 / TP 57910.0, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null
+   },
+   "bybit_portfolio": {
+    "verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 8680 status open; bybit_orders: SL 59769.1 / TP 57910.0, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 220,
+   "mean_r": -0.7048,
+   "sd_r": 0.7867,
+   "worst_r": -1.2043,
+   "net": true
+  },
+  {
+   "action": "tighten",
+   "level": null,
+   "n": 220,
+   "mean_r": -0.6566,
+   "sd_r": 0.3739,
+   "worst_r": -2.8107,
+   "net": true
+  },
+  {
+   "action": "tighten",
+   "level": null,
+   "n": 220,
+   "mean_r": -0.6437,
+   "sd_r": 0.4476,
+   "worst_r": -2.8107,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 220,
+   "mean_r": -0.394,
+   "sd_r": 0.0332,
+   "worst_r": -0.5103,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261129T0550Z-pkg-e89a98f7248a4fcb.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.3108,
+  "worst_case_delta_r": 0.694,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": null,
+  "reason": "Prior hold (02:17Z) rested on the 59436 lower high as invalidation; live unrealized PnL (-0.78 USDT on 0.004 BTC) implies mark ~59500, above 59436, so that thesis is broken in the forming bar (closed 1h bars only reach 59408). Table close mean -0.394R (n 220, worst -0.510) vs hold -0.705R (n 220, worst -1.204): delta +0.311R, SE 0.053, worst +0.694R; 91% of hold paths give back >half. Context: leg live 75 trades -13.7R at 4.5th pct of backtest, 7 correlated crypto shorts open, manager measurement 35 SL exits 0 wins since 11-18. Cut at -0.31R rather than ride to -1R."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry measured: bars 4, peak_state measured, peak provenance estimated (lower bound); giveback not the sole driver",
+  "chart_lag: packet closed bars end 05:00 close 59298.4; live mark ~59500 inferred from unrealized PnL, not a closed bar",
+  "tighten atr:1.0 option invalid_level (stop_level_not_below_price), omitted from options; atr:1.5/2.0 tighten mean -0.657/-0.644 n 220 do not beat close",
+  "table_caveat: corpus hold is extend-only exit, does not model structure SL; hold cell is peak-then-pullback population n 220 (population: 311 side_excluded, 110 never_reached_peak, 21 mfe_replay_mismatch)",
+  "live_vs_backtest: realMoney 75 closed -13.703R percentile 4.5 BELOW_BACKTEST; mirror 75 closed -13.212R percentile 5.0 CONSISTENT",
+  "book: 7 correlated open crypto shorts (ETH x3, SOL x2, BTC fade_breakout_4h, XRP); closing reduces same-direction beta",
+  "manager_context: ml_entry since 11-18 avg -0.50R/trade n 38 t -3.96 (date exploratory); 26 earlier desk closes realised +5.23R vs -6.34R had bracket run; bybit_portfolio 7 consecutive losing days",
+  "missing_inputs: regime.atr_now_over_entry, regime.vol_now, regime.cell_entry, context.funding",
+  "telemetry_check: state/features match /api/bot/positions row id 8679 (openR -0.3062, peakR 0.3387, giveback 0.6449, rToStop 0.4513, rToTarget 2.6043, SL 59769.066, TP 57909.979, entryPrice 59308.2)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 59769.1 / TP 57910.0, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 59769.1 / TP 57910.0, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo-less reviewer)",
+ "session": "session_01AFoLuLSPP7hJq9VJyQGcsM",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "1267c53d9726849ef38b23375157cbe1e1d3410ac23ddb8a46361a49a6668751",
+ "forecast": {
+  "thesis": "Short has bounced to ~59500, through the 59436 lower high that was the prior invalidation, in a 1h trending (ADX 36) / 4h chop tape; the ml_entry shorts are failing and price is more likely to probe the 59769 stop than reach the 57910 TP.",
+  "direction": "against_trade",
+  "target_px": 59769.1,
+  "p_target": 0.45,
+  "invalidation_px": 58885.8,
+  "horizon_bars": 8,
+  "timeframe": "1h",
+  "evidence": [
+   "context.previous_review: 59436.3 invalidation exceeded on live mark (inferred)",
+   "priced_options: close -0.394R vs hold -0.705R n 220",
+   "live_vs_backtest: 4.5th percentile",
+   "book: 7 correlated shorts"
+  ]
+ }
+}
