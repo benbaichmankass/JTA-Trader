@@ -1240,6 +1240,43 @@ accounts:
                                        # NEW entries only (DAILY_DD_SWITCH). max_dd_pct /
                                        # daily_loss_pct / daily_usd above are REPORTED figures only.
 
+  # nt8_sim / nt8_live: NinjaTrader 8 on the operator's Windows laptop, reached
+  # through the pull bridge (NT8-VM-BRIDGE-AND-GOLIVE-LIST; design
+  # docs/research/nt8-vm-bridge-design-2026-11-29.md). The trader QUEUES a
+  # bracket (src/units/accounts/nt8/); the laptop polls /api/bot/nt8/requests,
+  # writes NT8 OIF files and posts the read-back to /api/bot/nt8/results.
+  # PROPOSED (Tier 3, landing: hold). Both ship INERT: mode dry_run and an empty
+  # roster. The laptop independently refuses every account but Sim101.
+  nt8_sim:
+    type: regular
+    exchange: ninjatrader
+    account_class: paper               # NinjaTrader's simulation account, no money
+    mode: dry_run                      # dry-run-guard: allow — new NT8 bridge; flipped
+                                       # live only for the Sim101 round-trip proof
+    market_type: futures
+    nt8_account: Sim101                # the NT8 account name the laptop writes into OIF
+    strategies: []                     # no leg until the six capabilities are proven
+    risk:
+      risk_pct: 0.01
+      daily_dd_switch:
+        armed: true
+        limit_pct: 0.03
+
+  nt8_live:
+    type: regular
+    exchange: ninjatrader
+    account_class: real_money          # NinjaTrader brokerage account 1753042 (UNFUNDED)
+    mode: dry_run                      # dry-run-guard: allow — real money; held dry until
+                                       # funded, a leg passes Stage 0, and the operator approves
+    market_type: futures
+    nt8_account: "1753042"             # the laptop refuses it locally until told otherwise
+    strategies: []                     # go-live list: docs/research/nt8-golive-list-2026-11-29.md
+    risk:
+      risk_pct: 0.01
+      daily_dd_switch:
+        armed: true
+        limit_pct: 0.03
+
   # oanda_practice: M15 Phase 2 (S-M15-PHASE2-OANDA) — OANDA v20 practice
   # account, the Phase-0 verdict's first new-market wire (XAU/USD:
   # docs/research/m15-phase0-results-2026-06-10.md). Paper money only —

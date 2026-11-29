@@ -1943,6 +1943,10 @@ class Coordinator:
                         client = alpaca_client_for(account_cfg)
                     elif exchange_lc in ("interactive_brokers", "ib"):
                         client = ib_client_for(account_cfg)
+                    elif exchange_lc == "ninjatrader":
+                        # NT8-VM-BRIDGE: the queue client (no socket; the laptop pulls).
+                        from src.units.accounts.nt8.client import nt8_client_for
+                        client = nt8_client_for(account_cfg)
                     elif exchange_lc == "breakout":
                         # Prop manual-bridge (Breakout) — NO broker socket.
                         # execute_pkg's breakout branch emits a Telegram/FCM

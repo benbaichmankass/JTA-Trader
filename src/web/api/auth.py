@@ -286,6 +286,7 @@ SITE_PUBLIC_POST_PATHS: frozenset[str] = frozenset({
     "/api/bot/work/items",
     "/api/bot/live-review/rows",   # -> live_review_direct: work-store token (TRADE-ACTION-DIRECT-PATH)
     "/api/bot/ops/actions",
+    "/api/bot/nt8/results",        # -> nt8_bridge._require_nt8_token (X-NT8-Bridge-Token, NT8-VM-BRIDGE)
 })
 SITE_PUBLIC_POST_PREFIXES: tuple[str, ...] = (
     "/api/bot/work/items/",
@@ -298,6 +299,7 @@ SITE_PUBLIC_POST_PREFIXES: tuple[str, ...] = (
 SITE_TOKEN_GET_PREFIXES: tuple[str, ...] = (
     "/api/bot/ops/jobs/",
     "/api/bot/ops/ledger",   # VM-CHANGE-LEDGER: same router, same fail-closed X-Work-Store-Token
+    "/api/bot/nt8/",         # NT8-VM-BRIDGE: the laptop poller; nt8_bridge fails closed on X-NT8-Bridge-Token
 )
 
 
