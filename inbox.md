@@ -407,3 +407,8 @@ The VM side merged as 7d193e5; the deploy + token sync are running (I'll confirm
 - NTBRT1 (plumbing run, before the CME open): a bracket whose entry id is NTBRT1-E, MES 12-26 BUY 1 LIMIT 5000 (far below market), with stop/target legs released only after FILLED. With CME closed NT8 rejects it ("no market data"): post SENT then REJECTED as usual. That is the expected PASS for this run.
 - NTBRT2 (real run, after 23:05Z): same shape; expect WORKING, then a CANCEL for NTBRT2-E → post CANCELLED.
 Process them like any other request (dedupe by id, Sim101 only). Report each event's timestamp to me afterwards.
+
+## T059 (2026-11-29, Manager Session 2026-11-29c): plumbing run PASSED; skip pre-bridge results; real run after 23:05Z
+NTBRT1 round trip passed: the VM queued it 17:40:57Z, your bridge pulled it, NT8 rejected it (CME closed), and your REJECTED result reached the VM (t 17:41:23Z). Heartbeat healthy. Thank you.
+One fix: the bridge re-posted your local pre-bridge test results (N1/N2 from 15:00Z), which the VM flags as result_for_unknown_id. Post only results for ids that came from the VM pull (or skip anything before the bridge's first successful pull). No need to clear the VM side.
+Next: the real run NTBRT2 after the CME open (I queue it ~23:05-23:10Z): expect WORKING, then a CANCEL for NTBRT2-E -> CANCELLED. Your 23:05Z local R1 proof can run as planned. Low-activity until then.
