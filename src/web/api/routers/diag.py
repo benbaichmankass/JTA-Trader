@@ -2840,6 +2840,57 @@ def _either_pending(code: bool | None, config: bool | None) -> bool | None:
     return code
 
 
+@router.get("/exit_head_mirror")
+def get_exit_head_mirror(request: Request, symbol: str | None = None) -> dict[str, Any]:
+    """Read-only listing of the exit-head artifacts the live VM actually holds.
+
+    ``publish_trainer_mirror.sh`` rsyncs ``exit_head/*.json`` from the trainer;
+    nothing else could say whether a newly published head ARRIVED, so a session
+    waited on a trade to find out. One row per ``*.json`` under
+    ``runtime_logs/trainer_mirror/exit_head``: name, size, mtime and (when it
+    parses) model_id / tf / family / stage / n_symbols, plus ``has_symbol`` when
+    ``symbol`` is given (None = the artifact declares no symbol list, i.e. it is
+    not symbol-restricted; never read as False). ``read_state`` is ``complete``
+    only when the directory was listed; a missing directory is ``dir_absent`` and
+    an unreadable one ``could_not_look`` -- never an empty list."""
+    _require_diag_token(request)
+    import json as _json
+
+    root = runtime_logs_dir() / "trainer_mirror" / "exit_head"
+    out: dict[str, Any] = {"path": str(root), "symbol": symbol, "artifacts": []}
+    if not root.exists():
+        out["read_state"] = "dir_absent"
+        return out
+    try:
+        files = sorted(root.glob("*.json"))
+    except OSError as exc:
+        out["read_state"] = "could_not_look"
+        out["error"] = str(exc)
+        return out
+    for f in files:
+        row: dict[str, Any] = {"file": f.name}
+        try:
+            st = f.stat()
+            row["size_bytes"] = st.st_size
+            row["mtime_utc"] = datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat()
+            art = _json.loads(f.read_text(encoding="utf-8"))
+            syms = art.get("symbols")
+            row.update(
+                model_id=art.get("model_id"), tf=art.get("tf"), family=art.get("family"),
+                stage=art.get("stage"), n_symbols=len(syms) if syms else None,
+            )
+            if symbol:
+                row["has_symbol"] = (str(symbol).upper() in syms) if syms else None
+            row["read_state"] = "parsed"
+        except (OSError, ValueError) as exc:
+            row["read_state"] = "could_not_parse"
+            row["error"] = str(exc)[:200]
+        out["artifacts"].append(row)
+    out["n_files"] = len(files)
+    out["read_state"] = "complete"
+    return out
+
+
 @router.get("/version")
 def get_version(request: Request) -> dict[str, Any]:
     """Diagnostic — git SHA + captured timestamp of the running web-api
