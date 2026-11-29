@@ -68,8 +68,15 @@ built here."
    paper_only and carries no question. The doc_id is brief-specific (macro-<brief stamp>).
    If the email lists any decision, also print the console entry:
    python3 scripts/ops/desk_macro_decisions.py console-doc comms/desk/macro/<day>.json --url <decision doc url or the console url>
-   and put it in your report; the manager posts it (ArtifactData set on the console, collection decisions) and records each
-   answer with desk_macro_decisions.py answer ... --quote "<verbatim>".
+   and put it in your report; the manager posts it (ArtifactData set on the console, collection decisions).
+   HOW THE OPERATOR ANSWERS (MACRO-APPROVAL-DIRECT-PATH, operator 2026-11-29: "We cannot be merging a PR for every one of
+   those trade decisions"): once the brief lands, the VM's desk_intake sends ONE Telegram Approve / Reject message per
+   real-money trade and lists it on the SPA approvals page; a tap there executes, with no commit and no PR. An answer that
+   arrives by email, on the console doc or in chat is relayed by the manager with
+   python3 scripts/ops/desk_macro_decisions.py answer comms/desk/macro/<day>.json --trade T<n> --decision approve|reject \
+       --channel email|console|chat --quote "<verbatim>"
+   which POSTs the ops channel's macro-approval action (POST /api/bot/ops/actions -> trade_approvals.decide). Never record
+   an answer in comms/desk/macro/approvals.jsonl and never open a PR for one.
 
 Constraints: never place, size or amend an order, and never write config/ (paper routing of the brief's trades is the VM's
 desk_intake --macro, not yours). Use the model tier (opus-tier) in the

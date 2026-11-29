@@ -158,7 +158,13 @@ def list_trade_approvals(state: Optional[str] = None, _session: dict = Depends(r
     asks = sorted((store.get("asks") or {}).values(), key=lambda a: str(a.get("created_at")), reverse=True)
     if state:
         asks = [a for a in asks if a.get("state") == state]
-    return {"readState": "read", "count": len(asks), "asks": asks[:200]}
+    out = []
+    for a in asks[:200]:                     # a one-line description for every kind (trade, ops_job, macro_entry)
+        try:
+            out.append(dict(a, text=trade_approvals._action_text(a)))
+        except Exception:  # noqa: BLE001 -- an old or partial ask still lists, without text
+            out.append(a)
+    return {"readState": "read", "count": len(asks), "asks": out}
 
 
 @router.post("/api/bot/trade-approvals/{token}")

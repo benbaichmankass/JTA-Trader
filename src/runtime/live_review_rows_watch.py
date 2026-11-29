@@ -567,12 +567,34 @@ def run_desk_pass(git: Git = _git, intake: Callable[[str], Dict[str, Any]] = _de
 
 
 def macro_files() -> Tuple[Tuple[str, float], ...]:
-    """(name, mtime) of every macro brief on the VM tree (ict-git-sync pulls main): a cheap stat, no git."""
+    """(name, mtime) of every macro brief on the VM tree (ict-git-sync pulls main), plus the two answer sources the
+    intake's real-money holds read: ``approvals.jsonl`` (repo, back-compat) and the VM-local
+    ``runtime_logs/trade_approvals/macro_decisions.jsonl`` (a Telegram / SPA / manager answer;
+    MACRO-APPROVAL-DIRECT-PATH). Without them an answer changed no brief file, so the intake never re-ran to release
+    the hold. A cheap stat, no git."""
+    out = []
     try:
         d = ROOT / "comms" / "desk" / "macro"
-        return tuple(sorted((p.name, p.stat().st_mtime) for p in d.glob("*.json")))
+        out = [(p.name, p.stat().st_mtime) for p in d.glob("*.json")]
+        for extra in (d / "approvals.jsonl", ROOT / "runtime_logs" / "trade_approvals" / "macro_decisions.jsonl"):
+            if extra.exists():
+                out.append((extra.name, extra.stat().st_mtime))
     except OSError:
-        return ()
+        pass
+    return tuple(sorted(out))
+
+
+#: While a real-money hold is open the intake re-runs at least this often, so an ask that failed to send is retried
+#: and an unanswered hold expires on time even when no file changed.
+MACRO_HELD_RERUN_S = 600
+
+
+def _macro_held() -> int:
+    try:
+        st = json.loads((ROOT / "runtime_logs" / "desk" / "intake_macro_state.json").read_text())
+        return len(st.get("held") or {})
+    except (OSError, ValueError, AttributeError):
+        return 0
 
 
 def _macro_intake() -> Dict[str, Any]:
@@ -594,7 +616,8 @@ def _macro_intake() -> Dict[str, Any]:
 
 def run_macro_pass(files_fn: Callable[[], Tuple[Tuple[str, float], ...]] = macro_files,
                    intake: Callable[[], Dict[str, Any]] = _macro_intake,
-                   now_fn: Callable[[], datetime] = _now, logs: Optional[Path] = None) -> Dict[str, Any]:
+                   now_fn: Callable[[], datetime] = _now, logs: Optional[Path] = None,
+                   held_fn: Callable[[], int] = _macro_held) -> Dict[str, Any]:
     """DESK-MACRO v2: when the macro briefs on disk changed (or the last run could not finish), hand them to the desk
     intake's macro source. Dedupe and the seed live in the intake, exactly as for the desk/decisions pass."""
     d = logs or log_dir()
@@ -602,13 +625,17 @@ def run_macro_pass(files_fn: Callable[[], Tuple[Tuple[str, float], ...]] = macro
     prev = _load(status_path) or {}
     files = files_fn()
     key = [list(f) for f in files]
-    status: Dict[str, Any] = {"pass_at": now_fn().isoformat(), "files": len(files)}
-    if key == prev.get("files_key") and prev.get("intake_exit") in (0, 1, 2):
-        status.update(intake="unchanged", intake_exit=prev.get("intake_exit"), files_key=key)
+    now = now_fn()
+    status: Dict[str, Any] = {"pass_at": now.isoformat(), "files": len(files)}
+    last_ran = _ts(prev.get("ran_at"))
+    held_due = bool(held_fn()) and (last_ran is None or (now - last_ran).total_seconds() >= MACRO_HELD_RERUN_S)
+    if key == prev.get("files_key") and prev.get("intake_exit") in (0, 1, 2) and not held_due:
+        status.update(intake="unchanged", intake_exit=prev.get("intake_exit"), files_key=key, ran_at=prev.get("ran_at"))
     else:
         res = intake()
         status.update(intake="ran", intake_exit=res.get("exit"), new=res.get("new"), verdicts=res.get("verdicts"),
-                      files_key=key)
+                      files_key=key, ran_at=now.isoformat(), reason="held_rerun" if key == prev.get("files_key")
+                      and prev.get("intake_exit") in (0, 1, 2) else "files_changed")
     _write_json(status_path, status)
     return status
 

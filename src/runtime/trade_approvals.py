@@ -25,6 +25,9 @@ GATES: none added. The expiry and the chat check are validity rules on the BUTTO
 shape as ``directed_actions.STALE_S`` and the ``wdec`` chat check). Nothing here can execute what the operator
 could not already direct through ``directed_action.py submit``.
 
+A third kind, ``macro_entry`` (MACRO-APPROVAL-DIRECT-PATH, 2026-11-29): a macro-brief trade held for the real-money
+book (:func:`offer_macro`); its decision is recorded VM-locally in ``macro_decisions.jsonl`` for desk_intake to read.
+
 Journal (diag ``log_file?name=trade_approvals``): ``runtime_logs/trade_approvals/journal.jsonl``, one line per
 event: offered (with ``sent``), decided (approve / reject / expired / refused, with ``record_id``).
 """
@@ -67,6 +70,17 @@ PENDING, APPROVED, REJECTED, EXPIRED, REFUSED = "pending", "approved", "rejected
 #: the SAME store, buttons, expiry and decide() state machine; on approve/reject decide() hands the outcome to
 #: ops_actions.on_approval instead of writing a directed record.
 OPS_KIND = "ops_job"
+#: MACRO-APPROVAL-DIRECT-PATH (operator 2026-11-29 ~21:41Z, verbatim: "Those decisions can't be going through the repo
+#: in that way. We cannot be merging a PR for every one of those trade decisions. We need to use the other sanction
+#: paths that we already designed, and that's what needs to be hooked up here."). A macro-brief trade held for the
+#: operator's real-money answer (scripts/ops/desk_intake.py, MACRO-REAL-MONEY-ROUTE) is ONE ask of this kind: same
+#: store, buttons, chat check and decide() state machine. decide() records the answer VM-locally in
+#: ``macro_decisions.jsonl`` (never git); desk_intake reads it on its next pass and releases or drops the hold.
+#: Design: docs/research/macro-brief-to-execution-2026-11-29.md ("add a `macro_entry` kind to trade_approvals.py").
+MACRO_KIND = "macro_entry"
+MACRO_DECISIONS = "macro_decisions.jsonl"
+MACRO_DECISION_SCHEMA = "macro_decision/1"
+MACRO_SOURCES = ("telegram", "spa", "manager")
 
 
 def _root() -> Path:
@@ -196,6 +210,11 @@ def keyboard(token: str) -> Dict[str, Any]:
 def _action_text(ask: Dict[str, Any]) -> str:
     if ask.get("kind") == OPS_KIND:
         return f"run ops action {ask.get('ops_action')}"
+    if ask.get("kind") == MACRO_KIND:
+        return (f"REAL MONEY {str(ask.get('side') or '?').upper()} {ask.get('symbol')}: {ask.get('entry_type')} "
+                f"{ask.get('entry'):g} SL {ask.get('stop'):g} TP {ask.get('tp'):g}"
+                if all(isinstance(ask.get(k), (int, float)) for k in ("entry", "stop", "tp"))
+                else f"REAL MONEY {ask.get('symbol')} ({ask.get('brief_id')} {ask.get('trade')})")
     a = ask["directed"]["action"]
     lvl, fr = ask["directed"].get("level"), ask["directed"].get("fraction")
     if a == "close":
@@ -364,6 +383,152 @@ def offer_ops(job: Dict[str, Any], *, send: Optional[Sender] = None,
         return {"state": "error", "detail": f"{type(exc).__name__}: {exc}"[:200]}
 
 
+# ─────────────────────────────────────────────────────────────────────────── macro_entry (MACRO-APPROVAL-DIRECT-PATH)
+
+def macro_key(brief_id: str, trade: str) -> str:
+    """The store key of a macro ask: one per (brief_id, "T<n>")."""
+    return f"macro:{brief_id}/{trade}"
+
+
+_TF_MIN = {"m": 1, "h": 60, "d": 1440, "w": 10080}
+
+
+def _tf_minutes(tf: Any) -> Optional[int]:
+    m = re.fullmatch(r"([0-9]+)([mhdw])", str(tf or "").strip())
+    return int(m.group(1)) * _TF_MIN[m.group(2)] if m else None
+
+
+def macro_expiry(brief: Dict[str, Any], trade: Dict[str, Any], cap: Optional[datetime] = None) -> Optional[datetime]:
+    """When a macro ask lapses: the trade's own entry window (``good_till_bars`` x ``timeframe`` from the brief's
+    ``judged_at``; an exchange-traded symbol's daily bars are trading days, so 5 bars = 7 calendar days), capped at
+    ``cap`` (the hold's own expiry). NOT the 15-minute trade-ask default. None when unreadable (then ``cap``)."""
+    prop = (trade or {}).get("proposal") or {}
+    judged = da._ts(brief.get("judged_at"))
+    gt = (prop.get("entry") or {}).get("good_till_bars")
+    tfm = _tf_minutes(prop.get("timeframe"))
+    out: Optional[datetime] = None
+    if judged is not None and isinstance(gt, int) and not isinstance(gt, bool) and gt >= 1 and tfm:
+        if tfm >= 1440 and prop.get("venue_class") != "perp":
+            out = judged + timedelta(minutes=-(-gt * tfm * 7 // 5))
+        else:
+            out = judged + timedelta(minutes=gt * tfm)
+    if cap is not None:
+        out = cap if out is None else min(out, cap)
+    return out
+
+
+def render_macro(ask: Dict[str, Any]) -> str:
+    ev = ask.get("expected_r_net")
+    lines = [f"💰 Real-money macro trade needs you: {ask.get('symbol')} {str(ask.get('side') or '').upper()} "
+             f"({ask.get('brief_id')} {ask.get('trade')})",
+             f"➡️ {_action_text(ask)}",
+             f"P(TP first) judge_prior {ask.get('judge_prior')}" + (f" · expected net R {ev:+.2f}"
+                                                                   if isinstance(ev, (int, float)) else ""),
+             f"Accounts: {', '.join(map(str, ask.get('accounts') or [])) or '-'} (leg {ask.get('leg')})",
+             " ".join(str(ask.get("catalyst") or "").split())[:300],
+             ("invalidated by: " + " ".join(str(ask.get("invalidation") or "").split())[:200])
+             if ask.get("invalidation") else "",
+             f"expires {str(ask.get('expires_at'))[:16].replace('T', ' ')}Z (the entry window)",
+             "Approve queues it for the real-money leg; each account's own RiskManager still decides. "
+             "Reject drops it. Paper is unaffected."]
+    return "\n".join(x for x in lines if x)
+
+
+def offer_macro(brief: Dict[str, Any], index: int, *, accounts: Optional[list] = None,
+                expires_at: Optional[datetime] = None, leg: str = "claude_desk_macro",
+                send: Optional[Sender] = None, fallback: Callable[[str], bool] = _fallback_alert,
+                now: Optional[datetime] = None, root: Optional[Path] = None) -> Dict[str, Any]:
+    """ONE Approve / Reject ask for trade ``index`` of a macro brief, for the real-money book. Idempotent per
+    (brief_id, trade). The ask expires at :func:`macro_expiry` (the entry window), capped at ``expires_at`` (the
+    hold's own expiry). Never raises."""
+    try:
+        r, t = root or _root(), now or _now()
+        trade = (brief.get("trades") or [])[index]
+        prop = trade.get("proposal") or {}
+        tid = f"T{index + 1}"
+        key = macro_key(str(brief["brief_id"]), tid)
+        exp = macro_expiry(brief, trade, cap=expires_at) or (t + timedelta(days=1))
+        with _locked(r) as store:
+            if key in store["by_review"]:
+                tok = store["by_review"][key]
+                return {"state": "already_offered", "token": tok,
+                        "expires_at": (store["asks"].get(tok) or {}).get("expires_at")}
+            token = secrets.token_hex(TOKEN_HEX // 2)
+            ask = {"token": token, "kind": MACRO_KIND, "review_id": key, "brief_id": brief.get("brief_id"),
+                   "trade": tid, "leg": leg, "symbol": prop.get("symbol"), "side": prop.get("side"),
+                   "venue_class": prop.get("venue_class"), "timeframe": prop.get("timeframe"),
+                   "entry_type": (prop.get("entry") or {}).get("type"),
+                   "entry": _num((prop.get("entry") or {}).get("level")),
+                   "good_till_bars": (prop.get("entry") or {}).get("good_till_bars"),
+                   "stop": _num((prop.get("stop") or {}).get("level")), "tp": _num((prop.get("tp") or {}).get("level")),
+                   "p_hit": _num((prop.get("tp") or {}).get("p_hit")), "expected_r_net": _num(prop.get("expected_r_net")),
+                   "judge_prior": _num(trade.get("judge_prior")), "catalyst": trade.get("catalyst"),
+                   "invalidation": trade.get("invalidation"), "accounts": list(accounts or []),
+                   "judged_at": brief.get("judged_at"), "created_at": _iso(t), "expires_at": _iso(exp),
+                   "state": PENDING}
+            store["asks"][token] = ask
+            store["by_review"][key] = token
+        text = render_macro(ask)
+        sent = False
+        try:
+            sent = bool((send or _default_sender)(text, keyboard(token)))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("trade_approvals: macro send failed: %s", exc)
+        fell_back = False if sent else bool(fallback(text))
+        _journal(r, {"event": "offered", "at": _iso(t), "token": token, "review_id": key, "kind": MACRO_KIND,
+                     "symbol": ask["symbol"], "accounts": ask["accounts"], "sent": sent, "fallback_alert": fell_back,
+                     "expires_at": ask["expires_at"]})
+        return {"state": "offered", "token": token, "sent": sent, "fallback_alert": fell_back,
+                "expires_at": ask["expires_at"]}
+    except Exception as exc:  # noqa: BLE001 -- an ask failure must never break the intake pass
+        logger.warning("trade_approvals: offer_macro failed", exc_info=True)
+        return {"state": "error", "detail": f"{type(exc).__name__}: {exc}"[:200]}
+
+
+def _macro_record(ask: Dict[str, Any], choice: str, source: str, quote: Optional[str], now: datetime,
+                  root: Path) -> Dict[str, Any]:
+    """Append ONE VM-local operator answer to ``macro_decisions.jsonl`` (read by desk_intake). Never git."""
+    words = " ".join(str(quote or "").split())
+    rec = {"schema": MACRO_DECISION_SCHEMA, "at": _iso(now), "token": ask.get("token"), "brief_id": ask.get("brief_id"),
+           "trade": ask.get("trade"), "symbol": ask.get("symbol"), "decision": choice, "by": "operator",
+           "source": source, "quote": words or f"{'Approved' if choice == 'approve' else 'Rejected'} via {source} "
+           f"button: {_action_text(ask)} ({ask.get('brief_id')} {ask.get('trade')}, ask {ask.get('token')})",
+           "quote_kind": "operator_words" if words else "button"}
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / MACRO_DECISIONS).open("a") as fh:
+        fh.write(json.dumps(rec, default=str, separators=(",", ":")) + "\n")
+    return rec
+
+
+def macro_decisions(root: Optional[Path] = None) -> Dict[Tuple[str, str], Dict[str, Any]]:
+    """(brief_id, "T<n>") -> the LATEST VM-local operator answer (approve | reject). Unreadable lines are skipped."""
+    out: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    try:
+        text = ((root or _root()) / MACRO_DECISIONS).read_text()
+    except OSError:
+        return out
+    for line in text.splitlines():
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if (isinstance(r, dict) and r.get("decision") in ("approve", "reject") and r.get("by") == "operator"
+                and r.get("brief_id") and r.get("trade")):
+            out[(str(r["brief_id"]), str(r["trade"]))] = r
+    return out
+
+
+def find_token(ask_ref: str, root: Optional[Path] = None) -> Optional[str]:
+    """A token, or a store key / macro decision id (``DMB-.../T2`` or ``macro:DMB-.../T2``) -> its token."""
+    store = read_pending(root)
+    ref = str(ask_ref or "").strip()
+    if ref in (store.get("asks") or {}):
+        return ref
+    by = store.get("by_review") or {}
+    return by.get(ref) or by.get(f"macro:{ref}")
+
+
+
 def _ops_decided(ask: Dict[str, Any], choice: str, source: str, now: datetime) -> Tuple[bool, str]:
     """Hand an ops ask's decision to the ops channel (it queues or closes the job). Never raises."""
     try:
@@ -403,9 +568,11 @@ def build_record(ask: Dict[str, Any], *, source: str, now: datetime) -> Dict[str
 
 
 def decide(token: str, choice: str, *, authorised: bool, source: str = "telegram",
-           now: Optional[datetime] = None, root: Optional[Path] = None) -> Dict[str, Any]:
+           now: Optional[datetime] = None, root: Optional[Path] = None,
+           quote: Optional[str] = None) -> Dict[str, Any]:
     """Apply ONE operator decision. ``choice`` is ``approve`` or ``reject``. Returns ``{"outcome", "reply", ...}``.
-    Outcomes: approved, rejected, expired, already_<state>, unknown, unauthorized, refused."""
+    Outcomes: approved, rejected, expired, already_<state>, unknown, unauthorized, refused. ``quote`` is the
+    operator's own words when the answer was relayed (source ``manager``); a macro ask records it."""
     t, r = now or _now(), root or _root()
     if not authorised:
         return {"outcome": "unauthorized", "reply": "⛔ Unauthorised."}
@@ -427,6 +594,15 @@ def decide(token: str, choice: str, *, authorised: bool, source: str = "telegram
             ev["outcome"] = EXPIRED
             reply = (f"⌛ Expired at {ask.get('expires_at')}: nothing was executed. "
                      "A newer review will ask again if the call still stands.")
+        elif ask.get("kind") == MACRO_KIND:
+            rec = _macro_record(ask, choice, source, quote, t, r)
+            st = APPROVED if choice == "approve" else REJECTED
+            ask.update(state=st, decided_at=_iso(t), decided_via=source, decision_quote=rec["quote"])
+            ev.update(outcome=st, kind=MACRO_KIND, quote_kind=rec["quote_kind"])
+            reply = (f"✅ Approved: {_action_text(ask)}. The VM's desk intake queues it for {ask.get('leg')} on its "
+                     "next pass (within ~1 min); each real-money account's own RiskManager still decides."
+                     if choice == "approve" else
+                     f"✖ Rejected: {_action_text(ask)}. Nothing goes to real money (paper is unaffected).")
         elif choice == "reject":
             ask.update(state=REJECTED, decided_at=_iso(t), decided_via=source)
             ev["outcome"] = REJECTED

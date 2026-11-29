@@ -558,6 +558,13 @@ def macro_classify(trade: Dict[str, Any], *, gate: Optional[str], leg_rostered: 
 #: (rostered on the real-money accounts + mirrors); a REJECT drops it; no answer before the entry window ends expires it.
 #: There is NO automatic path to real money: until mandate MD-MACRO-BRIEF-ENTRY is granted (after >= 30 graded brief trades),
 #: an approval is the only release. The paper row is unchanged (operator Q1: "Keep paper fully automatic").
+#: MACRO-APPROVAL-DIRECT-PATH (operator 2026-11-29 ~21:41Z, verbatim: "We cannot be merging a PR for every one of those
+#: trade decisions. We need to use the other sanction paths that we already designed"): each new hold gets ONE
+#: Approve / Reject ask on the existing trade-approval path (src/runtime/trade_approvals.py ``macro_entry``: Telegram
+#: buttons, the SPA approvals page, and the manager's relay through the ops channel's ``macro-approval`` action). The
+#: answer is recorded VM-locally (runtime_logs/trade_approvals/macro_decisions.jsonl) and read here; approvals.jsonl
+#: stays a backward-compatible SECOND source (answers already merged to main still release). A symbol off the
+#: claude_desk_macro roster gets NO hold and no ask (release would refuse it anyway).
 REAL_MONEY_LEG = "claude_desk_macro"
 REAL_MONEY_BOOK = "real_money"
 APPROVALS_PATH = MACRO_DIR / "approvals.jsonl"
@@ -582,6 +589,48 @@ def macro_approvals(path: Optional[Path] = None) -> Dict[Tuple[str, str], Dict[s
     return out
 
 
+def vm_macro_decisions() -> Dict[Tuple[str, str], Dict[str, Any]]:
+    """The VM-local answers from the trade-approval path (Telegram / SPA / manager relay). Never raises."""
+    try:
+        from src.runtime import trade_approvals
+        return trade_approvals.macro_decisions()
+    except Exception:  # noqa: BLE001 -- could not look: the repo source still answers
+        return {}
+
+
+def merged_approvals(repo: Dict[Tuple[str, str], Dict[str, Any]],
+                     vm: Dict[Tuple[str, str], Dict[str, Any]]) -> Dict[Tuple[str, str], Dict[str, Any]]:
+    """One answer per trade: the later of the repo answer (approvals.jsonl) and the VM-local one (by ``at``). Pure."""
+    out = dict(repo)
+    for k, v in vm.items():
+        cur = out.get(k)
+        if cur is None or str(v.get("at") or "") >= str(cur.get("at") or ""):
+            out[k] = dict(v, channel=v.get("channel") or v.get("source"))
+    return out
+
+
+def _all_approvals() -> Dict[Tuple[str, str], Dict[str, Any]]:
+    return merged_approvals(macro_approvals(), vm_macro_decisions())
+
+
+def real_money_accounts(accounts_doc: Any, venue_class: Optional[str]) -> List[str]:
+    """Accounts rostering claude_desk_macro on the venue that trades this class (bybit for a perp, alpaca otherwise)."""
+    acc = _accounts(accounts_doc) or {}
+    ex = "bybit" if venue_class == "perp" else "alpaca"
+    return sorted(k for k, v in acc.items() if isinstance(v, dict) and REAL_MONEY_LEG in (v.get("strategies") or [])
+                  and str(v.get("exchange") or "") == ex)
+
+
+def _offer_macro(brief: Dict[str, Any], index: int, *, accounts: List[str], expires_at: datetime,
+                 now: datetime) -> Dict[str, Any]:
+    try:
+        from src.runtime import trade_approvals
+        return trade_approvals.offer_macro(brief, index, accounts=accounts, expires_at=expires_at, leg=REAL_MONEY_LEG,
+                                           now=now)
+    except Exception as exc:  # noqa: BLE001 -- the hold stands; the next pass offers again
+        return {"state": "error", "detail": f"{type(exc).__name__}: {exc}"[:200]}
+
+
 def macro_entry_expires(brief: Dict[str, Any], trade: Dict[str, Any]) -> Optional[datetime]:
     """When an unanswered real-money hold lapses: the entry window (good_till_bars daily bars, trading days rounded to
     calendar days) plus one day, from the brief's judged_at. None when unreadable (then MACRO_STALE_S applies)."""
@@ -601,8 +650,10 @@ def _real_money_symbols() -> Optional[List[str]]:
 
 def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *, now: datetime, apply: bool,
                          log_path: Path, accepted_path: Path, approvals: Dict[Tuple[str, str], Dict[str, Any]],
-                         symbols: Optional[List[str]]) -> Dict[str, int]:
-    """Resolve every held real-money macro trade against the operator's answers. Mutates state["held"]. Pure but for I/O."""
+                         symbols: Optional[List[str]], offer_fn: Optional[Callable[..., Dict[str, Any]]] = None,
+                         accounts_doc: Any = None) -> Dict[str, int]:
+    """Resolve every held real-money macro trade against the operator's answers, then make sure every hold still
+    standing has its ONE trade-approval ask (``offer_fn``; idempotent per brief/trade). Mutates state["held"]."""
     by_id = {macro_decision_id(str(b["brief_id"]), i): (b, i) for b in briefs for i, _ in enumerate(b.get("trades") or [])}
     held: Dict[str, Any] = dict(state.get("held") or {})
     counts: Dict[str, int] = {}
@@ -617,9 +668,14 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
             trade = (b.get("trades") or [])[i]
             ans = approvals.get((str(b["brief_id"]), f"T{i + 1}"))
             exp = _ts(h.get("expires_at"))
+            ask_exp = _ts(h.get("ask_expires_at"))
+            if ask_exp is not None and (exp is None or ask_exp < exp):
+                exp = ask_exp                         # the ask's entry window ends the hold too
             prop = trade.get("proposal") if isinstance(trade, dict) else None
             sym = str((prop or {}).get("symbol") or "")
-            if ans and ans["decision"] == "reject":
+            if symbols is not None and sym not in symbols and not (ans and ans["decision"] == "reject"):
+                verdict, detail = "dropped", f"symbol_not_in_real_money_leg:{sym} (no real-money hold for an off-list symbol)"
+            elif ans and ans["decision"] == "reject":
                 verdict, detail = "declined_by_operator", f"quote: {str(ans.get('quote'))[:120]}"
             elif ans and ans["decision"] == "approve":
                 if exp is not None and now >= exp:
@@ -635,7 +691,8 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
                             "packet_id": b.get("packet_path"), "packet_sha": b.get("packet_sha"), "ref": b.get("_path"),
                             "source": MACRO_SOURCE, "brief_id": b.get("brief_id"), "proposal": macro_proposal(prop),
                             "management": trade.get("management"),
-                            "approval": {k: ans.get(k) for k in ("at", "by", "channel", "quote", "decision")}})
+                            "approval": {k: ans.get(k) for k in ("at", "by", "channel", "source", "quote", "decision",
+                                                                 "token")}})
             elif exp is not None and now >= exp:
                 verdict, detail = "expired_awaiting_operator", f"no answer before {h.get('expires_at')}"
         if verdict is None:
@@ -646,6 +703,25 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
                                "role": "entry_generation", "action": "propose_entry", "seen_at": now.isoformat(),
                                "verdict": verdict, "detail": detail})
             held.pop(did, None)
+    if apply and offer_fn is not None:
+        for did in sorted(held):
+            h, bt = held[did], by_id.get(did)
+            if bt is None or h.get("ask_token"):
+                continue
+            b, i = bt
+            prop = ((b.get("trades") or [])[i] or {}).get("proposal") or {}
+            exp = _ts(h.get("expires_at")) or now
+            res = offer_fn(b, i, accounts=real_money_accounts(accounts_doc, prop.get("venue_class")), expires_at=exp,
+                           now=now) or {}
+            if res.get("token"):
+                h.update(ask_token=res["token"], ask_expires_at=res.get("expires_at"))
+                counts["asked_operator"] = counts.get("asked_operator", 0) + (res.get("state") == "offered")
+            _append(log_path, {"decision_id": f"{did}#{REAL_MONEY_BOOK}", "source": MACRO_SOURCE, "book": REAL_MONEY_BOOK,
+                               "role": "entry_generation", "action": "propose_entry", "seen_at": now.isoformat(),
+                               "verdict": "asked_operator" if res.get("token") else "ask_failed",
+                               "detail": (f"trade_approvals {res.get('state')} token {res.get('token')} sent "
+                                          f"{res.get('sent')} expires {res.get('expires_at')}") if res.get("token")
+                               else f"ask not created ({res.get('detail')}); retried next pass"})
     state["held"] = held
     return counts
 
@@ -656,8 +732,9 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                    leg_fn: Callable[[], bool] = _leg_rostered,
                    accounts_fn: Callable[[], Any] = lambda: _load_yaml("config/accounts.yaml"),
                    symbols_fn: Callable[[], Optional[List[str]]] = _leg_symbols,
-                   approvals_fn: Callable[[], Dict[Tuple[str, str], Dict[str, Any]]] = macro_approvals,
-                   rm_symbols_fn: Callable[[], Optional[List[str]]] = _real_money_symbols) -> Dict[str, Any]:
+                   approvals_fn: Callable[[], Dict[Tuple[str, str], Dict[str, Any]]] = _all_approvals,
+                   rm_symbols_fn: Callable[[], Optional[List[str]]] = _real_money_symbols,
+                   offer_fn: Optional[Callable[..., Dict[str, Any]]] = _offer_macro) -> Dict[str, Any]:
     """Every new trade of every head macro brief -> one recorded disposition in intake.jsonl (source desk_macro).
     First start SEEDS every trade already on disk as seen, so no old brief ever trades. Returns the status written."""
     d = logs or log_dir()
@@ -682,6 +759,7 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
     accounts_doc = accounts_fn()
     gate = entry_gate(mandates_fn(), accounts_doc)
     leg, leg_syms = (leg_fn(), symbols_fn()) if new else (None, None)
+    rm_syms = rm_symbols_fn() if (new or state.get("held")) else None
     counts: Dict[str, int] = {}
     for b, i, did in new:
         trade = (b.get("trades") or [])[i]
@@ -707,7 +785,9 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
             _append(log_path, rec)
             seen.add(did)
             # MACRO-REAL-MONEY-ROUTE: every new trade with both brackets is ALSO held for the operator's real-money answer.
-            if not brackets_problem(trade.get("proposal")) and not str(detail).startswith("stale_decision"):
+            rm_sym = str((trade.get("proposal") or {}).get("symbol") or "")
+            if (not brackets_problem(trade.get("proposal")) and not str(detail).startswith("stale_decision")
+                    and rm_syms is not None and rm_sym in rm_syms):
                 from datetime import timedelta as _td
                 exp = macro_entry_expires(b, trade) or (seen_at + _td(days=1))   # unreadable window: one day
                 held_now = state.setdefault("held", {})
@@ -719,7 +799,9 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                                    "detail": f"real money needs the operator's per-trade approval (expires {held_now[did]['expires_at']})"})
                 counts["held_for_operator"] = counts.get("held_for_operator", 0) + 1
     rm = run_real_money_holds(briefs, state, now=seen_at, apply=apply, log_path=log_path, accepted_path=accepted_path,
-                              approvals=approvals_fn(), symbols=rm_symbols_fn() if state.get("held") else None)
+                              approvals=approvals_fn() if state.get("held") else {},
+                              symbols=rm_syms,
+                              offer_fn=offer_fn, accounts_doc=accounts_doc)
     for k, v in rm.items():
         counts[k] = counts.get(k, 0) + v
     if apply:
