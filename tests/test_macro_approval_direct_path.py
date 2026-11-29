@@ -314,3 +314,45 @@ def test_macro_files_watches_the_answer_sources():
     from src.runtime import live_review_rows_watch as w
     src = inspect.getsource(w.macro_files)
     assert "approvals.jsonl" in src and "macro_decisions.jsonl" in src
+
+
+def test_an_approve_with_no_new_brief_and_no_desk_tip_change_releases_end_to_end(tmp_path):
+    """Manager requirement (c): the answer alone (no brief file change, no desk/decisions tip move) produces
+    accepted_real_money, through the watcher's macro pass whose file key includes the VM-local answer file."""
+    from src.runtime import live_review_rows_watch as w
+    briefs, logs, tar, wl = tmp_path / "b", tmp_path / "l", tmp_path / "ta", tmp_path / "w"
+    for d in (logs, briefs, wl):
+        d.mkdir()
+    _run(briefs, logs, tar)
+    _write(briefs, _brief())
+    clock = [NOW]
+
+    def files():
+        out = [(p.name, p.stat().st_mtime) for p in briefs.glob("*.json")]
+        f = tar / ta.MACRO_DECISIONS
+        if f.exists():
+            out.append((f.name, f.stat().st_mtime_ns))
+        return tuple(sorted(out))
+
+    def intake():
+        st = _run(briefs, logs, tar, now_fn=lambda: clock[0])
+        return {"exit": 0, "new": st.get("new"), "verdicts": st.get("verdicts")}
+
+    def wpass():
+        return w.run_macro_pass(files_fn=files, intake=intake, now_fn=lambda: clock[0], logs=wl, held_fn=lambda: 0)
+
+    assert wpass()["verdicts"]["asked_operator"] == 1                     # the brief lands: hold + ask
+    clock[0] += timedelta(minutes=1)
+    assert wpass()["intake"] == "unchanged"                              # nothing new: no pass
+    tok = ta.find_token("DMB-20261129T2100Z/T1", tar)
+    ta.handle_callback(f"tapv:a:{tok}", authorised=True, now=clock[0], root=tar)
+    clock[0] += timedelta(seconds=2)
+    st = wpass()                                                         # only the answer file changed
+    assert st["intake"] == "ran" and st["verdicts"] == {"accepted_real_money": 1}
+    assert _rm(logs)[0]["decision_id"] == "DMB-20261129T2100Z/T1#real_money"
+
+
+def test_the_direct_tick_watches_the_answer_file():
+    import inspect
+    from src.runtime import live_review_rows_watch as w
+    assert "macro_decisions_mtime()" in inspect.getsource(w._direct_loop)
