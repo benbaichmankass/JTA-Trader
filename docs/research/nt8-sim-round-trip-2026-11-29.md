@@ -1,0 +1,33 @@
+# NinjaTrader bridge: Sim101 round trip, results (2026-11-29)
+
+> **Doc status:** `unknown` · category `evidence` · last verified `2026-11-29` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md)
+
+> Lane `NT8-VM-BRIDGE-AND-GOLIVE-LIST`. This doc records the results of the test plan in [`nt8-vm-bridge-design-2026-11-29.md`](nt8-vm-bridge-design-2026-11-29.md) § 4 (R0–R7). The bridge is PR #30293, merged 2026-11-29 17:34Z as `7d193e5eb9`. Tier-1 evidence. **Gates this adds or changes: none.**
+
+## Scope
+
+**What this proves:** VM bridge queue → laptop poller → NinjaTrader 8 (Sim101) → read-back posted to the VM.
+
+**What it does not prove:** that the bot can originate the order. The bot-originated leg is coordinator → `execute_pkg` → `nt8_sim`, recorded as `broker_order_id`. Here the test orders were queued directly into `BridgeStore` through the ops channel. That leg gets its own check (R7) once a leg is rostered on `nt8_sim`, together with row `NT8-JOURNAL-RECONCILE` (manager condition, 2026-11-29 17:36Z).
+
+Every test order is Sim101 only. The laptop refuses any other account locally.
+
+## Results
+
+| Step | What | Observed (MEASURED) | Verdict |
+|---|---|---|---|
+| R0 | Deploy + token | Operator set `NT8_BRIDGE_TOKEN` (Actions secret + laptop env var, laptop reports length 40). Sync-vm-secrets issue #30319 opened 17:35Z. `GET /api/bot/nt8/status` returns **401** without the token at 17:39:59Z (404 at 17:35Z before deploy; `/api/health` 200 as the positive control). | PASS |
+| R1 | Laptop poller heartbeat | `/status` at 17:42:13Z: host `SHAY`, account Sim101, heartbeat age **2 s**, 47 polls | PASS |
+| R2a | Plumbing run, CME closed | Ops job `OPS-20261129T174057Z-exec-c1f2f1` queued `NTBRT1` (Sim101 MES 12-26 BUY 1 LIMIT 5000, SL 4990 / TP 5010 held) into `/data/bot-data/nt8_bridge.db`. Read-back job `OPS-20261129T174142Z-exec-333fa3` at 17:42:13Z: `NTBRT1-E` state **REJECTED** (event STATE, laptop t 17:41:23.495Z), request terminal (`rejected`). The held SL/TP were retired with it (Sim101 terminal count 3). | PASS: the full chain VM → laptop → NT8 → VM works. The REJECTED is expected while CME is closed ("no market data", the same as the laptop's 13:48Z local test). |
+| R2b | Real run after the CME open (23:05Z) | queue `NTBRT2` → expect WORKING read back | pending |
+| R3 | Cancel | `enqueue_cancel(NTBRT2-E)` → expect CANCELLED read back; cancel request terminal | pending |
+| R4–R6 | Market bracket fill, OCO legs, CHANGE, close | — | not run yet |
+| R7 | Bot-originated order via `nt8_sim` | — | waits on a rostered leg + `NT8-JOURNAL-RECONCILE` |
+
+**Latency (R2a).** Queued at about 17:40:57Z (job time). The laptop's REJECTED read-back is stamped 17:41:23.5Z, about 27 s end to end, and that figure includes the ops runner picking up the job. It is an upper bound, not the bridge's own latency.
+
+## Findings
+
+- **`result_for_unknown_id` × 2 (N1, N2).** These are the laptop's pre-bridge local test results from about 15:00Z, re-posted on its first upload. Stored and flagged as designed (needs-attention), and harmless. The laptop is being told to skip pre-bridge history (manager, 17:42Z).
+- **The DB path resolved as designed:** `/data/bot-data/nt8_bridge.db`, beside the journal, read under the web API's own `DATA_DIR`.
+- **Mechanics:** the lane's own session could not submit ops-channel `exec` jobs (its permission classifier refused them). The manager submitted them under the operator's 14:50Z directive.
