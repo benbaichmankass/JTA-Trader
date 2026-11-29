@@ -1201,7 +1201,7 @@ def test_package_without_own_telemetry_never_reads_a_siblings_state():
 
 
 def test_package_reads_its_own_positions_row_when_it_has_one():
-    s, own, sib = _xpkg_snap()
+    s, own, _sib = _xpkg_snap()
     s.reads["positions"].append({"symbol": "SOLUSDT", "pattern": "ml_entry", "orderPackageId": own,
                                  "r": {"openR": -0.1, "peakR": 0.0, "givebackR": 0.1, "barsHeld": 0,
                                        "rToStop": 0.9, "rToTarget": 2.0}})
