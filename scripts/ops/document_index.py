@@ -484,6 +484,14 @@ STATUS_EXPLICIT: Dict[str, Tuple[str, str, str]] = {
         "read:SOAK-BACKLOG-REVIEW-lane-measured-it-2026-11-06",
         "Prop V3 re-test of trend_donchian_eth_4h (FAIL_EDGE) and trend_donchian_sol_4h (FAIL); goes historical on the operator's keep/pull decision",
     ),
+    # RESEARCH-REFOCUS-20261129 (Manager 29d): the research rethink + week plan + 2-week D1-D10 plan. Goes historical at the
+    # 2026-12-16 plan end, or when the next programme review supersedes its § 6.
+    "docs/research/research-refocus-2026-11-29.md": (
+        "live",
+        "read:RESEARCH-REFOCUS-20261129-lane-authored-and-measured-it-2026-11-29",
+        "Research refocus: why research is not producing edge (measured), operator Q1-Q4 decisions, week plan to the 12-02 reset and the "
+        "2-week per-decision-step plan to 12-16; goes historical at 12-16 or when the next programme review supersedes § 6",
+    ),
     "docs/research/soak-backlog-review-2026-11-06.md": (
         "live",
         "read:SOAK-BACKLOG-REVIEW-lane-measured-it-2026-11-06",
