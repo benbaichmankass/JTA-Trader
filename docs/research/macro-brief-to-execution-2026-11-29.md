@@ -17,7 +17,7 @@ keeps going to paper automatically, as it has since 2026-11-27 (DESK-MACRO v2). 
 | Daily brief | written daily at ~13:20Z by the DESK-MACRO-DAILY lane (`desk_macro_write.py`, refuses rule-breaking briefs) | `comms/desk/macro/2026-11-2{6,7,8,9}.json` |
 | Trade fields | entry (type, level, good_till_bars), stop + basis, a real predictive TP + `p_hit`, `expected_r_net`, `judge_prior`, `horizon_bars` (1d bars), a `management` block for the live reviewer | today's brief, 3 trades |
 | Brief → paper orders | **OBSERVED.** `desk_intake.py --macro` (VM rows watcher) queues every head-brief trade for the `claude_desk` leg on the demo floor (bybit_1 · alpaca_paper · ib_paper) under `MD-TRADE-DESK.entry_generation` (`live_demo`) | VM `desk_intake` log: 12 trades `accepted` 11-27..11-29 |
-| Paper orders reaching a venue | **BROKEN for crypto.** The only `claude_desk` package so far (`pkg-427cf3227f0041e1`, BTCUSDT long from DMB-20261128T1330Z/T1, 11-29 08:23Z) was refused `empty_sizing_map`: the election allocated `bybit_1`, but the coordinator then dropped `bybit_1` as `outside_account_scope` | `/api/bot/order-packages?strategy=claude_desk`; filed as row **DESK-MACRO-DISPATCH-SCOPE-DROP** (Tier 2) |
+| Paper orders reaching a venue | **OBSERVED working.** DMB-20261127T1350Z/T2 (BTCUSDT long) filled on bybit_1 on 11-27 14:38Z (`pkg-e9983a4846504cb6`, 0.123 BTC at 60,416, venue SL 57,500 and TP 65,000 orders). The 11-28 BTC long (`pkg-427cf3227f0041e1`) was refused **correctly**: the per-account anti-stacking gate saw bybit_1 still holding the 11-27 BTC package (audit `open_package_scoped` 08:23:04Z), and the remaining scope (alpaca_paper, ib_paper) cannot trade BTC. A same-symbol re-proposal while one is open is an add-to-position, so it is an allocation decision (§ 3). **Gap found:** brief proposals carried no `max_hold_min`, so the leg had **no time exit** for macro trades; fixed in a Tier-2 PR (row DESK-MACRO-DISPATCH-SCOPE-DROP, re-scoped) | journal `order_packages` / `trades`; diag `audit_query` |
 | Calibration record | **empty**: `comms/desk/macro/outcomes.jsonl` does not exist yet (no brief trade has run its full horizon; the earliest, 11-26's, runs out ~12-04) | `desk_macro_outcomes.py --summary`: `n_replayed 0` |
 | One-tap approval | exists for live-review actions: Telegram Approve/Reject buttons (`src/runtime/trade_approvals.py`, kinds `directed_action` and `ops_job`) | TRADE-ACTION-DIRECT-PATH |
 | Console decisions | the console's `decisions` collection ("Decision docs waiting on you") | manager SKILL § "Decision docs" |
@@ -80,7 +80,7 @@ also how the calibration record in § 3.1 accrues real fills.
    the average hit rate by 10%. Today: **n = 0, not calibrated**, so nothing is auto.
 3. **High confidence.** `judge_prior ≥ 0.55` **and** `expected_r_net ≥ +0.10 R`. These are proposed numbers. The 0.55 floor sits
    just above a coin-flip TP rate; today's trades have priors of 0.27–0.31.
-4. **No capital-allocation decision.** The trade is alone in its **competition group**: no other trade in the brief shares
+4. **No capital-allocation decision.** The book holds no open macro trade on the same symbol (a re-proposal is an add-to-position), and the trade is alone in its **competition group**: no other trade in the brief shares
    its `forecast_id`, its `catalyst`, or its asset group (all crypto perps are one group, whichever side). Two or more trades in
    one group compete for one risk budget, so a person (later a rule) must split it. Size beyond each account's default risk is never the
    brief's to set (the writer refuses any size key), so a "bigger" trade is always an allocation decision.
@@ -174,7 +174,7 @@ symbols become routable with no change here. Coordination: the NT8 lane (session
 | `futures_nt8` venue class + NT8 panel symbols in `desk_macro_packet.py` (read-only) | built, self-tested |
 | `scripts/ops/desk_macro_decisions.py`: `plan` / `email` / `console-doc` / `answer` | built, self-tested; email rendered from the real 11-29 brief |
 | Routine step: render + send the email, post the console entry | wording in `docs/research/desk-macro-samples/ROUTINE-PROMPT-1300Z.md` step 7 and the trading-desk skill § 7b (the manager owns the trigger) |
-| Fix: `claude_desk` crypto packages dropped `outside_account_scope` | row **DESK-MACRO-DISPATCH-SCOPE-DROP** (Tier 2, order path) |
+| Fix: macro trades had no time exit (`horizon_bars` was never turned into the leg's `max_hold_min`) | Tier-2 PR (`landing: hold`), row DESK-MACRO-DISPATCH-SCOPE-DROP (re-scoped: the `outside_account_scope` refusal was correct anti-stacking) |
 | Real-money route for approved requests (+ NT8 once bridged) | row **MACRO-REAL-MONEY-ROUTE** (Tier 3; after the operator's answers and the mandate) |
 | Allocation rule research | pipeline item, due when n_replayed ≥ 30 |
 
