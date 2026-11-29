@@ -1235,7 +1235,7 @@ def _self_test() -> int:
         st = attach_prices(M.build_table(sb, [f"E{i}" for i in range(8)], 1.0, 1.0, struct=M.STRUCT_SPEC), sb)
         calls = []
 
-        def _stub(t, target="net_long", log=print, feats=None, purge_days=None):
+        def _stub(t, feats=None, purge_days=None, **_kw):   # target/log arrive as keywords and are deliberately unused
             calls.append((len(t), feats, purge_days))
             o_ = t.dropna(subset=["net_long"]).copy()
             o_["pred"] = np.random.default_rng(len(o_)).normal(0.2, 0.3, len(o_))
