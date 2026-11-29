@@ -5,7 +5,7 @@
 id: RQ-20261128-b0f1-01
 title: 'PBO of the ml_entry fix-arm SELECTION (MEASURE-READ-LEDGER-PBO design T5): over 12 f1a0 arms + the shared base, how often does the in-sample
   best arm land at or below the out-of-sample median (CSCV, 16 blocks of ISO weeks)?'
-status: blocked
+status: queued
 cadence: once
 theme: ml_health
 priority: 1
@@ -276,11 +276,6 @@ routing:
   est_minutes: 180
   why_runner: Keyless public Binance Vision data; LightGBM refits on CPU (as f1a0).
   basis: MEASURED sum of the 12 arms' f1a0 elapsed_s = 8620 s (~2.4 h) + fetch.
-blocked_on:
-- kind: build
-  ref: scripts/research/pbo_cscv.py (lane/ml-primary-pbo-cscv, ML-PRIMARY 2026-11-28)
-  what: the PBO tool this unit's last command runs
-  clears_when: pbo_cscv.py is on main (--help lists --verdict); then git-mv this file to research/queue/ with status queued.
 lands:
   store: research/results/
   assert_field: read_state
