@@ -5,7 +5,7 @@
 id: RQ-20261128-b0f1-01
 title: 'PBO of the ml_entry fix-arm SELECTION (MEASURE-READ-LEDGER-PBO design T5): over 12 f1a0 arms + the shared base, how often does the in-sample
   best arm land at or below the out-of-sample median (CSCV, 16 blocks of ISO weeks)?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -295,3 +295,14 @@ amendments:
   by: ML-PRIMARY
   change: 'Run 46253242368 landed producer_failed: all 12 ml_entry_fix_arms arm runs succeeded (series.json on main) but the last command, pbo_cscv.py, aborted with "config ''arm'' differs between series files" (each run names its configuration ''arm''). pbo_cscv.py gained --arm-columns/--base-from (#30287, merged): each file contributes its arm column under its own arm id, plus the one registered-recipe base (book_feats, n 71,334). This command now passes them. The registered rule, statistic and decision are UNCHANGED; the run-46253242368 local read (PBO 0.457, slope -1.32) is an observation on MEASURE-READ-LEDGER-PBO, not this unit''s graded result.'
 last_dispatched_at: '2026-11-29T16:10:01+00:00'
+grading:
+  attested: RULE-RQ-20261128-b0f1-01
+  auto: true
+  decision_rule_id: RULE-RQ-20261128-b0f1-01
+  evidence:
+  - research/results/RQ-20261128-b0f1-01/46282477241.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  reason: 1 row(s), all measured, all no_action_warranted
+  rows: 1
+  verdict: no_action_warranted

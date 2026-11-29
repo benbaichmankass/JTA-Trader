@@ -2,7 +2,7 @@
 id: RQ-20261129-9c1f-02
 title: 'qqq/qqqm 1h real-money TP, iteration 2 (9c1f-01 FAILED: OOS reach of K* 5.0 was 5.9% < 10%): does the POOLED 1h ETF pullback family (qqq, spy, gld at the
   shared frac 0.618 params) carry a predictive take-profit K* that clears the registered reach/calibration/non-inferiority rule?'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -108,3 +108,16 @@ practice_precedent: 'RQ-20261106-7850-02 (tqqq_trend_long_1d tp_r 1.5) and RQ-20
   M4, M5 (pre-registered rule, held-out grade).'
 follow_up: On the verdict a session reports to the manager; with RQ-20261114-db1a-11 it decides whether a qqq Tier-3 real-money proposal goes up (row PROMOTE-1H-SURVIVORS-20261104).
 last_dispatched_at: '2026-11-29T12:46:48+00:00'
+grading:
+  attested: RULE-QQQ1H-TPDERIVE-POOLED-20261129
+  auto: true
+  decision_rule_id: RULE-QQQ1H-TPDERIVE-POOLED-20261129
+  evidence:
+  - research/results/RQ-20261129-9c1f-02/46263065169.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 2 row(s), all measured, all fail
+  rows: 2
+  verdict: fail
