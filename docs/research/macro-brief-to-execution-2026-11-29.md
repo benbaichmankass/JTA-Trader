@@ -178,23 +178,30 @@ symbols become routable with no change here. Coordination: the NT8 lane (session
 | Real-money route for approved requests (+ NT8 once bridged) | row **MACRO-REAL-MONEY-ROUTE** (Tier 3; after the operator's answers and the mandate) |
 | Allocation rule research | pipeline item, due when n_replayed ≥ 30 |
 
-## 10. Questions for the operator
+## 10. Operator answers (popup ~15:36Z 2026-11-29, relayed by Manager Session 2026-11-29c; verbatim on row MACRO-BRIEF-TO-EXECUTION)
 
-**Q1. Should the demo floor stay fully automatic?** Today every brief trade goes to paper with no answer, and that is the record that
-calibrates "high confidence".
-- **(a) Yes, all paper trades automatic (Recommended).** The record grows fastest, and your decisions are only about real money.
-- (b) Paper too waits for your approval when trades compete for capital. Slower record; adds a gate to the demo floor.
+- **Q1 (paper):** *"Keep paper fully automatic (Recommended)"*. Paper stays automatic and unchanged.
+- **Q2 (decisions before real money exists):** *"2, but we're doing that now, I don't see where the gap here is"*. No decision
+  emails until real-money execution exists, and the real-money route is to be built now.
+- **Q3 (high confidence):** *"Use 0.55 and +0.10 R (Recommended)"*. Thresholds adopted as in § 3. The `MD-MACRO-BRIEF-ENTRY`
+  grant itself waits for the ≥ 30-trade calibration and the operator.
+- **Q4 (where to answer):** *"Console page; email replies OK too (Recommended)"*.
 
-**Q2. Until a real-money route exists, should the email still ask for decisions?**
-- **(a) Yes. Your answers are recorded and teach the allocation rule; nothing executes (Recommended).**
-- (b) No. Show the trades only, and ask once real money can actually execute.
+**Route redefined (operator 15:42Z, verbatim):** *"I don't really understand why we need to build more executors here for the
+desk. We already have pathways from the desk to the VM, from the VM to the brokers, from the desk to the brokers ... We're not
+working correctly and not using what we have correctly."* There is NO new executor and NO separate `execution_requests` consumer.
+The route is: brief trade → `desk_intake --macro` (with an approval hold for trades that need the operator) → a `claude_desk`
+order package → the coordinator → the account's existing broker integration. NT8 joins once its bridge (PR #30293) deploys.
+The § 5 `execution_requests.jsonl` ledger is to be collapsed into the intake call. Operator 15:45Z, verbatim: *"I already
+approved you to make the config change when I asked you to do this. I don't know why you need so many layers of approval. Just
+get it done."*
 
-**Q3. What should "high confidence" mean for auto real-money entries (once calibrated)?**
-- **(a) judge_prior ≥ 0.55 and expected net R ≥ +0.10 (Recommended).**
-- (b) Stricter: ≥ 0.60 and ≥ +0.20.
-- (c) Never auto. Every real-money macro entry comes to you.
-
-**Q4. Where do you want to answer?**
-- **(a) The console decision doc, with the email linking to it; email replies accepted too (Recommended).**
-- (b) Email replies only.
-- (c) Telegram buttons (single approve/reject; allocation questions would still need the doc).
+**Two binding rules the roster change must clear (found 2026-11-29 ~16:00Z; the manager decides the resolution):**
+1. `strategy-status-guard` R-DUAL-BOOK (operator 2026-10-28, three statuses): a leg is on general paper **or** on real money +
+   mirror, never both. `claude_desk` stays on bybit_1 / alpaca_paper / ib_paper (Q1), so it cannot also join bybit_2 /
+   alpaca_live. The clean shape is a production alias leg (e.g. `claude_desk_macro`, the same builder and module, reading only
+   operator-approved real-money queue rows), rostered on bybit_2 + bybit_portfolio and alpaca_live + alpaca_portfolio.
+2. `roster-promotion-evidence-guard`: every risk-bearing roster slot needs a committed five-clause evidence record, net of the
+   full cost stack. A discretionary, per-trade-approved desk leg has no backtest record by nature. It needs an explicit,
+   operator-recorded exception in that guard (by leg name, with the verbatim decision), or an operator decision that it waits
+   for the calibration record.
