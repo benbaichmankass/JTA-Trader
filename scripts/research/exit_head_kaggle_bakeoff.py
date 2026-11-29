@@ -48,8 +48,8 @@ RULE_ID = "RULE-RQ20261118-f7c1-02-EXITHEAD-KAGGLE-NEG25"
 REGISTERED_AT = "2026-11-18"
 LEGS: list[tuple[str, str]] = [("trend_donchian", "BTCUSDT"), ("trend_donchian_eth", "ETHUSDT"), ("trend_donchian_sol", "SOLUSDT")]
 SHARD = "datasets-out/market_raw/{sym}/1h/v002/data.jsonl"
-TF = "1h"                                  # set from --timeframe in run() (1h | 4h)
-_INTERVAL = {"1h": "60", "4h": "240"}      # Bybit interval codes, as fetch_backtest_candles / candle_dataset speak them
+TF = "1h"                                  # set from --timeframe in run() (1h | 2h | 4h)
+_INTERVAL = {"1h": "60", "2h": "120", "4h": "240"}      # Bybit interval codes, as fetch_backtest_candles / candle_dataset speak them
 
 
 def shard_path(root: Path, sym: str) -> tuple[str, Path]:
@@ -122,23 +122,21 @@ def write_candles(src: Path, dst: Path) -> dict[str, Any]:
 
 
 def emit_trades(strategy: str, symbol: str, candles_csv: Path, emit: Path, conf: dict[str, Any]) -> dict[str, Any]:
-    """The same run_backtest call exit_head_label_bakeoff.run_leg makes, on the venue cost policy, emitting the JSONL."""
+    """The same harness call exit_head_label_bakeoff.run_leg makes, on the venue cost policy, emitting the JSONL. The harness is chosen by the
+    leg's FAMILY (exit_head_leg_run.run_leg): donchian = the call this function always made; pullback = the leg's own config through the pullback CLI
+    mapping (D7 v3 build B3)."""
+    import exit_head_leg_run as LR
     from exit_head_replay import _apply_venue_cost_policy, _load_harness
     cfg = conf.get("strategies", conf).get(strategy)
     if not isinstance(cfg, dict):
         return {"leg": strategy, "read_state": "producer_failed", "why": f"no strategy {strategy!r} in config"}
+    fam = LR.family(strategy)
     harness = _load_harness()
-    cost = _apply_venue_cost_policy(harness, symbol)
-    df = harness._load_candles(str(candles_csv))
-    emit.parent.mkdir(parents=True, exist_ok=True)
+    cost = _apply_venue_cost_policy(harness, symbol) if fam != "pullback" else {"source": "backtest_pullback.main resolves execution_costs.resolve_cost_policy itself"}
     trades: list[Any] = []
-    harness.run_backtest(
-        df.copy(), donchian=int(cfg.get("donchian", 20)), atr_period=int(cfg.get("atr_period", 14)),
-        atr_stop_mult=float(cfg.get("atr_stop_mult", 2.5)), trail_mult=float(cfg.get("trail_mult", 3.0)),
-        timeout_bars=200, cooldown_bars=1, timeframe=TF, symbol=symbol,
-        min_confidence=float(cfg.get("min_confidence", 0.0)), long_only=bool(cfg.get("long_only")),
-        emit_path=str(emit), strategy_name=strategy, trades_out=trades)
-    return {"leg": strategy, "symbol": symbol, "read_state": "measured", "n_trades": len(trades), "cost_basis": cost}
+    info = LR.run_leg(strategy, cfg, symbol, TF, candles_csv, emit, trades, harness=harness, df=None if fam == "pullback" else harness._load_candles(str(candles_csv)))
+    return {"leg": strategy, "symbol": symbol, "read_state": "measured", "n_trades": len(trades), "cost_basis": cost, "family": info["family"],
+            "faithful": info["faithful"], "omitted_levers": info["omitted_levers"]}
 
 
 def harness_only_sources(rows_p: Path) -> dict[str, int]:
@@ -156,7 +154,7 @@ def harness_only_sources(rows_p: Path) -> dict[str, int]:
     return sources
 
 
-def build_rows(emits: list[Path], candles: dict[str, Path], out: Path) -> dict[str, Any]:
+def build_rows(emits: list[Path], candles: dict[str, Path], out: Path, fam: str = "donchian") -> dict[str, Any]:
     """build_exit_head_dataset.main with NO --db: harness rows only. Refuses any row whose source is not 'harness'."""
     import build_exit_head_dataset as B
     argv = ["build_exit_head_dataset"] + [x for e in emits for x in ("--trades", str(e))] \
@@ -164,7 +162,7 @@ def build_rows(emits: list[Path], candles: dict[str, Path], out: Path) -> dict[s
     rc = B.main(argv)
     rep_p = out / "build_report.json"
     rep = json.loads(rep_p.read_text()) if rep_p.exists() else {}
-    rows_p = out / "donchian" / "rows.jsonl"
+    rows_p = out / fam / "rows.jsonl"
     sources = harness_only_sources(rows_p)
     return {"rc": rc, "rows_path": str(rows_p), "rows_exist": rows_p.exists(), "rows_by_source": sources,
             "build_report": rep}
@@ -294,6 +292,8 @@ def export_head(a, fam_dir: Path, out: Path) -> dict[str, Any]:
     (scripts/ml/export_exit_head.py; Tier-2 serving prerequisite for D8 A+B, operator 2026-11-28). Then RELOAD the artifact the way the
     live scorer does (booster_txt -> Booster, artifact feature order) and compare its probabilities with the in-process model on the
     same rows: a serialization / feature-order parity check. It is NOT an out-of-sample replay: the artifact is fitted on every row."""
+    if fam_dir.name != "donchian":     # the live scorer accepts the donchian family only (exit_head_shadow._ACCEPTED_FAMILIES); a pullback head is not servable yet
+        return {"read_state": "producer_failed", "note": f"--export-head is for the donchian family only (rows dir {fam_dir.name!r}): no served consumer for it"}
     import numpy as np
 
     from scripts.ml._heavy_queue import take_heavy_queue
@@ -401,11 +401,13 @@ def run(a) -> int:
         (out / "verdict.json").write_text(json.dumps(row, indent=1, default=str) + "\n")
         print(json.dumps({k: row[k] for k in ("read_state", "verdict", "note")}))
         return 2
-    built = build_rows(emits, csvs, work / "rows")
+    import exit_head_leg_run as LR
+    fam = LR.family(legs[0][0])
+    built = build_rows(emits, csvs, work / "rows", fam)
     extra["rows_build"] = built
     if not built["rows_exist"]:
         row = {"schema_version": 1, "research_unit": a.unit, "read_state": "producer_failed", "verdict": "not_applicable",
-               "n": 0, "note": "row build produced no donchian rows.jsonl", "measurement": extra,
+               "n": 0, "note": f"row build produced no {fam} rows.jsonl", "measurement": extra,
                "decision_rule": {"id": a.rule_id, "registered_at": a.registered_at, "registered_before_run": True}}
         (out / "verdict.json").write_text(json.dumps(row, indent=1, default=str) + "\n")
         print(json.dumps({k: row[k] for k in ("read_state", "verdict", "note")}))
@@ -528,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
                          "403 from GitHub runners); binance_vision = data.binance.vision archive (runner, geoblock-safe)")
     ap.add_argument("--start", default="2020-06-01", help="bybit source: first bar date")
     ap.add_argument("--end", default=None, help="bybit source: last bar date (default now)")
-    ap.add_argument("--timeframe", choices=("1h", "4h"), default="1h")
+    ap.add_argument("--timeframe", choices=("1h", "2h", "4h"), default="1h")
     ap.add_argument("--universe", default="", help="bp2 = the 60-perp ML universe; bp2_next60 = the next 60 perps by the same rule, disjoint from bp2; bp2_third60 = the 60 after those, disjoint from both; with --leg-template builds TWIN legs")
     ap.add_argument("--leg-template", default="trend_donchian_eth_4h", help="the config leg whose params every twin uses")
     ap.add_argument("--pool-folds", action="store_true", help="pooled calendar folds across legs (exit_head_label_bakeoff)")

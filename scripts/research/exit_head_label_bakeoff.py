@@ -212,11 +212,13 @@ def _leg_backtest(strategy: str, symbol: str, a, harness, conf) -> Dict[str, Any
     from scripts.ops.backtest_data_source import load_resolved_frame
     df = load_resolved_frame(harness, path, resample)   # honour the resolver's grain (5m/15m file -> the leg's tf)
     trades: List[Any] = []
-    harness.run_backtest(
-        df.copy(), donchian=int(cfg.get("donchian", 20)), atr_period=int(cfg.get("atr_period", 14)),
-        atr_stop_mult=float(cfg.get("atr_stop_mult", 2.5)), trail_mult=float(cfg.get("trail_mult", 3.0)),
-        timeout_bars=200, cooldown_bars=1, timeframe=a.timeframe, symbol=symbol,
-        min_confidence=float(cfg.get("min_confidence", 0.0)), long_only=bool(cfg.get("long_only")), trades_out=trades)
+    import tempfile
+    from pathlib import Path as _P
+
+    import exit_head_leg_run as LR
+    # family dispatch (D7 v3 build B3): donchian = the call this function always made; pullback = the leg's own config via the pullback CLI mapping
+    with tempfile.TemporaryDirectory(prefix="exithead_leg_") as _td:
+        LR.run_leg(strategy, cfg, symbol, a.timeframe, _P(path), _P(_td) / "emit.jsonl", trades, harness=harness, df=df)
     ordered = sorted(trades, key=lambda t: t.entry_time)
     return {"df": df, "ordered": ordered, "candle_source": {"path": str(path), "resampled_to": resample, "bars": len(df)}}
 
