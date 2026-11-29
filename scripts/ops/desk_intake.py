@@ -550,12 +550,114 @@ def macro_classify(trade: Dict[str, Any], *, gate: Optional[str], leg_rostered: 
     return "accepted", f"queued for {DESK_LEG} ({MACRO_SOURCE})"
 
 
+# --------------------------------------------------------------------------- the real-money book (MACRO-REAL-MONEY-ROUTE)
+#: Operator 2026-11-29 popup ~15:54Z (relayed by Manager Session 2026-11-29c), verbatim: "Grant it, per-trade approval
+#: (Recommended)". Every new macro-brief trade is ALSO held for the operator's per-trade answer for the real-money book;
+#: an APPROVE (comms/desk/macro/approvals.jsonl, written by scripts/ops/desk_macro_decisions.py answer with the operator's
+#: verbatim quote) releases it into the SAME queue as a `real_money` row, which only the alias leg claude_desk_macro trades
+#: (rostered on the real-money accounts + mirrors); a REJECT drops it; no answer before the entry window ends expires it.
+#: There is NO automatic path to real money: until mandate MD-MACRO-BRIEF-ENTRY is granted (after >= 30 graded brief trades),
+#: an approval is the only release. The paper row is unchanged (operator Q1: "Keep paper fully automatic").
+REAL_MONEY_LEG = "claude_desk_macro"
+REAL_MONEY_BOOK = "real_money"
+APPROVALS_PATH = MACRO_DIR / "approvals.jsonl"
+
+
+def macro_approvals(path: Optional[Path] = None) -> Dict[Tuple[str, str], Dict[str, Any]]:
+    """(brief_id, "T<n>") -> the LATEST operator answer. Only rows by the operator, with a decision in approve|reject and
+    a non-empty verbatim quote count; anything else is ignored (never an approval)."""
+    out: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    try:
+        text = (path or APPROVALS_PATH).read_text()
+    except OSError:
+        return out
+    for line in text.splitlines():
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if (isinstance(r, dict) and r.get("by") == "operator" and r.get("decision") in ("approve", "reject")
+                and str(r.get("quote") or "").strip() and r.get("brief_id") and r.get("trade")):
+            out[(str(r["brief_id"]), str(r["trade"]))] = r
+    return out
+
+
+def macro_entry_expires(brief: Dict[str, Any], trade: Dict[str, Any]) -> Optional[datetime]:
+    """When an unanswered real-money hold lapses: the entry window (good_till_bars daily bars, trading days rounded to
+    calendar days) plus one day, from the brief's judged_at. None when unreadable (then MACRO_STALE_S applies)."""
+    judged = _ts(brief.get("judged_at"))
+    gt = ((trade.get("proposal") or {}).get("entry") or {}).get("good_till_bars") if isinstance(trade, dict) else None
+    if judged is None or not isinstance(gt, int) or isinstance(gt, bool) or gt < 1:
+        return None
+    from datetime import timedelta
+    return judged + timedelta(days=math.ceil(gt * 7 / 5) + 1)
+
+
+def _real_money_symbols() -> Optional[List[str]]:
+    cfg = ((_load_yaml("config/strategies.yaml") or {}).get("strategies") or {}).get(REAL_MONEY_LEG)
+    syms = cfg.get("symbols") if isinstance(cfg, dict) else None
+    return [str(x) for x in syms] if isinstance(syms, list) else None
+
+
+def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *, now: datetime, apply: bool,
+                         log_path: Path, accepted_path: Path, approvals: Dict[Tuple[str, str], Dict[str, Any]],
+                         symbols: Optional[List[str]]) -> Dict[str, int]:
+    """Resolve every held real-money macro trade against the operator's answers. Mutates state["held"]. Pure but for I/O."""
+    by_id = {macro_decision_id(str(b["brief_id"]), i): (b, i) for b in briefs for i, _ in enumerate(b.get("trades") or [])}
+    held: Dict[str, Any] = dict(state.get("held") or {})
+    counts: Dict[str, int] = {}
+    for did in sorted(held):
+        h = held[did]
+        bt = by_id.get(did)
+        verdict, detail = None, ""
+        if bt is None:
+            verdict, detail = "dropped", "brief superseded or gone"
+        else:
+            b, i = bt
+            trade = (b.get("trades") or [])[i]
+            ans = approvals.get((str(b["brief_id"]), f"T{i + 1}"))
+            exp = _ts(h.get("expires_at"))
+            prop = trade.get("proposal") if isinstance(trade, dict) else None
+            sym = str((prop or {}).get("symbol") or "")
+            if ans and ans["decision"] == "reject":
+                verdict, detail = "declined_by_operator", f"quote: {str(ans.get('quote'))[:120]}"
+            elif ans and ans["decision"] == "approve":
+                if exp is not None and now >= exp:
+                    verdict, detail = "expired_awaiting_operator", f"approved after the entry window ({h.get('expires_at')})"
+                elif symbols is None or sym not in symbols:
+                    verdict, detail = "refused", f"symbol_not_in_real_money_leg:{sym}"
+                else:
+                    verdict, detail = "accepted_real_money", f"queued for {REAL_MONEY_LEG} on operator approval"
+                    if apply:
+                        _append(accepted_path, {
+                            "at": now.isoformat(), "decision_id": f"{did}#{REAL_MONEY_BOOK}",
+                            "intent_id": f"MI-{b['brief_id']}-T{i + 1}-RM", "book": REAL_MONEY_BOOK,
+                            "packet_id": b.get("packet_path"), "packet_sha": b.get("packet_sha"), "ref": b.get("_path"),
+                            "source": MACRO_SOURCE, "brief_id": b.get("brief_id"), "proposal": macro_proposal(prop),
+                            "management": trade.get("management"),
+                            "approval": {k: ans.get(k) for k in ("at", "by", "channel", "quote", "decision")}})
+            elif exp is not None and now >= exp:
+                verdict, detail = "expired_awaiting_operator", f"no answer before {h.get('expires_at')}"
+        if verdict is None:
+            continue
+        counts[verdict] = counts.get(verdict, 0) + 1
+        if apply:
+            _append(log_path, {"decision_id": f"{did}#{REAL_MONEY_BOOK}", "source": MACRO_SOURCE, "book": REAL_MONEY_BOOK,
+                               "role": "entry_generation", "action": "propose_entry", "seen_at": now.isoformat(),
+                               "verdict": verdict, "detail": detail})
+            held.pop(did, None)
+    state["held"] = held
+    return counts
+
+
 def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                    now_fn: Callable[[], datetime] = _now, logs: Optional[Path] = None,
                    mandates_fn: Callable[[], Optional[Dict[str, Any]]] = lambda: _load_yaml("config/mandates.yaml"),
                    leg_fn: Callable[[], bool] = _leg_rostered,
                    accounts_fn: Callable[[], Any] = lambda: _load_yaml("config/accounts.yaml"),
-                   symbols_fn: Callable[[], Optional[List[str]]] = _leg_symbols) -> Dict[str, Any]:
+                   symbols_fn: Callable[[], Optional[List[str]]] = _leg_symbols,
+                   approvals_fn: Callable[[], Dict[Tuple[str, str], Dict[str, Any]]] = macro_approvals,
+                   rm_symbols_fn: Callable[[], Optional[List[str]]] = _real_money_symbols) -> Dict[str, Any]:
     """Every new trade of every head macro brief -> one recorded disposition in intake.jsonl (source desk_macro).
     First start SEEDS every trade already on disk as seen, so no old brief ever trades. Returns the status written."""
     d = logs or log_dir()
@@ -604,9 +706,25 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
         if apply:
             _append(log_path, rec)
             seen.add(did)
+            # MACRO-REAL-MONEY-ROUTE: every new trade with both brackets is ALSO held for the operator's real-money answer.
+            if not brackets_problem(trade.get("proposal")) and not str(detail).startswith("stale_decision"):
+                from datetime import timedelta as _td
+                exp = macro_entry_expires(b, trade) or (seen_at + _td(days=1))   # unreadable window: one day
+                held_now = state.setdefault("held", {})
+                held_now[did] = {"held_at": seen_at.isoformat(), "brief_id": b.get("brief_id"),
+                                 "expires_at": exp.isoformat()}
+                _append(log_path, {"decision_id": f"{did}#{REAL_MONEY_BOOK}", "source": MACRO_SOURCE,
+                                   "book": REAL_MONEY_BOOK, "role": "entry_generation", "action": "propose_entry",
+                                   "seen_at": seen_at.isoformat(), "verdict": "held_for_operator",
+                                   "detail": f"real money needs the operator's per-trade approval (expires {held_now[did]['expires_at']})"})
+                counts["held_for_operator"] = counts.get("held_for_operator", 0) + 1
+    rm = run_real_money_holds(briefs, state, now=seen_at, apply=apply, log_path=log_path, accepted_path=accepted_path,
+                              approvals=approvals_fn(), symbols=rm_symbols_fn() if state.get("held") else None)
+    for k, v in rm.items():
+        counts[k] = counts.get(k, 0) + v
     if apply:
         _write_json(state_path, dict(state, seen=sorted(seen)))
-    status.update(verdicts=counts, exit=0)
+    status.update(verdicts=counts, held=len(state.get("held") or {}), exit=0)
     _write_json(status_path, status)
     return status
 

@@ -2944,13 +2944,13 @@ def _ping_desk_refusal(pkg: OrderPackage, account_cfg: dict, *, reason: str, sta
     the coordinator's own ``_emit_execution_failure_ping`` skips this strategy so a refusal is never pinged
     twice. A deliberate dry dispatch or an expected policy skip stays quiet. Never raises."""
     try:
-        if getattr(pkg, "strategy", None) != "claude_desk" or is_dry:
+        if getattr(pkg, "strategy", None) not in ("claude_desk", "claude_desk_macro") or is_dry:
             return
         from src.runtime.execution_diagnostics import enqueue_execution_failure, is_expected_dispatch_skip
         if is_expected_dispatch_skip(reason):
             return
         enqueue_execution_failure(
-            account=str(account_cfg.get("account_id") or "?"), strategy="claude_desk", symbol=pkg.symbol,
+            account=str(account_cfg.get("account_id") or "?"), strategy=str(pkg.strategy), symbol=pkg.symbol,
             side=("buy" if pkg.direction == "long" else "sell"), qty=sized_qty,
             reason=f"{status}: {reason}", demo=bool(account_cfg.get("demo")))
     except Exception:  # noqa: BLE001 -- a ping failure must not disturb failure handling

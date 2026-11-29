@@ -84,7 +84,7 @@ def rostered_legs(accounts_cfg: Dict[str, dict], strategies_cfg: Dict[str, Any])
             continue
         for leg in a.get("strategies") or []:
             c = strategies_cfg.get(leg)
-            if not isinstance(c, dict) or c.get("enabled") is False or leg == DESK_LEG:
+            if not isinstance(c, dict) or c.get("enabled") is False or leg in (DESK_LEG, f"{DESK_LEG}_macro"):  # + the real-money alias
                 continue
             for sym in c.get("symbols") or []:
                 if (leg, sym) not in seen:

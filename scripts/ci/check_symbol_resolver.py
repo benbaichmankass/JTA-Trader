@@ -282,7 +282,9 @@ def self_test() -> int:  # noqa: C901
     check("15g (an EMPTY cfg `symbols` falls through to accounts.yaml — MI-222: "
           "the cross-check cannot be switched off from the cfg dict)",
           symbols_for_account_id("bybit_2", mode=UNION, cfg={"symbols": []})
-          == ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT"])
+          == ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT", "AVAXUSDT", "BNBUSDT"])
+    # ^ AVAXUSDT/BNBUSDT joined bybit_2's union 2026-11-29 with the claude_desk_macro roster line (MACRO-REAL-MONEY-ROUTE;
+    #   the venue filter keeps only that leg's Bybit-tradable symbols). The case still pins the fall-through itself.
     check("15h (an UNKNOWN account id resolves to [] and never to an invented "
           "exchange default — a data sweep must not manufacture a venue read "
           "for a symbol nobody declared)",

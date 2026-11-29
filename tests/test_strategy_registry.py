@@ -247,7 +247,8 @@ def test_real_yaml_loads():
     # 61 -> 62 on 2026-11-08: ml_entry_eq_struct, the structure-exit 5-seed ensemble on alpaca_live + alpaca_portfolio (ML-ENTRY-EQ-STRUCT-LIVE, Tier-3).
     # 62 -> 63 on 2026-11-25: index_capitulation_1x, daily capitulation bounce on alpaca_live + alpaca_portfolio (INDEX-CAPIT-1X-LEG, Tier-3).
     # 63 -> 64 on 2026-11-29: ada_pullback_2h_hd, the exit-head twin of ada_pullback_2h on the bybit_1 demo floor (PULLBACK-EXIT-HEAD-ROUTE, Tier-3 data-backed, held).
-    assert len(strategies) == 65
+    # 65 -> 66 on 2026-11-29: claude_desk_macro, the desk's real-money alias leg (MACRO-REAL-MONEY-ROUTE, Tier-3, operator-approved, held).
+    assert len(strategies) == 66
 
 
 def test_real_yaml_has_required_strategies():
@@ -299,6 +300,8 @@ def test_real_yaml_has_required_strategies():
         "ict_scalp_mgc_15m",
         # DESK-17 (2026-10-26, Tier-3): the desk leg, execution: shadow, bybit_1.
         "claude_desk",
+        # MACRO-REAL-MONEY-ROUTE (2026-11-29, Tier-3): the desk's real-money alias leg (bybit_2/portfolio + alpaca_live/portfolio).
+        "claude_desk_macro",
         # ML-ENTRY-LIVE-ADAPTER (2026-11-01, Tier-3 held PR #22079): the ML ENTRY decision model leg.
         "ml_entry",
         "ml_entry_v2",  # 2026-11-01 ENTRY v2 testing leg (bybit_1 demo only)

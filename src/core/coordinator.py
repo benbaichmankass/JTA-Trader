@@ -4843,7 +4843,7 @@ def _emit_execution_failure_ping(
     ``claude_desk`` packages are pinged by ``execute.log_rejection_to_journal`` (every refusal, once), so this
     skips them rather than ping twice.
     """
-    if getattr(pkg, "strategy", None) == "claude_desk":
+    if getattr(pkg, "strategy", None) in ("claude_desk", "claude_desk_macro"):
         return
     try:
         from src.runtime.execution_diagnostics import enqueue_execution_failure
