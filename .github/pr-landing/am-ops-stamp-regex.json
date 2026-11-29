@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Dispatcher automation tooling only (same surface as #29887/#29926/#29983): dispatch_queue._STAMP_PATCH_RE now accepts a trailing `# comment` after the stamp value. Root cause of the 11-29 stamp-PR pile (9 open since 00:16Z, conflicted_automation@20261129T0222Z): the sanctioned re-arm leaves `last_dispatched_at: 'TS'  # re-armed ...` on 7ba2-01/e618-01/228c-01/e2c0-02, so every stamp PR touching them read 'a stamp patch is unreadable' and supersede_stamp_prs.py left it open (run 46213254748 log). +1 test; 8 supersede + 9 refresh tests pass. No src/, no config, no order path. Gates this adds or changes: none."
+}

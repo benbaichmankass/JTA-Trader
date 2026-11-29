@@ -109,3 +109,20 @@ def test_once_unit_with_an_unmerged_dirty_stamp_pr_is_still_pending():
     pulls = [{**_pr(7), "mergeable_state": "dirty", "mergeable": False}]
     got = dq.pending_stamp_units(_api(pulls, {7: [_f(A, "2030-01-01T10:00:00+00:00")]}))
     assert got == {A: f"PR #7 ({P}-7-1)"}
+
+
+def test_a_rearmed_stamp_line_with_a_trailing_comment_is_readable():
+    """11-28 ~23:15Z: the sanctioned re-arm leaves `last_dispatched_at: 'TS'  # re-armed ...` on the unit; a stamp PR carrying
+    that line was 'unreadable' and was never superseded, so the stamp PRs piled up (9 open at 02:24Z)."""
+    patch = ("@@ -136,7 +136,7 @@\n-last_dispatched_at: null  # re-armed 2026-11-28 (lane X)\n"
+             "+last_dispatched_at: '2026-11-29T00:02:30+00:00'  # re-armed 2026-11-28 (lane X): kernel stayed QUEUED\n"
+             " rearmed_at: '2026-11-28T23:15:00+00:00'")
+    m = dq._STAMP_PATCH_RE.search(patch)
+    assert m and m.group(1) == "2026-11-29T00:02:30+00:00"
+    assert dq._parse_ts(m.group(1)) is not None
+    # the plain forms still read
+    assert dq._STAMP_PATCH_RE.search("+last_dispatched_at: '2026-11-29T00:02:30+00:00'").group(1) == "2026-11-29T00:02:30+00:00"
+    assert dq._STAMP_PATCH_RE.search("+last_dispatched_at: 2026-11-29T00:02:30+00:00").group(1) == "2026-11-29T00:02:30+00:00"
+    # a removal (null) is still not a stamp
+    assert dq._STAMP_PATCH_RE.search("+last_dispatched_at: null") is not None  # parses to 'null', which _parse_ts rejects below
+    assert dq._parse_ts("null") is None
