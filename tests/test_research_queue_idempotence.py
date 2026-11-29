@@ -523,3 +523,27 @@ def test_a_unit_with_a_recent_run_but_no_stamp_or_stamp_pr_is_not_fired_again(tm
     fired, dec, stamps = _cycle(tmp_path, monkeypatch, [(UID, {}), (UID2, {})], {}, runs={UID: run})
     assert fired == [f"research_unit={UID2}"]
     assert dec[UID]["outcome"] == "not_due" and "already dispatched" in dec[UID]["reason"]
+
+
+def test_stamping_a_unit_with_no_trailing_newline_changes_only_the_stamp_line(tmp_path):
+    """PR #30086 (2026-11-29): a re-armed unit ends on `rearmed_at:` with no final newline; the stamp rewrite added one, so the
+    patch also rewrote that last line and pr-landing R5 refused the whole stamp PR."""
+    p = tmp_path / "RQ-X.yaml"
+    body = "id: RQ-X\nstatus: queued\nlast_dispatched_at: null  # re-armed note\nrearmed_at: '2026-11-28T23:15:00+00:00'"
+    p.write_text(body)
+    when = datetime(2026, 11, 29, 2, 14, 6, tzinfo=timezone.utc)
+    assert dq._stamp(p, when) is None
+    out = p.read_text()
+    assert not out.endswith("\n"), "the missing final newline must stay missing"
+    old_lines, new_lines = body.split("\n"), out.split("\n")
+    changed = [i for i, (a, b) in enumerate(zip(old_lines, new_lines)) if a != b]
+    assert changed == [2] and len(old_lines) == len(new_lines)
+    assert new_lines[2].startswith("last_dispatched_at: '2026-11-29T02:14:06+00:00'  # re-armed note")
+    assert yaml.safe_load(out)["rearmed_at"] == "2026-11-28T23:15:00+00:00"
+
+
+def test_stamping_a_unit_with_a_trailing_newline_still_ends_with_one(tmp_path):
+    p = tmp_path / "RQ-Y.yaml"
+    p.write_text("id: RQ-Y\nlast_dispatched_at: null\n")
+    assert dq._stamp(p, datetime(2026, 11, 29, 2, 14, 6, tzinfo=timezone.utc)) is None
+    assert p.read_text().endswith("\n")
