@@ -1,0 +1,109 @@
+# Hand-authored 2026-11-29 by lane ML-PRIMARY-20261129: iteration 2 of the qqq 1h TP derive after 9c1f-01 FAILED. Rule registered BEFORE any run. Gates this adds or changes: none.
+id: RQ-20261129-9c1f-02
+title: 'qqq/qqqm 1h real-money TP, iteration 2 (9c1f-01 FAILED: OOS reach of K* 5.0 was 5.9% < 10%): does the POOLED 1h ETF pullback family (qqq, spy, gld at the
+  shared frac 0.618 params) carry a predictive take-profit K* that clears the registered reach/calibration/non-inferiority rule?'
+status: queued
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 2
+roadmap:
+- L-LADDER
+question: Run on the T1 configuration RQ-20261113-f090-02 confirmed (long only, trail_mult 4.0; every other field as declared), does tp_prediction_derive find a predictive
+  take-profit K* that reaches often enough, is calibrated, and costs no more than 0.05 R/trade OOS versus the 50R sentinel, net of the full cost stack?
+why_this_matters: 'Row AFFORDABILITY-PROXY-QQQM (operator 2026-11-29: a cheaper-ETF proxy is the default route). The QQQM Stage-0 pair 9c1d-01/-02 PASSED (+3.95 R
+  n 46; +57.87 R n 160). A real-money leg needs a REAL predictive TP at entry (TP doctrine; qqq_pullback_1h carries the tp_r 50 sentinel today), so this derive is
+  the last data input to the qqqm_pullback_1h roster PR. The db1a-12 withdrawal''s re-entry condition (a qqq configuration that beats the live config on the live
+  feed) is met by the current config itself, which is what 9c1d graded.'
+power:
+  expected_n: 155
+  min_detectable_effect: 0.45
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'MEASURED: f090-02 counted 155 T1 trades on dukascopy 1h 2020-07-01..2026-10-15. 40% OOS ~ 62 >= the instrument''s floor 39 ((1.96+0.8416)^2/0.45^2 = 38.8).
+    DISCLOSED: before registering, the lane had seen f090-02''s per-arm totals and folds (T1 net +50.42R n 155; by_outcome 89 trail_stop / 58 stop / 6 take_profit
+    / 2 timeout) and 7fdb-01''s FAIL on the live config; it has NOT seen any reach curve or tp_r arm for T1. The K grid, floors and rule are the instrument''s unchanged
+    constants. T1 was selected on f090-02''s discovery span, which overlaps this window''s IS 60%.'
+  feasibility:
+    source: none
+    accrual_basis: Replays history on dukascopy 1h candles over a pinned window; nothing accrues.
+evidence_class:
+  holdout: final_fold
+  claim: other
+run:
+  timeout_minutes: 90
+  workflow: research-script-run.yml
+  inputs:
+    research_unit: RQ-20261129-9c1f-02
+  commands:
+  - - python3
+    - scripts/research/tp_prediction_derive.py
+    - --legs
+    - qqq_pullback_1h,spy_pullback_1h
+    - --pool
+    - --days
+    - '2330'
+    - --end
+    - '2026-11-27'
+    - --out
+    - '{out_dir}'
+decision_rule:
+  id: RULE-QQQ1H-TPDERIVE-POOLED-20261129
+  registered_at: '2026-11-29'
+  registered_before_run: true
+  statistic: 'scripts/research/tp_prediction_derive.py --pool over qqq_pullback_1h (config-exact, long-only), spy_pullback_1h and gld_pullback_1h (config-exact as
+    rostered), 2020-07..2026-11-27, uncapped replay, IS = chronologically first 60% of POOLED trades, K* = IS-best K with IS reach >= 0.10 below the median venue
+    cap, graded OOS net of cost. The pooled population mixes the qqq long-only config (atr_stop_mult 2.5) with the two-sided spy config (atr_stop_mult 1.5): STATED,
+    not hidden - a PASS is a family screen whose follow-on is the harness-native tp_r confirmation on qqq.'
+  rule: 'Same registered rule as 9c1f-01, unchanged: INDETERMINATE IF n_oos < 39 OR no K eligible. FAIL IF reach_OOS(K*) < 0.10 OR calibration gap > 0.10 OR CI upper
+    < -0.05 R/trade. PASS IF reach_OOS(K*) >= 0.10 AND gap <= 0.10 AND CI lower >= -0.05 -> K* is the 1h ETF pullback family''s predictive TP, declared on qqqm_pullback_1h
+    in the roster PR (Tier 3, data-backed; the manager merges). Anything but PASS: the next pre-registered derivation (ATR/structure target), never the operator.
+    Fixed now.'
+  what_it_does_not_do: Touches no config by itself. The counterfactual is the instrument's (exact given the path; lagged mfe under-states reach; the slot an earlier
+    TP frees is not modelled). tp_revision (the second doctrine dimension) is a separate question. The candidate config is an override for this run only.
+compute: cpu_light
+value:
+  bucket: structural
+  usd_at_stake_per_month: 30
+  confidence: 0.2
+  basis: 'stand-in: one small real-money leg on alpaca_live; not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 20
+  basis: Same instrument and shape as RQ-20261112-5ab1-01 (dukascopy-python, the research-script-run.yml pin); an estimate.
+  why_runner: Keyless public candles for a pinned window; reads no trainer data.
+ml_consumer:
+  not_applicable: 'Not an ML unit: an entry take-profit parameter on a rule-based leg.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+intervention_controls:
+  not_applicable: an offline counterfactual over replayed trades, not an in-trade action
+iteration:
+  subject: qqq_pullback_1h
+  subject_kind: leg
+  from_result: research/results/RQ-20261129-9c1f-01/46255659960.jsonl
+  verdict_read: fail
+  diagnosis: '9c1f-01 (qqq alone, n 127, IS 76 / OOS 51): K* 5.0 chosen on IS because IS net rises monotonically with K (0.12 R at 1.0 to 0.57 R at 5.0), but OOS
+    reach of K* was 0.0588 (< 0.10 floor) vs IS reach 0.145; calibration gap 0.086 (<= 0.10), OOS delta -0.022 R CI [-0.144, +0.079]; the OOS slice (last 40% of trades)
+    is a flat-to-losing period (base mean net -0.088). One short, regime-shifting leg cannot estimate a reach curve.'
+  search: pool the two 1h ETF pullback legs that share frac 0.618 / trail 5.0 / the tp_r 50 sentinel (qqq, spy; atr_stop_mult 2.5 vs 1.5 and side_filter long vs both
+    sides DIFFER - stated) for a family K* (as the 1d family K* 3.5 R was pooled, RQ-20261016-014), same rule and grid unchanged
+  levers:
+  - tp
+  attempt: 2
+  due_by: '2026-12-10'
+  map_entries: []
+related:
+- AFFORDABILITY-PROXY-QQQM
+- RQ-20261129-9c1f-01
+- RQ-20261129-9c1d-01
+- RQ-20261129-9c1d-02
+practice_precedent: 'RQ-20261106-7850-02 (tqqq_trend_long_1d tp_r 1.5) and RQ-20261112-5ab1-01 (tlt_pullback_1h K* 3.5): same instrument, constants and rule shape;
+  M4, M5 (pre-registered rule, held-out grade).'
+follow_up: On the verdict a session reports to the manager; with RQ-20261114-db1a-11 it decides whether a qqq Tier-3 real-money proposal goes up (row PROMOTE-1H-SURVIVORS-20261104).
