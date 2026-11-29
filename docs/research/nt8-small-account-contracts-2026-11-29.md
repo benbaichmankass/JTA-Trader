@@ -15,7 +15,7 @@
 - **What MET costs per contract:**
   - One MET is about $166 notional (0.1 ETH at $1,661.63).
   - The leg's median stop is 1.80%, so one contract risks **$2.99, which is 1.5% of $200**.
-  - NinjaTrader's margin for MET is $50 day-trade and $81.40 initial (overnight), so a $200 account can hold one through the night.
+  - NinjaTrader's margin for MET is $50 day-trade and $81.40 initial (overnight; ninjatrader.com margins page dated 2026-08-31). NT8's own default risk template on the laptop says $50 / $47; that is a template default, not a verified live margin. Either way a $200 account can hold one MET through the night.
 - **Every other candidate is far too big at $200:**
   - Micro XRP and Micro SOL stops are 29–36% of $200, and their overnight margins ($1,527 / $1,082) exceed the account.
   - MES, MGC and MHG risk 243%+ (see the go-live list).
@@ -27,7 +27,7 @@
 - Stops: |entry − sl| / entry from each leg's own Stage-0 evidence trade rows (`comms/strategy_evidence/runs/…`).
 - Prices: CoinMarketCap, read 2026-11-29 (BTC $60,020.79, ETH $1,661.63, SOL $72.11, XRP $0.9463); gold from Kitco ($3,653 at 11:37 ET).
 - Margins: [ninjatrader.com/pricing/margins](https://ninjatrader.com/pricing/margins/), page "as of 2026-08-31".
-- **Contract sizes are CLAIM.** cmegroup.com returned 503 on every spec page this session (three tries). The sizes are the standard CME units, and they get checked against NT8's own instrument list on the laptop before go-live.
+- **MET spec is MEASURED** from NT8's own instrument database on the laptop (desktop broker T057, read-only, relayed by Manager 29c 16:44Z): "CME Micro Ether Futures", 0.1 ETH per contract, tick 0.5 index pt = $0.05, USD, hours template "CME Cryptocurrency" (~Sun 17:00 CT – Fri 16:00 CT, daily break), monthly contracts `MET 12-26` (expires 2026-12-01, so the front month rolls this week), `MET 01-27`, … NT8 also lists NET (nano Ether, 0.1). The other contract sizes (Micro SOL, Micro XRP, MBT, 1OZ) are still CLAIM: cmegroup.com returned 503 on every spec page this session.
 
 | Leg (production on `bybit_2`) | NT8 contract (unit, CLAIM) | Notional / contract | Stop % p10 / med / p90 | Stop $ / contract p10 / med / p90 | % of $200 (med) | NT8 margin day / initial | Fits $200? |
 |---|---|---|---|---|---|---|---|
@@ -51,7 +51,7 @@ So at $200 and 1.5–2%, half to four-fifths of the leg's signals trade one MET 
 
 | Leg | NT8 contract | Stop $ / contract (med) | % of $200 | Cost per round trip |
 |---|---|---|---|---|
-| `trend_donchian_eth_4h` | MET | $2.99 | 1.5% | **UNVERIFIED**: NT8 commission + CME exchange/NFA fees per micro; to be read from the first Sim fill or NT8's commission page. The Bybit-basis evidence charges 15 bps (~$0.25 per MET round trip); a per-contract fee of ~$1+ would be ~0.3R of a median stop. |
+| `trend_donchian_eth_4h` | MET | $2.99 | 1.5% | NT8 commission **$1.00–$1.60 per round trip** (MEASURED from NT8's template: $0.50 / $0.70 / $0.80 per side on the Lifetime / Monthly / Free plan; the account's plan is UNVERIFIED, asked of the operator). On top of that, CME exchange + NFA fees per micro: **CLAIM, not read**. That makes ≥ 0.33–0.53R of a median $2.99 stop before exchange fees, against 15 bps (~$0.25, ~0.08R) in the Bybit-basis evidence. The population test must carry this stack. |
 
 ## What has to be true before it goes live (facts, each filed)
 
@@ -61,7 +61,7 @@ So at $200 and 1.5–2%, half to four-fifths of the leg's signals trade one MET 
    - Its fee is a fixed amount per contract, not a percentage of notional.
 
    A replay of the same signals on CME-hours ETH bars, with the per-contract fee, is the test. With the fee fixed per contract, ~$1 against a $3 stop is the material term. Filed as a unit under `NT8-GOLIVE-EVIDENCE`.
-2. **The MET instrument must be added** to `config/instruments.yaml`: contract value 0.1 ETH, tick and roll rule. NT8 contract naming for MET also goes in `nt8_contract_name` (monthly contracts). The current resolver knows only the quarterly/metal rules, so this is a bridge change (row `NT8-JOURNAL-RECONCILE`'s sibling; part of the bridge PR follow-up).
+2. **The MET instrument must be added** to `config/instruments.yaml`: `contract_value_usd` 0.1, tick 0.5 ($0.05), and a monthly roll rule. `nt8_contract_name` must also name monthly MET contracts (`MET 12-26` expires 2026-12-01, so the roll is due this week). The resolver knows only the quarterly and metal rules today. This is a bridge change filed under `NT8-GOLIVE-EVIDENCE`.
 3. **Live monitoring fact, not a gate:** on its real-money + demo book the leg is at n = 59, ΣR −0.52, lcb80 −0.18 (`comms/live_bar/latest.json`, 14:36Z). It holds production on its Stage-0 record. The live bar is the demotion watch.
 4. Sim101 round trip (bridge design doc § 4) plus laptop acceptance of account 1753042.
-5. NT8 commission per micro and the MET contract spec are read on the laptop. The manager relays that ask to the desktop broker.
+5. Read on the laptop already: the MET spec and NT8 commissions (T057). Still open: the account's commission plan (operator) and CME exchange + NFA fees per micro.
