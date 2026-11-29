@@ -13,14 +13,12 @@ _TOKEN = "t" * 64
 
 @pytest.fixture
 def client(monkeypatch, tmp_path):
+    # resolve through the env (works for whichever copy of the diag module the app holds)
     monkeypatch.setenv("DIAG_READ_TOKEN", _TOKEN)
     monkeypatch.setenv("JWT_SIGNING_KEY", "x" * 64)
     monkeypatch.setenv("ALLOWED_EMAIL", "test@example.com")
     monkeypatch.setenv("WEBAPP_PASSWORD_SHA256", "deadbeef")
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
-    from src.web.api.routers import diag
-
-    monkeypatch.setattr(diag, "runtime_logs_dir", lambda: tmp_path)
     return TestClient(api_main.app, raise_server_exceptions=False)
 
 
@@ -29,12 +27,17 @@ def _get(c, **p):
 
 
 def test_absent_dir_is_dir_absent_not_empty(client):
+    from src.utils.paths import runtime_logs_dir
+
+    assert not (runtime_logs_dir() / "trainer_mirror" / "exit_head").exists()
     j = _get(client).json()
     assert j["read_state"] == "dir_absent" and j["artifacts"] == []
 
 
 def test_lists_artifact_and_symbol_membership(client, tmp_path):
-    d = tmp_path / "trainer_mirror" / "exit_head"
+    from src.utils.paths import runtime_logs_dir
+
+    d = runtime_logs_dir() / "trainer_mirror" / "exit_head"
     d.mkdir(parents=True)
     (d / "a.json").write_text(json.dumps(
         {"model_id": "m", "tf": "4h", "family": "donchian", "stage": "advisory", "symbols": ["ETHUSDT", "BTCUSDT"]}))
