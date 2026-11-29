@@ -325,3 +325,28 @@ def test_sweep_still_pending_when_the_anchor_defers(db, monkeypatch):
     assert row["pnl"] is None
     import json
     assert json.loads(row["notes"] or "{}").get("pnl_source") != UNMEASURED_MARKER
+
+
+# ── OCC option multiplier (OCC-OPTION-MULTIPLIER-UNRESOLVED) ──────────────────────────────────────────────
+def test_occ_option_symbol_resolves_to_the_100_share_multiplier():
+    from src.core.profile_loader import contract_value_usd_for as cvu
+    from src.runtime.local_pnl import contract_value_usd_for as cvu_local
+    assert cvu("SLV261231P00034000") == 100.0
+    assert cvu_local("GDX261231C00080000") == 100.0
+
+
+def test_non_option_symbols_keep_their_value_and_the_default():
+    from src.core.profile_loader import contract_value_usd_for as cvu
+    assert cvu("SLV") == 1.0          # the underlying is NOT an option
+    assert cvu("BTCUSDT") == 1.0
+    assert cvu("") == 1.0
+    assert cvu("SLV261231X00034000") == 1.0   # not C/P
+    assert cvu("SLV26123P00034000") == 1.0    # malformed date
+
+
+def test_option_leg_local_pnl_is_no_longer_100x_small():
+    from src.runtime.local_pnl import compute_realized_pnl, contract_value_usd_for
+    cvu = contract_value_usd_for("SLV261231P00034000")
+    # one contract, premium 0.10 -> 0.08: a 0.02 move is 2.00 USD on 100 shares (was 0.02)
+    pnl = compute_realized_pnl(direction="long", entry_price=0.10, exit_price=0.08, qty=1.0, contract_value_usd=cvu)
+    assert round(pnl, 2) == -2.0
