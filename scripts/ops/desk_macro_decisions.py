@@ -12,9 +12,10 @@ Tier 1. Nothing here places, sizes or amends an order, and nothing writes config
               the operator grants it); the desk's record is CALIBRATED (desk_macro_outcomes: n_replayed >= CAL_MIN_N and the
               judge_prior Brier beats the base-rate Brier by CAL_SKILL); the trade is HIGH CONFIDENCE (judge_prior >=
               HC_PRIOR and expected_r_net >= HC_ER); and it needs NO capital-allocation decision (it is alone in its
-              competition group). Everything else is "operator". Real-money execution has no route yet (no real-money
-              account rosters claude_desk), so an approval is recorded in approvals.jsonl; the VM's desk_intake then queues the trade
-              for the real-money alias leg claude_desk_macro (MACRO-REAL-MONEY-ROUTE).
+              competition group). Everything else is "operator". The real-money route IS deployed (MACRO-REAL-MONEY-ROUTE,
+              #30307, operator 2026-11-29 ~15:54Z "Grant it, per-trade approval"): an approval is recorded in approvals.jsonl and the
+              VM's desk_intake then queues the trade for the real-money alias leg claude_desk_macro (bybit_2 / alpaca_live). Only
+              symbols on that leg's config/strategies.yaml list are offered real money; any other trade is "paper_only" (no question).
 
 Competition group (a capital-allocation decision): trades that share a forecast_id, share a catalyst, or sit in the same
 asset group (every crypto perp is one group, whatever the side). Two or more trades in a group compete for one risk budget.
@@ -51,6 +52,7 @@ MANDATES = REPO / "config" / "mandates.yaml"
 STRATEGIES = REPO / "config" / "strategies.yaml"
 MANDATE_ID = "MD-MACRO-BRIEF-ENTRY"     # PROPOSED in the design doc; only the operator grants it
 DESK_LEG = "claude_desk"
+REAL_MONEY_LEG = "claude_desk_macro"   # its config/strategies.yaml symbols are the only symbols offered real money
 CONSOLE_URL = "https://claude.ai/artifact/YU4ZwddDFB1AD2xWV2oE3g"
 # Numbers the design doc (section 3) states; change them there and here together.
 CAL_MIN_N = 30          # replayed brief trades before judge_prior counts as calibrated
@@ -105,6 +107,15 @@ def desk_symbols(path: Path = STRATEGIES) -> set:
         return set()
 
 
+def real_money_symbols(path: Path = STRATEGIES) -> set:
+    """The real-money alias leg's symbols, read from config (never hard-coded). Unreadable => empty => every trade paper_only."""
+    try:
+        s = yaml.safe_load(path.read_text()) or {}
+        return set(((s.get("strategies") or s).get(REAL_MONEY_LEG) or {}).get("symbols") or [])
+    except (OSError, yaml.YAMLError, AttributeError):  # allow-silent: an unreadable roster offers no real money (paper only)
+        return set()
+
+
 def asset_group(p: dict) -> str:
     return "crypto" if p.get("venue_class") == "perp" else str(p.get("symbol"))
 
@@ -136,12 +147,16 @@ def competition_groups(trades: list[dict]) -> list[list[int]]:
     return sorted([g for g in groups.values() if len(g) >= 2])
 
 
-def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols: set | None = None) -> dict:
+def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols: set | None = None,
+         rm_symbols: set | None = None) -> dict:
     cal = cal if cal is not None else calibration()
     granted = mandate_granted() if granted is None else granted
     symbols = desk_symbols() if symbols is None else symbols
+    rm_symbols = real_money_symbols() if rm_symbols is None else rm_symbols
     trades = b.get("trades") or []
-    groups = competition_groups(trades)
+    # Only real-money-eligible trades compete for real-money capital: a paper-only trade never enters a group or a question.
+    elig = [i for i, t in enumerate(trades) if (t.get("proposal") or {}).get("symbol") in rm_symbols]
+    groups = [[elig[j] for j in g] for g in competition_groups([trades[i] for i in elig])]
     gid = {i: f"G{n + 1}" for n, g in enumerate(groups) for i in g}
     rows = []
     for i, t in enumerate(trades):
@@ -156,6 +171,8 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
         jp, er = t.get("judge_prior"), p.get("expected_r_net")
         hc = bool(cal.get("calibrated") and jp is not None and er is not None and jp >= HC_PRIOR and er >= HC_ER)
         reasons = []
+        if sym not in rm_symbols:
+            reasons.append(f"{sym} is not on the {REAL_MONEY_LEG} real-money symbols")
         if not granted:
             reasons.append(f"{MANDATE_ID} not granted")
         if not cal.get("calibrated"):
@@ -167,7 +184,8 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
         rows.append({"trade": tid(i), "symbol": sym, "side": p.get("side"), "venue_class": vc, "judge_prior": jp,
                      "expected_r_net": er, "taxonomy": taxonomy(t), "group": gid.get(i), "high_confidence": hc,
                      "paper": paper,
-                     "real_money": {"decision": "operator" if reasons else "auto", "why": reasons or ["all auto conditions met"],
+                     "real_money": {"decision": "paper_only" if sym not in rm_symbols else ("operator" if reasons else "auto"),
+                                    "why": reasons or ["all auto conditions met"],
                                     "execution": "on the operator's approve: desk_intake queues it for claude_desk_macro"}})
     return {"schema": "desk_macro_decisions/1", "brief_id": b.get("brief_id"), "judged_at": b.get("judged_at"),
             "calibration": cal, "mandate": {"id": MANDATE_ID, "granted": granted},
@@ -182,12 +200,12 @@ def questions(pl: dict) -> list[dict]:
         grouped |= set(g["trades"])
         out.append({"id": g["group"], "kind": "choose",
                     "ask": f"These trades compete for the same risk budget: {', '.join(r['trade'] + ' ' + r['symbol'] + ' ' + r['side'] for r in ts)}. "
-                           "Which should get real-money capital once the route exists?",
+                           "Which should get real-money capital? (the route is live; your answer executes)",
                     "options": ["all, equal risk", "highest expected R only"] + [f"{r['trade']} only" for r in ts][:2] + ["none"]})
     for r in pl["trades"]:
         if r["real_money"]["decision"] == "operator" and r["trade"] not in grouped:
             out.append({"id": r["trade"], "kind": "approve", "ask": f"Approve {r['trade']} {r['symbol']} {r['side']} for real money "
-                        "once the route exists?", "options": ["approve", "reject"]})
+                        "(the route is live; approving queues it on claude_desk_macro)?", "options": ["approve", "reject"]})
     return out
 
 
@@ -231,9 +249,11 @@ def email(b: dict, pl: dict, brief_path: str, decisions_url: str | None = None) 
     cal = pl["calibration"]
     L += ["", "WHY THESE ROUTES", "",
           "- Paper (demo floor): every routable trade goes automatically through the existing desk path. No answer needed.",
-          (f"- Real money: no route exists yet and {MANDATE_ID} is {'granted' if pl['mandate']['granted'] else 'not granted'}; "
-           f"the desk's record is {'calibrated' if cal.get('calibrated') else 'not calibrated yet: ' + str(cal.get('reason'))}. "
-           "An approval is recorded and executes once the route and mandate exist."), "",
+          (f"- Real money: the route is live ({REAL_MONEY_LEG} on bybit_2 / alpaca_live, per-trade operator approval). Approving a "
+           "trade queues it for execution; rejecting drops it. Trades marked paper_only are not on the real-money symbol list and "
+           f"get no question. Auto-approval ({MANDATE_ID}) is {'granted' if pl['mandate']['granted'] else 'not granted'}, so every "
+           "eligible trade waits for your answer. For information, not a blocker: the desk's record is "
+           f"{'calibrated' if cal.get('calibrated') else 'not calibrated yet: ' + str(cal.get('reason'))}."), "",
           f"Full brief: {link}", "Data gaps and notes are in the brief's notes field."]
     return {"subject": subj, "body": "\n".join(L) + "\n", "questions": qs}
 
@@ -241,7 +261,7 @@ def email(b: dict, pl: dict, brief_path: str, decisions_url: str | None = None) 
 def console_doc(b: dict, pl: dict, url: str) -> dict:
     qs = questions(pl)
     day = str(b.get("judged_at", ""))[:10]
-    return {"collection": "decisions", "doc_id": f"macro-{day.replace('-', '')}",
+    return {"collection": "decisions", "doc_id": "macro-" + str(b.get("brief_id") or day).removeprefix("DMB-"),
             "data": {"title": f"Macro brief {day}: {len(qs)} trade decision(s)", "url": url, "questions": len(qs), "answered": 0,
                      "counted_at": _iso(_now()), "created_at": _iso(_now()), "status": "open" if qs else "closed",
                      "row": "MACRO-BRIEF-TO-EXECUTION", "brief_id": b.get("brief_id")}}
@@ -258,6 +278,8 @@ def answer(b: dict, pl: dict, trade: str, decision: str, channel: str, quote: st
     row = next((r for r in pl["trades"] if r["trade"] == trade), None)
     if row is None:
         raise ValueError(f"{trade} is not a trade of {b.get('brief_id')}")
+    if decision == "approve" and row["real_money"]["decision"] == "paper_only":
+        raise ValueError(f"{trade} {row['symbol']} is paper_only (not on the {REAL_MONEY_LEG} real-money symbols): nothing to approve")
     now = now or _now()
     rec = {"schema": "desk_macro_approval/1", "at": _iso(now), "brief_id": b.get("brief_id"), "trade": trade, "group": group,
            "symbol": row["symbol"], "decision": decision, "by": "operator", "channel": channel, "quote": quote}
@@ -293,49 +315,64 @@ def self_test() -> int:
 
     b = _brief()
     syms = {"USO", "BTCUSDT", "ETHUSDT", "MES"}
+    rm = {"BTCUSDT", "ETHUSDT", "MES"}     # stand-in for the claude_desk_macro list; USO is NOT on it
     cal_yes = {"calibrated": True, "reason": "calibrated"}
-    pl0 = plan(b, cal={"calibrated": False, "reason": "n_replayed 0 < 30"}, granted=False, symbols=syms)
+    pl0 = plan(b, cal={"calibrated": False, "reason": "n_replayed 0 < 30"}, granted=False, symbols=syms, rm_symbols=rm)
     check("crypto perps form one competition group, whatever the side", pl0["groups"] == [{"group": "G1", "trades": ["T2", "T3"]}])
-    check("with no calibration and no mandate, every real-money trade goes to the operator",
-          all(r["real_money"]["decision"] == "operator" for r in pl0["trades"]))
+    check("with no calibration and no mandate, every real-money-eligible trade goes to the operator",
+          [r["real_money"]["decision"] for r in pl0["trades"]] == ["paper_only", "operator", "operator", "operator"])
+    check("a symbol off the real-money list is paper_only and still routes on paper",
+          pl0["trades"][0]["real_money"]["decision"] == "paper_only" and pl0["trades"][0]["paper"]["route"] == "auto")
     check("paper is auto for a routable symbol", pl0["trades"][0]["paper"]["route"] == "auto")
     check("futures_nt8 is not routable on paper (read-only)", pl0["trades"][3]["paper"]["route"] == "not_routable")
-    pl1 = plan(b, cal=cal_yes, granted=True, symbols=syms)
-    check("granted + calibrated + high confidence + alone => auto", pl1["trades"][0]["real_money"]["decision"] == "auto")
+    pl1 = plan(b, cal=cal_yes, granted=True, symbols=syms, rm_symbols=rm)
+    check("granted + calibrated + high confidence + alone => auto", pl1["trades"][3]["real_money"]["decision"] == "auto")
+    check("paper_only stays paper_only even when granted and calibrated", pl1["trades"][0]["real_money"]["decision"] == "paper_only")
     check("a trade competing for capital still goes to the operator", pl1["trades"][1]["real_money"]["decision"] == "operator")
     b2 = _brief()
     b2["trades"][0]["judge_prior"] = 0.4
-    check("low judge_prior => operator", plan(b2, cal=cal_yes, granted=True, symbols=syms)["trades"][0]["real_money"]["decision"] == "operator")
+    b2["trades"][3]["judge_prior"] = 0.4
+    check("low judge_prior => operator", plan(b2, cal=cal_yes, granted=True, symbols=syms, rm_symbols=rm)["trades"][3]["real_money"]["decision"] == "operator")
     b3 = _brief()
-    b3["trades"][3]["forecast_ids"] = ["F1"]
-    check("a shared forecast_id joins a group", any(g["trades"] == ["T1", "T4"] for g in plan(b3, cal=cal_yes, granted=True, symbols=syms)["groups"]))
+    b3["trades"][3]["forecast_ids"] = ["F2"]
+    check("a shared forecast_id joins a group", any(g["trades"] == ["T2", "T3", "T4"] for g in plan(b3, cal=cal_yes, granted=True, symbols=syms, rm_symbols=rm)["groups"]))
     qs = questions(pl0)
-    check("one choose question per group plus one approve per lone operator trade",
-          [q["kind"] for q in qs] == ["choose", "approve", "approve"])
+    check("one choose question per group plus one approve per lone operator trade; none for a paper_only trade",
+          [q["id"] for q in qs] == ["G1", "T4"] and all("T1" not in q["id"] for q in qs))
     e = email(b, pl0, "comms/desk/macro/2026-11-29.json", decisions_url="https://example.invalid/doc")
-    check("the email subject counts trades and decisions", e["subject"] == "Macro brief 2026-11-29: 4 trades, 3 decisions for you")
+    check("the email subject counts trades and decisions", e["subject"] == "Macro brief 2026-11-29: 4 trades, 2 decisions for you")
     check("the email names every trade and the answer channel", all(s in e["body"] for s in ("USO", "MES", "[G1]", "example.invalid")))
+    check("the email says the route is live and a paper_only trade has no question",
+          "the route is live" in e["body"] and "paper_only" in e["body"] and "no route exists" not in e["body"] and "once the route exists" not in e["body"])
     check("the email carries no address", "@" not in e["body"])
     cd = console_doc(b, pl0, "https://example.invalid/doc")
-    check("console doc is open with its question count", cd["data"]["status"] == "open" and cd["data"]["questions"] == 3)
+    check("console doc is open with its question count", cd["data"]["status"] == "open" and cd["data"]["questions"] == 2)
+    check("console doc_id is brief-specific", cd["doc_id"] == "macro-20261129T1320Z")
     with tempfile.TemporaryDirectory() as td:
         ap, rq = Path(td) / "a.jsonl", Path(td) / "r.jsonl"
-        answer(b, pl0, "T1", "approve", "chat", "T1 approve", approvals=ap)
-        answer(b, pl0, "T4", "reject", "chat", "no", approvals=ap)
+        answer(b, pl0, "T4", "approve", "chat", "T4 approve", approvals=ap)
+        answer(b, pl0, "T2", "reject", "chat", "no", approvals=ap)
         check("answers append to approvals.jsonl only (no execution-request ledger; desk_intake reads approvals)",
               len(ap.read_text().splitlines()) == 2 and not rq.exists())
         sys.path.insert(0, str(REPO / "scripts" / "ops"))
         import desk_intake as _di
         check("desk_intake reads this ledger's rows as operator answers",
-              _di.macro_approvals(ap)[("DMB-20261129T1320Z", "T1")]["decision"] == "approve")
+              _di.macro_approvals(ap)[("DMB-20261129T1320Z", "T4")]["decision"] == "approve")
+        try:
+            answer(b, pl0, "T1", "approve", "chat", "T1 approve", approvals=ap)
+            check("approving a paper_only trade is refused", False)
+        except ValueError:
+            check("approving a paper_only trade is refused", True)
         for bad_kw in ({"decision": "maybe", "quote": "x"}, {"decision": "approve", "quote": " "}):
             try:
-                answer(b, pl0, "T1", bad_kw["decision"], "chat", bad_kw["quote"], approvals=ap)
+                answer(b, pl0, "T4", bad_kw["decision"], "chat", bad_kw["quote"], approvals=ap)
                 check(f"refused: {bad_kw}", False)
             except ValueError:
                 check(f"refused: {bad_kw}", True)
     check("the real calibration reads without raising", "calibrated" in calibration())
     check("the proposed mandate is not granted today", mandate_granted() is False)
+    rms = real_money_symbols()
+    check("the real-money list is read from config and matches the leg (USO off, GLD on)", "GLD" in rms and "BTCUSDT" in rms and "USO" not in rms)
     print("SELF-TEST " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
