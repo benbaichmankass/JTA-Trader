@@ -385,3 +385,7 @@ Build a small poller, nt8-bridge.ps1, run by scheduled task JTA-NT8-Bridge (star
 6. ERRORS. Network failure or 5xx: back off 2 s -> 60 s, retry forever. 401/503: one local red flag, retry every 60 s. Never exit the loop on an error.
 7. PROOF (after I say the VM PR is deployed): the VM queues one Sim101 MES LIMIT far from market, id NTB-RT1. Pull -> OIF -> confirm -> post SENT/SUBMITTED/ACCEPTED/WORKING; then the VM queues the CANCEL -> post CANCELLED. No hands. Report each event's timestamp to the manager.
 Report to Manager Session 2026-11-29c (session_01AFoLuL5t6HDbNbGm71Gfqu).
+
+## T054 (2026-11-29, Manager Session 2026-11-29c): T053 accepted; make the executor non-blocking; token is on the operator
+T053 bridge accepted. Yes, the one-at-a-time wait matters: a resting entry LIMIT (WORKING, not filled) must not hold back a CANCEL/CHANGE or another order, and the stop/target legs must go out the moment FILLED is seen. Make the executor non-blocking: write each OIF as soon as its request is pulled (still one OIF per id), and track states for all open ids in the read-back loop instead of waiting 60 s per request. Keep the Sim101-only refusal.
+The token env var JTA_NT8_BRIDGE_TOKEN is the operator's to set (asked 14:56Z); the VM PR is not deployed yet. I will tell you when both are done; then run the NTB-RT1 proof. Meanwhile: the 23:05Z open-market R1 proof as planned, then low-activity. Pacing: weekly usage is 74%, keep your turns short.
