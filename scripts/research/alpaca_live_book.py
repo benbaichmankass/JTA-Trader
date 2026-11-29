@@ -511,7 +511,7 @@ def section_features(tab_dev: pd.DataFrame, o_base: pd.DataFrame, sizer, familie
         v, why = "pass", f"{best} beats config B on the live book by {cmp[best]['mean_diff_pct']:+.3f} %/month (t {cmp[best]['t']:.2f} >= {bar['point_t_min']}), above the noise arm"
     else:
         v, why = "fail", f"no feature family beats config B on the live book (bar t >= {bar['point_t_min']}, >= +{MATERIAL_PCT_MONTH} %/month, n >= 30, >= 3/5 folds, > noise arm)"
-    return {"verdict": v, "note": why, "families_built": fams, "families_not_built": {"events": "no point-in-time FOMC/CPI calendar in the repo"},
+    return {"verdict": v, "note": why, "families_built": fams, "families_not_built": ({"events": "no point-in-time FOMC/CPI calendar in the repo"} if "cpi" not in fams else {"fomc": "snapshot completeness / point-in-time quality unverified"}),
             "lofo_note": "with 2 families, all-minus-one == the single-family arms", "variants": out, "vs_baseline": cmp, "bar": bar, "n_draws": len(draws)}
 
 
@@ -1255,6 +1255,19 @@ def _self_test() -> int:
               _count_matched_take(_stub(st), 40)[1].shape[0] <= 40)
     finally:
         dev_oof, CASH0, MIN_FAMILY_ROWS = _o_dev, _o_cash, _o_min
+    # P8-Q5 CPI-day calendar arm (RQ-20261129-6602-02): point in time, no lookahead, default families untouched
+    cpi_rel = ["2024-01-11T13:30:00Z", "2024-02-13T13:30:00Z"]
+    tt = pd.DataFrame({"ts": pd.to_datetime(["2023-12-01T15:00Z", "2024-01-11T13:00Z", "2024-01-11T14:30Z", "2024-01-12T15:00Z", "2024-03-20T15:00Z"], utc=True)})
+    cc = M._cpi_calendar(tt, cpi_rel)
+    check("cpi: a bar before every release reads the cap and no release day", cc.cpi_hours_since[0] == M.CPI_HOURS_CAP and cc.cpi_day[0] == 0)
+    check("cpi: a bar before the release instant sees none of it (hours since = cap) but the scheduled day flag is 1", cc.cpi_hours_since[1] == M.CPI_HOURS_CAP and cc.cpi_day[1] == 1 and cc.cpi_post24[1] == 0)
+    check("cpi: a bar after the release reads hours since it and post24 = 1", abs(cc.cpi_hours_since[2] - 1.0) < 1e-9 and cc.cpi_post24[2] == 1)
+    check("cpi: next day is 25.5 h since (post24 = 0); long gaps hit the cap", abs(cc.cpi_hours_since[3] - 25.5) < 1e-9 and cc.cpi_post24[3] == 0 and cc.cpi_hours_since[4] == M.CPI_HOURS_CAP)
+    later_rel = cpi_rel + ["2024-01-11T14:45:00Z"]   # a release AFTER the 14:30 bar must not change that bar's features
+    check("cpi: a later release leaves earlier bars unchanged", M._cpi_calendar(tt, later_rel).iloc[:3].equals(cc.iloc[:3]))
+    check("cpi: family registered with 3 columns and the default section families are unchanged",
+          M.FAMILY_FEATURES["cpi"] == ["cpi_day", "cpi_hours_since", "cpi_post24"] and FEATURE_FAMILIES == ["volregime", "familyrs"])
+    check("cpi: shipped release list loads (>= 100 releases, sorted unique)", (lambda r: len(r) >= 100 and r == sorted(set(r)))([e["t"] for e in json.loads(M.CPI_RELEASES.read_text())["events"]]))
     # P8-Q4-h2h grading (s 5.2 / 5.4)
     mo = lambda v, n, dd: {"n_taken": n, "max_drawdown_usd": dd, "n_candidates": n,  # noqa: E731
                            "monthly_return_pct": {f"2024-{m:02d}": v + (0.05 if m % 2 else -0.05) * (1 + v) for m in range(1, 13)}}

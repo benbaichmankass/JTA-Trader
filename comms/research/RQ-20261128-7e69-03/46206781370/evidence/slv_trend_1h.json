@@ -1,0 +1,120 @@
+{
+  "schema_version": 2,
+  "strategy": "slv_trend_1h",
+  "symbol": "SLV",
+  "timeframe": "1h",
+  "config_fingerprint": "sha256:eab5e2b837006499c757a8d8335fa810",
+  "basis": "harness_timefolds",
+  "coverage_state": "measured",
+  "fidelity": "approximate",
+  "omitted_levers": [
+    "decision_bar"
+  ],
+  "net_r_oos": 44.1314,
+  "expectancy_r_oos": 0.3152,
+  "n_trades_oos": 140,
+  "folds": 4,
+  "fold_detail": [
+    {
+      "fold": 1,
+      "trades": 35,
+      "net_r": 3.7616,
+      "expectancy_r": 0.1075,
+      "start": "2024-01-29 16:00:00+00:00",
+      "end": "2024-10-16 13:00:00+00:00"
+    },
+    {
+      "fold": 2,
+      "trades": 35,
+      "net_r": -4.2476,
+      "expectancy_r": -0.1214,
+      "start": "2024-10-18 13:00:00+00:00",
+      "end": "2025-07-10 17:00:00+00:00"
+    },
+    {
+      "fold": 3,
+      "trades": 35,
+      "net_r": 26.1434,
+      "expectancy_r": 0.747,
+      "start": "2025-07-21 13:00:00+00:00",
+      "end": "2026-03-09 18:00:00+00:00"
+    },
+    {
+      "fold": 4,
+      "trades": 35,
+      "net_r": 18.474,
+      "expectancy_r": 0.5278,
+      "start": "2026-03-13 13:00:00+00:00",
+      "end": "2026-11-25 14:00:00+00:00"
+    }
+  ],
+  "folds_positive": 3,
+  "window_days": 1095,
+  "fee_bps_roundtrip": 0.0,
+  "path_stats": {
+    "series_location": "source_run (the per-trade rows, in order, with net_r)",
+    "n": 140,
+    "max_drawdown_r": 21.0961,
+    "max_drawdown_at_trade": 57,
+    "final_equity_r": 44.1314,
+    "max_equity_r": 48.1317,
+    "worst_trade_r": -4.1829,
+    "best_trade_r": 10.0082,
+    "worst_day_r": -4.1829,
+    "worst_day_date": "2024-06-07",
+    "trades_without_exit_time": 0,
+    "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+    "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+  },
+  "cost_stack": {
+    "fees": 0.0,
+    "slippage": 5.0,
+    "funding": 0.0,
+    "unit": "bps_roundtrip (funding: bps per funding window)",
+    "source": "comms/research/RQ-20261128-7e69-03/46206781370/work/slv_trend_1h__bt.json"
+  },
+  "net_r_oos_fee_only": 50.3401,
+  "net_r_oos_markout_adjusted": null,
+  "markout_adjustment": {
+    "read_state": "rows_lack_entry_or_risk",
+    "fills_per_trade": 2,
+    "report_only": true,
+    "population": "pooled +1 h markout-minus-recorded-cost gap over 2,375 closed journal fills / 1,189 trades (RQ-20261118-a5b3-03); 1,790 of the fills are bybit_1; applied to every leg as a PLACEHOLDER for a per-venue term",
+    "n_trades_unadjustable": 140
+  },
+  "decision_rule": {
+    "id": "RULE-D1-STAGE0-NET-OF-FULL-COST",
+    "rule": "Stage 0 requires net_r_oos -- pooled net_total_r from the harness's out-of-sample time-folds, net of the FULL cost stack (fee + slippage + funding) -- to be > 0. Restates the existing promotion-ladder Stage-0 bar as a checkable predicate over this record's own fields; does not itself authorize or perform any roster change.",
+    "registered_at": "2026-09-22T05:34:08Z",
+    "verdict": "pass"
+  },
+  "param_selection_provenance": "not_established",
+  "generated_at": "2026-11-29T01:01:52.677693+00:00",
+  "generated_by": "scripts/ops/build_strategy_evidence.py",
+  "source_run": "comms/research/RQ-20261128-7e69-03/46206781370/work/slv_trend_1h__trades.jsonl",
+  "error": null,
+  "harness": "trend",
+  "reproduce": {
+    "window_days": 1095,
+    "window_days_source": "--days",
+    "folds": 4,
+    "data_start": "2024-01-17 14:00:00+00:00",
+    "data_end": "2026-11-27 16:00:00+00:00",
+    "git_sha": "8934fa5c3cedf828fbfd22d8138a7926af973607",
+    "argv": [
+      "python3",
+      "scripts/ops/build_strategy_evidence.py",
+      "--strategy",
+      "slv_trend_1h",
+      "--days",
+      "1095",
+      "--folds",
+      "4",
+      "--window-start",
+      "2024-01-17 14:00:00+00:00",
+      "--window-end",
+      "2026-11-27 16:00:00+00:00"
+    ]
+  },
+  "venue_bracket_arm": null
+}

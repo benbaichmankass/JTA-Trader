@@ -1,0 +1,116 @@
+# Hand-authored 2026-11-29 by lane ML-BUILD-RUNNER-ARMS-20261129 (dispatched by Manager Session 2026-11-28f). Programme node P8-Q5-features, the calendar
+# family f7c1-03 left unbuilt. The arm code (ml_entry_equity._cpi_calendar, alpaca_live_book.py --section features --families cpi) lands in the same PR,
+# self-tested. Decision rule registered BEFORE any run. Gates this adds or changes: none.
+id: RQ-20261129-6602-02
+title: 'P8-Q5 CALENDAR family: does adding US headline-CPI release timing (cpi_day, hours since the latest release, a 24 h post-release flag) to config B beat the live recipe on the alpaca_live cash book, above a 9-pure-noise-column control, on the ETF-pool dev walk-forward?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 2
+roadmap:
+- L-ML-LIVE
+programme: P8
+kind: experiment
+iteration:
+  subject: ml-entry-eq-struct
+  subject_kind: ml_model
+  from_result: RQ-20261118-f7c1-03
+  verdict_read: pending
+  diagnosis: 'f7c1-03 closed volregime and familyrs (FAIL) and left the calendar family unbuilt for want of a point-in-time release list. comms/macro/cpi_release_list_20261128 now holds 129 US headline-CPI releases (2016-01..2026-10, Bigdata.com economic calendar, one per month, 08:30 ET); FOMC stays out (snapshot completeness / point-in-time quality unverified).'
+  search: 'lever family features: config B + {cpi} and the noise9 control; fixed here before any run'
+  levers:
+  - features
+  map_entries:
+  - research/levers/ml-entry-eq-struct.yaml
+  attempt: 1
+  due_by: '2026-12-06'
+levers:
+- name: feature_family
+  values: [config_B, B+cpi, B+noise9 (control)]
+  hypothesised_effect: 'macro-release timing carries direction the price features lack; the book''s monthly return rises by >= +0.25 %/month and the noise arm does not'
+question: 'Foxhound-4 (ml_entry_eq_struct; config B features, structure exit pivot=5;sl_only, 5-seed pinned ensemble, tau 0.25) on the ETF-pool dev walk-forward. Add ONE feature family to config B: cpi = cpi_day (the bar''s New-York date is a scheduled release date), cpi_hours_since (hours since the LATEST release at or before the decision bar''s close, capped at 720) and cpi_post24 (that gap < 24 h). Point in time: a release after the bar never enters a row (searchsorted on release instants); the day flag uses the published BLS schedule. Re-fit, take at tau 0.25, replay through the alpaca_live cash book; B+noise9 is the overfitting control. Does the family beat config B and the noise control?'
+why_this_matters: 'PASS -> a fresh read on data DISJOINT from this grading window (out-of-time, fresh unit; this read chooses, it does not promote; OPERATING-PLAN s 2 "A number measured only over the grading window never promotes"), then a Tier-3 challenger proposal; the live model keeps trading until then. FAIL -> the calendar family closes on this leg (volregime / familyrs closed in f7c1-03; FOMC stays open once a verified point-in-time source exists).'
+power:
+  expected_n: 1600
+  min_detectable_effect: 0.25
+  effect_units: pct_per_month
+  sd: 2.15
+  sd_basis: 'MEASURED: RQ-20261111-207f-01 run 44387485084 live-book monthly return SE 0.392 %/month over 30 dev months -> sd ~0.392 x sqrt(30) = 2.15 %/month (single-arm sd, used for the paired difference as a conservative stand-in, as RQ-20261118-f7c1-03)'
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'Unit = dev OOF trade (tau-0.25 baseline n ~1600-1700 in 98e3-06 / c21d-06) replayed through the one-slot cash book; graded on paired
+    monthly book return (~30 dev months). 1 draw (B+cpi; B+noise9 is a control, not a draw): holdout_lock.bar_for(1). ESTIMATE: no power
+    computation for the monthly paired difference is derived here; a thin book (n_taken < 30) reads INDETERMINATE.'
+  feasibility:
+    source: none
+    accrual_basis: Replays Alpaca 1h RTH history to TRAIN_END; nothing accrues.
+evidence_class:
+  holdout: walk_forward
+  claim: edge
+ml_consumer:
+  consumer: src/runtime/ml_pool_scoring.py
+  decision: (the pool picks that feed ml_entry_eq_struct, config/strategies.yaml) whether ml_entry_eq_struct's feature set is changed (Tier 3,
+    operator) on alpaca_live + alpaca_portfolio, or a challenger replaces it
+  legs:
+  - ml_entry_eq_struct
+  book: money
+run:
+  command:
+  - python3
+  - scripts/research/alpaca_live_book.py
+  - foxhound
+  - --cache
+  - /tmp/ml_entry_equity
+  - --out
+  - '{out_dir}'
+  - --unit
+  - '{unit}'
+  - --where
+  - research-script-run
+  - --section
+  - features
+  - --families
+  - cpi
+  - --rule-id
+  - RULE-RQ20261129-6602-02-CPI-CALENDAR
+  - --registered-at
+  - '2026-11-29'
+  timeout_minutes: 330   # default is 120; the 173-ETF bar fetch alone ran ~80-150 min (f7c1-03/-04), plus 2 five-fold arm fits
+  inputs:
+    research_unit: RQ-20261129-6602-02
+decision_rule:
+  id: RULE-RQ20261129-6602-02-CPI-CALENDAR
+  registered_at: '2026-11-29'
+  registered_before_run: true
+  statistic: 'alpaca_live_book.py foxhound --section features --families cpi: dev walk-forward OOF (ml_entry_equity DEV_FOLDS to TRAIN_END, 5-seed pinned ensemble, structure exit pivot=5;sl_only) restricted-LONG decisions on the ETF pool. Baseline = config B at tau 0.25. Arms = B+cpi (the one draw) and B+noise9 (control, not a draw), each re-fit with the same recipe and taken at tau 0.25, replayed through the alpaca_live cash book (one slot, T+1, whole shares, live sizer constants, net of the measured Alpaca cost stack). Per arm vs baseline: paired monthly book return % (mean diff, t), n_taken, dev folds with mean net R > 0. Starting cash is ALPACA_LIVE_CASH0 (synthetic 200 when unset; cash0_source is recorded).'
+  rule: 'INDETERMINATE IF the B+noise9 arm itself clears the bar below (the recipe gains from noise), OR the baseline book n_taken < 30 and no arm clears. PASS IF B+cpi has book n_taken >= 30 AND paired monthly mean diff >= +0.25 %/month AND t >= holdout_lock.bar_for(1).point_t_min AND mean net R > 0 in >= 3 of 5 dev folds AND its monthly mean diff exceeds the noise arm''s. FAIL otherwise. Thresholds fixed now, never changed after any result.'
+  proposal_mapping: pass -> a fresh out-of-time / disjoint-data read of config B + cpi (OPERATING-PLAN s 2), then a Tier-3 challenger proposal for ml_entry_eq_struct; fail -> the cpi family closes on this leg; indeterminate -> reported with the reason.
+  what_it_does_not_do: Reads no confirm-window row (bars end at TRAIN_END), serves nothing, places no order, changes no config. Not a promotion case;
+    a PASS here selects the family for a disjoint-data confirmation, nothing more. Builds no FOMC feature.
+  min_n: 30 book trades per arm
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 40
+  confidence: 0.25
+  basis: carried from programme node P8-Q5-features (value block); not a P&L measurement.
+intervention_controls:
+  not_applicable: a feature replay of entry decisions on history, not an active-management action on live check-ins; config B at tau
+    0.25 is the control arm and B+noise9 is the overfitting control
+practice_precedent: 'M6 (check what a feature adds against a noise control) -- docs/reference/trading-and-model-practice-principles.md; the ml-entry fs01 lesson; programme node P8-Q5-features.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 6.0
+  est_minutes: 240
+  why_runner: 'Alpaca 1h bars need the read-only paper key on research-script-run; the 5-seed LightGBM ensemble has no GPU path in this harness.'
+  basis: 'ESTIMATE from f7c1-03 (same harness, ~90 min bar fetch + 5-fold ensemble fits): two 5-fold ensemble fits (B+cpi, B+noise9).'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261118-f7c1-03
+- RQ-20261111-207f-01
+- RQ-20261108-98e3-14

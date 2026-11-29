@@ -2468,7 +2468,8 @@ nodes:
     value: {usd_at_stake_per_month: 150, confidence: 0.2}
     after:
     - {unit: RQ-20261114-82fd-02, verdict: pass}
-    needs_authoring: 'D5 (Mastiff): the concurrency census passed (82fd-02), so the value-of-information clause is met. A learned
+    authoring_closed: '2026-11-29 ML-PRIMARY (Manager 28f): closed until a rule arm passes decide() on the fixed-engine re-run (a pass REOPENS this node); superseded by the registered D5 chain -- RQ-20261125-0838-01 CONFIRMATION FAIL (n 2930; no rule arm beats A0 + the A4 p95 in both windows), so d5_aggregator_arms.decide() builds no learned arm; MLP-D5-MASTIFF parks D5 on that. Re-entry test: the rule-arm re-run on the fixed backtest engine (row BACKTEST-SYSTEM-MONITOR-NATIVE-FRAME: native_frame code is on main in scripts/backtest_system.py, row state landed_unproven; the D5 units 82fd-02 / a474-02 / fa22-06 / 0838-01 ran on the OLD engine) passes both windows; then author the learned arm.'
+    authoring_closed_ask: 'D5 (Mastiff): the concurrency census passed (82fd-02), so the value-of-information clause is met. A learned
       position aggregator vs slices, 1/N and best-single on the pre-dev window, then the dev window with the fa22-06 robustness split.
       Decision it changes: whether the election rule in allocator_ev.py / slice_allocation.yaml is replaced (Tier 3). PASS iff it beats
       all three baselines net of cost in both windows; FAIL keeps slices and records the clause. Pre-mortem: FAIL most likely because
@@ -2498,7 +2499,8 @@ nodes:
     after:
     - {unit: RQ-20261115-7e18-01, verdict: fail}
     authoring_blocked: 'BUILD-GATED on ML-AM-NEXT-LIVE (the in-trade policy) and TMBENCH-V2-TRAIN-INPUT; author once both land.'
-    needs_authoring: 'D7 (Labrador): Stage A passed (a9d1-01: target and invalidation heads separate outcomes) but acting on them
+    authoring_closed: '2026-11-29 ML-PRIMARY (Manager 28f): kill: SUPERSEDED by the D7 v3 redesign (docs/research/d7-active-management-diagnosis-2026-11-28.md): the AM v2 corpus the a9d1-01 heads were fit on has no edge (dev -0.027 R/trade, random re-timings beat HOLD, 0/100 controls beaten) and the money-leg corpus is underpowered (7e18-01 ~140 acted trades), so a v2 run on them is unpowered by construction. The per-recipe twin corpora ran instead: 7d3a-01 partial50 PASS +0.0222 R (n 11130), 7d3a-03 +0.0255, be_tighten FAIL; the pullback template (build B3) extends them to the pullback legs.'
+    authoring_closed_ask: 'D7 (Labrador): Stage A passed (a9d1-01: target and invalidation heads separate outcomes) but acting on them
       (Stage B, 7e18-01) did not beat hold. Stage B v2 runs the a9d1-01 heads through the in-trade policy (tighten / partial / close)
       against hold, the best static rule, the distance logit and matched-random, on the money legs, net of cost. Decision it changes:
       whether a new in-trade model is a Tier-3 candidate beside Labrador-1b. PASS iff mean delta net R per trade >= 0.03 R vs hold AND
