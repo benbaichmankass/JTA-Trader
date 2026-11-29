@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "mandate": "MD-PROMOTE-S1-S2",
+  "action": "add",
+  "leg": "ict_scalp_sol_15m",
+  "accounts": [
+    "bybit_2",
+    "bybit_portfolio"
+  ],
+  "removed_from": [
+    "bybit_1"
+  ],
+  "from_stage": "S1",
+  "to_stage": "S2",
+  "fired_at": "2026-11-29T22:23:00Z",
+  "promotion_path": "live_bar",
+  "resolver": {
+    "command": "python3 scripts/ops/mandate_resolver.py --leg ict_scalp_sol_15m --from S1 --to S2 --account bybit_2 --json",
+    "repo_sha": "3b676b7c6",
+    "verdict": "FIRE",
+    "clause": "ALL-CLAUSES-PASS"
+  },
+  "authority": "config/mandates.yaml MD-PROMOTE-S1-S2 bar.live_bar_path: true (operator grant 2026-11-28 ~09:00Z, popup 'Grant it (Recommended)', PR #27086/#29709); operator popup 2026-11-29 ~22:12Z 'Fix + auto-promote (Recommended)', relayed by Manager Session 2026-11-29d",
+  "live_bar": {
+    "age_h": 7.75,
+    "decision": {
+      "clause": "R-LIVE-BAR-PASS",
+      "verdict": "FIRE",
+      "why": "n=56, sum R 12.3892, lcb80 0.0376; venue-measured subset pass at n=25"
+    },
+    "excluded_for_leg": [],
+    "feed": "comms/live_bar/latest.json",
+    "generated_at": "2026-11-29T14:36:33+00:00",
+    "lcb80": 0.0376,
+    "mean_r": 0.2212,
+    "measured_subset_n": 25,
+    "measured_subset_verdict": "pass",
+    "n": 56,
+    "pooled": {
+      "accounts": [
+        "bybit_1"
+      ],
+      "paper": 56,
+      "real_money": 0
+    },
+    "read_state": "read",
+    "rule": {
+      "lcb": "one-sided 80% (z 0.8416)",
+      "min_n": 20,
+      "pooling": "demo floor + real money of the same leg pooled",
+      "r_population": "R on the declared_initial basis (signal-time risk); stop_unmoved subset reported, not used"
+    },
+    "sum_r": 12.3892,
+    "verdict": "pass"
+  },
+  "stage0_path": {
+    "clause": "R-B1-C4",
+    "detail": "decision_rule 'RULE-D1-STAGE0-NET-OF-FULL-COST' verdict='fail' (not 'pass') \u2014 the record does not say the rule was cleared",
+    "verdict": "REFUSE"
+  },
+  "cap": {
+    "auto_declared_risk": 0.015,
+    "auto_promoted_after": 1,
+    "auto_promoted_now": [],
+    "basis": "uniform_account_risk_pct_share_of_roster",
+    "budget": 0.105,
+    "ledger": "comms/mandate_firings absent -- no mandate has ever fired, so 0 auto-promoted legs",
+    "limit": 0.02625,
+    "risk_pct": 0.015,
+    "roster_after": 7
+  },
+  "affordability": {
+    "basis": "per-leg answer (no balance committed)",
+    "captured_at": "2026-11-29T15:31:51.237011+00:00",
+    "ref_price": 104.19,
+    "ref_price_at": "2026-10-23 10:15:00+00:00",
+    "setups_in_run": 87,
+    "setups_permitted": 87,
+    "setups_sized": 87,
+    "side_filter": "both",
+    "snapshot": "comms/mandate_evidence/account_snapshot/bybit_2.json",
+    "snapshot_age_days": 0.28,
+    "whole_units": false
+  },
+  "stage0_record": "comms/strategy_evidence/ict_scalp_sol_15m.json",
+  "harness": "ict_scalp",
+  "fidelity_unit": "research/queue/RQ-20261129-5c15-01.yaml",
+  "caveats": [
+    "LIVE-BAR PATH: promoted on the live bar (n=56, sum R 12.3892, lcb80 0.0376; venue-measured subset pass at n=25; pooled {'accounts': ['bybit_1'], 'paper': 56, 'real_money': 0}); Stage 0 read REFUSE at R-B1-C4. The conflict rule (live wins) requires a fidelity-check unit drafted WITH this promotion, never after it."
+  ],
+  "revert": "re-add ict_scalp_sol_15m to bybit_1 strategies:, remove it from bybit_2 and bybit_portfolio, remove the LIVE_BAR_PROMOTION entry; this record stays as history"
+}
