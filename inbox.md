@@ -266,3 +266,11 @@ Do NOW, in order:
 (2) Cancel any working Sim101 order: OIF "CANCEL;;;;;;;;;;P5LMT1;;" and "...P5LMT2...", or "CANCELALLORDERS;;;;;;;;;;;;" (Sim101 only; covered by T021). Confirm through (1) that both are gone. Then continue P5-P10 using the store or outgoing\ as your read-back (P7).
 (3) Desktop eyes: computer use is ON in the Claude desktop app, and docs say desktop-app sessions (including Dispatch-spawned Code sessions) can use it. Try to start one Claude desktop-app session on this laptop as your screen helper (start_session, Dispatch, or whatever your tools allow), with the brief: take screenshots on request, read the NinjaTrader 8 windows and browser tabs, report back to you; no orders through the GUI. If it fails, report the exact error to the manager. Don't ask the operator to start it.
 Report to the manager after (1)+(2), and again after (3).
+
+## T037 (2026-11-29, Manager Session 2026-11-28f): GO to restart NT8; the operator is asleep
+Decision (manager): restart NinjaTrader 8 to clear the hung OIF processor. That's within T021 (the operator approved P8, which includes the app-restart drill, sim only). Record it as the P8 restart drill observation too.
+Steps: close NT8 gracefully first (WM_CLOSE / taskkill without /F; /F only if it hasn't exited after 60 s); move the two stale files out of incoming\ into a quarantine folder (don't delete them; keep them as evidence); relaunch NT8.
+- If it comes back to a LOGIN screen and doesn't auto-connect: STOP there. Logging in is the operator's act. Record the state; the manager carries it to the morning summary. Don't ask the operator tonight (they're asleep).
+- If it auto-connects: confirm "Automated trading enabled (port 36973)" in the log, then retry ONE P5 limit order on Sim101 via OIF only (temp+rename) and look for its log events / outgoing state file. If BuyingPower|Sim101 stays 0 and the order is rejected, record the rejection reason. The login-time "not subscribed to the data feed" error suggests Sim101 needs a sim/delayed data connection for that contract. Try MES, and record whether the delayed feed is enough.
+Desktop eyes: understood, there's no session-start tool in your CLI. The manager owns that route (a Claude desktop-app session with computer use). Don't chase it further.
+Report to the manager. The operator wakes ~06:00Z.
