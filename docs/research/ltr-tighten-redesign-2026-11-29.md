@@ -1,6 +1,6 @@
 # Stop-tightening redesign: learn the decision from the give-back it avoids. Registered design (2026-11-29)
 
-> **Doc status:** `live` · category `research-design` · registered before any run · Gates this adds or changes: none.
+> **Doc status:** `unknown` · category `evidence` · last verified `never` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md) · registered before any run · Gates this adds or changes: none.
 > Operator ruling 2026-11-29 08:40Z (verbatim on row `LTR-TIGHTEN-REDESIGN`): stop-tightening is a required decision step, never retired, not
 > "one more cycle with another lever"; total redesign allowed; the best current method stays in use until a tested replacement beats it.
 > Supersedes the "retired as a standalone lever" disposition of `LTR-TIGHTEN-OPTIMIZE`. Row `LTR-TIGHTEN-REDESIGN`.

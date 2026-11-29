@@ -1,6 +1,6 @@
 # ml_entry (D3) redesign v2: abstain first, then family, then hedged target. Registered design (2026-11-29)
 
-> **Doc status:** `live` · category `research-design` · registered before any run · Gates this adds or changes: none.
+> **Doc status:** `unknown` · category `evidence` · last verified `never` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md) · registered before any run · Gates this adds or changes: none.
 > Operator 2026-11-29 (popup, verbatim option): *"Keep, speed redesign (Recommended)"*. Supersedes nothing in
 > [`ml-entry-redesign-2026-11-28.md`](ml-entry-redesign-2026-11-28.md) (v1: R1 linear meta CLOSED, R2 xs-ridge FAIL); v2 changes what v1 did not.
 > Row: `ML-ENTRY-REDESIGN`. Programme subject `ml-entry`.
