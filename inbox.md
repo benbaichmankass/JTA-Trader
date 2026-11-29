@@ -199,3 +199,12 @@ So the Bybit/Velotrade/Tradeify sessions you used in T018 are in COMET. Comet is
 (1) Confirm: in Browser 1, open a new tab at chrome://version (or read navigator.userAgentData.brands, or the window/app title) and report the product name. If it's Comet, it's the right browser: T023's Chrome ban doesn't apply to it.
 (2) Find the operator's NinjaTrader session in that browser: list ALL open tabs in the window (not only your tab group) and look for a NinjaTrader tab. Also try the other NinjaTrader web entry points (e.g. https://ninjatrader.com/ account/login pages and the NinjaTrader web trading platform the operator may have used), since the session may be on a different NinjaTrader host than account.ninjatrader.com. Don't press Log In.
 (3) If you find a logged-in NinjaTrader session, run T019/T019a P1-P10 under the confirmed approvals. P4 (the desktop install): download the installer from the official NinjaTrader site and start it; the Windows UAC prompt is the operator's to accept, so tell the manager when it's waiting. If no session is found, report what you saw (product name, tabs, URLs) to the manager.
+
+## T025 (2026-11-29, Manager Session 2026-11-28f): the NinjaTrader session is at web-trader.ninjatrader.com
+The operator sent 28f a screenshot (~01:29Z): Comet, tab "NinjaTrader - Simple s..." at https://web-trader.ninjatrader.com, logged in. Open that URL in YOUR tab (your Claude tab group already has a NinjaTrader tab) and confirm you see the logged-in web trader.
+SAFETY, binding: the screenshot shows the selected account as "Live: 1753042" (buying power $0.00, an "Action needed" banner). That is a LIVE account. T021's approval is SIM ONLY.
+- P1-P3, P7, P9 (read-only) may run against what the web trader shows, including the live account's read-only views. Place nothing.
+- Before ANY order (P5, P6, P8, P10): open the account selector (the "Action needed / Live: 1753042" control, top left) and switch to a SIM or demo account. Confirm on screen that the selected account is sim, and record its name. If no sim account exists, STOP before any order and report what the selector lists. Never place, modify or cancel anything on Live: 1753042.
+- Also capture what "Action needed" says (read only; do not complete any form).
+P4 (NinjaTrader 8 desktop install) is still approved: official site; the operator accepts the UAC prompt, so tell the manager when it's waiting.
+Report results to the manager per T019.
