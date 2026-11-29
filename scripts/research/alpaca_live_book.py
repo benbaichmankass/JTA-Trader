@@ -549,6 +549,93 @@ def section_horizon(bars, pool, slip, fee, o_base: pd.DataFrame, sizer, arms=Non
     return {"verdict": v, "note": why, "variants": out, "vs_baseline": cmp, "bar": bar, "n_draws": len(names)}
 
 
+POOL_ARMS = ["fam_split", "affordable_pool"]
+MIN_FAMILY_ROWS = 5000   # a family with fewer dev rows is reported and skipped (no model fit)
+
+
+def _with_family(tab: pd.DataFrame, bars: Dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """tab + `family` (ml_entry_equity._family_of: the causal trailing-correlation anchor, 'inverse' when SPY corr < -0.5), merged on
+    (symbol, ts). Rows the assignment cannot label (< FAMILY_CORR_BARS // 2 prior bars) carry NaN and are left out of the split arm."""
+    import ml_entry_equity as M
+    fam = M._family_of(bars, sorted(tab.symbol.unique()))
+    fam["ts"] = pd.to_datetime(fam["ts"], utc=True)
+    fam = fam.drop_duplicates(["symbol", "ts"], keep="last")
+    return tab.merge(fam, on=["symbol", "ts"], how="left", validate="many_to_one")
+
+
+def _count_matched_take(o: pd.DataFrame, n_ref: int) -> tuple:
+    """The label sections' count-matched selection: the threshold that keeps the arm's top n_ref rows (declared)."""
+    thr = float(np.sort(o["pred"].to_numpy())[::-1][min(max(n_ref, 1), len(o)) - 1])
+    return thr, take(o, o["pred"].to_numpy(), thr - 1e-12)
+
+
+def section_pool(tab_dev: pd.DataFrame, o_base: pd.DataFrame, bars, sizer, arms=None, log=print) -> Dict[str, Any]:
+    """P8-Q6 (RQ-20261129-pool-01): the pooled Foxhound-4 recipe vs two population splits, every arm re-fit with the live recipe
+    (config B, 5-seed pinned ensemble, same folds / purge), selected COUNT-MATCHED to the baseline's rows above TAU_LIVE on the SAME
+    row population, and replayed through the cash book against the full pooled baseline book.
+      fam_split        one model per family (ml_entry_equity._family_of: causal anchor assignment), predictions concatenated, one
+                       count-matched threshold over the union; rows with no family label are left out (n reported).
+      affordable_pool  trained AND scored only on rows whose entry fits a whole share at the live wall on the starting cash
+                       (entry <= wall * CASH0, causal per row); the full pool is the baseline.
+    A family split is a population redefinition: both arms are graded on the book's own decisions (the one-slot cash book refuses the
+    unaffordable ones in the baseline anyway), never per symbol. Per-family reads are reported, never gating (operator 2026-11-04)."""
+    import holdout_lock as HL
+    names = list(arms or POOL_ARMS)
+    kw = dict(risk_pct=sizer["risk_pct"], wall=sizer["wall"], roundup=sizer["roundup"])
+    base_tk = take(o_base, o_base["pred"].to_numpy(), TAU_LIVE)
+    out: Dict[str, Any] = {"baseline": {"trades": trade_stats(base_tk), "book": replay(_trades(base_tk), CASH0, **kw),
+                                        "n_rows_above_tau": int((o_base["pred"] > TAU_LIVE).sum())}}
+    if "fam_split" in names:
+        tf = _with_family(tab_dev, bars)
+        lab = tf.dropna(subset=["family"])
+        parts, per_family = [], {}
+        for fam, g in lab.groupby("family"):
+            if len(g) < MIN_FAMILY_ROWS:
+                per_family[str(fam)] = {"rows": int(len(g)), "skipped": f"fewer than {MIN_FAMILY_ROWS} dev rows: no model fit"}
+                continue
+            try:
+                of = dev_oof(g, log=log)
+            except ValueError:   # dev_oof concatenates no fold when every fold's train < 1000 rows
+                per_family[str(fam)] = {"rows": int(len(g)), "skipped": "no fold had >= 1000 training rows"}
+                continue
+            parts.append(of)
+            per_family[str(fam)] = {"rows": int(len(g)), "oof_rows": int(len(of))}
+        o = pd.concat(parts) if parts else lab.iloc[0:0].assign(pred=[], fold=[])
+        ref = o_base.merge(lab[["symbol", "ts"]].drop_duplicates(), on=["symbol", "ts"], how="inner")
+        n_ref = int((ref["pred"] > TAU_LIVE).sum())
+        if len(o):
+            thr, tk = _count_matched_take(o, n_ref)
+            for fam in per_family:
+                sub = tk.drop(columns=["family"], errors="ignore").merge(lab[["symbol", "ts", "family"]].drop_duplicates(["symbol", "ts"]), on=["symbol", "ts"], how="left") if len(tk) else tk
+                if "family" in sub:
+                    per_family[fam]["taken"] = trade_stats(sub[sub["family"] == fam]) if (sub["family"] == fam).any() else {"n": 0}
+            out["fam_split"] = {"count_matched_tau": thr, "n_rows_ref_above_tau": n_ref, "rows_unlabelled": int(len(tf) - len(lab)),
+                                "families": per_family, "trades": trade_stats(tk), "book": replay(_trades(tk), CASH0, **kw)}
+        else:
+            out["fam_split"] = {"families": per_family, "trades": {"n": 0, "folds_positive": 0}, "book": replay([], CASH0, **kw)}
+    if "affordable_pool" in names:
+        cap = float(sizer["wall"]) * CASH0
+        ta = tab_dev[tab_dev["entry"].astype(float) <= cap]
+        o = dev_oof(ta, log=log)
+        n_ref = int(((o_base["pred"] > TAU_LIVE) & (o_base["entry"].astype(float) <= cap)).sum())
+        thr, tk = _count_matched_take(o, n_ref)
+        out["affordable_pool"] = {"count_matched_tau": thr, "n_rows_ref_above_tau": n_ref, "entry_cap_usd": cap, "cash0_source": CASH0_SOURCE,
+                                  "dev_rows": int(len(ta)), "symbols": int(ta.symbol.nunique()),
+                                  "trades": trade_stats(tk), "book": replay(_trades(tk), CASH0, **kw)}
+    bar = HL.bar_for(len(names))
+    cmp = {k: _arm_vs_base(out[k], out["baseline"], bar) for k in names}
+    winners = [k for k in names if cmp[k]["clears"]]
+    b = out["baseline"]["book"]["n_taken"]
+    if b < 30 and not winners:
+        v, why = "indeterminate", f"baseline book n_taken {b} < 30 and no pool arm clears"
+    elif winners:
+        best = max(winners, key=lambda k: cmp[k]["mean_diff_pct"])
+        v, why = "pass", f"{best} beats the pooled model on the live book by {cmp[best]['mean_diff_pct']:+.3f} %/month (t {cmp[best]['t']:.2f} >= {bar['point_t_min']})"
+    else:
+        v, why = "fail", f"neither the family split nor the affordable-only pool beats the pooled model (bar t >= {bar['point_t_min']}, >= +{MATERIAL_PCT_MONTH} %/month, n >= 30, >= 3/5 folds)"
+    return {"verdict": v, "note": why, "variants": out, "vs_baseline": cmp, "bar": bar, "n_draws": len(names)}
+
+
 def main_foxhound(a) -> Dict[str, Any]:
     import ml_entry_equity as M
     import ml_entry_alpaca_score as S
@@ -574,6 +661,8 @@ def main_foxhound(a) -> Dict[str, Any]:
         r = section_neutral(tab, o, sizer)
     elif a.section == "features":
         r = section_features(tab, o, sizer, families=a.families.split(",") if a.families else None)
+    elif a.section == "pool":
+        r = section_pool(tab, o, bars, sizer, arms=a.pool_arms.split(",") if a.pool_arms else None)
     elif a.section == "horizon":
         r = section_horizon(bars, pool, slip, fee, o, sizer, arms=a.horizon_arms.split(",") if a.horizon_arms else None)
     else:
@@ -1136,6 +1225,36 @@ def _self_test() -> int:
           "h72": {"hold": 72, "daily": False}, "daily_h24": {"hold": 24, "daily": True}})
     import ml_entry_equity as M
     check("built feature families exist in the equity module", all(f in M.FAMILY_FEATURES for f in FEATURE_FAMILIES + ["noise9"]))
+    # P8-Q6 pool arms (RQ-20261129-pool-01): registered names, a synthetic end-to-end pass through the real _with_family / take / replay
+    # path with dev_oof stubbed (the recipe fit itself is exercised by the foxhound sections), and the default recipe left untouched
+    check("registered pool arms: family split and affordable-only pool", POOL_ARMS == ["fam_split", "affordable_pool"])
+    global dev_oof, CASH0, MIN_FAMILY_ROWS
+    _o_dev, _o_cash, _o_min = dev_oof, CASH0, MIN_FAMILY_ROWS
+    try:
+        sb = M._synthetic_bars()
+        st = attach_prices(M.build_table(sb, [f"E{i}" for i in range(8)], 1.0, 1.0, struct=M.STRUCT_SPEC), sb)
+        calls = []
+
+        def _stub(t, feats=None, purge_days=None, **_kw):   # target/log arrive as keywords and are deliberately unused
+            calls.append((len(t), feats, purge_days))
+            o_ = t.dropna(subset=["net_long"]).copy()
+            o_["pred"] = np.random.default_rng(len(o_)).normal(0.2, 0.3, len(o_))
+            o_["fold"] = (pd.to_datetime(o_.ts, utc=True).dt.month % 5).astype(int)
+            return o_
+        dev_oof, CASH0, MIN_FAMILY_ROWS = _stub, 200.0, 100
+        szr = {"risk_pct": 0.02, "wall": 0.9, "roundup": 1.5}
+        rp = section_pool(st, _stub(st), sb, szr, log=lambda *_: None)
+        fs, ap = rp["variants"]["fam_split"], rp["variants"]["affordable_pool"]
+        check("pool: both arms and the baseline are reported, 2 draws", set(rp["variants"]) == {"baseline", "fam_split", "affordable_pool"} and rp["n_draws"] == 2)
+        check("pool: one model per labelled family, every call on the family subset", len(fs["families"]) >= 1 and all(c[0] < len(st) for c in calls[1:1 + len(fs["families"])]))
+        check("pool: affordable arm trains only on rows at or below wall*cash", ap["dev_rows"] == int((st["entry"].astype(float) <= 0.9 * 200.0).sum())
+              and ap["entry_cap_usd"] == 180.0)
+        check("pool: the recipe is not overridden (config B features, live purge)", all(c[1] is None and c[2] is None for c in calls[1:]))
+        check("pool: verdict is one of the three", rp["verdict"] in ("pass", "fail", "indeterminate"))
+        check("pool: count-matched selection keeps the arm's top-n rows",
+              _count_matched_take(_stub(st), 40)[1].shape[0] <= 40)
+    finally:
+        dev_oof, CASH0, MIN_FAMILY_ROWS = _o_dev, _o_cash, _o_min
     # P8-Q5 CPI-day calendar arm (RQ-20261129-6602-02): point in time, no lookahead, default families untouched
     cpi_rel = ["2024-01-11T13:30:00Z", "2024-02-13T13:30:00Z"]
     tt = pd.DataFrame({"ts": pd.to_datetime(["2023-12-01T15:00Z", "2024-01-11T13:00Z", "2024-01-11T14:30Z", "2024-01-12T15:00Z", "2024-03-20T15:00Z"], utc=True)})
@@ -1260,8 +1379,9 @@ def main(argv=None) -> int:
         p.add_argument("--registered-at", required=True)
         if name == "foxhound":
             p.add_argument("--cache", required=True)
-            p.add_argument("--section", required=True, choices=["book", "calib", "label", "neutral", "features", "horizon"])
+            p.add_argument("--section", required=True, choices=["book", "calib", "label", "neutral", "features", "horizon", "pool"])
             p.add_argument("--families", default="", help="features: comma list of ml_entry_equity.FAMILY_FEATURES keys (default all built)")
+            p.add_argument("--pool-arms", default="", help="pool: comma list of POOL_ARMS keys (default all)")
             p.add_argument("--horizon-arms", default="", help="horizon: comma list of HORIZON_ARMS keys (default all)")
         elif name == "h2h":
             p.add_argument("--cache", default=None, help="Foxhound-4 refit cache (needed unless --trades-from)")
