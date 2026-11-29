@@ -1,27 +1,52 @@
 {
-  "generated_at": "2026-11-29T07:46:59Z",
-  "overall": "clean",
+  "generated_at": "2026-11-29T20:45:08Z",
+  "overall": "findings",
   "produced_by": {
-    "run_id": "46239266402",
+    "run_id": "46308015035",
     "workflow": "research-loss-detector"
   },
   "questions": {
     "A_stuck_research_prs": {
-      "findings": [],
-      "population": "21 open PRs; 6 automation/*; 6 carry research; 0 automation/* carry none (not graded here)",
-      "state": "clean",
+      "findings": [
+        {
+          "age_hours": 17.0,
+          "branch": "automation/research-result-46220772318-1",
+          "pr": 30070,
+          "title": "research result: unattributed (run 46220772318)"
+        },
+        {
+          "age_hours": 14.6,
+          "branch": "automation/research-result-46230623929-1",
+          "pr": 30106,
+          "title": "research result: unattributed (run 46230623929)"
+        },
+        {
+          "age_hours": 12.5,
+          "branch": "automation/research-result-46240763911-1",
+          "pr": 30149,
+          "title": "research result: unattributed (run 46240763911)"
+        },
+        {
+          "age_hours": 10.3,
+          "branch": "automation/research-result-46250472366-1",
+          "pr": 30205,
+          "title": "research result: unattributed (run 46250472366)"
+        }
+      ],
+      "population": "24 open PRs; 6 automation/*; 4 carry research; 2 automation/* carry none (not graded here)",
+      "state": "findings",
       "threshold_hours": 6.0
     },
     "B_unlanded_result_runs": {
       "findings": [],
       "lost": [],
       "pending_merge": [],
-      "population": "145 completed run(s) of 9 workflow(s) calling ./.github/actions/research-result since 2026-11-15 (am-action-value.yml, am-policy-arm.yml, dukascopy-span-probe.yml, ict-scalp-exit-sweep.yml, m20-exit-lever-sweep.yml, research-exit-head-build.yml, research-exit-head-replay-trainer.yml, research-harness-dispatch.yml, soak-book-grade-weekly.yml); 16 produced no result by design (skipped); 1 closed by a recorded disposition (docs/claude/work/RESEARCH-LOSS-DISPOSITIONS.json); 4407 result file(s) on origin/main",
+      "population": "160 completed run(s) of 9 workflow(s) calling ./.github/actions/research-result since 2026-11-15 (am-action-value.yml, am-policy-arm.yml, dukascopy-span-probe.yml, ict-scalp-exit-sweep.yml, m20-exit-lever-sweep.yml, research-exit-head-build.yml, research-exit-head-replay-trainer.yml, research-harness-dispatch.yml, soak-book-grade-weekly.yml); 20 produced no result by design (skipped); 1 closed by a recorded disposition (docs/claude/work/RESEARCH-LOSS-DISPOSITIONS.json); 4467 result file(s) on origin/main",
       "state": "clean"
     },
     "C_expiring_unlanded_artifacts": {
       "findings": [],
-      "population": "[bulk] 3234 artifact(s) listed, 3234 unexpired, 857 expire within 72.0h across 496 run(s); 0 of those from research workflows (none); 396 transport artifact(s) skipped by design (research-store-bundle, watchdog-rows); a landed copy = run id named on origin/main in research/results, a commit message, or a file under research/**, docs/research/**, runtime_logs/replay_pregate/**",
+      "population": "[bulk] 3208 artifact(s) listed, 3208 unexpired, 869 expire within 72.0h across 503 run(s); 0 of those from research workflows (none); 399 transport artifact(s) skipped by design (research-store-bundle, watchdog-rows); a landed copy = run id named on origin/main in research/results, a commit message, or a file under research/**, docs/research/**, runtime_logs/replay_pregate/**",
       "read_via": "bulk",
       "state": "clean"
     }
