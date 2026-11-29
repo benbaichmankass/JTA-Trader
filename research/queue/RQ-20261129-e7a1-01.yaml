@@ -2,7 +2,7 @@
 id: RQ-20261129-e7a1-01
 title: 'ml_entry V2-A (abstain on market state): does taking the rule-side (sign of ret_168) trade only on decision bars where a ridge on market-state features predicts
   a positive mean rule-side net R beat taking it every time and a random abstain at the same rate by +0.010 R per decision?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -125,3 +125,17 @@ related:
 - ML-ENTRY-V2-HARNESS
 - RQ-20261128-a1e0-02
 last_dispatched_at: '2026-11-29T11:19:47+00:00'
+grading:
+  attested: RULE-ML-ENTRY-V2A-20261129
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-ML-ENTRY-V2A-20261129
+  evidence:
+  - research/results/RQ-20261129-e7a1-01/46253240867.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 2 row(s), all measured, all indeterminate
+  rows: 2
+  verdict: indeterminate

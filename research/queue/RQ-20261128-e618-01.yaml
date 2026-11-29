@@ -3,7 +3,7 @@
 id: RQ-20261128-e618-01
 title: 'Holdout re-run of RQ-20261126-138: Config-exact timeframe twin of trend_donchian_sol_prop: 4h
   (generated)'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -138,7 +138,18 @@ confirmation:
     passing not named. This re-run CONFIRMS only when a cell selected on the earlier span passes on the
     held-back span (measurement.holdout.confirmation == confirmed); not_replicated closes the configuration,
     never the family. Until then RQ-20261126-138 may not feed a Tier-3 proposal.
-grading:
-  auto: true
 last_dispatched_at: '2026-11-29T00:07:53+00:00'  # re-armed 2026-11-28 (lane KAGGLE-KERNEL-QUEUED-TIMEOUT): the Kaggle kernel stayed QUEUED for the whole poll, so the unit's script never ran; the 25-min start deadline (#29982) now ends such a run. Rule, arms and window unchanged
 rearmed_at: '2026-11-28T23:15:00+00:00'
+grading:
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-TPL-LEG-TWIN-TIMEFRAME-STAGE0
+  evidence:
+  - research/results/RQ-20261128-e618-01/46204478414.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate

@@ -4,7 +4,7 @@
 id: RQ-20261129-6602-03
 title: 'D9 LIMIT ENTRY THROUGH THE FILL MODEL: on a registered random sample of the SL 4 / TP 6 refit''s market-entry decisions, does a post-only limit 0.5 ATR / 4 h
   beat market entry by >= +0.02 R/decision (week-clustered t >= 2, unfilled = 0 R) at EVERY queue assumption kappa of fill_model.py, fills decided from Bybit trade prints?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 2
@@ -132,3 +132,16 @@ related:
 - scripts/research/fill_model.py
 - scripts/research/ml_entry_fix_arms.py
 last_dispatched_at: '2026-11-29T09:10:10+00:00'
+grading:
+  attested: RULE-ML-ENTRY-FILLMODEL-20261129
+  auto: true
+  decision_rule_id: RULE-ML-ENTRY-FILLMODEL-20261129
+  evidence:
+  - research/results/RQ-20261129-6602-03/46223595134.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 2 row(s), all measured, all fail
+  rows: 2
+  verdict: fail

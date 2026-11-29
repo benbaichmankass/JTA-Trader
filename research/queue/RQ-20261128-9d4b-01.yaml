@@ -82,7 +82,7 @@ run:
   - '{out_dir}'
   inputs:
     research_unit: RQ-20261128-9d4b-01
-status: queued
+status: done
 theme: ml_health
 title: 'GDX hourly history 2016-01-01..2024-11-30 from Alpaca SIP 1-minute bars (09:30-ET-aligned RTH bars), with a PARITY check against the committed
   GDX_60.csv over their overlap (2024-10-21..2024-11-30): builds the 2016-2024 CPI-release bars RQ-20261113-e44a-04 needs now instead of waiting
@@ -114,3 +114,17 @@ amendments:
   before_any_regraded_run: true
   by: ML-PRIMARY
   change: 'Run 46197706416 landed producer_failed (script_run: verdict.json malformed: population is required): alpaca_hourly_history.py wrote a verdict.json without the runner contract field population. Fixed in the script (population string; the self-test now asserts the contract). Rule, thresholds and arms unchanged; the unit re-runs from scratch.'
+grading:
+  attested: RULE-RQ20261128-9D4B-01-GDX-HOURLY-HISTORY
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261128-9D4B-01-GDX-HOURLY-HISTORY
+  evidence:
+  - research/results/RQ-20261128-9d4b-01/46206779682.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate

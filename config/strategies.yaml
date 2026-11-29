@@ -3429,6 +3429,65 @@ strategies:
     adx_min: 28             # ADX>=28 regime gate (Tier-3, operator-approved 2026-07-20; raised from 25). Per-year OOS walk-forward: 28 wins 2024/25/26, ties 2023, ~flat 2022; lowers maxDD 4/5 yrs, halves the worst year (2025 net -7.6->-2.2, dd 13.1->7.2). Filters ADA marginal-trend fakeouts (ADX just-over-25 entries that fail). XRP stays 25 (grid showed raising it degrades). ROLLBACK: set back to 25.
     # shadow_model_ids OMITTED (symbol-aware auto-wire). Observe-only.
 
+
+  ada_pullback_2h_hd:
+    # EXIT-HEAD TWIN of ada_pullback_2h (Tier-3, DATA-BACKED, Manager 29b GO 2026-11-29 "GO on the pullback exit-head route"; a TESTING leg on the
+    # bybit_1 demo floor, paper money). ENTRIES ARE BYTE-IDENTICAL to ada_pullback_2h (every param below is copied verbatim; only the three
+    # lines marked TWIN differ). The control is ada_pullback_2h itself on bybit_2 / bybit_portfolio (production legs, not on bybit_1), so
+    # this leg answers "does the pullback exit head's CLOSE beat the same entries without it" on live bars. EVIDENCE (two symbol-disjoint
+    # committed PASSes of one pre-registered rule, net of the harness full cost stack): RQ-20261129-a4b1-01 (bp2, 60 perps; head +0.0377
+    # R/trade, control q0.99 -0.0156, 5/5 folds, n_oos 21,700) and RQ-20261129-a4c1-01 (bp2_next60, 60 disjoint perps; +0.0494, control
+    # q0.99 -0.0000, 5/5 folds, n_oos 18,110). Real-money use of the head is NOT part of this go and needs its own population test.
+    # ROLLBACK: remove ada_pullback_2h_hd from bybit_1.strategies in config/accounts.yaml (the leg then trades nowhere), or set
+    # exit_head_action: annotate.
+    model: null
+    signal_prefixes: [ada_pullback_hd, ada_pullback_2h_hd]
+    enabled: true
+    decision_bar: closed     # Tier-3, OPERATOR 2026-10-22 popup "Split: 3 to closed, 2 stay (Recommended)": decide on the CLOSED bar its Stage-0 evidence uses; forming-bar record loses money (DECISION-BAR-MATCH, RQ-20261022-4de5-01, docs/research/evidence/decision-bar-match-2026-10-22.json). Revert = delete this line (default forming).
+    execution: live          # bybit_1 demo floor (paper money); NO real-money roster
+    timeframe: "2h"
+    exit_head_action: close                       # TWIN (Tier-3): act on the pullback exit head's close verdict (the control leg only annotates)
+    exit_head_model: exit-head-pullback-2h-v1     # TWIN: pin the artifact exported by RQ-20261129-c9b2-01 (advisory, 60 perps incl. ADAUSDT)
+    symbols:
+      - ADAUSDT
+    trend_lookback: 40
+    pullback_lookback: 10
+    # pullback_frac 0.5 -> 0.618 (Tier-3 PROPOSAL, holdout arm C7, HOLD for operator approval).
+    #   Evidence: comms/research/RQ-20261016-077e-04/38989350528/verdict.json -- C7 selected from
+    #   9 arms on discovery only (2020-07-01 .. 2025-03-20: n=352, +42.32 R, 3/4 folds; the
+    #   declared arm A n=291, +43.74 R, 2/4 folds = NOT eligible under the fold-majority rule)
+    #   and read ONCE on the held-back span: C7 n=97 +24.08 R (0.248 R/trade) vs declared A
+    #   n=86 +23.08 R (0.268 R/trade), net of fee 7.5 + slippage 3 bps rt + funding 1 bps/8h.
+    #   ROLLBACK: pullback_frac 0.5.
+    pullback_frac: 0.618
+    atr_period: 14
+    # atr_stop_mult 2.5 -> 1.5 (Tier-3, operator-approved 2026-08-23). Swept because
+    # cap_r = (0.099 x entry) / (atr_stop_mult x ATR) is INVERSELY proportional to this
+    # knob, so it is the direct lever on how often the venue's 9.9% TP ceiling sits
+    # closer than the stop (no coherent bracket). Measured over 13,212 ADAUSDT 2h bars,
+    # net-of-cost 7.5bps, --oos-start 2026-01-01, all other params pinned to this block:
+    #   cap_r<1  18/153 (11.8%) -> 3/172 (1.7%);  median cap_r 2.00 -> 3.34
+    #   OOS net_R +5.088 -> +9.143;  train net_R -3.092 -> +2.962 (sign flip)
+    #   COST: maxDD 6.261 -> 8.508.  beats_baseline TRUE, train/OOS-consistent TRUE.
+    # The 18 trades a cap_r<1 REFUSAL rule would have discarded become tradeable
+    # instead — enhancing the geometry, not rejecting the signal (operator directive).
+    # ROLLBACK: set back to 2.5.
+    atr_stop_mult: 1.5
+    trail_mult: 5.0
+    tp_r: 4  # M20 e35 re-check 2026-08-29: cell tp4 (wf_pass, wf 4/6, d_net_r +12.8231); was 50.0
+    min_confidence: 0.0
+    vol_skip_below_pctl: 0.1   # M21 E-2 round 4 vol_lo10 (wf 4/6, 2026-07-14) — skip entries whose trigger-bar ATR sits in the dead-vol bottom decile (trailing 200-bar pctl); IS net_R 31.0 -> 32.3 (dd 16.1 -> 15.1), OOS 5.4 -> 7.4 (dd 12.0 -> 10.9). Rollback = delete this line.
+    # vol_skip_above_pctl 0 -> 0.95 (Tier-3, lane TIER3-PACKETS-1018; merged 2026-10-18 as a data-backed Tier-3 change, #18994 da294c41).
+    #   Skip entries whose trigger-bar ATR sits in the hot-vol top 5% (trailing 200-bar pctl); entry filter only,
+    #   exits untouched. Evidence: RQ-20261016-65ff-06 (VH95 chosen from 3 arms, 2024-10-05..2026-10-04: dR +7.27 R,
+    #   dDD -2.01 R, 3/4 folds) CONFIRMED on the disjoint preceding window by RQ-20261018-002 (rule
+    #   RULE-RQ2026101665ff06-REGIME-VOLHOT-CONFIRM, registered before the run), 2022-10-05..2024-10-04, ADAUSDT 2h,
+    #   net of fee 7.5 + slippage 3 bps rt + funding 1 bps/8h: B (leg as declared) n=134 +38.04 R maxDD 9.17 vs
+    #   VH95 n=122 +40.19 R maxDD 8.52 (dR +2.16, dDD -0.65, folds 3/4). Record: research/results/RQ-20261018-002/.
+    #   ROLLBACK: delete this line.
+    # vol_skip_above_pctl: 0.95  REMOVED Tier-3 2026-11-06 (operator popup "Yes, rebuild and promote (Recommended)", via Manager 2026-11-06a): back to the holdout-CONFIRMED arm C7 of RQ-20261016-077e-04 (n_h 97, +24.08 R), which did not carry it. ROLLBACK: restore this key.
+    adx_min: 28             # ADX>=28 regime gate (Tier-3, operator-approved 2026-07-20; raised from 25). Per-year OOS walk-forward: 28 wins 2024/25/26, ties 2023, ~flat 2022; lowers maxDD 4/5 yrs, halves the worst year (2025 net -7.6->-2.2, dd 13.1->7.2). Filters ADA marginal-trend fakeouts (ADX just-over-25 entries that fail). XRP stays 25 (grid showed raising it degrades). ROLLBACK: set back to 25.
+    # shadow_model_ids OMITTED (symbol-aware auto-wire). Observe-only.
   avax_pullback_2h:
     model: null
     signal_prefixes: [avax_pullback, avax_pullback_2h]

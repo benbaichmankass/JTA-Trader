@@ -2,7 +2,7 @@
 id: RQ-20261129-e8b1-01
 title: 'LTR-tighten v2 (learned policy, all bars): does a walk-forward learned per-bar stop-tighten policy cut the Stage-0 book maxDD or CVaR5 by >= 15% at <= 0.05
   R/trade, hold in >= 4 of 6 folds, and beat 200 matched random-bar/random-level tightens?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
@@ -133,3 +133,16 @@ run:
     research_unit: RQ-20261129-e8b1-01
   timeout_minutes: 120
 last_dispatched_at: '2026-11-29T12:04:56+00:00'
+grading:
+  attested: RULE-RQ-20261129-e8b1-01
+  auto: true
+  decision_rule_id: RULE-RQ-20261129-e8b1-01
+  evidence:
+  - research/results/RQ-20261129-e8b1-01/46259486678.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

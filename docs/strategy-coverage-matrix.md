@@ -4,11 +4,12 @@
 
 One row per `execution: live` strategy. `regime`: **cell** = has a `config/regime_policy.yaml` entry; **exempt** = permanently regime-gating-N/A (reasoned); **debt** = grandfathered, owed a cell (paid down by Phase-2 / the system-review). `desc` = has a `config/strategy_descriptions.json` entry.
 
-**Coverage:** 6 celled · 20 exempt · **34 in debt** (ceiling 34). The debt count must trend to 0.
+**Coverage:** 6 celled · 21 exempt · **34 in debt** (ceiling 34). The debt count must trend to 0.
 
 | strategy | regime | desc |
 |---|---|---|
 | `ada_pullback_2h` | 🟠 debt | ✅ |
+| `ada_pullback_2h_hd` | ➖ exempt | ✅ |
 | `avax_pullback_2h` | 🟠 debt | ✅ |
 | `claude_desk` | ➖ exempt | ✅ |
 | `e4_oi_shock_1h` | ➖ exempt | ✅ |

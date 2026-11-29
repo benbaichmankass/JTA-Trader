@@ -213,6 +213,15 @@ exempt:
 
 # Live strategies with NO description entry are tracked here so the guard's
 # description check passes while the copy is written. Empty = all have descriptions.
+  ada_pullback_2h_hd:
+    tracking_id: PULLBACK-EXIT-HEAD-ROUTE
+    added: '2026-11-29'
+    reason: >-
+      Exit-head TWIN of ada_pullback_2h (entries byte-identical; only exit_head_action/exit_head_model differ). It is a bybit_1 demo-floor TESTING leg
+      whose job is the A/B against its control, so it must trade the same regime posture as the control: a regime_policy cell here would change the
+      entries the control does not share and spoil the comparison (regime-selectivity skill: no-cosmetic-cell; the control's own regime question is
+      its coverage_debt line). Exempt rather than coverage_debt because the debt ceiling only ratchets down.
+
 description_exempt: {}
 
 # Grandfathered: live before the guard existed, owed a regime cell.
