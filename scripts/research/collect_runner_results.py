@@ -96,7 +96,7 @@ def completed_runs(limit: int = 100) -> Optional[List[Dict[str, Any]]]:
     merged: List[Dict[str, Any]] = []
     for wf in COLLECTED_WORKFLOWS:
         out = _gh(["run", "list", "--workflow", wf, "--status", "completed", "--limit", str(limit),
-                   "--json", "databaseId,conclusion,headSha,createdAt,url"])
+                   "--json", "databaseId,conclusion,headSha,createdAt,updatedAt,url"])
         if out is None:
             return None
         try:

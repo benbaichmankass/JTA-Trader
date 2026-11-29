@@ -91,6 +91,13 @@ def _age_min(raw: Any, now: datetime) -> Optional[float]:
     return None if d is None else (now - d).total_seconds() / 60.0
 
 
+def run_done_at(run: dict) -> Any:
+    """When a COMPLETED run finished: its updatedAt, else (gh did not return one) its createdAt. The collector's age must
+    count from here, not from dispatch: a unit with a 330 min timeout was reported "not collected after 242 min" one
+    minute after it finished (collector@20261128T2358Z, run 46183785857, false alarm)."""
+    return run.get("updatedAt") or run.get("createdAt")
+
+
 def verdict(check: str, state: str, detail: str, *, evidence: Optional[dict] = None, immediate: bool = False,
             heal: Optional[str] = None) -> Dict[str, Any]:
     return {"check": check, "state": state, "detail": detail, "evidence": evidence or {}, "immediate": immediate,
@@ -484,7 +491,7 @@ class GhProbe:
             return {"read_error": "gh run list failed -- could not look"}
         cut = now - timedelta(hours=window_hours)
         runs = [r for r in runs if (_ts(r.get("createdAt")) or now) >= cut]
-        born = {int(r["databaseId"]): r.get("createdAt") for r in runs}
+        born = {int(r["databaseId"]): run_done_at(r) for r in runs}
         res = crr.collect(_REPO, repo_slug=self.repo, runs=runs, dry_run=True)
         for x in res["landed"]:
             x["age_minutes"] = _age_min(born.get(int(x["run_id"])), now)

@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Watchdog/collector tooling only: research_watchdog.py counts a completed run's collector age from its completion time (updatedAt, fallback createdAt) instead of its dispatch time, and collect_runner_results.py asks gh for updatedAt. Fixes the false alarm collector@20261128T2358Z (run 46183785857, c5a1-02: 330 min unit, finished 23:57:03Z, reported 'not collected after 242 min' at 23:58Z). +2 tests; 51 watchdog tests pass. No src/, no config, no order path. Gates this adds or changes: none."
+}
