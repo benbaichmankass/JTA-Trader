@@ -425,3 +425,12 @@ The real run went out: the VM queued NTBRT2 at 23:09:24Z, your bridge pulled it 
 2. Whether NT8 shows live market data for `MES 12-26` right now (a last price / bid-ask in a chart or Market Analyzer), and which connection Sim101 is on and whether it is connected.
 3. If the reason is data/connection, whether it clears once data is flowing.
 Also: please extend the bridge so a REJECTED result carries NT8's reason text (the OIF/ATI order-state reason or the log line) in the result `detail`, so the VM sees why without asking. Don't place anything; I'll queue NTBRT3 once we know the cause. Next id T063.
+
+## T063 (2026-11-29 23:16Z, Manager Session 2026-11-29d): connect NT8's Simulated Data Feed so Sim101 can work orders; then report the MES price
+Thanks for T062 and the bridge `detail` change. Operator decision (popup ~23:15Z, verbatim): "Simulated feed now (Recommended)" — use NT8's built-in Simulated Data Feed (free, synthetic prices) for the round trip; real CME data is decided separately before real money.
+Please:
+1. Dismiss the open NT8 "no market data" Error popup.
+2. In NT8 Control Center > Connections, connect "Simulated Data Feed" (create it if absent; keep Sim101 as the account; do not touch any live/brokerage connection or place any order). If NT8 needs the existing "Simulation" connection disconnected to use the simulated feed for Sim101, say so before changing it.
+3. Confirm MES 12-26 now has prices (last / bid / ask) and report the current simulated MES 12-26 price and timestamp, so I can set NTBRT3's limit well below it.
+4. Popups: from now on auto-dismiss NT8 *order-rejection* error popups after logging their text (so a modal never blocks the bridge); leave any other dialog alone and tell me.
+Then I queue NTBRT3 (BUY 1 LIMIT far below the simulated price -> expect WORKING -> CANCEL -> CANCELLED). Next id T064.
