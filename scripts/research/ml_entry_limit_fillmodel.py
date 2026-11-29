@@ -21,7 +21,7 @@ What it reuses and what it adds:
     BOTH arms; they are never scored 0 R. A symbol-day is fetched, used and deleted, never kept.
 
 REGISTERED RULE (research/queue unit; fixed before any run). Per kappa on the readable decisions: arm vs market, paired, ``M.arm_diff`` (week-clustered
-se). holds(k) iff n >= MIN_N AND delta >= MIN_DELTA_R AND t >= MIN_T. PASS iff holds at EVERY grid kappa (robust: the claim survives any queue);
+se). holds(k) iff n >= MIN_N AND delta >= MIN_DELTA_R AND t >= MIN_T, AND the same bar holds against the matched-random control (the market outcomes thinned at random to the arm's fill rate, 100 draws). PASS iff holds at EVERY grid kappa (robust: the claim survives any queue);
 FAIL iff at kappa = 0 (the optimistic end) n >= MIN_N and delta + MIN_T x se < MIN_DELTA_R (no queue assumption rescues it); otherwise INDETERMINATE
 and the verdict names kappa* (the largest grid kappa before the first failure), the one measurement (our real queue position) that would settle it.
 
@@ -50,6 +50,8 @@ import ml_entry_fix_arms as FA  # noqa: E402
 RULE_ID = "RULE-ML-ENTRY-FILLMODEL-20261129"
 KAPPAS = FM.KAPPAS
 MIN_N, MIN_DELTA_R, MIN_T = 3000, 0.02, 2.0
+DRAWS = 100          # matched-random thinning draws (research-queue-design-fields-guard minimum)
+CONTROL_SEED = 20261129
 MAX_DAY_CACHE = 4
 SAMPLE_SEED = 20261129
 SAMPLE_N = 5000   # registered uniform random sample of the refit's market decisions (a full read is ~70,000 decisions = most symbol-days of 60 perps x 5 years)
@@ -183,7 +185,15 @@ def grade(rows: pd.DataFrame, kappas=KAPPAS) -> dict:
         mk = pd.DataFrame({"net_r": rows["market"].to_numpy(), "ts": rows["ts"].to_numpy()})
         d = M.arm_diff(arm, mk)
         d["kappa"], d["fill_rate"] = key, float(rows[f"filled_{key}"].mean()) if len(rows) else None
-        d["holds"] = bool(d["delta"] is not None and d["n_a"] >= MIN_N and d["delta"] >= MIN_DELTA_R and (d["t"] or 0) >= MIN_T)
+        # matched-random control (as f1a0-21): the same decisions' MARKET outcomes thinned at random to the arm's fill rate, DRAWS draws
+        rng = np.random.default_rng(CONTROL_SEED)
+        fill = d["fill_rate"] or 0.0
+        ctl = pd.concat([mk.assign(net_r=np.where(rng.random(len(mk)) < fill, mk["net_r"].to_numpy(), 0.0)) for _ in range(DRAWS)], ignore_index=True)
+        # the arm is repeated DRAWS times so both sides carry the same weight in the week-clustered se
+        vc = M.arm_diff(pd.concat([arm] * DRAWS, ignore_index=True), ctl)
+        d["vs_random"] = {"delta": vc["delta"], "t": vc["t"], "draws": DRAWS}
+        d["holds"] = bool(d["delta"] is not None and d["n_a"] >= MIN_N and d["delta"] >= MIN_DELTA_R and (d["t"] or 0) >= MIN_T
+                          and vc["delta"] is not None and vc["delta"] >= MIN_DELTA_R and (vc["t"] or 0) >= MIN_T)
         per.append(d)
     p0 = per[0]
     if per and all(x["holds"] for x in per):
@@ -238,7 +248,6 @@ def run(a) -> int:
             try:
                 ix = int(ka["index"].get_loc(int(pd.Timestamp(r.ts).value)))
                 side = 1 if r.side == "long" else -1
-                T = ka["t_ns"][ix + 1] / 1e9
                 res = replay_decision(ka, lambda t0_, t1_, s=sym: store.window(s, t0_, t1_), ix, side, KAPPAS, slip_bps=slip_bps, fund_bps=fund_bps)
             except Exception as exc:  # noqa: BLE001 -- recorded as unreadable, never scored 0 R  # allow-silent: counted in n_unreadable with the error text
                 unreadable.append({"symbol": sym, "ts": str(r.ts), "why": str(exc)[:80]})

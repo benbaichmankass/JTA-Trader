@@ -90,7 +90,7 @@ decision_rule:
     fill = fill_model.first_fill_q on that symbol-day''s prints (kappa 0 = first print at the level; inf = only a trade-through), outcome = the lim_labels bracket arithmetic
     from the fill bar (maker entry fee, taker + half slippage exit, funding), unfilled = 0 R. Per kappa: M.arm_diff(arm, market) on the readable decisions, week-clustered se.
     Decisions whose prints cannot be read are dropped from BOTH arms and counted (n_unreadable), never scored 0 R.'
-  rule: 'holds(kappa) iff readable n >= 3000 AND delta >= +0.02 R AND t >= 2.0. PASS iff holds at EVERY kappa in the grid. FAIL iff at kappa 0 the readable n >= 3000 and
+  rule: 'holds(kappa) iff readable n >= 3000 AND delta >= +0.02 R AND t >= 2.0 AND the same bar (delta >= +0.02 R, t >= 2.0) holds against the matched-random control (the same decisions'' market outcomes thinned at random to the arm''s fill rate, 100 draws, seed 20261129). PASS iff holds at EVERY kappa in the grid. FAIL iff at kappa 0 the readable n >= 3000 and
     delta + 2.0 x se < +0.02 (no queue assumption rescues it). INDETERMINATE otherwise, naming kappa* (the largest grid kappa before the first failure). Fixed now, never changed after any result.'
   proposal_mapping: pass -> a fresh-window confirmation on disjoint data, then a Tier-3 ml_entry order-type proposal; fail -> the limit entry closes on prints; indeterminate ->
     the kappa* measurement (real queue position of first post-only fills) filed as a row, and a larger sample or a different offset authored from this diagnosis.
@@ -109,6 +109,9 @@ intervention_controls:
     grid: [market entry on the same decisions (the registered comparator)]
     note: one fixed limit policy (0.5 ATR, 4 h) from f1a0-21, not chosen on any fold; the only grid is the queue parameter kappa, graded jointly (PASS needs every kappa)
   bootstrap_group: week
+  matched_random:
+    description: the same decisions' market-entry outcomes thinned at random to the arm's fill rate at each kappa; the arm must beat it by the same +0.02 R / t >= 2 bar
+    draws: 100
   hold_to_bracket: true
   hold_to_bracket_note: the comparator is the same decisions entered at market and held to the same bracket (no in-trade action in either arm)
 practice_precedent: one-factor arm vs the registered recipe on the same decisions with a week-clustered se (principles M6, M13); the fill-rule robustness grid of fill_model.py (breakeven kappa).
