@@ -2,7 +2,7 @@
 id: RQ-20261128-bd30-06
 title: 'CONFIRMATION of the cooldown_bars 16 filter on the disjoint symbol ada_pullback_2h (bd30-04 PASS on xrp_pullback_2h: CD16 net +32.29 R
   vs the incumbent +16.85 R, >= 3 of 4 folds, n 101 vs 132): does the same lever hold on ADAUSDT 2h over the same window the XRP discovery used?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
@@ -133,20 +133,17 @@ amendments:
   change: 'window 2018-06-01..2019-12-31 -> 2020-01-07..2021-11-24. The Bybit ADAUSDT perp feed starts 2020-01-06 (run 45447813912: ValueError
     empty window 2020-01-06 .. 2019-12-31, producer_failed, no verdict was produced), so the registered pre-dev window held no data. The new window
     is the pre-dev history earlier than the b18a-04 dev window (starts 2021-11-25) on the same feed. Arms, bars and rule unchanged.'
-grading:
-  attested: RULERQ20261124bd3004
-  auto: true
-  decision_rule_id: RULERQ20261124bd3004
-  evidence:
-  - research/results/RQ-20261128-bd30-06/45432785102.jsonl
-  - research/results/RQ-20261128-bd30-06/45447813912.jsonl
-  - research/results/RQ-20261128-bd30-06/45726142837.jsonl
-  graded_at: '2026-11-26'
-  grader: scripts/research/queue_grade.py
-  needs_review: true
-  reason: 'read_state not unanimously measured: [''producer_failed'']'
-  rows: 3
-  verdict: null
 pre_run_reads: bd30-04 read XRPUSDT with arms A/AX40/AX50/CD16/AX40CD16; nothing of ADAUSDT under these arms has been read (the ada_pullback_2h
   committed record is a different window).
 last_dispatched_at: '2026-11-28T20:23:46+00:00'
+grading:
+  attested: RULE-RQ20261129-bd30-06-CD16-ADA
+  auto: true
+  decision_rule_id: RULE-RQ20261129-bd30-06-CD16-ADA
+  evidence:
+  - research/results/RQ-20261128-bd30-06/46183787652.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  verdict: pass
