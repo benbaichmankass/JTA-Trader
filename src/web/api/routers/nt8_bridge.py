@@ -58,7 +58,7 @@ def get_requests(account: str = Query(..., min_length=1, max_length=64),
     _require_nt8_token(x_nt8_bridge_token)
     try:
         reqs = _store().pending_requests(account, host)
-    except Exception as exc:  # noqa: BLE001 — the laptop retries; say why
+    except Exception as exc:  # allow-silent: logged with stack and surfaced to the laptop as 4xx/5xx (it retries)
         logger.exception("nt8 bridge: pending_requests failed")
         raise HTTPException(status_code=500, detail=f"queue read failed: {type(exc).__name__}") from exc
     return {"server_time": _now(), "account": account, "requests": reqs}
@@ -70,7 +70,7 @@ async def post_results(request: Request,
     _require_nt8_token(x_nt8_bridge_token)
     try:
         body = await request.json()
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # allow-silent: logged with stack and surfaced to the laptop as 4xx/5xx (it retries)
         raise HTTPException(status_code=400, detail="body must be JSON") from exc
     if not isinstance(body, dict) or not isinstance(body.get("results"), list):
         raise HTTPException(status_code=400, detail='body must be {"host": "...", "results": [...]}')
@@ -80,7 +80,7 @@ async def post_results(request: Request,
     host = str(body.get("host") or "")[:64]
     try:
         out = await asyncio.to_thread(lambda: _store().record_results(results, host=host))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # allow-silent: logged with stack and surfaced to the laptop as 4xx/5xx (it retries)
         logger.exception("nt8 bridge: record_results failed")
         raise HTTPException(status_code=500, detail=f"result write failed: {type(exc).__name__}") from exc
     return {"server_time": _now(), **out}

@@ -56,7 +56,7 @@ Store: `src/units/accounts/nt8/bridge_store.py`, a SQLite file of its own (`path
 
 ## 3. Read-back, reconcile, needs-attention, no halting
 
-- An order's state is the laptop's read-back from NT8 `outgoing\` (`BridgeStore.order_state`). It is never what we sent. No result yet is `read_state: no_result_yet`, never 0.
+- An order's state is the laptop's read-back from NT8 `outgoing\` (`BridgeStore.read_back`). It is never what we sent. No result yet is `read_state: no_result_yet`, never 0.
 - Needs-attention (`/status`):
   - Recorded per item: `refused`, `error`, `exit_leg_rejected` (the position may be unprotected), `close_rejected`, `entry_expired`, `no_state`, `result_for_unknown_id` (a hand-placed order).
   - Computed: `delivered_no_result` (no RESULT after 90 s), `laptop_silent` (requests pending and no poll for 120 s).

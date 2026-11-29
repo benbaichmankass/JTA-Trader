@@ -767,7 +767,7 @@ EXCHANGE_MANAGEMENT_CAPS: dict[str, frozenset[str]] = {
     # (NT8BridgeClient.modify_protective, execute.modify_open_order) and ``close``
     # queues cancel-both-legs-then-market (NT8BridgeClient.close,
     # execute.close_open_position). Both are asynchronous: ``ok`` means QUEUED and
-    # the venue's read-back arrives as RESULT lines (BridgeStore.order_state); a
+    # the venue's read-back arrives as RESULT lines (BridgeStore.read_back); a
     # mismatch lands in the bridge's needs-attention list. Neither is PROVEN on
     # the venue yet (new-broker § six capabilities): the Sim101 round trip is.
     "ninjatrader": frozenset({"modify", "close"}),

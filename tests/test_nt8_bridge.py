@@ -11,7 +11,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.units.accounts.nt8.bridge_store import BridgeStore
-from src.units.accounts.nt8.client import NT8BridgeClient, nt8_client_for, nt8_contract_name
+from src.units.accounts.nt8.client import (
+    NT8BridgeClient,
+    nt8_client_for,
+    nt8_contract_name,
+)
 
 
 class Clock:
@@ -38,7 +42,8 @@ def _res(rid, event="STATE", state="", filled="0", avg="0"):
 
 
 def _bracket(store, **kw):
-    args = dict(account="Sim101", instrument="MES 12-26", side="BUY", qty=1, sl=5900.0, tp=6100.0, base_id="JT1")
+    args = {"account": "Sim101", "instrument": "MES 12-26", "side": "BUY", "qty": 1, "sl": 5900.0, "tp": 6100.0,
+            "base_id": "JT1"}
     args.update(kw)
     return store.enqueue_bracket(**args)
 
@@ -61,7 +66,7 @@ def test_bracket_entry_first_exits_held_until_fill(store):
     assert legs["JT1-TP"]["type"] == "LIMIT" and legs["JT1-TP"]["limit"] == 6100.0
     assert legs["JT1-SL"]["oco"] == legs["JT1-TP"]["oco"] == "JT1-OCO"
     assert legs["JT1-SL"]["tif"] == "GTC"
-    st = store.order_state("JT1-E")
+    st = store.read_back("JT1-E")
     assert st["read_state"] == "read" and st["state"] == "FILLED" and st["avg"] == 6000.25
 
 
@@ -123,7 +128,7 @@ def test_close_cancels_legs_then_market(store):
     store.record_results([_res("JT1-SL-X", state="CANCELLED"), _res("JT1-TP-X", state="CANCELLED")])
     nxt = store.pending_requests("Sim101")
     assert [r["id"] for r in nxt] == ["JT1-MX"] and nxt[0]["side"] == "SELL" and nxt[0]["type"] == "MARKET"
-    assert store.order_state("JT1-SL")["request_status"] == "terminal"
+    assert store.read_back("JT1-SL")["request_status"] == "terminal"
 
 
 def test_close_after_exit_leg_filled_sends_no_market(store):
@@ -135,7 +140,7 @@ def test_close_after_exit_leg_filled_sends_no_market(store):
                           _res("JT1-SL", state="CANCELLED")])
     store.enqueue_close(account="Sim101", base_id="JT1", instrument="MES 12-26", entry_side="BUY", qty=1)
     assert store.pending_requests("Sim101") == []
-    assert store.order_state("JT1-MX")["request_status"] == "terminal"
+    assert store.read_back("JT1-MX")["request_status"] == "terminal"
 
 
 def test_change_is_idempotent_and_closes_on_working(store):
@@ -147,7 +152,7 @@ def test_change_is_idempotent_and_closes_on_working(store):
     reqs = store.pending_requests("Sim101")
     assert len(reqs) == 1 and reqs[0]["action"] == "CHANGE" and reqs[0]["orderid"] == "JT1-SL"
     store.record_results([_res(a, state="WORKING")])
-    assert store.order_state(a)["request_status"] == "terminal"
+    assert store.read_back(a)["request_status"] == "terminal"
 
 
 def test_silent_laptop_and_no_result_are_computed_attention(store, clock):

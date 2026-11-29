@@ -33,9 +33,10 @@ import json
 import sqlite3
 import time
 import uuid
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any, Iterable, Iterator, Optional
+from typing import Any
 
 ACTIONS = frozenset({"PLACE", "CANCEL", "CHANGE"})
 ORDER_TYPES = frozenset({"LIMIT", "MARKET", "STOP", "STOPLIMIT"})
@@ -52,6 +53,7 @@ DEFAULT_NO_RESULT_S = 90
 #: No poll from the laptop for this long while requests are pending is a needs-attention item.
 DEFAULT_HEARTBEAT_STALE_S = 120
 
+# data-wiring: enrichment sidecar (nt8_bridge.db) -- the VM<->laptop order queue and the laptop's read-backs; the trade truth stays in trade_journal.db (journal rows written by execute_pkg; reconcile from these read-backs is row NT8-JOURNAL-RECONCILE). New store, nothing to backfill.
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS nt8_requests (
     id TEXT PRIMARY KEY,
@@ -124,7 +126,7 @@ def new_base_id() -> str:
 class BridgeStore:
     """The queue. One instance per DB path; every method opens its own short connection (two processes share it)."""
 
-    def __init__(self, path: Optional[str] = None, *, clock=time.time):
+    def __init__(self, path: str | None = None, *, clock=time.time):
         if path is None:
             from src.utils.paths import nt8_bridge_db_path
             path = nt8_bridge_db_path()
@@ -145,9 +147,9 @@ class BridgeStore:
             c.close()
 
     # ------------------------------------------------------------------ enqueue
-    def _insert(self, c: sqlite3.Connection, req: dict, *, account: str, role: str, trade_id: Optional[str],
-                parent_id: Optional[str] = None, target_id: Optional[str] = None, held: bool = False,
-                ttl_s: Optional[float] = None) -> bool:
+    def _insert(self, c: sqlite3.Connection, req: dict, *, account: str, role: str, trade_id: str | None,
+                parent_id: str | None = None, target_id: str | None = None, held: bool = False,
+                ttl_s: float | None = None) -> bool:
         now = self._clock()
         cur = c.execute(
             "INSERT OR IGNORE INTO nt8_requests(id, account, trade_id, role, parent_id, target_id, payload, status,"
@@ -159,7 +161,7 @@ class BridgeStore:
 
     def enqueue_bracket(self, *, account: str, instrument: str, side: str, qty: int, sl: float, tp: float,
                         entry_type: str = "MARKET", limit: float = 0.0, tif: str = "DAY",
-                        base_id: Optional[str] = None, trade_id: Optional[str] = None,
+                        base_id: str | None = None, trade_id: str | None = None,
                         entry_ttl_s: float = DEFAULT_ENTRY_TTL_S) -> str:
         """Queue an entry with its linked stop + target. Returns the base id (the entry's id is ``<base>-E``).
 
@@ -212,8 +214,8 @@ class BridgeStore:
                 raise
         return base
 
-    def enqueue_cancel(self, *, account: str, orderid: str, request_id: Optional[str] = None,
-                       trade_id: Optional[str] = None) -> str:
+    def enqueue_cancel(self, *, account: str, orderid: str, request_id: str | None = None,
+                       trade_id: str | None = None) -> str:
         rid = request_id or f"{orderid}-X"
         req = {"id": rid, "action": "CANCEL", "account": account, "orderid": orderid}
         with self._conn() as c:
@@ -221,7 +223,7 @@ class BridgeStore:
         return rid
 
     def enqueue_change(self, *, account: str, orderid: str, instrument: str, side: str, qty: int, order_type: str,
-                       stop: float = 0.0, limit: float = 0.0, trade_id: Optional[str] = None) -> str:
+                       stop: float = 0.0, limit: float = 0.0, trade_id: str | None = None) -> str:
         """Move a resting leg. The id carries the new price, so re-asking for the same move is idempotent."""
         price = stop if order_type.upper() in ("STOP", "STOPLIMIT") else limit
         digest = hashlib.sha1(f"{orderid}|{stop}|{limit}|{qty}".encode()).hexdigest()[:6].upper()
@@ -334,7 +336,7 @@ class BridgeStore:
         c.execute("UPDATE nt8_requests SET status='terminal', terminal_at=?, terminal_reason=?"
                   " WHERE id=? AND status NOT IN ('terminal','expired')", (self._clock(), reason, rid))
 
-    def _attention(self, c: sqlite3.Connection, rid: Optional[str], kind: str, detail: str) -> None:
+    def _attention(self, c: sqlite3.Connection, rid: str | None, kind: str, detail: str) -> None:
         c.execute("INSERT OR IGNORE INTO nt8_attention(at, request_id, kind, detail) VALUES (?,?,?,?)",
                   (self._clock(), rid, kind, detail[:500]))
 
@@ -346,7 +348,7 @@ class BridgeStore:
                       (self._clock(), f"parent_{reason}", ch["id"]))
         self._attention(c, entry_id, "entry_expired", reason)
 
-    def _apply(self, c: sqlite3.Connection, res: dict) -> Optional[str]:
+    def _apply(self, c: sqlite3.Connection, res: dict) -> str | None:
         rid = str(res["id"])
         event = str(res.get("event") or "").upper()
         state = str(res.get("state") or "").upper()
@@ -425,7 +427,7 @@ class BridgeStore:
             c.execute("UPDATE nt8_requests SET status='queued', released_at=? WHERE id=?", (self._clock(), mkt_id))
 
     # ------------------------------------------------------------------ reads
-    def order_state(self, order_id: str) -> dict:
+    def read_back(self, order_id: str) -> dict:
         """The latest read-back for one order id: ``{"state","filled","avg","event","t","read_state"}``.
 
         ``read_state`` is ``"read"`` when at least one RESULT exists, ``"no_result_yet"`` otherwise (never a 0).
@@ -470,7 +472,7 @@ class BridgeStore:
                                 "source": "computed"})
         return out
 
-    def resolve_attention(self, request_id: Optional[str], kind: str) -> int:
+    def resolve_attention(self, request_id: str | None, kind: str) -> int:
         with self._conn() as c:
             cur = c.execute("UPDATE nt8_attention SET resolved_at=? WHERE kind=? AND resolved_at IS NULL AND"
                             " (request_id IS ? OR request_id=?)", (self._clock(), kind, request_id, request_id))
