@@ -178,7 +178,7 @@ def test_run_checks_strategies_match_roster():
         "trend_donchian_ada_4h", "trend_donchian_avax_4h",
         # bybit_1 soak alias of trend_donchian_xrp_4h (ADX trail, OPERATOR-DECISIONS-1022):
         "trend_donchian_xrp_adx25",
-        "sol_pullback_2h", "xrp_pullback_2h", "ada_pullback_2h", "avax_pullback_2h", "ada_pullback_2h_hd",
+        "sol_pullback_2h", "xrp_pullback_2h", "ada_pullback_2h", "avax_pullback_2h", "ada_pullback_2h_hd", "trend_donchian_eth_4h_hd",
         # swap-robust prop variant — breakout_1 shadow soak (DRAFT, Tier-3, 2026-06-25):
         "eth_pullback_prop_2h",
         # daily ETF pullback pair on alpaca_paper + alpaca_live (2026-06-27, Tier-3):

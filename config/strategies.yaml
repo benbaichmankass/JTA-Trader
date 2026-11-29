@@ -1706,6 +1706,85 @@ strategies:
     # signals auto-wire the symbol-agnostic decision/meta models; the symbol
     # filter keeps BTC/MES regime heads off. Observe-only.
 
+  trend_donchian_eth_4h_hd:
+    # EXIT-HEAD TWIN of trend_donchian_eth_4h (Tier-3, DATA-BACKED, Manager 29c GO 2026-11-29 after twin A #30221; a TESTING leg on the
+    # bybit_1 demo floor, paper money). ENTRIES AND BRACKET ARE BYTE-IDENTICAL to trend_donchian_eth_4h (every param below copied verbatim);
+    # only the three lines marked TWIN differ. The control is trend_donchian_eth_4h itself on bybit_2 / bybit_portfolio (not on bybit_1).
+    # Evidence for the head: exit-head-donchian-4h-neg25-v1 advisory artifact (ETHUSDT in its symbols; mirror synced to the live VM, row d8e1).
+    # Real-money use of the head is NOT part of this go. ROLLBACK: remove trend_donchian_eth_4h_hd from bybit_1.strategies, or
+    # set exit_head_action: annotate.
+    model: null
+    signal_prefixes: [donchian_eth_4h_hd, trend_donchian_eth_4h_hd]  # TWIN
+    enabled: true
+    decision_bar: closed     # Tier-3, OPERATOR 2026-11-13 Decisions inbox FORMING-VS-CLOSED-4H-PROP = "both_closed" (21:16Z; work item FORMING-VS-CLOSED-ETH4H-SOL4H): decide on the CLOSED 4h bar. Evidence: RQ-20261113-f251-03 run 43451968959 (no material difference; closed passes RULE-D1 on the record window) + the closed-basis evidence record. Revert = delete this line (default forming).
+    execution: live          # TWIN: bybit_1 demo floor ONLY (paper money). Control on bybit_2/bybit_portfolio/
+    timeframe: "4h"
+    exit_head_action: close                       # TWIN (Tier-3): act on the exit head's close verdict (the control only annotates)
+    exit_head_model: exit-head-donchian-4h-neg25-v1   # TWIN: pin the advisory artifact
+    symbols:
+      - ETHUSDT
+    donchian: 20
+    atr_period: 14
+    # atr_stop_mult 2 -> 1.5 + trail_mult 5.0 -> 6.0 (Tier-3 PROPOSAL, holdout arm C3,
+    #   HOLD for operator approval). Evidence: comms/research/RQ-20261016-077e-02/38936621580/
+    #   verdict.json -- C3 selected from 9 arms on discovery only (2020-07-01 .. 2025-03-20,
+    #   n=187, +69.04 R, 4/4 folds; declared arm A n=174, +38.87 R, 4/4) and read ONCE on the
+    #   held-back span: C3 n=75 +19.23 R (0.256 R/trade) vs declared A n=70 +17.01 R
+    #   (0.243 R/trade), net of fee 7.5 + slippage 3 bps rt + funding 1 bps/8h.
+    #   ROLLBACK: atr_stop_mult 2, trail_mult 5.0.
+    # atr_stop_mult 1.5 -> 1.0 (Tier-3 PROPOSAL, D6 / lane ML-PRIMARY 2026-11-28, HOLD for manager/operator merge).
+    #   Selection: RQ-20261127-d6c2-01 run 46056323510 (2020-07-01 .. 2026-10-15): arm S10T4 (stop 1.0, tp_r 4.0)
+    #   net 141.85 R n=289 vs incumbent B 85.58 R n=275, maxDD 23.18 vs 21.14 R. Chosen on that window, so it is
+    #   NOT the promotion evidence. Confirmation on DISJOINT data: RQ-20261128-e4c1-01 run 46098068644 (rule
+    #   RULE-RQ20261128-e4c1-01-D6-ETH-CONFIRM, registered before the run), Binance spot 4h as a perp proxy
+    #   2017-09-01 .. 2020-06-30, paired S10T4 vs B: mean dR +0.258 (t 2.28 >= 2.0), n_paired 132 >= 39, match 0.99,
+    #   4/4 folds -> PASS. The two arms differ ONLY in atr_stop_mult (tp_r 4.0 in both = this config). Full cost stack.
+    #   ROLLBACK: atr_stop_mult 1.5.
+    atr_stop_mult: 1.0  # was 1.5 (see above); 1.5 was 2 (M20 e35 re-check 2026-08-29), 2.5 before that
+    trail_mult: 6.0
+    # trail_decay stall 10 / tight 1.8 (Tier-3 PROPOSAL, lane ACTIVE-MGMT-DRIVE-1018, HOLD for operator
+    #   approval). Evidence: RQ-20261016-006 (P1-Q4-eth4h-stalldecay-rerun; rule RULE-P1-Q4-ETH4H-STALLDECAY-RERUN,
+    #   registered 2026-10-16) -- exit_lever_ablation --grade replace against THIS incumbent (atr 1.5 / trail 6.0),
+    #   ETHUSDT 4h 2022-10-15 .. 2026-10-14, net of fee 7.5 + slippage 3 bps rt + funding 1 bps/8h: arm D
+    #   (trail_decay_stall_bars 10, trail_decay_tight_mult 1.8, no arm_r) 70.03 R / 180 trades / maxDD 19.36 vs
+    #   A 61.08 R / 160 / 18.06; 3 of 4 calendar folds (fold 4, 2025-09..2026-10: -2.98 vs -10.62); net R per
+    #   capital-day 0.205 vs 0.127. Mechanism: once 10 bars have printed since the trade's peak the trail
+    #   tightens from 6.0 to 1.8 ATR (src/runtime/trail_decay.py; absent = off; the prop legs carry the same lever).
+    #   Does NOT touch the TP: entry_tp stays the 50 R sentinel (TP-doctrine state unchanged, see the PR).
+    #   ROLLBACK: delete these two lines.
+    trail_decay_stall_bars: 10
+    trail_decay_tight_mult: 1.8
+    # tp_revision donchian_measured_move width_mult 0.5 (Tier-3 PROPOSAL, lane TIER3-PACKETS-1018, HOLD for
+    #   operator approval). The resting entry TP stays the 50 R sentinel (venue cap); this moves the TP each closed
+    #   bar to the Donchian measured move (src/runtime/tp_revision.py), merged into the trail verdict.
+    #   Evidence: RQ-20261018-007 (rule RULE-P1-Q3-ETH4H-MEASURED-MOVE-W05-CONFIRM, registered before the run),
+    #   ETHUSDT 4h 2020-07-01..2026-10-15, net of fee 7.5 + slippage 3 bps rt + funding 1 bps/8h: A (leg as declared)
+    #   n=290 +99.23 R maxDD 19.36 vs MM05 n=275 +115.95 R maxDD 20.38 (delta +16.72 vs bar 5.8; 5 of 6 folds;
+    #   DD cap 26.14); 41% of revisions clamped at the venue cap (1374/3319); net R/capital-day 0.194 vs 0.187.
+    #   Operator directive 2026-10-18: a config-only improvement to an existing strategy ships live and its first
+    #   1-2 live amends are monitored (no soak alias). ROLLBACK: delete the tp_revision block.
+    tp_revision:
+      rule: donchian_measured_move
+      width_mult: 0.5
+    # tp_r 50.0 sentinel -> 4.0 (Tier-3, lane ETH4H-TP4-PROP, row RM-AM-ETH4H-ENTRYTP; TP doctrine clause 1).
+    #   Entry TP only: the declared tp_revision (measured move) above is KEPT and still moves the TP after entry;
+    #   open positions carry their own package meta and are unaffected. Applies to every account rostering the leg.
+    #   Evidence: RQ-20261114-db1a-08 PASS (rule RULE-ETH4H-TP4-NONINF-20261114, closed bar, record + prior year).
+    #   Prop superset RQ-20261114-db1a-09 (seeds 1-5; breakout_2/tradeify_1/velotrade_1) and -13 (seeds 6-10;
+    #   tradeify_1/velotrade_1): EV higher in every cell, but the p_breach non-inferiority clause FAILED narrowly
+    #   (db1a-09 breakout_2 0.5166 vs 0.5016; db1a-13 one firm 0.255 vs 0.251). ACCEPTED by the operator.
+    #   decision: 2026-11-15 operator-chat "We can go with the higher reward, higher risk option on that."
+    #   ROLLBACK: restore `tp_r: 50.0` + the prior `tp_intent: {mode: none, reason: trail_is_the_profit_exit, ...}` (git history).
+    tp_r: 4.0
+    tp_intent:
+      mode: r_multiple
+      basis: RQ-20261114-db1a-08_noninferior_4R_closed_bar
+      calibrated: false          # non-inferiority vs the sentinel, not a calibrated reach curve; revisit with a tp_prediction_derive pool
+    min_confidence: 0.60
+    # shadow_model_ids OMITTED (soak-everything, symbol-aware auto-wire): ETHUSDT
+    # signals auto-wire the symbol-agnostic decision/meta models; the symbol
+    # filter keeps BTC/MES regime heads off. Observe-only.
+
   trend_donchian_sol_4h:
     model: null
     signal_prefixes: [trend_donchian_sol_4h, donchian_sol_4h]
