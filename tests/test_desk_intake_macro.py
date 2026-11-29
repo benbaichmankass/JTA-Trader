@@ -31,7 +31,9 @@ def _run(tmp, logs, **kw):
     base = dict(apply=True, root=tmp, logs=logs, now_fn=lambda: NOW, mandates_fn=lambda: {"mandates": [
         {"id": "MD-TRADE-DESK", "functions": {"entry_generation": {}}}]}, leg_fn=lambda: True,
         accounts_fn=lambda: {"accounts": {}}, symbols_fn=lambda: ["SPY", "GLD"], approvals_fn=lambda: {},
-        rm_symbols_fn=lambda: ["SPY", "GLD"])
+        rm_symbols_fn=lambda: ["SPY", "GLD"],
+        offer_fn=lambda b, i, **k: {"state": "offered", "token": f"tok{i}", "sent": True,
+                                    "expires_at": k["expires_at"].isoformat()})
     base.update(kw)
     return di.run_macro_pass(**base)
 
@@ -62,7 +64,8 @@ def test_new_trades_are_judged_by_the_desk_rules_and_queued(tmp_path):
     q = [json.loads(x) for x in (logs / "accepted_proposals.jsonl").read_text().splitlines()]
     assert len(q) == 1 and q[0]["source"] == "desk_macro" and q[0]["proposal"]["symbol"] == "SPY"
     assert q[0]["intent_id"] == "MI-DMB-2-T1" and q[0]["management"] == {"design": "d"}
-    assert st["verdicts"] == {"accepted": 1, "refused": 2, "held_for_operator": 2}   # T1 + T2 held for real money
+    # MACRO-APPROVAL-DIRECT-PATH: only T1 (SPY, on the real-money list) is held and asked; SLV is off-list (no hold)
+    assert st["verdicts"] == {"accepted": 1, "refused": 2, "held_for_operator": 1, "asked_operator": 1}
     assert _run(briefs, logs)["new"] == 0                      # once
 
 

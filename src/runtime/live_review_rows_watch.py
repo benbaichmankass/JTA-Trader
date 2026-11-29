@@ -482,7 +482,17 @@ def _direct_loop() -> None:
     """Every DIRECT_TICK_S: a cheap listing; a pass when a new direct row landed, or rows are pending a retry and
     a full POLL_S has passed. Its own thread, so a 45-s rows-branch fetch never delays a direct row."""
     last_pass, last_files = 0.0, ()
+    last_macro = macro_decisions_mtime()
     while True:
+        # MACRO-APPROVAL-DIRECT-PATH: a macro answer (Telegram / SPA / manager) releases or drops its real-money hold
+        # within ~DIRECT_TICK_S, not at the next 45-s loop pass; no git tip has to move.
+        m = macro_decisions_mtime()
+        if m != last_macro:
+            try:
+                run_macro_pass()
+            except Exception:  # noqa: BLE001 — contained (no halting); the 45-s loop retries
+                logger.warning("rows-watch: run_macro_pass (answer) failed", exc_info=True)
+            last_macro = m
         files = _direct_files()
         pending = bool((_load(log_dir() / DIRECT_STATE) or {}).get("pending"))
         if files != last_files or (pending and time.monotonic() - last_pass >= POLL_S):
@@ -567,12 +577,34 @@ def run_desk_pass(git: Git = _git, intake: Callable[[str], Dict[str, Any]] = _de
 
 
 def macro_files() -> Tuple[Tuple[str, float], ...]:
-    """(name, mtime) of every macro brief on the VM tree (ict-git-sync pulls main): a cheap stat, no git."""
+    """(name, mtime) of every macro brief on the VM tree (ict-git-sync pulls main), plus the two answer sources the
+    intake's real-money holds read: ``approvals.jsonl`` (repo, back-compat) and the VM-local
+    ``runtime_logs/trade_approvals/macro_decisions.jsonl`` (a Telegram / SPA / manager answer;
+    MACRO-APPROVAL-DIRECT-PATH). Without them an answer changed no brief file, so the intake never re-ran to release
+    the hold. A cheap stat, no git."""
+    out = []
     try:
         d = ROOT / "comms" / "desk" / "macro"
-        return tuple(sorted((p.name, p.stat().st_mtime) for p in d.glob("*.json")))
+        out = [(p.name, p.stat().st_mtime) for p in d.glob("*.json")]
+        for extra in (d / "approvals.jsonl", ROOT / "runtime_logs" / "trade_approvals" / "macro_decisions.jsonl"):
+            if extra.exists():
+                out.append((extra.name, extra.stat().st_mtime))
     except OSError:
-        return ()
+        pass
+    return tuple(sorted(out))
+
+
+#: While a real-money hold is open the intake re-runs at least this often, so an ask that failed to send is retried
+#: and an unanswered hold expires on time even when no file changed.
+MACRO_HELD_RERUN_S = 600
+
+
+def _macro_held() -> int:
+    try:
+        st = json.loads((ROOT / "runtime_logs" / "desk" / "intake_macro_state.json").read_text())
+        return len(st.get("held") or {})
+    except (OSError, ValueError, AttributeError):
+        return 0
 
 
 def _macro_intake() -> Dict[str, Any]:
@@ -592,23 +624,46 @@ def _macro_intake() -> Dict[str, Any]:
     return {"exit": r.returncode, "new": summary.get("new"), "verdicts": summary.get("verdicts")}
 
 
+def macro_decisions_mtime() -> Optional[float]:
+    """mtime of the VM-local macro answer file (a Telegram / SPA / manager decision), None when absent. A stat."""
+    try:
+        return (ROOT / "runtime_logs" / "trade_approvals" / "macro_decisions.jsonl").stat().st_mtime
+    except OSError:
+        return None
+
+
+#: The 45-s loop and the 2-s direct tick may both start a macro pass; the intake's state file is not locked, so the
+#: passes are serialised here (one process: the live trader).
+_MACRO_LOCK = threading.Lock()
+
+
 def run_macro_pass(files_fn: Callable[[], Tuple[Tuple[str, float], ...]] = macro_files,
                    intake: Callable[[], Dict[str, Any]] = _macro_intake,
-                   now_fn: Callable[[], datetime] = _now, logs: Optional[Path] = None) -> Dict[str, Any]:
+                   now_fn: Callable[[], datetime] = _now, logs: Optional[Path] = None,
+                   held_fn: Callable[[], int] = _macro_held) -> Dict[str, Any]:
     """DESK-MACRO v2: when the macro briefs on disk changed (or the last run could not finish), hand them to the desk
     intake's macro source. Dedupe and the seed live in the intake, exactly as for the desk/decisions pass."""
+    with _MACRO_LOCK:
+        return _run_macro_pass(files_fn, intake, now_fn, logs, held_fn)
+
+
+def _run_macro_pass(files_fn, intake, now_fn, logs, held_fn) -> Dict[str, Any]:
     d = logs or log_dir()
     status_path = d / "desk_macro_watch_status.json"
     prev = _load(status_path) or {}
     files = files_fn()
     key = [list(f) for f in files]
-    status: Dict[str, Any] = {"pass_at": now_fn().isoformat(), "files": len(files)}
-    if key == prev.get("files_key") and prev.get("intake_exit") in (0, 1, 2):
-        status.update(intake="unchanged", intake_exit=prev.get("intake_exit"), files_key=key)
+    now = now_fn()
+    status: Dict[str, Any] = {"pass_at": now.isoformat(), "files": len(files)}
+    last_ran = _ts(prev.get("ran_at"))
+    held_due = bool(held_fn()) and (last_ran is None or (now - last_ran).total_seconds() >= MACRO_HELD_RERUN_S)
+    if key == prev.get("files_key") and prev.get("intake_exit") in (0, 1, 2) and not held_due:
+        status.update(intake="unchanged", intake_exit=prev.get("intake_exit"), files_key=key, ran_at=prev.get("ran_at"))
     else:
         res = intake()
         status.update(intake="ran", intake_exit=res.get("exit"), new=res.get("new"), verdicts=res.get("verdicts"),
-                      files_key=key)
+                      files_key=key, ran_at=now.isoformat(), reason="held_rerun" if key == prev.get("files_key")
+                      and prev.get("intake_exit") in (0, 1, 2) else "files_changed")
     _write_json(status_path, status)
     return status
 

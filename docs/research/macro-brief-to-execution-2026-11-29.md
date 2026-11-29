@@ -122,6 +122,13 @@ Why the console and email, not Telegram buttons, for now: an allocation question
 trade context, and a 15-minute button expiry suits in-trade actions, not a daily entry decision. Phase 2 may add a
 `macro_entry` kind to `trade_approvals.py`, using the same store, buttons and state machine, for single approve/reject asks.
 
+**Built 2026-11-29 (row MACRO-APPROVAL-DIRECT-PATH; operator ~21:41Z, verbatim: "We cannot be merging a PR for every one of
+those trade decisions. We need to use the other sanction paths that we already designed").** Every real-money hold now gets
+ONE `macro_entry` ask (Telegram buttons + the SPA approvals page), expiring at the trade's own entry window (not 15 min);
+a group is offered trade by trade. An email / console / chat answer is relayed by the manager through the ops channel's
+`macro-approval` action. Answers are recorded on the VM (`runtime_logs/trade_approvals/macro_decisions.jsonl`), not in
+git; `approvals.jsonl` is read only as a backward-compatible source for answers merged before the change.
+
 ## 6. Accounts, and the proposed mandate
 
 - **Demo floor (now):** bybit_1 (crypto), alpaca_paper (ETFs), ib_paper (CME micros). Already granted under MD-TRADE-DESK.

@@ -1,0 +1,8 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Tier-2 runtime change (src/runtime/trade_approvals.py, ops_actions.py, live_review_rows_watch.py, scripts/ops/desk_intake.py, a web-api list field). The operator's OK in chat is recorded in operator_approval; the manager (Manager Session 2026-11-29d) merges once CI is green, then the lane verifies deploy + observe.",
+  "operator_approval": "Operator 2026-11-29 ~21:41Z, relayed by Manager Session 2026-11-29d (session_01AFoLuN8qzQuP9v4G1ELUnP), verbatim: \"Those decisions can't be going through the repo in that way. We cannot be merging a PR for every one of those trade decisions. We need to use the other sanction paths that we already designed, and that's what needs to be hooked up here. Please just do it right.\"",
+  "why": "Row MACRO-APPROVAL-DIRECT-PATH: macro-brief real-money approvals move off git onto the existing trade-approval path. trade_approvals gains a macro_entry kind (one ask per brief/trade, Telegram tapv buttons + SPA approvals page, expiry = the entry window capped at the hold); decide() records the answer VM-locally. desk_intake offers an ask per real-money hold, releases from the VM decision (approvals.jsonl kept as a back-compat second source), and holds no off-list symbol. The ops channel gains a Tier-2 macro-approval action so the manager relays email/console answers without a commit. The rows watcher re-runs the macro intake when an answer lands (it did not before: approvals.jsonl was not in its file key). No new gate, no new executor."
+}

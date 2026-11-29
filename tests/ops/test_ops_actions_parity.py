@@ -47,7 +47,9 @@ def test_wave_one_is_exactly_the_design_list():
                                  "restart-service", "set-env", "send-ping", "exec", "status-check",
                                  "disk-usage-report", "list-listening-ports",
                                  # VM-CHANGE-LEDGER (operator 2026-11-12 "Build it")
-                                 "ledger-backfill", "ledger-fold", "stage-token-rotation"}
+                                 "ledger-backfill", "ledger-fold", "stage-token-rotation",
+                                 # MACRO-APPROVAL-DIRECT-PATH (operator 2026-11-29 ~21:41Z: relay macro answers, no PR)
+                                 "macro-approval"}
 
 
 def test_a_ported_allowlist_action_keeps_its_tier():

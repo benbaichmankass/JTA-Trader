@@ -13,7 +13,9 @@ Tier 1. Nothing here places, sizes or amends an order, and nothing writes config
               judge_prior Brier beats the base-rate Brier by CAL_SKILL); the trade is HIGH CONFIDENCE (judge_prior >=
               HC_PRIOR and expected_r_net >= HC_ER); and it needs NO capital-allocation decision (it is alone in its
               competition group). Everything else is "operator". The real-money route IS deployed (MACRO-REAL-MONEY-ROUTE,
-              #30307, operator 2026-11-29 ~15:54Z "Grant it, per-trade approval"): an approval is recorded in approvals.jsonl and the
+              #30307, operator 2026-11-29 ~15:54Z "Grant it, per-trade approval"): each held trade is ONE Approve / Reject ask on the trade-approval
+              path (Telegram buttons, SPA approvals page, or the manager's ops-channel relay; MACRO-APPROVAL-DIRECT-PATH), the
+              answer is recorded on the VM (never git; approvals.jsonl is read only for answers merged before 2026-11-30), and the
               VM's desk_intake then queues the trade for the real-money alias leg claude_desk_macro (bybit_2 / alpaca_live). Only
               symbols on that leg's config/strategies.yaml list are offered real money; any other trade is "paper_only" (no question).
 
@@ -24,16 +26,20 @@ asset group (every crypto perp is one group, whatever the side). Two or more tra
   python3 scripts/ops/desk_macro_decisions.py email BRIEF.json [--out comms/desk/macro/<day>.email.md] [--decisions-url URL]
   python3 scripts/ops/desk_macro_decisions.py console-doc BRIEF.json --url URL
   python3 scripts/ops/desk_macro_decisions.py answer BRIEF.json --trade T1 --decision approve|reject --channel email|console|popup|chat \\
-      --quote "<the operator's words, verbatim>" [--group G1]   (a group choice = one approve/reject per trade, each --group G1)
+      --quote "<the operator's words, verbatim>" [--group G1] [--print-only]
+      (a group choice = one approve/reject per trade, each --group G1). RELAYS the answer to the VM through the ops
+      channel's `macro-approval` action (POST /api/bot/ops/actions -> trade_approvals.decide(source=manager)); NO commit,
+      no PR (MACRO-APPROVAL-DIRECT-PATH, operator 2026-11-29 ~21:41Z). The operator normally answers with the Telegram
+      Approve / Reject buttons or the SPA approvals page; this is only for an answer that arrived by email/console/chat.
   python3 scripts/ops/desk_macro_decisions.py --self-test
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
-import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -54,6 +60,11 @@ MANDATE_ID = "MD-MACRO-BRIEF-ENTRY"     # PROPOSED in the design doc; only the o
 DESK_LEG = "claude_desk"
 REAL_MONEY_LEG = "claude_desk_macro"   # its config/strategies.yaml symbols are the only symbols offered real money
 CONSOLE_URL = "https://claude.ai/artifact/YU4ZwddDFB1AD2xWV2oE3g"
+OPS_URL = "https://ict-bot.duckdns.org/api/bot/ops/actions"   # the env proxy injects X-Work-Store-Token
+OPS_ACTION = "macro-approval"
+HOW_TO_ANSWER = ("Answer with the Telegram Approve / Reject buttons (one message per trade) or on the SPA approvals page "
+                 "(/api/bot/trade-approvals). An answer by email or on the console doc is relayed by the manager through "
+                 "the ops channel's macro-approval action (desk_macro_decisions.py answer): no commit, no PR.")
 # Numbers the design doc (section 3) states; change them there and here together.
 CAL_MIN_N = 30          # replayed brief trades before judge_prior counts as calibrated
 CAL_SKILL = 0.9         # judge_prior Brier must be <= 0.9 x the base-rate Brier (hit_rate * (1 - hit_rate))
@@ -244,8 +255,11 @@ def email(b: dict, pl: dict, brief_path: str, decisions_url: str | None = None) 
     for q in qs:
         L.append(f"- [{q['id']}] {q['ask']} Options: {' / '.join(q['options'])}.")
     if qs:
-        L += ["", "Answer on the console decision doc" + (f": {decisions_url}" if decisions_url else f" (console: {CONSOLE_URL})")
-              + ", or reply to this email with e.g. \"G1: highest expected R only; T1 approve\"."]
+        L += ["", "HOW TO ANSWER: each real-money trade has its own Approve / Reject message on Telegram and its own row on "
+              "the SPA approvals page; tap there and it executes (a group = approve the trades you want, reject the rest). "
+              "Or answer on the console decision doc" + (f": {decisions_url}" if decisions_url else f" (console: {CONSOLE_URL})")
+              + " or reply to this email with e.g. \"G1: highest expected R only; T1 approve\": the manager relays it to the VM "
+              "through the ops channel (no commit, no PR)."]
     cal = pl["calibration"]
     L += ["", "WHY THESE ROUTES", "",
           "- Paper (demo floor): every routable trade goes automatically through the existing desk path. No answer needed.",
@@ -268,9 +282,11 @@ def console_doc(b: dict, pl: dict, url: str) -> dict:
 
 
 def answer(b: dict, pl: dict, trade: str, decision: str, channel: str, quote: str, group: str | None = None,
-           approvals: Path = APPROVALS, now: datetime | None = None) -> dict:
-    """Record ONE operator answer (append-only, comms/desk/macro/approvals.jsonl). The VM's desk_intake reads it: an
-    approve releases the held real-money row for claude_desk_macro, a reject drops it."""
+           now: datetime | None = None, session: str | None = None) -> dict:
+    """Build the ops-channel call that relays ONE operator answer to the VM (MACRO-APPROVAL-DIRECT-PATH). The VM's
+    ``macro-approval`` action runs trade_approvals.decide(source="manager") on the trade's macro_entry ask (the SAME
+    state machine as the Telegram button and the SPA page), which records it VM-locally; desk_intake then releases
+    or drops the real-money hold. Nothing is written to the repo. Raises ValueError on an answer it must refuse."""
     if decision not in DECISIONS:
         raise ValueError(f"decision must be one of {DECISIONS}")
     if not quote.strip():
@@ -281,15 +297,30 @@ def answer(b: dict, pl: dict, trade: str, decision: str, channel: str, quote: st
     if decision == "approve" and row["real_money"]["decision"] == "paper_only":
         raise ValueError(f"{trade} {row['symbol']} is paper_only (not on the {REAL_MONEY_LEG} real-money symbols): nothing to approve")
     now = now or _now()
-    rec = {"schema": "desk_macro_approval/1", "at": _iso(now), "brief_id": b.get("brief_id"), "trade": trade, "group": group,
-           "symbol": row["symbol"], "decision": decision, "by": "operator", "channel": channel, "quote": quote}
-    approvals.parent.mkdir(parents=True, exist_ok=True)
-    with approvals.open("a") as f:
-        f.write(json.dumps(rec) + "\n")
-    # MACRO-REAL-MONEY-ROUTE (operator 15:42Z: no new executor): there is no separate execution-request ledger. An approve in
-    # approvals.jsonl is read by the VM's desk_intake.run_real_money_holds, which queues the trade's real_money row for the
-    # claude_desk_macro leg (coordinator -> each real-money account's existing broker path); a reject drops the hold.
-    return rec
+    words = " ".join(quote.split())
+    return {"action": OPS_ACTION,
+            "params": {"ask": f"{b.get('brief_id')}/{trade}", "choice": decision, "channel": channel},
+            "session": session or os.environ.get("CLAUDE_SESSION_NAME") or "manager",
+            "reason": (f"relay the operator's {channel} answer: {decision} {b.get('brief_id')} {trade} {row['symbol']}"
+                       + (f" (group {group})" if group else "") + f", at {_iso(now)}"),
+            "operator_quote": words}
+
+
+def relay(body: dict, url: str = OPS_URL, timeout: int = 30) -> dict:
+    """POST the call to the VM's ops channel and return its JSON (the job). The session's env proxy authenticates."""
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return {"http": r.status, **json.loads(r.read().decode() or "{}")}
+    except urllib.error.HTTPError as e:
+        return {"http": e.code, "detail": e.read().decode(errors="replace")[:500]}
+
+
+def curl_line(body: dict, url: str = OPS_URL) -> str:
+    return f"curl -sS -X POST {url} -H 'Content-Type: application/json' --data '{json.dumps(body)}'"
 
 
 # ---- self-test ------------------------------------------------------------------------------------------------------------
@@ -348,27 +379,31 @@ def self_test() -> int:
     cd = console_doc(b, pl0, "https://example.invalid/doc")
     check("console doc is open with its question count", cd["data"]["status"] == "open" and cd["data"]["questions"] == 2)
     check("console doc_id is brief-specific", cd["doc_id"] == "macro-20261129T1320Z")
-    with tempfile.TemporaryDirectory() as td:
-        ap, rq = Path(td) / "a.jsonl", Path(td) / "r.jsonl"
-        answer(b, pl0, "T4", "approve", "chat", "T4 approve", approvals=ap)
-        answer(b, pl0, "T2", "reject", "chat", "no", approvals=ap)
-        check("answers append to approvals.jsonl only (no execution-request ledger; desk_intake reads approvals)",
-              len(ap.read_text().splitlines()) == 2 and not rq.exists())
-        sys.path.insert(0, str(REPO / "scripts" / "ops"))
-        import desk_intake as _di
-        check("desk_intake reads this ledger's rows as operator answers",
-              _di.macro_approvals(ap)[("DMB-20261129T1320Z", "T4")]["decision"] == "approve")
+    before = APPROVALS.read_text() if APPROVALS.exists() else None
+    call = answer(b, pl0, "T4", "approve", "chat", "  T4   approve ")
+    check("an answer is an ops-channel macro-approval call carrying the operator's words",
+          call["action"] == "macro-approval" and call["params"] == {"ask": "DMB-20261129T1320Z/T4", "choice": "approve",
+                                                                     "channel": "chat"}
+          and call["operator_quote"] == "T4 approve")
+    check("an answer writes nothing to the repo (approvals.jsonl unchanged)",
+          (APPROVALS.read_text() if APPROVALS.exists() else None) == before)
+    from src.runtime import ops_actions as _ops
+    _clean, _errs = _ops.REGISTRY["macro-approval"].validate(call["params"])
+    check("the VM's macro-approval validator accepts the call", not _errs and _ops.REGISTRY["macro-approval"].tier == 2)
+    check("the relay line names the ops channel, never a git path", "api/bot/ops/actions" in curl_line(call))
+    check("the email tells the operator to answer with the buttons / SPA, and that email replies are relayed",
+          "Telegram" in e["body"] and "no commit, no PR" in e["body"])
+    try:
+        answer(b, pl0, "T1", "approve", "chat", "T1 approve")
+        check("approving a paper_only trade is refused", False)
+    except ValueError:
+        check("approving a paper_only trade is refused", True)
+    for bad_kw in ({"decision": "maybe", "quote": "x"}, {"decision": "approve", "quote": " "}):
         try:
-            answer(b, pl0, "T1", "approve", "chat", "T1 approve", approvals=ap)
-            check("approving a paper_only trade is refused", False)
+            answer(b, pl0, "T4", bad_kw["decision"], "chat", bad_kw["quote"])
+            check(f"refused: {bad_kw}", False)
         except ValueError:
-            check("approving a paper_only trade is refused", True)
-        for bad_kw in ({"decision": "maybe", "quote": "x"}, {"decision": "approve", "quote": " "}):
-            try:
-                answer(b, pl0, "T4", bad_kw["decision"], "chat", bad_kw["quote"], approvals=ap)
-                check(f"refused: {bad_kw}", False)
-            except ValueError:
-                check(f"refused: {bad_kw}", True)
+            check(f"refused: {bad_kw}", True)
     check("the real calibration reads without raising", "calibrated" in calibration())
     check("the proposed mandate is not granted today", mandate_granted() is False)
     rms = real_money_symbols()
@@ -389,6 +424,8 @@ def main(argv=None) -> int:
     ap.add_argument("--decision", choices=DECISIONS)
     ap.add_argument("--channel", choices=("email", "console", "popup", "chat"))
     ap.add_argument("--quote", default="")
+    ap.add_argument("--session", help="who is relaying (the manager session name); default $CLAUDE_SESSION_NAME or 'manager'")
+    ap.add_argument("--print-only", action="store_true", help="print the ops-channel call instead of sending it")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -415,10 +452,19 @@ def main(argv=None) -> int:
         if not (a.trade and a.decision and a.channel):
             ap.error("answer needs --trade, --decision and --channel")
         try:
-            print(json.dumps(answer(b, pl, a.trade, a.decision, a.channel, a.quote, a.group)))
+            call = answer(b, pl, a.trade, a.decision, a.channel, a.quote, a.group, session=a.session)
         except ValueError as e:
             print(f"refused: {e}")
             return 1
+        if a.print_only:
+            print(curl_line(call))
+            return 0
+        res = relay(call)
+        print(json.dumps(res))
+        if res.get("http") not in (200, 202):
+            print("not relayed; send it by hand: " + curl_line(call), file=sys.stderr)
+            return 1
+        print(f"relayed as {res.get('job_id')}: read GET {OPS_URL.rsplit('/', 1)[0]}/jobs/{res.get('job_id')}")
     return 0
 
 

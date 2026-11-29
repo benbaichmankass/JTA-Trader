@@ -337,6 +337,26 @@ def _v_row(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
     return ({"row": row} if isinstance(row, dict) else {}), errs
 
 
+_ASK_REF_RE = re.compile(r"^([0-9a-f]{10}|(macro:)?DMB-[0-9]{8}T[0-9]{4}Z/T[0-9]{1,2})$")
+
+
+def _v_macro_approval(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
+    """MACRO-APPROVAL-DIRECT-PATH: the manager relays the operator's answer to ONE macro real-money ask (email,
+    console, popup or chat) into ``trade_approvals.decide(source="manager")``. ``ask`` is the ask token or the
+    trade's id (``DMB-<brief>/T<n>``); the operator's verbatim words travel as the job's ``operator_quote``."""
+    errs = [f"unknown param {k}" for k in p if k not in ("ask", "choice", "channel")]
+    ask = str(p.get("ask") or "").strip()
+    if not _ASK_REF_RE.match(ask):
+        errs.append("ask: an ask token (10 hex) or a macro trade id DMB-YYYYMMDDTHHMMZ/T<n>")
+    choice = p.get("choice")
+    if choice not in ("approve", "reject"):
+        errs.append("choice: approve | reject")
+    channel = p.get("channel") or "chat"
+    if channel not in ("email", "console", "popup", "chat"):
+        errs.append("channel: email | console | popup | chat")
+    return {"ask": ask, "choice": choice, "channel": channel}, errs
+
+
 _PING_PRIORITIES = ("urgent", "high", "normal", "low")
 _PING_TARGETS = ("claude", "trader")
 _PING_KINDS = ("decision", "state_change", "lifecycle")
@@ -464,6 +484,11 @@ REGISTRY: Dict[str, OpsAction] = {a.name: a for a in (
               _v_directed, "run_directed_action", 900,
               "one directed_action/v1 record into the phase-1 spool -> the live trader's spool-pass -> "
               "live_review_apply.run()", ledger="always"),
+    OpsAction("macro-approval", 2, "trade_approvals.decide (the Telegram / SPA macro_entry ask, relayed)",
+              _v_macro_approval, "run_macro_approval", 60,
+              "the operator's answer to one macro real-money ask, relayed by the manager: trade_approvals.decide("
+              "source=manager) with the operator's words; desk_intake releases or drops the hold on its next pass",
+              ledger="always"),
     OpsAction("amend-prop-bracket", 2, "amend-prop-bracket", _v_prop_bracket, "run_amend_prop_bracket", 300,
               ledger="always"),
     OpsAction("sync-now", 1, "the ict-git-sync timer's own unit (one early tick)", _v_none, "run_sync_now", 900,
@@ -1106,6 +1131,27 @@ def run_live_review_row(job: Dict[str, Any], *, direct_root: Optional[Path] = No
             "receipt": f"/api/bot/live-review/rows/{rid}"}
 
 
+def run_macro_approval(job: Dict[str, Any], *, ta_root: Optional[Path] = None) -> Dict[str, Any]:
+    """Relay ONE operator answer into the macro ask's state machine (the SAME decide() as the Telegram button and the
+    SPA page; whichever decides first wins). Runs in the runner, on the trader's tree, so the decision lands in the
+    store desk_intake reads. The job's ``operator_quote`` (required: Tier 2) is recorded as the operator's words."""
+    from src.runtime import trade_approvals as ta
+
+    p = job["params"]
+    token = ta.find_token(p["ask"], ta_root)
+    if token is None:
+        return {"exit": 2, "detail": f"refused: no trade-approval ask for {p['ask']} on the VM (not offered yet, or "
+                                     "a typo; read log_file?name=trade_approvals_pending)"}
+    ask = (ta.read_pending(ta_root).get("asks") or {}).get(token) or {}
+    if ask.get("kind") != ta.MACRO_KIND:
+        return {"exit": 2, "detail": f"refused: ask {token} is a {ask.get('kind') or 'trade'} ask, not a macro_entry ask"}
+    quote = f"[{p['channel']}] {job.get('operator_quote') or ''}".strip()
+    res = ta.decide(token, p["choice"], authorised=True, source="manager", quote=quote, root=ta_root)
+    ok = res.get("outcome") in ("approved", "rejected")
+    return {"exit": 0 if ok else 2, "outcome": res.get("outcome"), "token": token,
+            "trade": f"{ask.get('brief_id')}/{ask.get('trade')}", "detail": res.get("reply")}
+
+
 def run_directed_action(job: Dict[str, Any], *, spool_root: Optional[Path] = None,
                         receipts: Optional[Path] = None, wait_s: float = 120.0,
                         sleep: Callable[[float], None] = time.sleep) -> Dict[str, Any]:
@@ -1153,6 +1199,7 @@ def run_directed_action(job: Dict[str, Any], *, spool_root: Optional[Path] = Non
 RUNNERS: Dict[str, Runner] = {
     "run_live_review_row": run_live_review_row,
     "run_directed_action": run_directed_action,
+    "run_macro_approval": run_macro_approval,
     "run_amend_prop_bracket": run_amend_prop_bracket,
     "run_sync_now": run_sync_now,
     "run_restart_service": run_restart_service,
