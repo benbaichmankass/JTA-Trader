@@ -1,12 +1,12 @@
-# Hand-authored 2026-11-29 ~23:00Z by lane RESEARCH-REFOCUS-20261129 (session_01AFoLuHygE4EDe2fwLDnhmF) for Manager 2026-11-29d.
-# Operator 2026-11-29 ~22:12Z popup Q1, verbatim label: "Leave as is" -- ml_entry keeps trading both sides while the redesign runs; the rescue
-# grades on December (disjoint) data. This unit is the disjoint read that would reopen the long-side question: it re-cuts the SERVED model by side
-# on 2026-12-01..12-14, a window no ml_entry variant has been graded on. Rule registered before any trade in the window exists.
-# Plan: docs/research/research-refocus-2026-11-29.md § 6 (D3). Gates this adds or changes: none.
+# Hand-authored 2026-11-29 ~22:25Z by lane RESEARCH-REFOCUS-20261129 (session_01AFoLuHygE4EDe2fwLDnhmF) for Manager 2026-11-29d; revised ~22:35Z
+# on the operator's FINAL Q1 "Leave as is" (~22:20Z, verbatim in docs/research/research-refocus-2026-11-29.md § 3.1): no side-cuts on a
+# same-window, regime-confounded read; ml_entry stays live on both sides; the rescue is graded on December disjoint data and tests regime-
+# conditioned behaviour. This unit is that December disjoint baseline. Rule registered before any trade in the window exists.
+# Plan: docs/research/research-refocus-2026-11-29.md § 6 (D3) and § 6.1 (D2). Gates this adds or changes: none.
 id: RQ-20261129-a5f1-01
-title: 'ml_entry D3 DISJOINT SIDE READ: does the served frozen v1 (ml-decision-entry-v1) still lose on LONGS and not on SHORTS on 2026-12-01..12-14,
-  a window disjoint from the 26-variant November grading window (Nov replay: long -0.462 R n 381, short +0.211 R n 486; live 11-03..11-29: long -0.36 R
-  n 115, short +0.05 R n 70)?'
+title: 'ml_entry D3 DECEMBER DISJOINT READ: is the served frozen v1 (ml-decision-entry-v1) net-positive per decision on 2026-12-01..12-14, a window
+  disjoint from the 26-variant November grading window, and does its side gap follow the window''s market direction (regime diagnostic, never a
+  side-cut input)?'
 status: queued
 cadence: once
 theme: ml_health
@@ -18,43 +18,47 @@ origin: follow_up
 not_before: '2026-12-15T06:00:00Z'
 practice_precedent: 'T2, T8, M4 (docs/reference/trading-and-model-practice-principles.md): diagnose before changing; a driver found on one window is
   confirmed once on a fresh out-of-time window under the same rule before anything is changed.'
-question: On 2026-12-01..2026-12-14, what is the served ml_entry model's (ml-decision-entry-v1, tau from its artifact) mean net R per decision on LONG
-  and on SHORT decisions, with the harness bracket and cost stack, and is the long-minus-short gap at least 0.20 R?
-why_this_matters: ml_entry is the largest real-money ML (D3) and is negative live (live bar n 185, sum -37.4 R, 2026-11-29 14:36Z). Both the replay and
-  the live book put the loss on longs, but both read the same November window, on which 26 ml_entry variants were graded, so neither can justify a
-  change (OPERATING-PLAN § 2 "A number measured only over the grading window never promotes"). The operator kept both sides live tonight; this is the
-  disjoint read that would make a long-side cut (or a side-aware challenger) evidence-backed.
+question: On 2026-12-01..2026-12-14, what is the served ml_entry model's (ml-decision-entry-v1, tau from its artifact) mean net R per decision, with
+  the harness bracket and cost stack, and is its long-minus-short gap the same sign as the window's market direction (BTCUSDT close-to-close return
+  over the window)?
+why_this_matters: ml_entry is the largest real-money ML (D3) and is negative live (live bar n 185, sum -37.4 R, 2026-11-29 14:36Z). November put the
+  loss on longs in both the replay and the live book, but November is the grading window of 26 variants and largely a down market, so the side
+  split is confounded with regime. Operator 2026-11-29 ~22:20Z (Q1 FINAL "Leave as is"; plan docs/research/research-refocus-2026-11-29.md § 3.1)
+  -- no side-cuts on a same-window, regime-confounded read; the fix belongs to the regime decision (D2, § 6.1). This read gives the D3 rescue a
+  disjoint baseline and tests the regime explanation one window forward.
 evidence_class:
   holdout: out_of_time
   claim: measurement
 power:
   expected_n: 350
-  min_detectable_effect: 0.2
+  min_detectable_effect: 0.18
   effect_units: R
   sd: 1.2
-  design: two_sample
+  design: one_sample
   alpha: 0.05
-  power: 0.41
-  basis: 'ESTIMATE: c4e2-01 measured 867 decisions in 26 days (about 33/day), so about 460 in 14 days, ~200 per side after the side mix; se of the gap
-    = 1.2 * sqrt(1/200 + 1/200) = 0.12 R. P(PASS) printed at authoring, ADVICE ONLY (operator Q2 "Pooled + bootstrap"): about 0.41 if the true gap
-    is 0.20 R, about 0.89 at 0.40 R, about 1.0 at the November gap of 0.67 R.'
+  power: 0.8
+  basis: 'ESTIMATE: c4e2-01 measured 867 decisions in 26 days (about 33/day), so about 460 in 14 days; se of the mean = 1.2 / sqrt(460) = 0.056 R,
+    so a decisive verdict needs |mean| >= 0.09 R and 80% power is reached at |mean| ~ 0.15-0.18 R. P(PASS or FAIL decisive), ADVICE ONLY (operator
+    Q2): about 0.5 at the November mean of -0.085 R; INDETERMINATE is the likely outcome if the true mean is near 0.'
   feasibility:
     source: none
     accrual_basis: Replays public Binance history for the window; it exists from 2026-12-15. Nothing else accrues.
 decision_rule:
-  id: RULE-RQ20261129-a5f1-01-D3-SIDE-DISJOINT
+  id: RULE-RQ20261129-a5f1-01-D3-DEC-DISJOINT
   registered_at: '2026-11-29'
   registered_before_run: true
-  baseline: the SHORT side of the same model on the same window (paired by window, not by trade)
-  statistic: 'verdict.json measurement, the by-side cut (_cut by side: n, mean, sum, se per side), net of the harness cost stack (fee 11 bps + slip 3 +
-    funding 1 bps/8h). gap = mean_long - mean_short; se_gap = sqrt(se_long^2 + se_short^2).'
-  rule: 'PASS (side asymmetry CONFIRMED on disjoint data) IF n_long >= 120 AND n_short >= 120 AND gap <= -0.20 R AND gap + 1.645 * se_gap < 0 AND
-    mean_long < 0. FAIL IF both n >= 120 AND (gap > -0.05 R OR mean_long >= 0). INDETERMINATE otherwise (either side n < 120, or the gap is between
-    -0.20 and -0.05 R, or the bound crosses 0). The harness writes a descriptive verdict (indeterminate by construction, as in c4e2-01), so the grade is
-    attested from the by-side cut by the research-ops reader, who records the arithmetic.'
-  what_it_does_not_do: Changes no model, roster or config. A PASS is the evidence input for a Tier-3 proposal (long-side cut on real money, or a
-    side-aware challenger); a FAIL closes the long-side question for the served model.
-  min_n: 120 per side
+  baseline: zero (a net-of-cost per-decision mean; the D3 slot baseline is ML-SLOT-BASELINES-DECLARE's)
+  statistic: 'verdict.json measurement: overall n, mean and se of net R per decision, and the by-side cut (_cut by side), net of the harness cost
+    stack (fee 11 bps + slip 3 + funding 1 bps/8h). gap = mean_long - mean_short; mkt = BTCUSDT close 2026-12-14 / close 2026-11-30 - 1 (public
+    Binance daily candles).'
+  rule: 'GRADED on the overall mean only. PASS IF n >= 250 AND mean - 1.645 * se > 0. FAIL IF n >= 250 AND mean + 1.645 * se < 0. INDETERMINATE
+    otherwise. REPORTED, NOT GRADED (regime diagnostic, operator 2026-11-29 § 3.1): the side gap and whether sign(gap) == sign(mkt); a match is
+    one window of support for the regime explanation, a mismatch one window against it. Neither is ever an input to cutting a side. The harness
+    writes a descriptive verdict (indeterminate by construction, as c4e2-01), so the grade is attested from verdict.json by the research-ops reader,
+    who records the arithmetic.'
+  what_it_does_not_do: Changes no model, roster or config, and never feeds a side-cut. A FAIL is a disjoint input to the ML-PRIMARY rescue and to
+    the D2 regime-conditioning test (plan § 6.1); a PASS says November did not generalize.
+  min_n: 250
 compute: cpu_light
 value:
   bucket: ai_trader
@@ -85,7 +89,7 @@ run:
   - --cache
   - /tmp/ml_entry_klines
   - --model-id
-  - ENTRY-v1-dec-side
+  - ENTRY-v1-dec-disjoint
   - --unit
   - '{unit}'
   - --out
@@ -95,7 +99,7 @@ run:
     research_unit: RQ-20261129-a5f1-01
 ml_consumer:
   consumer: src/units/strategies/ml_entry.py
-  decision: whether a long-side cut or a side-aware challenger for ml_entry is evidence-backed; no change from this unit
+  decision: a disjoint baseline for the ml_entry rescue and the D2 regime-conditioning test; no change from this unit, never a side-cut
   legs:
   - ml_entry
 lands:
@@ -106,4 +110,4 @@ related:
 - RQ-20261127-c4e2-01
 - docs/research/research-refocus-2026-11-29.md
 - docs/research/promotion-rule-grade-window-2026-11-25.md
-population: The served ml-decision-entry-v1 decisions on 2026-12-01..2026-12-14 over the 60-perp universe, split by side.
+population: The served ml-decision-entry-v1 decisions on 2026-12-01..2026-12-14 over the 60-perp universe (side split reported as a regime diagnostic).

@@ -33,7 +33,7 @@ So live ML touches real money on D3 and D7 for sure, D2 and D4 by claim; none ha
 
 ## 2. Why research is not producing edge (measured)
 
-### 2.1 The largest real-money ML is negative, and the loss is on longs
+### 2.1 The largest real-money ML is negative; in November the loss sat on longs (same window, regime-confounded: § 3.1)
 
 - **Live bar** (`comms/live_bar/latest.json`, generated 2026-11-29 14:36Z; confirmed-R trades, demo + real money pooled): ml_entry n 185
   (80 real money, 105 paper), sum -37.37 R, mean -0.202 R, LCB80 -0.252; venue-measured subset n 180, -38.46 R.
@@ -42,7 +42,7 @@ So live ML touches real money on D3 and D7 for sure, D2 and D4 by claim; none ha
   +0.053, LCB80 -0.048 (real money n 31, +1.07 R).
 - **Replay** (RQ-20261127-c4e2-01, served v1 on 2026-11-01..11-26): n 867 decisions over 49 symbols, -0.085 R per decision net (bootstrap CI95
   -0.161..-0.014); LONG -0.462 (n 381), SHORT +0.211 (n 486).
-- Both reads are the November window, on which 26 ml_entry variants were graded, so neither can promote or justify a fix. ml_entry_v2 (bybit_1)
+- Both reads are the November window, on which 26 ml_entry variants were graded, so neither can promote or justify a fix. November was largely a down market, so the side split is confounded with regime; the operator's reading (§ 3.1) is that this is D2's job. ml_entry_v2 (bybit_1)
   is negative too: n 24, -8.59 R.
 
 ### 2.2 The test design cannot pass a real effect at our size
@@ -91,11 +91,27 @@ overdue, 3 orphan. Pipeline: 31 runnable vs floor 80, 270 queued, 100 fired in 2
 
 | Q | decision (verbatim label) | what it means for the plan |
 |---|---|---|
-| Q1 ml_entry | **"Leave as is"** | both sides keep trading. The rescue, and any long-side change, is graded on December data only (unit RQ-20261129-a5f1-01, not before 12-15). ML-PRIMARY keeps the rescue. |
+| Q1 ml_entry | **"Leave as is"** (FINAL, re-confirmed ~22:20Z after seeing the live long/short split, § 3.1) | both sides keep trading until a tested replacement beats it. The rescue is graded on December data only and tests REGIME-conditioned behaviour, not side (unit RQ-20261129-a5f1-01, not before 12-15; D2 in § 6). ML-PRIMARY keeps the rescue. |
 | Q2 test design | **"Pooled + bootstrap (Recommended)"** | default grading for a question asked over symbol twins is ONE pooled population test with a paired bootstrap on decisions; P(PASS) is printed at authoring as advice only. No new gate. Row REFOCUS-POOLED-GRADER. |
 | Q3 2-week focus | **"Coverage first (Recommended)"** | live ML on D2, D6, D7, D8 from lines that already passed disjoint confirms, plus the D3 rescue; D1, D5, D9, D10 stay rule-based. § 6. |
 | Q4 live winners | **"Fix + auto-promote (Recommended)"** | fix LIVE-BAR-KEY-BY-CONFIG this week. The live_bar_path mandate is already granted (§ 2.4), so no mandate text is needed; the FIRE-ready promotions are executed under it (row REFOCUS-LIVE-BAR-FIRE). |
 | E stop list | applied (operator did not object) | below |
+
+### 3.1 Principle: no side-cuts on a same-window, regime-confounded read (operator, 2026-11-29, binding for this plan)
+
+Operator ~22:20Z (relayed by Manager 29d), verbatim: *"we definitely don't have enough to go on to close off longs. I mean, it could just be
+market conditions from when things have been trading. We definitely don't have enough data to make a decision like that, and that's also not
+part of the plan ... every decision needs to have a live ML, and that's what we have until we find something better, that applies to shorts as
+well, as long as we're not giving up on half of the market just because we haven't might have been lucky on some trades and less lucky on
+some."* And ~22:22Z: *"in general, we've been trading through a lot of down markets, and then it just makes it more likely that when we bet
+against the market, that it's going to be a loss instead of a win. And that is what the regime classifier is supposed to be handling, which is
+also something, it's really just another decision that we haven't pinned down with good amount yet, but like that's also part of the work
+plan."*
+
+So: (1) no side of a live ML is cut on a read from the same window it was selected on, or one confounded with the market regime of that
+window; (2) ml_entry stays live on both sides until a tested replacement beats it; (3) the long-side loss in § 2.1 is a HYPOTHESIS attributed
+to the down-market regime of November, and its fix belongs to the REGIME decision (D2), not to cutting a side of D3; (4) the D3 rescue is
+graded on December data and tests regime-conditioned behaviour. D2 is first-class in § 6.
 
 **Stop list (authoring rule for this plan's lanes, not a guard).** No new units on: the AM v2 STATE-BLOCK tighten (the model-free tighten and
 the operator's W48 Q10 re-scope, c7e3-05/-08 and c7e5-01/-02, are different designs and stay), ml_entry price/derivatives feature levers, the
@@ -127,8 +143,8 @@ Backend hours are ESTIMATES (runner / Kaggle / trainer), basis the nearest measu
 | step | current iteration | next experiments (in order) | depends on | backend h | live ML by 12-16? |
 |---|---|---|---|---|---|
 | D1 universe | rule | none (rule-based) | — | 0 | no, by decision |
-| D2 regime | BTC vol verdict claimed live; live gate drops did not save money (c4f2-01) | (1) W4 verify; (2) if live, a pooled read of the ML vol label vs frozen label across BTC-gated legs on Dec data | W4, W3 | 2 runner | yes if W4 confirms; otherwise re-enable is a Tier-3 proposal |
-| D3 entry | ml_entry negative (§ 2.1); ML-PRIMARY rescue in progress | (1) RQ-20261129-a5f1-01 side read on 12-01..12-14; (2) ML-PRIMARY challengers graded on >= 12-01 data only; (3) the NinjaTrader ML entry, ML-ENTRY-NT8-FUTURES (parallel, operator 16:31Z; named in the 29c handoff, no row on main at 3b676b7c6) | Dec data from 12-15 | 1 runner + ML-PRIMARY's own | yes (already live); the target is a challenger with a disjoint pass |
+| **D2 regime (first-class)** | BTC vol verdict claimed live; live gate drops did not save money (c4f2-01); the November long-side loss is hypothesised to be regime (§ 3.1) | (1) W4 verify what is live (VM env, heads per symbol, which cells gate which legs); (2) the pre-registered regime-conditioning test in § 6.1 (row REFOCUS-D2-REGIME-CONDITION); (3) if it passes, a Tier-3 proposal to condition ml_entry entries on the regime verdict (an ML on D2 consumed by D3) | W4, W3 | 3 runner | yes if W4 confirms; the conditioning goes live only on a disjoint pass |
+| D3 entry | ml_entry negative (§ 2.1); ML-PRIMARY rescue in progress | (1) RQ-20261129-a5f1-01: December disjoint read, graded on overall net R, with the side gap read against the window's market direction (a regime diagnostic, never a side-cut input); (2) ML-PRIMARY challengers graded on >= 12-01 data only; (3) the NinjaTrader ML entry, ML-ENTRY-NT8-FUTURES (parallel, operator 16:31Z; named in the 29c handoff, no row on main at 3b676b7c6) | Dec data from 12-15 | 1 runner + ML-PRIMARY's own | yes (already live); the target is a challenger with a disjoint pass |
 | D4 filter | overlay-td-v1 reduce claimed; read blocked | (1) W4 verify the multiplier is persisted; (2) unblock 0f87-02 or replace it with a twin-corpus replay | W4 | 1 runner | yes if verified |
 | D5 aggregation | closed | none (stop list) | — | 0 | no, by decision |
 | D6 bracket | static 1.0 ATR merged; no ML head | (1) author a bracket-width head unit: per-entry stop multiple chosen by a model vs the static 1.0, pooled over the donchian legs, graded on the disjoint latest 25%; (2) if PASS, Tier-3 proposal | W3 | 4 runner / 2 Kaggle | stretch: unit graded; live only if it passes |
@@ -141,10 +157,25 @@ Backend hours are ESTIMATES (runner / Kaggle / trainer), basis the nearest measu
 and D10 rule-based by decision. **Then the edge phase:** each live slot gets a pooled, disjoint, net-of-cost read on its own consumer's trades
 (the D-slot baselines of ML-SLOT-BASELINES-DECLARE), and a slot with a negative read is iterated, not left alone.
 
+### 6.1 D2 regime-conditioning test (registered here 2026-11-29, before any run; the unit is authored with this rule verbatim once the join exists)
+
+- **Question.** On ml_entry decisions from 2026-12-01 onward (disjoint from November), would skipping entries AGAINST the regime classifier's
+  trend label at decision time (longs in a down label, shorts in an up label) have raised mean net R per decision, net of the harness cost stack?
+- **Population.** The served ml-decision-entry-v1 decisions on the 60-perp universe, 2026-12-01..2026-12-21 (replay), each joined to the
+  regime label the router would have read at that bar (the advisory head where one exists, else the frozen label; which one is recorded per row).
+- **Statistic.** Paired: conditioned book (counter-label entries removed) minus take-all book, mean net R per decision over all decisions
+  (removed ones count 0), paired block bootstrap by day, 2,000 draws.
+- **Rule.** PASS iff the conditioned-minus-take-all delta >= +0.02 R per decision AND its one-sided 95% bootstrap bound > 0 AND n >= 300
+  decisions AND >= 20% of decisions carry a non-neutral label. FAIL iff n >= 300 and the delta <= 0. INDETERMINATE otherwise. Also reported, not
+  graded: the same delta on November (the selection window, never a promotion input) and by side.
+- **What a PASS does.** A Tier-3 proposal to condition ml_entry on the D2 verdict (data-backed if the record settles it). Changes nothing itself.
+- **P(PASS), advice only.** UNKNOWN until the join exists; the authoring lane prints it from the November label mix.
+
 ## 7. What this doc files
 
-- Unit `RQ-20261129-a5f1-01` (D3 side read on December data, not before 2026-12-15).
-- Rows: REFOCUS-LIVE-BAR-FIRE, REFOCUS-POOLED-GRADER, REFOCUS-D2-D4-LIVE-VERIFY, REFOCUS-D7-D8-REAL-MONEY, REFOCUS-D6-ML-HEAD. Note on
+- Unit `RQ-20261129-a5f1-01` (D3 December disjoint read: overall net R graded, side gap as a regime diagnostic; not before 2026-12-15).
+- REFOCUS-LIVE-BAR-FIRE is executed by lane LIVE-BAR-PROMOTIONS-20261129 (dispatched by Manager 29d ~22:17Z).
+- Rows: REFOCUS-D2-REGIME-CONDITION (§ 6.1), REFOCUS-LIVE-BAR-FIRE, REFOCUS-POOLED-GRADER, REFOCUS-D2-D4-LIVE-VERIFY, REFOCUS-D7-D8-REAL-MONEY, REFOCUS-D6-ML-HEAD. Note on
   LIVE-BAR-KEY-BY-CONFIG (rank raised, the trend_donchian resolver FIRE recorded).
 
 ## 8. Corrections to this lane's own stage-1 note (sent to the manager 2026-11-29 ~22:10Z)
