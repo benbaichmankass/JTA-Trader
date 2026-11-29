@@ -32,6 +32,8 @@ routing:
   peak_memory_gb: 1.0
   est_minutes: 5
   basis: Reads only the repo checkout on a GitHub-hosted runner; no network, no secret.
+  runner_only: true
+  why_runner: Reads the repo checkout and the committed queue/results state; a Kaggle kernel has no repo checkout, so the check would return no_data.
 run:
   command:
   - python3
