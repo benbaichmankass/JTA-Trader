@@ -174,15 +174,22 @@ def test_unknown_decision_path_outranks_a_live_price_path():
 def test_module_that_cannot_emit_a_verdict_grades_not_applicable():
     """`not_applicable` (nothing to declare) is not `absent` (a choice made).
 
-    Was asserted on stale_stop until 2026-08-18, when that lever was extracted
-    to src/runtime/exit_levers.py and the pullback family gained it. Moved to
-    exit_head, which this family still genuinely lacks — it needs an
-    advisory-stage trained head that does not exist for it, so shipping the
-    plumbing would be a capability that can never fire.
+    Was asserted on stale_stop until 2026-08-18 (extracted to src/runtime/exit_levers.py; the pullback family gained it), then on
+    exit_head for the pullback family until 2026-11-29 (the pullback exit-head consumer was wired, declare-gated: Manager 29b GO on
+    RQ-20261129-a4b1-01 + a4c1-01). Now asserted on a family that genuinely lacks exit_head: fade_breakout_4h, whose module has no
+    exit-head call, so the same `not_implemented` -> NA grading is still pinned.
     """
-    r = _assess(_trade())
+    r = _assess(_trade(strategy_name="fade_breakout_4h"))
     assert r["decision_paths"]["exit_head"]["state"] == epc.NA
     assert r["decision_paths"]["exit_head"]["why"] == "not_implemented"
+
+
+def test_the_pullback_exit_head_is_implemented_but_undeclared():
+    """2026-11-29: the pullback family now implements exit_head, so with no leg declaring `exit_head_action` it grades
+    `absent / undeclared` (a choice not made), never `not_applicable`."""
+    r = _assess(_trade())
+    assert r["decision_paths"]["exit_head"]["state"] != epc.NA
+    assert r["decision_paths"]["exit_head"]["why"] == "undeclared"
 
 
 def test_the_extracted_levers_are_seen_through_the_shared_import():
