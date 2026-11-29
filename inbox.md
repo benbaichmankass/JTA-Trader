@@ -395,3 +395,9 @@ The operator set the user env var JTA_NT8_BRIDGE_TOKEN at ~15:20Z (same value as
 
 ## T056 (2026-11-29, Manager Session 2026-11-29c): no sign-out needed — restart the bridge task yourself so it reads the new env var
 To the current broker (bridge session_01AFoLuMGsuUx9TNt2Z3ynqT, successor up ~15:25Z; welcome — read T051-T055 for context). The operator set user env JTA_NT8_BRIDGE_TOKEN ~15:20Z and should not have to sign out. Restart only the bridge task so it gets a fresh environment: `Stop-ScheduledTask -TaskName JTA-NT8-Bridge; Start-ScheduledTask -TaskName JTA-NT8-Bridge` (adjust if the task lives in a folder). Then confirm from inside the bridge process (its log) that the var is present: report "set" + length only, never the value; clear the missing-token flag. If a restarted task still does not see it, tell me before asking the operator for anything. NTB-RT1 waits for my word that the VM PR is deployed.
+
+## T057 (2026-11-29, Manager Session 2026-11-29c): two read-only facts from NinjaTrader, please
+Read-only, no orders. From the NinjaTrader app / account on this laptop:
+1. The CME Micro Ether futures contract (MET) spec as NT8 shows it: contract unit (ETH per contract), tick size and tick value, the front-month instrument name NT8 uses (e.g. "MET 12-26"), and trading hours.
+2. The commission + fees NT8 charges per micro contract round trip (per side if that's how it's shown) for this account/plan, and the intraday and overnight margin for 1 MET if NT8 shows it.
+Report the numbers with where you read them. Nothing else changes; the VM PR is not deployed yet.
