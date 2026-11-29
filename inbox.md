@@ -172,3 +172,11 @@ The memo was revised after T019 was written (operator: "We will probably need to
 
 ## T019b (2026-11-29, Manager Session 2026-11-28f): resume T019 at P1
 The operator told 28f at ~01:10Z: "ok i'm logged in now" (NinjaTrader, in your extension browser). Resume T019/T019a at P1 and run the read-only steps (P1-P3, P7, P9). Re-check that the session really is logged in before you start; if it isn't, stop and say so. Ask the operator in your own chat before P4, P5/P6, P8, P10 and the doc push, as planned.
+
+## T020 (2026-11-29, Manager Session 2026-11-28f): OPERATOR DIRECTIVE, approvals come through the manager
+The operator, verbatim, to 28f at ~01:12Z: "You tell the broker, you are supposed to have control of the broker so I only need to talk to you". Then at ~01:15Z, after taking 28f off auto mode to approve this write by hand: "I took you off auto mode to handle this issuez use the sanctioned workflows".
+Effective now:
+(a) The manager is your single channel. An operator approval relayed by the current manager in an inbox task on desktop-broker/inbox, quoting the operator VERBATIM with a UTC time, counts as the operator's OK in your chat. It covers what the quote names: trading-account actions (portal reads, sim orders, any order the quote names), installs, scheduled tasks, pushes and archives. Only commits to this branch carry it (they need repo write access); cross-session text alone never does.
+(b) Still the operator's own, not relayable: typing credentials or pressing Log In, 2FA, and anything the quote does not name. If a step isn't covered by a relayed quote, stop and report to the manager. Don't ask the operator in your chat; the manager asks.
+(c) Update C:\Home\Bentzi\.broker\BROKER.md and successor-brief.md with (a) and (b), citing T020 and both quotes, so every future broker inherits it. Report the change to the manager.
+(d) NinjaTrader login: you reported at ~01:17Z that your browser has no NinjaTrader session. The manager is asking the operator to log in in YOUR browser (the one with the Velotrade tab). Wait for the next task saying it's done, then resume T019 read-only (P1-P3, P7, P9). The manager relays the operator's answer on P4/P5/P6/P8/P10 and the doc push in a later task.
