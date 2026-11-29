@@ -331,6 +331,13 @@ BASELINE_2026_10_06: dict[str, frozenset[str]] = {
     # bybit_2 + bybit_portfolio for the bybit_1 demo floor (paired exit re-test RQ-20261117-ea57-01 = TIE, keep xrp_4h). Its debt is
     # RELOCATED, not added: the same dimension on the same leg (2 real-money/mirror lines -> 1 demo line, net -1).
     "bybit_1/trend_donchian_xrp_adx25": R,
+    # 2026-11-29 LIVE-BAR PROMOTION (Tier-3 data-backed, MD-PROMOTE-S1-S2 bar.live_bar_path; operator popup ~22:12Z "Fix + auto-promote
+    # (Recommended)", relayed by Manager Session 2026-11-29d): ict_scalp_sol_15m moves bybit_1 -> bybit_2 + bybit_portfolio with the SAME
+    # debt it carried on the demo floor (a real declared entry TP; tp_revision undeclared: ict_scalp.monitor() returns no TP verdict).
+    # RELOCATED, not new: 1 demo line -> 2 real-money/mirror lines, as slv_trend_1h (11-12) and trend_donchian_xrp_adx25 (11-11) moved.
+    # exit-refinement owns declaring the revision producer.
+    "bybit_2/ict_scalp_sol_15m": R,
+    "bybit_portfolio/ict_scalp_sol_15m": R,
     # 2026-10-27 DESK-8-SHORT-HOLD-S0 (operator-approved bybit_1 Stage-1 mechanics re-roster): both carry a real
     # declared entry TP (tp_at_r 1.5, ATR-buffered SL); tp_revision is undeclared (ict_scalp.monitor() returns no
     # TP verdict; eth_15m's stale-exit is a close, not a TP move). A visible, deliberate line; exit-refinement owns it.
@@ -353,7 +360,6 @@ BASELINE_2026_10_06: dict[str, frozenset[str]] = {
     "bybit_1/htf_pullback_trend_2h": ER,
     "bybit_1/ict_scalp_5m": R,
     "bybit_1/ict_scalp_avax_5m": R,
-    "bybit_1/ict_scalp_sol_15m": R,
     "bybit_1/ict_scalp_sol_5m": R,
     "bybit_1/ict_scalp_xrp_5m": R,
     "bybit_1/sol_pullback_2h": ER,
