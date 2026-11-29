@@ -1,0 +1,103 @@
+# Authored 2026-11-29 by lane ML-PRIMARY (session_01AFoLuKc51cceFaRxxYcwzc) on Manager 29b's order (operator 08:50Z: affordability gaps are never operator questions; cheaper proxy by default). Rule registered before any run; same RULE-D1 as the QQQ record. Gates this adds or changes: none.
+id: RQ-20261129-9c1d-02
+title: 'qqq_pullback_1h''s exact long-only config on QQQM over its FULL history (2020-11-01..2026-11-13, ~6 years, bull and bear): forming-bar Stage-0 re-measure, net of the
+  harness cost stack (RULE-D1, n floor 100)'
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 1
+roadmap:
+- L-LADDER
+question: On QQQM over 2020-11-01..2026-11-13 (inception 2020-10-13), does qqq_pullback_1h's long-only config regenerate a faithful forming-bar record with net_r_oos > 0 and
+  n >= 100? (The 2021-22 bear sample is inside this window; QQQ's discovery read +65.20 R n 162 over 2019..2026.)
+why_this_matters: 'The operator''s standing rule (29b, 2026-11-29 08:50Z): an affordability gap is never an operator question; the cheaper proxy is the default route. qqq_pullback_1h
+  cannot be affordably sized on alpaca_live at QQQ''s share price; QQQM tracks the same Nasdaq-100 index at ~40% of the price (already in config/data_universe.yaml broad_us).
+  The proxy leg qqqm_pullback_1h needs its OWN Stage-0 evidence on QQQM''s history: this unit (with its sibling window unit) measures qqq_pullback_1h''s exact config on QQQM.
+  PASS on both -> a held PR adds the proxy leg for alpaca_live, the _ALPACA_PROXY_STRATEGIES entry and the mirror carrying qqq_pullback_1h.'
+power:
+  expected_n: 140
+  min_detectable_effect: 0.13
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE: QQQ long-only gave n 162 over 2019-01-01..2026-10-15 (RQ-20261124-bd30-02, ~7.8 years); ~6 years of QQQM gives ~120-140. Below the floor of 100 the unit
+    reads INDETERMINATE and the record still regenerates.'
+  feasibility:
+    source: none
+    accrual_basis: Replays Alpaca historical bars over a fixed window; nothing accrues.
+evidence_class:
+  holdout: in_sample
+  claim: edge
+run:
+  command:
+  - python3
+  - scripts/research/forming_evidence_regen.py
+  - --out
+  - '{out_dir}'
+  - --end
+  - '2026-11-13'
+  - --n-floor
+  - '100'
+  - --leg
+  - qqq_pullback_1h
+  - --cfg-set
+  - qqq_pullback_1h.side_filter="long"
+  - --proxy
+  - qqq_pullback_1h=QQQM
+  - --window
+  - 2020-11-01..2026-11-13
+  timeout_minutes: 90
+  workflow: research-script-run.yml
+  inputs:
+    research_unit: RQ-20261129-9c1d-02
+decision_rule:
+  id: RULE-RQ20261129-9C1D-02-QQQM-FULLHISTORY
+  registered_at: '2026-11-29'
+  registered_before_run: true
+  statistic: 'scripts/research/forming_evidence_regen.py --proxy qqq_pullback_1h=QQQM: Alpaca iex bars + 1Min through equity_1m_source.build for QQQM, then build_strategy_evidence
+    with qqq_pullback_1h''s config (side_filter long) and symbols overridden to QQQM; net_r_oos and n_trades_oos from the regenerated record, the harness cost stack.'
+  rule: 'Same rule as RULE-RQ20261128-fe5a-01-QQQ-REGEN (RULE-D1) on the proxy: INDETERMINATE iff not measured or the regenerated record is not faithful; if n_trades_oos <
+    100, INDETERMINATE-below-floor; else PASS iff net_r_oos > 0, FAIL otherwise. Window: 2020-11-01..2026-11-13 (the --window override; QQQM''s own history, longer than the
+    committed QQQ window). The proxy leg is admitted only if BOTH sibling units (RQ-20261129-9c1d-01 same window, RQ-20261129-9c1d-02 full QQQM history) PASS.'
+  what_it_does_not_do: 'Changes no config, roster or order, and writes no comms/strategy_evidence/ record: the regenerated proxy record lands under <out_dir>/evidence. The
+    proxy leg, its roster entry and the mirror change are a separate held PR the manager merges (data-backed Tier-3).'
+  baseline: qqq_pullback_1h's committed record (net_r_oos +7.2188, n 51, 528 days, folds 2/4), reported beside the proxy number.
+compute: cpu_light
+value:
+  bucket: own_losses
+  usd_at_stake_per_month: 300
+  confidence: 0.3
+  basis: 'stand-in: one real-money leg (slv_trend_1h) and 12 testing legs whose evidence is measured on the wrong bar; not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 3.0
+ml_consumer:
+  not_applicable: 'Not an ML unit: harness forming-bar re-measures of rule-based trend/pullback legs. No model is trained, scored or served.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+iteration:
+  subject: qqq_pullback_1h
+  subject_kind: strategy_leg
+  from_result: comms/strategy_evidence/qqq_pullback_1h.json
+  verdict_read: faithful
+  diagnosis: 'qqq_pullback_1h (testing, alpaca_paper) cannot be rostered on alpaca_live at QQQ''s price; the repo''s affordability-proxy mechanism (SPYM for SPY, IAUM for GLD)
+    applies: the same leg on QQQM.'
+  hypothesis: The same pullback config on QQQM (same index, ~40% of the price) regenerates a faithful forming-bar record with net_r_oos > 0 over the same window.
+  attempt: 2
+  due_by: '2026-12-06'
+  map_entries:
+  - research/levers/qqq_pullback_1h.yaml
+related:
+- RQ-20261128-fe5a-01
+- RQ-20261124-bd30-02
+- RQ-20261125-0838-05
+- tests/test_paper_portfolio_accounts.py::_ALPACA_PROXY_STRATEGIES
+practice_precedent: 'R5 + M10 (docs/reference/trading-and-model-practice-principles.md): rule registered before the run, net of the harness cost stack, graded once on fixed
+  in-hand windows; the same forming-bar re-measure RQ-20261113-1449-01 ran for tqqq_trend_long_1d, extended to the other daily ETF legs.'
+follow_up: On a measured verdict a session reads <out_dir>/evidence/*.json and copies the faithful records to comms/strategy_evidence/ (Tier 1); a faithful slv_trend_1h record
+  closes PI-20261113-AMML-0002. Per-leg FAILs go to the manager via AM-ML. The futures legs need a 1m-source decision.
+status: queued

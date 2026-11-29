@@ -265,7 +265,7 @@ def leg_record(row: Dict[str, Any], rec: Optional[Dict[str, Any]], err: Optional
         note = (f"forming-bar net_r_oos {net} over n {n} (committed closed-bar record: {row['committed'].get('net_r_oos')} "
                 f"over n {row['committed'].get('n_trades_oos')}); RULE-D1 -> {v.upper()}")
     return {**base, "verdict": v, "read_state": "measured", "n": n, "below_n_floor": below,
-            "population": f"{leg}: Stage-0 re-measure on the FORMING bar ({row.get('source') or 'Binance-vision 1m'}), "
+            "population": f"{leg}{(' on PROXY ' + str(row['symbol']) + ' (the leg proxied: ' + str(row['proxy_of']) + ')') if row.get('proxy_of') else ''}: Stage-0 re-measure on the FORMING bar ({row.get('source') or 'Binance-vision 1m'}), "
                           f"window read off the data {row.get('window_used')}, net of the harness cost stack",
             "measurement": {k: rec.get(k) for k in ("fidelity", "omitted_levers", "net_r_oos", "n_trades_oos", "folds",
                                                      "folds_positive", "cost_stack", "path_stats")},
@@ -292,6 +292,43 @@ def assemble(records: List[Dict[str, Any]], legs: List[str]) -> Dict[str, Any]:
             "note": why, "records": records}
 
 
+def apply_proxy_and_window(rows: List[Dict[str, Any]], proxies: List[str], window: Optional[str]) -> List[str]:
+    """Swap a leg's symbol for a cheaper PROXY and/or widen its window; return the ``--cfg-set`` items the swap needs.
+
+    The proxy row keeps the leg's committed numbers (``committed``) so the verdict still prints the full-size leg's record beside
+    it. ``plan``'s skip logic is re-run against the proxy's feed (a proxy that no source can read is skipped, said so, never
+    guessed). No config file and no committed record is touched: the proxy measurement lands only in the unit's own output."""
+    import regime_debt_matrix as rdm
+    cfg_set: List[str] = []
+    px = {}
+    for it in proxies:
+        leg, _, sym = it.partition("=")
+        if not leg or not sym:
+            raise SystemExit(f"--proxy {it!r} must be LEG=SYMBOL")
+        px[leg] = sym.strip().upper()
+    win = None
+    if window:
+        lo, _, hi = window.partition("..")
+        if not (lo and hi):
+            raise SystemExit(f"--window {window!r} must be START..END")
+        win = (lo, hi)
+    for row in rows:
+        if win and not row.get("skip"):
+            import pandas as pd
+            row.update(data_start=win[0], data_end=win[1],
+                       window_days=int((pd.Timestamp(win[1]) - pd.Timestamp(win[0])).days))
+        sym = px.get(row["leg"])
+        if sym and not row.get("skip"):
+            feed = rdm.resolve_feed(sym, row["timeframe"])
+            mode = source_mode(feed, row["timeframe"])
+            row.update(symbol=sym, feed=feed, mode=mode, proxy_of=row["symbol"])
+            if mode.startswith("skip:"):
+                row["skip"] = mode[5:]
+            else:
+                cfg_set.append(f"{row['leg']}.symbols={json.dumps([sym])}")
+    return cfg_set
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--leg", action="append", default=[])
@@ -303,6 +340,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--cfg-set", action="append", default=[], metavar="LEG.KEY=VAL",
                     help="passed through to build_strategy_evidence for that leg: regenerate the record at a CANDIDATE "
                          "config (the record then carries cfg_overrides)")
+    ap.add_argument("--proxy", action="append", default=[], metavar="LEG=SYMBOL",
+                    help="measure LEG's exact config on a cheaper PROXY symbol (QQQ -> QQQM: the same index at ~40%% of the share "
+                         "price). The leg's other params, window and rule are unchanged; the symbol and its data feed are swapped and "
+                         "the record says so (cfg_overrides.symbols). Never writes the committed record.")
+    ap.add_argument("--window", metavar="START..END",
+                    help="override the window of every leg (YYYY-MM-DD..YYYY-MM-DD): a proxy with longer history than the "
+                         "committed record's window can be read over it")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -314,6 +358,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     log = out / "regen.log"
     tmp = Path(tempfile.mkdtemp(prefix="forming_regen_"))
     rows = plan(a.leg)
+    cfg_set = list(a.cfg_set)
+    cfg_set += apply_proxy_and_window(rows, a.proxy, a.window)
     (out / "plan.json").write_text(json.dumps(rows, indent=1, default=str))
     m1_cache: Dict[str, Path] = {}
     records = []
@@ -322,7 +368,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not row.get("skip"):
             err = fetch(row, tmp, log, m1_cache, a.end)
             if err is None:
-                rec = regen(row, out, log, a.cfg_set)
+                rec = regen(row, out, log, cfg_set)
         records.append(leg_record(row, rec, err, a.n_floor))
         print(f"{row['leg']}: {records[-1]['verdict']} / {records[-1]['read_state']} -- {records[-1]['note'][:160]}", flush=True)
     shutil.rmtree(tmp, ignore_errors=True)
@@ -356,6 +402,14 @@ def _self_test() -> int:
     check("a below-floor leg does not make the unit indeterminate",
           assemble([lo, leg_record(row, ok, None, n_floor=10)], ["L", "L"])["verdict"] == "pass")
     check("all legs below the floor -> indeterminate", assemble([lo], ["L"])["verdict"] == "indeterminate")
+    rows = [{"leg": "qqq_pullback_1h", "symbol": "QQQ", "timeframe": "1h", "data_start": "2025-06-02", "data_end": "2026-11-11", "window_days": 528}]
+    cs = apply_proxy_and_window(rows, ["qqq_pullback_1h=qqqm"], "2020-11-01..2026-11-13")
+    check("proxy swaps the symbol, keeps the leg, names what it proxies",
+          rows[0]["symbol"] == "QQQM" and rows[0]["proxy_of"] == "QQQ" and rows[0]["mode"] == "us_equity_intraday")
+    check("proxy needs the leg's symbols overridden for the harness", cs == ['qqq_pullback_1h.symbols=["QQQM"]'])
+    check("window override widens the data window", rows[0]["data_start"] == "2020-11-01" and rows[0]["window_days"] > 2000)
+    check("no proxy / no window leaves the rows alone",
+          apply_proxy_and_window([{"leg": "L", "symbol": "X", "timeframe": "1h"}], [], None) == [])
     check("source_mode: futures refused", source_mode({"source": "yahoo", "ticker": "GC=F"}, "1d").startswith("skip:"))
     check("source_mode: 1h equity -> us_equity_intraday", source_mode({"source": "yahoo", "ticker": "SLV"}, "1h") == "us_equity_intraday")
     check("source_mode: 2h equity refused", source_mode({"source": "yahoo", "ticker": "SLV"}, "2h").startswith("skip:"))
