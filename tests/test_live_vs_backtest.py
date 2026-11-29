@@ -158,6 +158,39 @@ def test_config_since_finds_the_commit_that_set_the_current_fingerprint(tmp_path
     assert out["leg_gone"]["since"] is None and "not in" in out["leg_gone"]["why"]
 
 
+def test_config_since_ignores_a_noop_account_symbols_removal(tmp_path):
+    """LVB-FINGERPRINT-NOOP-CUT: ML-UNIVERSE-RULE (bd0c301419) removed the per-account account_symbols maps (derived sets
+    identical), which moved the raw fingerprint and cut ml_entry to n=12. Removing account_symbols is NOT a cut; a real
+    parameter change still is; the record fingerprint (what evidence records carry) is unchanged by the ignore."""
+    import os
+    import subprocess
+
+    import yaml
+
+    def git(*a, date=None):
+        env = {"GIT_COMMITTER_DATE": date, "GIT_AUTHOR_DATE": date} if date else {}
+        subprocess.run(["git", "-C", str(tmp_path), *a], check=True, capture_output=True,
+                       env={**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t", **env})
+    git("init", "-q")
+    cfg = tmp_path / "config/strategies.yaml"
+    cfg.parent.mkdir(parents=True)
+    steps = [("2026-11-01T00:00:00+00:00", {"leg_a": {"atr": 14, "account_symbols": {"x": ["A"]}}}),
+             ("2026-11-06T21:52:07+00:00", {"leg_a": {"atr": 20, "account_symbols": {"x": ["A"]}}}),   # a REAL change
+             ("2026-11-27T00:06:27+00:00", {"leg_a": {"atr": 20}})]                                    # map removed: no-op
+    for date, body in steps:
+        cfg.write_text(yaml.safe_dump({"strategies": body}))
+        git("add", "-A")
+        git("commit", "-q", "-m", date, date=date)
+    out = lvb.config_since(["leg_a"], tmp_path)
+    assert out["leg_a"]["state"] == "derived" and out["leg_a"]["since"] == "2026-11-06T21:52:07Z"
+    assert out["leg_a"]["cut_ignores"] == ["account_symbols"]
+    # the record fingerprint still moves with account_symbols (evidence records carry it, unchanged by this fix)
+    from build_strategy_evidence import config_fingerprint
+    assert out["leg_a"]["fingerprint"] == config_fingerprint({"atr": 20})
+    assert config_fingerprint({"atr": 20}) != config_fingerprint({"atr": 20, "account_symbols": {"x": ["A"]}})
+
+
 def test_shallow_clone_with_unknown_cut_warns_loudly():
     """2026-11-19: a shallow clone left every cut 'unknown' and the legs were read UNCUT, silently.
     The warning names the legs and the fix; a deep clone, or no unknown cut, prints nothing."""

@@ -118,6 +118,18 @@ DRAWS = 20000
 BAR_KEYS = ("entry_time", "decision_ts", "entry_ts", "ts")   # the per-trade key that names the entry/decision bar
 SEED = 20261015
 STRATEGIES_REL = "config/strategies.yaml"
+#: Keys whose presence/removal does not change what a leg trades, so a commit that only touches them is not a cut
+#: (LVB-FINGERPRINT-NOOP-CUT). ``account_symbols`` was a per-account symbol map; ML-UNIVERSE-RULE (bd0c301419, #29305)
+#: removed it and derives every account's set from its venue, with tests/test_ml_universe_rule_snapshot.py pinning
+#: 86 of 87 account x leg sets identical (the one change is claude_desk on ib_paper, paper only). The record
+#: fingerprint (build_strategy_evidence.config_fingerprint) is UNCHANGED, because evidence records carry it; only
+#: the cut walk below uses the narrower digest, and the published row names what it ignored.
+CUT_NOOP_KEYS = ("account_symbols",)
+
+
+def _cut_fingerprint(cfg: Dict[str, Any]) -> str:
+    from build_strategy_evidence import config_fingerprint
+    return config_fingerprint({k: v for k, v in (cfg or {}).items() if k not in CUT_NOOP_KEYS})
 
 
 def _strategies_at(root: Path, rev: Optional[str]) -> Optional[Dict[str, Any]]:
@@ -150,7 +162,9 @@ def config_since(legs: List[str], root: Path = REPO) -> Dict[str, Dict[str, Any]
     from build_strategy_evidence import config_fingerprint  # the digest the records carry
     cur = _strategies_at(root, None) or {}
     out = {leg: {"since": None, "state": "unknown", "why": None,
-                 "fingerprint": config_fingerprint(cur.get(leg)) if cur.get(leg) else None}
+                 "fingerprint": config_fingerprint(cur.get(leg)) if cur.get(leg) else None,
+                 "cut_fingerprint": _cut_fingerprint(cur.get(leg)) if cur.get(leg) else None,
+                 "cut_ignores": list(CUT_NOOP_KEYS)}
            for leg in legs}
     try:
         log = subprocess.run(["git", "-C", str(root), "log", "--format=%H %cI", "--", STRATEGIES_REL],
@@ -170,8 +184,8 @@ def config_since(legs: List[str], root: Path = REPO) -> Dict[str, Dict[str, Any]
         if d is None:
             break
         for leg in list(open_legs):
-            fp = config_fingerprint(d.get(leg)) if d.get(leg) else None
-            if fp == out[leg]["fingerprint"]:
+            fp = _cut_fingerprint(d.get(leg)) if d.get(leg) else None
+            if fp == out[leg]["cut_fingerprint"]:
                 out[leg]["since"] = _utc(ts)
             else:
                 out[leg]["state"] = "derived"
@@ -355,7 +369,8 @@ def run(recent: Dict[str, Any], legs: List[Any], root: Path = REPO,
                 r = check_leg(leg, key, _leg_last(payload, key, leg), root, draws=draws,
                               current_fp=cut.get("fingerprint"), block=block)
             r.update(account=acct, config_cut=cut_state, config_since=since,
-                     config_since_source=cut.get("source"), config_since_why=cut.get("why"))
+                     config_since_source=cut.get("source"), config_since_why=cut.get("why"),
+                     config_cut_ignores=cut.get("cut_ignores"))
             out.append(r)
     return out
 
