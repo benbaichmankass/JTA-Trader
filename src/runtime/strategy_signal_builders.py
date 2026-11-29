@@ -6702,7 +6702,10 @@ def claude_desk_macro_signal_builder(settings: dict) -> Dict[str, Any]:
     return _claude_desk_build(settings, "claude_desk_macro", "real_money")
 
 
-claude_desk_macro_signal_builder.monitor_unit = "claude_desk"   # the max-hold close lives in units/strategies/claude_desk
+# The alias's unit (the max-hold close lives in units/strategies/claude_desk). Table form so check_tp_doctrine's alias probe
+# (and pipeline.monitor_unit_for) resolve it like every other aliased leg.
+for _b, _mu in ((claude_desk_macro_signal_builder, "claude_desk"),):
+    _b.monitor_unit = _mu
 
 
 def _claude_desk_build(settings: dict, name: str, book: str) -> Dict[str, Any]:
