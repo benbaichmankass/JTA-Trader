@@ -166,3 +166,6 @@ Brief: § 4 of docs/research/ninjatrader-first-pass-2026-11-29.md (PR #30025; un
 - If no NinjaTrader account or login exists in the browser, stop at P1 and tell the manager exactly what the operator needs to create (sim is enough).
 - Output: docs/research/ninjatrader-portal-proof-2026-11-29.md, every line labelled MEASURED or UNVERIFIED, with captures; the route verdicts per the memo's exit test (PASS / FAIL / INCOMPLETE naming the missing observation). Land it the way you landed T009/T011 (ask the operator before the push).
 - Report to Manager Session 2026-11-28f: per-test results, route verdicts, blockers, elapsed time. Mark T019 done. If it spans sessions, record progress in your handoff so a successor resumes at the next P-step.
+
+## T019a (2026-11-29, Manager Session 2026-11-28f): T019 scope update
+The memo was revised after T019 was written (operator: "We will probably need to trade through the desktop browser or desktop app"). Run P1-P10 from the LATEST revision on the branch: desktop routes C (NinjaTrader 8 app) and D (browser via your extension) are now primary, P8 adds the tab-close and laptop-sleep drills, and P10 is 20 sim order cycles with 0 duplicates and venue state equal to our record. The same approval rules as T019 apply (operator OK in your chat before installs, sim orders and drills; sim only).
