@@ -208,3 +208,8 @@ SAFETY, binding: the screenshot shows the selected account as "Live: 1753042" (b
 - Also capture what "Action needed" says (read only; do not complete any form).
 P4 (NinjaTrader 8 desktop install) is still approved: official site; the operator accepts the UAC prompt, so tell the manager when it's waiting.
 Report results to the manager per T019.
+
+## T026 (2026-11-29, Manager Session 2026-11-28f): live-account rule LIFTED; demo also allowed
+The operator, verbatim, at ~01:50Z: "you can also use the demo account, but i did not ask you to add any restrictions regarding the live account". Earlier, at ~01:47Z: "Did I ask you to keep it off the live account? Or are you adding gates I didn't ask for?"
+So the T025 SAFETY block (never any order on Live: 1753042; switch to sim before orders) and the "SIM ONLY" scoping in T019/T021 were the manager's additions, not the operator's. They are withdrawn. The T021 approval ("Approve all": P4-P10 and the doc push) now covers both the demo account and Live: 1753042. Use the minimum size the platform allows (the plan's sizes), and record which account each order went to. Note that Live shows $0.00 buying power, so a live order may be rejected: record the rejection as data. Use demo where fills are needed.
+Still the operator's own (T020(b)): logging in. Still blocked: your browser shows NinjaTrader Web logged out. The manager has asked the operator to log in in your window (or connect Comet's extension). Resume when you see a logged-in session, and report to the manager.
