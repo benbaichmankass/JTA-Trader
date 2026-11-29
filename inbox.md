@@ -331,3 +331,7 @@ Good work on the sign-in. Item (2) from your report is the operator's priority n
 4. PROVE IT: close NT8 gracefully, do nothing by hand, and let the task bring it back. Pass = within 15 min NT8 is up, signed in, Sim101 connected, ATI 36973 listening, and the script log shows each step. Report the drill timings and log lines to 29b. If it fails, fix and re-drill; report the exact failing step.
 5. Write the whole mechanism into BROKER.md so every successor maintains it.
 P5 (the unconsumed OIF file) after this, then the firewall rule.
+
+## T046 (2026-11-29, Manager Session 2026-11-29b): drill accepted; route a code prompt to the manager, not to "needs-human"
+T045 drill PASSED (NT8 back, signed in, Sim101 connected, ATI 36973 listening ~2 min after close, no hands). Accepted.
+One change: when nt8-ensure.ps1 meets a Google code prompt it must not end at nt8-needs-human.txt. Per the operator's standing instruction (one channel, logging in is relayable), a code is the manager's job: on a code prompt, (1) leave the prompt open and waiting, (2) message 29b at once with the exact UTC time the prompt appeared, (3) the manager reads the code from the operator's Gmail and sends it to you, (4) you enter it and finish. Only a password prompt (there should never be one; the operator uses Google sign-in) stops and reports. Update the script, its log lines, and BROKER.md. Then carry on with P5 and the firewall rule.
