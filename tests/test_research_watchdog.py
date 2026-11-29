@@ -526,3 +526,16 @@ def test_fires_grades_due_now_not_the_refill_horizon():
     assert q["evidence"]["runnable"] == 14
     # direct: nothing due now but some due later is OK with the horizon named
     assert w.check_fires(0, [], NOW, TH, due_later=5)["evidence"]["due_within_refill_horizon"] == 5
+
+
+# ── collector age counts from the run's COMPLETION, not its dispatch (false alarm 11-28 23:58Z, run 46183785857) ──
+def test_collector_age_anchor_is_completion_time():
+    run = {"databaseId": 1, "createdAt": "2026-11-28T19:56:51Z", "updatedAt": "2026-11-28T23:57:03Z"}
+    assert w.run_done_at(run) == "2026-11-28T23:57:03Z"
+    now = w._ts("2026-11-28T23:58:00Z")
+    assert w._age_min(w.run_done_at(run), now) < 5          # one minute after it finished, not 241 min
+    assert w._age_min(run["createdAt"], now) > 240          # what the old anchor would have said (the false alarm)
+
+
+def test_collector_age_anchor_falls_back_to_created_at():
+    assert w.run_done_at({"databaseId": 2, "createdAt": "2026-11-28T10:00:00Z"}) == "2026-11-28T10:00:00Z"

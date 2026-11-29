@@ -1,0 +1,233 @@
+{
+  "verdict": "fail",
+  "read_state": "measured",
+  "population": "ief_pullback_1d: 47 trades in the baseline arm 'A' on GLD 1d candles 2019-08-19 00:00:00+00:00 .. 2026-11-27 00:00:00+00:00, net of fee+slippage+funding (the harness's venue-aware stack); arms ['A']",
+  "n": 47,
+  "measurement": {
+    "leg": "ief_pullback_1d",
+    "label": "stage0_no_edge",
+    "grade": {
+      "verdict": "fail",
+      "label": "stage0_no_edge",
+      "boundary": "2025-08-25 00:00:00+00:00",
+      "end": "2026-11-27 00:00:00+00:00",
+      "discovery": {
+        "n": 39,
+        "net_r": 1.1602,
+        "expectancy_r": 0.0297,
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2019-08-19 00:00:00+00:00",
+            "end": "2021-02-18 12:00:00+00:00",
+            "trades": 9,
+            "net_r": 1.6161
+          },
+          {
+            "fold": 2,
+            "start": "2021-02-18 12:00:00+00:00",
+            "end": "2022-08-22 00:00:00+00:00",
+            "trades": 7,
+            "net_r": -2.6881
+          },
+          {
+            "fold": 3,
+            "start": "2022-08-22 00:00:00+00:00",
+            "end": "2024-02-22 12:00:00+00:00",
+            "trades": 13,
+            "net_r": -2.1729
+          },
+          {
+            "fold": 4,
+            "start": "2024-02-22 12:00:00+00:00",
+            "end": "2025-08-25 00:00:00+00:00",
+            "trades": 10,
+            "net_r": 4.4051
+          }
+        ],
+        "folds_positive": 2
+      },
+      "holdout": {
+        "n": 7,
+        "net_r": 6.7253,
+        "expectancy_r": 0.9608
+      },
+      "ci_z": null,
+      "discovery_ci_lower_r_per_trade": null,
+      "n_floor": 39,
+      "fold_majority": 3,
+      "n_folds": 4,
+      "holdout_min_n": 25,
+      "n_straddling_boundary": 1,
+      "control": null,
+      "why": "2/4 folds positive < 3"
+    },
+    "arms": {
+      "A": {
+        "reach_ge_6r": 0.0,
+        "n": 47,
+        "net_r": 6.8668,
+        "net_r_fee_only": 7.6732,
+        "max_drawdown_r": 6.6607,
+        "by_outcome": {
+          "trail_stop": 23,
+          "stop": 16,
+          "take_profit": 8
+        },
+        "mean_bars_held": 19.447,
+        "net_r_per_capital_day": 0.0075,
+        "cost_stack": {
+          "fee_bps_roundtrip": 0.0,
+          "slippage_bps_roundtrip": 5.0,
+          "funding_bps_per_window": 0.0
+        },
+        "params": {
+          "trend_lookback": 30,
+          "pullback_lookback": 10,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 2.5,
+          "trail_mult": 5.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2019-08-19 00:00:00+00:00",
+        "data_end": "2026-11-27 00:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2019-08-19 00:00:00+00:00",
+            "end": "2021-02-18 12:00:00+00:00",
+            "trades": 9,
+            "net_r": 1.6161
+          },
+          {
+            "fold": 2,
+            "start": "2021-02-18 12:00:00+00:00",
+            "end": "2022-08-22 00:00:00+00:00",
+            "trades": 7,
+            "net_r": -2.6881
+          },
+          {
+            "fold": 3,
+            "start": "2022-08-22 00:00:00+00:00",
+            "end": "2024-02-22 12:00:00+00:00",
+            "trades": 13,
+            "net_r": -2.1729
+          },
+          {
+            "fold": 4,
+            "start": "2024-02-22 12:00:00+00:00",
+            "end": "2025-08-25 00:00:00+00:00",
+            "trades": 11,
+            "net_r": 3.3866
+          }
+        ],
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "30",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "GLD",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.5",
+          "--trail-mult",
+          "5.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "0.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-228c-01/46204474473/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-228c-01/46204474473/arms/A__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "2.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "3.5"
+        ]
+      }
+    },
+    "window": {
+      "start": null,
+      "end": null,
+      "fetch_days": 1830,
+      "feed": {
+        "source": "yahoo",
+        "ticker": "GLD",
+        "interval": "1d",
+        "resample": "1d"
+      },
+      "fold_edges": [
+        "2019-08-19 00:00:00+00:00",
+        "2021-02-18 12:00:00+00:00",
+        "2022-08-22 00:00:00+00:00",
+        "2024-02-22 12:00:00+00:00",
+        "2025-08-25 00:00:00+00:00"
+      ]
+    },
+    "argv": {
+      "A": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "30",
+          "--pullback-lookback",
+          "10",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "GLD",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.5",
+          "--trail-mult",
+          "5.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "0.0",
+          "--emit-trades",
+          "comms/research/RQ-20261128-228c-01/46204474473/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261128-228c-01/46204474473/arms/A__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "2.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "3.5"
+        ],
+        "cfg_set": {},
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      }
+    }
+  },
+  "note": "FAIL / stage0_no_edge: 2/4 folds positive < 3"
+}

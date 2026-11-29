@@ -1,0 +1,7 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "unvouchable_paths",
+  "hold_text": "Five re-armed units never redispatched: dispatch_queue honours `rearmed_at` for a cadence-once unit only when last_dispatched_at is null (dispatch_queue.py ~519: `if not last and _ra ...`), and my re-arms (d8e1-01, 9d4b-01, c7e5-02, a1e0-02, 7e69-03) left the stamp set, so the dry run says 'cadence=once and it ran at ...'. This nulls last_dispatched_at on those five (a1e0-02 also status done -> queued); rearmed_at and the amendments stay. Dry run after: a1e0-02, c7e5-02, 9d4b-01, 7e69-03 would_dispatch; d8e1-01 deferred to the trainer idle window (03:00Z). Queue files only. Revert: git revert.",
+  "why": "The fixes for these units landed hours ago but nothing re-ran them; the working re-arm form is last_dispatched_at: null (as e2c0-02 uses)."
+}
