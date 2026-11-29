@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "as_of": "2026-11-29T07:15:49Z",
+ "as_of": "2026-11-29T08:05:01Z",
  "producer": "scripts/research/research_slo.py",
  "config": "scripts/research/research_slo.yaml",
  "counts": {
@@ -12,18 +12,19 @@
   {
    "slo": "survivors_per_month",
    "state": "ok",
-   "value": 44,
+   "value": 45,
    "op": ">=",
    "threshold": 1,
    "what": "survivors = graded registered-rule PASSes on HELD-OUT data with an EDGE claim (operator 2026-11-04) whose graded result landed in the last 30 d, EXCLUDING a pass whose grading.confirmation is present and not 'confirmed' (its own held-out read failed: not_replicated / underpowered; ML deep audit 2026-11-12 s2.2), distinct (a holdout re-run whose parent discovery is counted is not counted again); held-out class from structured unit fields only. Evidence (report-only, no gate) splits by_subject new / lever / revalidation / unknown (evidence_class.subject, or the m20 lever family) and prints converted = survivors cited under config/ or comms/strategy_evidence/ (reached a roster or config change). The ledger proxy (Stage-0 AND DSR>0.95 AND BHY>0) is shown in the evidence, not alerted on",
    "diagnostic": false,
    "evidence": {
-    "held_out_edge": 53,
-    "held_out_edge_distinct": 44,
+    "held_out_edge": 54,
+    "held_out_edge_distinct": 45,
     "held_out_edge_ids": [
      "RQ-20261009-002",
      "RQ-20261009-004",
      "RQ-20261029-013",
+     "RQ-20261029-015",
      "RQ-20261030-028",
      "RQ-20261030-034",
      "RQ-20261031-005",
@@ -71,7 +72,7 @@
      "not_replicated": 7
     },
     "by_subject": {
-     "lever": 14,
+     "lever": 15,
      "new": 2,
      "revalidation": 7,
      "unknown": 21
@@ -81,6 +82,7 @@
       "RQ-20261009-002",
       "RQ-20261009-004",
       "RQ-20261029-013",
+      "RQ-20261029-015",
       "RQ-20261030-028",
       "RQ-20261030-034",
       "RQ-20261031-005",
@@ -130,7 +132,7 @@
       "RQ-20261128-f4d8-02"
      ]
     },
-    "converted": "7/44",
+    "converted": "7/45",
     "converted_ids": [
      "RQ-20261101-383f-01",
      "RQ-20261101-78fc-18",
@@ -142,27 +144,27 @@
     ],
     "converted_basis": "survivor id (or its confirmation parent's id) cited in a file under config/ or comms/strategy_evidence/ -- the pass reached a roster or config change",
     "held_out_model_quality": 33,
-    "registered_passes": 459,
-    "graded_in_window": 1791,
+    "registered_passes": 460,
+    "graded_in_window": 1793,
     "unknown_holdout": 229,
     "by_holdout": {
      "unknown": 229,
-     "holdout_window": 49,
+     "holdout_window": 50,
      "none": 44,
      "in_sample": 100,
      "walk_forward": 37
     },
     "by_claim_held_out": {
-     "edge": 53,
+     "edge": 54,
      "model_quality": 33
     },
     "by_source": {
      "unknown": 220,
-     "explicit": 184,
+     "explicit": 185,
      "inferred": 55
     },
     "window_keyed_on": {
-     "result_date": 458,
+     "result_date": 459,
      "graded_at_fallback": 1
     },
     "window_days": 30,
@@ -179,14 +181,14 @@
   {
    "slo": "trials_per_survivor",
    "state": "ok",
-   "value": 60.0,
+   "value": 58.7,
    "op": "<=",
    "threshold": 500,
    "what": "configs tried in the last 30 d (trial-ledger growth newest - base, scaled to 30 d) / max(survivors_per_month, 1) -- zero survivors is divided by 1 and the evidence says zero_survivor_floor",
    "diagnostic": false,
    "evidence": {
     "trials_30d": 2641.3,
-    "survivors_30d": 44,
+    "survivors_30d": 45,
     "zero_survivor_floor": false,
     "trials_cumulative": 5189,
     "ledger": "46074473416",
@@ -200,18 +202,19 @@
   {
    "slo": "heldout_registered_passes_30d",
    "state": "ok",
-   "value": 86,
+   "value": 87,
    "op": ">=",
    "threshold": 1,
    "what": "graded registered-rule PASSes on HELD-OUT data whose graded result landed in the last 30 d, ALL claims (edge + model_quality + other; row RESEARCH-SLO-HELDOUT-SURVIVORS). Held-out class comes from structured unit fields only (evidence_class, or ml_bakeoff / kind inferred); passes with no class are shown as unknown_holdout and NOT counted. DIAGNOSTIC: the edge-claim subset is survivors_per_month (Gates this adds or changes: none).",
    "diagnostic": true,
    "evidence": {
-    "held_out_edge": 53,
-    "held_out_edge_distinct": 44,
+    "held_out_edge": 54,
+    "held_out_edge_distinct": 45,
     "held_out_edge_ids": [
      "RQ-20261009-002",
      "RQ-20261009-004",
      "RQ-20261029-013",
+     "RQ-20261029-015",
      "RQ-20261030-028",
      "RQ-20261030-034",
      "RQ-20261031-005",
@@ -259,7 +262,7 @@
      "not_replicated": 7
     },
     "by_subject": {
-     "lever": 14,
+     "lever": 15,
      "new": 2,
      "revalidation": 7,
      "unknown": 21
@@ -269,6 +272,7 @@
       "RQ-20261009-002",
       "RQ-20261009-004",
       "RQ-20261029-013",
+      "RQ-20261029-015",
       "RQ-20261030-028",
       "RQ-20261030-034",
       "RQ-20261031-005",
@@ -318,7 +322,7 @@
       "RQ-20261128-f4d8-02"
      ]
     },
-    "converted": "7/44",
+    "converted": "7/45",
     "converted_ids": [
      "RQ-20261101-383f-01",
      "RQ-20261101-78fc-18",
@@ -330,27 +334,27 @@
     ],
     "converted_basis": "survivor id (or its confirmation parent's id) cited in a file under config/ or comms/strategy_evidence/ -- the pass reached a roster or config change",
     "held_out_model_quality": 33,
-    "registered_passes": 459,
-    "graded_in_window": 1791,
+    "registered_passes": 460,
+    "graded_in_window": 1793,
     "unknown_holdout": 229,
     "by_holdout": {
      "unknown": 229,
-     "holdout_window": 49,
+     "holdout_window": 50,
      "none": 44,
      "in_sample": 100,
      "walk_forward": 37
     },
     "by_claim_held_out": {
-     "edge": 53,
+     "edge": 54,
      "model_quality": 33
     },
     "by_source": {
      "unknown": 220,
-     "explicit": 184,
+     "explicit": 185,
      "inferred": 55
     },
     "window_keyed_on": {
-     "result_date": 458,
+     "result_date": 459,
      "graded_at_fallback": 1
     },
     "window_days": 30,
@@ -362,13 +366,13 @@
   {
    "slo": "runnable_floor",
    "state": "breach",
-   "value": 38,
+   "value": 36,
    "op": ">=",
-   "threshold": 98,
+   "threshold": 96,
    "what": "runnable units >= the computed floor (queue_throughput.computed_floor: max(25, ceil(fired_24h x 19/24)))",
    "diagnostic": true,
    "evidence": {
-    "fired_24h_stamps": 123,
+    "fired_24h_stamps": 121,
     "queued": 285,
     "basis": "queue_replenish.runnable(); floor = queue_throughput.computed_floor(fired_24h)",
     "read_state": "measured"
@@ -377,13 +381,13 @@
   {
    "slo": "fires_24h",
    "state": "ok",
-   "value": 156,
+   "value": 157,
    "op": ">=",
    "threshold": 24,
    "what": "units fired in the last 24 h (sum of `dispatched` over comms/research/utilization/ records)",
    "diagnostic": true,
    "evidence": {
-    "dispatch_runs_24h": 76,
+    "dispatch_runs_24h": 78,
     "basis": "sum(len(dispatched)) over comms/research/utilization records in 24 h",
     "read_state": "measured"
    }
@@ -391,7 +395,7 @@
   {
    "slo": "lands_24h",
    "state": "ok",
-   "value": 222,
+   "value": 223,
    "op": ">=",
    "threshold": 12,
    "what": "result rows landed in the last 24 h whose read_state is a verdict (not producer_failed / no_data)",
@@ -414,7 +418,7 @@
    "diagnostic": false,
    "evidence": {
     "producer_failed_rows": 23,
-    "rows_24h": 249,
+    "rows_24h": 250,
     "basis": "producer_failed rows / all rows landed in 24 h",
     "read_state": "measured"
    }
@@ -430,8 +434,8 @@
    "evidence": {
     "p50": 0.0,
     "p90": 1.0,
-    "n": 575,
-    "ungraded_fresh": 60,
+    "n": 584,
+    "ungraded_fresh": 53,
     "basis": "whole days (graded_at is a date); units whose newest result landed in 7 d, newest result -> grading on or after it",
     "read_state": "measured"
    }
@@ -447,8 +451,8 @@
    "evidence": {
     "p50": 0.0,
     "p90": 1.0,
-    "n": 575,
-    "ungraded_fresh": 60,
+    "n": 584,
+    "ungraded_fresh": 53,
     "basis": "whole days (graded_at is a date); units whose newest result landed in 7 d, newest result -> grading on or after it",
     "read_state": "measured"
    }
@@ -456,18 +460,18 @@
   {
    "slo": "undispositioned_24h",
    "state": "breach",
-   "value": 33,
+   "value": 35,
    "op": "<=",
    "threshold": 5,
    "what": "units with a landed result older than 24 h and no verdict / no owned needs_review (result_disposition_check findings)",
    "diagnostic": true,
    "evidence": {
     "counts": {
-     "graded": 2750,
+     "graded": 2748,
      "in_grace": 12,
      "legacy_prose": 132,
      "needs_review": 62,
-     "needs_review_unowned": 11,
+     "needs_review_unowned": 13,
      "non_verdict_only": 3,
      "retired": 13,
      "ungraded": 22
@@ -545,16 +549,16 @@
       "ratio": 0.18
      },
      "live_strategy": {
-      "fires": 420,
-      "share": 0.66,
+      "fires": 422,
+      "share": 0.661,
       "weight_share": 0.182,
-      "ratio": 3.63
+      "ratio": 3.64
      },
      "ml_health": {
       "fires": 102,
       "share": 0.16,
       "weight_share": 0.136,
-      "ratio": 1.18
+      "ratio": 1.17
      },
      "new_strategy_prop": {
       "fires": 9,
@@ -581,7 +585,7 @@
       "ratio": 0.0
      }
     },
-    "fires_themed": 636,
+    "fires_themed": 638,
     "fires_untheme_or_unknown": 0,
     "basis": "7 d of utilization `dispatched` ids joined to unit theme vs THEMES.yaml weight share",
     "read_state": "measured"
@@ -616,13 +620,13 @@
   {
    "slo": "dispatcher_age_h",
    "state": "ok",
-   "value": 0.44,
+   "value": 0.53,
    "op": "<=",
    "threshold": 3,
    "what": "hours since the newest dispatcher utilization record on main (one per dispatch cycle that ran; lands ~1 h late)",
    "diagnostic": true,
    "evidence": {
-    "newest": "2026-11-29T06:49:29.505747+00:00",
+    "newest": "2026-11-29T07:33:29.089340+00:00",
     "basis": "newest utilization record generated_at",
     "read_state": "measured"
    }
@@ -630,13 +634,13 @@
   {
    "slo": "collector_age_h",
    "state": "ok",
-   "value": 0.16,
+   "value": 0.18,
    "op": "<=",
    "threshold": 6,
    "what": "hours since the newest commit on main touching research/results/ (a result landed)",
    "diagnostic": true,
    "evidence": {
-    "newest": "2026-11-29T07:06:21+00:00",
+    "newest": "2026-11-29T07:54:17+00:00",
     "basis": "git log -1 -- research/results (commit time)",
     "read_state": "measured"
    }
@@ -644,13 +648,13 @@
   {
    "slo": "grader_age_h",
    "state": "ok",
-   "value": 5.27,
+   "value": 0.04,
    "op": "<=",
    "threshold": 14,
    "what": "hours since the last SUCCESSFUL research-queue-grade.yml run (GitHub; could_not_look without a token)",
    "diagnostic": true,
    "evidence": {
-    "newest": "2026-11-29T01:59:20+00:00",
+    "newest": "2026-11-29T08:02:37+00:00",
     "basis": "last successful research-queue-grade.yml run",
     "read_state": "measured"
    }
@@ -658,7 +662,7 @@
   {
    "slo": "research_ops_age_h",
    "state": "breach",
-   "value": 40.1,
+   "value": 40.92,
    "op": "<=",
    "threshold": 26,
    "what": "hours since the newest research-ops pass record (comms/research/ops/*.json finished_at); the pass runs ONCE a day at 14:47Z",
@@ -782,6 +786,24 @@
   },
   {
    "at": "2026-11-29T07:15:49Z",
+   "counts": {
+    "ok": 14,
+    "breach": 6,
+    "could_not_look": 0
+   },
+   "not_ok": [
+    "runnable_floor",
+    "undispositioned_24h",
+    "authoring_supply_ratio_7d",
+    "theme_share_min_ratio",
+    "blocked_over_age",
+    "research_ops_age_h"
+   ],
+   "alert": null,
+   "delivered": null
+  },
+  {
+   "at": "2026-11-29T08:05:01Z",
    "counts": {
     "ok": 14,
     "breach": 6,
