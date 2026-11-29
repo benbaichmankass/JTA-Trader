@@ -859,7 +859,12 @@ def _stamp(path: Path, when: datetime) -> Optional[str]:
                 break
         else:
             lines.append(line)
-        path.write_text("\n".join(lines) + "\n")
+        # Everything but the stamp stays byte-for-byte, INCLUDING the end of file: a unit whose last line has no trailing newline
+        # (a re-armed unit ends on `rearmed_at:`) must not gain one, or the stamp PR rewrites that last line and pr-landing R5
+        # refuses it as "changes a line other than last_dispatched_at" (RQ-20261128-e2c0-02 / e618-01, PR #30086, 2026-11-29).
+        # Appending a NEW stamp line to such a file necessarily ends the old last line, so that case keeps the final newline.
+        keep_eof = text.endswith("\n") or not any(l.startswith("last_dispatched_at:") for l in text.splitlines())
+        path.write_text("\n".join(lines) + ("\n" if keep_eof else ""))
 
         # Read back and CHECK, rather than trusting the edit: the value must
         # parse to what we meant to write. A targeted text edit can produce a
