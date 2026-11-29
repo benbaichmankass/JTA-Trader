@@ -401,3 +401,9 @@ Read-only, no orders. From the NinjaTrader app / account on this laptop:
 1. The CME Micro Ether futures contract (MET) spec as NT8 shows it: contract unit (ETH per contract), tick size and tick value, the front-month instrument name NT8 uses (e.g. "MET 12-26"), and trading hours.
 2. The commission + fees NT8 charges per micro contract round trip (per side if that's how it's shown) for this account/plan, and the intraday and overnight margin for 1 MET if NT8 shows it.
 Report the numbers with where you read them. Nothing else changes; the VM PR is not deployed yet.
+
+## T058 (2026-11-29, Manager Session 2026-11-29c): VM bridge merged (#30293, 17:34Z); deploy in progress; test ids NTBRT1 / NTBRT2
+The VM side merged as 7d193e5; the deploy + token sync are running (I'll confirm). Your nt8-bridge.ps1 will start getting 200s instead of 404 once it's live. Expected test orders from the VM, all Sim101:
+- NTBRT1 (plumbing run, before the CME open): a bracket whose entry id is NTBRT1-E, MES 12-26 BUY 1 LIMIT 5000 (far below market), with stop/target legs released only after FILLED. With CME closed NT8 rejects it ("no market data"): post SENT then REJECTED as usual. That is the expected PASS for this run.
+- NTBRT2 (real run, after 23:05Z): same shape; expect WORKING, then a CANCEL for NTBRT2-E → post CANCELLED.
+Process them like any other request (dedupe by id, Sim101 only). Report each event's timestamp to me afterwards.
