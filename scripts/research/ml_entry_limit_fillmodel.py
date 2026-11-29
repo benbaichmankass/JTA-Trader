@@ -122,7 +122,7 @@ class PrintStore:
         return _merge_prints(parts) if len(parts) > 1 else parts[0]
 
 
-def limit_outcome(ka: dict, idx: int, side: int, lim: float, jf: int, lw: int, slip_bps: float, fund_bps: float) -> tuple[float, float, float, int]:
+def limit_outcome(ka: dict, idx: int, side: int, lim: float, jf: int, slip_bps: float, fund_bps: float) -> tuple[float, float, float, int]:
     """The filled branch of ``lim_labels`` for ONE decision: limit ``lim`` filled on bar idx+jf. Returns (net, gross, cost, reason)."""
     H = M.HORIZON_H
     fb = idx + jf
@@ -169,7 +169,7 @@ def replay_decision(ka: dict, prints_for, idx: int, side: int, kappas=KAPPAS, k_
             out[kap] = {"filled": False, "net": 0.0}
             continue
         jf = int(min(lw, max(1, np.floor((tf - T) / 3600.0) + 1)))
-        net, g, c, rs = limit_outcome(ka, idx, side, lim, jf, lw, slip_bps, fund_bps)
+        net, g, c, rs = limit_outcome(ka, idx, side, lim, jf, slip_bps, fund_bps)
         out[kap] = {"filled": True, "net": net, "reason": rs}
     return out
 
@@ -309,7 +309,7 @@ def _self_test() -> int:
     N = 200
     px = np.full(N, 100.0)
     ka = {"o": px.copy(), "h": px + 0.1, "lo": px - 0.1, "c": px.copy(), "atr": np.full(N, 1.0), "t_ns": (np.arange(N) * 3600 * 10**9).astype("int64")}
-    net, gross, cst, rs = limit_outcome(ka, 10, 1, 99.5, 1, 4, 3.0, 1.0)
+    net, gross, cst, rs = limit_outcome(ka, 10, 1, 99.5, 1, 3.0, 1.0)
     check("limit_outcome: flat path ends on the time exit (reason 0), gross = (100 - 99.5) / (SL x ATR) and cost > 0",
           rs == 0 and abs(gross - 0.5 / FA.SL_XWIDE) < 1e-9 and cst > 0 and abs(net - (gross - cst)) < 1e-12)
     # parse_sized_fast == parse_sized on a day with an RPI print and unsorted rows
@@ -322,7 +322,7 @@ def _self_test() -> int:
     # PrintStore: a missing day is an error (-> unreadable), never an empty print set; the cache file is removed
     import tempfile
     with tempfile.TemporaryDirectory() as td:
-        def fake(sym, d, cache):
+        def fake(*_args):
             raise RuntimeError("404")
         st = PrintStore(Path(td), fetch=fake)
         try:
