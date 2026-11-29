@@ -413,7 +413,7 @@ dispatches to `src/units/accounts/alpaca_client.py::AlpacaClient`
 `ALPACA_ENV=live`). The `alpaca_paper` account went **live-on-paper 2026-06-11**
 (operator-approved): `spy_trend_long_1d` / `qqq_trend_long_1d` /
 `gld_pullback_1d` execute paper bracket orders during the US session
-(builders gate on `market_hours.is_market_open("us_equity")`).
+(builders gate on `market_hours.is_market_open("us_equity")`). **NinjaTrader 8** (NT8-VM-BRIDGE-AND-GOLIVE-LIST, 2026-11-29, PROPOSED, both accounts dry_run): a `ninjatrader` branch QUEUES the bracket in `src/units/accounts/nt8/bridge_store.py` (entry, then OCO STOP+LIMIT released on the entry's FILLED read-back); NT8 runs on the operator's laptop, which pulls `GET /api/bot/nt8/requests` and posts read-backs to `POST /api/bot/nt8/results` (`X-NT8-Bridge-Token`). Design: `docs/research/nt8-vm-bridge-design-2026-11-29.md`.
 The real-money `alpaca_live` account (its own `ALPACA_API_KEY_ID_LIVE`/
 `ALPACA_API_SECRET_KEY_LIVE` pair + `alpaca_env: live`) went **live
 2026-06-25→26** (operator-approved; the host-routing bug where `alpaca_env`
