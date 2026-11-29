@@ -1,0 +1,162 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261129T0408Z-pkg-0d7ba49ac8f84ca9",
+ "reviewed_at": "2026-11-29T04:14:00Z",
+ "order_package_id": "pkg-0d7ba49ac8f84ca9",
+ "trade_id": null,
+ "leg": "ml_entry",
+ "accounts": [
+  "velotrade_1",
+  "tradeify_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-11-29T04:00:00+00:00",
+  "l0_snapshot_at": "2026-11-29T04:08:08.620610+00:00"
+ },
+ "info_cutoff_at": "2026-11-29T04:08:38Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 4,
+  "giveback_r": 0.2493,
+  "open_r": 0.1874,
+  "peak_provenance": "estimated",
+  "peak_r": 0.4367,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1659.587142857143,
+  "tp": 1617.0942857142854
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 3,
+  "giveback_r": 0.2493,
+  "open_r": 0.1874,
+  "peak_r": 0.4367,
+  "r_to_stop": 0.8566,
+  "r_to_target": 1.2023
+ },
+ "mechanics": {
+  "evidence": "order_packages status=emitted close_reason=prop_ticket_emitted; package sl 1659.587142857143 / tp 1617.0942857142854 agree with every readable account",
+  "per_account": {
+   "tradeify_1": {
+    "by_design": null,
+    "evidence": null,
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "evidence": null,
+    "level_only": false,
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 295,
+   "mean_r": -0.1496,
+   "sd_r": 1.1216,
+   "worst_r": -1.2043,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 295,
+   "mean_r": -0.1184,
+   "sd_r": 0.3472,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 295,
+   "mean_r": -0.1152,
+   "sd_r": 0.4904,
+   "worst_r": -2.1344,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261129T0408Z-pkg-0d7ba49ac8f84ca9.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "No post-fill bar has closed (since_entry null), so peak 0.44R / giveback 0.25R are unmeasured and cannot justify an action. Both brackets are real and sit where the view wants them: SL 1659.59 is above the 1h swing high 1649.5/1656.7 (about 0.86R away), TP 1617.09 is below the 1633.36 4h low (1.2R away). Table: hold mean -0.15R n=295 vs tighten atr:1.0 -0.12R, SE of the difference ~0.07R, and tighten worst -2.13R is worse than hold -1.20R, so the tail tie-break does not fire. The leg's recent live run is poor (74 closes -13.9R, 4th percentile of backtest) and the book is 8 correlated shorts, but those argue for size, not for an exit on a 0.19R trade the strategy's own bracket manages; no previous review to continue."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry_unmeasured: no bar opened since fill; peak_r/giveback not used (brief step 0)",
+  "judgement: hold n=295 mean -0.15R measured on extend-only exit corpus; does not model the structure SL",
+  "book: 8 other correlated open crypto shorts (2 ETH, 3 SOL, 2 BTC, 1 XRP); one bet",
+  "live_vs_backtest: BELOW_BACKTEST realMoney 74 closes live -13.85R, 4.1th pctile",
+  "missing_input: regime.atr_now_over_entry, regime.cell_entry, context.funding",
+  "regime: 1h trending ADX 38, 4h transitional ADX 21"
+ ],
+ "account_reads": [
+  {
+   "account_id": "tradeify_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "hold: no change to apply; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "hold: no change to apply; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": null,
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (live-review lane)",
+ "session": "session_01AFoLuLsLJdsDxCsKv1uCWK",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "cf336e8743012652e4c8a0255ac5a0fade586bd6ad8aa8990c9a3ec5f6550b97",
+ "forecast": {
+  "thesis": "4h is transitional with the 1633/1632 lows defended twice and the 1h range 1637-1650 is compressing; I expect a grind down to retest the 1633 low and a break toward the 1617 target is less likely than a bounce, so the hold rides on the bracket rather than a strong lean.",
+  "direction": "with_trade",
+  "target_px": 1633.36,
+  "p_target": 0.45,
+  "invalidation_px": 1649.51,
+  "horizon_bars": 8,
+  "timeframe": "1h",
+  "evidence": [
+   "chart.swings: 1h lows 1636.8/1636.96, highs 1649.51",
+   "chart.htf: 4h transitional, lows 1633.36/1632.52",
+   "exit_plan: sl 1659.59 tp 1617.09",
+   "book: 8 correlated shorts"
+  ]
+ }
+}
