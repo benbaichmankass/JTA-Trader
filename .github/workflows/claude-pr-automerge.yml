@@ -712,11 +712,18 @@ jobs:
             for (let i = 0; i < 16; i++) {
               await new Promise(r => setTimeout(r, 30000));
               const checks = (await github.rest.checks.listForRef({ owner, repo, ref: sha, per_page: 100 })).data.check_runs || [];
-              const pending = checks.filter(c => c.status !== 'completed');
+              // POLL-COUNTS-ITSELF-PENDING (AUTOMERGE-POLL-COUNTS-ITSELF-PENDING, 2026-11-29): this job's OWN run
+              // is in_progress for the whole poll, so counting it as pending meant `!pending.length` could never
+              // hold (#30110, #30193: "4 checks, 1 pending" for 8 min with guards/pytest all done). The self job
+              // is excluded BY NAME from the pending count AND from the "a real check is attached" truthiness
+              // (same SELF_JOB rule as scripts/ci/automerge_arming.py), so a PR with ONLY this run still never merges.
+              const SELF_JOB = 'open-and-automerge';
+              const real = checks.filter(c => c.name !== SELF_JOB);
+              const pending = real.filter(c => c.status !== 'completed');
               const failed = checks.filter(c => c.conclusion && !['success','neutral','skipped'].includes(c.conclusion));
-              core.notice(`poll ${i}: ${checks.length} checks, ${pending.length} pending, ${failed.length} failed`);
+              core.notice(`poll ${i}: ${checks.length} checks (${real.length} real), ${pending.length} pending, ${failed.length} failed`);
               if (failed.length) { core.setFailed(`checks failed: ${failed.map(c=>c.name).join(', ')}`); return; }
-              if (checks.length && !pending.length) {
+              if (real.length && !pending.length) {
                 // RE-READ EVERYTHING AT THE CURRENT HEAD before merging (#17038,
                 // 2026-10-08: a hold + deleted request + disabled auto-merge were
                 // all ignored because only arm-time state had been checked).
