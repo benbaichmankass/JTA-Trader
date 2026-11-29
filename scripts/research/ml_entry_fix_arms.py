@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -179,6 +179,33 @@ XS_K = 5
 ABSTAIN_ARMS = ("abstain_state",)
 ABSTAIN_STATE = ["btc_ret24", "btc_vol24", "btc_ret168", "btc_vol_pct90d", "breadth_up24"]
 ABSTAIN_RULE = dict(META_RULE, id="RULE-ML-ENTRY-V2A-20261129", min_t=2.39)
+
+
+#: ML-ENTRY-REDESIGN v2 arm V2-B (docs/research/ml-entry-redesign-v2-2026-11-29.md): FAMILY ONLY. The registered recipe's target (per-side
+#: bracket net R), features, tau policy and sequencing are unchanged; LightGBM is replaced by a small MLP (2 x 64, weight decay, fixed
+#: 60 epochs, no early stop so nothing is tuned on a fold) on per-bar cross-sectionally rank-gaussianised features. Graded vs the registered
+#: recipe refit per fold ("base") and vs a PLACEBO control: the same MLP fit on train labels shuffled across rows (what an MLP that
+#: learns nothing from these features would earn through the same policy). Sidak k = 3 graded v2 arms => t >= 2.39.
+MLP_ARMS = ("mlp_rank",)
+MLP_RULE = dict(META_RULE, id="RULE-ML-ENTRY-V2B-20261129", min_t=2.39)
+
+
+def mlp_predict(train: pd.DataFrame, test: pd.DataFrame, placebo_seed: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """(p_long, p_short): MLP-predicted net R per side from rank-gaussianised features, fit on train rows only. placebo_seed: shuffle the
+    train labels across rows first (the control)."""
+    from sklearn.neural_network import MLPRegressor  # noqa: PLC0415
+    feats = list(M.FEATURES)
+    xtr, xte = _xs_rank_gauss(train, feats), _xs_rank_gauss(test, feats)
+    out = []
+    for side in ("long", "short"):
+        y = train[f"net_{side}"].to_numpy(float)
+        if placebo_seed is not None:
+            y = np.random.default_rng(placebo_seed).permutation(y)
+        m = MLPRegressor(hidden_layer_sizes=(64, 64), alpha=1e-3, learning_rate_init=1e-3, max_iter=60, batch_size=512,
+                         early_stopping=False, random_state=SEED, shuffle=True)
+        m.fit(xtr.to_numpy(), y)
+        out.append(m.predict(xte.to_numpy()))
+    return out[0], out[1]
 
 
 def abstain_scores(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
@@ -845,6 +872,12 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
                                        for r in (rng.random(len(take)) < rate for _ in range(DRAWS))], ignore_index=True)
             info |= {"take_rate": rate, "rule_long_share": float(side_te.mean()), "take_threshold": float(thr),
                      "proba_max": float(np.max(proba)) if len(proba) else None, "proba_median": float(np.median(proba)) if len(proba) else None}
+        elif arm in MLP_ARMS:
+            ml_l, ml_s = mlp_predict(train, test)
+            tk["arm"] = seq.run(ml_l, ml_s)
+            pb_l, pb_s = mlp_predict(train, test, placebo_seed=SEED + fi)
+            tk["control"] = seq.run(pb_l, pb_s)
+            info |= {"mlp_pred_std_long": float(np.std(ml_l)), "mlp_pred_std_short": float(np.std(ml_s))}
         elif arm in ABSTAIN_ARMS:
             side_te = test.ret_168.to_numpy() > 0
             ones = np.ones(len(test))
@@ -1111,7 +1144,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         diffs["control_alt_vs_base_bracket"] = M.arm_diff(cat["control"], cat["control_base_bracket"])
     fb, yearly, ys = years_and_folds(cat, folds, "arm", ref)
     ctl_gates = arm not in ("sl_wide", "sl_wide_retrain", "sl_xwide_retrain", "sl_xwide_h48_retrain", "volsl_retrain", "lim_fallback", "h8_retrain")
-    rule = ABSTAIN_RULE if arm in ABSTAIN_ARMS else META_RULE if arm in META_ARMS + XS_ARMS else LEVER
+    rule = MLP_RULE if arm in MLP_ARMS else ABSTAIN_RULE if arm in ABSTAIN_ARMS else META_RULE if arm in META_ARMS + XS_ARMS else LEVER
     v, why = M.lever_verdict(diffs, fb, ys, rule=rule, control="vs_control" if ctl_gates else None)
     res |= {"diffs": diffs, "folds_better": fb, "n_folds": len(folds), "yearly_delta": yearly, "years_positive": ys,
             "verdict": v, "why": why, "n": diffs["vs_base"]["n_a"], "rule": rule, "control_gates": ctl_gates}
