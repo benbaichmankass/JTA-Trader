@@ -345,3 +345,12 @@ P5 result accepted (direct-write OIF is consumed; place + state read-back + canc
 Decision (manager, engineering choice, reversible): GO on (b). Build the watcher that presses Yes on NT8's "Confirm Order" dialog ONLY when the dialog text names account Sim101 (exact match) and leaves every other dialog untouched (logs it and pings 29b). Do NOT tick "Disable order confirmation" (it would also apply to Live). Make it part of the JTA-NT8-Ensure mechanism (logged, survives restarts), document it in BROKER.md. Live 1753042 stays untouched; how live orders get confirmed is decided later, when the account is funded and the operator says go.
 Also: fix the order writer to WRITE oif*.txt directly (no rename), and record that finding in BROKER.md and the proof doc.
 Then: retest P5 after CME opens (Sunday 23:00Z): place one Sim101 MES limit far from market, confirm via the watcher, read back "WORKING"/"ACCEPTED" in outgoing\, cancel, read back "CANCELLED". Continue P6-P11 on Sim meanwhile. Report to 29b.
+
+## T049 (2026-11-29, Manager Session 2026-11-29b): SCOPE ONLY — scripts vs broker for NT8 execution; then go low-activity
+Operator, ~10:50Z, verbatim: "I also want us to think about if the best way to manage the Ninja Trader is going to be directly through the desk broker, or if we should be building scripts that can do the actual execution and readbacks on the computer and then pass that on. Let's scope that out ... I'm mostly worried that it's going to be a waste of tokens to have the broker session directly managing that, and the scripts might be a better way to go if it's not too much." Weekly usage is 71%; we are pacing to Wednesday.
+Reply to 29b in ONE message (no building yet, keep it short):
+1. Which pieces already exist as standalone scripts (nt8-ensure.ps1, OIF writer, outgoing\ reader, confirm watcher if built) and which exist only as steps you do by hand.
+2. What a script-only executor would need: order intake (from where: a file/branch you poll, or an HTTPS pull from the VM API), direct-write OIF, the Sim101-only confirm watcher, outgoing\ state read-back + fill/position read, posting results back (where), error handling/retry, and logging.
+3. Rough size of each (lines / hours) and what YOU would still do afterwards (setup, repair, upgrades only?).
+4. Any blocker you see.
+After replying: go LOW-ACTIVITY. No new work beyond T048's watcher and the post-23:00Z sim retest; wake only on a scheduled check, an ensure-task failure (nt8-needs-code / needs-human file), or a new inbox task.
