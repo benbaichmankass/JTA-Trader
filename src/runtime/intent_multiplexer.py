@@ -90,6 +90,7 @@ from src.runtime.strategy_signal_builders import (
     mgc_pullback_1d_signal_builder,
     mhg_pullback_1d_signal_builder,
     claude_desk_signal_builder,
+    claude_desk_macro_signal_builder,
     e4_oi_shock_1h_signal_builder,
     squeeze_breakout_4h_signal_builder,
     ict_scalp_signal_builder,
@@ -431,6 +432,9 @@ def _default_intent_builders() -> Dict[str, IntentBuilder]:
         # claude_desk: the trading desk's own leg (DESK-17). Emits only accepted desk
         # proposals (scripts/ops/desk_intake.py), one package per decision_id.
         "claude_desk": claude_desk_signal_builder,
+        # claude_desk_macro (MACRO-REAL-MONEY-ROUTE): the desk's real-money alias; trades only operator-approved
+        # macro-brief rows (queue book real_money). Reuses claude_desk's unit (monitor_unit).
+        "claude_desk_macro": claude_desk_macro_signal_builder,
         # e4_oi_shock_1h: the frozen E4 open-interest-shock continuation rule (row
         # E4-DEMO-LEG, RQ-20261030-e18g-02); bybit_1 demo only.
         "e4_oi_shock_1h": e4_oi_shock_1h_signal_builder,

@@ -3688,6 +3688,27 @@ strategies:
                              # schema-required, desk-records-guard-checked) — never a tp_r / class default
     shadow_model_ids: []
 
+  # claude_desk_macro -- the desk's REAL-MONEY alias leg (row MACRO-REAL-MONEY-ROUTE, Tier 3). Operator 2026-11-29 popup ~15:54Z,
+  # relayed by Manager Session 2026-11-29c, verbatim: "Grant it, per-trade approval (Recommended)"; and 15:45Z, verbatim: "I
+  # already approved you to make the config change when I asked you to do this. I don't know why you need so many layers of
+  # approval. Just get it done." The same builder and unit as claude_desk (strategy_signal_builders._claude_desk_build), but it
+  # trades ONLY rows of the accepted-proposal queue's `real_money` book, which scripts/ops/desk_intake.py writes solely for a
+  # macro-brief trade the operator APPROVED (comms/desk/macro/approvals.jsonl, verbatim quote). There is no automatic path to
+  # real money until mandate MD-MACRO-BRIEF-ENTRY is granted (after >= 30 graded brief trades; design
+  # docs/research/macro-brief-to-execution-2026-11-29.md s3, s10). claude_desk stays on the demo floor (strategy-status-guard:
+  # one leg, one book). Symbols: claude_desk's minus the CME micros (no real-money futures account; NT8 joins via its bridge).
+  # ROLLBACK: remove this block and the claude_desk_macro roster lines on bybit_2 / bybit_portfolio / alpaca_live / alpaca_portfolio.
+  claude_desk_macro:
+    model: null
+    signal_prefixes: [claude_desk_macro]
+    enabled: true
+    execution: live
+    decision_bar: closed
+    confidence: 0.5
+    symbols: [BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT, ADAUSDT, AVAXUSDT, SPY, QQQ, IWM, GLD, TLT, AAXJ, ACWI, ACWX, AGG, AMLP, ASHR, BIL, BIV, BKLN, BNBUSDT, BND, BNDX, BSV, DGRO, DIA, DUST, DVY, EEM, EFA, EFAV, EMB, EMLC, EWA, EWC, EWG, EWH, EWJ, EWL, EWP, EWQ, EWS, EWT, EWU, EWW, EWY, EWZ, EZU, FAS, FB, FDN, FEZ, FLOT, FXI, GDX, GDXJ, GOVT, GUSH, HYG, IAU, IAUM, IBB, IEF, IEFA, IEI, IEMG, IGIB, IGSB, IGV, IJH, IJR, INDA, INFO, ITB, ITOT, IVE, IVV, IVW, IWB, IWD, IWF, IWN, IWO, IWR, IXUS, IYR, IYT, JDST, JNK, JNUG, JPST, KBE, KRE, KWEB, LABU, LQD, MBB, MCHI, MDY, MINT, MTUM, MUB, NFX, NUGT, OIH, PFF, PSQ, QID, QLD, QUAL, RSP, SCHA, SCHB, SCHD, SCHF, SCHX, SCZ, SDOW, SDS, SDY, SH, SHV, SHY, SIX, SJNK, SLV, SMH, SOXL, SOXS, SOXX, SPLV, SPXL, SPXS, SPXU, SPYG, SPYM, SQQQ, SSO, SVXY, TECL, TIP, TNA, TQQQ, TZA, UCO, UDOW, ULTI, UN, UNG, UPRO, USMV, USO, UVXY, VB, VCIT, VCSH, VEA, VEU, VGK, VGSH, VGT, VIG, VIXY, VNQ, VO, VOO, VT, VTI, VTV, VUG, VWO, VXUS, VYM, XBI, XHB, XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY, XME, XOP, XRT]
+    queue_scored: true
+    tp_source: desk_proposal
+    shadow_model_ids: []
   # e4_oi_shock_1h — the E4 open-interest-shock continuation rule, FROZEN as scored (row E4-DEMO-LEG, Tier 3,
   # OPERATOR-APPROVED for bybit_1 DEMO only: popup 2026-10-30 ~22:10Z, verbatim "Prop sim + bybit_1 demo
   # (Recommended)", relayed by Manager Session 2026-10-30c). Rule: research/queue/blocked/RQ-20261030-e18g-02.yaml,
