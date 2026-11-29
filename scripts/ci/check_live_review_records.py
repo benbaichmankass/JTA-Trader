@@ -56,6 +56,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 SCHEMA = REPO / "comms/schema/live_review.schema.json"
 REVIEWS = REPO / "comms/live_review/reviews.jsonl"
+LEGACY = REPO / "comms/live_review/legacy_exempt.json"
 OUTCOMES = REPO / "comms/live_review/outcomes.jsonl"
 PACKETS = REPO / "comms/live_review/packets"
 
@@ -422,11 +423,27 @@ def base_review_ids(ref: str = DEFAULT_BASE_REF) -> "set[str] | None":
     return ids
 
 
+def load_legacy(path: Path = LEGACY) -> "dict[str, set[str]]":
+    """review_id -> the EXACT finding texts grandfathered for that row (comms/live_review/legacy_exempt.json).
+
+    reviews.jsonl is an append-only ledger and some rows predate the brief/schema tightening, so they are not rewritten.
+    An entry exempts only the exact text listed; any other finding on the row, and every finding on every other row,
+    still fails. A missing file means no exemptions; an unreadable one raises (it must not silently exempt nothing)."""
+    if not path.exists():
+        return {}
+    doc = json.loads(path.read_text())
+    return {rid: {e["message"] for e in ents} for rid, ents in (doc.get("legacy") or {}).items()}
+
+
 def findings(reviews: Path = REVIEWS, outcomes: Path = OUTCOMES, schema_path: Path = SCHEMA,
-             skip_ids: "set[str] | None" = None) -> list[str]:
+             skip_ids: "set[str] | None" = None, legacy: "dict[str, set[str]] | None" = None,
+             legacy_used: "list[str] | None" = None) -> list[str]:
     """``skip_ids``: review_ids whose rows (and outcomes) are not validated (``--only-new``); they still count for
-    duplicate detection, so a NEW row reusing an old id is flagged."""
+    duplicate detection, so a NEW row reusing an old id is flagged.
+    ``legacy``: grandfathered exact findings per review_id (:func:`load_legacy`); each one dropped is appended to
+    ``legacy_used`` so the caller can print the count (never silent)."""
     skip_ids = skip_ids or set()
+    legacy = legacy or {}
     schema = json.loads(schema_path.read_text())
     out: list[str] = []
     ids: set[str] = set()
@@ -440,11 +457,23 @@ def findings(reviews: Path = REVIEWS, outcomes: Path = OUTCOMES, schema_path: Pa
                 out.append(f"{tag}: {err or 'not an object'}")
                 continue
             skipped = r.get("review_id") in skip_ids
+            exempt = legacy.get(r.get("review_id"), set()) if kind == "reviews" else set()
+
+            def keep(msgs, tag=tag, exempt=exempt):
+                kept = []
+                for m in msgs:
+                    if m in exempt:
+                        if legacy_used is not None:
+                            legacy_used.append(f"{tag}: {m}")
+                    else:
+                        kept.append(f"{tag}: {m}")
+                return kept
+
             if not skipped:
-                out += [f"{tag}: {m}" for m in row_problems(r, kind, schema)]
+                out += keep(row_problems(r, kind, schema))
             if kind == "reviews":
                 if not skipped:
-                    out += [f"{tag}: {m}" for m in packet_problems(r, PACKETS)]
+                    out += keep(packet_problems(r, PACKETS))
                 if r.get("review_id") in ids:
                     out.append(f"{tag}: duplicate review_id {r.get('review_id')}")
                 ids.add(r.get("review_id"))
@@ -703,7 +732,12 @@ def main(argv: list[str] | None = None) -> int:
                       "validating EVERY row.")
             else:
                 print(f"live-review-records-guard: --only-new: skipping {len(skip)} row(s) already in {ref}.")
-    f = findings(skip_ids=skip)
+    legacy_used: list[str] = []
+    f = findings(skip_ids=skip, legacy=load_legacy(), legacy_used=legacy_used)
+    if legacy_used:
+        print(f"live-review-records-guard: {len(legacy_used)} known-legacy finding(s) on "
+              f"{len({x.split(': ', 1)[0] for x in legacy_used})} row(s) grandfathered by "
+              f"comms/live_review/legacy_exempt.json (append-only ledger; exact texts only).")
     if f:
         print("::error::comms/live_review records fail comms/schema/live_review.schema.json:")
         for x in f:
