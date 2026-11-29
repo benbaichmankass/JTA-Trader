@@ -1,0 +1,126 @@
+# Hand-authored 2026-11-29 by lane ML-PRIMARY-20261129: ML-ENTRY-REDESIGN v2 arm V2-A. Rule registered BEFORE any run (docs/research/ml-entry-redesign-v2-2026-11-29.md). Gates this adds or changes: none.
+id: RQ-20261129-e7a1-01
+title: 'ml_entry V2-A (abstain on market state): does taking the rule-side (sign of ret_168) trade only on decision bars where a ridge on market-state features predicts
+  a positive mean rule-side net R beat taking it every time and a random abstain at the same rate by +0.010 R per decision?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 1
+roadmap:
+- L-ML-LIVE
+programme: P2
+kind: experiment
+iteration:
+  subject: ml-entry
+  subject_kind: ml_model
+  from_result: research/results/RQ-20261128-a1e0-02
+  verdict_read: fail
+  diagnosis: 'v1 R2 (cross-section) FAILED and R1 linear was INDETERMINATE; the live loss is regime-timed market beta (side corr 0.89 with regime; since 11-18 -0.50
+    R/trade). V2-A stops choosing winners: a fixed rule picks the side and a market-state-only model decides only WHEN the rule trades.'
+  search: abstention target (bar mean rule-side net R, labels only) + linear family on market-state features; no symbol or side choice
+  levers:
+  - labels
+  attempt: 2
+  due_by: '2026-12-15'
+  map_entries:
+  - research/levers/ml-entry.yaml
+question: 'On the 60-perp frozen universe, 8 dev folds, net of fee + slippage 3 + funding 1 bps/8h: take the rule side (sign of ret_168) with the registered bracket
+  on a decision bar only when a RidgeCV on [btc_ret24, btc_vol24, btc_ret168, btc_vol_pct90d, breadth_up24] (fit on train bars: label = the bar''s mean rule-side
+  net R) predicts > 0. Does this beat taking the rule side every time by >= +0.010 R/decision (week-clustered t >= 2.39, Sidak k=3) AND beat a random abstain at the
+  same take rate by >= +0.010, on >= 6 of 8 folds and >= 3 of 4 years?'
+why_this_matters: Row ML-ENTRY-REDESIGN v2 (docs/research/ml-entry-redesign-v2-2026-11-29.md, operator 2026-11-29 'Keep, speed redesign'). A PASS opens ONE confirming
+  read on the held-out year at the deflated bar; it replaces nothing by itself, and any replacement must beat the bracket-only counterfactual (-26.1 R gross over
+  the 74 live closes).
+power:
+  expected_n: 30000
+  min_detectable_effect: 0.01
+  effect_units: R_per_decision
+  sd: 1.1
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE: same population and sd as a1e0-02''s rule-side rows (~70k decisions on dev); the abstained rows only shrink n, INDETERMINATE is a live outcome,
+    stated now.'
+  feasibility:
+    source: none
+    accrual_basis: Replays public Binance Vision USD-M 1h klines; nothing accrues.
+evidence_class:
+  holdout: none
+  claim: edge
+ml_consumer:
+  consumer: ML-ENTRY-LIVE-ADAPTER
+  decision: ml_entry abstain (see question)
+  legs:
+  - ml_entry
+  book: money
+baseline:
+  definition: The registered recipe (20 FEATURES, LGB_PARAMS) refit per dev fold, better predicted side if > tau 0.10, one open position per symbol, SL 2 / TP 3 ATR14,
+    24 h time stop, full cost stack (fee 11 bps rt + slip 3 + funding 1 bps/8h).
+  net_of_cost: true
+run:
+  timeout_minutes: 300
+  commands:
+  - - python3
+    - scripts/research/ml_entry_fix_arms.py
+    - --arm
+    - abstain_state
+    - --fetch
+    - --run-date
+    - '2026-11-22'
+    - --cache
+    - /tmp/ml_entry_klines
+    - --unit
+    - '{unit}'
+    - --emit-series
+    - --out
+    - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261129-e7a1-01
+decision_rule:
+  id: RULE-ML-ENTRY-V2A-20261129
+  registered_at: '2026-11-29'
+  registered_before_run: true
+  statistic: 'scripts/research/ml_entry_fix_arms.py --arm abstain_state (ABSTAIN_RULE): delta(arm - rule_always) and delta(arm - control) in net R per decision, week-clustered
+    se, folds_better of 8, years_positive of 4; emits series for PBO.'
+  rule: PASS iff n >= 3000 decisions AND delta(arm - rule_always) >= +0.010 AND t >= 2.39 AND delta(arm - control) >= +0.010 AND folds_better >= 6 of 8 AND years_positive
+    >= 3 of 4. FAIL iff n >= 3000 AND delta + 2.39 se < +0.010. INDETERMINATE otherwise. A dev PASS opens ONE confirming read on 2025-10-01..2026-11-20 at holdout_lock.bar_for(N);
+    never a promotion by itself. Fixed now; never changed after a result.
+  what_it_does_not_do: Changes no served model, config or roster; the live ml_entry stays the D3 incumbent until a tested replacement beats it.
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 300
+  confidence: 0.15
+  basis: 'ESTIMATE: ml_entry real-money closes 11-16..11-24 on bybit_2 summed -5.8 R over 26 trades (journal, MEASURED in docs/research/ml-entry-review-2026-11-24.md);
+    this arm targets one named cause of that loss.'
+intervention_controls:
+  hold_to_bracket: true
+  hold_to_bracket_note: every arm holds the same 2/3 ATR bracket and 24 h stop; only which side may trade differs
+  matched_random:
+    draws: 100
+    note: 'COMPUTED: 100 seeded draws per fold muting each long candidate at random with probability = the fold''s measured share of long candidates inside the mute
+      cell, pooled into one control mean. AMENDED 2026-11-24 before merge, decision rule unchanged: the first runs (45484674095 / 45484678545) used 30 draws; research-queue-design-fields-guard
+      requires >= 100, so the unit is re-run at 100 and the 30-draw runs are superseded diagnostics'
+  best_static:
+    grid:
+    - recipe (live)
+    - control (see matched_random)
+    excludes_test_folds: true
+    note: nothing is tuned on a fold; the arm is one fixed definition, no grid
+  bootstrap_group: week
+practice_precedent: one-factor arm vs the registered recipe with a matched control and week-clustered se (principles M6, M13); docs/research/ml-entry-review-2026-11-24.md.
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 10.0
+  est_minutes: 45
+  why_runner: Keyless public Binance Vision data; LightGBM pair refits on CPU.
+  basis: 'ESTIMATE from RQ-20261124-e1a7-02 (MEASURED there: fetch + 8 base refits + 100 random draws completed inside one runner job).'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- ML-ENTRY-REDESIGN
+- ML-ENTRY-V2-HARNESS
+- RQ-20261128-a1e0-02
