@@ -3,7 +3,7 @@
 id: RQ-20261128-7ba2-01
 title: 'Holdout re-run of RQ-20261126-132: Config-exact timeframe twin of trend_donchian_eth_prop: 2h
   (generated)'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -142,12 +142,15 @@ last_dispatched_at: '2026-11-29T00:07:52+00:00'  # re-armed 2026-11-28 (lane KAG
 rearmed_at: '2026-11-28T23:15:00+00:00'
 grading:
   auto: true
+  confirmation: not_replicated
+  confirms: RQ-20261126-132
   decision_rule_id: RULE-TPL-LEG-TWIN-TIMEFRAME-STAGE0
   evidence:
-  - research/results/RQ-20261128-7ba2-01/46161084211.jsonl
-  graded_at: '2026-11-28'
+  - research/results/RQ-20261128-7ba2-01/46204476659.jsonl
+  graded_at: '2026-11-29'
   grader: scripts/research/queue_grade.py
-  needs_review: true
-  reason: 'read_state not unanimously measured: [''producer_failed'']'
-  rows: 3
-  verdict: null
+  note: 'deterministic harness: FAIL closes this cell with no same-window replay; it does not retire the
+    family (family-retirement protocol, #18557)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

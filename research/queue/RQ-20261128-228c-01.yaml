@@ -2,7 +2,7 @@
 # (RESEARCH-CONFIRM-FRESH-WINDOW). Self-lands only while `queue_grade.py --verify` reproduces it.
 id: RQ-20261128-228c-01
 title: 'Holdout re-run of RQ-20261126-036: Config-exact symbol twin of ief_pullback_1d: GLD (generated)'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -140,12 +140,15 @@ last_dispatched_at: '2026-11-29T00:07:51+00:00'  # re-armed 2026-11-28 (lane KAG
 rearmed_at: '2026-11-28T23:15:00+00:00'
 grading:
   auto: true
+  confirmation: not_replicated
+  confirms: RQ-20261126-036
   decision_rule_id: RULE-TPL-LEG-TWIN-SYMBOL-STAGE0
   evidence:
-  - research/results/RQ-20261128-228c-01/46139521526.jsonl
-  graded_at: '2026-11-28'
+  - research/results/RQ-20261128-228c-01/46204474473.jsonl
+  graded_at: '2026-11-29'
   grader: scripts/research/queue_grade.py
-  needs_review: true
-  reason: 'read_state not unanimously measured: [''producer_failed'']'
-  rows: 2
-  verdict: null
+  note: 'deterministic harness: FAIL closes this cell with no same-window replay; it does not retire the
+    family (family-retirement protocol, #18557)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

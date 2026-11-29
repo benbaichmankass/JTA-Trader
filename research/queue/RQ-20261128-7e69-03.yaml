@@ -1,7 +1,7 @@
 id: RQ-20261128-7e69-03
 title: 'M16 within-leg `confidence` vs full-cost R on an INDEPENDENT longer-history eval set (the harness trades before each leg''s committed
   window): the rule of RQ-20260930-602, run now instead of waiting for +500 ledger trades'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 roadmap:
@@ -111,3 +111,16 @@ ml_consumer:
     this unit changes no sizing, roster or config (a PASS only authorises a budget-matched path A/B)
 last_dispatched_at: '2026-11-29T02:14:10+00:00'
 rearmed_at: '2026-11-28T16:40:00+00:00'
+grading:
+  attested: RULE-RQ20261128-7E69-03-M16-LONGHISTORY
+  auto: true
+  decision_rule_id: RULE-RQ20261128-7E69-03-M16-LONGHISTORY
+  evidence:
+  - research/results/RQ-20261128-7e69-03/46206781370.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 2 row(s), all measured, all fail
+  rows: 2
+  verdict: fail

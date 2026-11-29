@@ -2,7 +2,7 @@
 id: RQ-20261129-d5f1-01
 title: 'D5 position aggregation CONFIRMATION RE-RUN on the FIXED backtest engine (native-TF owner frame, landed 2026-11-27): the 0838-01 streams were replayed
   on the old engine, so redo p1 2021-06..2022-03 and p2 2022-03..2023-04 with the rule and thresholds UNCHANGED.'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -176,3 +176,16 @@ pre_run_reads: 'DISCLOSED: windows p1/p2 were read once by 0838-01 on the OLD en
   reopens the node but is graded as a repeat on read windows: before any Tier-3 proposal it needs the LATE/EARLY windows (2024-10..2026-09) re-run on the
   fixed engine as its own unit (fa22-06''s windows).'
 last_dispatched_at: '2026-11-29T05:53:12+00:00'
+grading:
+  attested: RULE-RQ20261129-D5F1-01-D5-ARMS-FIXED-ENGINE
+  auto: true
+  decision_rule_id: RULE-RQ20261129-D5F1-01-D5-ARMS-FIXED-ENGINE
+  evidence:
+  - research/results/RQ-20261129-d5f1-01/46215419780.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 2 row(s), all measured, all fail
+  rows: 2
+  verdict: fail

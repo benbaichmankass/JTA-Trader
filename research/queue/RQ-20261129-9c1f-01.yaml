@@ -2,7 +2,7 @@
 id: RQ-20261129-9c1f-01
 title: 'qqq_pullback_1h / qqqm_pullback_1h real-money promotion: does the CURRENT long-only config (side_filter long, trail_mult 5.0, both Stage-0-passed on QQQM
   in RQ-20261129-9c1d-01/-02) carry a PREDICTIVE take-profit (tp_prediction_derive, dukascopy 1h 2020-07..2026-11-27) to replace the 50R sentinel?'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -115,3 +115,16 @@ practice_precedent: 'RQ-20261106-7850-02 (tqqq_trend_long_1d tp_r 1.5) and RQ-20
   M4, M5 (pre-registered rule, held-out grade).'
 follow_up: On the verdict a session reports to the manager; with RQ-20261114-db1a-11 it decides whether a qqq Tier-3 real-money proposal goes up (row PROMOTE-1H-SURVIVORS-20261104).
 last_dispatched_at: '2026-11-29T11:19:48+00:00'
+grading:
+  attested: RULE-QQQ1H-TPDERIVE-20261129
+  auto: true
+  decision_rule_id: RULE-QQQ1H-TPDERIVE-20261129
+  evidence:
+  - research/results/RQ-20261129-9c1f-01/46255659960.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

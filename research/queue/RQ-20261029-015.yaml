@@ -77,26 +77,28 @@ grading:
   decision_rule_id: RULE-EXIT-REFINEMENT-P2-GATE
   discovery: confirmed
   evidence:
-  - research/results/RQ-20261029-015/40982981646.jsonl
   - research/results/RQ-20261029-015/46212622421.jsonl
   - research/results/RQ-20261029-015/46213105147.jsonl
   - research/results/RQ-20261029-015/46213562552.jsonl
   graded_at: '2026-11-29'
   grader: scripts/research/queue_grade.py
   holdout:
-    base_trades: 85
-    boundary: '2025-04-02'
+    base_trades: 91
+    boundary: '2025-07-12'
     confirmation: confirmed
     confirmed_cells:
-    - vt_hot80_t1.8
+    - adx25_k0_t1.8
+    - adx25_k3_t1.8
+    - decay_stall10_t1.8
+    - rrfloor0.5
     selected_from: 25
     share_used: 0.2507
     state: ok
   latest: true
   needs_review: false
-  note: 'discovery on the span before 2025-04-02, confirmation on the held-back span in the SAME run:
+  note: 'discovery on the span before 2025-07-12, confirmation on the held-back span in the SAME run:
     confirmed. Only `confirmed` may feed a Tier-3 proposal.'
-  reason: 4 row(s), all measured, all pass
-  rows: 4
+  reason: 3 row(s), all measured, all pass
+  rows: 3
   selected_from_cells: 25
   verdict: pass

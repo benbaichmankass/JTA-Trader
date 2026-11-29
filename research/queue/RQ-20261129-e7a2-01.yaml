@@ -2,7 +2,7 @@
 id: RQ-20261129-e7a2-01
 title: 'ml_entry V2-B (family only): does the registered recipe with LightGBM replaced by a 2x64 MLP on rank-gaussianised features beat the registered recipe (LightGBM,
   refit per fold) and a shuffled-label MLP placebo by +0.010 R per decision on the dev folds?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -124,3 +124,16 @@ related:
 - ML-ENTRY-V2-HARNESS
 - RQ-20261129-e7a1-01
 last_dispatched_at: '2026-11-29T10:43:59+00:00'
+grading:
+  attested: RULE-ML-ENTRY-V2B-20261129
+  auto: true
+  decision_rule_id: RULE-ML-ENTRY-V2B-20261129
+  evidence:
+  - research/results/RQ-20261129-e7a2-01/46253771415.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

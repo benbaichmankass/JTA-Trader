@@ -4,7 +4,7 @@
 id: RQ-20261129-6602-01
 title: 'P8-Q6 Foxhound-4 POOL: does a per-family model split, or a model trained on the affordable sub-pool only, beat the pooled 173-ETF recipe on
   the alpaca_live cash book, count-matched, on the ETF-pool dev walk-forward?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 2
@@ -140,3 +140,16 @@ related:
 - RQ-20261118-f7c1-03
 - RQ-20261108-98e3-14
 last_dispatched_at: '2026-11-29T06:32:22+00:00'
+grading:
+  attested: RULE-RQ20261129-6602-01-POOL
+  auto: true
+  decision_rule_id: RULE-RQ20261129-6602-01-POOL
+  evidence:
+  - research/results/RQ-20261129-6602-01/46223596949.jsonl
+  graded_at: '2026-11-29'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
