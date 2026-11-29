@@ -1,0 +1,217 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261129T0409Z-pkg-3e6d06db95714ff2",
+ "reviewed_at": "2026-11-29T04:16:00Z",
+ "order_package_id": "pkg-3e6d06db95714ff2",
+ "trade_id": null,
+ "leg": "ml_entry",
+ "accounts": [
+  "tradeify_1",
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-11-29T04:00:00+00:00",
+  "l0_snapshot_at": "2026-11-29T04:09:08.949488+00:00"
+ },
+ "info_cutoff_at": "2026-11-29T04:09:33Z",
+ "state": {
+  "open_r": 0.1919,
+  "peak_r": 0.3535,
+  "peak_provenance": "estimated",
+  "giveback_r": 0.1616,
+  "bars_held": 4,
+  "sl": 71.17142857142858,
+  "tp": 69.01785714285715,
+  "atr_now_over_entry": null,
+  "regime_cell_now": null,
+  "regime_cell_entry": null
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 3,
+  "giveback_r": 0.1616,
+  "open_r": 0.1919,
+  "peak_r": 0.3535,
+  "r_to_stop": 1.1919,
+  "r_to_target": 2.202
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "order_packages status=emitted close_reason=prop_ticket_emitted; velotrade_1: 0 venue SOLUSDT short position row(s); levels not attributable (levels not compared); 1 account(s) could not be read",
+  "per_account": {
+   "tradeify_1": {
+    "by_design": null,
+    "evidence": null,
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "evidence": "velotrade_1: 0 venue SOLUSDT short position row(s); levels not attributable (levels not compared)",
+    "level_only": false,
+    "verdict": "could_not_look"
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 336,
+   "mean_r": -0.1383,
+   "sd_r": 1.147,
+   "worst_r": -1.2043,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 336,
+   "mean_r": -0.1009,
+   "sd_r": 0.3628,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 336,
+   "mean_r": -0.0613,
+   "sd_r": 0.6437,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 336,
+   "mean_r": -0.0856,
+   "sd_r": 0.7032,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 336,
+   "mean_r": -0.1144,
+   "sd_r": 0.4312,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 336,
+   "mean_r": -0.1064,
+   "sd_r": 0.3408,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 336,
+   "mean_r": 0.1097,
+   "sd_r": 0.0324,
+   "worst_r": -0.0341,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261129T0409Z-pkg-3e6d06db95714ff2.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "HOLD: velotrade_1 filled this short at 70.329 only at 04:08:15Z (fill 395, ~8 min before this review), no 1h bar has closed since, so there is no measured excursion to manage and the stop 71.171 / TP 69.018 already express the view (1.5R target beyond the 70.01-70.07 triple-tested 1h support, stop above the 70.73 lower high). The packet's state/features (open_r 0.1919, peak_r 0.3535, bars_held 4, giveback 0.1616) are NOT this package's: they equal bybit_2 sibling pkg-33a38efe57894c11 (entry 70.47, live openR 0.1919 / peakR 0.3535 / 4 bars), so the outcome table (conditioned on peak 0.35R, 4 bars, pullback) does not price this trade: its close +0.11R / hold -0.14R cells (n=336) are not evidence here and no action is justified by them. Closing a just-filled trade at ~0R net of round-trip cost would turn the leg off on one trade; leg-level ml_entry underperformance (manager: -0.50R/trade since 11-18, n 38) is a Tier-3 leg decision, not an in-trade call. No previous review on this package."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "mechanics_unread: velotrade_1: 0 venue SOLUSDT short position row(s); levels not attributable (packet read predates fill)",
+  "mechanics_check_by_reviewer (diag /api/bot/prop/status, /prop/fills, 04:11Z, outside packet): velotrade_1 SOLUSDT short 29.0 at venue 04:11:05Z (fill 395 open 04:08:15Z, entry 70.329, SL 71.171, TP 69.018 = package levels); the packet's venue read (status 04:08:06Z) was 9s before that fill",
+  "mechanics_check_by_reviewer: tradeify_1 has NO SOLUSDT position at the venue (status 04:08:39Z: ETHUSDT short only) and no fill row for ticket prop-manual-0d65530a778a (status emitted, valid_until 05:02Z, not yet placed): nothing to manage there; packet verdict 'match' has null evidence",
+  "since_entry_unmeasured: chart.since_entry null (no bar opened after fill); peak/giveback/MFE not usable, no action justified by giveback",
+  "packet_defect: state/features_at_review carry sibling pkg-33a38efe57894c11 (bybit_2) open_r/peak_r/giveback_r/bars_held/r_to_stop/r_to_target, not this package's; the table's state condition (peak 0.3535R, 4 bars) is therefore the wrong trade",
+  "packet_defect: mechanics venue_read_unreachable 1/2",
+  "judgement: table cells hold n=336 mean -0.138 / close n=336 mean +0.110 are the leg's peak-then-pullback population, quoted not relied on",
+  "book: 8 other crypto shorts open (ETH x3, SOL x2 incl. bybit_2 sibling, BTC x2, XRP): one correlated crypto-beta short bet; prop open risk velotrade_1 loss_to_stop $48.26 (ETH+SOL), DD floor distance $209",
+  "live_vs_backtest: ml_entry live -13.85R over 74 closed real-money (4.1th pct, BELOW_BACKTEST); mirror -13.36R (4.7th pct)",
+  "regime: 1h ADX 39.4 trending, 4h ADX 14.1 chop; atr_now_over_entry null",
+  "missing_inputs: regime.atr_now_over_entry, regime.vol_now, regime.cell_entry, context.funding, context_v3.chart.since_entry",
+  "calendar: none for SOL (no_event_classes_for_symbol); news neutral"
+ ],
+ "account_reads": [
+  {
+   "account_id": "tradeify_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 0 open"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 0 open"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": null,
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo-less reviewer)",
+ "session": "session_01AFoLuLoCGo8NCVmDRo97sc",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "field": "mechanics",
+   "reason": "venue_read_unreachable",
+   "count": 1,
+   "denominator": 2
+  },
+  {
+   "field": "state/features_at_review",
+   "reason": "carries sibling package pkg-33a38efe57894c11 R values, not this package's",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "4401c4e5daa7f25581af7deb2a7dc41ce9b130fecf58135bd15c12a8e6d42987",
+ "forecast": {
+  "thesis": "1h lower highs (70.73/70.71) hold and 4h lower-high structure is intact, but 70.01-70.07 has held three times and 4h ADX is 14 chop, so the 1.5R TP at 69.02 needs a clean break of that support; I expect a test of 70.0 first with roughly one in three odds of the full target before the 71.17 stop.",
+  "direction": "with_trade",
+  "target_px": 69.0179,
+  "p_target": 0.3,
+  "invalidation_px": 71.1714,
+  "horizon_bars": 24,
+  "timeframe": "1h",
+  "evidence": [
+   "chart.swings: highs 70.71/71.17, lows 70.07/70.01/70.02 (triple-tested)",
+   "chart.htf: 4h chop ADX 14.1, highs descending",
+   "exit_plan: sl 71.1714 tp 69.0179 (1.5R)",
+   "book: 8 correlated crypto shorts"
+  ]
+ }
+}
