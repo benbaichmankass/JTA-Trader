@@ -18,7 +18,7 @@ on:
         description: "alpaca | ib | both"
         default: "alpaca"
       phase:
-        description: "alpaca phase: assets | open | premarket (open needs the US market open)"
+        description: "alpaca phase: assets | open | premarket | client (open/client need the US market open; client = this ref's AlpacaClient fractional path)"
         default: "assets"
       symbol:
         description: "probe symbol (cheap, liquid)"
@@ -45,7 +45,13 @@ jobs:
       - name: Alpaca PAPER fractional probe
         env:
           PHASE: ${{ inputs.phase }}
-        run: python3 scripts/ops/broker_fractional_probe.py "$PHASE"
+        run: |
+          if [ "$PHASE" = "client" ]; then
+            pip install -q requests pyyaml
+            python3 scripts/ops/fractional_client_probe.py client
+          else
+            python3 scripts/ops/broker_fractional_probe.py "$PHASE"
+          fi
 
   ib:
     if: inputs.target == 'ib' || inputs.target == 'both'

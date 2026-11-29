@@ -11992,6 +11992,56 @@ def _prefetch_equity_sweep_reads(db):
         return None
 
 
+def _is_fractional_row(row) -> bool:
+    """True for a journal row holding a fractional share count (FRACTIONAL-ETF-EXECUTION)."""
+    from src.units.accounts.alpaca_client import is_fractional_qty
+    try:
+        return is_fractional_qty(row["position_size"])
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _fractional_tp_watch(db, client, account_id: str, symbol: str, row) -> str:
+    """The SYSTEM-HELD take-profit of a fractional Alpaca row (FRACTIONAL-ETF-EXECUTION).
+
+    Alpaca cannot rest a take-profit beside a fractional stop (a stop holds every
+    share; no fractional OCO), so the target lives here: in the regular session,
+    a FRESH last trade at or through the row's declared ``take_profit_1`` exits
+    the row via :func:`_exit_alpaca_row` (reason ``tp``), the same trade-scoped
+    close every other exit uses (it cancels this row's own stop first and never
+    flattens a sibling). Long only (fractional shorts do not exist). Outside the
+    regular session nothing is sent: a closed-market close is DEFERRED by the
+    client rather than queued (a queued close booked as done is what re-adopted
+    the 0.5-share SH probe remainder every ~32 min on 2026-11-24).
+
+    Returns ``exited`` / ``working`` / ``deferred`` / ``failed`` (from the exit),
+    or ``armed`` (TP not reached), ``off_session``, ``no_tp``, ``no_price``.
+    Never raises.
+    """
+    try:
+        tp = _safe_float(row["take_profit_1"])
+        if not tp or tp <= 0:
+            return "no_tp"
+        if str(row["direction"] or "").lower() not in ("long", "buy"):
+            return "no_tp"
+        if _us_equity_session() != "rth":
+            return "off_session"
+        lt = client.latest_trade(symbol) if hasattr(client, "latest_trade") else None
+        px = _safe_float((lt or {}).get("price"))
+        age = _safe_float((lt or {}).get("age_s"))
+        if not px or (age is not None and age > 120):
+            return "no_price"
+        if px < tp:
+            return "armed"
+        return _exit_alpaca_row(
+            db, row, account_id, symbol, reason="tp",
+            why=f"system-held take-profit {tp} reached by a fresh last trade {px}")
+    except Exception as exc:  # noqa: BLE001 -- the watch never breaks the sweep
+        logger.warning("_fractional_tp_watch failed for %s/%s trade %s: %s",
+                       account_id, symbol, row["id"], exc)
+        return "failed"
+
+
 def _check_broker_naked_equity_positions(db) -> Dict[str, int]:
     """Re-arm GTC protection on Alpaca positions that are NAKED at the broker.
 
@@ -12376,6 +12426,17 @@ def _check_broker_naked_equity_positions(db) -> Dict[str, int]:
                         _row_field(row, "broker_order_id"),
                     )
                     continue
+            if _is_fractional_row(row):
+                # FRACTIONAL-ETF-EXECUTION: the venue cannot hold a target
+                # beside a fractional stop, so the TP is SYSTEM-HELD: watched
+                # here, exited through the trade-scoped close when crossed. The
+                # target side is therefore never graded target_naked for this
+                # row; the stop side below re-arms a DAY stop as usual.
+                _fr = _fractional_tp_watch(db, client, account_id, symbol, row)
+                summary[f"fractional_tp_{_fr}"] = summary.get(f"fractional_tp_{_fr}", 0) + 1
+                if _fr in ("exited", "working"):
+                    continue
+                state = {**state, "target": None}
             _released_age = _iso_age_seconds(state.get("stop_released_at"), now)
             if (state.get("target") is False
                     and row["take_profit_1"] not in (None, 0)

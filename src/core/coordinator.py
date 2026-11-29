@@ -2242,7 +2242,10 @@ class Coordinator:
                                 "failed for %s: %s — sizer keeps the venue figure",
                                 account.name, _cs_exc,
                             )
-                from src.units.accounts.risk import requires_whole_unit_qty
+                from src.units.accounts.risk import (
+                    fractional_fallback_ok,
+                    requires_whole_unit_qty,
+                )
                 if _is_prop_bridge:
                     # Sentinel: the real (ruleset) size is computed in
                     # emit_prop_ticket (build_account_leg). The breakout branch
@@ -2270,6 +2273,12 @@ class Coordinator:
                             requires_whole_unit_qty(account.exchange)
                             or _market_type == "equity"
                         ),
+                        # FRACTIONAL-ETF-EXECUTION: an Alpaca long refused on
+                        # whole shares (sized_qty=0) is sized fractionally;
+                        # protection = DAY stop re-armed each session + a
+                        # system-held TP (docs/plans/fractional-etf-execution-design.md).
+                        fractional_fallback=fractional_fallback_ok(
+                            account.exchange, pkg.direction, pkg.symbol),
                     )
             except Exception as exc:  # noqa: BLE001
                 logger.exception(

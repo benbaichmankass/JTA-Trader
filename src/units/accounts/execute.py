@@ -34,6 +34,7 @@ from src.units.accounts.precision import (
     quantize_price,
 )
 from src.units.accounts.risk import (
+    is_fractional_entry,
     requires_whole_unit_qty,
     size_order_from_cfg,
     whole_unit_qty,
@@ -416,6 +417,11 @@ def execute_pkg(
         not _is_test_order(pkg)
         and qty > 0
         and requires_whole_unit_qty(account_cfg.get("exchange"))
+        # FRACTIONAL-ETF-EXECUTION: a sub-1-share long on a plain Alpaca
+        # equity is a deliberate fractional entry (simple DAY order; the
+        # client places exactly this qty), so it is journaled verbatim.
+        and not is_fractional_entry(account_cfg.get("exchange"), pkg.direction,
+                                    pkg.symbol, qty)
     ):
         qty = whole_unit_qty(qty, min_one=True)
 
