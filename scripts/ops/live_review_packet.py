@@ -900,6 +900,18 @@ def _compare_prop_levels(aid: str, symbol: str, direction: str, sl: Optional[flo
     return bad, ev, compared
 
 
+def _match_basis(a: dict, item: dict) -> str:
+    """A per-account verdict must carry the evidence it rests on (LTR-PACKET-TELEMETRY-CROSS-PKG): never a bare null."""
+    tk, tr = a.get("ticket"), a.get("trade")
+    if tk:
+        what = f"prop ticket {tk.get('ticket_id')} status {tk.get('status')}"
+    elif tr:
+        what = f"journal trade {tr.get('id')} status {tr.get('status')}"
+    else:
+        what = "no ticket or trade row on this account"
+    return f"{a['account_id']}: no mismatch found; basis: {what}; {item.get('evidence') or 'no venue read recorded'}"
+
+
 def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], tp: Optional[float],
                direction: str, symbol: str) -> Tuple[dict, List[dict]]:
     """Venue vs journal vs package for every account; one verdict plus the evidence, and the per-account reads."""
@@ -952,6 +964,13 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
                     ev.append(f"{aid}: ticket {tk['status']}/{tk.get('close_reason')} and package {pkg_status}, but status still reports {len(pos)} open {symbol} {direction}")
             elif tk and pos is None:
                 looked_fail += 1
+            else:
+                # no filled ticket: nothing of this package was compared on this prop account, which is NOT a match
+                # (tradeify_1 read 'match', evidence null, with 0 venue positions; LTR-PACKET-TELEMETRY-CROSS-PKG)
+                looked_fail += 1
+                ev.append(f"{aid}: no filled prop ticket for this package"
+                          f" (ticket {tk.get('status') if tk else 'absent'}); venue positions "
+                          f"{'unreadable' if pos is None else f'{len(pos)} {symbol}'}: nothing compared")
             if ref.get("amend_status") == "refused":
                 item["read_if_amend"] = "refused_by_account_risk"
                 item["evidence"] = (f"amend {ref['amend_id']} refused, fails {ref.get('fails')}; reason: "
@@ -1062,7 +1081,7 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
         # LTR-MECHANICS-ROW-BLOCKS-DECISION: this account's OWN verdict, from the same checks as the package one
         per_account[aid] = {
             "verdict": "mismatch" if bad > bad0 else "could_not_look" if looked_fail > fail0 else "match",
-            "evidence": "; ".join(ev[ev0:]) or None,
+            "evidence": "; ".join(ev[ev0:]) or _match_basis(a, item),
             "by_design": next((e.split(": ", 1)[1] for e in ev[ev0:] if "by design" in e), None),
             # PI-20261124-RORTRAIL-0001: every mismatch on this account is a bracket-LEVEL difference with the
             # position resting at the venue. A close / reduce does not depend on a bracket level, so the
@@ -1327,10 +1346,19 @@ def build_packet(pkg: str, s: Snapshot, now: datetime, *, write_tables: bool = F
         miss("generator", "this generator differs from origin/main's; rebuild the packet from a main checkout")
 
     # --- state / features (telemetry first; the public positions r-block for a real-money row it lacks)
+    # LTR-PACKET-TELEMETRY-CROSS-PKG (2026-11-29): the /api/bot/positions r-block is joined by the package's OWN
+    # id (``orderPackageId``), never by leg + symbol. The old leg+symbol key took the LAST matching row, so a
+    # velotrade_1 SOL short with no telemetry of its own read the bybit_2 sibling package's open_r/peak_r/bars
+    # (pkg-3e6d06db95714ff2 got pkg-33a38efe57894c11's numbers; live_review_outcomes then priced the wrong trade).
+    # No own-package row -> pos_r stays empty and the state fields read null with a stated reason below.
     pos_r = {}
+    sibling_pos_ids = set()
     for x in s.get("positions") or []:
         if x.get("symbol") == symbol and x.get("pattern") == leg and x.get("r"):
-            pos_r = x["r"]
+            if x.get("orderPackageId") and x.get("orderPackageId") == pkg:
+                pos_r = pos_r or x["r"]
+            else:
+                sibling_pos_ids.add(x.get("orderPackageId") or "no_package_id")
     def tv(k_tel: str, k_pos: str) -> Optional[float]:
         return _f(tel.get(k_tel)) if tel.get(k_tel) is not None else _f(pos_r.get(k_pos))
     open_r, peak_r, giveback = tv("open_r", "openR"), tv("peak_r", "peakR"), tv("giveback_r", "givebackR")
@@ -1378,7 +1406,9 @@ def build_packet(pkg: str, s: Snapshot, now: datetime, *, write_tables: bool = F
         else:
             miss("state.open_r", f"no position_telemetry/positions row, and the prop-ticket derivation failed: {prop_why}")
     elif open_r is None:
-        miss("state.open_r", "no position_telemetry row for this package (telemetry covers the donchian/pullback family) and no /api/bot/positions row")
+        miss("state.open_r", "no position_telemetry row for this package (telemetry covers the donchian/pullback family) and no /api/bot/positions row"
+                             + (f" carrying this order_package_id; same leg+symbol rows of OTHER packages "
+                                f"({', '.join(sorted(sibling_pos_ids))}) were deliberately not used" if sibling_pos_ids else ""))
     miss("regime.vol_now", "calm/volatile buckets use frozen edges held only in the VM model registry; not reachable read-only from a session")
     ent_t, ent_v = meta.get("regime"), meta.get("vol_regime")
     cell_entry = f"{ent_t}/{ent_v}" if ent_t in ("trending", "transitional", "chop") and ent_v in ("calm", "volatile") else None
