@@ -7,7 +7,7 @@
 
 ## Answer
 
-**No futures leg passes today. Do not fund account 1753042 yet.** Money in it would sit idle, because no leg is allowed to trade there.
+**No futures leg passes today. Do not fund account 1753042 yet.** At the planned $100–200 funding, the existing sizer would also refuse every futures signal (one micro's stop risk is larger than the whole per-trade budget; see Funding). Money in it would sit idle, because no leg is allowed to trade there.
 
 The bridge (the trade path) can be ready this week. The thing holding up real money is that no futures leg has the evidence yet.
 
@@ -40,24 +40,40 @@ On cost: the evidence cost stack is bps of notional (fee 7.5 + slippage 5 bps ro
 
 Filed as checklist row `NT8-GOLIVE-EVIDENCE` (research units to author), not a wait; the journal reconcile the bridge still needs is row `NT8-JOURNAL-RECONCILE`.
 
-## Funding, once a leg passes
+## Funding: a $100–200 account sized like the other small live books
 
-Futures size in whole contracts and the sizer **refuses** a trade where one contract's stop risk exceeds `risk_pct × equity` (`risk.py`, BL-20260611-001: futures never round up). The minimum equity to take a leg's signals is therefore its stop risk per contract divided by `risk_pct`.
+**Operator, 2026-11-29 16:25Z:** the account gets $100–200, like the other live accounts, with risk sized from that. This section replaces an earlier $35–50k figure, which is withdrawn. Facts only below; no recommendation.
 
-Stop risk per contract, MEASURED from the evidence trade rows (|entry − sl| × multiplier: MGC 10, MHG 2,500, MES 5):
+**How the existing sizer treats futures.** The sizer (`RiskManager.position_size`, `src/units/accounts/risk.py`) is the same path `bybit_2` and `alpaca_live` use. It computes `qty = floor(equity × risk_pct / (|entry − sl| × multiplier))` and then applies a minimum-size rule that differs by market type:
 
-| Leg | median stop $/contract | max | equity for the median signal at 1% / 1.5% risk | for every signal at 1% / 1.5% |
+| Market type | What happens below the minimum size |
+|---|---|
+| **Futures** (`market_type: futures`) | **refused**: a size under 1 contract becomes 0 (BL-20260611-001). There is no round-up path. |
+| Crypto | raised to the venue minimum lot (operator, 2026-11-09: "size up — that's what trading at minimum size means") |
+| Equities | rounded up to 1 share when that share's stop risk is ≤ 1.5× the budget |
+
+The small live books run `risk_pct` 0.015 (`bybit_2`) and 0.02 (`alpaca_live`). The `nt8_live` proposal says 0.01. At $200 the per-trade budget is $2–4.
+
+**What that does at $100–200.** Stop risk per contract is |entry − sl| × multiplier, MEASURED from the Stage-0 evidence trade rows:
+
+| Leg | Contract (multiplier) | 1-contract stop risk: min / median / max | Contracts the sizer gives at $200 (risk_pct 1–2%) | Risk of 1 contract as % of $200 (median) |
 |---|---|---|---|---|
-| `mgc_trend_1h` | $485 | $1,932 | $48.5k / $32.3k | $193k / $129k |
-| `mhg_pullback_1d` | $550 | $1,095 | $55.0k / $36.7k | $110k / $73k |
-| `mes_trend_long_1d` | $1,251 | $1,569 | $125k / $83k | $157k / $105k |
-| `mgc_pullback_1d` | $2,039 | $3,783 | $204k / $136k | $378k / $252k |
+| `mgc_trend_1h` | MGC ($10/pt) | $142 / $485 / $1,932 (n 118) | **0**, refused on every signal | 243% |
+| `mhg_pullback_1d` | MHG ($2,500/pt) | $371 / $550 / $1,095 (n 10) | **0** | 275% |
+| `mes_trend_long_1d` | MES ($5/pt) | $676 / $1,251 / $1,569 (n 5) | **0** | 626% |
+| `mgc_pullback_1d` | MGC | $1,361 / $2,039 / $3,783 (n 8) | **0** | 1,020% |
+| `ict_scalp_mgc_15m` | MGC | no Stage-0 rows (harness failed) | not measurable | — |
 
-Margin per contract at NinjaTrader is **UNVERIFIED**. It is read on the laptop from the instrument list (first-pass P2) and goes into this table before a funding number is final. Overnight (exchange initial) margin applies to daily legs, and is normally well below the equity a 1–1.5% risk cap already requires. So for these legs the **risk cap, not margin, sets the minimum**.
+The smallest stop in any leg's evidence ($142, an MGC 1h signal) is 71% of $200. At $100 every figure in the last column doubles.
 
-With the daily-DD switch armed at 3% of day-start equity (the `nt8_live` proposal), a single max-stop loss on the smallest viable account is 1–1.5%, so the switch trips only after two to three full losses in a day.
+**Result:**
+- Under the current code, a $100–200 NinjaTrader account **takes no futures trade**. Every signal is a per-trade refusal; the account stays live and nothing breaks.
+- The daily-DD switch (3% of $200 = $6) would never be reached, because no trade opens.
+- MNQ, MCL and M2K are not on any `strategies:` roster, so they have no legs and no evidence.
 
-**Smallest sensible first funding, IF `mgc_trend_1h` alone passes:** about **$35–50k** (1.5% / 1% risk, median signal). Below that most of its signals are refused. A smaller account is only possible with a Tier-3 change to that account's `risk_pct`, which is the operator's call and not proposed here.
+**Margin for 1 micro at NinjaTrader: UNVERIFIED.** Nobody has read it. It is read on the laptop from NT8's instrument / margin display (first-pass P2, an addition to the T053 work) and added here. Margin does not change the result above: the risk-based sizer refuses before margin is consulted.
+
+**What would change the result** (a Tier-3 rule change, the operator's call; stated as fact, not proposed): applying the crypto "size up to the minimum" rule to futures. One micro would then risk 71% to 1,000%+ of a $200 account per trade, so a single stop-out would trip the 3% daily-DD switch many times over.
 
 ## When to fund
 
