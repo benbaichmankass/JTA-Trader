@@ -130,7 +130,7 @@
     "expired": 160,
     "invalidation_first": 162,
     "no_data": 14,
-    "pending": 0,
+    "pending": 2,
     "target_first": 169,
     "tie_unresolved": 0
    },
@@ -138,14 +138,14 @@
     "n": 475,
     "rate": 0.4947
    },
-   "n": 505,
+   "n": 507,
    "n_graded": 491,
-   "n_packages": 182,
+   "n_packages": 184,
    "n_scored_with_p": 491,
    "unresolved_ties": 0
   }
  },
- "computed_at": "2026-11-29T20:20:29Z",
+ "computed_at": "2026-11-29T22:35:55Z",
  "inventory": {
   "desk_entry": {
    "no_trade_without_forecast": 216,
@@ -153,12 +153,27 @@
    "with_forecast": 32
   },
   "live_review": {
-   "records": 903,
-   "with_forecast": 505
+   "records": 905,
+   "with_forecast": 507
   },
   "ml_prediction_logs": "none found carrying target/invalidation/horizon (grep invalidation_px|target_px over *.py, *.jsonl, *.yaml outside docs/tests: only the review, desk and ML-family readers)"
  },
- "pending": [],
+ "pending": [
+  {
+   "fid": "LR-20261129T2134Z-pkg-e54419e9cb354198",
+   "horizon_end": "2026-11-30T13:40:00Z",
+   "source": "live_review",
+   "symbol": "ADAUSDT",
+   "time_remaining_s": 54244
+  },
+  {
+   "fid": "LR-20261129T2211Z-pkg-800dbb3b483046cc",
+   "horizon_end": "2026-11-30T04:20:00Z",
+   "source": "live_review",
+   "symbol": "ADAUSDT",
+   "time_remaining_s": 20644
+  }
+ ],
  "pooled": {
   "brier_by_class": {
    "expired": {
@@ -217,7 +232,7 @@
    "expired": 175,
    "invalidation_first": 168,
    "no_data": 14,
-   "pending": 0,
+   "pending": 2,
    "target_first": 180,
    "tie_unresolved": 0
   },
@@ -225,13 +240,13 @@
    "n": 505,
    "rate": 0.501
   },
-  "n": 537,
+  "n": 539,
   "n_graded": 523,
-  "n_packages": 182,
+  "n_packages": 184,
   "n_scored_with_p": 523,
   "unresolved_ties": 0
  },
- "population": "537 forecasts: live_review=505, desk_entry=32 (every record carrying target+invalidation+horizon+probability)",
+ "population": "539 forecasts: live_review=507, desk_entry=32 (every record carrying target+invalidation+horizon+probability)",
  "read_state": {
   "candles": "live /api/bot/candles (tf + 1m)",
   "desk": {
@@ -241,9 +256,9 @@
   },
   "ledger": "comms/desk/forecast_ledger.jsonl",
   "live_review": {
-   "main_reviews": 860,
-   "rows_branch": 561,
-   "union": 903
+   "main_reviews": 861,
+   "rows_branch": 563,
+   "union": 905
   },
   "null_means": "could-not-look (no_data / tie_unresolved), never 0",
   "packages_read": 1000
