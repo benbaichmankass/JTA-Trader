@@ -1,0 +1,113 @@
+{
+  "unit": "RQ-20261130-af11-01",
+  "run_id": "46390086678",
+  "commit_sha": "1e0dc6d11b8ea04e72ad94aa3401cec1915bfbef",
+  "run_url": "https://github.com/benbaichmankass/JTA-Trader/actions/runs/46390086678",
+  "timeout_minutes": 300,
+  "runner": {
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_simd": [
+      "avx",
+      "avx2",
+      "avx512_vnni",
+      "avx512bw",
+      "avx512f",
+      "avx512vl",
+      "fma",
+      "sse4_2"
+    ],
+    "cores_logical": 4,
+    "cores_usable": 4,
+    "machine": "x86_64",
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-1020-azure",
+    "image": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261122.9.1",
+      "RUNNER_OS": "Linux",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_ENVIRONMENT": "github-hosted"
+    },
+    "python": "3.11.18",
+    "libs": {
+      "lightgbm": "4.6.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.7.2"
+    },
+    "blas": "blas=scipy-openblas 0.3.31.188.0; lapack=scipy-openblas 0.3.31.188.0",
+    "unread": [],
+    "class_id": "ff66be4c650c",
+    "read_state": "read"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "argv": [
+        "python3",
+        "scripts/research/edge_movement_capture.py",
+        "--build-data",
+        "--data-root",
+        "comms/research/_scratch_edge_data",
+        "--rt-bps",
+        "14",
+        "--dsr-trials",
+        "26",
+        "--out",
+        "comms/research/RQ-20261130-af11-01/46390086678/ctl.json"
+      ],
+      "log": "comms/research/RQ-20261130-af11-01/46390086678/logs/cmd-0.log",
+      "exit_code": 0,
+      "peak_rss_mb": 191.4,
+      "seconds": 70.0
+    },
+    {
+      "index": 1,
+      "argv": [
+        "python3",
+        "scripts/research/edge_movement_capture.py",
+        "--build-data",
+        "--data-root",
+        "comms/research/_scratch_edge_data",
+        "--universe",
+        "wide",
+        "--grid",
+        "time_exit",
+        "--rt-bps",
+        "14",
+        "--dsr-trials",
+        "26",
+        "--out",
+        "comms/research/RQ-20261130-af11-01/46390086678/arm_wide.json"
+      ],
+      "log": "comms/research/RQ-20261130-af11-01/46390086678/logs/cmd-1.log",
+      "exit_code": 0,
+      "peak_rss_mb": 450.2,
+      "seconds": 169.0
+    },
+    {
+      "index": 2,
+      "argv": [
+        "python3",
+        "scripts/research/edge_iteration_verdict.py",
+        "--control",
+        "comms/research/RQ-20261130-af11-01/46390086678/ctl.json",
+        "--arm",
+        "comms/research/RQ-20261130-af11-01/46390086678/arm_wide.json",
+        "--factor",
+        "symbol set (10 liquid perps -> frozen 60-perp universe), time exit on BO1/FD1 entries",
+        "--expect-control-sharpe",
+        "-0.72",
+        "--out",
+        "comms/research/RQ-20261130-af11-01/46390086678"
+      ],
+      "log": "comms/research/RQ-20261130-af11-01/46390086678/logs/cmd-2.log",
+      "exit_code": 0,
+      "peak_rss_mb": 18.3,
+      "seconds": 0.1
+    }
+  ],
+  "all_ok": true,
+  "holdout_claims": 0
+}

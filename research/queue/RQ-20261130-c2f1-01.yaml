@@ -1,0 +1,87 @@
+id: RQ-20261130-c2f1-01
+title: 'MLP-F-COVARIATE-TSFM build: can a point-in-time Chronos-2 forecast table (funding + OI covariates, ETHUSDT and SOLUSDT, 4h origin grid, 2022-01..2026-09)
+  be built on a CPU runner with no look-ahead and usable coverage?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 1
+roadmap:
+- L-ML-LIVE
+kind: deterministic
+practice_precedent: 'RQ-20261109-98e3-36 (book_depth_pit: the same build-then-audit shape for a point-in-time side-stream) and the opt-in-arm pattern of prop_ml_leg.py
+  (F0+BOOK); M2, M9 (point-in-time, purged).'
+question: 'Programme node P2-MPA1126-cov-tsfm-prop-entry (BUILD-GATED on this builder): zero-shot covariate-native forecasts (amazon/chronos-2, apache-2.0, 119.5M
+  params) of the next-48h return quantiles for ETHUSDT and SOLUSDT, conditioned on each symbol''s own funding, 24h OI change and taker-ratio history. Build the table
+  (one row per 4h bar close, features tsfm_med / tsfm_disp / tsfm_skew, each a function of inputs at or before the close) over the full 2022-01..2026-09 history,
+  and state its coverage. It decides nothing about the model.'
+why_this_matters: 'Operator 2026-11-30 "Both now" (via Manager 30c): build the TSFM covariate builder and its prop_ml_leg arm. The F0+TSFM arm (scripts/research/prop_ml_leg.py)
+  reads this table; the model unit that grades it (arms F0 vs F0+TSFM on the held-out span, prop gate V3) is authored once this lands. Measured 2026-11-30 on CPU:
+  ~0.1 s per origin (batch 16 and 64), so ~20.6k origins is about 35-70 min and no GPU is needed at the 4h grid; a 1h grid (82k origins, ~2.3 h CPU) is the GPU-shaped
+  follow-up only if the 4h read is not decisive.'
+decision_rule:
+  id: RULE-MLP-F-COVARIATE-TSFM-BUILD-20261130
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  statistic: 'scripts/research/tsfm_cov_forecast.py build --symbols ETHUSDT,SOLUSDT --bar-hours 4 --audit 12 over the prop_ml_leg 1h kline/funding/metrics caches
+    (Binance public archives): per symbol the number of origins (4h bar closes with a bar open at close-1h), the share with finite features (a context of >= 128 hourly
+    bars), and an audit that recomputes 12 sampled rows per symbol ONE AT A TIME from the raw inputs and compares them with the stored table (max abs diff).'
+  rule: 'PASS iff the Chronos-2 forecaster ran (read_state measured) AND, for BOTH symbols, >= 97% of origins carry finite features AND the audit reproduces every
+    sampled row within 1e-5 (measured batch-vs-single diff on CPU: 5e-8). FAIL iff it ran and either bar is missed. INDETERMINATE iff the forecaster did not run (could_not_look:
+    NaN features, nothing measured). Fixed now.'
+  what_it_does_not_do: Grades no model and changes no config. A PASS says the table is buildable and point-in-time; whether it carries an entry signal is the F0+TSFM
+    unit. Causality is by construction and by tsfm_cov_forecast.py --self-test (a planted change after T leaves every row stamped <= T unchanged), the audit checks
+    determinism only.
+  min_n: 1
+disclosure: 'Before registering, the lane ran the builder once on a 30-origin smoke window of ETHUSDT (2022-05..06, real Binance data and the real model on CPU):
+  30/30 ok, audit diff 0.0. No full-history result was seen. The thresholds (0.97, 1e-5) were fixed from that smoke and the measured numerical noise, not from any
+  full-run outcome.'
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 100
+  confidence: 0.1
+  basis: 'stand-in: the operator goal (a live ML entry on every live-money account, prop included); not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 6.0
+  est_minutes: 120
+  why_runner: keyless public archives + HF Hub weights; research-script-run.yml installs torch (CPU) and chronos-forecasting 2.3.2 only for units that run tsfm_cov_forecast.py.
+  basis: 'MEASURED 2026-11-30 on a 4-core-class CPU container: 0.099-0.106 s per origin; 2 x ~10.3k origins = ~35 min of inference, a GitHub runner is assumed ~2x
+    slower, plus data fetch; an ESTIMATE for the runner.'
+run:
+  workflow: research-script-run.yml
+  command:
+  - python3
+  - scripts/research/tsfm_cov_forecast.py
+  - build
+  - --out
+  - '{out_dir}'
+  - --cache
+  - /tmp/prop_ml_cache
+  - --symbols
+  - ETHUSDT,SOLUSDT
+  - --bar-hours
+  - '4'
+  - --audit
+  - '12'
+  timeout_minutes: 240
+  inputs:
+    research_unit: RQ-20261130-c2f1-01
+ml_consumer:
+  consumer: ML-PROP-ITERATE
+  decision: whether the F0+TSFM model unit (prop_ml_leg.py arms F0 vs F0+TSFM, held-out span, prop gate V3) can be authored on this table; no change from this unit
+  legs:
+  - ml_entry
+  book: money
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- MLP-F-COVARIATE-TSFM
+- RQ-20261109-98e3-36
+- scripts/research/tsfm_cov_forecast.py
+- scripts/research/prop_ml_leg.py
+population: ETHUSDT and SOLUSDT, every 4h bar close from 2022-01 (kline history start) to the last cached bar
+why_not_inferential: A data-feasibility build with an audit; there is no effect to estimate, so there is no power block.
