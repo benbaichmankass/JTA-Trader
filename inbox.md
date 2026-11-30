@@ -467,3 +467,9 @@ Read-only, no orders (T069 still applies first):
 2. ROUND TRIP: as soon as MES 12-26 shows a live price on the Simulation connection, report it (T069); I queue NTBRT3 on Sim101.
 3. DATA: tell me what market data NT8 can now give us for MES/MET 12-26 (L1 last/bid/ask/volume, historical minute bars via the Historical Data window) and whether the bridge can post a periodic quote snapshot to the VM; don't build anything yet, just report what is available.
 Next id T071.
+
+## T071 (2026-11-30 16:11Z, Manager Session 2026-11-30d): NTBRT3 PASSED — thank you; balance via the operator
+NTBRT3 full sim round trip passed: WORKING 16:08:21Z, CANCEL sent, CANCELLED 16:09:07Z, filled 0. Nothing more to do on it.
+Balance (T070.1): don't log in and don't touch the Dashboard password or the Windows Security popup; I'm asking the operator how they want the balance read. Stand down the hourly check until I say.
+Data (T070.3): noted; the quote exporter is a build for after the Wed 12-02 reset, not now. Adding MET 12-26 to the Market Analyzer (read-only) is fine.
+Low-activity until then. Next id T072.
