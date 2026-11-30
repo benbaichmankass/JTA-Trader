@@ -1,0 +1,42 @@
+{
+ "schema": "tsfm_cov_forecast/1",
+ "model": "amazon/chronos-2",
+ "bar_hours": 4,
+ "context": 512,
+ "horizon": 48,
+ "quantiles": [
+  0.1,
+  0.5,
+  0.9
+ ],
+ "covariates": [
+  "fund_z",
+  "oi_chg24",
+  "taker_ratio"
+ ],
+ "features": [
+  "tsfm_med",
+  "tsfm_disp",
+  "tsfm_skew"
+ ],
+ "read_state": "measured",
+ "symbols": {
+  "ETHUSDT": {
+   "rows": 13698,
+   "ok": 13667,
+   "first": "2020-07-01 04:00:00+00:00",
+   "last": "2026-10-01 00:00:00+00:00"
+  },
+  "SOLUSDT": {
+   "rows": 13217,
+   "ok": 13185,
+   "first": "2020-09-14 08:00:00+00:00",
+   "last": "2026-10-01 00:00:00+00:00"
+  }
+ },
+ "audit": {
+  "n": 24,
+  "max_abs_diff": 4.331047983682779e-06,
+  "pass": true
+ }
+}
