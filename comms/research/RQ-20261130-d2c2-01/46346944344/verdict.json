@@ -1,0 +1,114 @@
+{
+ "verdict": "fail",
+ "read_state": "measured",
+ "n": 11240,
+ "measurement": {
+  "schema": "ml_entry_regime_condition/1",
+  "rule_id": "RULE-RQ20261201-d2c1-01-REGIME-CONDITION",
+  "served": "/home/runner/work/JTA-Trader/JTA-Trader/ml/served/ml_decision_entry_v1/model.json",
+  "model_id": "ml-decision-entry-v1",
+  "window": [
+   "2025-10-01",
+   "2026-09-29"
+  ],
+  "holdout_claim": {
+   "model_id": "ENTRY-v1-d2-condition-hist",
+   "family": "ENTRY",
+   "start": "2025-10-01",
+   "end": "2026-09-29",
+   "train_end": "2025-09-22",
+   "unit": "RQ-20261130-d2c2-01",
+   "reader": "research-script-run",
+   "read_at": "2026-11-30T03:26:47Z",
+   "backfilled": false,
+   "symbols": null,
+   "variants_on_window": 55,
+   "n_tries": 18,
+   "bar": {
+    "n_tries": 18,
+    "alpha_one_sided": 0.001406,
+    "ci_level": 0.997189,
+    "ci_z": 2.9877,
+    "ci_lo_percentile": 0.1406,
+    "point_t_min": 1.8539,
+    "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+   },
+   "next_bar": {
+    "n_tries": 19,
+    "alpha_one_sided": 0.001332,
+    "ci_level": 0.997337,
+    "ci_z": 3.0041,
+    "ci_lo_percentile": 0.1332,
+    "point_t_min": 1.878,
+    "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+   }
+  },
+  "graded": {
+   "rule_id": "RULE-RQ20261201-d2c1-01-REGIME-CONDITION",
+   "n": 11240,
+   "delta": -0.0024145064890057862,
+   "lb95": -0.040787299169744856,
+   "n_removed": 3867,
+   "nonneutral_share": 0.7321174377224199,
+   "n_days": 353,
+   "take_all_mean": 0.007301455114681035,
+   "conditioned_mean": 0.004886948625675248,
+   "sd_contrib": 0.6338259763659374,
+   "verdict": "fail"
+  },
+  "by_side": {
+   "long": {
+    "n": 3500,
+    "delta": 0.03432297747475369,
+    "lb95": -0.05982336883411114,
+    "n_removed": 1724,
+    "nonneutral_share": 0.7948571428571428,
+    "take_all_mean": 0.0320081382968182,
+    "verdict": "indeterminate"
+   },
+   "short": {
+    "n": 7740,
+    "delta": -0.019027063836959037,
+    "lb95": -0.05867918667130472,
+    "n_removed": 2143,
+    "nonneutral_share": 0.7037467700258397,
+    "take_all_mean": -0.003870817642099336,
+    "verdict": "fail"
+   }
+  },
+  "label_mix": {
+   "down": 5028,
+   "up": 3201,
+   "neutral": 3011
+  },
+  "selection_window_not_graded": {
+   "window": [
+    "2026-11-01",
+    "2026-11-26"
+   ],
+   "n": 896,
+   "delta": 0.1600259237779768,
+   "lb95": 0.07635542561553163,
+   "n_removed": 350,
+   "nonneutral_share": 0.9620535714285714,
+   "take_all_mean": -0.10547765859017096,
+   "verdict": "pass"
+  },
+  "advice_p_pass": {
+   "n": 11240,
+   "sd": 0.6338259763659374,
+   "se": 0.00598,
+   "mean_bar": 0.02,
+   "t_bar": 1.645,
+   "assumed_effect": 0.02,
+   "p_pass_if_null": 0.0004,
+   "p_pass_if_effect_at_bar": 0.5,
+   "p_pass_if_assumed_effect": 0.5,
+   "n_for_80pct_power_at_assumed_effect": null,
+   "gate": "none: advice only (operator Q2, 2026-11-29); an upper bound, fold majority not modelled"
+  },
+  "elapsed_s": 418
+ },
+ "note": "RULE-RQ20261201-d2c1-01-REGIME-CONDITION: delta -0.0024145064890057862 R/decision, 5th pct -0.040787299169744856, n 11240, removed 3867, non-neutral 0.7321174377224199: FAIL",
+ "population": "served ml-decision-entry-v1 decisions 2025-10-01..2026-09-29, 60-perp universe, take-all vs counter-label removed"
+}
