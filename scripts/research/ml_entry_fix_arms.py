@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -206,6 +206,75 @@ def mlp_predict(train: pd.DataFrame, test: pd.DataFrame, placebo_seed: int | Non
         m.fit(xtr.to_numpy(), y)
         out.append(m.predict(xte.to_numpy()))
     return out[0], out[1]
+
+
+RESID_ARMS = ("resid_pair",)
+RESID_RULE = dict(META_RULE, id="RULE-ML-ENTRY-V2C-20261129", min_t=2.39)
+RESID_Q = 0.80                          # tau = this quantile of |in-sample prediction| on the TRAIN rows (fixed on the train span, never on test)
+BETA_BARS, BETA_MIN_BARS = 720, 360     # trailing 30 d of hourly returns; fewer than 15 d of history = no beta = the row is dropped
+BETA_CLIP = (0.0, 3.0)
+RESID_DROP = ("BTCUSDT",)               # a BTC leg hedged by BTC is zero gross for twice the cost: not a pair
+
+
+def resid_beta(r_coin: np.ndarray, r_btc: np.ndarray, window: int = BETA_BARS, min_periods: int = BETA_MIN_BARS) -> np.ndarray:
+    """Trailing-window beta of the coin's hourly returns on BTC's, at every bar. The value at index k uses returns up to and including k
+    only (entry is the NEXT bar's open), so it never sees the pair's own forward window. NaN where there is too little history."""
+    a, b = pd.Series(r_coin), pd.Series(r_btc)
+    beta = a.rolling(window, min_periods=min_periods).cov(b) / b.rolling(window, min_periods=min_periods).var()
+    return beta.clip(BETA_CLIP[0], BETA_CLIP[1]).to_numpy()
+
+
+def pair_labels(cache: Path, symbols: list[str], tab: pd.DataFrame) -> pd.DataFrame:
+    """V2-C labels joined to ``tab`` on (symbol, ts): the PAIR of a coin leg and an opposite BTC hedge leg of beta x the coin's notional, held
+    the recipe's horizon (24 h, a time stop: no SL/TP on a pair). Risk unit = the recipe's own (SL_ATR x ATR14 of the coin), so a pair R is
+    on the recipe's scale. gross_long = long coin + short BTC; gross_short is its negative. BOTH legs pay the full cost stack: the hedge leg
+    pays beta x the coin leg's cost (the stack is flat bps of notional). ``resid_gross_long`` is the ridge target (24 h forward return of the
+    coin minus beta x BTC's, over the risk unit)."""
+    btc = M.regrid_hourly(pd.read_pickle(cache / "BTCUSDT.pkl").reset_index(drop=True)).set_index("ts")
+    rows = []
+    for sym in symbols:
+        df = M.regrid_hourly(pd.read_pickle(cache / f"{sym}.pkl").reset_index(drop=True))
+        o, h, lo, c = (df[k].to_numpy(float) for k in ("open", "high", "low", "close"))
+        pc = np.r_[np.nan, c[:-1]]
+        tr = np.nanmax(np.vstack([h - lo, np.abs(h - pc), np.abs(lo - pc)]), axis=0)
+        atr = pd.Series(tr).rolling(M.ATR_N, min_periods=M.ATR_N).mean().to_numpy()
+        ts = df["ts"]
+        close_hour = (ts + pd.Timedelta(hours=1)).dt.hour.to_numpy()
+        H, N = M.HORIZON_H, len(df)
+        cand = np.where((close_hour % M.DECISION_EVERY_H == 0) & ~np.isnan(atr))[0]
+        cand = cand[cand + H < N]
+        t_ns = ts.to_numpy().astype("datetime64[ns]").astype("int64")
+        cand = cand[(t_ns[cand + H] - t_ns[cand]) == H * 3_600_000_000_000]
+        bo = btc["open"].reindex(ts).to_numpy(float)
+        bc = btc["close"].reindex(ts).to_numpy(float)
+        beta = resid_beta(pd.Series(c).pct_change().to_numpy(), pd.Series(bc).pct_change().to_numpy())[cand]
+        entry, px, b_in, b_out = o[cand + 1], c[cand + H], bo[cand + 1], bc[cand + H]
+        risk = M.SL_ATR * atr[cand]
+        gross_long = ((px - entry) - beta * entry * (b_out / b_in - 1.0)) / risk
+        fee, slip, fund = M._cost_r(entry, px, risk, t_ns[cand + 1] / 1e9, t_ns[cand + H] / 1e9 + 3600.0)
+        cost = (fee + slip + fund) * (1.0 + beta)
+        out = {"symbol": sym, "ts": ts.to_numpy()[cand], "resid_gross_long": gross_long, "beta": beta}
+        for name, sgn in (("long", 1.0), ("short", -1.0)):
+            g = sgn * gross_long
+            out |= {f"net_{name}": g - cost, f"gross_{name}": g, f"cost_{name}": cost,
+                    f"reason_{name}": np.zeros(len(cand), dtype=int), f"bars_{name}": np.full(len(cand), H)}
+        rows.append(pd.DataFrame(out))
+    lab = pd.concat(rows, ignore_index=True)
+    lab["ts"] = pd.to_datetime(lab["ts"], utc=True)
+    m = tab[["symbol", "ts"]].reset_index().merge(lab, on=["symbol", "ts"], how="left").set_index("index")
+    return m.drop(columns=["symbol", "ts"])
+
+
+def resid_predict(train: pd.DataFrame, test: pd.DataFrame, y_train: np.ndarray) -> tuple[np.ndarray, float]:
+    """(pred, tau): ridge on per-bar rank-gaussianised features predicting the pair's long-side gross R, fit on train rows only; tau is the
+    RESID_Q quantile of |in-sample prediction| on the TRAIN rows. The caller trades |pred| > tau on the side sign(pred)."""
+    from sklearn.linear_model import RidgeCV  # noqa: PLC0415
+    feats = list(M.FEATURES)
+    ok = np.isfinite(y_train)
+    xtr, xte = _xs_rank_gauss(train, feats), _xs_rank_gauss(test, feats)
+    m = RidgeCV(alphas=[1.0, 10.0, 100.0, 1000.0]).fit(xtr.to_numpy()[ok], y_train[ok])
+    tau = float(np.quantile(np.abs(m.predict(xtr.to_numpy()[ok])), RESID_Q))
+    return m.predict(xte.to_numpy()), tau
 
 
 def abstain_scores(train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
@@ -878,6 +947,17 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
             pb_l, pb_s = mlp_predict(train, test, placebo_seed=SEED + fi)
             tk["control"] = seq.run(pb_l, pb_s)
             info |= {"mlp_pred_std_long": float(np.std(ml_l)), "mlp_pred_std_short": float(np.std(ml_s))}
+        elif arm in RESID_ARMS:
+            # V2-C: the coin + opposite-BTC-hedge pair (labels `alt`, risk unit = the recipe's), ridge on the long-side pair gross R; trade
+            # |pred| > tau (train-span quantile) on side sign(pred). Control: the SAME entries, a random side. Baseline: the recipe (`base`).
+            pred, tau = resid_predict(train, test, alt.loc[train.index, "resid_gross_long"].to_numpy(float))
+            seq_pair = Seq(test, alt.loc[test.index])
+            tk["arm"] = seq_pair.run(pred, -pred, tau=tau)
+            absp = np.abs(pred)
+            tk["control"] = pd.concat([seq_pair.run(np.where(r, absp, -absp), np.where(r, -absp, absp), tau=tau)
+                                       for r in (rng.random(len(pred)) < 0.5 for _ in range(DRAWS))], ignore_index=True)
+            info |= {"tau": tau, "take_rate": float((absp > tau).mean()) if len(absp) else 0.0,
+                     "beta_median": float(np.nanmedian(alt.loc[test.index, "beta"])), "pred_std": float(np.std(pred))}
         elif arm in ABSTAIN_ARMS:
             side_te = test.ret_168.to_numpy() > 0
             ones = np.ones(len(test))
@@ -1144,7 +1224,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         diffs["control_alt_vs_base_bracket"] = M.arm_diff(cat["control"], cat["control_base_bracket"])
     fb, yearly, ys = years_and_folds(cat, folds, "arm", ref)
     ctl_gates = arm not in ("sl_wide", "sl_wide_retrain", "sl_xwide_retrain", "sl_xwide_h48_retrain", "volsl_retrain", "lim_fallback", "h8_retrain")
-    rule = MLP_RULE if arm in MLP_ARMS else ABSTAIN_RULE if arm in ABSTAIN_ARMS else META_RULE if arm in META_ARMS + XS_ARMS else LEVER
+    rule = MLP_RULE if arm in MLP_ARMS else RESID_RULE if arm in RESID_ARMS else ABSTAIN_RULE if arm in ABSTAIN_ARMS else META_RULE if arm in META_ARMS + XS_ARMS else LEVER
     v, why = M.lever_verdict(diffs, fb, ys, rule=rule, control="vs_control" if ctl_gates else None)
     res |= {"diffs": diffs, "folds_better": fb, "n_folds": len(folds), "yearly_delta": yearly, "years_positive": ys,
             "verdict": v, "why": why, "n": diffs["vs_base"]["n_a"], "rule": rule, "control_gates": ctl_gates}
@@ -1197,6 +1277,11 @@ def build(cache: Path, arm: str) -> tuple[pd.DataFrame, pd.DataFrame | None]:
     if arm == "rsw_xwide_h48":
         tab = pd.concat([tab.reset_index(drop=True), M.regime_columns(cache, syms, tab)[M.REGIME_FEATURES]], axis=1)
         tab = tab.dropna(subset=RSW_STATE).reset_index(drop=True)
+    if arm in RESID_ARMS:
+        tab = tab[~tab.symbol.isin(RESID_DROP)].reset_index(drop=True)
+        alt = pair_labels(cache, [x for x in syms if x not in RESID_DROP], tab)
+        ok = alt["net_long"].notna() & alt["net_short"].notna() & alt["resid_gross_long"].notna()
+        return tab[ok.to_numpy()], alt[ok]
     if arm in ("sl_wide", "sl_wide_retrain", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "h8_retrain"):
         tab = tab.reset_index(drop=True)
         sl_tp = ((SL_XWIDE, TP_XWIDE) if arm in ("sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48")
