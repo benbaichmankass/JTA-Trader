@@ -223,7 +223,7 @@ def test_a_healthy_leg_stays_hold(root):
     r = root()
     out = g.run(_recent(real={LEG: _entry(LEG, [+2.0, +3.0])}), root=r, apply=True)
     assert _dec(out)["action"] == g.HOLD and out["demoted"] == []
-    assert not (r / "comms/mandate_evidence").exists()
+    assert not (r / "comms/mandate_firings").exists()     # no firing; the daily record is data, not a cut
 
 
 def test_a_positive_p10_leg_that_is_making_money_is_never_demoted(root):
@@ -254,7 +254,7 @@ def test_hold_and_abstain_paths_never_touch_the_roster(root, entry, why):
     out = g.run(_recent(real={LEG: entry()}), root=r, apply=True)
     assert why in _dec(out)["why"] and _dec(out)["action"] != g.DEMOTE
     assert out["demoted"] == [] and (r / "config/accounts.yaml").read_text() == before
-    assert not (r / "comms/mandate_evidence").exists()
+    assert not (r / "comms/mandate_firings").exists()
 
 
 # ── ABSTAIN: we could not look ─────────────────────────────────────────────
@@ -284,7 +284,8 @@ def test_no_usable_evidence_abstains_loudly_and_never_guesses(root, tmp_path, ca
     # the CLI says it on stderr as an Actions warning
     p = tmp_path / "recent.json"
     p.write_text(json.dumps(_recent(real={LEG: _entry(LEG, [-20.0, -20.0])})))
-    assert g.main(["--recent-json", str(p), "--root", str(r)]) == 0
+    # every leg abstained: that is "could not look" (exit 3), not a clean pass
+    assert g.main(["--recent-json", str(p), "--root", str(r)]) == g.EXIT_COULD_NOT_LOOK
     assert f"::warning::r4-demotion-gate: {LEG} has NO USABLE STAGE-0 EVIDENCE" in capsys.readouterr().err
 
 
@@ -448,7 +449,7 @@ def test_every_real_stage2_leg_can_be_cut_exactly_from_the_real_file(tmp_path):
 def test_cli_dry_run_exit_zero_and_bad_payloads_exit_two(tmp_path, root):
     r = root()
     p = tmp_path / "recent.json"
-    p.write_text(json.dumps(_recent()))
+    p.write_text(json.dumps(_recent(real={LEG: _entry(LEG, [+2.0, +3.0])})))
     assert g.main(["--recent-json", str(p), "--root", str(r)]) == 0
     # a caller may not choose its own window
     assert g.main(["--recent-json", str(p), "--root", str(r), "--window", "30d"]) == 2
@@ -533,3 +534,96 @@ def test_record_windows_carry_block_labels_and_edge_trade_ids(root):
     rec = json.loads((r / f"comms/mandate_evidence/mirror_window/{LEG}.json").read_text())
     assert [w["label"] for w in rec["windows"]] == ["recent", "prior"]
     assert rec["windows"][0]["first_trade_id"] == 81 and rec["windows"][1]["last_trade_id"] == 80
+
+
+# ── R4-DEMOTION-GATE-NO-MIRROR-RECORDS (2026-11-30): records for every leg, and a blind gate says so ──
+MW = "comms/mandate_evidence/mirror_window"
+
+
+def _write_sole_incumbent_plan(r):
+    (r / "docs/plans").mkdir(parents=True, exist_ok=True)
+    (r / "docs/plans/ml-dev-plan.yaml").write_text(yaml.safe_dump({"schema": 1, "lines": [{
+        "id": "MLP-D3-T", "slot": "D3", "kind": "model", "stage": "production", "subject": "t",
+        "consumer": {"class": "real_money", "books": ["bybit_2", "bybit_portfolio"], "legs": [LEG]}}]}))
+
+
+def test_a_refused_candidate_still_leaves_its_record_and_every_leg_gets_one(root):
+    """The ml_entry shape: the evidence holds, the resolver refuses (sole incumbent), nothing is demoted -- the records
+    must still be written for the candidate AND for the healthy/abstaining legs, none under the timestamped run name."""
+    r = root()
+    _write_sole_incumbent_plan(r)
+    out = g.run(_recent(real={LEG: _entry(LEG, [-6.0, -6.0]), OTHER: _entry(OTHER, [+2.0, +3.0])}), root=r, apply=True)
+    assert out["demoted"] == [] and out["refused"][0]["verdict"] == "REPLACEMENT-SEARCH"
+    recs = {p.stem for p in (r / MW).glob("*.json")}
+    assert {LEG, OTHER, EQ} <= recs                       # every Stage-2 leg, not only the candidate
+    assert sorted(p.name for p in (r / MW / "runs").glob("*")) == ["latest-last40.json", "latest-read-state.json"]
+    rec = json.loads((r / MW / f"{LEG}.json").read_text())
+    assert rec["source_run"] == g.LATEST_RUN and (r / rec["source_run"]).is_file()
+    assert rec["gate_action"] == g.DEMOTE and rec["could_not_look"] is False and "MEASURED" in rec["provenance"]
+    eq = json.loads((r / MW / f"{EQ}.json").read_text())
+    assert eq["could_not_look"] is True and eq["gate_abstain"] == "thin"   # an abstain is not "healthy"
+    # and the resolver now reads a record: the verdict is its real answer, never R-RECORD-MISSING
+    res = g.mr.resolve(LEG, "S2", "S1", "bybit_2", root=r, mandate_id=g.MANDATE_ID)
+    assert res["clause"] == "R-SOLE-INCUMBENT"
+    res = g.mr.resolve(EQ, "S2", "S1", "alpaca_live", root=r, mandate_id=g.MANDATE_ID)
+    assert res["clause"] != "R-RECORD-MISSING"
+
+
+def test_no_candidate_run_still_publishes_records_and_a_partial_read_state(root):
+    r = root()
+    out = g.run(_recent(real={LEG: _entry(LEG, [+2.0, +3.0])}), root=r, apply=True)
+    assert (r / MW / f"{LEG}.json").is_file() and (r / MW / f"{OTHER}.json").is_file()
+    rs = json.loads((r / g.LATEST_READ_STATE).read_text())
+    assert rs["state"] == "partial" and rs["loud"] is False and rs["judged"] == [LEG]
+    assert {b["leg"] for b in rs["could_not_look"]} == {OTHER, EQ}
+    assert "population" in rs and out["read_state"]["legs_judged"] == 1
+
+
+def test_dry_run_writes_no_records(root):
+    r = root()
+    g.run(_recent(real={LEG: _entry(LEG, [+2.0, +3.0])}), root=r, apply=False)
+    assert not (r / "comms/mandate_evidence").exists()
+
+
+def test_a_fleet_that_could_not_be_judged_is_loud_not_green(root, tmp_path, capsys):
+    r = root()
+    out = g.run(_recent(), root=r, apply=False)       # nothing closed anywhere: every leg abstains
+    assert out["read_state"]["state"] == "could_not_look" and out["read_state"]["loud"] is True
+    p = tmp_path / "recent.json"
+    p.write_text(json.dumps(_recent()))
+    assert g.main(["--recent-json", str(p), "--root", str(r)]) == g.EXIT_COULD_NOT_LOOK
+    assert "::error::r4-demotion-gate could not look" in capsys.readouterr().err
+    assert "COULD NOT LOOK" in g.render(out)
+
+
+def test_a_stale_payload_is_loud(root):
+    r = root()
+    out = g.run(_recent(real={LEG: _entry(LEG, [+2.0, +3.0])}, newest="2020-01-01 00:00:00"), root=r, apply=False)
+    assert out["read_state"]["loud"] is True and any("stale" in w for w in out["read_state"]["loud_why"])
+
+
+def test_a_candidate_the_resolver_cannot_decide_is_loud(root):
+    r = root()
+    (r / "comms/strategy_evidence").mkdir(parents=True, exist_ok=True)
+    out = g.run(_recent(real={LEG: _entry(LEG, [-6.0, -6.0])}), root=r, apply=False)
+    out2 = dict(out, refused=[{"leg": LEG, "verdict": "NEEDS-DATA", "clause": "R-X", "detail": "d"}], demoted=[])
+    rs = g.read_state(out2)
+    assert rs["loud"] and rs["undecided_candidates"][0]["leg"] == LEG
+
+
+def test_a_healthy_judged_fleet_is_ok_and_green(root, tmp_path):
+    r = root()
+    ent = {LEG: _entry(LEG, [+2.0, +3.0]), OTHER: _entry(OTHER, [+1.0, +1.0]), EQ: _entry(EQ, [+1.0, +1.0])}
+    out = g.run(_recent(real=ent), root=r, apply=False)
+    assert out["read_state"]["state"] == "ok" and out["read_state"]["loud"] is False
+    p = tmp_path / "recent.json"
+    p.write_text(json.dumps(_recent(real=ent)))
+    assert g.main(["--recent-json", str(p), "--root", str(r)]) == 0
+
+
+def test_dry_run_scratch_carries_the_ml_plan_so_a_sole_incumbent_is_seen(root):
+    """Regression: the scratch copy omitted docs/plans/ml-dev-plan.yaml and a dry run answered R-INCUMBENT-UNREADABLE."""
+    r = root()
+    _write_sole_incumbent_plan(r)
+    out = g.run(_recent(real={LEG: _entry(LEG, [-6.0, -6.0])}), root=r, apply=False)
+    assert out["refused"][0]["clause"] == "R-SOLE-INCUMBENT"

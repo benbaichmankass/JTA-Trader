@@ -49,7 +49,7 @@
 # a missing interpreter, an unexpected diff — every one of them leaves the hold
 # standing.
 #
-# On a run where nothing fires it changes nothing and exits 0; the step
+# On a run where nothing fires it lands the per-leg mirror-window records + read-state on main (data only) and exits 0 (3 = could not look, see below); the step
 # summary carries the per-leg verdict table either way.
 name: r4-demotion-gate
 
@@ -105,7 +105,7 @@ jobs:
     needs: dedupe
     if: ${{ !cancelled() && needs.dedupe.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 110   # outlasts commit-to-main's verify-merged wait (80 min); a quiet run is ~2 min of work
     env:
       WINDOW: ${{ github.event.inputs.window || 'last40' }}
       APPLY: ${{ github.event.inputs.apply || 'true' }}
@@ -148,8 +148,13 @@ jobs:
         run: |
           set -euo pipefail
           flag=""; [ "$APPLY" = "true" ] && flag="--apply"
+          # rc 3 = ran but COULD NOT LOOK (read_state.loud): keep going so the records land and the
+          # alerts fire, then the last step goes red. Any other non-zero is a real failure.
+          rc=0
           PYTHONPATH=. python3 scripts/ops/r4_demotion_gate.py --recent-json recent.json \
-            --window "$WINDOW" $flag --json > gate.json
+            --window "$WINDOW" $flag --json > gate.json || rc=$?
+          if [ "$rc" != "0" ] && [ "$rc" != "3" ]; then exit "$rc"; fi
+          echo "loud=$([ "$rc" = 3 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           python3 -c "import json,sys;sys.path.insert(0,'scripts/ops');import r4_demotion_gate as g;print(g.render(json.load(open('gate.json'))))" \
             | tee -a "$GITHUB_STEP_SUMMARY"
           n=$(python3 -c "import json;print(len(json.load(open('gate.json'))['demoted']))")
@@ -331,5 +336,32 @@ jobs:
           gh issue create --label system-action \
             --title "send-ping: R4 demotion gate fired" \
             --body "$(printf 'action: send-ping\npriority: high\nmessage: R4 demotion gate FIRED (MD-DEMOTE-S2-S1): %s off Stage 2, %s window. PR opened by run %s; auto-land %s.\nreason: MD-DEMOTE-S2-S1 evidence_required names a realtime ping' "$legs" "$WINDOW" "${{ github.run_id }}" "$([ "$autoland" = yes ] && echo 'ADMISSIBLE — lands itself on green' || echo 'REFUSED — roster unchanged until a human merges')")"
+
+      # ── The daily mirror-window records (R4-DEMOTION-GATE-NO-MIRROR-RECORDS) ──
+      # Until 2026-11-30 the records were committed only on a FIRE, so every quiet or refused run
+      # threw them away and MD-DEMOTE-S2-S1 read R-RECORD-MISSING for every leg. On a no-demotion
+      # apply run the gate has written + staged one record per Stage-2 leg and the read-state under
+      # comms/mandate_evidence/mirror_window/; land them on main (a demotion run carries them in
+      # its PR instead). Data only: no roster, mandate or account file is in this diff.
+      - name: Land the mirror-window records on main
+        if: steps.gate.outputs.demoted == '0' && env.APPLY == 'true'
+        uses: ./.github/actions/commit-to-main
+        with:
+          token: ${{ secrets.BRANCH_PROTECTION_TOKEN }}
+          paths: comms/mandate_evidence/mirror_window
+          message: "chore(r4): daily mirror-window records + read-state (auto)"
+          pr-title: "chore(r4): daily mirror-window records (auto)"
+          pr-body: "Automated r4-demotion-gate evidence records for every Stage-2 leg. Data only; auto-merge."
+          branch-prefix: automation/r4-mirror-records
+          # A green run must mean the records are ON MAIN, not that a PR exists (tests/test_commit_to_main_callers.py).
+          verify-merged: "true"
+
+      # A green run must never hide a gate that could not look (CLAUDE.md: a count that reads 0 may
+      # mean "we could not look"). Last, so every other step has already run.
+      - name: Fail loudly when the gate could not look
+        if: always() && steps.gate.outputs.loud == 'true'
+        run: |
+          echo "::error::r4-demotion-gate could not look -- see READ-STATE in the step summary; the demotion signal was not computed for the fleet or a candidate could not be decided"
+          exit 1
 
 # no-durable-result: the uploaded artifact is the r4-demotion-provenance record that A7 in scripts/ci/check_mandate_autoland.py reads back to bind the PR to this run; the gate's verdict lands durably as the demotion PR itself (evidence + firing records committed in its diff)
