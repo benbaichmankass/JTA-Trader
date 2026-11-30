@@ -1,0 +1,125 @@
+# Hand-authored 2026-11-30 by lane ML-PRIMARY (Tier 1 research) for Manager 2026-11-30b: AFFORDABILITY-PROXY-QQQM, the next pre-registered TP derivation (structure target) after 9c1f-01/-02 FAILED. Gates this adds or changes: none.
+id: RQ-20261130-5a1c-01
+title: 'qqq/qqqm 1h real-money TP, iteration 3 (STRUCTURE target; 9c1f-01 and 9c1f-02 FAILED on R-multiple K*): does a target at m x the pullback range''s
+  favourable edge (the swing the pullback retraced from; m in 0.5..2.0) give the pooled 1h ETF pullback family (qqq, spy) a predictive take-profit that
+  is reached out of sample, calibrated and non-inferior?'
+status: queued
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 2
+roadmap:
+- L-LADDER
+question: '9c1f-01 (qqq alone, K* 5.0 R) and 9c1f-02 (qqq+spy pooled, K* 6.0 R) both failed the registered rule on OOS reach (5.9% / 6.6% < 10%): a fixed
+  R multiple does not reach because the ETF 1h pullback''s MFE tail is thin (p80 3.7 R, p90 5.8 R). The structural alternative named by the manager''s ruling
+  is a target defined by the trade''s own geometry. On the pooled qqq+spy replay (config-exact, uncapped, no TP), with range_top_r emitted per trade (entry
+  to the 10-bar range''s favourable edge in R, known at the entry bar), does tp_prediction_derive --structure find an m* whose target m* x range_top_r is
+  reached >= 10% out of sample, calibrated within 0.10 of in-sample reach, with the OOS net-R delta vs the 50 R sentinel bracket''s CI lower bound >= -0.05
+  R/trade?'
+why_this_matters: 'Row AFFORDABILITY-PROXY-QQQM (operator 2026-11-29: the cheaper proxy is the default; a whole-share gap is never an operator question).
+  The QQQM Stage-0 pair PASSED; the one blocker is the TP doctrine (a new real-money leg may not carry the 50 R sentinel). Two R-multiple derivations failed;
+  this is the next registered derivation. A PASS makes m* x range_top_r the proxy leg''s predictive TP (the live pullback unit must then compute it at entry:
+  a Tier-3 code step, held); a FAIL leaves the leg on the demo floor and takes a genuine values call with two evidence-backed options to the operator via
+  the manager.'
+power:
+  expected_n: 376
+  min_detectable_effect: 0.45
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'MEASURED: 9c1f-02 counted n 376 pooled (IS 225 / OOS 151), over the instrument''s floor 39 ((1.96+0.8416)^2/0.45^2 = 38.8). The structure arm
+    changes only the target definition, so n is unchanged. DISCLOSED: before registering, the lane had seen the 9c1f-01/-02 results (R-multiple failures;
+    MFE p80 3.7 R, p90 5.8 R) but NO structure-target reach for any m (range_top_r is emitted for the first time by this unit). P(PASS) ADVICE ONLY: about
+    0.25-0.35. The prior swing is typically 1-3 R away in these entries and the MFE tail reaches 2-3 R on about 40% of trades, so a target at m 0.5-1.0
+    of it has a plausible reach >= 10%; against that, two R-multiple derivations failed on non-inferiority and the OOS stretch is flat/losing; about 0.05
+    if the OOS stretch is as weak as in 9c1f-01.'
+  feasibility:
+    source: none
+    accrual_basis: Replays history on dukascopy 1h candles over a pinned window; nothing accrues.
+evidence_class:
+  holdout: final_fold
+  claim: other
+run:
+  timeout_minutes: 90
+  workflow: research-script-run.yml
+  inputs:
+    research_unit: RQ-20261130-5a1c-01
+  commands:
+  - - python3
+    - scripts/research/tp_prediction_derive.py
+    - --legs
+    - qqq_pullback_1h,spy_pullback_1h
+    - --structure
+    - --pool
+    - --days
+    - '2330'
+    - --end
+    - '2026-11-27'
+    - --out
+    - '{out_dir}'
+decision_rule:
+  id: RULE-QQQ1H-TPSTRUCT-20261130
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  statistic: 'scripts/research/tp_prediction_derive.py --structure --pool over qqq_pullback_1h and spy_pullback_1h (config-exact as rostered, uncapped no-TP
+    replay, --emit-structure rows, 2020-07..2026-11-27): per trade the target is min(m x range_top_r, venue cap) in R; IS = chronologically first 60% of
+    POOLED trades (each leg cut at its own 60%), m* = IS-best m in {0.5, 0.75, 1.0, 1.25, 1.5, 2.0} with IS reach >= 0.10 and m x median(range_top_r) <=
+    the median venue cap; graded OOS net of cost, paired per trade against the declared bracket (50 R sentinel). The pooled population mixes the qqq (atr_stop_mult
+    2.5, long-only per its config) and spy (1.5) legs: STATED, not hidden.'
+  rule: 'Same registered rule shape as 9c1f-01/-02, unchanged apart from the target kind: INDETERMINATE IF n_oos < 39 OR no m eligible. FAIL IF reach_OOS(m*)
+    < 0.10 OR calibration gap > 0.10 OR CI upper < -0.05 R/trade. PASS IF reach_OOS(m*) >= 0.10 AND gap <= 0.10 AND CI lower >= -0.05: m* x range_top_r
+    is the 1h ETF pullback family''s predictive TP, declared on the proxy leg in a held roster PR (Tier 3, data-backed; the manager merges) together with
+    the live computation of the same target at entry. Anything but PASS: the leg waits on the next derivation or a values call via the manager, never the
+    operator directly. Fixed now.'
+  what_it_does_not_do: Touches no config by itself. The counterfactual is the instrument's (exact given the path; lagged mfe under-states reach; the slot
+    an earlier TP frees is not modelled). tp_revision (the second doctrine dimension) is a separate question. The candidate config is an override for this
+    run only.
+compute: cpu_light
+value:
+  bucket: structural
+  usd_at_stake_per_month: 30
+  confidence: 0.2
+  basis: 'stand-in: one small real-money leg on alpaca_live; not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 20
+  basis: Same instrument and shape as RQ-20261112-5ab1-01 (dukascopy-python, the research-script-run.yml pin); an estimate.
+  why_runner: Keyless public candles for a pinned window; reads no trainer data.
+ml_consumer:
+  not_applicable: 'Not an ML unit: an entry take-profit parameter on a rule-based leg.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+intervention_controls:
+  not_applicable: an offline counterfactual over replayed trades, not an in-trade action
+iteration:
+  subject: qqq_pullback_1h
+  subject_kind: leg
+  from_result: research/results/RQ-20261129-9c1f-02
+  verdict_read: fail
+  diagnosis: '9c1f-01 and 9c1f-02 FAILED (OOS reach of K* 5.9% / 6.6% < 10%; 9c1f-02 OOS delta -0.082 R, CI [-0.267, +0.041]): a fixed R-multiple target
+    is not reached on the 1h ETF pullback because the MFE tail is thin. The manager''s ruling names the next derivation: an ATR/structure target. One factor
+    changed: the target kind (m x the pullback range''s favourable edge, per trade) instead of a plain K in R; instrument, pooling, windows, rule bars and
+    the declared base bracket are 9c1f-02''s.'
+  search: fixed multiplier grid {0.5, 0.75, 1.0, 1.25, 1.5, 2.0}; m* chosen on IS only
+  levers:
+  - tp
+  attempt: 3
+  due_by: '2026-12-07'
+  map_entries: []
+related:
+- AFFORDABILITY-PROXY-QQQM
+- RQ-20261129-9c1f-01
+- RQ-20261129-9c1f-02
+- RQ-20261129-9c1d-01
+- RQ-20261129-9c1d-02
+- scripts/research/tp_prediction_derive.py
+- scripts/backtest_pullback.py
+practice_precedent: 'RQ-20261106-7850-02 (tqqq_trend_long_1d tp_r 1.5) and RQ-20261112-5ab1-01 (tlt_pullback_1h K* 3.5): same instrument, constants and
+  rule shape; M4, M5 (pre-registered rule, held-out grade).'
+follow_up: 'On the verdict a session reports to the manager; a PASS opens the held roster PR for the proxy leg (the live pullback unit computes m* x range_top_r
+  at entry); anything else: next derivation or a values call via the manager.'

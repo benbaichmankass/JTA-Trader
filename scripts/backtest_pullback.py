@@ -291,6 +291,7 @@ def run_backtest(df: pd.DataFrame, *, trend_lookback: int, pullback_lookback: in
                  entry_mode: str = "market",
                  limit_expire_bars: int = 3,
                  emit_path: Optional[str] = None,
+                 emit_structure: bool = False,
                  strategy_name: str = "htf_pullback_trend_2h",
                  min_confidence: float = 0.0,
                  adx_min: Optional[float] = None,
@@ -1159,6 +1160,11 @@ def run_backtest(df: pd.DataFrame, *, trend_lookback: int, pullback_lookback: in
                                             peak_r=mfe, peak_j=ext_j)["mae_r"]}
             if _dctx is not None:
                 _extra.update(_dctx.at(i))
+        if emit_structure:
+            # STRUCTURE TARGET INPUT (AFFORDABILITY-PROXY-QQQM, TP-doctrine derivation 3; opt-in emit field, off = byte-identical rows): the distance
+            # from the entry to the pullback_lookback range's favourable edge (the swing the pullback retraced from), in R, known at the entry bar.
+            _extra = dict(_extra or {})
+            _extra["range_top_r"] = round(((rhi - entry) if direction == "long" else (entry - rlo)) / risk, 4)
         r = ((exit_price - entry) / risk if direction == "long"
              else (entry - exit_price) / risk)
         _tp_exit_r = r      # raw price R, before bank / regime weighting (calibration)
@@ -1847,6 +1853,8 @@ def main(argv: List[str], *, trades_out: Optional[List["Trade"]] = None) -> int:
                         "attributable. Only the EMITTED TRADE ROWS carry it -- "
                         "the --json summary keeps the family name, because that "
                         "describes the run, not a per-leg trade.")
+    p.add_argument("--emit-structure", action="store_true",
+                   help="add range_top_r (entry to the pullback range's favourable edge, in R) to every --emit-trades row (the structure take-profit derivation)")
     p.add_argument("--emit-trades", default=None, metavar="PATH",
                    help="Write per-trade {entry_time, net_r, confidence} JSONL for regime tagging.")
     p.add_argument("--emit-paths", default=None, metavar="PATH",
@@ -2032,7 +2040,7 @@ def main(argv: List[str], *, trades_out: Optional[List["Trade"]] = None) -> int:
                        entry_mode=args.entry_mode, limit_expire_bars=args.limit_expire_bars,
                        timeframe=args.resample or args.timeframe,
                        symbol=args.symbol,
-                       emit_path=args.emit_trades, strategy_name=args.strategy_name,
+                       emit_path=args.emit_trades, emit_structure=args.emit_structure, strategy_name=args.strategy_name,
                        emit_paths_path=args.emit_paths,
                        emit_features=args.emit_features,
                        min_confidence=args.min_confidence,
