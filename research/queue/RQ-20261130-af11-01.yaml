@@ -1,0 +1,187 @@
+# Hand-authored 2026-11-30 by lane ML-PRIMARY (Tier 1 research) for Manager 2026-11-30a: iteration_orphans plan-derived iteration of movement-capture (untested lever: symbol set). Rule registered before any run. Gates this adds or changes: none.
+id: RQ-20261130-af11-01
+title: 'ITERATION 5 of movement-capture (SYMBOL SET): is there post-touch drift on the 60-perp universe? The 62e3-04 time-exit test (no TP/SL, hold to the day''s close) with
+  ONE change, the symbol set widened from the 10 liquid perps to the frozen 60-perp ML-entry universe, where size and liquidity effects (the small coins) can carry a drift
+  the 10 majors lack.'
+status: queued
+cadence: once
+theme: new_strategy_prop
+priority: 2
+roadmap:
+- L-PROGRAMMES
+programme: P6
+kind: experiment
+question: On 2020-06-01..2024-06-30, net of 14 bps round-trip (11 taker fee + 3 slippage, uniform), does the time-exit movement capture (BO1t / FD1t / BO1gt / FD1gt entries,
+  no target and no stop, exit at the day's last close) on the frozen 60-perp universe clear the unchanged registered rule at DSR N 26, where the same four configs on the 10
+  liquid perps (62e3-04) lost net (best BO1gt -0.506)?
+why_this_matters: 'movement-capture is an orphan (scripts/research/iteration_orphans.py 2026-11-28). Volatility IS predictable (Spearman 0.48-0.58 every year) but no bracket
+  has monetised it, and 62e3-04 showed there is no post-touch drift at the 00:00 UTC anchor (time-exit arms all lose, best -0.51). Stop orders around a level replicate an option
+  and have zero value without drift (Carr & Jarrow 1990), so the only place this family can pay is where drift exists. The two sources on crypto intraday structure point at
+  one window: volatility and liquidity peak around the major stock-market opens (Eross, McGroarty, Urquhart & Wolfe 2019), and Bitcoin intraday momentum is strongest in the
+  highest-volume, highest-volatility session (Shen, Urquhart & Wang 2022, Financial Review). The session lever is untested in the map; this tests it with everything else held
+  at 62e3-04.'
+iteration:
+  subject: movement-capture
+  subject_kind: strategy_leg
+  from_result: research/results/RQ-20261128-f1a5-03
+  verdict_read: fail
+  diagnosis: 'Four attempts on the 10 liquid perps (d1f3-05 maker-fill cost ceiling, 62e3-04 time exit at the 00:00 UTC anchor, f1a5-03 time exit at the 13:00 UTC US-open anchor)
+    all FAIL: volatility is predictable (Spearman 0.48-0.58 every year) but the fade has zero gross edge (FD1g -0.005%), the breakout entry is adverse, and removing the bracket
+    or moving the anchor did not make the touch pay (time-exit best BO1gt -0.506; session FD1s -1.082). The map reads regime_gating / timeframe / symbol_set / direction untested.
+    The cheapest lever with a clear competing reading is the SYMBOL SET: ''no drift'' was measured on the ten most liquid coins, where Zaremba et al. 2021 and the size-liquidity
+    literature say a short-horizon continuation is weakest; the 60-perp universe adds the smaller coins. CAVEAT stated now: the cost stack is a uniform 14 bps round trip, which
+    UNDERSTATES the spread of the small coins, so a PASS here is an upper bound that earns a per-symbol-cost holdout read, never a book.'
+  hypothesis: a post-touch continuation exists in the smaller perps that the ten majors do not show
+  search: 'symbol set: the frozen 60-perp universe (ml_decision_entry.universe(), listed-later coins from their first complete day, fixed 1/N notional) vs the 10 liquid perps;
+    entries, time exit, 00:00 UTC anchor, cost and rule unchanged'
+  levers:
+  - symbol_set
+  attempt: 5
+  due_by: '2026-12-06'
+  map_entries:
+  - research/levers/movement-capture.yaml
+baseline:
+  what: control = the committed 8-config TP/SL grid (BO1..BO3, FD1..FD3, BO1g, FD1g), harness selection (best net Sharpe), re-run in the same unit at the registered cost; the
+    62e3-04 time-exit arm (best -0.506) is the reference the anchor changes
+  net_of: 14 bps per trade round trip = 11 bps taker fee + 3 bps slippage, all taker (stress 2x); perp funding is NOT charged (positions open and close inside one UTC day and
+    the anchored window crosses at most the 16:00 settlement - stated, favours the strategy slightly)
+  committed_value: control selected FD1g net Sharpe -0.72, ann -0.151 (RQ-20261101-d1f3-05; reproduced in RQ-20261113-62e3-04)
+power:
+  expected_n: 1491
+  min_detectable_effect: 1.4
+  effect_units: annualised_sharpe
+  sd: 19.105
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'n=1491 daily portfolio returns (the anchored window halves the bars scanned, so trades per config are expected below 62e3-04''s 4,240-11,647); harness annualises
+    with 365 days, sd=sqrt(365)=19.105. One-sample, alpha 0.05, power 0.8: at n=1491 the smallest annualised Sharpe separable from zero is ~1.4. The rule is the absolute bar
+    with a cumulative-N DSR. P(PASS), ESTIMATE and advice only (Sharpe rule): the ten-majors time-exit arms read net Sharpe -0.5..-1.0 at 14 bps, the fade''s gross is ~0 and
+    the breakout''s is negative; widening the universe lowers the idiosyncratic noise (about 1/sqrt(6) of the ten-symbol book''s per-name variance share) but not the cost per
+    trade, so a Sharpe above the ~1.8 the DSR bar needs at N 26 is unlikely: P(PASS) well under 0.05 unless the small coins carry a drift of the order of the daily cost. The
+    harness computes the actual DSR.'
+  feasibility:
+    source: none
+    accrual_basis: Fixed historical archive (data.binance.vision 1h, capped at 2024-06); nothing accrues.
+decision_rule:
+  id: RULE-RQ-20261130-af11-01
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  statistic: 'TWO invocations of scripts/research/edge_movement_capture.py at 14 bps round trip, DSR N_cum = 22 in both (8 discovery + 8 attempt-2 cost-ceiling + 4 attempt-3
+    time-exit + these 2): control = the committed CFG grid (--grid base); ARM = CFG_SESSION (--grid session): BO1s (bo, a 0.4) and FD1s (fd, a 0.5), anchored at the 13:00 UTC
+    bar''s open, scanning bars 13..23, R_hat x sqrt(11/24), no TP and no SL, exit at the day''s last close; a bar touching both levels takes the worse direction. Selection
+    is the harness''s own (best primary Sharpe). Combined by scripts/research/edge_iteration_verdict.py.'
+  rule: 'PASS iff the ARM''s selected config clears the UNCHANGED registered rule: net Sharpe >= 0.5 AND stress (2x cost) Sharpe > 0 AND Sharpe > 0 in both halves AND bootstrap
+    p05 > 0 AND DSR(N=26) > 0.95 AND the four RR.clause checks (years, concentration, sides, subperiods). FAIL iff the arm computed and does not clear it. INDETERMINATE iff
+    the control does not reproduce (selected net Sharpe off -0.72 by more than 0.01, --expect-control-sharpe) or the arm cannot compute. The cost stack is a uniform 14 bps
+    round trip (understates small-coin spreads): a PASS earns ONE holdout read with per-symbol costs, never a book. Holdout not read.'
+  what_it_does_not_do: Edits no config and no roster, places no order, proposes no live leg, reads no data after 2024-06-30. A FAIL says only that BO1s and FD1s at the 13:00
+    UTC anchor did not clear the rule.
+intervention_controls:
+  not_applicable: an offline research ablation of a backtest entry window, not an in-trade action on a live position
+practice_precedent: 'M4, M5 (docs/reference/trading-and-model-practice-principles.md): pre-registered arm grid with a control, every arm counted, DSR at the cumulative trial
+  count. Carr & Jarrow 1990 RFS (stop-order replication has zero value absent drift); Eross, McGroarty, Urquhart & Wolfe 2019 Res. Int. Business & Finance 49:71-81 (Bitcoin
+  volatility and liquidity peak at the major stock-market opens); Shen, Urquhart & Wang 2022 Financial Review (Bitcoin intraday time-series momentum, strongest in the highest-volume
+  session).'
+compute: cpu_light
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 6.0
+  est_minutes: 120
+  why_runner: Public keyless archive; CPU only; same data path as RQ-20261113-62e3-04.
+  basis: Estimate from RQ-20261113-62e3-04 (two invocations); the first run replaces it.
+value:
+  usd_at_stake_per_month: 40
+  confidence: 0.05
+  bucket: structural
+  basis: 'stand-in: a FAIL is also informative (it ends the session lever for these entries); an estimate, not a measurement'
+run:
+  commands:
+  - - python3
+    - scripts/research/edge_movement_capture.py
+    - --build-data
+    - --data-root
+    - comms/research/_scratch_edge_data
+    - --rt-bps
+    - '14'
+    - --dsr-trials
+    - '22'
+    - --out
+    - '{out_dir}/ctl.json'
+  - - python3
+    - scripts/research/edge_movement_capture.py
+    - --data-root
+    - comms/research/_scratch_edge_data
+    - --grid
+    - session
+    - --rt-bps
+    - '14'
+    - --dsr-trials
+    - '22'
+    - --out
+    - '{out_dir}/arm_session.json'
+  - - python3
+    - scripts/research/edge_iteration_verdict.py
+    - --control
+    - '{out_dir}/ctl.json'
+    - --arm
+    - '{out_dir}/arm_session.json'
+    - --factor
+    - session anchor 13:00 UTC (time exit, no TP/SL) on BO1/FD1 entries
+    - --expect-control-sharpe
+    - '-0.72'
+    - --out
+    - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261130-af11-01
+  timeout_minutes: 300
+  workflow: research-script-run.yml
+  command:
+  - - python3
+    - scripts/research/edge_movement_capture.py
+    - --build-data
+    - --data-root
+    - comms/research/_scratch_edge_data
+    - --rt-bps
+    - '14'
+    - --dsr-trials
+    - '26'
+    - --out
+    - '{out_dir}/ctl.json'
+  - - python3
+    - scripts/research/edge_movement_capture.py
+    - --build-data
+    - --data-root
+    - comms/research/_scratch_edge_data
+    - --universe
+    - wide
+    - --grid
+    - time_exit
+    - --rt-bps
+    - '14'
+    - --dsr-trials
+    - '26'
+    - --out
+    - '{out_dir}/arm_wide.json'
+  - - python3
+    - scripts/research/edge_iteration_verdict.py
+    - --control
+    - '{out_dir}/ctl.json'
+    - --arm
+    - '{out_dir}/arm_wide.json'
+    - --factor
+    - symbol set (10 liquid perps -> frozen 60-perp universe), time exit on BO1/FD1 entries
+    - --expect-control-sharpe
+    - '-0.72'
+    - --out
+    - '{out_dir}'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261128-f1a5-03
+- RQ-20261113-62e3-04
+- RQ-20261101-d1f3-05
+what_it_does_not_do: Edits no config and no roster, places no order, proposes no live leg, reads no holdout data.
