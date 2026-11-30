@@ -9,6 +9,8 @@ counted UNPRICED and excluded from the verdict (reported). hold decisions contri
 Verdict (decided = priced non-hold decisions, package-clustered percentile bootstrap, one-sided 95%): INDETERMINATE if decided packages < MIN_PACKAGES
 (too thin to read either way); else FAIL if the lower bound of the mean delta_r <= -MARGIN, else PASS (non-inferior to hold).
 """
+# wiring: manual-only - an offline measurement instrument for LTR-LOCAL-STUDENT S0 run on demand; it writes no review row and
+# gates nothing. The live runner (a VM timer) is a separate Tier-2 build row.
 from __future__ import annotations
 
 import argparse
