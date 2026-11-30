@@ -436,7 +436,8 @@ def test_the_commands_appear_in_the_hamburger_menu():
     from src.bot import claude_decision_bot as bot
 
     names = {name for name, _ in bot._COMMAND_SURFACE}
-    assert names == {"start", "status", "decisions"}
+    # + nt8code (NT8-LAPTOP-SCRIPTS, 2026-11-30): its own module, src/bot/nt8_code_command.py
+    assert names == {"start", "status", "decisions", "nt8code"}
     for _name, desc in bot._COMMAND_SURFACE:
         assert 1 <= len(desc) <= 80, "Telegram's set_my_commands limit"
 
@@ -557,7 +558,7 @@ def test_commands_are_published_to_all_private_chats_not_only_the_default_scope(
         "the operator's DM is governed by all_private_chats when it is set")
     assert None in scopes, "the default scope is still set, for non-DM surfaces"
     for cmds, _scope in fake.set_calls:
-        assert set(cmds) == {"start", "status", "decisions"}
+        assert set(cmds) == {"start", "status", "decisions", "nt8code"}
 
 
 def test_the_outcome_is_read_BACK_from_telegram_never_asserted(real_tg_types):
@@ -570,7 +571,7 @@ def test_the_outcome_is_read_BACK_from_telegram_never_asserted(real_tg_types):
     fake = _FakeBot(menu_type="web_app")
     out = _run(bot.publish_command_surface(fake))
 
-    assert out["commands_live"] == ["start", "status", "decisions"], (
+    assert out["commands_live"] == ["start", "status", "decisions", "nt8code"], (
         "commands_live must come from get_my_commands, not from what we sent")
     assert out["menu_before"] == "web_app"
     assert out["menu_after"] == "commands"
