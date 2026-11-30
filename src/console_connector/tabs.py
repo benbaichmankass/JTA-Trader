@@ -108,6 +108,14 @@ def usage_block(repo: Path) -> dict:
         return {"read_state": "could_not_look", "error": _err(exc), "latest_by_window": None, "capacity": None}
 
 
+def _owner_head(owner: str) -> str:
+    """The owner's name without its parenthesised history. A row's `owner` is sometimes free text carrying a whole re-ownership chain
+    ("manager (re-owned 2026-11-26 by X; was: manager (re-owned ... was: AM-ML (session_...")), so grouping by the raw string made one key
+    per history (173 keys, 11.7 KB of the 40,000 B reply budget on 2026-11-30 and growing with every re-own). Counts are unchanged; only
+    the grouping key drops everything from the first " (" on."""
+    return str(owner).split(" (", 1)[0].strip() or str(owner)
+
+
 def workplan(repo: Path, limit: int = 40, today: date | None = None) -> dict:
     now = _now()
     today = today or now.date()
@@ -123,10 +131,12 @@ def workplan(repo: Path, limit: int = 40, today: date | None = None) -> dict:
     prio = [r for r in live if r.get("priority_rank") is not None]
     wp = next((r for r in slim if r["id"] == "WEEKLY-PLANNING"), None)
 
-    def by(key: str) -> dict:
+    def by(key: str, norm=None) -> dict:
         out: dict[str, int] = {}
         for r in live:
-            out[str(r.get(key))] = out.get(str(r.get(key)), 0) + 1
+            k = str(r.get(key))
+            k = norm(k) if norm else k
+            out[k] = out.get(k, 0) + 1
         return dict(sorted(out.items(), key=lambda kv: -kv[1]))
 
     state_counts: dict[str, int] = {}
@@ -144,7 +154,7 @@ def workplan(repo: Path, limit: int = 40, today: date | None = None) -> dict:
                                "priority": len(prio) > limit}},
                 {"source": ["checklist", "USAGE-READINGS.jsonl", "spend_meter --capacity"],
                  "measure": "MEASURED"},
-                weekly_planning=wp, state_counts=state_counts, by_owner=by("owner"), by_lane=by("lane"),
+                weekly_planning=wp, state_counts=state_counts, by_owner=by("owner", _owner_head), by_lane=by("lane"),
                 overdue=srt(overdue, lambda r: (r["due_by"] or "", r["id"])),
                 due_this_week=srt(due_week, lambda r: (r["due_by"] or "", r["id"])),
                 priority=srt(prio, lambda r: (r.get("priority_rank") or 9999, r["id"])),
