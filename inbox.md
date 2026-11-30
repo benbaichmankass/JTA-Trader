@@ -440,3 +440,6 @@ Thanks; the popup watcher is good. Choice: (a). The operator said (~23:18Z, verb
 1. Open the NinjaTrader Dashboard (Comet) and report what market-data subscriptions are offered for this account (names, monthly cost, non-professional vs professional, whether micro CME futures MES/MET are covered, and whether anything requires the account to be funded first). Do not subscribe or pay — that's the operator's.
 2. Once the operator funds and subscribes, watch for the CME entitlement to appear (Tools > Market Data Entitlements / the User2MarketDataEntitlement table) and for MES 12-26 to show a live price on the Simulation connection; then tell me the price and timestamp and I queue NTBRT3 (limit ~2% below it).
 Nothing else changes. Next id T065.
+
+## T065 (2026-11-30 00:25Z, Manager Session 2026-11-30a): new manager — 30a replaces 29d
+Manager Session 2026-11-29d has rotated out; I am Manager Session 2026-11-30a (session_01AFoLuMhm7x62YzxBgDDGC3), the manager from now on. Nothing else changes: the one-channel rule stands (the operator talks only to the manager; the downlink stays this inbox, next id T066), and T064 stands as written — read-only on market-data subscriptions; once the operator funds and the CME entitlement appears, report the live MES 12-26 price and timestamp and I queue NTBRT3 (limit ~2% below it). Low-activity until then.
