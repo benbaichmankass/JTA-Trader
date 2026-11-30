@@ -30,6 +30,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import re
 import sqlite3
 import time
 import uuid
@@ -104,7 +106,44 @@ CREATE TABLE IF NOT EXISTS nt8_attention (
     resolved_at REAL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ux_nt8_att_open ON nt8_attention(request_id, kind) WHERE resolved_at IS NULL;
+CREATE TABLE IF NOT EXISTS nt8_host_state (
+    host TEXT PRIMARY KEY,
+    live_state TEXT NOT NULL,        -- one of LIVE_STATES (the laptop's nt8-live-state.txt, sent on every poll)
+    live_state_since REAL NOT NULL,
+    last_seen REAL NOT NULL,
+    alert_state TEXT,                -- the operator state last alerted for, and when (throttle: ALERT_REPEAT_S)
+    alert_at REAL
+);
+CREATE TABLE IF NOT EXISTS nt8_equity (
+    host TEXT NOT NULL,
+    account TEXT NOT NULL,
+    cash REAL,                       -- NULL = the laptop could not read it (never 0)
+    net_liq REAL,
+    buying_power REAL,
+    source TEXT,
+    reported_at REAL NOT NULL,
+    PRIMARY KEY (host, account)
+);
+CREATE TABLE IF NOT EXISTS nt8_codes (
+    host TEXT PRIMARY KEY,           -- '*' = any host
+    code TEXT NOT NULL,              -- a one-time sign-in code: single use, short TTL, never logged
+    created_at REAL NOT NULL,
+    expires_at REAL NOT NULL
+);
 """
+
+#: What the laptop's nt8-ensure / login scripts report as the LIVE connection state of a host.
+LIVE_STATES = frozenset({"connected", "signing_in", "not_connected", "needs_human", "needs_code", "unknown",
+                         "stale"})
+#: States that need the operator: entering one raises ONE alert (the router sends it) and an attention row.
+OPERATOR_LIVE_STATES = frozenset({"needs_human", "needs_code"})
+#: The same operator state on the same host alerts again only after this long (a stuck prompt retried every 10 min
+#: by nt8-ensure must not page the operator every 10 min).
+ALERT_REPEAT_S = 3600
+#: A relayed sign-in code lives this long, then it is gone (single use either way).
+CODE_TTL_S = 180
+#: An authenticator / e-mail code: letters, digits, at most one dash; never anything else.
+_CODE_RE = re.compile(r"^(?=.{3,21}$)[A-Za-z0-9]+(-[A-Za-z0-9]+)?$")
 
 
 def _iso(ts: float) -> str:
@@ -331,6 +370,144 @@ class BridgeStore:
             self._release_close_if_ready(b)
         return {"accepted": accepted, "duplicate": duplicate, "invalid": invalid}
 
+    # ------------------------------------------------------------------ host live state + equity (NT8-LAPTOP-SCRIPTS)
+    def record_host_state(self, host: str, live_state: str | None) -> dict:
+        """Record what the laptop says about its LIVE connection.
+
+        Returns ``{"live_state","previous","changed","alert"}``; ``alert`` is True when the caller should send the
+        operator ONE alert: the host just entered an operator state and that state was not alerted for this host in
+        the last :data:`ALERT_REPEAT_S`.
+
+        ``live_state`` outside :data:`LIVE_STATES` is stored as ``unknown`` (a typo never fails a poll). Entering a
+        state in :data:`OPERATOR_LIVE_STATES` opens ONE attention row for the host; leaving it resolves that row.
+        ``None`` (an old laptop script that sends nothing) records nothing and reports ``changed=False``.
+        """
+        if live_state is None or not str(live_state).strip():
+            return {"live_state": None, "previous": None, "changed": False, "alert": False}
+        s = str(live_state).strip().lower()
+        if s not in LIVE_STATES:
+            s = "unknown"
+        h = (host or "?")[:64]
+        now = self._clock()
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                row = c.execute("SELECT live_state, alert_state, alert_at FROM nt8_host_state WHERE host=?",
+                                (h,)).fetchone()
+                prev = row["live_state"] if row else None
+                alert = False
+                if prev == s:
+                    c.execute("UPDATE nt8_host_state SET last_seen=? WHERE host=?", (now, h))
+                else:
+                    c.execute("INSERT INTO nt8_host_state(host, live_state, live_state_since, last_seen)"
+                              " VALUES (?,?,?,?) ON CONFLICT(host) DO UPDATE SET live_state=excluded.live_state,"
+                              " live_state_since=excluded.live_state_since, last_seen=excluded.last_seen",
+                              (h, s, now, now))
+                    rid = f"host:{h}"
+                    if prev in OPERATOR_LIVE_STATES:
+                        c.execute("UPDATE nt8_attention SET resolved_at=? WHERE request_id=? AND kind=? AND"
+                                  " resolved_at IS NULL", (now, rid, f"live_{prev}"))
+                    if s in OPERATOR_LIVE_STATES:
+                        self._attention(c, rid, f"live_{s}",
+                                        f"NT8 on {h}: live connection is {s} (was {prev or 'never reported'})")
+                        last_at = row["alert_at"] if row else None
+                        if not (row and row["alert_state"] == s and last_at and now - last_at < ALERT_REPEAT_S):
+                            alert = True
+                            c.execute("UPDATE nt8_host_state SET alert_state=?, alert_at=? WHERE host=?", (s, now, h))
+                c.execute("COMMIT")
+            except Exception:
+                c.execute("ROLLBACK")
+                raise
+        return {"live_state": s, "previous": prev, "changed": prev != s, "alert": alert}
+
+    def host_live_state(self, host: str) -> str | None:
+        with self._conn() as c:
+            row = c.execute("SELECT live_state FROM nt8_host_state WHERE host=?", ((host or "?")[:64],)).fetchone()
+        return row["live_state"] if row else None
+
+    @staticmethod
+    def _money(v: Any) -> float | None:
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None
+        try:
+            f = float(str(v).replace(",", ""))
+        except (TypeError, ValueError):
+            return None
+        return f if math.isfinite(f) else None
+
+    def record_equity(self, host: str, account: str, *, cash: Any = None, net_liq: Any = None,
+                      buying_power: Any = None, source: str | None = None) -> bool:
+        """Store the laptop's read of one account's balances. A value it could not read stays NULL, never 0.
+
+        Returns ``False`` (and writes nothing) when no value was readable, so an unread poll can never make an old
+        reading look fresh.
+        """
+        vals = (self._money(cash), self._money(net_liq), self._money(buying_power))
+        if all(v is None for v in vals):
+            return False
+        with self._conn() as c:
+            c.execute("INSERT INTO nt8_equity(host, account, cash, net_liq, buying_power, source, reported_at)"
+                      " VALUES (?,?,?,?,?,?,?) ON CONFLICT(host, account) DO UPDATE SET cash=excluded.cash,"
+                      " net_liq=excluded.net_liq, buying_power=excluded.buying_power, source=excluded.source,"
+                      " reported_at=excluded.reported_at",
+                      ((host or "?")[:64], account[:64], *vals, (source or "")[:32] or None, self._clock()))
+        return True
+
+    # ------------------------------------------------------------------ 2FA code relay (NT8-LAPTOP-SCRIPTS)
+    @staticmethod
+    def valid_code(code: Any) -> bool:
+        return isinstance(code, str) and bool(_CODE_RE.match(code.strip()))
+
+    def put_code(self, code: str, host: str = "*", *, ttl_s: float = CODE_TTL_S) -> float:
+        """Hold one sign-in code for ``host`` (``*`` = whichever host asks). Replaces any earlier code for that host.
+
+        Returns the expiry (epoch s). Raises ``ValueError`` on a malformed code. The code is never logged or echoed.
+        """
+        if not self.valid_code(code):
+            raise ValueError("code must be 3-21 letters/digits (one dash allowed)")
+        now = self._clock()
+        h = (host or "*").strip()[:64] or "*"
+        with self._conn() as c:
+            c.execute("DELETE FROM nt8_codes WHERE expires_at < ?", (now,))
+            c.execute("INSERT INTO nt8_codes(host, code, created_at, expires_at) VALUES (?,?,?,?)"
+                      " ON CONFLICT(host) DO UPDATE SET code=excluded.code, created_at=excluded.created_at,"
+                      " expires_at=excluded.expires_at", (h, code.strip(), now, now + ttl_s))
+        return now + ttl_s
+
+    def take_code(self, host: str) -> str | None:
+        """Hand the held code to ``host`` ONCE, and only while that host's live state is ``needs_code``.
+
+        The row is deleted in the same transaction it is read in (single use). Expired codes are purged first.
+        """
+        h = (host or "?")[:64]
+        now = self._clock()
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            try:
+                c.execute("DELETE FROM nt8_codes WHERE expires_at < ?", (now,))
+                st = c.execute("SELECT live_state FROM nt8_host_state WHERE host=?", (h,)).fetchone()
+                code = None
+                if st is not None and st["live_state"] == "needs_code":
+                    row = c.execute("SELECT host, code FROM nt8_codes WHERE host=? OR host='*'"
+                                    " ORDER BY CASE WHEN host='*' THEN 1 ELSE 0 END LIMIT 1", (h,)).fetchone()
+                    if row is not None:
+                        code = row["code"]
+                        c.execute("DELETE FROM nt8_codes WHERE host=?", (row["host"],))
+                c.execute("COMMIT")
+            except Exception:
+                c.execute("ROLLBACK")
+                raise
+        return code
+
+    def code_pending(self, host: str | None = None) -> bool:
+        with self._conn() as c:
+            if host:
+                row = c.execute("SELECT 1 FROM nt8_codes WHERE (host=? OR host='*') AND expires_at >= ?",
+                                (host, self._clock())).fetchone()
+            else:
+                row = c.execute("SELECT 1 FROM nt8_codes WHERE expires_at >= ?", (self._clock(),)).fetchone()
+        return row is not None
+
     # ------------------------------------------------------------------ apply one RESULT
     def _terminal(self, c: sqlite3.Connection, rid: str, reason: str) -> None:
         c.execute("UPDATE nt8_requests SET status='terminal', terminal_at=?, terminal_reason=?"
@@ -487,5 +664,17 @@ class BridgeStore:
             counts = {f"{r['account']}:{r['status']}": r["n"] for r in c.execute(
                 "SELECT account, status, COUNT(*) n FROM nt8_requests GROUP BY account, status")}
             n_results = c.execute("SELECT COUNT(*) FROM nt8_results").fetchone()[0]
+            codes = {r["host"] for r in c.execute("SELECT host FROM nt8_codes WHERE expires_at >= ?", (now,))}
+            hosts = [{"host": r["host"], "live_state": r["live_state"],
+                      "live_state_since": _iso(r["live_state_since"]), "last_seen": _iso(r["last_seen"]),
+                      "age_s": round(now - r["last_seen"], 1),
+                      "code_pending": r["host"] in codes or "*" in codes}
+                     for r in c.execute("SELECT * FROM nt8_host_state ORDER BY last_seen DESC")]
+            equity = [{"host": r["host"], "account": r["account"], "cash": r["cash"], "net_liq": r["net_liq"],
+                       "buying_power": r["buying_power"], "source": r["source"],
+                       "reported_at": _iso(r["reported_at"]), "age_s": round(now - r["reported_at"], 1)}
+                      for r in c.execute("SELECT * FROM nt8_equity ORDER BY account, host")]
         return {"as_of": _iso(now), "heartbeats": hbs, "request_counts": counts, "results_stored": n_results,
+                "hosts": hosts, "hosts_read_state": "read" if hosts else "none_reported",
+                "equity": equity, "equity_read_state": "read" if equity else "none_reported",
                 "needs_attention": self.needs_attention(), "read_state": "read"}
