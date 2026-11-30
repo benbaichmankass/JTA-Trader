@@ -1,0 +1,24 @@
+{
+  "id": "LAPTOP-SESSION-DIRECT-CHANNEL",
+  "title": "Direct manager <-> laptop-session channel (replace or complement the desktop-broker/inbox message board)",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": "claude-sonnet-5-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 40,
+  "ceiling_usd": 8,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-07",
+  "note": "2026-11-30 ~16:10Z operator to Manager 30d, verbatim: \"it seems a little strange that you can't communicate directly with the sessions on the computer. I want to see if there's some settings, something we can do to get around that, or if the best option is to stick with the current message board, or if there's like a in between ... like having one specific AM session that can talk directly to them, that you can talk directly ... See if we can figure out a more efficient way. We can queue that up for after the reset, though. We shouldn't waste usage on that right now.\" SCHEDULE: after the Wed 12-02 18:00Z reset (Thursday planning disposes). MEASURED evidence (16:03Z): send_message from cloud manager 30d to the laptop broker session_01AFoLuMGsuUx9TNt2Z3ynqT was refused: 'elevated_session_untrusted_device: a message from a cloud session into a session that runs on its owner's own computer is allowed only for a session that may reach its owner's other sessions'; the remedy offered is confirm_repository_trust (operator answers a card in person on a trusted device; it records trust in the attached repos and limits that session to the operator's trusted devices for good) \u2014 per session, so every manager rotation would need it again. The laptop -> cloud direction already works (broker's T068 ack arrived as a cross-session message). Options to evaluate: (a) keep the inbox board; (b) operator grants trust to each new manager at rotation; (c) one long-lived trusted am:DESKTOP relay session that holds the trust and relays both ways, so rotations don't need a new grant; (d) Remote Control attach of a laptop folder (list_computer_folders/request_computer_folder). Output: a recommendation with the cost per rotation, for the operator to pick.",
+  "phase": null,
+  "updated_at": "2026-11-30T16:03:32Z",
+  "updated_by": "session_01AFoLuLFToSontp1odcp4oB",
+  "week_lane": "throttle"
+}

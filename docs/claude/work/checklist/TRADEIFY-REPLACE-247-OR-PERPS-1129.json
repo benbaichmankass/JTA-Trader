@@ -1,0 +1,23 @@
+{
+  "id": "TRADEIFY-REPLACE-247-OR-PERPS-1129",
+  "title": "tradeify_1 likely breached: replace with a new Tradeify 247 account or switch to Tradeify Perps? Verify breach, compare, list exact config/credential/adapter changes",
+  "state": "done",
+  "owner": "manager",
+  "lane": "session_01AFoLuL23tsdU29GWqmvfaf",
+  "model": "claude-sonnet-5-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 2,
+  "ceiling_usd": 4,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-11-30",
+  "note": "Operator 2026-11-29 ~13:35Z (chat to Manager 29c), verbatim: \"I think we breached the TraderFi account, so I want to get a new one. But I think I might need to switch from TraderFi 24/7 to TraderFi Perps. So let's get a small [lane] going to figure out if we need to switch or if we should switch, and what, making sure that we can do that, that the same info will work, and if not, we know what changes we need to make to the info so that we'll be able to trade there.\" Prior work: docs/research/tradeify-perps-scoping-2026-11-23.md. || OUTCOME 2026-11-29 (lane; memo docs/research/tradeify-replace-247-or-perps-2026-11-29.md): (1) tradeify_1 BREACHED by our 6% static model: balance=equity $9,391.16 vs $9,400 floor (-$8.84); 36 closed fills sum -$608.84, reconciling to the cent; crossed by the 13:22Z SOL stop; the firm's formal state not read. (2) A new 247 cannot be bought (tradeify247.co 301s to tradeifyperps.co; Perps Terms 1.7; first-party). (3) Perps BANS automation (A.17.1; platform guide: no API, automated trading not available; A.20 VPS clause), so do NOT switch. (4) The same info would not work (new web app, no API, new rules). Recommendation: NEITHER; propose set-account-mode tradeify_1 dry_run (Tier 2, operator OK), then retire the row. Side finding: ml_entry sizes ~$50/ticket on tradeify_1 (no per_leg_risk_usd entry). Lane result (PR #30261): tradeify_1 breached by our 6% static model (equity 9391.16 vs 9400 floor, crossed by the 13:22Z SOL stop); new 247 not purchasable (tradeify247.co 301 -> tradeifyperps.co); Perps Trading Rules A.17.1 ban automation (no API; VPS clause A.20; fair-play ban across brands); recommendation neither. OPERATOR POPUP ~14:08Z 2026-11-29 (Manager 29c), verbatim answers: Q1 tradeify_1 fate = \"Set dry_run now (Recommended)\" -> system-action issue #30262 (set-account-mode tradeify_1 dry_run; opens a Tier-3 hold PR the manager merges on this approval). Q2 prop focus = \"3, with scripts to run the automation from the vm or the laptop\" (option 3 was 'Perps, manual only'). Manager flagged to the operator that automating Perps contradicts Perps Trading Rules A.17.1 (automation banned) and risks the fee, payouts and other Tradeify-brand accounts; asked whether to request written permission from Tradeify support first. No Perps build dispatched until that is answered. Side finding: ml_entry sized ~$50/ticket (risk_pct 0.5%) vs the $10 flat baseline on prop books. OPERATOR POPUP ~14:12Z 2026-11-29 (Manager 29c), after being told Perps Trading Rules A.17.1 ban automation (no API; fair-play clause can extend a ban across Tradeify-brand accounts; payouts can be voided), verbatim choice: \"Build the scripts anyway\" (option text: go ahead despite the rule; operator accepts the risk of a voided payout or ban; scoped as a laptop-side build after the reset). New row TRADEIFY-PERPS-SCRIPTED-EXEC filed for after the 12-02 reset. tradeify_1 -> dry_run: MERGED #30263 as 769eae904a (16:48Z); DEPLOYED (VM file read via /api/bot/config 17:00Z: live_per_account tradeify_1=false, velotrade_1=true); OBSERVED: account-mode-verify.yml run on 769eae904a completed success 16:48Z (verify-account-mode checks the running trader reads the new mode); trader restart 16:52Z all 13/13 positions tracked. Remaining (Perps scripted exec) pinned until after the reset on row TRADEIFY-PERPS-SCRIPTED-EXEC.",
+  "phase": null,
+  "updated_at": "2026-11-29T17:00:16Z",
+  "updated_by": "session_01AFoLuL5t6HDbNbGm71Gfqu"
+}

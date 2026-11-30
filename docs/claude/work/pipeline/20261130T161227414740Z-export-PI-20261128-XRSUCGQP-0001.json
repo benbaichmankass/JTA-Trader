@@ -1,0 +1,24 @@
+{
+  "due_when": {
+    "clears_when": "the operator reports which sites are signed in and am:DESKTOP confirms each loads signed-in in the chosen browser",
+    "conditions": [
+      "operator_answer:PI-20261128-XRSUCGQP-0001",
+      "manual:am:DESKTOP confirms each site loads signed-in"
+    ],
+    "kind": "event"
+  },
+  "id": "PI-20261128-XRSUCGQP-0001",
+  "next_action": "ask_operator",
+  "origin": {
+    "kind": "operator",
+    "ref": "operator 2026-11-28 ~19:15Z to Manager Session 2026-11-28e: 'give me a list of the sites i should sign into on the local browser (make it card in the inbox as I may not do all of it now)'; spec https://claude.ai/artifact/PXrHA16Uo5C9yvrFMSBDvk",
+    "rerun": "grep -rhoE 'https://[a-z0-9.-]*(breakoutprop|tradeify247|velotrade)[a-z0-9./-]*' scripts src/units/accounts | sort -u"
+  },
+  "owner": "operator (via manager)",
+  "roadmap": [
+    "unmapped"
+  ],
+  "state": "queued",
+  "tier": 1,
+  "what": "[laptop][operator action, at your pace] Sign in once, in the Claude desktop browser on the laptop (Comet as backup), to each site below, then tell the manager 'signed in: <names>'. The manager then has am:DESKTOP verify each site loads signed-in (tab title only, no trading actions). Priority order: (1) Breakout prop: app.breakoutprop.com (dashboard) + trade.breakoutprop.com (trading terminal), accounts breakout_1/breakout_2. (2) Tradeify: dx.tradeify247.co (DXtrade), tradeify_1. (3) VeloTrade: dx.velotrade.com (DXtrade), velotrade_1. (4) Bybit: bybit.com, for troubleshooting and record downloads only (API trading stays on the VM). (5) Alpaca: app.alpaca.markets (paper + live dashboards). (6) GitHub: github.com. Optional: Interactive Brokers client portal (ib_paper; ib_live is dry_run); OANDA practice (dry_run). Use 2FA as normal; never paste a password into chat. The prop sites matter most: they are what moves the headless prop executor and the login checks onto the laptop."
+}

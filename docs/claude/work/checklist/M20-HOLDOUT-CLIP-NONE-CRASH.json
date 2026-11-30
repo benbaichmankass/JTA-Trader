@@ -1,0 +1,24 @@
+{
+  "id": "M20-HOLDOUT-CLIP-NONE-CRASH",
+  "title": "m20-exit-lever-sweep crashes (TypeError) in m20_holdout.clip_fold when a fold end is None: mgc_trend_1h runs 46308907599/46308382634 failed 11-29, results unlanded (research loss detector 08:48Z 11-30)",
+  "state": "done",
+  "owner": "manager",
+  "lane": "session_01AFoLuKYxydjzYGjMu6EgbN",
+  "model": "claude-sonnet-5-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 2,
+  "ceiling_usd": 3,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-01",
+  "note": "10:10Z FIXED+OBSERVED: #30586 merged (None fold end = discovery cap, test added). Re-dispatched mgc_trend_1h sweep run 46389544532 completed success (4/4 jobs, no Traceback/clip_fold in logs) and its result landed (#30600, research/results/_unattributed/46389544532.jsonl). Cause of the None: the sweep's last fold is open-ended by design and mgc's holdout boundary (2026-04-13) falls inside the 2026 fold; not a data-window problem. Read of the landed result: 25 cells swept, 1 cleared the IS/OOS gate, HOLDOUT from 2026-04-13 not_replicated (base OOS n 50), so no candidate for a Tier-3 flip. Result is filed 'unattributed' (no queue unit owns it).",
+  "phase": null,
+  "terminal_reason": "Fixed in #30586 (merged 2026-11-30), observed: mgc_trend_1h sweep run 46389544532 succeeded and landed (#30600); its candidate cell did not replicate on the holdout.",
+  "updated_at": "2026-11-30T10:07:24Z",
+  "updated_by": "session_01AFoLuKa5T8GwybonrFbF1w"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "WINDOWS-LOCAL-CI-PORTABILITY",
+  "title": "Make the test suite and run_guards.py runnable on the Windows laptop node (local CI before push, per the laptop spec)",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "laptop compute node build; map with COMPUTE-TOPOLOGY-REVIEW at Thursday 12-03 planning",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-05",
+  "note": "PR #29949 MERGED 2026-11-28 22:14Z (the first real job through am:DESKTOP: a local worker coded and tested on the laptop, the broker pushed, the manager opened the PR). Measured on the laptop: pytest --co 64 errors -> 0 (32,122 collected); run_guards now runs in full. Cloud CI on Linux: 134/135 guards passed on the first run (only the landing declaration was missing, then added). OPEN: about 11 Windows guard failures remain (symlink privilege WinError 1314, read-only .git rmtree WinError 5, and undiagnosed self-test failures in trend-engine-convergence, research-script-run, soak-contract, manager-pacing, corpus-row-floor, claim-basis, pr-landing, impossibility-claim, research-tooling-selftests); runtime fcntl.flock tests fail on Windows. Next: a full guard re-run on the laptop, then fix or skip-mark each remaining one.",
+  "phase": null,
+  "updated_at": "2026-11-28T22:14:48Z",
+  "updated_by": "session_01AFoLuN4S5nEbLmXRSUcgqp"
+}

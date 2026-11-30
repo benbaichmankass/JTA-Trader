@@ -1,0 +1,26 @@
+{
+  "id": "RQ-DISPATCH-CHAIN-STALL-1129",
+  "title": "research-queue-dispatch chain stalled 02:52Z-04:00Z 11-29: inline re-arm declined on a phantom pending run; keeper/cron backstops did not fire",
+  "state": "done",
+  "owner": "am:OPS",
+  "lane": "RESEARCH-OPS",
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "ops reliability fix; no milestone",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-06",
+  "note": "MEASURED (runs 46216495528 #2310, 46217337396 #2311, jobs/logs): #2311's inline re-arm (step 'Re-arm the next cycle inline', 02:51:24-02:52:24Z) logged 'other dispatch runs waiting to start: 1 -> another cycle is already pending; not re-arming' and set rearmed=true, so the rearm job was skipped. No successor run ever existed: run numbers go 2310 (02:35Z) -> 2311 (02:46Z) -> 2312 (04:00:30Z, 29a's manual dispatch); no run has status queued/waiting now. So the guard counted a run that was not a successor (UNPROVEN which: candidate = #2310, still finishing its land job 02:47-02:54Z, status read as queued/waiting/pending; the guard only excludes THIS_RUN and counts any older run). Backstops: (a) dispatch cron '20 * * * *' created no run at 02:20/03:20Z (last event=schedule run 01:20Z #2304) = GitHub schedule drop; (b) schedule-keeper only runs on push to main or its ':07' cron: it ran on pushes through 03:32Z, no schedule-event run at 03:07Z, and main had no push 03:33-04:00Z, so it never evaluated slot age >=30 min (03:50Z) or starved >=75 min (last occupying run 02:46Z + 75 = 04:01Z). PROPOSED FIX (Tier 1, workflow + test): in both re-arm steps count only runs whose created_at is LATER than this run's created_at (an older run can never be this chain's successor), and add an always() final step at the end of the land job that dispatches when no run newer than this one is queued/in_progress. Control: scripts test with a fixture listing an older in-progress run -> must re-arm. Not built yet. Manager 29a asked 11-29 04:00Z. 04:2xZ: fix built, PR #30073 (f5ba9177e5 on branch am-ops/dispatch-rearm-successor): re-arm guards count only runs with id > this run; new backstop job after land. 17 tests pass + jq fixture control. Not merged, not observed. Closing observation: one full cycle re-arms itself with no manual dispatch. PR #30073 MERGED 04:18:09Z as b2ecdc5476 (merged, not observed). Closing observation: a full cycle that re-arms itself with no manual dispatch, with the new 'backstop' job present in that run. 05:04Z OBSERVED (partial): after the 04:00:30Z manual dispatch #2312 the chain continued with bot re-arms and no further manual dispatch: #2313 04:06:53, #2314 04:12:50, #2315 04:21:22, #2316 04:32:41, #2317 04:42:15, #2318 05:04:13 (max gap 22 min). #2315 onward ran from a main that contains b2ecdc5476 (the fix). So 4 consecutive post-fix bot re-arms; the 'backstop' job not yet inspected in a finished post-fix run (2315 still queued at 05:03Z, 2316/2317 in progress). Separate: #2312, #2313, #2314 concluded FAILURE at step 'Fail the job if the collector lost a run's rows' ('collect_runner_results.py reported a lost run or could not list runs'); which run was lost is NOT yet read. Also #2315 sat in status queued ~42 min (04:21-05:03Z); cause unread. Close the row after a finished post-fix run shows the backstop job. 11-29 06:2xZ CLOSING OBSERVATION: post-fix chain unaided. Runs #2315..#2322 (04:21Z..06:18Z) all bot-dispatched (github-actions[bot] workflow_dispatch, no manual dispatch since 04:00:30Z); #2315-#2319 concluded success (the collector red on #2312-#2314 stopped; cause: the lost run was the no_data kaggle-cpu infra_selftest run, per 29a). The new 'backstop' job is present and SUCCEEDED in finished post-fix run #2316 (46225269318, job 141236508606, 05:20:33-05:22:06Z, 'Dispatch the next cycle if no newer run exists'). Max gap between consecutive runs 2315..2322 under 40 min. Not proven: that the backstop ever had to dispatch (it found a newer run each time I read), only that it runs.",
+  "phase": null,
+  "updated_at": "2026-11-29T06:19:49Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA",
+  "writeback": {
+    "arch": "none: workflow re-arm guard, no architecture section",
+    "roadmap": "none: ops reliability fix, no milestone"
+  }
+}

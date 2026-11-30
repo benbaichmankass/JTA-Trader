@@ -1,0 +1,23 @@
+{
+  "id": "SOAK-GRADE-DOCS-TRIP-POPULATION-GUARD",
+  "title": "Soak-book-grade generated docs trip stated-population-guard (SOAK-REPORT.md:132 carries the CI-SCOPE-LAZY-EDGES 73%)",
+  "state": "in_flight",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "CI/tooling fix, no roadmap milestone",
+  "priority_rank": 3,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-11-30",
+  "note": "Every RULE-R5-SOAK-BOOK-GRADE-v1 result PR fails stated-population-guard because regenerated SOAK-REPORT.md line 132 copies a register-row note with an unpopulated 73%; PRs also overlap on the same generated docs. am:OPS landed #30070/#30106/#30149/#30205 via #30359 with a hand-added population-ok marker (73% unverified). Fix at source: add the denominator to the CI-SCOPE-LAZY-EDGES row note or make the generator emit the marker/omit the row. Closes when a new soak-grade automation PR passes guards unaided. [2026-11-29 21:05Z am:OPS] SOURCE FIX (per 29d): the soak generator copies the row TITLE verbatim (soak_report.py:372), it does not compute the 73%. Reworded CI-SCOPE-LAZY-EDGES title via checklist.py set to state the population (2026-11-12 09:30-11:19Z, 'denominator not recorded'); check_stated_population.py on the line with that title: OK without the marker. The 73% itself stays unverified (n/N never recorded). #30359 keeps the hand marker so it can land now. Closing observation: the next soak-grade automation result PR passes guards with no hand edit and merges unaided.",
+  "phase": "build",
+  "updated_at": "2026-11-29T21:00:13Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

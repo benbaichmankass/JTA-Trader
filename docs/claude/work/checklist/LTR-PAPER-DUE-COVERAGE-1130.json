@@ -1,0 +1,21 @@
+{
+  "id": "LTR-PAPER-DUE-COVERAGE-1130",
+  "title": "Paper live-review dues sit unreviewed (19 events >120 m, oldest ief_pullback_1d/alpaca_paper ~6000 m): find why the paper wake/dispatch does not cover them, then review them (do not expire)",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "L-OPS"
+  ],
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-02",
+  "note": "Filed by BACKLOG-DRAIN-20261130 from work report WR-20261130-0530Z signal live_review_due_stale (breached: 19 due events unreviewed >120 m; oldest 6079 m ief_pullback_1d/alpaca_paper r_milestone). MEASURED this pass: no existing row owns paper-due coverage (grepped the checklist for live_review_due_stale / paper dues / paper wake; only CAPACITY-THROTTLE-20261115 (done) mentions 'live-review due = paper only' on 11-15). The dispatch premise 'ltr-wake fires only for real-money packages' is NOT supported by code: config/live_trade_review.yaml due.events.daily_floor.accounts lists bybit_1, ib_paper, alpaca_paper, alpaca_portfolio, alpaca_options_paper, and scripts/ops/live_review_wake.py keeps every due package on that list. DOCTRINE: live-trade-review SKILL s0.3 and the paper exception (operator 2026-10-26 'All accounts now'; 2026-11-01 MD-LTR-PAPER-AUTO) put paper in scope for full review with the same calls, so the disposition is REVIEW the paper dues, not expire them. UNKNOWN (not read): whether the wake poster posts them and the manager skips them under capacity throttling (spend_meter reserve), or the poster never posts them (dedupe/cooldown, skipped_closed_market for equity/ETF outside RTH, a 6000 m-old r_milestone may be a closed-market or already-posted event). NEXT: read live_review_due for the 19 events with their skipped_slots receipts and the ops-flags PR markers; if they are closed-market or already-posted artifacts, fix the stale-signal definition (Tier 1, report only); if real, dispatch paper LIVE-REVIEW lanes within capacity or batch them in one lane. Do not touch src order paths.",
+  "phase": null,
+  "updated_at": "2026-11-30T06:01:40Z",
+  "updated_by": "session_BACKLOG-DRAIN-20261130"
+}

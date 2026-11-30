@@ -1,0 +1,22 @@
+{
+  "id": "NT8-JOURNAL-RECONCILE",
+  "title": "NinjaTrader bridge: reconcile the journal from laptop RESULTs (entry fill price, close on SL/TP FILLED with close reason, MX close) in order_monitor, plus a red-flag poster for BridgeStore.needs_attention() to the operator alert channel. Needed before any leg is rostered on nt8_sim/nt8_live; not needed for the Sim101 round-trip proof.",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "child of NT8-VM-BRIDGE-AND-GOLIVE-LIST; map with it",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-03",
+  "note": "Design docs/research/nt8-vm-bridge-design-2026-11-29.md s3. Store API: BridgeStore.order_state(<base>-E|-SL|-TP|-MX), needs_attention(). Also: laptop contract has no positions/balance read (new-broker six-capability 'read' gap) -- a later inbox task. 2026-11-29 23:1xZ gap found in the round trip: an ENTRY read back REJECTED retires its held SL/TP but raises NO needs-attention row (BridgeStore._apply only flags REFUSED/ERROR events and exit-leg rejects). Add attention kind entry_rejected (with the RESULT line incl. any laptop 'reason' field) and surface it in the red-flag poster.",
+  "phase": null,
+  "updated_at": "2026-11-29T23:13:18Z",
+  "updated_by": "session_01AFoLuMnKxWQUdL21KYiezU"
+}

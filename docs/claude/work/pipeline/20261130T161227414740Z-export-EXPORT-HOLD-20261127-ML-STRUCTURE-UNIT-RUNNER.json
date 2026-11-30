@@ -1,0 +1,29 @@
+{
+  "due_when": {
+    "due_date": "2026-11-29",
+    "kind": "date"
+  },
+  "id": "EXPORT-HOLD-20261127-ML-STRUCTURE-UNIT-RUNNER",
+  "next_action": "check_observation",
+  "observation": {
+    "due_by": "2026-11-29",
+    "how_to_check": "the next export's summary no longer lists ML-STRUCTURE-UNIT-RUNNER as held",
+    "what": "ML-STRUCTURE-UNIT-RUNNER lands in the work-store export"
+  },
+  "origin": {
+    "by": "work-export",
+    "kind": "audit",
+    "ref": "scripts/ops/work.py export --to-files https://github.com/benbaichmankass/JTA-Trader/actions/runs/46014599742; held item ML-STRUCTURE-UNIT-RUNNER",
+    "rerun": "python3 scripts/ops/work.py export --to-files  # re-checks every held row; it lands once the guard row check passes"
+  },
+  "owner": "manager",
+  "roadmap": [
+    "unmapped"
+  ],
+  "routed_to": "STORE-EXPORT-BACKFILL-258",
+  "severity": null,
+  "state": "routed",
+  "terminal_reason": null,
+  "tier": null,
+  "what": "EXPORT HELD BACK [ML-STRUCTURE-UNIT-RUNNER] held back from the work-store export of 2026-11-27: the store row fails the guard row check -- checklist row ML-STRUCTURE-UNIT-RUNNER enters landed_unproven with no soak contract (add a contract with id 'ML-STRUCTURE-UNIT-RUNNER' to docs/claude/work/SOAKS.json: the mechanical checklist and n_needed <= 2) — or, for a one-shot check, an `observation: {what, how_to_check, due_by}` on the row."
+}

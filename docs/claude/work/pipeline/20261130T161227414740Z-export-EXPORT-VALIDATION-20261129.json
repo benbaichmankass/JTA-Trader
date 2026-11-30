@@ -1,0 +1,28 @@
+{
+  "due_when": {
+    "due_date": "2026-12-01",
+    "kind": "date"
+  },
+  "id": "EXPORT-VALIDATION-20261129",
+  "next_action": "check_observation",
+  "observation": {
+    "due_by": "2026-12-01",
+    "how_to_check": "the latest work-store-export run summary shows validation passed",
+    "what": "a work-store-export run validates clean and lands its PR"
+  },
+  "origin": {
+    "by": "work-export",
+    "kind": "audit",
+    "ref": ".github/workflows/work-store-export.yml https://github.com/benbaichmankass/JTA-Trader/actions/runs/46269066805",
+    "rerun": "dispatch .github/workflows/work-store-export.yml (or run scripts/ops/work.py export --to-files then the guards/tests it lists); it lands once validation passes"
+  },
+  "owner": "manager",
+  "roadmap": [
+    "unmapped"
+  ],
+  "severity": null,
+  "state": "queued",
+  "terminal_reason": null,
+  "tier": null,
+  "what": "EXPORT VALIDATION FAILED [2026-11-29] the work-store export was NOT landed: validation of the exported tree failed from the work-store export of 2026-11-29 -- failing: pytest (79 register-reading test files). Log tail: 40000); lower limit or page with offset\"}')\n +    where '{\"as_of\": \"2026-11-29T13:57:44Z\", \"read_state\": \"read\", \"population\": {\"rows_scanned\": 2223, \"live_rows\": 1019, \"limi... 7, \"done\": 6}}}, \"reply_bytes\": 40042, \"oversize\": \"reply is 40042 bytes (> 40000); lower limit or page with offset\"}' = <function dumps at 0x72b558ed6b60>({'as_of': '2026-11-29T13:57:44Z', 'read_state': 'read', 'population': {'rows_scanned': 2223, 'live_rows': 1019, 'limit...rce': 'files'}, 'source': ['checklist', 'USAGE-READINGS.jsonl', 'spend_meter --capacity'], 'measure': 'MEASURED'}, ...}, default=str)\n +      where <function dumps at 0x72b558ed6b60> = json.dumps\n +  and   40000 = s.REPLY_BUDGET\nFAILED tests/test_wake_toggles.py::test_connector_replies_stay_small_for_the_pages_calls - AssertionError: workplan\nassert (40145 <= 40000)\n +  where 40145 = len('{\"as_of\": \"2026-11-29T14:05:57Z\", \"read_state\": \"read\", \"population\": {\"rows_scanned\": 2223, \"live_rows\": 1019, \"limi... 7, \"done\": 6}}}, \"reply_bytes\": 40044, \"oversize\": \"reply is 40044 bytes (> 40000); lower limit or page with offset\"}')\n +    where '{\"as_of\": \"2026-11-29T14:05:57Z\", \"read_state\": \"read\", \"population\": {\"rows_scanned\": 2223, \"live_rows\": 1019, \"limi... 7, \"done\": 6}}}, \"reply_bytes\": 40044, \"oversize\": \"reply is 40044 bytes (> 40000); lower limit or page with offset\"}' = <function dumps at 0x72b558ed6b60>({'as_of': '2026-11-29T14:05:57Z', 'read_state': 'read', 'population': {'rows_scanned': 2223, 'live_rows': 1019, 'limit...rce': 'files'}, 'source': ['checklist', 'USAGE-READINGS.jsonl', 'spend_meter --capacity'], 'measure': 'MEASURED'}, ...}, default=str)\n +      where <function dumps at 0x72b558ed6b60> = <module 'json' from '/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/json/__init__.py'>.dumps\n +  and   40000 = <module 'src.console_connector.server' from '/home/runner/work/JTA-Trader/JTA-Trader/src/console_connector/server.py'>.REPLY_BUDGET\n2 failed, 1972 passed, 3 skipped, 4 warnings in 631.90s (0:10:31)"
+}

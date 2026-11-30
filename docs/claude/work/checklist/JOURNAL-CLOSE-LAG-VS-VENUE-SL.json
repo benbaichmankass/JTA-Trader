@@ -1,0 +1,23 @@
+{
+  "id": "JOURNAL-CLOSE-LAG-VS-VENUE-SL",
+  "title": "Journal close lagged a venue SL fill by >=15 min (bybit_1 BTC #8708, venue closedAt 23:07:22Z, still open at 23:22Z restart): measure per-account lag, name the slow close-detection path",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "close-detection observability, no roadmap milestone",
+  "priority_rank": 3,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-11-30",
+  "note": "[2026-11-29 am:OPS, requested by 29d] EVIDENCE: trade 8708 trend_donchian_1h bybit_1 BTCUSDT long 0.637, /api/bot/trades/closed closeReason=sl closedAt=2026-11-29T23:07:22Z (venue fill); trader restart 23:22Z (deploy b2b7943) still saw it open: journal 0.776 vs venue 0.139. Journal matched venue by 23:45Z (positions 8667 0.016 + 8638 0.123 = 0.139). Journal close WRITE time was not measured; which close-detection path was slow is NOT yet identified (no owning row found by id search for CLOSE/RECONCIL/ORPHAN except NT8-JOURNAL-RECONCILE, which is NT8-only). TASK: for closes in a stated window (name it: accounts x days, n), compare journal close write time to venue closedAt per account (bybit_1/bybit_2/alpaca_live/prop), report p50/p95/max, and identify the path that detected the slow close (SL/TP fill read vs reconciler vs restart-time sweep). Why it matters: on a real-money account reviews/sizing would act on a position that no longer exists. Closes when the per-account lag table is committed with its population and the slow path is named (fix row filed if lag > a stated bound). Paper account, no real-money impact seen: real-money books were clean at the restart. 30a 04:01Z restart report (deploy f105152): bybit_1 ETHUSDT short qty mismatch journal 22.85 vs venue 19.37 (diff 3.48; several ETH short packages on bybit_1: eth_pullback_2h, eth_pullback_prop_2h, ict_scalp_eth_15m, trend_donchian_eth). Paper only; real-money bybit_2 2/2 and alpaca_live 1/1 tracked with SL+TP. Check whether a sibling closed at the venue and the journal lags (this row's class) or a partial fill.",
+  "phase": "build",
+  "updated_at": "2026-11-30T04:04:41Z",
+  "updated_by": "session_01AFoLuMhm7x62YzxBgDDGC3"
+}

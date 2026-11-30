@@ -1,0 +1,23 @@
+{
+  "id": "STOP-HOOK-ROTATION-ADJ-MISID-1129",
+  "title": "lane_report_stop_hook misreads a 'ROTATION manager' brief as a lane and names the archived predecessor",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": "claude-haiku-4-5-20251001",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 6,
+  "ceiling_usd": 2,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-02",
+  "note": "MEASURED 2026-11-29 12:23-13:46Z: scripts/ops/lane_report_stop_hook.py blocked Manager Session 2026-11-29c's own stop 5 times with lane wording, naming archived 29b (session_01AFoLuN8YsdCYa5BbFBE3aw) as the manager to wake. Cause (read, not run): the am:OPS rotation brief opens 'You are a ROTATION manager (Manager Session 2026-11-29c) succeeding Manager Session 2026-11-29b (session_...)'. MANAGER_SELF only allows the adjectives new|next|incoming|current before 'manager' and 'You are Manager Session' at the start, so 'a ROTATION manager' misses; MANAGER_ID then picks the first 'Manager ... session_' id, which is the predecessor. Fix: add 'rotation' to the adjective list (and/or match '(Manager Session \\d{4}-\\d{2}-\\d{2}[a-z])' anywhere in the first line of a brief starting 'You are'), plus a test with this exact brief opening. Same class as LANE-STOP-HOOK-MANAGER-MISID (11-25) and STOP-HOOK-ROTATION-MANAGER (11-11).",
+  "phase": null,
+  "updated_at": "2026-11-29T13:46:04Z",
+  "updated_by": "session_01AFoLuL5t6HDbNbGm71Gfqu"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "FRACTIONAL-MODIFY-PROTECTIVE",
+  "title": "Live-review amends on FRACTIONAL Alpaca rows: modify_protective has no fractional path",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "follow-up of FRACTIONAL-ETF-EXECUTION order-path change",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-07",
+  "note": "Filed by lane FRACTIONAL-ETF-EXECUTION (PR #30182). AlpacaClient.modify_protective replaces the resting SL/TP legs of a bracket/OCO. A fractional row (PR #30182) instead carries a simple DAY stop plus a system-held TP in trades.take_profit_1. NOT TESTED: what a live-review SL amend (MD-TRADE-DESK, live_review_apply.py) or a TP move does on a fractional row; it may look for a TP leg that does not exist. Needed: (1) a test of modify_protective with a fractional stop-only book; (2) an SL amend that replaces the DAY stop for the exact fractional qty; (3) a TP move that writes take_profit_1 only (the watch reads it each sweep). Clears when: row_state:FRACTIONAL-ETF-EXECUTION=done (until #30182 merges, no fractional rows exist). Gates this adds or changes: none.",
+  "phase": null,
+  "updated_at": "2026-11-29T11:06:14Z",
+  "updated_by": "session_01AFoLuHi6LwYwiq6kEBfHvH"
+}

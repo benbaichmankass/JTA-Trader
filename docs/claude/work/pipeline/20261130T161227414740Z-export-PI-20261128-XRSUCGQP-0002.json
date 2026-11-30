@@ -1,0 +1,27 @@
+{
+  "based_on": "work_store:v1",
+  "due_when": {
+    "clears_when": "Thursday 12-03 planning sets the per-backend idle-compute target and schedules or kills the candle-dataset build",
+    "due_date": "2026-12-03",
+    "kind": "date"
+  },
+  "id": "PI-20261128-XRSUCGQP-0002",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "session",
+    "ref": "Manager Session 2026-11-28e; ML-PRIMARY routing audit + runnable_hours snapshot 2026-11-28 19:50Z",
+    "rerun": "python3 scripts/research/runnable_hours.py"
+  },
+  "owner": "manager",
+  "redate": {
+    "evidence": "python3 scripts/research/queue_replenish.py --authoring-queue (2026-11-29 00:30Z); manager 28f message 00:25Z",
+    "observation": "RUNNER SUPPLY (ML-PRIMARY 2026-11-29, queue_replenish.py --authoring-queue, 19 ready nodes): 6 runner-compute ML nodes (P8-Q6-pool, P8-Q5-features, P8-Q8-horizon, P2-PR1125-D7-stageB-v2-policy, -D9-limit-entry-through-fill-model, -D5-aggregator-vs-rules), ALL build-gated (none runs on a harness flag that exists), ~10 h on github_runner once built (P8 x3 ~2.5 h, D9 ~2 h; D7 ~3-4 h is unmanaged). Build-before-fill work: P8 arms in ml_entry_equity.py first (Tier 1), then D7 stage-B v2.",
+    "observed_at": "2026-11-29"
+  },
+  "roadmap": [
+    "unmapped"
+  ],
+  "state": "queued",
+  "tier": 1,
+  "what": "[idle-compute][Thursday planning] MEASURED 2026-11-28 19:50Z (runnable_hours.py over 3,168 units, router first-choice): github_runner 117 units / 102.4 h (4 slots); kaggle_cpu 16 / 13.9 h (1 kernel, no internet, published-data units only); kaggle GPU 2 / 3.5 h (needs bundled weights; ~30 GPU-h/week quota); trainer 5 / 3.2 h (retiring); unmanaged 11 / 13.3 h. Against the operator's 2-week rule (2026-11-25), a single-kernel backend needs 336 h: kaggle_cpu holds 4.1%, GPU 1.0%. The programme plans honestly support about +4 h more today (e2c0-02 +1 h; ~3 h of forecaster IC reads blocked on e2c0-02). ML-PRIMARY's routing audit: 0 of 205 runner-first units can move to kaggle_cpu, because all fetch candles live (126 exit_lever_ablation roster walk-forwards via binance_vision/yfinance). The real unlock is a ~1 d Tier-1 BUILD: publish those candle sets (~60 leg x symbol, 1h/2h/4h) as a Kaggle dataset, add it to research_compute.yaml::published_data, and add a fetch-from-mount path in exit_lever_ablation.fetch_candles. That moves up to ~100 existing hours onto the free kernel without adding plan hours. DECIDE at Thursday planning: (1) whether the 2-week target should be per backend, in plan hours rather than wall hours for single-kernel backends; (2) schedule the candle-dataset build after the 12-02 reset (deferred now: usage is over pace)."
+}

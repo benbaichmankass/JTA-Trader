@@ -1,0 +1,22 @@
+{
+  "id": "KAGGLE-KERNEL-QUEUED-TIMEOUT",
+  "title": "Kaggle research backend: kernel stays QUEUED for the whole 130-min poll, 3 runs in a row burn the single Kaggle concurrency slot and land producer_failed (7ba2-01, e618-01, e2c0-02 in flight)",
+  "state": "done",
+  "owner": "unowned (manager: Tier-1 workflow lane)",
+  "lane": "session_01AFoLuKq1PY42HyniphgoVP",
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "L-LADDER"
+  ],
+  "priority_rank": 2,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-01",
+  "note": "am:OPS 11-28 ~23:00Z read-only (for 28e). EVIDENCE (kaggle-session.log in the run artifacts, not on main): run 46161084211 (7ba2-01, 17:51Z): kernel v131 pushed, status QUEUED for the whole poll -> 'TIMEOUT waiting for the kernel' after timeout_minutes 120 + 10 -> producer_failed. Run 46173244878 (e618-01, ended 20:11Z, 2h11m): attempt 1 kernel COMPLETE but mounted a STALE dataset (7ba2-01's; STALE_SPEC refused, the known stale-mount guard), attempt 2 re-push v133 -> QUEUED the full 130 min -> TIMEOUT. e2c0-02 (run 46185460666, started 20:17Z, unit timeout 300 min -> ~01:17Z+) in flight; live job logs return 404, state not readable, probably the same. NOT quota (GPU 29.05h of 30 remaining, TPU 20h, refresh 12-05), NOT auth (token resolved, dataset ready, push succeeded), NOT a missing bundle (uploaded 25 MB, 2524 files). ROOT: the kernel is pushed with accelerator=gpu (kaggle_run.py default; the workflow's 'bundle' call passes no --accelerator) even for units with needs_gpu:false (7ba2-01, e618-01); the Kaggle GPU queue then never starts it. The concurrency group research-script-run-kaggle (one slot, fixed slugs) means every stuck run blocks all later Kaggle units for 130+ min; no successful Kaggle research run seen since at least 17:51Z. NEXT STEPS (Tier 1, .github/workflows/research-script-run-kaggle.yml + scripts/research/kaggle_run.py): (1) pass --accelerator cpu when the unit says needs_gpu:false (SLUGS already has a cpu dataset/kernel pair; verify the cpu kernel has run before); (2) give the poll a start deadline: if status is still QUEUED after ~20 min, stop polling, record could_not_start (re-dispatchable, not producer_failed) and free the slot; (3) decide whether to cancel the in-flight e2c0-02 run now (it holds the slot until ~01:17Z): needs the manager's OK. Population: 2 completed failed runs read in full + 1 in flight unread. am:OPS 11-28 22:55Z CORRECTION + STATE: the ROOT stated above (GPU-default accelerator) is a hypothesis, not proven. GPU kernels did start recently (e2c0-01 needs_gpu:true succeeded 14:10-15:12Z; fc31-01/c4e2-03/-04/7ab1-01/-02 succeeded 11-26/27). Failing trio 228c-01/7ba2-01/e618-01 are needs_gpu:false est 30 min, no run.workflow, routed to backend kaggle (GPU workflow) instead of github_runner/kaggle_cpu: routing misfit is a measured fact; why Kaggle left them QUEUED is not. e2c0-02 run 46185460666 CANCELLED by am:OPS 22:53Z on 28e's order (slot freed); re-arm pending the fix. Lane dispatched: session_01AFoLuKq1PY42HyniphgoVP (Sonnet, Tier 1). am:OPS 11-28 23:40Z: #29982 merged 461fee494e (25-min QUEUED start-deadline; row = existing producer_failed + 'KERNEL NEVER STARTED', not counted toward retry cap); #29985 merged 9f49da405c (re-arm of 7ba2-01/e618-01/228c-01/e2c0-02). First successful Kaggle runs after the fix, verified conclusion=success: GPU 46201431636 (e5b1-17, 23:24-23:34Z) and CPU 46201429608 (3a84-12, 23:24-23:30Z). Routing = policy (kaggle_overflow, manager 2026-11-18), unchanged. Cause of the original GPU QUEUED NOT proven. CLOSING OBSERVATION: a re-armed unit (7ba2-01/e618-01/228c-01/e2c0-02) completes, or a never-started run is seen ending ~25 min with the KERNEL NEVER STARTED mark and the slot freeing. am:OPS 11-29 01:42Z CLOSING OBSERVATION: re-armed unit RQ-20261128-e2c0-02 ran as Kaggle run 46204472611 (research-script-run-kaggle, dispatched 00:02:43Z, finished 01:07:03Z, ~64 min) with conclusion=success: a re-armed unit completes on the post-fix workflow, which is the row's closing criterion. The 25-min KERNEL NEVER STARTED path has NOT fired in production (no QUEUED stall seen since the fix); 7ba2-01, e618-01 and 228c-01 not observed yet. Cause of the original GPU QUEUED remains unproven (e2c0-02 is needs_gpu:true; the failing trio were needs_gpu:false).",
+  "phase": "floor",
+  "updated_at": "2026-11-29T01:41:58Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}
