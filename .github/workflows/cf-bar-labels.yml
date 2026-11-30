@@ -26,8 +26,14 @@ on:
       context:
         description: "AM-V2-RICHER-FEATURES: 'true' adds the ctx block (market structure + vol regime, bars <= k incl. pre-entry history) to every row"
         default: "false"
+      cross:
+        description: "AM-V2-CROSS-STATE: 'true' (with context=true) also adds the xctx block (BTCUSDT state at the same timeframe) to every row"
+        default: "false"
+      fit_feats:
+        description: "Which increment fit_rich_unit grades: 'rich' (base vs base+ctx, RICHER_RULE) or 'cross' (rich vs rich+BTC state, CROSS_RULE; needs cross=true)"
+        default: "rich"
       fit_rich_unit:
-        description: "Optional queue unit id (e.g. RQ-20261124-a9d2-01): after the labels, run am_heads_fit.py run --feats rich on them (needs context=true) and upload summary/verdict"
+        description: "Optional queue unit id (e.g. RQ-20261124-a9d2-01): after the labels, run am_heads_fit.py run --feats <fit_feats> on them (needs context=true) and upload summary/verdict"
         default: ""
       research_unit:
         description: "Pass-through queue unit id the research dispatcher threads (labels the run; the fit job uses fit_rich_unit). Never a command."
@@ -112,9 +118,11 @@ jobs:
           INDEX: ${{ matrix.index }}
           MAXF: ${{ inputs.max_fwd_bars }}
           CTX: ${{ inputs.context }}
+          CROSS: ${{ inputs.cross }}
         run: |
           EXTRA=""
           if [ "$CTX" = "true" ]; then EXTRA="--context"; fi
+          if [ "$CTX" = "true" ] && [ "$CROSS" = "true" ]; then EXTRA="$EXTRA --cross"; fi
           python3 scripts/research/cf_bar_labels_run.py shard --run-id "$RUN_ID" --out out --index $INDEX --max-fwd-bars "$MAXF" $EXTRA
       - uses: actions/upload-artifact@v4
         if: always()
@@ -180,11 +188,12 @@ jobs:
           pattern: ${{ inputs.run_id }}-labels-*
           path: labels
           merge-multiple: true
-      - name: Fit BASE vs RICH heads
+      - name: Fit the registered head increment (rich, or cross)
         env:
           UNIT: ${{ inputs.fit_rich_unit }}
+          FEATS: ${{ inputs.fit_feats }}
         run: |
-          python3 scripts/research/am_heads_fit.py run --feats rich --labels labels --corpus . --out fit --unit "$UNIT" \
+          python3 scripts/research/am_heads_fit.py run --feats "$FEATS" --labels labels --corpus . --out fit --unit "$UNIT" \
             --reader "cf-bar-labels fit_rich (${{ github.run_id }})" --rows-per-fold 400000
           tail -n 1 comms/research/holdout_reads.jsonl > fit/holdout_claim_row.jsonl   # the claim this run appended; the lane lands it in the repo ledger
       - uses: actions/upload-artifact@v4

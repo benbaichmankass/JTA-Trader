@@ -32,6 +32,17 @@ fetches CTX_LOOKBACK bars of history). Signed by side so "favourable" means the 
   atr_ratio    ATR14 at k / mean true range over CTX_LOOKBACK bars (the vol regime)
   r0_atr       R0 / ATR14 at k (how wide the stop is in current volatility)
 A feature whose window needs more bars than exist at k is None (never filled).
+
+CROSS block (``xbars=``, row AM-V2-CROSS-STATE, the untested lever of RQ-20261124-a9d2-01's fail_action; off by default so every existing caller's rows
+are byte-identical): the caller passes the BTCUSDT bars of the SAME timeframe (ascending, incl. history before the fill). Each row also carries ``xctx``,
+BTC state from the BTC bar that opens at the same instant as bar k and the bars before it ONLY (so it is known when bar k closes), signed by the
+trade's side so positive means BTC moving in the trade's direction:
+  x_ret_fill_atr  side x (BTC close_k - BTC open at the fill) / BTC ATR14 at k   (the market's move since entry)
+  x_ret6_atr      side x (BTC close_k - BTC close_{k-6}) / BTC ATR14 at k
+  x_trend_atr     side x (BTC close_k - BTC close_{k-24}) / BTC ATR14 at k
+  x_atr_ratio     BTC ATR14 at k / mean BTC true range over CTX_LOOKBACK bars (the market vol regime)
+A BTC bar that does not exist at bar k's open time makes the whole block None for that row (never filled, never the nearest bar).
+Breadth and funding are NOT in this block (a separate data source; named as the next extension on the unit).
 """
 from __future__ import annotations
 
@@ -48,10 +59,14 @@ CTX_RANGE = 48
 CTX_TREND = 24
 CTX_ATR = 14
 CTX_KEYS = ("fav_ext_r", "adv_ext_r", "range_pos", "trend_atr", "atr_ratio", "r0_atr")
+XCTX_KEYS = ("x_ret_fill_atr", "x_ret6_atr", "x_trend_atr", "x_atr_ratio")   # cross-asset (BTC) state, row AM-V2-CROSS-STATE; see build_rows(xbars=)
+XCTX_TREND = 24
+XCTX_SHORT = 6
 
 
 def build_rows(*, side: str, entry: float, sl: float, bars: Sequence[dict], entry_time: float, bar_seconds: float,
-               max_fwd_bars: int = 48, exit_idx: Optional[int] = None, with_labels: bool = True, context: bool = False) -> List[Dict]:
+               max_fwd_bars: int = 48, exit_idx: Optional[int] = None, with_labels: bool = True, context: bool = False,
+               xbars: Optional[Sequence[dict]] = None) -> List[Dict]:
     """``bars``: dicts with time/open/high/low/close (epoch seconds), ascending. Bars with ``time < entry_time + bar_seconds`` (the signal
     bar and anything earlier) are DROPPED. ``side`` is 'long' or 'short'. R0 = |entry - sl|.
     ``with_labels=False`` (AM-V2 Stage B replay, which needs only the point-in-time features): ``labels`` is None and the forward scan is skipped;
@@ -67,6 +82,7 @@ def build_rows(*, side: str, entry: float, sl: float, bars: Sequence[dict], entr
     n = len(b)
     rows: List[Dict] = []
     ctx_fn = _context_fn([x for x in bars if x["time"] < t_fill][-CTX_LOOKBACK:], b, sgn, r0) if context else None
+    xctx_fn = _cross_fn(xbars, b, sgn, t_fill) if xbars else None
     peak, mae, peak_k, rng_sum = 0.0, 0.0, 0, 0.0
     for k in range(1, n + 1):
         bar = b[k - 1]
@@ -85,6 +101,8 @@ def build_rows(*, side: str, entry: float, sl: float, bars: Sequence[dict], entr
         row = {"k": k, "features": feat, "labels": _forward(b, k, sgn, entry, r0, close_r, max_fwd_bars) if with_labels else None}
         if ctx_fn is not None:
             row["ctx"] = ctx_fn(k)
+        if xctx_fn is not None:
+            row["xctx"] = xctx_fn(k)
         rows.append(row)
     return rows
 
@@ -122,6 +140,43 @@ def _context_fn(pre: Sequence[dict], b: Sequence[dict], sgn: float, r0: float):
             m = mean_back(tr, p, CTX_LOOKBACK) if p >= CTX_LOOKBACK else None
             if m and m > 0:
                 out["atr_ratio"] = atr / m
+        return out
+    return at
+
+
+def _cross_fn(xbars: Sequence[dict], b: Sequence[dict], sgn: float, t_fill: float):
+    """Returns k -> the xctx dict for bar k (1-based over ``b``), from the BTC bars at or before bar k's open time ONLY (see the module docstring)."""
+    import bisect
+    import numpy as np
+    xs = sorted(xbars, key=lambda x: x["time"])
+    xt = [x["time"] for x in xs]
+    h = np.array([x["high"] for x in xs], float)
+    lo = np.array([x["low"] for x in xs], float)
+    c = np.array([x["close"] for x in xs], float)
+    o = np.array([x["open"] for x in xs], float)
+    pc = np.r_[np.nan, c[:-1]]
+    tr = np.nanmax(np.vstack([h - lo, np.abs(h - pc), np.abs(lo - pc)]), axis=0)
+    j0 = bisect.bisect_left(xt, t_fill)
+    ref = float(o[j0]) if j0 < len(xt) and xt[j0] == t_fill else None      # BTC's open at the fill instant
+
+    def at(k: int) -> Dict:
+        out: Dict = {key: None for key in XCTX_KEYS}
+        t = b[k - 1]["time"]
+        j = bisect.bisect_left(xt, t)
+        if j >= len(xt) or xt[j] != t or ref is None or j < CTX_ATR:
+            return out                                          # no BTC bar opening at this instant: None, never the nearest bar
+        atr = float(np.mean(tr[j - CTX_ATR + 1:j + 1]))
+        if not atr > 0:
+            return out
+        out["x_ret_fill_atr"] = float(sgn * (c[j] - ref) / atr)
+        if j - XCTX_SHORT >= 0:
+            out["x_ret6_atr"] = float(sgn * (c[j] - c[j - XCTX_SHORT]) / atr)
+        if j - XCTX_TREND >= 0:
+            out["x_trend_atr"] = float(sgn * (c[j] - c[j - XCTX_TREND]) / atr)
+        if j >= CTX_LOOKBACK:
+            m = float(np.mean(tr[j - CTX_LOOKBACK + 1:j + 1]))
+            if m > 0:
+                out["x_atr_ratio"] = atr / m
         return out
     return at
 
