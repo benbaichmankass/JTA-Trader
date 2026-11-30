@@ -1,0 +1,482 @@
+{
+  "verdict": "pass",
+  "read_state": "measured",
+  "population": "uso_trend_1h: 110 trades in the baseline arm 'A' on USO 1h candles 2024-01-17 14:00:00+00:00 .. 2026-11-27 16:00:00+00:00, net of fee+slippage+funding (the harness's venue-aware stack); arms ['A', 'donchian_lo', 'donchian_hi']",
+  "n": 110,
+  "measurement": {
+    "leg": "uso_trend_1h",
+    "label": "reachable_lever_beats_removed",
+    "grade": {
+      "verdict": "pass",
+      "label": "reachable_lever_beats_removed",
+      "best": "donchian_lo",
+      "baseline": "A",
+      "candidates": {
+        "donchian_lo": {
+          "delta_net_r": 6.2695,
+          "delta_max_drawdown_r": -1.6993,
+          "fold_wins": 3,
+          "passes": true
+        },
+        "donchian_hi": {
+          "delta_net_r": -1.3023,
+          "delta_max_drawdown_r": -4.142,
+          "fold_wins": 2,
+          "passes": false
+        }
+      },
+      "delta_r_bar": 4.0,
+      "fold_majority": 3,
+      "n_floor": 39,
+      "control": null,
+      "why": "donchian_lo beats the removed-lever baseline by 6.2695 R with no worse drawdown and >= 3/4 fold wins: a Tier-3 proposal to declare it (not done here)"
+    },
+    "arms": {
+      "A": {
+        "reach_ge_6r": 0.0,
+        "n": 110,
+        "net_r": 13.4343,
+        "net_r_fee_only": 16.9993,
+        "max_drawdown_r": 14.314,
+        "by_outcome": {
+          "giveback_stop": 39,
+          "stop": 52,
+          "take_profit": 11,
+          "trail_stop": 7,
+          "timeout": 1
+        },
+        "mean_bars_held": 12.473,
+        "net_r_per_capital_day": 0.235,
+        "cost_stack": {
+          "fee_bps_roundtrip": 0.0,
+          "slippage_bps_roundtrip": 5.0,
+          "funding_bps_per_window": 0.0
+        },
+        "params": {
+          "donchian": 24,
+          "atr_stop_mult": 2.0,
+          "trail_mult": 4.0,
+          "min_confidence": 0.0,
+          "giveback_min_mfe_r": 1.0,
+          "giveback_r": 1.0
+        },
+        "data_start": "2024-01-17 14:00:00+00:00",
+        "data_end": "2026-11-27 16:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2024-01-17 14:30:00+00:00",
+            "end": "2024-10-04 21:00:00+00:00",
+            "trades": 30,
+            "net_r": -0.5857
+          },
+          {
+            "fold": 2,
+            "start": "2024-10-04 21:00:00+00:00",
+            "end": "2025-06-23 03:30:00+00:00",
+            "trades": 27,
+            "net_r": -4.4396
+          },
+          {
+            "fold": 3,
+            "start": "2025-06-23 03:30:00+00:00",
+            "end": "2026-03-11 10:00:00+00:00",
+            "trades": 26,
+            "net_r": 9.1006
+          },
+          {
+            "fold": 4,
+            "start": "2026-03-11 10:00:00+00:00",
+            "end": "2026-11-27 16:30:00+00:00",
+            "trades": 27,
+            "net_r": 9.3591
+          }
+        ],
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+          "--donchian",
+          "24",
+          "--data",
+          "<data>",
+          "--symbol",
+          "USO",
+          "--resample",
+          "1h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "0.0",
+          "--emit-trades",
+          "comms/research/RQ-20261106-035/46373194931/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261106-035/46373194931/arms/A__bt.json",
+          "--long-only",
+          "--giveback-min-mfe-r",
+          "1.0",
+          "--giveback-r",
+          "1.0",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "4.0"
+        ]
+      },
+      "donchian_lo": {
+        "reach_ge_6r": 0.0,
+        "n": 124,
+        "net_r": 19.7038,
+        "net_r_fee_only": 23.7046,
+        "max_drawdown_r": 12.6147,
+        "by_outcome": {
+          "giveback_stop": 43,
+          "stop": 57,
+          "take_profit": 15,
+          "trail_stop": 8,
+          "timeout": 1
+        },
+        "mean_bars_held": 12.645,
+        "net_r_per_capital_day": 0.3016,
+        "cost_stack": {
+          "fee_bps_roundtrip": 0.0,
+          "slippage_bps_roundtrip": 5.0,
+          "funding_bps_per_window": 0.0
+        },
+        "params": {
+          "donchian": 18,
+          "atr_stop_mult": 2.0,
+          "trail_mult": 4.0,
+          "min_confidence": 0.0,
+          "giveback_min_mfe_r": 1.0,
+          "giveback_r": 1.0
+        },
+        "data_start": "2024-01-17 14:00:00+00:00",
+        "data_end": "2026-11-27 16:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2024-01-17 14:30:00+00:00",
+            "end": "2024-10-04 21:00:00+00:00",
+            "trades": 32,
+            "net_r": 3.2334
+          },
+          {
+            "fold": 2,
+            "start": "2024-10-04 21:00:00+00:00",
+            "end": "2025-06-23 03:30:00+00:00",
+            "trades": 30,
+            "net_r": -3.7279
+          },
+          {
+            "fold": 3,
+            "start": "2025-06-23 03:30:00+00:00",
+            "end": "2026-03-11 10:00:00+00:00",
+            "trades": 30,
+            "net_r": 11.0071
+          },
+          {
+            "fold": 4,
+            "start": "2026-03-11 10:00:00+00:00",
+            "end": "2026-11-27 16:30:00+00:00",
+            "trades": 32,
+            "net_r": 9.191
+          }
+        ],
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+          "--donchian",
+          "18",
+          "--data",
+          "<data>",
+          "--symbol",
+          "USO",
+          "--resample",
+          "1h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "0.0",
+          "--emit-trades",
+          "comms/research/RQ-20261106-035/46373194931/arms/donchian_lo__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261106-035/46373194931/arms/donchian_lo__bt.json",
+          "--long-only",
+          "--giveback-min-mfe-r",
+          "1.0",
+          "--giveback-r",
+          "1.0",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "4.0"
+        ]
+      },
+      "donchian_hi": {
+        "reach_ge_6r": 0.0,
+        "n": 95,
+        "net_r": 12.132,
+        "net_r_fee_only": 15.2492,
+        "max_drawdown_r": 10.172,
+        "by_outcome": {
+          "giveback_stop": 34,
+          "stop": 43,
+          "trail_stop": 7,
+          "take_profit": 10,
+          "timeout": 1
+        },
+        "mean_bars_held": 12.674,
+        "net_r_per_capital_day": 0.2418,
+        "cost_stack": {
+          "fee_bps_roundtrip": 0.0,
+          "slippage_bps_roundtrip": 5.0,
+          "funding_bps_per_window": 0.0
+        },
+        "params": {
+          "donchian": 30,
+          "atr_stop_mult": 2.0,
+          "trail_mult": 4.0,
+          "min_confidence": 0.0,
+          "giveback_min_mfe_r": 1.0,
+          "giveback_r": 1.0
+        },
+        "data_start": "2024-01-17 14:00:00+00:00",
+        "data_end": "2026-11-27 16:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2024-01-17 14:30:00+00:00",
+            "end": "2024-10-04 21:00:00+00:00",
+            "trades": 26,
+            "net_r": -0.788
+          },
+          {
+            "fold": 2,
+            "start": "2024-10-04 21:00:00+00:00",
+            "end": "2025-06-23 03:30:00+00:00",
+            "trades": 23,
+            "net_r": -1.6083
+          },
+          {
+            "fold": 3,
+            "start": "2025-06-23 03:30:00+00:00",
+            "end": "2026-03-11 10:00:00+00:00",
+            "trades": 22,
+            "net_r": 5.0298
+          },
+          {
+            "fold": 4,
+            "start": "2026-03-11 10:00:00+00:00",
+            "end": "2026-11-27 16:30:00+00:00",
+            "trades": 24,
+            "net_r": 9.4988
+          }
+        ],
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+          "--donchian",
+          "30",
+          "--data",
+          "<data>",
+          "--symbol",
+          "USO",
+          "--resample",
+          "1h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "0.0",
+          "--emit-trades",
+          "comms/research/RQ-20261106-035/46373194931/arms/donchian_hi__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261106-035/46373194931/arms/donchian_hi__bt.json",
+          "--long-only",
+          "--giveback-min-mfe-r",
+          "1.0",
+          "--giveback-r",
+          "1.0",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "4.0"
+        ]
+      }
+    },
+    "window": {
+      "start": null,
+      "end": null,
+      "fetch_days": 1830,
+      "feed": {
+        "source": "yahoo",
+        "ticker": "USO",
+        "interval": "60m",
+        "resample": "1h"
+      },
+      "fold_edges": [
+        "2024-01-17 14:30:00+00:00",
+        "2024-10-04 21:00:00+00:00",
+        "2025-06-23 03:30:00+00:00",
+        "2026-03-11 10:00:00+00:00",
+        "2026-11-27 16:30:00+00:00"
+      ]
+    },
+    "argv": {
+      "A": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+          "--donchian",
+          "24",
+          "--data",
+          "<data>",
+          "--symbol",
+          "USO",
+          "--resample",
+          "1h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "0.0",
+          "--emit-trades",
+          "comms/research/RQ-20261106-035/46373194931/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261106-035/46373194931/arms/A__bt.json",
+          "--long-only",
+          "--giveback-min-mfe-r",
+          "1.0",
+          "--giveback-r",
+          "1.0",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "4.0"
+        ],
+        "cfg_set": {},
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      },
+      "donchian_lo": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+          "--donchian",
+          "18",
+          "--data",
+          "<data>",
+          "--symbol",
+          "USO",
+          "--resample",
+          "1h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "0.0",
+          "--emit-trades",
+          "comms/research/RQ-20261106-035/46373194931/arms/donchian_lo__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261106-035/46373194931/arms/donchian_lo__bt.json",
+          "--long-only",
+          "--giveback-min-mfe-r",
+          "1.0",
+          "--giveback-r",
+          "1.0",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "4.0"
+        ],
+        "cfg_set": {
+          "donchian": 18
+        },
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      },
+      "donchian_hi": {
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+          "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+          "--donchian",
+          "30",
+          "--data",
+          "<data>",
+          "--symbol",
+          "USO",
+          "--resample",
+          "1h",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "4.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "0.0",
+          "--emit-trades",
+          "comms/research/RQ-20261106-035/46373194931/arms/donchian_hi__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261106-035/46373194931/arms/donchian_hi__bt.json",
+          "--long-only",
+          "--giveback-min-mfe-r",
+          "1.0",
+          "--giveback-r",
+          "1.0",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "4.0"
+        ],
+        "cfg_set": {
+          "donchian": 30
+        },
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      }
+    }
+  },
+  "note": "PASS / reachable_lever_beats_removed: donchian_lo beats the removed-lever baseline by 6.2695 R with no worse drawdown and >= 3/4 fold wins: a Tier-3 proposal to declare it (not done here)"
+}

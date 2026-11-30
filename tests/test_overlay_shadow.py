@@ -217,3 +217,28 @@ def test_committed_challengers_are_shadow_only():
         assert art.get("role") == "challenger" and art.get("challenger_of"), p.name
         assert 0.0 <= float(art["multiplier"]) <= 1.0, p.name
         assert p.name not in (REPO / "config" / "overlay_policy.yaml").read_text(), p.name
+
+
+def test_applied_reduce_is_persisted_and_inert_otherwise(monkeypatch, tmp_path):
+    """OVERLAY-APPLIED-MULTIPLIER-PERSIST: an APPLIED reduce writes one overlay_applied.jsonl row keyed by order_package_id;
+    an unchanged quantity (default policy, mult 1.0, annotate-only record) writes nothing; a failing write never changes qty."""
+    import json as _json
+    pkg = _pkg()
+    pkg.meta["order_package_id"] = "pkg-123"
+    pkg.meta["_overlay_shadow"] = {"action": "annotate", "would_be_multiplier": 0.5, "tau": 0.4, "p_win": 0.31, "artifact": "overlay_x.json"}
+    pol = tmp_path / "overlay_policy.yaml"
+    pol.write_text("strategies: {leg_a: {mode: reduce}}\n")
+    monkeypatch.setattr(ovs.overlay_policy_mode, "__defaults__", (pol,))
+    monkeypatch.setattr("src.utils.paths.runtime_logs_dir", lambda: tmp_path)
+    out = tmp_path / "overlay_applied.jsonl"
+    pkg.meta["_overlay_shadow"]["would_be_multiplier"] = 1.0
+    assert ovs.apply_overlay_reduce(pkg, 10.0, account_name="acct") == 10.0 and not out.exists()
+    pkg.meta["_overlay_shadow"]["would_be_multiplier"] = 0.5
+    assert ovs.apply_overlay_reduce(pkg, 10.0, account_name="acct") == 5.0
+    rows = [_json.loads(x) for x in out.read_text().splitlines()]
+    assert len(rows) == 1
+    r = rows[0]
+    assert r["order_package_id"] == "pkg-123" and r["account"] == "acct" and r["applied_multiplier"] == 0.5
+    assert r["qty_before"] == 10.0 and r["qty_after"] == 5.0 and r["tau"] == 0.4 and r["p_win"] == 0.31
+    monkeypatch.setattr("src.utils.paths.runtime_logs_dir", lambda: (_ for _ in ()).throw(OSError("disk")))
+    assert ovs.apply_overlay_reduce(pkg, 10.0, account_name="acct") == 5.0

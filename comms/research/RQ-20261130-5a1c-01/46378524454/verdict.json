@@ -1,0 +1,116 @@
+{
+ "verdict": "indeterminate",
+ "read_state": "measured",
+ "n": 376,
+ "population": "qqq_pullback_1h+spy_pullback_1h 2020-07-11..2026-11-27 (2330 d), config-exact UNCAPPED no-TP harness replay, 376 trades, rule=unconditioned-structure: {'pooled:qqq_pullback_1h+spy_pullback_1h': 'INDETERMINATE'}",
+ "note": "tp-prediction-derive: counterfactual TP net of the row's own cost stack; a PASS is a screen -- its follow-on is the harness-native e35 tp_r confirmation of K* before any Tier-3 proposal",
+ "measurement": {
+  "window": "2020-07-11..2026-11-27 (2330 d)",
+  "rule": "unconditioned-structure",
+  "pooled": true,
+  "per_leg": {
+   "pooled:qqq_pullback_1h+spy_pullback_1h": {
+    "n": 376,
+    "n_is": 225,
+    "n_oos": 151,
+    "base_tp_r": 50.0,
+    "mfe_r_quantiles": {
+     "p50": 1.1835,
+     "p60": 1.851,
+     "p70": 2.599,
+     "p80": 3.659,
+     "p90": 5.7735
+    },
+    "reach_all_uncapped": {
+     "0.5": 0.6329787234042553,
+     "0.75": 0.5398936170212766,
+     "1.0": 0.4734042553191489,
+     "1.25": 0.44148936170212766,
+     "1.5": 0.3776595744680851,
+     "2.0": 0.30319148936170215
+    },
+    "target_kind": "structure: m x range_top_r (m grid in 'reach_all_uncapped')",
+    "selection": {
+     "cap_r_median_is": 10.918803011509437,
+     "curve": [
+      {
+       "k": 0.5,
+       "reach_is": 0.6622222222222223,
+       "mean_net_is": 0.02949022222222225,
+       "eligible": true
+      },
+      {
+       "k": 0.75,
+       "reach_is": 0.5733333333333334,
+       "mean_net_is": 0.06716933333333333,
+       "eligible": true
+      },
+      {
+       "k": 1.0,
+       "reach_is": 0.52,
+       "mean_net_is": 0.1044746666666667,
+       "eligible": true
+      },
+      {
+       "k": 1.25,
+       "reach_is": 0.48,
+       "mean_net_is": 0.16482355555555564,
+       "eligible": true
+      },
+      {
+       "k": 1.5,
+       "reach_is": 0.4088888888888889,
+       "mean_net_is": 0.09503844444444445,
+       "eligible": true
+      },
+      {
+       "k": 2.0,
+       "reach_is": 0.3422222222222222,
+       "mean_net_is": 0.15651777777777778,
+       "eligible": true
+      }
+     ]
+    },
+    "k_star": 1.25,
+    "oos_mean_net_kstar": -0.1147167218543046,
+    "oos_mean_net_base": -0.13571732209832632,
+    "oos_delta_mean": 0.021000600244021714,
+    "oos_delta_ci95": [
+     -0.31987641627571856,
+     0.3174663346565339
+    ],
+    "reach_is_kstar": 0.48,
+    "reach_oos_kstar": 0.3841059602649007,
+    "calibration_gap": 0.0958940397350993,
+    "reach_oos_base": 0.033112582781456956,
+    "outcome": "INDETERMINATE",
+    "verdict": "indeterminate",
+    "why": "delta CI [-0.320, 0.317] straddles -0.05"
+   }
+  },
+  "unreadable_rows": {
+   "qqq_pullback_1h": 0,
+   "spy_pullback_1h": 0
+  },
+  "constants": {
+   "grid": [
+    0.5,
+    0.75,
+    1.0,
+    1.25,
+    1.5,
+    2.0
+   ],
+   "target_kind": "structure",
+   "reach_floor": 0.1,
+   "is_frac": 0.6,
+   "min_oos": 39,
+   "noninf_margin_r": 0.05,
+   "cal_tol": 0.1,
+   "min_cell_is": 30,
+   "boot": 2000,
+   "seed": 20261015,
+   "venue_cap_pct": 0.099
+  }
+ }
+}
