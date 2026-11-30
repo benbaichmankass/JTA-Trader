@@ -1,6 +1,6 @@
 id: RQ-20261130-b1e3-01
-title: 'ml-exit-head-donchian-1h feat_exh, iteration 2 (b1e2-01 read as could_not_look, not as a null): the same 8-symbol corpus with the coverage gate registered at 0.85,
-  so the arm is actually trained and read'
+title: 'EXPLORATORY: ml-exit-head-donchian-1h feat_exh, iteration 2 (b1e2-01 read as could_not_look, not as a null): the same 8-symbol corpus with the coverage gate registered
+  at 0.85, so the arm is actually trained and read'
 status: queued
 cadence: once
 roadmap:
@@ -21,13 +21,17 @@ iteration:
   due_by: '2026-12-04'
   map_entries:
   - research/levers/ml-exit-head-donchian-1h.yaml#features
-question: 'b1e2-01 returned INDETERMINATE n=0 because feat_exh was never TRAINED: its added columns were non-null on 89.25% of rows, under the harness gate FEATURE_COVERAGE_MIN=0.90
-  (arms_trained=[''holding_pays''] in every fold, fired {feat_exh: 0}); and the 12 widened symbols contributed 0 rows (no trainer candles), so the corpus is the same 8 symbols
-  as f1a9-04 (91,379 rows, OOS 2,415). On exactly that corpus and f1a9-04''s design (3 folds, 7 d embargo, lookback 500, champion holding_pays), with the coverage gate lowered
-  to 0.85 via --coverage-min, is the pooled paired per-trade replayed R of feat_exh vs the champion >= +0.03 R with the 95% CI lower bound > 0?'
+question: 'EXPLORATORY (cannot promote). b1e2-01 returned INDETERMINATE n=0 because feat_exh was never TRAINED: its added columns were non-null on 89.25% of rows, under the
+  harness gate FEATURE_COVERAGE_MIN=0.90 (arms_trained=[''holding_pays''] in every fold, fired {feat_exh: 0}); and the 12 widened symbols contributed 0 rows (no trainer candles),
+  so the corpus is the same 8 symbols as f1a9-04 (91,379 rows, OOS 2,415). On exactly that corpus and f1a9-04''s design (3 folds, 7 d embargo, lookback 500, champion holding_pays),
+  with the coverage gate lowered to 0.85 via --coverage-min, is the pooled paired per-trade replayed R of feat_exh vs the champion >= +0.03 R with the 95% CI lower bound >
+  0?'
 why_this_matters: 'Iteration never ends (Manager 30c 2026-11-30): b1e2-01''s diagnosis is the input. The feature lever''s only gap in f1a9-04 was power (+0.0227, CI [-0.0163,+0.0616]);
   b1e2-01 was meant to supply n but did not (8 legs, arm refused by the coverage gate). This unit changes ONE factor, the registered coverage gate, and reads the arm that was
-  never read. The 12 missing symbols need trainer candle data: a data build for Thursday planning, not done here.'
+  never read. The 12 missing symbols need trainer candle data: a data build for Thursday planning, not done here. EXPLORATORY: the coverage cut-off (0.85) and the n_oos rule
+  (300) were chosen AFTER seeing this corpus (0.8925 coverage; n_oos 2,415 in b1e2-01), on folds f1a9-04 already used, so a PASS here is a lead, never a promotion (operator
+  rule 2026-11-23/25: a number measured only over the grading window never promotes). A PASS earns the confirmation unit RQ-20261130-b1e4-01 (disjoint SYMBOLS, rule written
+  now, blocked on the 12-symbol candle build, row ML-EXIT-HEAD-12-SYMBOL-CANDLES-AND-WIDEN-PASS).'
 evidence_class:
   holdout: walk_forward
   claim: model_quality
@@ -55,11 +59,13 @@ decision_rule:
   statistic: 'scripts/research/exit_head_label_bakeoff.py --feature-arms feat_exh --arms none --coverage-min 0.85 on datasets-out/exit_head/1h/donchian_wide_fresh/rows.jsonl
     (b1e1-01, 91,379 rows, the 8 symbols that resolved), 3 walk-forward folds per leg, 7 d embargo, lookback 500: pooled paired per-trade replayed R of feat_exh minus the holding_pays
     champion, 95% CI (z 1.96).'
-  rule: 'PASS iff pooled n_oos >= 300 (the harness constant N_OOS_MIN; the b1e2-01 text said 5,000 but the harness enforces 300, corrected here) AND mean d >= +0.03 R/trade
-    AND CI lower bound > 0. FAIL iff n_oos >= 300 and CI upper bound < +0.03. INDETERMINATE otherwise, including the arm not trained (coverage < 0.85: named could_not_look).
-    Thresholds, arms, folds, embargo, lookback, rows path and the gate value are not changed after any result.'
-  what_it_does_not_do: Does not widen the symbol set (12 symbols have no trainer candles); does not read the champion against hold; changes no served head. A PASS is evidence
-    for an annotate-only feature list on the demo-floor donchian legs, never a promotion by itself.
+  rule: 'EXPLORATORY: a PASS below cannot promote and earns only the confirmation unit RQ-20261130-b1e4-01. PASS iff pooled n_oos >= 300 (the harness constant N_OOS_MIN; the
+    b1e2-01 text said 5,000 but the harness enforces 300, corrected here) AND mean d >= +0.03 R/trade AND CI lower bound > 0. FAIL iff n_oos >= 300 and CI upper bound < +0.03.
+    INDETERMINATE otherwise, including the arm not trained (coverage < 0.85: named could_not_look). Thresholds, arms, folds, embargo, lookback, rows path and the gate value
+    are not changed after any result.'
+  what_it_does_not_do: 'Does not widen the symbol set (12 symbols have no trainer candles); does not read the champion against hold; changes no served head. A PASS is evidence
+    for an annotate-only feature list on the demo-floor donchian legs, never a promotion by itself. Exploratory: chosen after seeing the corpus; promotion needs the disjoint-symbol
+    confirmation.'
 practice_precedent: 'Size the test to the decision: a pre-registered minimum effect with power computed from the measured variance, rather than a bar the data cannot reach
   (docs/reference/trading-and-model-practice-principles.md).'
 intervention_controls:
