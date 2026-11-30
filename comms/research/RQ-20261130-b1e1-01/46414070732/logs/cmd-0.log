@@ -1,0 +1,45 @@
+RUN /home/ubuntu/ict-trading-bot/.venv/bin/python3 /home/ubuntu/ict-trading-bot/scripts/research/m20_exit_head_round.py --legs trend_donchian:BTCUSDT,trend_donchian_eth:ETHUSDT,trend_donchian_sol:SOLUSDT,trend_donchian:LINKUSDT,trend_donchian:BNBUSDT,trend_donchian:XRPUSDT,trend_donchian:ADAUSDT,trend_donchian:AVAXUSDT,trend_donchian:DOGEUSDT,trend_donchian:LTCUSDT,trend_donchian:DOTUSDT,trend_donchian:NEARUSDT,trend_donchian:ATOMUSDT,trend_donchian:UNIUSDT,trend_donchian:AAVEUSDT,trend_donchian:ARBUSDT,trend_donchian:OPUSDT,trend_donchian:SUIUSDT,trend_donchian:APTUSDT,trend_donchian:FILUSDT --tf 1h --out datasets-out/exit_head/1h/donchian_wide_fresh_build --build-only --db data/trade_journal.db
+cell.json
+emitted trend_donchian_sol: 304 trades
++ /home/ubuntu/ict-trading-bot/.venv/bin/python3 /home/ubuntu/ict-trading-bot/scripts/backtest_trend.py --data /home/ubuntu/ict-trading-bot/data/LINKUSDT_5m.csv --symbol LINKUSDT --timeframe 1h --resample 1h --donchian 20 --atr-period 14 --atr-stop-mult 2 --trail-mult 5.0 --min-confidence 0.7 --trail-decay-arm-r 6.49 --trail-decay-tight-mult 2.5 --long-only --tp-cap-pct 0.099 --tp-r 50.0 --strategy-name trend_donchian --emit-trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_LINKUSDT.jsonl --json /tmp/eh_round_cell.json
+emitted trend_donchian: 431 trades
++ /home/ubuntu/ict-trading-bot/.venv/bin/python3 /home/ubuntu/ict-trading-bot/scripts/backtest_trend.py --data /home/ubuntu/ict-trading-bot/data/BNBUSDT_5m.csv --symbol BNBUSDT --timeframe 1h --resample 1h --donchian 20 --atr-period 14 --atr-stop-mult 2 --trail-mult 5.0 --min-confidence 0.7 --trail-decay-arm-r 6.49 --trail-decay-tight-mult 2.5 --long-only --tp-cap-pct 0.099 --tp-r 50.0 --strategy-name trend_donchian --emit-trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_BNBUSDT.jsonl --json /tmp/eh_round_cell.json
+emitted trend_donchian: 411 trades
++ /home/ubuntu/ict-trading-bot/.venv/bin/python3 /home/ubuntu/ict-trading-bot/scripts/backtest_trend.py --data /home/ubuntu/ict-trading-bot/data/XRPUSDT_5m.csv --symbol XRPUSDT --timeframe 1h --resample 1h --donchian 20 --atr-period 14 --atr-stop-mult 2 --trail-mult 5.0 --min-confidence 0.7 --trail-decay-arm-r 6.49 --trail-decay-tight-mult 2.5 --long-only --tp-cap-pct 0.099 --tp-r 50.0 --strategy-name trend_donchian --emit-trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_XRPUSDT.jsonl --json /tmp/eh_round_cell.json
+emitted trend_donchian: 384 trades
++ /home/ubuntu/ict-trading-bot/.venv/bin/python3 /home/ubuntu/ict-trading-bot/scripts/backtest_trend.py --data /home/ubuntu/ict-trading-bot/data/ADAUSDT_5m.csv --symbol ADAUSDT --timeframe 1h --resample 1h --donchian 20 --atr-period 14 --atr-stop-mult 2 --trail-mult 5.0 --min-confidence 0.7 --trail-decay-arm-r 6.49 --trail-decay-tight-mult 2.5 --long-only --tp-cap-pct 0.099 --tp-r 50.0 --strategy-name trend_donchian --emit-trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_ADAUSDT.jsonl --json /tmp/eh_round_cell.json
+emitted trend_donchian: 396 trades
++ /home/ubuntu/ict-trading-bot/.venv/bin/python3 /home/ubuntu/ict-trading-bot/scripts/backtest_trend.py --data /home/ubuntu/ict-trading-bot/data/AVAXUSDT_5m.csv --symbol AVAXUSDT --timeframe 1h --resample 1h --donchian 20 --atr-period 14 --atr-stop-mult 2 --trail-mult 5.0 --min-confidence 0.7 --trail-decay-arm-r 6.49 --trail-decay-tight-mult 2.5 --long-only --tp-cap-pct 0.099 --tp-r 50.0 --strategy-name trend_donchian --emit-trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_AVAXUSDT.jsonl --json /tmp/eh_round_cell.json
+emitted trend_donchian: 373 trades
+SKIP trend_donchian: data_missing:DOGEUSDT
+SKIP trend_donchian: data_missing:LTCUSDT
+SKIP trend_donchian: data_missing:DOTUSDT
+SKIP trend_donchian: data_missing:NEARUSDT
+SKIP trend_donchian: data_missing:ATOMUSDT
+SKIP trend_donchian: data_missing:UNIUSDT
+SKIP trend_donchian: data_missing:AAVEUSDT
+SKIP trend_donchian: data_missing:ARBUSDT
+SKIP trend_donchian: data_missing:OPUSDT
+SKIP trend_donchian: data_missing:SUIUSDT
+SKIP trend_donchian: data_missing:APTUSDT
+SKIP trend_donchian: data_missing:FILUSDT
++ /home/ubuntu/ict-trading-bot/.venv/bin/python3 /home/ubuntu/ict-trading-bot/scripts/ml/build_exit_head_dataset.py --tf 1h --out datasets-out/exit_head/1h/donchian_wide_fresh_build --instruments /home/ubuntu/ict-trading-bot/config/instruments.yaml --trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_BTCUSDT.jsonl --trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_eth_ETHUSDT.jsonl --trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_sol_SOLUSDT.jsonl --trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_LINKUSDT.jsonl --trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_BNBUSDT.jsonl --trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_XRPUSDT.jsonl --trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_ADAUSDT.jsonl --trades datasets-out/exit_head/1h/donchian_wide_fresh_build/emit/trend_donchian_AVAXUSDT.jsonl --candles BTCUSDT=/home/ubuntu/ict-trading-bot/data/BTCUSDT_15m.csv --candles ETHUSDT=/home/ubuntu/ict-trading-bot/data/ETHUSDT_5m.csv --candles SOLUSDT=/home/ubuntu/ict-trading-bot/data/SOLUSDT_5m.csv --candles LINKUSDT=/home/ubuntu/ict-trading-bot/data/LINKUSDT_5m.csv --candles BNBUSDT=/home/ubuntu/ict-trading-bot/data/BNBUSDT_5m.csv --candles XRPUSDT=/home/ubuntu/ict-trading-bot/data/XRPUSDT_5m.csv --candles ADAUSDT=/home/ubuntu/ict-trading-bot/data/ADAUSDT_5m.csv --candles AVAXUSDT=/home/ubuntu/ict-trading-bot/data/AVAXUSDT_5m.csv --db data/trade_journal.db --legs trend_donchian,trend_donchian_eth,trend_donchian_sol
+candles BTCUSDT: 47236 1h bars
+candles ETHUSDT: 50068 1h bars
+candles SOLUSDT: 44932 1h bars
+candles LINKUSDT: 53539 1h bars
+candles BNBUSDT: 47517 1h bars
+candles XRPUSDT: 48643 1h bars
+candles ADAUSDT: 49989 1h bars
+candles AVAXUSDT: 45644 1h bars
+donchian: 91379 rows, holding_pays 28.5%, trades {'harness': 3240, 'live': 92}
+report -> datasets-out/exit_head/1h/donchian_wide_fresh_build/build_report.json
+ live source data/trade_journal.db: 8726 rows in `trades`, 2638 matched filters, 95 usable
+LOAD BY FAMILY:
+    donchian: loaded 3365 of 3365
+
+build-only: rows under datasets-out/exit_head/1h/donchian_wide_fresh_build (emitted legs: ['trend_donchian:ADAUSDT', 'trend_donchian:AVAXUSDT', 'trend_donchian:BNBUSDT', 'trend_donchian:BTCUSDT', 'trend_donchian:LINKUSDT', 'trend_donchian:XRPUSDT', 'trend_donchian_eth:ETHUSDT', 'trend_donchian_sol:SOLUSDT'])
+ {"status": "heavy_lock_acquired", "label": "m20_exit_head_round"}
+
+published datasets-out/exit_head/1h/donchian_wide_fresh_build/donchian/rows.jsonl -> datasets-out/exit_head/1h/donchian_wide_fresh/rows.jsonl
+{"verdict": "pass", "read_state": "measured"}
