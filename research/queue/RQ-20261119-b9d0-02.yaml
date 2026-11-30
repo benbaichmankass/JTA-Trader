@@ -6,7 +6,6 @@ title: 'ENTRY served-refit FORWARD read: on decisions it was neither trained nor
   ml-decision-entry-v1r20261115 make money net of cost?'
 status: queued
 cadence: once
-not_before: '2026-12-02T06:00:00+00:00'
 theme: ml_health
 priority: 1
 roadmap:
@@ -117,3 +116,9 @@ related:
 - RQ-20261119-e8a1-04
 what_it_does_not_do: Registers, serves, promotes or demotes nothing; changes no config; places no order.
 last_dispatched_at: null
+amendments:
+- at: '2026-11-30'
+  before_any_run: true
+  by: lane ML-PRIMARY (Manager Session 2026-11-30a, RESEARCH-NO-WAIT-FOR-DATA)
+  text:
+  - 'RESEARCH-NO-WAIT-FOR-DATA (operator 2026-11-05 and 2026-11-28; manager 30a). not_before 2026-12-02 REMOVED before any run. The fresh windows A and B are run-day-relative in ml_entry_served_forward.py, so the unit reads whatever fresh decisions exist when it dispatches (window B to run day - 2, about 11-15..11-28 now). The rule is unchanged, including INDETERMINATE under 60 fresh decisions: a short window is the answer today and a later unit re-reads with more power. Nothing about the rule, windows or thresholds changes.'
