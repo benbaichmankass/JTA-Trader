@@ -14,6 +14,7 @@ Verdict (the unit's registered rule): PASS iff n >= MIN_N and mean > 0 and t >= 
 instrument check the unit asks for before it is trusted on CPI.
 
     python3 scripts/research/event_follow_read.py --bars GDX_60.csv --events releases.json --cost-bps 4 --out O
+    python3 scripts/research/event_follow_read.py --bars older_GDX_60.csv,committed_GDX_60.csv --events ... (comma list: stitched, the last file wins overlaps)
     python3 scripts/research/event_follow_read.py --self-test
 Events file: ``{"events": [{"t": "2024-10-11T12:30:00Z"}, ...]}`` (extra fields ignored). Bars csv: ``timestamp,open,high,low,close,...``.
 Tier-1 research; reads two files, writes ``--out``/verdict.json.
@@ -37,10 +38,17 @@ RULE_ID = "RULE-RQ20261113e44a04-GDX-CPI-FOLLOW"
 HOLD_H = 24
 
 
-def load_bars(path: Path) -> pd.DataFrame:
-    d = pd.read_csv(path)
-    d["ts"] = pd.to_datetime(d["timestamp"], utc=True)
-    return d.set_index("ts").sort_index()
+def load_bars(path) -> pd.DataFrame:
+    """One bars csv, or SEVERAL joined by commas (RQ-20261130-9d4c-01 older bars first, the committed file last): concatenated, sorted, and a
+    timestamp present in more than one file keeps the LAST file's row (the committed bars win the parity overlap)."""
+    paths = [p for p in str(path).split(",") if p]
+    parts = []
+    for p in paths:
+        d = pd.read_csv(p)
+        d["ts"] = pd.to_datetime(d["timestamp"], utc=True)
+        parts.append(d.set_index("ts"))
+    out = pd.concat(parts) if len(parts) > 1 else parts[0]
+    return out[~out.index.duplicated(keep="last")].sort_index()
 
 
 def trades(bars: pd.DataFrame, release_times: List[str], cost_bps: float, hold_h: int = HOLD_H) -> pd.DataFrame:
@@ -87,12 +95,15 @@ def grade(tr: pd.DataFrame, n_requested: int) -> Dict[str, Any]:
                       "registered rule applied; a PASS must be re-graded on the repo cost stack before any promotion step"))
 
 
-def run(bars_path: Path, events_path: Path, cost_bps: float, out: Optional[Path]) -> Dict[str, Any]:
+def run(bars_path, events_path: Path, cost_bps: float, out: Optional[Path]) -> Dict[str, Any]:
     bars = load_bars(bars_path)
     ev = [e["t"] for e in json.loads(events_path.read_text(encoding="utf-8"))["events"] if e.get("t")]
     tr = trades(bars, ev, cost_bps)
     v = grade(tr, len(ev))
-    v.update({"bars": str(bars_path), "bars_span": [str(bars.index[0]), str(bars.index[-1])], "cost_bps": cost_bps})
+    v.update({"bars": str(bars_path), "bars_span": [str(bars.index[0]), str(bars.index[-1])], "cost_bps": cost_bps,
+              "population": (f"{v['n']} of {len(ev)} listed US headline-CPI releases whose first post-release bar and 24 h window are covered by "
+                             f"{len(bars)} hourly bars {bars.index[0].date()}..{bars.index[-1].date()} ({len(str(bars_path).split(','))} bars file(s)), "
+                             f"follow-the-first-bar trade, 24 h hold, {cost_bps:g} bps round trip (ESTIMATED)")})
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
         (out / "verdict.json").write_text(json.dumps(v, indent=1, default=float) + "\n")
@@ -144,7 +155,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
     if not (a.bars and a.events and a.out):
         ap.error("--bars, --events and --out are required")
-    v = run(Path(a.bars), Path(a.events), a.cost_bps, Path(a.out))
+    v = run(a.bars, Path(a.events), a.cost_bps, Path(a.out))
     print(json.dumps({k: v.get(k) for k in ("verdict", "read_state", "n", "mean_bps", "t")}, indent=1))
     return 0
 
