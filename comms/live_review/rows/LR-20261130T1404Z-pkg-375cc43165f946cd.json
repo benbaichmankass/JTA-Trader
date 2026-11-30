@@ -1,0 +1,175 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261130T1404Z-pkg-375cc43165f946cd",
+ "reviewed_at": "2026-11-30T14:07:45Z",
+ "order_package_id": "pkg-375cc43165f946cd",
+ "trade_id": 8747,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-11-30T12:00:00+00:00",
+  "l0_snapshot_at": "2026-11-30T14:01:52.553743+00:00"
+ },
+ "info_cutoff_at": "2026-11-30T14:04:07Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 2,
+  "giveback_r": 0.0842,
+  "open_r": 0.4217,
+  "peak_provenance": "estimated",
+  "peak_r": 0.5059,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1691.0485714285714,
+  "tp": 1601.8271428571427
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 0,
+  "giveback_r": 0.0842,
+  "open_r": 0.4217,
+  "peak_r": 0.5059,
+  "r_to_stop": 1.4217,
+  "r_to_target": 0.9627
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 1691.0485714285714 / tp 1601.8271428571427 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 8747 status open; bybit_orders: SL 1691.05 / TP 1601.83, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null
+   },
+   "bybit_portfolio": {
+    "verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 8748 status open; bybit_orders: SL 1691.05 / TP 1601.83, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null
+   },
+   "velotrade_1": {
+    "verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-d00affab39ae status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "by_design": null
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 318,
+   "mean_r": 0.0695,
+   "sd_r": 1.1711,
+   "worst_r": -1.2043,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 318,
+   "mean_r": 0.3398,
+   "sd_r": 0.0317,
+   "worst_r": 0.1972,
+   "net": true
+  },
+  {
+   "action": "tighten",
+   "level": null,
+   "n": 318,
+   "mean_r": 0.1704,
+   "sd_r": 0.6425,
+   "worst_r": -1.4476,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261130T1404Z-pkg-375cc43165f946cd.json",
+ "judge_prior": null,
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1691.05 / TP 1601.83, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "unknown",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1691.05 / TP 1601.83, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "model": "sonnet-tier (repo-less reviewer)",
+ "session": "session_01AFoLuLdFDzTP5EjpVNbk8p",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_sha": "eafa26bde745b73b4f2abedf331dd378f28253dcf43e8f5f3054df20748d5f43",
+ "packet_defects": [],
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.2703,
+  "worst_case_delta_r": 1.4015,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "No previous review. Priced table (n=318, state-matched, net): close +0.340R (worst +0.197) vs hold +0.070R (sd 1.17, worst -1.204); close beats hold by 0.27R = ~4 SE (ev_cost_se 0.066). Not a giveback argument (peak is estimated, since_entry bars=1). 1h ADX 11.6 = chop, 4h transitional, TP 2.0 ATR away, ml_entry live is BELOW_BACKTEST on real money (-17.7R/83) so hold is unlikely to beat the pooled hold cell; crowded short-crypto book (5 ETH shorts + BTC/SOL/XRP/ADA). Bank +0.42R.",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry_unmeasured: since_entry bars=1, peak_provenance estimated; no giveback/peak argument used",
+  "table: hold n=318 mean +0.0695 sd 1.17 worst -1.2043; close n=318 mean +0.3398 worst +0.1972; tighten atr:1.5 +0.1704 worst -1.4476 (pooled leg population, not this trade)",
+  "live_vs_backtest: BELOW_BACKTEST real money live_r -17.718 over 83 closed (p2.1), mirror -16.78/84",
+  "book: 9 other short crypto packages (ETH x4, BTC x2, SOL, XRP, ADA x2) = one correlated bet",
+  "regime: 1h chop adx 11.6, 4h transitional adx 23.3",
+  "missing_inputs: atr_now_over_entry, regime cell, funding unreadable",
+  "prop: velotrade_1 read_if_amend unknown; VM applies via its own check"
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "forecast": {
+  "thesis": "Price has pushed 1.3 ATR below the 1h lower highs but 1h/4h structure is chop and 4h is transitional; the 1636 low is a first test with the 1619 swing low next. I expect a bounce back toward entry rather than a clean run to the 1601.8 TP, so booking +0.42R beats waiting.",
+  "direction": "against_trade",
+  "target_px": 1655.36,
+  "p_target": 0.5,
+  "invalidation_px": 1619.03,
+  "horizon_bars": 4,
+  "timeframe": "1h",
+  "evidence": [
+   "chart.since_entry: low 1636.24, high 1661.63",
+   "regime: 1h chop adx 11.6",
+   "htf: 4h transitional",
+   "priced_options: close +0.34 vs hold +0.07"
+  ]
+ }
+}
