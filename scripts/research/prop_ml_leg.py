@@ -72,7 +72,7 @@ MACRO = {"VIXCLS": "vix", "DGS10": "y10", "DTWEXBGS": "usd", "SP500": "spx"}   #
 FEATURE_SETS = {"F0": [], "F0+F1": ["F1"], "F0+F1+F2": ["F1", "F2"], "F0+F1+F2+F3": ["F1", "F2", "F3"]}
 # OPT-IN arms (2026-11-09, PROP-ML-NEW-DATA step 2): selectable ONLY by name via --arms, never part of the default arm list, so no existing unit
 # that runs without --arms changes. F1o = the open-interest / long-short / taker-flow part of F1 WITHOUT the funding columns (the census family oi_flow).
-EXTRA_ARMS = {"F0+OI": ["F1o"], "F0+BASIS": ["F1b"], "F0+BOOK": ["F1d"]}
+EXTRA_ARMS = {"F0+OI": ["F1o"], "F0+BASIS": ["F1b"], "F0+BOOK": ["F1d"], "F0+TSFM": ["F1t"]}
 F1_OI_COLS = ("oi_chg24", "oi_z", "ls_top_cnt", "ls_top_pos", "ls_all", "taker_ratio", "taker_ratio_ma24")
 # F1b (2026-11-09, PROP-ML-NEW-DATA step 2b, census RQ-20261109-98e3-30): the basis (premium index) part of the census family funding_basis. It is
 # the stream the census graded USABLE for BOTH ETH and SOL (SOL fundingRate was not), and the only family that spans the sealed backward span.
@@ -85,6 +85,12 @@ NEED_BASIS = False
 # snapshot older than book_depth_pit.TOL_S at the close is NaN). Loaded and added ONLY when the F0+BOOK arm is requested (NEED_BOOK): no other unit changes.
 BOOK_COLS = tuple(BD.FEATURES)
 NEED_BOOK = False
+# F1t (2026-11-30, MLP-F-COVARIATE-TSFM, node P2-MPA1126-cov-tsfm-prop-entry): zero-shot Chronos-2 forecast quantile features conditioned on funding + OI
+# history (the table scripts/research/tsfm_cov_forecast.py builds: one row per bar close T, computed from inputs stamped <= T only). Loaded and added ONLY when
+# the F0+TSFM arm is requested (NEED_TSFM) with --tsfm-dir: no other unit changes. The table's bar_hours must equal this run's --bar-hours (checked).
+TSFM_COLS = ("tsfm_med", "tsfm_disp", "tsfm_skew")
+NEED_TSFM = False
+TSFM_DIR = ""
 
 
 # ----------------------------------------------------------------------------------------------- data
@@ -254,6 +260,36 @@ def book_features(kl: pd.DataFrame, bt: pd.DataFrame | None) -> pd.DataFrame:
     return out
 
 
+def fetch_tsfm(tsfm_dir: str, syms: list[str]) -> dict[str, pd.DataFrame]:
+    """The prebuilt Chronos-2 forecast tables, one CSV per trade symbol (tsfm_cov_forecast.py build). A missing file is an empty table (NaN columns, reported
+    in coverage.json), never a zero; a table built for another bar size is refused."""
+    d = Path(tsfm_dir)
+    meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").exists() else {}
+    if meta and int(meta.get("bar_hours", BAR_H)) != BAR_H:
+        raise SystemExit(f"tsfm table bar_hours {meta.get('bar_hours')} != this run's --bar-hours {BAR_H}")
+    out = {}
+    for s in syms:
+        f = d / f"{s}.csv"
+        out[s] = pd.read_csv(f, parse_dates=["T"]).assign(T=lambda x: pd.to_datetime(x["T"], utc=True)) if f.exists() else pd.DataFrame()
+    return out
+
+
+def tsfm_features(kl: pd.DataFrame, tt: pd.DataFrame | None) -> pd.DataFrame:
+    """Forecast features for the bars of `kl`, as of each bar's CLOSE (bar t covers [t, t+BAR_H); the table row stamped t+BAR_H, computed from inputs at or
+    before that instant). NaN where the table has no row or the forecaster could not serve it."""
+    out = pd.DataFrame({"ts": kl["ts"]})
+    for c in TSFM_COLS:
+        out[c] = np.nan
+    if tt is None or not len(tt):
+        return out
+    ns = "datetime64[ns, UTC]"
+    b = tt.assign(_k=tt["T"].astype(ns)).drop_duplicates("_k").set_index("_k")[list(TSFM_COLS)]
+    res = b.reindex((kl["ts"] + pd.Timedelta(hours=BAR_H)).astype(ns))
+    for c in TSFM_COLS:
+        out[c] = res[c].to_numpy()
+    return out
+
+
 def load_kl(cache: Path, sym: str) -> pd.DataFrame:
     """The cached 1h klines, resampled to BAR_H-hour bars (open time = bar start; empty bars dropped) when BAR_H > 1."""
     d = pd.read_pickle(cache / f"{sym}.pkl").reset_index(drop=True)
@@ -340,6 +376,7 @@ def build_table(cache: Path, profile: dict, smoke: bool, rehearsal: bool = False
     fund, met = fetch_funding(cache, allsyms), fetch_metrics(cache, allsyms)
     prem = fetch_premium(cache, trade_syms) if NEED_BASIS else {}      # trade symbols only; context symbols never reach the table
     book, book_census = fetch_book(cache, trade_syms) if NEED_BOOK else ({}, {})
+    tsfm = fetch_tsfm(TSFM_DIR, trade_syms) if NEED_TSFM else {}
     macro = fetch_macro(cache)
     cost = make_cost(profile)
     feats, rows, cov = {}, [], {}
@@ -352,7 +389,7 @@ def build_table(cache: Path, profile: dict, smoke: bool, rehearsal: bool = False
         if s in ctx:
             continue
         lab = label_symbol(kl, cost)
-        parts = (f0, f1, f2) + ((basis_features(kl, prem.get(s)),) if NEED_BASIS else ()) + ((book_features(kl, book.get(s)),) if NEED_BOOK else ())
+        parts = (f0, f1, f2) + ((basis_features(kl, prem.get(s)),) if NEED_BASIS else ()) + ((book_features(kl, book.get(s)),) if NEED_BOOK else ()) + ((tsfm_features(kl, tsfm.get(s)),) if NEED_TSFM else ())
         for part in parts:
             lab = lab.join(part.drop(columns=["ts"]), on="i")
         lab["symbol"] = s; rows.append(lab)
@@ -381,6 +418,8 @@ def build_table(cache: Path, profile: dict, smoke: bool, rehearsal: bool = False
         fam["F1b"] = [c for c in tab.columns if c in BASIS_COLS]
     if NEED_BOOK:
         fam["F1d"] = [c for c in tab.columns if c in BOOK_COLS]
+    if NEED_TSFM:
+        fam["F1t"] = [c for c in tab.columns if c in TSFM_COLS]
     for k, cols in fam.items():     # coverage audit: first/last non-null and the null share at decision rows, per family and symbol
         cov[k] = {"n_features": len(cols), "columns": cols,
                   "per_symbol": {s: ({"first": str(g.loc[g[cols].notna().any(axis=1), "ts"].min()), "last": str(g.loc[g[cols].notna().any(axis=1), "ts"].max()),
@@ -614,11 +653,15 @@ def selectable(grid: dict, select_from: str) -> list[dict]:
 
 
 def run(a) -> int:
-    global HOLDOUT_START, HOLDOUT_END, N_HELD_FLOOR, H, BAR_H, TAUS, DEV_START_FOLDS, DISC_END, DISC_FLOOR_TS, NEED_BASIS, NEED_BOOK, MODEL
+    global HOLDOUT_START, HOLDOUT_END, N_HELD_FLOOR, H, BAR_H, TAUS, DEV_START_FOLDS, DISC_END, DISC_FLOOR_TS, NEED_BASIS, NEED_BOOK, NEED_TSFM, TSFM_DIR, MODEL
     MODEL = getattr(a, "model", "lgbm")
     BAR_H = int(a.bar_hours); H = 48 // BAR_H
     NEED_BASIS = "F0+BASIS" in [x.strip() for x in (a.arms or "").split(",")]     # opt-in only: no other unit downloads or adds the basis columns
     NEED_BOOK = "F0+BOOK" in [x.strip() for x in (a.arms or "").split(",")]       # opt-in only: no other unit downloads or adds the book-depth columns
+    NEED_TSFM = "F0+TSFM" in [x.strip() for x in (a.arms or "").split(",")]       # opt-in only: no other unit reads a forecast table
+    TSFM_DIR = getattr(a, "tsfm_dir", "") or ""
+    if NEED_TSFM and not TSFM_DIR:
+        raise SystemExit("the F0+TSFM arm needs --tsfm-dir (the tsfm_cov_forecast.py build output)")
     if a.taus:
         TAUS = tuple(float(x) for x in a.taus.split(","))
     if a.rehearsal:     # exercises the held-out/finish path on a DEV window (2023-07..2023-12); the real held-out span is never loaded
@@ -882,6 +925,20 @@ def _self_test() -> int:
         check("--select-from F0+BOOK: an eligible control F0 is graded but NOT selectable, so the held-out is not read for it", selectable(g_t, "F0+BOOK") == [])
         g_t[("F0+BOOK", 0.5)]["eligible"] = True
         check("--select-from F0+BOOK: an eligible F0+BOOK cell is selectable", [g["arm"] for g in selectable(g_t, "F0+BOOK")] == ["F0+BOOK"])
+        # F0+TSFM (2026-11-30, MLP-F-COVARIATE-TSFM): opt-in by name; the columns are exactly the builder's features, joined as of the bar CLOSE
+        fam_t2 = dict(fam_t, F1t=list(TSFM_COLS))
+        check("F0+TSFM is NOT in the default arm list", "F0+TSFM" not in default_arms and default_arms == ["F0", "F0+F1", "F0+F1+F2"])
+        check("F0+TSFM = F0 + the forecast columns, nothing from F1", arm_cols(fam_t2, "F0+TSFM") == ["a", *TSFM_COLS])
+        tt = pd.DataFrame({"T": pd.date_range(T0, periods=60, freq="4h"), **{c: np.arange(60, dtype=float) + k for k, c in enumerate(TSFM_COLS)}})
+        f_ts = tsfm_features(kl_b, tt)
+        check("the TSFM value for bar t is the table row stamped t + BAR_H (the bar close)", all(f_ts[c][5] == 5.0 + k for k, c in enumerate(TSFM_COLS)))
+        tt2 = tt.copy()
+        tt2.loc[tt2["T"] > kl_b["ts"][5] + pd.Timedelta(hours=4), list(TSFM_COLS)] += 100.0   # change only rows stamped AFTER bar 5 closes
+        f_ts2 = tsfm_features(kl_b, tt2)
+        check("changing forecast rows after a bar's close leaves that bar and every earlier bar unchanged (no look-ahead)",
+              np.allclose(f_ts.loc[:5, list(TSFM_COLS)].to_numpy(), f_ts2.loc[:5, list(TSFM_COLS)].to_numpy()) and not np.allclose(f_ts.loc[7:, "tsfm_med"], f_ts2.loc[7:, "tsfm_med"]))
+        check("no table / empty table: all TSFM columns present and NaN, never zero", tsfm_features(kl_b, None)[list(TSFM_COLS)].isna().all().all()
+              and tsfm_features(kl_b, pd.DataFrame())[list(TSFM_COLS)].isna().all().all())
     finally:
         BAR_H = saved_bar
     # D1-D4 on constructed ledgers
@@ -910,6 +967,7 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd")
     r = sub.add_parser("run"); r.add_argument("--profile", choices=sorted(PROFILES), required=True); r.add_argument("--out", required=True)
     r.add_argument("--cache", default="/tmp/prop_ml_cache"); r.add_argument("--smoke", action="store_true"); r.add_argument("--rehearsal", action="store_true"); r.add_argument("--bar-hours", type=int, default=1, choices=[1, 2, 4, 8]); r.add_argument("--taus", default=""); r.add_argument("--require-positive-sum", action="store_true"); r.add_argument("--arms", default=""); r.add_argument("--no-heldout", action="store_true"); r.add_argument("--model", choices=["lgbm", "logit"], default="lgbm", help="entry head: lgbm (registered default) or logit (low-capacity, RQ-20261112-7d41)"); r.add_argument("--ref-ledger", nargs="*", default=[])
+    r.add_argument("--tsfm-dir", default="", help="F0+TSFM arm only: the tsfm_cov_forecast.py build output dir (<SYM>.csv + meta.json)")
     r.add_argument("--select-from", default="", help="comma list of arms the discovery selection may pick; other arms are graded controls and never selected (default: all)")
     r.add_argument("--heldout-span", default="", help="START:END (ISO dates); default the registered 2025-10-01:2026-09-30")
     r.add_argument("--discovery-start", default="", help="rows before it are excluded from discovery; with a held-out span ending before it = backward design")
