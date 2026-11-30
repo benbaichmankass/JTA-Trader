@@ -2,7 +2,7 @@
 id: RQ-20261130-ae22-01
 title: 'LTR ltr-partial-close ITERATION 4 (ACTION BOUND): does a lighter bank (partial_close frac 0.25) at the age and vol_expansion triggers pass the risk-adjusted
   rule where frac 0.5 failed R2/R3?'
-status: queued
+status: done
 cadence: once
 roadmap:
 - L-ATM
@@ -134,3 +134,15 @@ generated:
   params:
     node: P1-RP1119-ltr-partial-close-newpeak
 last_dispatched_at: '2026-11-30T08:34:59+00:00'
+grading:
+  auto: true
+  decision_rule_id: RULE-RQ20261130ae2201-ACTION-BOUND
+  evidence:
+  - research/results/RQ-20261130-ae22-01/46378519833.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  note: 'deterministic harness: FAIL closes this cell with no same-window replay; it does not retire the
+    family (family-retirement protocol, #18557)'
+  reason: 2 row(s), all measured, all fail
+  rows: 2
+  verdict: fail
