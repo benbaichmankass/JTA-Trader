@@ -92,7 +92,7 @@ related:
 - research/queue/RQ-20261120-7d49-01.yaml
 - scripts/research/exit_head_fresh_rows.py
 population: trend_donchian 1h harness trades of 20 USDT perps on trainer-resolved 1h candles plus the closed journal trades of the three live legs.
-status: queued
+status: done
 iteration:
   subject: ml-exit-head-donchian-1h
   subject_kind: ml_model
@@ -107,3 +107,14 @@ iteration:
   map_entries:
   - research/levers/ml-exit-head-donchian-1h.yaml#features
 last_dispatched_at: '2026-11-30T07:10:09+00:00'
+grading:
+  attested: RULE-RQ20261130-b1e1-01-EXITHEAD-WIDE-ROWS
+  auto: true
+  decision_rule_id: RULE-RQ20261130-b1e1-01-EXITHEAD-WIDE-ROWS
+  evidence:
+  - research/results/RQ-20261130-b1e1-01/46414070732.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  reason: 1 row(s), all measured, all pass
+  rows: 1
+  verdict: pass

@@ -3,7 +3,7 @@ id: RQ-20261130-5a1c-01
 title: 'qqq/qqqm 1h real-money TP, iteration 3 (STRUCTURE target; 9c1f-01 and 9c1f-02 FAILED on R-multiple K*): does a target at m x the pullback range''s
   favourable edge (the swing the pullback retraced from; m in 0.5..2.0) give the pooled 1h ETF pullback family (qqq, spy) a predictive take-profit that
   is reached out of sample, calibrated and non-inferior?'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -124,3 +124,17 @@ practice_precedent: 'RQ-20261106-7850-02 (tqqq_trend_long_1d tp_r 1.5) and RQ-20
 follow_up: 'On the verdict a session reports to the manager; a PASS opens the held roster PR for the proxy leg (the live pullback unit computes m* x range_top_r
   at entry); anything else: next derivation or a values call via the manager.'
 last_dispatched_at: '2026-11-30T08:35:01+00:00'
+grading:
+  attested: RULE-QQQ1H-TPSTRUCT-20261130
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-QQQ1H-TPSTRUCT-20261130
+  evidence:
+  - research/results/RQ-20261130-5a1c-01/46378524454.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 2 row(s), all measured, all indeterminate
+  rows: 2
+  verdict: indeterminate
