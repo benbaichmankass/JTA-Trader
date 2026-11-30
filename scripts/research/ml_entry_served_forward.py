@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# wiring: research/queue/RQ-20261119-b9d0-02.yaml (PI-20261118-JX6BUNMV-0001: forward read of the SERVED ENTRY refit v1r20261115)
+# wiring: research/queue/RQ-20261119-b9d0-02.yaml (PI-20261118-JX6BUNMV-0001: forward read of the SERVED ENTRY refit v1r20261115) and research/queue/RQ-20261130-b9d3-01.yaml (the dated re-read)
 """FORWARD READ of the served ENTRY refit ml-decision-entry-v1r20261115 on the real-money (bybit_2) symbols (Tier-1 research;
 reads public klines and a committed artifact; no order, no config, no registry).
 
@@ -40,6 +40,11 @@ sys.path[:0] = [str(REPO), str(REPO / "scripts" / "research")]
 
 UNIT = "RQ-20261119-b9d0-02"
 RULE_ID = "RULE-RQ20261119-b9d0-02-ENTRY-SERVED-FWD"
+# The same read, re-armed on a dated trigger (b9d0-02 came back INDETERMINATE at 46 fresh decisions < 60; its windows are run-day-relative,
+# so a later run reads the same artifact over a longer window B). A re-read is its OWN unit with its own rule id and the SAME thresholds.
+REREAD_UNIT = "RQ-20261130-b9d3-01"
+REREAD_RULE_ID = "RULE-RQ20261130-b9d3-01-ENTRY-SERVED-FWD-REREAD"
+RULE_IDS = {UNIT: RULE_ID, REREAD_UNIT: REREAD_RULE_ID}
 MODEL_ID = "ml-decision-entry-v1r20261115"
 ART = REPO / "ml/served/ml_decision_entry_v1r20261115/model.json"
 FROZEN_V1 = REPO / "comms/research/RQ-20261101-c692-06/41324826751/model"
@@ -160,7 +165,7 @@ def run(a) -> int:
     led = out / "holdout_reads.jsonl"
     if not led.exists() and HL.LEDGER.exists():
         shutil.copy(HL.LEDGER, led)
-    claim = HL.claim_read(model_id=MODEL_ID, start=str(window_a_start(art["train_end_exclusive"]).date()), end=end, unit=UNIT,
+    claim = HL.claim_read(model_id=MODEL_ID, start=str(window_a_start(art["train_end_exclusive"]).date()), end=end, unit=a.unit,
                           reader="ml_entry_served_forward", ledger=led, symbols=E_traded(),
                           train_end=str(pd.Timestamp(art["train_end_exclusive"]).date()), family="ENTRY")   # BEFORE any outcome
     srv, frz, meta = decisions(Path(a.cache), out, end, art)
@@ -171,14 +176,14 @@ def run(a) -> int:
         by[name] = {"fresh": bar_clustered(fr.decision_ts, fr.net_r.to_numpy()),
                     **{k: bar_clustered(d[d.window == k].decision_ts, d[d.window == k].net_r.to_numpy()) for k in ("A", "B", "SEL")}}
     v, why = rule_verdict(by["served"]["fresh"])
-    meas = {"unit": UNIT, "rule_id": RULE_ID, "model_id": MODEL_ID, "artifact": str(ART.relative_to(REPO)),
+    meas = {"unit": a.unit, "rule_id": RULE_IDS[a.unit], "model_id": MODEL_ID, "artifact": str(ART.relative_to(REPO)),
             "artifact_still_served": still_served, "end": end, "holdout_claim": claim, **meta, "reads": by,
             "outcome": "c692-01 label fixed bracket (SL 2xATR14, TP 3xATR14, 24h), net of fee 11 + slip 3 bps + funding 1 bps/8h; "
                        "DECLARED fidelity gap vs the live exit",
             "reported_never_gating": "SEL slice (the promotion grade's selection window); frozen_v1 on the same rows",
             "git_sha": _git_sha(), "elapsed_s": round(time.time() - t0)}
     (out / "measurement.json").write_text(json.dumps(meas, indent=1, default=str) + "\n")
-    vj = {"research_unit": UNIT, "rule_id": RULE_ID, "verdict": v, "read_state": "measured", "n": int(by["served"]["fresh"]["n"]),
+    vj = {"research_unit": a.unit, "rule_id": RULE_IDS[a.unit], "verdict": v, "read_state": "measured", "n": int(by["served"]["fresh"]["n"]),
           "note": why, "population": (f"{MODEL_ID} decisions on the bybit_2 symbols in the fresh windows A [train_end, {SEL_START}) and "
                                       f"B [{SEL_END_EXCL}, {end}] (tau {art['tau']}, sequential one-position-per-symbol policy), "
                                       "fixed-bracket outcome"), "measurement": meas}
@@ -220,8 +225,8 @@ def main(argv=None) -> int:
     if a.self_test:
         _self_test()
         return 0
-    if a.unit != UNIT:
-        raise SystemExit(f"this harness answers {UNIT} only, got {a.unit}")
+    if a.unit not in RULE_IDS:
+        raise SystemExit(f"this harness answers {sorted(RULE_IDS)} only, got {a.unit}")
     return run(a)
 
 
