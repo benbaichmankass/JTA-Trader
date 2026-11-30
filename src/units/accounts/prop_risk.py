@@ -224,6 +224,7 @@ class PropRiskManager(RiskManager):
         whole_units: bool = False,
         available_basis_kind: Optional[str] = None,
         margin_basis_out: Optional[dict] = None,
+        fractional_fallback: bool = False,
     ) -> float:
         """Size a prop trade against the NOMINAL account equity when no live
         balance is available.
@@ -267,6 +268,7 @@ class PropRiskManager(RiskManager):
                 package, balance_usd, market_type=market_type,
                 available_usd=available_usd, total_account_usd=total_account_usd,
                 whole_units=whole_units,
+                fractional_fallback=fractional_fallback,
             )
         nominal = (
             self.current_equity
@@ -289,6 +291,7 @@ class PropRiskManager(RiskManager):
             package, balance_usd, market_type=market_type,
             available_usd=available_usd, total_account_usd=total_account_usd,
             whole_units=whole_units,
+            fractional_fallback=fractional_fallback,
         )
 
     def evaluate(

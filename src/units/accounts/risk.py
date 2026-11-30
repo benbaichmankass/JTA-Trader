@@ -60,6 +60,7 @@ State persistence (A-1 + self-healing rebuild):
 """
 from __future__ import annotations
 
+import re
 import logging
 
 import math
@@ -334,6 +335,50 @@ def whole_unit_qty(qty: object, *, min_one: bool = False) -> float:
     return float(whole)
 
 
+# ── Fractional-share fallback (FRACTIONAL-ETF-EXECUTION, 2026-11-29) ───────
+# Alpaca accepts fractional quantities for SIMPLE DAY orders only (measured on
+# paper 2026-11-23, run 45251691248: a fractional bracket / OCO is refused with
+# "fractional orders must have order_class=simple"). Whole shares keep the
+# venue GTC bracket; a fractional long is used ONLY when whole-share sizing
+# would refuse (sized_qty=0: one share is unaffordable or over the per-trade
+# risk budget). Its protection is a venue-resting DAY stop re-armed every
+# session by the naked sweep plus a system-held take-profit
+# (docs/plans/fractional-etf-execution-design.md). Fractional orders are always
+# long (Alpaca marks every fractional sell "long"; no fractional shorts) and
+# always < 1 share, so "0 < qty < 1 on a long Alpaca equity" identifies one.
+FRACTIONAL_FALLBACK_EXCHANGES: frozenset = frozenset({"alpaca"})
+#: Alpaca's minimum notional for a fractional order (venue doc: "as little as $1").
+FRACTIONAL_MIN_NOTIONAL_USD = 1.0
+_PLAIN_EQUITY_TICKER = re.compile(r"[A-Z]{1,5}(\.[A-Z])?")
+
+
+def fractional_fallback_ok(exchange: object, direction: object, symbol: object) -> bool:
+    """True when a sub-1-share LONG on *symbol* may be sized fractionally.
+
+    Pure, never raises. Alpaca only, long only, and a plain equity/ETF ticker
+    only (an OCC option symbol never matches, so ``alpaca_options_paper`` is
+    untouched). Whether the asset is ``fractionable`` is the venue's answer at
+    place time: a refusal there is an honest per-trade refusal, never a bump.
+    """
+    try:
+        return (
+            str(exchange or "").strip().lower() in FRACTIONAL_FALLBACK_EXCHANGES
+            and str(direction or "").strip().lower() in ("long", "buy")
+            and bool(_PLAIN_EQUITY_TICKER.fullmatch(str(symbol or "").strip().upper()))
+        )
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def is_fractional_entry(exchange: object, direction: object, symbol: object, qty: object) -> bool:
+    """True when *qty* is a fractional-share entry on a fractional-capable leg (0 < qty < 1)."""
+    try:
+        q = float(qty)
+    except (TypeError, ValueError):
+        return False
+    return 0.0 < q < 1.0 - 1e-9 and fractional_fallback_ok(exchange, direction, symbol)
+
+
 def size_order_from_cfg(
     pkg: OrderPackage,
     account_cfg: dict,
@@ -348,6 +393,9 @@ def size_order_from_cfg(
     whole_units = requires_whole_unit_qty(account_cfg.get("exchange"))
     return rm.position_size(
         pkg, balance_usdt, market_type=market_type, whole_units=whole_units,
+        fractional_fallback=whole_units and fractional_fallback_ok(
+            account_cfg.get("exchange"), getattr(pkg, "direction", None),
+            getattr(pkg, "symbol", None)),
     )
 
 
@@ -1140,8 +1188,18 @@ class RiskManager:
         whole_units: bool = False,
         available_basis_kind: Optional[str] = None,
         margin_basis_out: Optional[dict] = None,
+        fractional_fallback: bool = False,
     ) -> float:
         """Return the qty to trade for *package* given *balance_usd*.
+
+        ``fractional_fallback`` (FRACTIONAL-ETF-EXECUTION, 2026-11-29): with
+        ``whole_units``, when the whole-share size is 0 (one share unaffordable
+        or over the risk budget), size the trade fractionally instead — the
+        same risk budget and the same margin / exposure clamps, with the
+        account's precision — and return it if its notional is at least
+        ``FRACTIONAL_MIN_NOTIONAL_USD``. A whole-share size is always preferred
+        (it keeps the venue GTC bracket). Callers pass it only for a leg
+        :func:`fractional_fallback_ok` accepts.
 
         S-026 G2: this is the **only** function in the codebase that
         decides position size.
@@ -1186,6 +1244,26 @@ class RiskManager:
         Smoke-test orders (``meta.is_test=True``) bypass risk-based
         sizing and use ``meta.test_qty`` (default _DEFAULT_TEST_QTY).
         """
+        if fractional_fallback and whole_units:
+            _kw = dict(market_type=market_type, available_usd=available_usd,
+                       total_account_usd=total_account_usd,
+                       available_basis_kind=available_basis_kind,
+                       margin_basis_out=margin_basis_out)
+            _whole = self.position_size(package, balance_usd, whole_units=True, **_kw)
+            if _whole > 0:
+                return _whole
+            _frac = float(self.position_size(package, balance_usd, whole_units=False, **_kw) or 0.0)
+            _entry = float(getattr(package, "entry", 0) or 0)
+            if _frac >= 1.0:
+                # Cannot happen when the whole path refused on the same inputs;
+                # never let the fallback place MORE than the whole path would.
+                return 0.0
+            if _frac <= 0 or _entry <= 0 or _frac * _entry < FRACTIONAL_MIN_NOTIONAL_USD:
+                return 0.0
+            if isinstance(margin_basis_out, dict):
+                margin_basis_out["fractional"] = True
+            return _frac
+
         if _is_test_order(package):
             return float((package.meta or {}).get("test_qty") or _DEFAULT_TEST_QTY)
 

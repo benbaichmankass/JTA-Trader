@@ -428,6 +428,19 @@ def _qty_param(value: float) -> str:
     return text or "0"
 
 
+def is_fractional_qty(qty: Any) -> bool:
+    """True when *qty* is not a whole number of shares (FRACTIONAL-ETF-EXECUTION).
+
+    A fractional position can only carry SIMPLE DAY orders at Alpaca (measured
+    2026-11-23, run 45251691248): no bracket, no OCO, no GTC. Pure, never raises.
+    """
+    try:
+        q = abs(float(qty))
+    except (TypeError, ValueError):
+        return False
+    return q > _QTY_EPS and abs(q - round(q)) > 1e-6
+
+
 class _CloseScope(NamedTuple):
     """How wide a close should reach — resolved ONCE, before anything destructive.
 
@@ -662,8 +675,10 @@ class AlpacaClient:
         # Whole-share quantization via the shared helper (single source of truth
         # with the executor + partial-close paths) so the qty placed here can
         # never drift from the qty journaled (BL-20260622-ALPACA-FRACTIONAL-SIZE).
-        from src.units.accounts.risk import whole_unit_qty
+        from src.units.accounts.risk import is_fractional_entry, whole_unit_qty
 
+        if is_fractional_entry("alpaca", side, order.get("symbol"), order.get("qty")):
+            return self._place_fractional(order)
         qty = int(whole_unit_qty(order["qty"], min_one=True))
         body: Dict[str, Any] = {
             "symbol": str(order["symbol"]).upper(),
@@ -772,6 +787,67 @@ class AlpacaClient:
                 time.sleep(0.25)
 
         return {"retCode": 0, "result": {"orderId": order_id, **fill}}
+
+    def _place_fractional(self, order: Dict[str, Any]) -> Dict[str, Any]:
+        """Fractional LONG entry (FRACTIONAL-ETF-EXECUTION, 2026-11-29).
+
+        Alpaca accepts a fractional quantity only on a SIMPLE order with
+        ``time_in_force: day`` (measured on paper 2026-11-23, run 45251691248:
+        bracket and OCO refused "fractional orders must have order_class=simple";
+        a live fractional stop holds every share, so a take-profit limit beside
+        it is refused "insufficient qty available"). So this sends a simple DAY
+        MARKET buy of exactly ``qty`` shares (``qty``, never ``notional``: the
+        journal must hold the number the venue fills, or the reconciler reads
+        drift), confirms it like :meth:`place`, and on a seen fill arms the
+        venue-resting DAY STOP at once. The take-profit is held by the system
+        (order_monitor's fractional TP watch); the naked sweep re-arms the stop
+        every session after the DAY order lapses. A stop that could not be armed
+        here is reported in ``protection`` and the sweep arms it next tick.
+        """
+        sym = str(order["symbol"]).upper()
+        try:
+            qty = float(order["qty"])
+        except (KeyError, TypeError, ValueError) as exc:
+            return {"retCode": -2, "retMsg": f"invalid qty: {exc}"}
+        qty_s = _qty_param(qty)
+        body: Dict[str, Any] = {
+            "symbol": sym, "qty": qty_s, "side": "buy",
+            "type": "market", "time_in_force": "day",
+        }
+        env = self._request("POST", "/v2/orders", body)
+        if env.get("retCode") != 0:
+            return env
+        order_id = str((env.get("result") or {}).get("id") or "")
+        confirm_s = _env_float("ALPACA_PLACE_CONFIRM_S", 3.0)
+        fill: Dict[str, Any] = {}
+        if confirm_s > 0 and order_id:
+            deadline = time.monotonic() + confirm_s
+            while True:
+                st_env = self._request("GET", f"/v2/orders/{order_id}")
+                if st_env.get("retCode") == 0:
+                    res = st_env.get("result") or {}
+                    st = str(res.get("status") or "").lower()
+                    if st in ("rejected", "canceled", "cancelled", "expired"):
+                        return {"retCode": 1, "retMsg": (
+                            f"alpaca fractional order {order_id} for {sym} was "
+                            f"accepted then {st} — refusing to journal a phantom position")}
+                    if st == "filled":
+                        try:
+                            avg = float(res.get("filled_avg_price"))
+                            fq = float(res.get("filled_qty"))
+                        except (TypeError, ValueError):
+                            avg = fq = 0.0
+                        if avg > 0 and fq >= qty - _QTY_EPS:
+                            fill = {"avgPrice": avg, "filledQty": fq}
+                        break
+                if time.monotonic() >= deadline:
+                    break
+                time.sleep(0.25)
+        out: Dict[str, Any] = {"retCode": 0, "result": {
+            "orderId": order_id, "fractional": True, "target": "system_held", **fill}}
+        if fill and order.get("sl") is not None:
+            out["protection"] = self.place_stop_only(sym, "long", qty, order.get("sl"))
+        return out
 
     # ------------------------------------------------------------ account
     def balance(self) -> Optional[float]:
@@ -1587,9 +1663,13 @@ class AlpacaClient:
             return {"retCode": 2, "retMsg": (
                 "extended-hours: position unreadable — exit deferred")}
         try:
-            qty = int(abs(float(pos.get("qty") or 0)))
+            _raw_q = abs(float(pos.get("qty") or 0))
         except (TypeError, ValueError):
-            qty = 0
+            _raw_q = 0.0
+        # A fractional position keeps its exact qty (FRACTIONAL-ETF-EXECUTION):
+        # `int()` read 0.4 shares as 0 and returned "no open position" — a
+        # false exit. Whole positions keep the integer as before.
+        qty: Any = _raw_q if is_fractional_qty(_raw_q) else int(_raw_q)
         if qty <= 0:
             return {"retCode": 0, "result": {"note": "no open position"}}
         pos_side = str(pos.get("side") or "").lower()  # "long" | "short"
@@ -1640,7 +1720,7 @@ class AlpacaClient:
         place_s = _env_float("ALPACA_EXT_PLACE_RETRY_S", 6.0)
         place_deadline = time.monotonic() + max(0.0, place_s)
         body = {
-            "symbol": sym, "qty": str(qty), "side": close_side,
+            "symbol": sym, "qty": _qty_param(qty), "side": close_side,
             "type": "limit", "limit_price": f"{limit_px:.2f}",
             "time_in_force": "day", "extended_hours": True,
         }
@@ -3034,12 +3114,14 @@ class AlpacaClient:
             return {"retCode": -2,
                     "retMsg": "OCO needs both sl and tp (got "
                               f"sl={sl!r} tp={tp!r})"}
+        sym = str(order["symbol"]).upper()
+        close_side = "sell" if pos_long else "buy"
+        if is_fractional_qty(order.get("qty")):
+            return self._place_fractional_protective(order, sym, close_side, sl)
         try:
             qty = max(1, int(round(float(order["qty"]))))
         except (KeyError, TypeError, ValueError) as exc:
             return {"retCode": -2, "retMsg": f"invalid qty: {exc}"}
-        sym = str(order["symbol"]).upper()
-        close_side = "sell" if pos_long else "buy"
         # Idempotency, SCOPED TO THIS POSITION'S OWN LEGS (FIX-SA-03 step 3,
         # PI-20260929-PR6YRTQY-0001). This used to be
         # `_cancel_open_orders_for_symbol(sym)`: every order on the symbol was
@@ -3136,6 +3218,59 @@ class AlpacaClient:
                     "alpaca place_protective(%s): OCO armed, but %d sibling take-profit(s) released for it could NOT be "
                     "restored: %s", sym, len(released_targets), sib.get("summary"))
         return out
+
+    def _place_fractional_protective(self, order: Dict[str, Any], sym: str,
+                                     close_side: str, sl: Any) -> Dict[str, Any]:
+        """Re-arm a FRACTIONAL position: a simple DAY STOP for its exact qty.
+
+        FRACTIONAL-ETF-EXECUTION (2026-11-29). A fractional position cannot hold
+        an OCO or any GTC order (measured 2026-11-23, run 45251691248), and a
+        resting stop holds every share, so the venue carries the STOP and the
+        system carries the take-profit (order_monitor's fractional TP watch).
+        Called by the naked sweep whenever the stop side is absent, i.e. after
+        each session's DAY stop lapses; a DAY stop placed while the market is
+        closed is accepted and queued for the next session (measured 2026-11-24,
+        run 45399132227). Cancels only THIS row's own reducing legs first
+        (:meth:`_scoped_rearm_cancel`) and puts them back if the stop is refused.
+        """
+        try:
+            qty = abs(float(order["qty"]))
+        except (KeyError, TypeError, ValueError) as exc:
+            return {"retCode": -2, "retMsg": f"invalid qty: {exc}"}
+        cancelled: List[Dict[str, Any]] = []
+        if not order.get("additive"):
+            refusal, _kept = self._scoped_rearm_cancel(
+                sym, close_side, qty, order.get("sibling_qtys"), cancelled_out=cancelled)
+            if refusal:
+                return {"retCode": -3, "retMsg": refusal}
+        env = self._post_stop(sym, close_side, qty, sl, tif="day")
+        if env.get("retCode") != 0:
+            if cancelled:
+                restored = self._restore_cancelled_protection(sym, close_side, qty, cancelled, [])
+                return {**env, "restored": restored,
+                        "retMsg": f"{env.get('retMsg')} | restore: {restored.get('summary')}"}
+            return env
+        env["target"] = "system_held"
+        return env
+
+    def _post_stop(self, sym: str, close_side: str, qty: float, stop_price: Any,
+                   *, tif: str) -> Dict[str, Any]:
+        """POST one simple STOP on *close_side*; envelope ``{retCode, result: {orderId}}``."""
+        try:
+            sp = float(stop_price)
+        except (TypeError, ValueError) as exc:
+            return {"retCode": -2, "retMsg": f"invalid stop: {exc}"}
+        if qty <= _QTY_EPS or sp <= 0:
+            return {"retCode": -2, "retMsg": f"invalid qty/stop {qty!r}/{stop_price!r}"}
+        body = {"symbol": sym, "qty": _qty_param(qty), "side": close_side, "type": "stop",
+                "time_in_force": tif, "stop_price": f"{sp:.2f}"}
+        try:
+            env = self._request("POST", "/v2/orders", body)
+        except Exception as exc:  # noqa: BLE001
+            return {"retCode": -1, "retMsg": f"{type(exc).__name__}: {exc}"}
+        if env.get("retCode") != 0:
+            return env
+        return {"retCode": 0, "result": {"orderId": str((env.get("result") or {}).get("id") or "")}}
 
     def _protection_readback(self, sym: str, close_side: str, own_order_id: str,
                              released_targets: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -3379,6 +3514,11 @@ class AlpacaClient:
         close_side = {"long": "sell", "buy": "sell", "short": "buy", "sell": "buy"}.get(side)
         if not close_side:
             return {"retCode": -2, "retMsg": f"invalid position side {position_side!r}"}
+        if is_fractional_qty(qty):
+            # FRACTIONAL-ETF-EXECUTION: a fractional position takes only a simple
+            # DAY stop (no GTC for fractional orders); the sweep re-arms it daily.
+            return self._post_stop(str(symbol).upper(), close_side, abs(float(qty)),
+                                   stop_price, tif="day")
         try:
             q = int(float(qty))
             sp = float(stop_price)
@@ -3514,7 +3654,10 @@ class AlpacaClient:
                 "cancelling nothing", sym, sibling_qtys,
             )
             return None, []
-        clash = [q for q in sibs if abs(q - qty) <= 0.5]  # whole shares
+        # Whole shares clash within half a share; a FRACTIONAL row only on an
+        # exact size match (FRACTIONAL-ETF-EXECUTION: 0.3 vs 0.4 are distinct).
+        _tol = _QTY_EPS if is_fractional_qty(qty) else 0.5
+        clash = [q for q in sibs if abs(q - qty) <= _tol]
         if clash:
             msg = (
                 f"refusing re-arm on {sym}: another open row on this symbol is "
