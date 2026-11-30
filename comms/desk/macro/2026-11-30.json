@@ -1,0 +1,1463 @@
+{
+ "schema": "desk_macro_brief/1",
+ "brief_id": "DMB-20261130T1322Z",
+ "judged_at": "2026-11-30T13:22:46Z",
+ "info_cutoff_at": "2026-11-30T13:20:20Z",
+ "model": "sonnet-tier",
+ "skill_sha": "trading-desk-7b",
+ "supersedes": null,
+ "packet_path": "comms/desk/macro/packets/20261130T1318Z.json",
+ "packet_sha": "af642ca6ce29fd771eb7e9e625dcae9b8faa3fa6e4cd1eb3b0e5a62f992d2764",
+ "fetch_paths": [
+  "comms/desk/macro/packets/fetch-20261130T132031Z.json"
+ ],
+ "analysis_paths": [
+  "comms/desk/macro/packets/analysis-20261130T132041Z.json",
+  "comms/desk/macro/packets/analysis-20261130T131937Z.json"
+ ],
+ "sources": [
+  {
+   "source_id": "S1",
+   "kind": "packet",
+   "ref": "comms/desk/macro/packets/20261130T1318Z.json",
+   "retrieved_at": "2026-11-30T13:18:38Z",
+   "content_sha256": "af642ca6ce29fd771eb7e9e625dcae9b8faa3fa6e4cd1eb3b0e5a62f992d2764",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S2",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261130T132041Z.json",
+   "retrieved_at": "2026-11-30T13:20:41Z",
+   "content_sha256": "e6102b6efb826428cad2be5009975f9ce7e41cf373fe1aa721e66784d25deeb7",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S3",
+   "kind": "fetch",
+   "ref": "comms/desk/macro/packets/fetch-20261130T132031Z.json",
+   "retrieved_at": "2026-11-30T13:20:31Z",
+   "content_sha256": "fe67e3024a1eccf35761aeced6e00417a01cfd8e7d532b332fa58592022eaf48",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S4",
+   "kind": "news_fedwatch_cardone_yahoo",
+   "ref": "https://app.bigdata.com/documents/26A9DC61D8AF9E6B6E4970D46A6210AB",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "de9a2320f1f45f5cc1d409d1076c66744c841e2ce7497775b49c764d1b00945f",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S5",
+   "kind": "news_fed_99pct_moneytoday",
+   "ref": "https://app.bigdata.com/documents/D2B2AD3A47D04646FB77952C3E755ECD",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "2417b75b6c44b35fcf1e05aae9e7bbad99e1e4e95bc302b8373a4cda46cff050",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S6",
+   "kind": "news_rabobank_fed_divisions",
+   "ref": "https://app.bigdata.com/documents/B7C65FC7DED0B6ED503A1D6732764EED",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "3deb719fbda46821b5bf12070f951211501f598255cd226b4fe6cda9cd463936",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S7",
+   "kind": "news_week_ahead_jolts_mtnewswires",
+   "ref": "https://app.bigdata.com/documents/55F04333573CB20E766BB9FEA958356A",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "46bedc712ac4dfb3659bf83522b801077fe8805487ca5788adf3c63b19012113",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S8",
+   "kind": "news_ing_dollar_hikes",
+   "ref": "https://app.bigdata.com/documents/0A85756CFB9B81AE53273085136C7D14",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "e628b4dd277b3de0613e3c4ec0ed29d4ca0ea7f6e8f9fcd8c2958594c1cf62de",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S9",
+   "kind": "news_commodities_brent_gold_alliance",
+   "ref": "https://app.bigdata.com/documents/D8C7EB05F53255041902656943E01EBF",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "44cf5e0378216546d421137d295bd3620ce0bf9898168301a77afee468ef111e",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S10",
+   "kind": "news_oil_monthly_decline_cnbc",
+   "ref": "https://app.bigdata.com/documents/4AEA3FA5ADCE0C2478128B64FC8B892A",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "5ed69ba1e576c3f927d1c2eb51c4804e77cc85b69a549ec209cd98853880285b",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S11",
+   "kind": "news_oil_update_houthi_mtnewswires",
+   "ref": "https://app.bigdata.com/documents/1BEC6D818C5DE0681213FF4DF2764350",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "0902560b6deeb25bb1e28f67e7cff3655a9e6f290ae19c0bb37c54a278272b66",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S12",
+   "kind": "news_gold_struggles_fxstreet",
+   "ref": "https://app.bigdata.com/documents/DC1C40A461DDCA6FCC275F260AFA77D2",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "8a7911a33658cf39aee1b822cd8fddc5e81952790f86a7267bfa00d10e40be3b",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S13",
+   "kind": "news_gold_near_3700_nfp90k",
+   "ref": "https://app.bigdata.com/documents/073F92A9C7C5D4058A715E5F3E3B2DD2",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "f5d4563cc2916c215efaea434d3b13278ba5e77a842c05744337d95f4c0907ac",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S14",
+   "kind": "news_crypto_recovery_mtnewswires",
+   "ref": "https://app.bigdata.com/documents/DE13ABFC308A798CC6A126364BEFD239",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "fb5dde131c2da9155f69b5ea9fa38974ea901a7d672724aa6f76a19df379bb51",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S15",
+   "kind": "news_crypto_etf_weekly_outflow",
+   "ref": "https://app.bigdata.com/documents/4EEBFA0DD107283A68C7B112CCB52115",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "36f5d5eaede3304bb814462742e1e1cdf02b689f4cec20d5f8ab9a5468d5169c",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S16",
+   "kind": "news_crypto_today_fxstreet",
+   "ref": "https://app.bigdata.com/documents/D01033BCE5C76BD0929655299D7CA188",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "b51ad1463ca6c23c7837cae7220b78b945c1490469629c9d4dce92289a9bcfee",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S17",
+   "kind": "news_china_chip_rally_cnbc",
+   "ref": "https://app.bigdata.com/documents/EC78E2B1596889FA9C3B0C8DABFEE7F0",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "672bd9dc3ca28e47396b277961be9619edb8b0eb38104ab8e382bfbd7951290e",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S18",
+   "kind": "news_china_national_team_aol",
+   "ref": "https://app.bigdata.com/documents/D35387B3A762ADF65E2E401463728BD2",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "db6f10efb822c8f6d9277ec7d0007c5afa0c535246e77113d308e8e8c0860429",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S19",
+   "kind": "news_copper_lme_largest_gain",
+   "ref": "https://app.bigdata.com/documents/02D3D6047D6EF46B2AFC6E157C19BE02",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "7569c750b4bc29657acfbdaf1c994b5b034004492430f566fd698137e52fb448",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S20",
+   "kind": "news_copper_ai_warning_aol",
+   "ref": "https://app.bigdata.com/documents/E6BEB0D19313131D936498DDE6CEB0CE",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "bf15c866e69a59107e411fcbd37582331bff29d560a595b4dc91ac24790c941d",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S21",
+   "kind": "news_spx_worst_month_since_2008",
+   "ref": "https://app.bigdata.com/documents/6043D8B54B5C3A8998580259459C80FF",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "c849844e395603f8158ffc84e6968a85851b727a134622a4adff1fbfc1d3842e",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S22",
+   "kind": "news_deutsche_ism_forecast_fxstreet",
+   "ref": "https://app.bigdata.com/documents/7117A7A69CA4FE0DA062E9A300F0A0FD",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "8c0c792c1d2d7a5d715527a0fb5a0cdd48085c2a9caca879622ff32ae8d86b95",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S23",
+   "kind": "news_treasury_yields_nfp_jolts_cnbc",
+   "ref": "https://app.bigdata.com/documents/5369CC70D1A9A0CC1E016FD92651E579",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "48e6240c9f66a49648849c301143462f37082fcd6e3e635e8581f207fc39342e",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S24",
+   "kind": "news_treasury_ism_factset_cnbc",
+   "ref": "https://app.bigdata.com/documents/10E2E33AFB1EA2CC3F1CB591BDABA255",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "a7fe7023a74f17d46777796d4af8ea4055275a0c00eb91e1fd250251bf0dbe97",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S25",
+   "kind": "news_ackman_warsh_cryptowire",
+   "ref": "https://app.bigdata.com/documents/A541189F13B25F6FC9399207343A4D58",
+   "retrieved_at": "2026-11-30T13:20:20Z",
+   "content_sha256": "566a16e513375c99f84282db3cf81277d7120da27d5ca29d3600611d947cb34d",
+   "influence": "supporting"
+  }
+ ],
+ "regime": {
+  "call": "risk_off",
+  "axes": {
+   "growth": 1,
+   "inflation": 1,
+   "liquidity": -1,
+   "vol": 0
+  },
+  "confidence": 0.45,
+  "basis": "S4-S8,S25: a Dec 9 25bp hike is ~99% priced with ~65% odds of another in January, PCE 3.8% y/y, DXY ~104, 10y 4.95% (S9,S12). Equities bounced +5.6% on the week but the S&P is on course for its worst month since 2008 (S21), BTC -23% and ETF outflows record (S14,S15), oil -20% and gold -34% from its January high (S10,S12). Risk-off label: tightening intact, rebound policy- and AI-sentiment-led (China support, S17,S18)."
+ },
+ "tilts": [
+  {
+   "asset": "USO",
+   "tilt": 1,
+   "horizon_days": 5,
+   "confidence": 0.28,
+   "source_ids": [
+    "S2",
+    "S10",
+    "S11"
+   ],
+   "basis": "supply-risk premium after a 20% drop; positive-skew geometry"
+  },
+  {
+   "asset": "GLD",
+   "tilt": 1,
+   "horizon_days": 5,
+   "confidence": 0.2,
+   "source_ids": [
+    "S2",
+    "S12",
+    "S13"
+   ],
+   "basis": "rebound from 15-month low; hawkish Fed caps it"
+  },
+  {
+   "asset": "BTCUSDT",
+   "tilt": 1,
+   "horizon_days": 5,
+   "confidence": 0.15,
+   "source_ids": [
+    "S2",
+    "S14",
+    "S15"
+   ],
+   "basis": "washout bounce vs record ETF outflows; geometry flat"
+  },
+  {
+   "asset": "ETHUSDT",
+   "tilt": -1,
+   "horizon_days": 5,
+   "confidence": 0.2,
+   "source_ids": [
+    "S2",
+    "S15",
+    "S16"
+   ],
+   "basis": "relative weakness, nine weeks of ETF outflows"
+  },
+  {
+   "asset": "CPER",
+   "tilt": 1,
+   "horizon_days": 5,
+   "confidence": 0.15,
+   "source_ids": [
+    "S3",
+    "S19",
+    "S20"
+   ],
+   "basis": "tight Chinese stocks, cheap COT; poor conditional geometry"
+  },
+  {
+   "asset": "SPY",
+   "tilt": 0,
+   "horizon_days": 5,
+   "confidence": 0.2,
+   "source_ids": [
+    "S2",
+    "S21"
+   ],
+   "basis": "SPY long geometry p_tp 0.19/0.16 conditional: no edge"
+  }
+ ],
+ "calendar": [
+  {
+   "event_key": "US_ISM_MFG_2026-12-01",
+   "at": "2026-12-01T15:00:00Z",
+   "class": "scheduled.macro.pmi",
+   "source_ids": [
+    "S1",
+    "S22",
+    "S24"
+   ]
+  },
+  {
+   "event_key": "US_NFP_2026-12-04",
+   "at": "2026-12-04T13:30:00Z",
+   "class": "scheduled.macro.nfp",
+   "source_ids": [
+    "S1",
+    "S13",
+    "S23"
+   ]
+  },
+  {
+   "event_key": "US_FOMC_2026-12-09",
+   "at": "2026-12-09T19:00:00Z",
+   "class": "scheduled.macro.rate_decision",
+   "source_ids": [
+    "S1",
+    "S4",
+    "S5",
+    "S6"
+   ]
+  },
+  {
+   "event_key": "US_CPI_2026-12-10",
+   "at": "2026-12-10T13:30:00Z",
+   "class": "scheduled.macro.cpi",
+   "source_ids": [
+    "S1"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "event_id": "EV-20261130-CHINASUPPORT",
+   "published_at": "2026-11-27T10:07:47Z",
+   "class": "unscheduled.policy.fiscal",
+   "source_ids": [
+    "S17",
+    "S18"
+   ],
+   "direction": 1,
+   "magnitude": "medium",
+   "horizon_days": 5,
+   "confidence": 0.4,
+   "affected": [
+    "CPER"
+   ],
+   "summary": "China State Council pledged a bigger role for state-backed funds (Fri): CSI 300 +4%, STAR +14%, chip index +17.6%; margin ratio cut to 80% effective Mon; LME copper +3% (biggest gain since Feb). Policy-supported rebound from oversold; PMI 49.4 still <50"
+  },
+  {
+   "event_id": "EV-20261130-OPECDEFER",
+   "published_at": "2026-11-30T06:44:19Z",
+   "class": "unscheduled.geopolitical.conflict",
+   "source_ids": [
+    "S9",
+    "S10",
+    "S11"
+   ],
+   "direction": 1,
+   "magnitude": "small",
+   "horizon_days": 3,
+   "confidence": 0.35,
+   "affected": [
+    "USO"
+   ],
+   "summary": "OPEC+ deferred capacity/quota decisions to Jun-2027; Houthi strike on a Saudi refinery; US struck an Iranian mine-laying vessel in Hormuz; Brent ~91.5-96.6 (quotes disagree), WTI ~83.5-84.2, -20% on the month"
+  },
+  {
+   "event_id": "EV-20261130-CRYPTOETF",
+   "published_at": "2026-11-30T10:37:26Z",
+   "class": "unscheduled.crypto.etf_flow",
+   "source_ids": [
+    "S14",
+    "S15",
+    "S16"
+   ],
+   "direction": -1,
+   "magnitude": "medium",
+   "horizon_days": 3,
+   "confidence": 0.5,
+   "affected": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "summary": "Spot crypto ETFs -$1.91B last week (BTC -$1.64B, ETH -$287M, ninth straight week); BTC ETF November outflow ~$5.8B, a record; BTC ~60k after a 55.1k two-year low"
+  }
+ ],
+ "forecasts": [
+  {
+   "forecast_id": "F-continuing_jobless_claims",
+   "target": {
+    "kind": "release",
+    "key": "evt-continuing-jobless-claims-2026-12-03-us",
+    "resolves_at": "2026-12-03T13:30:00Z",
+    "series": "CCSA",
+    "transform": "level",
+    "period": "2026-11-21",
+    "naive_point": 1697000.0,
+    "unit": "claims"
+   },
+   "own_point": 1694291.772653,
+   "interval": {
+    "lo": 1655747.183317,
+    "hi": 1732836.361989,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CCSA (level), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "searched Bigdata.com 11-27..11-30 (week-ahead, calendar, FXStreet/CNBC previews, S7,S13,S22,S23): no published consensus found for this release; CPI/retail sales print Dec 10-11",
+   "gap_z": null
+  },
+  {
+   "forecast_id": "F-initial_jobless_claims",
+   "target": {
+    "kind": "release",
+    "key": "evt-initial-jobless-claims-2026-12-03-us",
+    "resolves_at": "2026-12-03T13:30:00Z",
+    "series": "ICSA",
+    "transform": "level",
+    "period": "2026-11-28",
+    "naive_point": 189000.0,
+    "unit": "claims"
+   },
+   "own_point": 187470.748599,
+   "interval": {
+    "lo": 176152.0744,
+    "hi": 198789.422797,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED ICSA (level), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2",
+     "S1"
+    ]
+   },
+   "consensus": 195000.0,
+   "own_minus_consensus": -7529.251401,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": -0.853
+  },
+  {
+   "forecast_id": "F-average_hourly_earnings_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-average-hourly-earnings-mom-2026-12-04-us",
+    "resolves_at": "2026-12-04T13:30:00Z",
+    "series": "CES0500000003",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.369783,
+    "unit": "% m/m"
+   },
+   "own_point": 0.25054,
+   "interval": {
+    "lo": 0.085989,
+    "hi": 0.415091,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CES0500000003 (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2",
+     "S1"
+    ]
+   },
+   "consensus": 0.3,
+   "own_minus_consensus": -0.04946,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": -0.385
+  },
+  {
+   "forecast_id": "F-nfp",
+   "target": {
+    "kind": "release",
+    "key": "evt-nfp-2026-12-04-us",
+    "resolves_at": "2026-12-04T13:30:00Z",
+    "series": "PAYEMS",
+    "transform": "diff",
+    "period": "2026-11-01",
+    "naive_point": 165.0,
+    "unit": "thousands, m/m change"
+   },
+   "own_point": 138.718948,
+   "interval": {
+    "lo": -11.702296,
+    "hi": 289.140193,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED PAYEMS (diff), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2",
+     "S13"
+    ]
+   },
+   "consensus": 90.0,
+   "own_minus_consensus": 48.718948,
+   "consensus_read_state": "measured",
+   "consensus_source": "S13",
+   "consensus_reason": null,
+   "gap_z": 0.415
+  },
+  {
+   "forecast_id": "F-unemployment_rate",
+   "target": {
+    "kind": "release",
+    "key": "evt-unemployment-rate-2026-12-04-us",
+    "resolves_at": "2026-12-04T13:30:00Z",
+    "series": "UNRATE",
+    "transform": "level",
+    "period": "2026-11-01",
+    "naive_point": 4.1,
+    "unit": "%"
+   },
+   "own_point": 4.149111,
+   "interval": {
+    "lo": 3.987974,
+    "hi": 4.310248,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED UNRATE (level), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2",
+     "S13"
+    ]
+   },
+   "consensus": 4.1,
+   "own_minus_consensus": 0.049111,
+   "consensus_read_state": "measured",
+   "consensus_source": "S13",
+   "consensus_reason": null,
+   "gap_z": 0.391
+  },
+  {
+   "forecast_id": "F-core_cpi_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-core-cpi-mom-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "CPILFESL",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.296256,
+    "unit": "% m/m"
+   },
+   "own_point": 0.273985,
+   "interval": {
+    "lo": 0.149771,
+    "hi": 0.398199,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CPILFESL (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "searched Bigdata.com 11-27..11-30 (week-ahead, calendar, FXStreet/CNBC previews, S7,S13,S22,S23): no published consensus found for this release; CPI/retail sales print Dec 10-11",
+   "gap_z": null
+  },
+  {
+   "forecast_id": "F-cpi_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-cpi-mom-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "CPIAUCSL",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.350285,
+    "unit": "% m/m"
+   },
+   "own_point": 0.300926,
+   "interval": {
+    "lo": 0.036715,
+    "hi": 0.565137,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CPIAUCSL (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "searched Bigdata.com 11-27..11-30 (week-ahead, calendar, FXStreet/CNBC previews, S7,S13,S22,S23): no published consensus found for this release; CPI/retail sales print Dec 10-11",
+   "gap_z": null
+  },
+  {
+   "forecast_id": "F-retail_sales_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-retail-sales-mom-2026-12-11-us",
+    "resolves_at": "2026-12-11T13:30:00Z",
+    "series": "RSAFS",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.212017,
+    "unit": "% m/m"
+   },
+   "own_point": 0.264985,
+   "interval": {
+    "lo": -0.667343,
+    "hi": 1.197312,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED RSAFS (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "searched Bigdata.com 11-27..11-30 (week-ahead, calendar, FXStreet/CNBC previews, S7,S13,S22,S23): no published consensus found for this release; CPI/retail sales print Dec 10-11",
+   "gap_z": null
+  },
+  {
+   "forecast_id": "F-USO-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "USO_long_136.5",
+    "resolves_at": "2026-12-07T21:00:00Z"
+   },
+   "own_point": 0.28,
+   "interval": {
+    "lo": 0.2,
+    "hi": 0.36,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors), conditional rate shrunk toward the unconditional",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability; benchmark is the unconditional own-history rate in S2 (all 0.3014 n=564; conditional 0.2778 n=126)"
+  },
+  {
+   "forecast_id": "F-GLD-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "GLD_long_332.0",
+    "resolves_at": "2026-12-07T21:00:00Z"
+   },
+   "own_point": 0.27,
+   "interval": {
+    "lo": 0.19,
+    "hi": 0.35,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors), conditional rate shrunk toward the unconditional",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability; benchmark is the unconditional own-history rate in S2 (all 0.3136 n=507; conditional 0.2414 n=58)"
+  },
+  {
+   "forecast_id": "F-BTCUSDT-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "BTCUSDT_long_59300",
+    "resolves_at": "2026-12-07T21:00:00Z"
+   },
+   "own_point": 0.27,
+   "interval": {
+    "lo": 0.19,
+    "hi": 0.35,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors), conditional rate shrunk toward the unconditional",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability; benchmark is the unconditional own-history rate in S2 (all 0.2943 n=761; conditional 0.2462 n=65)"
+  },
+  {
+   "forecast_id": "F-ETHUSDT-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "ETHUSDT_short_1700",
+    "resolves_at": "2026-12-07T21:00:00Z"
+   },
+   "own_point": 0.24,
+   "interval": {
+    "lo": 0.17,
+    "hi": 0.32,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors), conditional rate shrunk toward the unconditional",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability; benchmark is the unconditional own-history rate in S2 (all 0.245 n=604; conditional 0.2406 n=212)"
+  },
+  {
+   "forecast_id": "F-CPER-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "CPER_long_32.9",
+    "resolves_at": "2026-12-07T21:00:00Z"
+   },
+   "own_point": 0.15,
+   "interval": {
+    "lo": 0.07,
+    "hi": 0.25,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors), conditional rate shrunk toward the unconditional",
+   "inputs": {
+    "analysis_ref": "DMA-20261130T132041Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability; benchmark is the unconditional own-history rate in S2 (all 0.2403 n=308; conditional 0.0667 n=15, thin)"
+  }
+ ],
+ "informs": [],
+ "no_trade_reason": null,
+ "notes": {
+  "parts_not_measured": {
+   "prices": "partial: 192/193 symbols measured (one panel symbol could_not_look); equity bars are Friday 11-27 (Monday session not yet closed), crypto last bar Sun 11-29"
+  },
+  "data_gaps": [
+   "no consensus found for continuing claims, core CPI, CPI, retail sales (CPI/retail print Dec 10-11)",
+   "ISM manufacturing consensus 54.8 (FactSet, S24) / 55.0 (packet calendar) / 55.3 (Deutsche, S22); no own ISM nowcast (not a FRED series): no ISM trade proposed",
+   "unemployment_rate nowcast model RMSE 0.126 is WORSE than naive 0.113: no weight",
+   "outcome record still empty (no outcomes/forecast rows): judge_priors are own-history geometry rates, not calibrated on desk history",
+   "Brent level disagrees across same-morning sources (91.5 at 15:32 UAE vs 95.8-96.6, S9-S11); no source gives a settle: USO's Friday close is the anchor",
+   "FedWatch hike odds disagree: ~90% with hold 11% on Friday (S4, Yahoo) vs 98-99.6% Monday (S5,S7,S25): used 98-99%",
+   "FXStreet crypto note (S16) says BTC 'below $80,000' while quoting 59,979: stale sentence ignored; initial-claims consensus 195K carried from the packet calendar (units: claims, last brief's gap_z 21.2 was a unit bug)",
+   "search coverage: Fed, oil/OPEC+, gold/dollar/yields, crypto flows, China, copper, equity drivers, ISM/NFP previews; no per-symbol search for ASHR, XBI, EWZ (rv screen) and none open-web beyond Bigdata.com",
+   "web source content_sha256 = sha256('<document id>|<headline>') (full chunk text not stored)"
+  ],
+  "nowcast_vs_consensus": "NFP own 138.7K [-11.7, 289.1] vs 90K: gap_z +0.42 (model RMSE 117K vs naive 136K); AHE own 0.251 vs 0.30 (gap_z -0.39); UR own 4.15 vs 4.1 (+0.39); initial claims own 187.5K vs 195K (-0.85). No |gap_z|>=1: no release trade proposed; proposals rest on positioning/regime and own-history geometry.",
+  "considered_dropped": "ASHR long (rv z +2.65, +2.8 ATR day: chasing a policy rally), XBI (rv z +2.1), SPY long (p_tp 0.19, cond 0.16), UPRO/SPXL/SPXU rv dislocations (leveraged-product artefacts, beta ~3), FXE (COT -2.4 z but DXY at highs)",
+  "rv_screen": "top |z|: UPRO -5.2, SPXL -4.2, SPXU -3.8, ASHR +2.65, XLB +2.3, XBI +2.1; leveraged ETFs are beta-fit artefacts"
+ },
+ "training": {
+  "train_eligible": true,
+  "gate_eligible": false,
+  "label_clean_from": "2026-06-30"
+ },
+ "trades": [
+  {
+   "proposal": {
+    "symbol": "USO",
+    "venue_class": "etf",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 136.5,
+     "good_till_bars": 3
+    },
+    "stop": {
+     "level": 133.2,
+     "basis": "0.68 ATR below entry (under the 132.3 20d low)"
+    },
+    "tp": {
+     "level": 143.5,
+     "basis": "1.44 ATR above entry",
+     "p_hit": 0.28
+    },
+    "expected_r_net": 0.1,
+    "thesis": "Own-history geometry: mean gross R +0.16 uncond (n=564), +0.15 in today's state (n=126), TP hit 28-30%; payoff 2.1R. Brent fell ~20% in November (first monthly drop since June, S10) as the risk premium eroded and Gulf exports recovered; OPEC+ then deferred capacity/quota decisions to Jun-2027 (S9,S11) and a Houthi strike hit a Saudi refinery while the US hit an Iranian mine-laying vessel in Hormuz (S11, S9 context): supply-risk tail intact after a 20% drawdown, USO -1.4 ATR under SMA20. Against: IEA Q4 surplus (S10), Hormuz flows holding. NOTE Brent quotes disagree by source (91.5 to 96.6 at 13:00Z): Friday USO close 137.54 is the measured anchor.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.28,
+   "catalyst": "unscheduled.geopolitical.conflict: Houthi attack on Saudi refinery, Hormuz mine-laying, OPEC+ deferral",
+   "invalidation": "daily close below 133.2, or a signed Hormuz de-escalation / OPEC+ output increase",
+   "forecast_ids": [
+    "F-USO-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S9",
+    "S10",
+    "S11"
+   ],
+   "management": {
+    "design": "Limit 0.2 ATR under Friday's close so only a soft open fills; stop under the 20d low; TP near the prior-week bounce zone. Edge = geopolitical premium with positive-skew payoff after a 20% drawdown; most trades stop or time out.",
+    "expected_path": "Dips toward 136 on surplus talk and fills; Gulf headlines lift USO toward 143 within 3-5 sessions.",
+    "watch_for": [
+     {
+      "signal": "daily close below 133.2 (stop)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 133.2
+      }
+     },
+     {
+      "signal": "daily high above 143.5 (TP zone)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 143.5
+      }
+     },
+     {
+      "signal": "OPEC+ capacity-review or quota headline pulling the Jun-2027 timeline forward",
+      "source_ids": [
+       "S9",
+       "S11"
+      ]
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-01T15:00:00Z ISM manufacturing (cons 54.8-55.3)",
+     "2026-12-01T15:00:00Z JOLTS (cons 7.46M; Jefferies 7.665M)",
+     "2026-12-02T13:15:00Z ADP",
+     "2026-12-04T13:30:00Z NFP (cons 90K, own 139K)",
+     "2026-12-09T19:00:00Z FOMC (hike ~99% priced)"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close above 141.5: trail stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 141.5
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close below 133.2",
+      "check": {
+       "kind": "close_below",
+       "level": 133.2
+      }
+     }
+    ],
+    "do_not": [
+     "do not chase above 139 if the limit misses",
+     "do not hold through FOMC at a loss"
+    ],
+    "thesis_invalidated_by": "a signed Hormuz de-escalation or an OPEC+ output increase"
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "Brent still in a risk-premium regime (attacks on Gulf infrastructure ongoing)",
+      "source_ids": [
+       "S10",
+       "S11"
+      ]
+     },
+     {
+      "signal": "price above the 132.3 20d low",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 133.2
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 5
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "GLD",
+    "venue_class": "etf",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 332.0,
+     "good_till_bars": 3
+    },
+    "stop": {
+     "level": 326.0,
+     "basis": "0.72 ATR below entry (under the 15-month-low zone, 314-326)"
+    },
+    "tp": {
+     "level": 345.0,
+     "basis": "1.56 ATR above entry (below the 20d-high zone)",
+     "p_hit": 0.27
+    },
+    "expected_r_net": 0.04,
+    "thesis": "Own-history geometry: mean gross R +0.20 uncond (n=507), +0.06 in today's state (n=58): conditional edge thin. Gold rebounded from a 15-month low (<3,500, S13/S12) to ~3,660 on short-covering and Asian physical dip-buying, COT spec positioning cheap (z -1.2, S1). Against: Fed hike 99% priced with 69% odds of a January hike (S13), DXY ~104 near its peak, analysts call it a short-covering bounce with sellers at 3,750-3,800 (S13). A low-conviction instrument for the record.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.27,
+   "catalyst": "scheduled.macro.nfp: Dec 4 payrolls and Dec 1 JOLTS decide the January-hike odds",
+   "invalidation": "daily close below 326, or NFP well above 90K with DXY above 104.5",
+   "forecast_ids": [
+    "F-GLD-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S12",
+    "S13"
+   ],
+   "management": {
+    "design": "Limit 0.3 ATR under Friday's close; stop below the post-low base; TP inside the rebound-failure zone. Edge = mean reversion after a 34% drawdown from the January record vs a hawkish ceiling; small, positive-skew.",
+    "expected_path": "Pullback fills near 332; a soft JOLTS/ADP lifts gold toward 345 by NFP.",
+    "watch_for": [
+     {
+      "signal": "daily close below 326 (stop)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 326.0
+      }
+     },
+     {
+      "signal": "daily high above 345 (TP)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 345.0
+      }
+     },
+     {
+      "signal": "JOLTS/ADP weak => January-hike odds fall",
+      "source_ids": [
+       "S7",
+       "S12"
+      ]
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-01T15:00:00Z ISM manufacturing (cons 54.8-55.3)",
+     "2026-12-01T15:00:00Z JOLTS (cons 7.46M; Jefferies 7.665M)",
+     "2026-12-02T13:15:00Z ADP",
+     "2026-12-04T13:30:00Z NFP (cons 90K, own 139K)",
+     "2026-12-09T19:00:00Z FOMC (hike ~99% priced)"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close above 341: trail stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 341.0
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close below 326",
+      "check": {
+       "kind": "close_below",
+       "level": 326.0
+      }
+     }
+    ],
+    "do_not": [
+     "do not add on a spike above 340 into NFP",
+     "do not hold through FOMC at a loss"
+    ],
+    "thesis_invalidated_by": "NFP/ISM data that lift Fed-hike odds with DXY breaking above 104.5"
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "gold holding above the 3,500 low",
+      "source_ids": [
+       "S12",
+       "S13"
+      ]
+     },
+     {
+      "signal": "price above 326",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 326.0
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 5
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "BTCUSDT",
+    "venue_class": "perp",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 59300,
+     "good_till_bars": 3
+    },
+    "stop": {
+     "level": 56900,
+     "basis": "0.83 ATR below entry (above the 55.1k Nov-22 two-year low)"
+    },
+    "tp": {
+     "level": 63000,
+     "basis": "1.28 ATR above entry (just above the 61.8-62k ceiling)",
+     "p_hit": 0.27
+    },
+    "expected_r_net": -0.01,
+    "thesis": "Own-history geometry is flat: mean gross R +0.02 uncond (n=761), -0.01 in today's state (n=65). BTC bounced from a two-year low 55.1k to ~60k with RSI ~29 (S16), moving with the AI-equity rebound (S14). Against: record $5.8B November spot-ETF outflows, $1.64B last week (S15), -23% on the month (S14), a December hike priced, ceiling 61.8-62k (S14). A record instrument, not a conviction: expected net R is about zero.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.27,
+   "catalyst": "unscheduled.crypto.etf_flow: record November ETF outflows vs a washed-out leverage base",
+   "invalidation": "daily close below 56.9k, or a fresh >$500M single-day ETF outflow with BTC below 58k",
+   "forecast_ids": [
+    "F-BTCUSDT-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S14",
+    "S15",
+    "S16"
+   ],
+   "management": {
+    "design": "Limit 0.1 ATR under spot; stop above the Nov-22 low; TP just past the 62k ceiling analysts flag. Edge = washed-out positioning vs fragile flows; pure mean-reversion instrument.",
+    "expected_path": "Chop 58-61k, then a break of 62k on equity strength within 3-5 sessions; fails on renewed ETF outflows.",
+    "watch_for": [
+     {
+      "signal": "daily close below 56.9k (stop)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 56900.0
+      }
+     },
+     {
+      "signal": "daily high above 63k (TP)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 63000.0
+      }
+     },
+     {
+      "signal": "daily SoSoValue spot-ETF flow turning positive",
+      "source_ids": [
+       "S15"
+      ]
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-01T15:00:00Z ISM manufacturing (cons 54.8-55.3)",
+     "2026-12-01T15:00:00Z JOLTS (cons 7.46M; Jefferies 7.665M)",
+     "2026-12-02T13:15:00Z ADP",
+     "2026-12-04T13:30:00Z NFP (cons 90K, own 139K)",
+     "2026-12-09T19:00:00Z FOMC (hike ~99% priced)"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close above 62k: trail stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 62000.0
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close below 56.9k",
+      "check": {
+       "kind": "close_below",
+       "level": 56900.0
+      }
+     }
+    ],
+    "do_not": [
+     "do not average down below 57k",
+     "do not hold through FOMC at a loss"
+    ],
+    "thesis_invalidated_by": "ETF outflows persisting while price breaks the 55.1k low"
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price above the 55.1k two-year low",
+      "source_ids": [
+       "S14"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 56900.0
+      }
+     },
+     {
+      "signal": "AI-equity rebound intact (risk appetite)",
+      "source_ids": [
+       "S14",
+       "S21"
+      ]
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 5
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "ETHUSDT",
+    "venue_class": "perp",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 1700,
+     "good_till_bars": 3
+    },
+    "stop": {
+     "level": 1775,
+     "basis": "0.74 ATR above entry (over the bounce high)"
+    },
+    "tp": {
+     "level": 1560,
+     "basis": "1.39 ATR below entry (below the 1,536 20d low)",
+     "p_hit": 0.24
+    },
+    "expected_r_net": 0.0,
+    "thesis": "Own-history geometry is marginal: mean gross R +0.04 uncond (n=604), +0.04 in today's state (n=212), p_hit ~24%. ETH is -26% on the month (S16 area), nine straight weeks of spot-ETH-ETF outflows ($287M last week, S16/S15), weaker than BTC. Short a bounce into 1,700 rather than a breakdown. Against: oversold (dist SMA20 -1.2 ATR), the AI-equity bounce, short-squeeze risk. Pairs naturally against the BTC long (relative weakness view).",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.24,
+   "catalyst": "unscheduled.crypto.etf_flow: ETH spot ETF outflows, nine straight weeks",
+   "invalidation": "daily close above 1,775",
+   "forecast_ids": [
+    "F-ETHUSDT-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S14",
+    "S15",
+    "S16"
+   ],
+   "management": {
+    "design": "Limit 0.4 ATR above spot to sell a bounce; stop above the bounce high; TP below the 20d low. Thin edge; kept for the record and as the relative-weakness leg against BTCUSDT.",
+    "expected_path": "Bounce toward 1,700 on equities, then rolls over on ETF outflows and a hike week.",
+    "watch_for": [
+     {
+      "signal": "daily close above 1,775 (stop)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 1775.0
+      }
+     },
+     {
+      "signal": "daily low below 1,560 (TP)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 1560.0
+      }
+     },
+     {
+      "signal": "ETH ETF weekly flows turning positive",
+      "source_ids": [
+       "S15",
+       "S16"
+      ]
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-01T15:00:00Z ISM manufacturing (cons 54.8-55.3)",
+     "2026-12-01T15:00:00Z JOLTS (cons 7.46M; Jefferies 7.665M)",
+     "2026-12-02T13:15:00Z ADP",
+     "2026-12-04T13:30:00Z NFP (cons 90K, own 139K)",
+     "2026-12-09T19:00:00Z FOMC (hike ~99% priced)"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close below 1,620: trail stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 1620.0
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close above 1,775",
+      "check": {
+       "kind": "close_above",
+       "level": 1775.0
+      }
+     }
+    ],
+    "do_not": [
+     "do not short a squeeze above 1,740 without a fill",
+     "do not hold through FOMC at a loss"
+    ],
+    "thesis_invalidated_by": "a close above 1,775 on rising ETF inflows"
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "ETH ETF outflow streak intact",
+      "source_ids": [
+       "S15",
+       "S16"
+      ]
+     },
+     {
+      "signal": "price below 1,775",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 1775.0
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 5
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "CPER",
+    "venue_class": "etf",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 32.9,
+     "good_till_bars": 3
+    },
+    "stop": {
+     "level": 31.9,
+     "basis": "1.12 ATR below entry"
+    },
+    "tp": {
+     "level": 35.0,
+     "basis": "2.36 ATR above entry (retest of the pre-selloff level)",
+     "p_hit": 0.15
+    },
+    "expected_r_net": 0.0,
+    "thesis": "Fetched symbol (S3). Copper rebounded >3% on Friday to 12,251/t, its biggest one-day gain since February (S19), after an 11-month low; physical China inventories are near the lowest since 2023 and smelters are cutting (S19,S20); COT spec positioning cheap (z -0.7, S1). Against: own-history geometry is poor in today's state (cond p_hit 0.07, n=15, mean R -0.20) vs uncond 0.24 (n=308), a 2-fold gap I shrunk to 0.15; AI-sentiment-driven; China PMI still <50. The weakest of the five; included so the record learns whether the supply-squeeze thesis beats the geometry.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.15,
+   "catalyst": "unscheduled.policy.fiscal: China state-fund market-support pledge plus tight Chinese copper stocks",
+   "invalidation": "daily close below 31.9, or a renewed AI-led equity sell-off",
+   "forecast_ids": [
+    "F-CPER-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S19",
+    "S20"
+   ],
+   "management": {
+    "design": "Limit 0.4 ATR under Friday's close; stop below the pre-rebound low zone; TP at a retest of the AI-trendline high. Thin-n conditional rate: low prior is the honest record.",
+    "expected_path": "Fills on a soft open; follows risk assets; fails on renewed AI worry.",
+    "watch_for": [
+     {
+      "signal": "daily close below 31.9 (stop)",
+      "source_ids": [
+       "S3"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 31.9
+      }
+     },
+     {
+      "signal": "daily high above 35.0 (TP)",
+      "source_ids": [
+       "S3"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 35.0
+      }
+     },
+     {
+      "signal": "China Politburo/stimulus headlines (Dec)",
+      "source_ids": [
+       "S18"
+      ]
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-01T15:00:00Z ISM manufacturing (cons 54.8-55.3)",
+     "2026-12-01T15:00:00Z JOLTS (cons 7.46M; Jefferies 7.665M)",
+     "2026-12-02T13:15:00Z ADP",
+     "2026-12-04T13:30:00Z NFP (cons 90K, own 139K)",
+     "2026-12-09T19:00:00Z FOMC (hike ~99% priced)"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close above 34.2: trail stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 34.2
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close below 31.9",
+      "check": {
+       "kind": "close_below",
+       "level": 31.9
+      }
+     }
+    ],
+    "do_not": [
+     "do not buy above 33.5",
+     "do not hold through FOMC at a loss"
+    ],
+    "thesis_invalidated_by": "an AI-led equity sell-off resuming with copper back at its 11-month low"
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "China market-support policy intact",
+      "source_ids": [
+       "S18",
+       "S19"
+      ]
+     },
+     {
+      "signal": "price above 31.9",
+      "source_ids": [
+       "S3"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 31.9
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 5
+    }
+   }
+  }
+ ]
+}
