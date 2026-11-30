@@ -1,0 +1,24 @@
+{
+  "id": "DESK-CLOSE-REASON-VISIBLE",
+  "title": "Show WHY a desk/live-review closed (or changed) a trade on the UI, and log the reasoning as an ML teaching label",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": "claude-sonnet-5-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 4,
+  "ceiling_usd": 8,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-03",
+  "note": "Operator 2026-11-30 ~15:35Z, verbatim: \"after the reset, doesn't have to be now, but like when I see on the UI the reason why something was closed and it says that it was a desk review, that's like, it's good to know it was a desk review, but I do want to have like some explanation there of why it decided to make that decision. So like what conditions did it see that made it think that that was the right time to get out of the trade? And in general, we should have that logged also so that we can use that for part of the process of teaching the local MLs.\" Notes (30c): the reasoning already exists per action in the live-review row (comms/live_review/rows/<review_id>.json on live-review/rows: recommendation.reason, basis, ev_delta_r, the priced options table, context_flags, forecast, previous-forecast grade); the gap is (1) the SPA trade/close view shows only close_reason=desk review, with no link to the row's reason/conditions, and (2) a teacher-label dataset joining review rows to outcomes for the local ML. Examples today: LR-20261130T1200Z (ADA close, table pullback cell n=298 close +0.158R vs hold -0.107R), LR-20261130T1404Z (ETH close), LR-20261130T1449Z (TLT close). AFTER THE RESET (operator); Thursday planning.",
+  "phase": null,
+  "updated_at": "2026-11-30T15:36:38Z",
+  "updated_by": "session_01AFoLuJx6k3Snb4Y92rPkMW",
+  "week_lane": "throttle"
+}

@@ -1,0 +1,21 @@
+{
+  "due_when": {
+    "clears_when": "a committed per-decision read of every package placed on >= 2 bybit accounts (bybit_1 / bybit_2 / bybit_portfolio) since 2026-05-01 reports the cross-account R spread per decision and attributes each spread > 0.5 R to entry fill / exit fill+timing / qty rounding / fees, and either names the cause or files the fix as a row",
+    "due_date": "2026-12-06",
+    "kind": "date"
+  },
+  "id": "PI-20261129-GBGZ5YRS-0001",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "review",
+    "ref": "lane LIVE-BAR-PROMOTIONS (session_01AFoLuJ7hAqVVHFGBgz5yrs, dispatched by Manager Session 2026-11-29d) while building the LIVE-BAR-KEY-BY-CONFIG de-dup; manager asked to file it 22:35Z",
+    "rerun": "python3 scripts/research/live_bar.py --trades <diag journal trades> --packages <order_packages> --json, then group confirmed_r_rows(...) by 'decision' and print each decision's per-account R (one-off probe; the lane's version is in its PR body)"
+  },
+  "owner": "manager (assign a fidelity lane)",
+  "roadmap": [
+    "L-LADDER"
+  ],
+  "state": "queued",
+  "tier": 1,
+  "what": "[fidelity][mirror] The SAME order package placed on bybit_1, bybit_2 and bybit_portfolio closes at very different declared-initial R. MEASURED 2026-11-29 on the diag journal (8720 trades, 7451 packages), trend_donchian, 29 decisions / 47 rows: pkg 2026-08-17 15:00 long -> bybit_portfolio +11.34 R, bybit_2 +0.07 R, bybit_1 +3.87 R; 2026-06-01 06:00 short -> bybit_2 +0.75 R, bybit_1 +4.75 R; pkg-2526d30738114b4d (2026-07-26 22:00) is short on bybit_1/bybit_portfolio but its bybit_2 journal row reads LONG (-0.27 R). Stage 2 is one stage (mirror == live), and the mirror's net-of-cost window is the demotion signal, so a mirror that does not reproduce live R makes MD-DEMOTE-S2-S1 read a different book than the money. It also decides live-bar verdicts: trend_donchian's venue-measured subset passes (n 22, lcb80 +0.0069) only when a decision's R is the median of its rows, and fails under mean (-0.021), min (-0.185) or real-money-row-first (-0.146), which is why its live-bar promotion is HELD (REFOCUS-LIVE-BAR-FIRE). Related, not the same: MIRROR-QTY-DIVERGE (done, qty rejects), LIVE-BT-STAGE-B (done, live vs backtest). Context: slv_trend_1h 2026-11-18 on alpaca_portfolio = one 794-share entry plus six top-ups (53/2/19/2/2/5) each on a NEW package ~7 min apart, one decision filled in pieces; the de-dup now counts it once. Gates this adds or changes: none."
+}

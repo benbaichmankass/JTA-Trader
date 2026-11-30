@@ -1,0 +1,17 @@
+{
+  "due_when": {
+    "check_every_days": 1,
+    "clears_when": "the daily live-replay-parity run reports 0 of this class for this leg, with the cause root-caused, or killed with a stated reason",
+    "kind": "observation"
+  },
+  "id": "PI-20261128-LRP-C14F83EF",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "audit",
+    "ref": "live-replay-parity:trend_donchian_1h:candle_mismatch",
+    "rerun": "python3 scripts/ops/live_replay_parity.py --base-url <tunnel to the live web-api> --days 7  (or label an issue `live-replay-parity`; the workflow .github/workflows/live-replay-parity.yml runs it daily and commits comms/live_parity/latest.json)"
+  },
+  "routed_to": "LIVE-PARITY-CANDLE-MISMATCH-AVAX-1109",
+  "state": "routed",
+  "what": "Live-vs-replay parity: leg `trend_donchian_1h` — candle_mismatch ×5 (paper roster) in window 2026-11-21T06:45:00+00:00..2026-11-28T06:45:00+00:00. MEASURED by scripts/ops/live_replay_parity.py; artifact comms/live_parity/2026-11-28.json. Examples: [{\"class\": \"candle_mismatch\", \"bar\": \"2026-11-27T14:00:00+00:00\", \"t\": \"2026-11-27T14:33:24+00:00\", \"live\": {\"side\": \"none\", \"adx\": 26.0428, \"close\": 61002.0, \"reason\": \"Strategy 'trend_donchian_1h': no breakout on the latest bar (close=61002.0 within channel [60351.0, 62180.0]) \\u2014 non-actionable.\"}, \"replay\": {\"sides\": [\"none\"], \"adx_range\": [26.895, 27.3783], \"candidates\": [\"2026-11-27T14:30:00+00:00\", \"2026-11-27T14:15:00+00:00\"], \"diag_adx\": {\"final_bar_200\": 28.2405, \"closed_only_199\": 27.3342, \"closed_only_200\": 27.3341, \"next_bar_200\": 29.3719}, \"fine_candle\": {\"time\": 1795789800, \"low\": 59759.8, \"high\": 61410.7}}}, {\"class\": \"candle_mismatch\", \"bar\": \"2026-11-27T14:00:00+00:00\", \"t\": \"2026-11-27T14:35:05+00:00\", \"live\": {\"side\": \"none\", \"adx\": 26.0428, \"close\": 61002.0, \"reason\": \"Strategy 'trend_donchian_1h': no breakout on the latest bar (close=61002.0 within channel [60351"
+}

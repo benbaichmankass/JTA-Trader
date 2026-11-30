@@ -1,0 +1,23 @@
+{
+  "id": "WORKSTORE-TERMINAL-REASON-OVERWRITE",
+  "title": "Work store: setting state=done copies the row's note into terminal_reason, and a later set terminal_reason=... does not overwrite it",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "small tooling defect found 11-29",
+  "priority_rank": 20,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-09",
+  "note": "Reported 2026-11-29 23:25Z by lane session_01AFoLuHygE4EDe2fwLDnhmF closing RESEARCH-REFOCUS-20261129: 'setting state=done filled terminal_reason with the row's long note text, and a later set terminal_reason=... did not overwrite it.' Repro: checklist.py set <id> state=done, then set terminal_reason=X, then work.py get <id>. Expected: terminal_reason = X. Low impact (data quality of closed rows).",
+  "phase": null,
+  "updated_at": "2026-11-29T23:25:21Z",
+  "updated_by": "session_01AFoLuN8qzQuP9v4G1ELUnP"
+}

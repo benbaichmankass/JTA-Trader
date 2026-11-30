@@ -1,0 +1,17 @@
+{
+  "due_when": {
+    "check_every_days": 1,
+    "clears_when": "the daily live-replay-parity run reports 0 of this class for this leg, with the cause root-caused, or killed with a stated reason",
+    "kind": "observation"
+  },
+  "id": "PI-20261128-LRP-1BBF7C44",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "audit",
+    "ref": "live-replay-parity:eth_pullback_2h:candle_mismatch",
+    "rerun": "python3 scripts/ops/live_replay_parity.py --base-url <tunnel to the live web-api> --days 7  (or label an issue `live-replay-parity`; the workflow .github/workflows/live-replay-parity.yml runs it daily and commits comms/live_parity/latest.json)"
+  },
+  "routed_to": "LIVE-PARITY-CANDLE-MISMATCH-AVAX-1109",
+  "state": "routed",
+  "what": "Live-vs-replay parity: leg `eth_pullback_2h` — candle_mismatch ×2 (paper roster) in window 2026-11-21T06:45:00+00:00..2026-11-28T06:45:00+00:00. MEASURED by scripts/ops/live_replay_parity.py; artifact comms/live_parity/2026-11-28.json. Examples: [{\"class\": \"candle_mismatch\", \"bar\": \"2026-11-27T14:00:00+00:00\", \"t\": \"2026-11-27T14:36:42+00:00\", \"live\": {\"side\": \"none\", \"adx\": 15.0666, \"close\": 1695.05, \"reason\": \"Strategy 'eth_pullback_2h': no trend-pullback-confirmation setup on the latest bar (non-actionable).\"}, \"replay\": {\"sides\": [\"none\"], \"adx_range\": [15.6425, 15.8386], \"candidates\": [\"2026-11-27T14:30:00+00:00\"], \"diag_adx\": {\"final_bar_200\": 17.1247, \"closed_only_199\": 15.8995, \"closed_only_200\": 15.8992, \"next_bar_200\": 18.2622}, \"fine_candle\": {\"time\": 1795789800, \"low\": 1675.58, \"high\": 1723.0}}}, {\"class\": \"candle_mismatch\", \"bar\": \"2026-11-27T14:00:00+00:00\", \"t\": \"2026-11-27T14:39:02+00:00\", \"live\": {\"side\": \"none\", \"adx\": 15.0666, \"close\": 1695.05, \"reason\": \"Strategy 'eth_pullback_2h': no trend-pullback-confirmation setup on the latest bar (non-actionable).\"}, \"replay\": {\"sides\": [\"none\"], \"adx_range\": [15.6425, "
+}

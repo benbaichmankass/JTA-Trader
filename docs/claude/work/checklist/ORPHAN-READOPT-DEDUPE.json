@@ -1,0 +1,22 @@
+{
+  "id": "ORPHAN-READOPT-DEDUPE",
+  "title": "Order monitor re-adopts an orphan that already has a resting exit order: 3 duplicate closed rows for one fill (alpaca_paper SH 11-24); dedupe adoption by venue position + open exit order id",
+  "state": "queued",
+  "owner": "manager",
+  "lane": "ORDER-PATH",
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "order-path latent defect; no milestone",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-06",
+  "note": "11-29 am:OPS read of PI-20261124-ORPHLOOP-0001. MEASURED over the last 1000 journal trades (ids 7691..8690, GET /api/diag/journal?table=trades): the loop happened ONCE, alpaca_paper SH 2026-11-24: rows 8488 (13:05:36Z), 8489 (13:37:37Z), 8490 (14:09:38Z), all setup_type adopted_orphan, exit_reason exit_coverage_no_strategy, position_size 0.5, exit_price 34.62, pnl 0.01015 each, pnl_basis venue_fills_net = the SAME fill booked 3 times (phantom pnl 2 x 0.01015 = 0.0203 USD, paper). The item said 2 rows; the journal shows 3. No other account/symbol has more than 1 orphan-class row per day in that population (7 orphan-class rows in all; the other 4 are ib_paper MGC 11-18, alpaca_portfolio SLV 11-19, two alpaca_options_paper SLV put legs 11-25 which are AUD-20261125-OPTIONS-CLOSE-LEAVES-LEGS). No recurrence since 11-24; the trigger was a fractional-share probe (0.5 SH) with its own accepted market DAY sell. Real-money exposure: none seen (paper); the code path (order_monitor.py orphan adoption, exit_coverage_no_strategy at ~L6216-6268) is shared, so alpaca_live is exposed to the same shape if an orphan ever carries a working exit order. No code change found on main for this since 11-24. FIX (Tier 2, NOT built): before adopting, skip a venue position that already has an open exit order at the venue (or dedupe by venue position + open exit order id) and mark it pending_exit. Closing observation: no second adopted_orphan row for the same account+symbol within 24 h across the next 1000 trades. Population note: 'last 1000 trades' covers the trades table only, not trades older than id 7691.",
+  "phase": null,
+  "updated_at": "2026-11-29T06:16:02Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

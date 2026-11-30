@@ -1,0 +1,22 @@
+{
+  "id": "HOLDOUT-CLAIM-N-IN-SCOPE",
+  "title": "Make holdout_lock.claim_read require n_in_scope, computed from the reader's feature table before the claim, so an empty read can never spend a ledger slot",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "research-integrity tooling; map at Thursday 12-03 planning",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-10",
+  "note": "Origin: 2026-11-28 c7e5-02 ran on the wrong corpus (n 0 in scope) yet claimed an AM-HEADS holdout try (n_tries 19->20, bar 1.878->1.9007; debt on AM-V2-STAGE-B-POLICY-ARM). #29960 and #29961 guard 3 claim sites (am_action_value, am_policy_arm, ml_entry_fix_arms) with holdout_lock.empty_scope_refusal. ML-PRIMARY's grep found ~45 other claim_read( sites (listed in #29961's body), most of which claim before they build their population, so n in scope is unknown at claim time. Design: claim_read takes a mandatory n_in_scope that the reader computes from its feature/population table (not an outcome) before claiming, and refuses at 0. A refactor of ~25 readers. Scheduled after the 12-02 reset (usage over pace now).",
+  "phase": null,
+  "updated_at": "2026-11-28T21:37:19Z",
+  "updated_by": "session_01AFoLuN4S5nEbLmXRSUcgqp"
+}

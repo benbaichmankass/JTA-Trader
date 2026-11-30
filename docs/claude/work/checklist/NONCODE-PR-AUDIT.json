@@ -1,0 +1,23 @@
+{
+  "id": "NONCODE-PR-AUDIT",
+  "title": "Audit every non-code change that goes through a PR merge; move it off PRs, or isolate it on its own guard-free branch/queue so it never clogs the code PR queue or CI",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "operator 2026-11-29 process directive; map at Thursday planning",
+  "priority_rank": 2,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-03",
+  "note": "Operator 2026-11-29 ~22:10Z, verbatim: \"I also want us to set up a work item for the reset, which should be part of the review sessions because it will affect planning. PR merges are for code changes, and anything that we're doing right now through a PR merge that isn't changing code, we either need to find a better way to do it, or we at least need to make sure that it's on a, like, if it's a message board between bots, that it needs to be on its own branch without guards, right? Like, basically, we can't be clogging up Git resources on merging things that aren't even code changes. So we need to do an audit, make sure we know where those are and what checks we what we can move off of the PRs, and if something does need to stay on a PR, then we can figure out how to isolate it so that it doesn't get stuck in the same PR queue, and it can and that it can basically move independently ... if it's just filing documents then and not affecting code, then it definitely doesn't need to be going through all of the CI\". SCOPE (start list, the audit must enumerate the full population from recent merged PRs by path): operator decisions/approvals (comms/desk/macro/approvals.jsonl \u2014 being replaced by the VM trade_approvals path, #30373), research-result automation PRs (research/results/**, the 4 stuck soak-grade PRs tonight), macro briefs/packets/emails (comms/desk/macro/**), handoff docs, checklist/work-store exports, live-review rows (already on live-review/rows branch), desk decisions (desk/decisions branch), laptop inbox (desktop-broker/inbox orphan branch, already guard-free), kaggle-backup freshness stamps, utilization/research-ops ledgers, docs/memos. For each: count of PRs/week, CI minutes, current path, proposed path (VM-local store / API / dedicated branch without guards / stays a PR with a lightweight check), and what reads it (a moved file must stay readable by its consumers). Output: the audit table + a migration plan ranked by CI minutes saved, presented at the reset / Thursday planning. Gates: none added (removes friction).",
+  "phase": null,
+  "updated_at": "2026-11-29T22:05:25Z",
+  "updated_by": "session_01AFoLuN8qzQuP9v4G1ELUnP"
+}

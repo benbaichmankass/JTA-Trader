@@ -1,9 +1,9 @@
 {
   "id": "FRONTIER-Q-XSEC-RANK-ENTRY",
   "title": "Cross-sectional ranking objective for the crypto ENTRY model: rank the perps against each other at each decision time instead of predicting each one's R alone",
-  "state": "queued",
+  "state": "done",
   "owner": "lane FRONTIER-RESEARCH (AM-ML)",
-  "lane": "FRONTIER-RESEARCH",
+  "lane": "ML-PRIMARY",
   "model": null,
   "tier": 1,
   "roadmap": [
@@ -31,7 +31,8 @@
     "unit": "RQ-20261112-4654-06",
     "why": "a ranking objective is market-neutral by construction (only relative order at a timestamp matters), so it is the strong form of the residual-target idea; it also uses the whole 48-60 perp cross-section, which is the breadth lever the 2026-11-12 audit names for making Foxhound-1's edge verifiable"
   },
-  "updated_at": "2026-11-25T18:38:15Z",
+  "terminal_reason": "RQ-20261112-4654-06 (xsdemean target = ranking objective in regression form, 59 symbols, 13 monthly origins, n=1743 outright trades, canonical cost stack) graded FAIL 2026-11-13: paired xsdemean-raw -0.031 R, CI95 [-0.131, +0.068], bar >=+0.06 with CI low >0; advice P(PASS)=0.12 so a null is the expected read. The top-k-per-timestamp policy arm was the PASS follow-up only, so it is not authored. Family not retired: a true lambdarank arm is untested; re-entry only if the entry model's raw-target recipe changes.",
+  "updated_at": "2026-11-30T08:03:45Z",
   "updated_by": "session_01AFoLuL7uPCnQRukaQVwLHS",
   "week_lane": "surge"
 }

@@ -15,8 +15,8 @@
   "prs": [],
   "blocked_on": [],
   "due_by": "2026-12-02",
-  "note": "Mirror row for plan line MLP-F-COVARIATE-TSFM in docs/plans/ml-dev-plan.yaml (created by lane ML-DEV-PLAN, session_01AFoLuKCLkLbWaDfBPBBWPy, 2026-11-12; Gates: none). The plan file is the source of the line (state + evidence, levers ahead with baseline / PASS -> / FAIL ->, next 3-4 weeks, exhaustion, owner); this row carries its live state. Stage queued. Summary: TSFM bake-off (F1), LoRA (F14) and the HAR-RV control (F10) are done; the funding/OI covariate arm is open. Carried by: ML-PROGRAMME-CONSOLIDATION. W47: none. Exhaustion: the re-scoped arm FAILs. Read: python3 scripts/ops/ml_dev_plan.py. 2026-11-26 lane MODEL-PLAN-AUTHOR-1126 (W48 re-scope done as a plan node): P2-MPA1126-cov-tsfm-prop-entry re-scopes this line onto the PROP entry (prop_ml_leg.py profiles bv / tradeify_es; ml_entry on tradeify_1 / velotrade_1; prop gate FAIL EV -13.55, p_breach 0.875). BUILD this row now owes: (a) a point-in-time covariate forecast side-stream builder for ETHUSDT/SOLUSDT 1h on the Kaggle GPU (Chronos-2 apache-2.0 weights in the bundle, no internet; each origin reads bars + funding/OI/basis <= t; scripts/ml/build_forecasts.py is univariate Chronos-Bolt only today); (b) an opt-in F0+TSFM arm in scripts/research/prop_ml_leg.py. Then the node's unit is authored (gpu, est 4-8 h). This is the only GPU-shaped MODEL question with a money consumer that is not already in flight.",
+  "note": "OPERATOR 2026-11-30 ~10:4xZ via Manager 30c popup 'Should one of these run before the reset?': verbatim 'Both now' (the setup_candidates cost-net rebuild AND this TSFM covariate builder + prop_ml_leg arm). ML-PRIMARY builds this one now, single lane, Tier-1 research tooling self-lands, ceiling $15 for the extension; owner manager, roadmap L-ML-LIVE. [2026-11-30 ML-PRIMARY] GRADED: c2f2-01 (bv, run 46441344711) and c2f3-01 (tradeify_es, run 46441350271) both FAIL on discovery: no arm x tau eligible (>=100 trades, >=2/3 folds net-positive, discovery sum >0), selection restricted to F0+TSFM; held-out not opened. Chronos-2 zero-shot covariate arm closed on both prop legs.",
   "phase": null,
-  "updated_at": "2026-11-26T21:51:11Z",
-  "updated_by": "MODEL-PLAN-AUTHOR-1126"
+  "updated_at": "2026-11-30T15:57:14Z",
+  "updated_by": "ml-primary"
 }

@@ -1,0 +1,27 @@
+{
+  "id": "CLOSE-REASON-OTHER-UI",
+  "title": "Closed trades show close reason 'other' on the Overview: the API collapses every exit_reason except tp/sl/manual/reconciler to 'other'; return the real reason + a plain label and render it in the SPA",
+  "state": "done",
+  "owner": "manager",
+  "lane": "session_01AFoLuKrwE1z9oSUuEhmCuY",
+  "model": "claude-sonnet-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 2,
+  "ceiling_usd": 6,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-11-30",
+  "note": "2026-11-29 ~09:30Z OPERATOR (chat, verbatim): \"Also, looking through the closed trades on the overview page, I see that there's a lot that are closed with reason other. That's unacceptable. We need to know what closed the trade, and that needs to be clear to me on the UI.\" MEASURED (29b, journal trades ids 8392-8691, 126 closed): exit_reason populated on 126/126: sl 68, live_review_close 28, tp 15, exit_coverage_no_strategy 5, e4_time_stop_24h 3, stale_stop 2, sl_cross 2, strategy_close 1, entry_unfilled 1, exchange_flat_reconciled 1. Cause: src/web/api/routers/trades_closed.py _normalise_close_reason returns 'other' for anything not tp/sl/manual/cross/reconciler* (L110-123), and closeReason is the only reason field on the wire (L265). Done = every closed trade on the Overview shows what closed it in plain words (e.g. 'Live review close', '24h time stop', 'Stale stop', 'Exit coverage (no strategy)', 'Entry never filled', 'Reconciled flat at exchange'); a null/empty exit_reason renders as '\u2014' with a count, never 'other'; observed on the live SPA. API #30176 merged (285f6d8e9c) and OBSERVED live 2026-11-29 ~09:45Z: trades/closed n=581 (ids 1049-8683) all carry closeReasonRaw+closeReasonLabel; 201 legacy 'other' rows all labelled; 0 null labels, 0 labels containing 'other'; trade 8677 = live_review_close / 'Closed by live trade review'. SPA #282 merged+deployed by lane session_01AFoLuKWTfaD8NzGcxxcBtC. Closes to done when that lane reports the Overview browser check. 2026-11-29 09:47Z (29b) DONE: merged API #30176 (285f6d8e9c), SPA #282 (4b67bf2) + #283 Data Explorer (e5e4d6d); deployed (web-api restarted by the API lane; Pages bundles index-H7CYuDm4 / index-_5Lu-o2n carry the new fields); OBSERVED headless Chromium on the live Overview: 'Closed by' column, bybit_2 ADAUSDT ada_pullback_2h -$2.37 row (= trade 8677, pnl -2.36628762) shows 'Closed by live trade review'; loaded rows: 'live trade review' x5, 'Stop loss hit' x5, no 'other'. Not browser-checked: hover tooltip, Data Explorer view (code + bundle only). API lane population (live /api/bot/trades/closed, n=581 closed, ids 1049-8683): 581/581 carry closeReasonRaw+Label; 0 null labels; the 201 legacy 'other' rows all now labelled; 0 labels contain 'other'. Re-set done (API lane had set landed_unproven before the SPA browser check arrived).",
+  "phase": null,
+  "updated_at": "2026-11-29T09:47:25Z",
+  "updated_by": "session_01AFoLuN8YsdCYa5BbFBE3aw",
+  "writeback": {
+    "arch": "none: no contract change beyond two additive fields closeReasonRaw/closeReasonLabel on /api/bot/trades/closed",
+    "roadmap": "none: UI read-path fix"
+  }
+}

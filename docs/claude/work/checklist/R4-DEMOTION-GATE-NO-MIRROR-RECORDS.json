@@ -1,0 +1,26 @@
+{
+  "id": "R4-DEMOTION-GATE-NO-MIRROR-RECORDS",
+  "title": "r4-demotion-gate runs green daily but comms/mandate_evidence/mirror_window/ does not exist: MD-DEMOTE-S2-S1 returns NEEDS-DATA for every real-money leg, so the demotion signal is never computed (found via ml_entry at the 1st percentile of its backtest band, -19.07R n=79)",
+  "state": "done",
+  "owner": "manager",
+  "lane": "session_01AFoLuHwgRGNS1YG9dXD6SB",
+  "model": "claude-sonnet-5-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 1,
+  "ceiling_usd": 6,
+  "spend_usd": null,
+  "prs": [
+    30534
+  ],
+  "blocked_on": [],
+  "due_by": "2026-12-01",
+  "next_action": "Manager merges PR #30534 (green on db81c580e); then confirm the next r4-demotion-gate run lands comms/mandate_evidence/mirror_window/ml_entry.json on main (gh api repos/benbaichmankass/JTA-Trader/contents/comms/mandate_evidence/mirror_window/ml_entry.json), then close PI-20261130-ONRFBF1W-0001 and mark this row done. Lane has self-archived.",
+  "note": "FINDINGS 2026-11-30 (lane session_01AFoLuHwgRGNS1YG9dXD6SB). (1) WHO WRITES comms/mandate_evidence/mirror_window/<leg>.json: only scripts/ops/r4_demotion_gate.py, and only for a DEMOTE *candidate*; the workflow committed them only when a leg was actually demoted (steps.gate.outputs.demoted != 0). So the dir has never existed on main: every quiet/refused run wrote them into a discarded runner workspace. The standalone resolver therefore read R-RECORD-MISSING for every leg. (2) The signal WAS computed: measured on the live /performance/recent?n=40 payload at 06:44Z, ml_entry is a DEMOTE candidate (R4 would_block, 40-trade R -15.96, windows -6.34/-9.61 < p10 -5.65); the resolver answers REPLACEMENT-SEARCH R-SOLE-INCUMBENT (sole tested incumbent of ML step D3, operator amendment 2026-11-28), so nothing is cut and the workflow opens a 'sole ML incumbent' send-ping each day. The other 12 Stage-2 roster entries abstain (9 thin <40 closed, 3 no Stage-0 evidence: claude_desk_macro x2, index_capitulation_1x). The gate swallowed nothing silently but reported only in the step summary; exit 0 even if every leg abstained. (3) Dry run had its own bug: the scratch copy omitted docs/plans/ml-dev-plan.yaml so a dry run answered R-INCUMBENT-UNREADABLE for every ML candidate. (4) OPERATOR EXCEPTIONS ARE NOT HONORED: the resolver/gate/autoland have no notion of the ml_entry 'kind=baseline' exception (accounts.yaml comments only); MD-DEMOTE-S2-S1 carries autoland: true (armed 2026-09-27). The ONLY thing stopping an auto-demotion of ml_entry is the sole-incumbent guard: the day a D3 plan line reaches passed_waiting the gate FIREs and the demotion PR auto-lands. FIX in PR (Tier 1): records + latest-read-state for EVERY Stage-2 leg landed on main via commit-to-main on no-demotion runs; read-state (ok/partial/could_not_look, population, per-leg abstain reason) in output + render + record; exit 3 -> workflow red (after all other steps) when nothing was judged / payload stale / a candidate got NEEDS-DATA; dry-run scratch fix; 7 new tests + 4 updated. No thresholds, mandate text, rosters or accounts touched. Because no leg FIREs on first run, landing: self. OPEN FOR OPERATOR (via manager): should ml_entry's baseline exception be made machine-readable, or is auto-demotion once a D3 replacement passes the intended outcome? Known limit: a leg on two S2 accounts (claude_desk_macro) shares one record file (last account wins). OPERATOR DECISION (popup 2026-11-30 ~08:58Z to Manager 30b), verbatim: \"Yes, auto-replace (Recommended)\": ml_entry's baseline exception need NOT block MD-DEMOTE-S2-S1; once a tested D3 replacement passes, the auto-replace is intended. No machine-readable exception row. 30b 09:23Z: #30534 merged 1e0dc6d1 (workflow+script+tests; no mandates/config change). Closing observation: the next r4-demotion-gate run (cron 41 7 * * *, or a dispatch) lands comms/mandate_evidence/mirror_window/*.json on main incl. ml_entry.json; then close PI-20261130-ONRFBF1W-0001. Caveat: a quiet run may hold a runner up to ~80 min while its records PR merges. 30c 09:55Z OBSERVED: r4-demotion-gate run 46390397197 (dispatched 09:25Z after #30534) succeeded; #30595 landed comms/mandate_evidence/mirror_window/ml_entry.json (bybit_2, real_money, last40 n=40, net -15.96R / -$33.32 MEASURED, gate_action demote). Sole-ML-incumbent path fired: alert + replacement search, nothing demoted, no demotion PR (as designed; operator 11-30 auto-replace by a tested D3 replacement).",
+  "phase": null,
+  "updated_at": "2026-11-30T09:52:03Z",
+  "updated_by": "session_01AFoLuJx6k3Snb4Y92rPkMW"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "REFOCUS-D2-VOL-HEADS-COVERAGE",
+  "title": "D2 coverage gap: advisory regime vol heads exist for BTC and SOL-15m only; ETH, AVAX, ADA, XRP read no_advisory_head (REFOCUS Q3 Coverage first): train/eval the missing heads, pooled grade via pooled_grade.py",
+  "state": "queued",
+  "owner": "ML-PRIMARY",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "REFOCUS W4 finding (docs/research/research-refocus-2026-11-29.md D2 cell); the plan is the source",
+  "priority_rank": 3,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-01",
+  "note": "[2026-11-30 ML-PRIMARY] Filed per Manager 30a (W4 finding 2). MEASURED 2026-11-30 (PR #30413): of 437 regime_ml_vol_shadow rows in 6 h, advisory heads exist only for BTC (btc-regime-15m-lgbm-fc-pcv-v2) and SOL 15m (sol-regime-15m-lgbm-fc-pcv-v2); ETHUSDT, AVAXUSDT, ADAUSDT, XRPUSDT read unavailable:no_advisory_head, so the ML vol axis of the live gate cannot act on any ETH/AVAX/ADA/XRP leg (the live ML vol axis dropped 23 of the newest 1000 gating rows, all trend_donchian BTC). PLAN: (1) train and eval a vol head per missing symbol on the same recipe as the BTC/SOL 15m heads (model-training skill; trainer VM, needs_vm_data); (2) grade each against the frozen label on a disjoint window; (3) because the four are symbol twins, grade them as ONE pooled population with scripts/research/pooled_grade.py (W3, PR #30418) instead of four single-symbol reads; (4) a head that passes goes to advisory per the existing stage ladder; nothing changes the gate until a head is advisory. GATED: unit authoring waits for #30418 (pooled grader) to merge and for the D2 conditioning test join (research-refocus 6.1). Tier 1 (research/training eval); promotion of a head to advisory is a separate stage decision.",
+  "phase": "ml",
+  "updated_at": "2026-11-30T01:08:41Z",
+  "updated_by": "session_01AFoLuKYxydjzYGjMu6EgbN"
+}

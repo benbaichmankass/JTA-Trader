@@ -1,0 +1,25 @@
+{
+  "id": "RQ-INFRA-SELFTEST-RUNNER-ONLY-1129",
+  "title": "Mark every repo-reading infra_selftest unit runner_only so Kaggle overflow cannot send it to a kernel with no repo (RQ-20261025-005 no_data class)",
+  "state": "landed_unproven",
+  "owner": "am:OPS",
+  "lane": "RESEARCH-OPS",
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "research infra reliability; no milestone",
+  "priority_rank": null,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "next_action": null,
+  "due_by": "2026-12-01",
+  "observation": {
+    "due_by": "2026-12-02",
+    "how_to_check": "actions_list research-script-run runs for an infra_selftest unit dispatched after 361459026e: backend github_runner; its result record read_state is not no_data",
+    "what": "the next infra_selftest dispatch while the runner is 4/4 runs on github_runner (not Kaggle) and returns a real verdict, not no_data"
+  }
+}

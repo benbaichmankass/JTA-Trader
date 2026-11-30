@@ -1,0 +1,22 @@
+{
+  "id": "AUTOMERGE-POLL-COUNTS-ITSELF-PENDING",
+  "title": "claude-pr-automerge fallback poll never merges: it counts its own in_progress check run (open-and-automerge) as pending, so a PR whose checks finish after arming is left open",
+  "state": "queued",
+  "owner": "am:OPS",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "L-OPS"
+  ],
+  "priority_rank": 2,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-02",
+  "note": "[2026-11-29T10:45Z am:OPS] MEASURED on #30193 (run 46249833758 job 141305321855) and the earlier #30110 class: step 3b enableAutoMerge fails with 'Pull request is in unstable status' (checks still running at arm time), then the step-4 fallback polls checks.listForRef at the head and requires !pending.length; the list includes the relay's OWN run open-and-automerge (status in_progress), so 'poll 0..15: 4 checks, 1 pending, 0 failed' for the whole window although guards, pytest-collect and pytest-run all completed by 10:12Z; ends 'checks still pending after poll window; PR left ready'. Result: every self-land PR that arms before its checks finish is left open for a human; #30193 sat green+clean from 10:12Z. FIX (not built, .github/workflows/claude-pr-automerge.yml:715): pending = checks.filter(c => c.status !== 'completed' && c.name !== 'open-and-automerge') (and the same exclusion in the 'checks.length' truthiness). It loosens nothing: the failed-check and pre-merge re-read gates are unchanged. Needs manager OK (merge relay, Tier 2). Closes when a self-land PR armed before its checks finish merges without a human, observed on the next one. [2026-11-29T11:26Z am:OPS] #30209 MERGED 11:25Z (manager). Workflow change: effective on the next run (workflows read from main; no restart). OBSERVED: not yet. Closes when the next self-land PR that arms before its checks finish (enableAutoMerge 'unstable' then the fallback poll) merges without a human; read its open-and-automerge job log for 'poll n: N checks (M real), 0 pending' then 'merged #N (squash)'. [2026-11-29T12:28Z am:OPS] #30237 (29b handoff doc, self-land) MERGED 12:27:31Z without a human: relay armed native auto-merge at 12:21:05Z (event auto_merge_enabled by github-actions[bot], squash) and it merged on green. That is the NATIVE path (enableAutoMerge succeeded because the checks were attached and not 'unstable'), so the step-4 fallback poll that #30209 fixes was NOT exercised: the fix is still unobserved. Closes only when a PR hits 'enableAutoMerge failed ... unstable' and then merges via the poll ('merged #N (squash)').",
+  "phase": "build",
+  "updated_at": "2026-11-29T12:27:43Z",
+  "updated_by": "am:OPS"
+}

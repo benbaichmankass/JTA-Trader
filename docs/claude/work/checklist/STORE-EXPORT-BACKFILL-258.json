@@ -13,9 +13,9 @@
   "spend_usd": null,
   "prs": [],
   "blocked_on": [],
-  "due_by": "2026-11-28",
-  "note": "Filed 2026-11-19 by AM-OPS-8 under AUD-20261118-STORE-WRITES-UNGUARDED.\nManager decision, option (c): the three diff-scoped guards (roadmap-map, soak-contract, claim-basis) skip rows whose store version predates the export base. That is a loosening and adds no gate. This row repairs the rows the catch-up export would otherwise carry unchecked.\nCOUNTS are AM-OPS-7's measurement (2026-11-19, not re-run by AM-OPS-8): 116 + 115 + 27 = 258. RE-COUNT before work starts; never quote them as standing.\nOrder of work:\n- (1) mechanical writebacks derivable from the closing record;\n- (2) observe {when, how} on landed_unproven rows whose closing observation is already named in the note;\n- (3) the rest per row.\nWaits on #27308 (the exporter fix) and the daily export workflow PR.",
+  "due_by": "2026-12-06",
+  "note": "Filed 2026-11-19 by AM-OPS-8 under AUD-20261118-STORE-WRITES-UNGUARDED.\nManager decision, option (c): the three diff-scoped guards (roadmap-map, soak-contract, claim-basis) skip rows whose store version predates the export base. That is a loosening and adds no gate. This row repairs the rows the catch-up export would otherwise carry unchecked.\nCOUNTS are AM-OPS-7's measurement (2026-11-19, not re-run by AM-OPS-8): 116 + 115 + 27 = 258. RE-COUNT before work starts; never quote them as standing.\nOrder of work:\n- (1) mechanical writebacks derivable from the closing record;\n- (2) observe {when, how} on landed_unproven rows whose closing observation is already named in the note;\n- (3) the rest per row.\nWaits on #27308 (the exporter fix) and the daily export workflow PR. 11-29 am:OPS: 25 EXPORT-HOLD observations (build rows and a few pipeline records held by the work-store export) were routed here (parent_id) so they stop counting as unrouted; the 96-record redate class has its own row EXPORT-HOLD-PIPELINE-REDATE-1129. This row's due date (2026-11-28) has passed: a manager re-dating or a drain is needed. Current export held list: 145 (104 pipeline records, 41 rows; my own RQ-INFRA-SELFTEST-RUNNER-ONLY-1129 was one and now carries an observation). BACKLOG-DRAIN 2026-11-30: Re-dated: mechanical backfill, unassigned, no blocker.",
   "phase": "ops",
-  "updated_at": "2026-11-19T14:10:45Z",
-  "updated_by": "session_01AFoLuHwqqyiix4qDoybTSN"
+  "updated_at": "2026-11-30T06:00:28Z",
+  "updated_by": "session_BACKLOG-DRAIN-20261130"
 }

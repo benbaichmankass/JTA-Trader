@@ -1,0 +1,22 @@
+{
+  "id": "DEPLOY-TRADER-RESTARTS-FOR-WEBAPI-ONLY-CHANGES",
+  "title": "Deploy restarts ict-trader-live for web-api-only runtime changes (one RUNTIME_CHANGES gate for both units), costing a trader restart per merge",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "L-OPS"
+  ],
+  "priority_rank": 4,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-04",
+  "note": "[2026-11-29T11:00Z am:OPS] MEASURED 29b's 4 restarts today (journalctl ict-trader-live boot_audit, all intent=deploy journal=clean_stop): 09:41 ba3433b (+58 commits, incl #30138 exit head src), 09:52 a9cb5f4 (#30183 +3: src/prop/prop_fills_staleness.py = trader tick, so needed), 10:24 5319424 (#30198 +11: src/core/profile_loader.py = shared, needed), 10:30 398c81a (#30196 +1: ONLY src/web/api/routers/diag.py = web-api, trader restart not needed). git diff --name-only per hop, minus the deploy_pull_restart.sh non-runtime regex, never left a docs/research/comms-only change: so the DEPLOY-TRADER-SKIPPED-RUNTIME-CHANGE fix is NOT over-firing. What costs restarts is that scripts/deploy_pull_restart.sh decides ONE RUNTIME_CHANGES for both units, so a src/web/api-only merge restarts the trader too (1 of 4 today, n=4). Option: per-unit gate (trader restarts only if a changed path is outside src/web/api/ and not otherwise web-only; import-closure data: scripts/ops/trader_import_closure.py already computes the trader's imports). Tier 2 deploy path; each avoided restart is a position-handling restart on 13-14 live positions. Not built.",
+  "phase": "build",
+  "updated_at": "2026-11-29T10:51:11Z",
+  "updated_by": "am:OPS"
+}

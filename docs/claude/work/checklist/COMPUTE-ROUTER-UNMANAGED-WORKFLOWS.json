@@ -1,0 +1,23 @@
+{
+  "id": "COMPUTE-ROUTER-UNMANAGED-WORKFLOWS",
+  "title": "compute_router.plan returns 'unmanaged' for 104 queued units that run via their own workflows (m20-exit-lever-sweep x49, e35-bracket-sweep x24, research-harness-dispatch x21, am-action-value x5, macro-valuation-backfill x3): add workflow->backend aliases in research_compute.yaml so they are placed and counted (watchdog incident queue@20261130T0433Z read runnable 19 with 9 unmanaged)",
+  "state": "done",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "L-ML-MECE"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 3,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-01",
+  "note": "2026-11-30 07:00Z ML-PRIMARY CLOSE EVIDENCE: #30483 merged (workflow_aliases in research_compute.yaml: m20-exit-lever-sweep, e35-bracket-sweep, research-harness-dispatch, am-action-value, macro-valuation-backfill -> github_runner; load_config validates; tests/test_research_router.py). Re-measured on main: queued once units the router plans as 'unmanaged' = 2 (was 104): RQ-20261112-c1a5-01 (lane session run, not_before 12-01) and RQ-20261116-cc86-02 (session-local); both run in sessions by design, not through a workflow, so 'unmanaged' is correct for them.",
+  "phase": null,
+  "updated_at": "2026-11-30T06:52:51Z",
+  "updated_by": "session_01AFoLuKYxydjzYGjMu6EgbN"
+}

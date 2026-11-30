@@ -1,0 +1,23 @@
+{
+  "id": "IB-STOP-CHILD-REJECTED-EXCESS-EQUITY",
+  "title": "ib_paper GLD 3225 sh carried only a TP: IB rejected the bracket STOP (Error 201, not enough excess equity on same underlying); no path re-arms a stop onto a TP-only position",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "protective-order mechanics, no roadmap milestone",
+  "priority_rank": 2,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-01",
+  "note": "[2026-11-30 am:OPS, requested by 30c; paper money] EVIDENCE (journalctl ict-trader-live 14:31Z, ib_insync log): claude_desk pkg-eae04ac2806e4e24, ib_paper trade 8757 GLD BUY 3225 (about 1.07M notional at 331.48): parent 1863 MKT, child 1864 LMT SELL 345 TP, child 1865 STP SELL 326. At 14:31:19 'Error 201, reqId 1865: Order rejected - reason: YOUR ORDER IS NOT ACCEPTED. THERE IS NOT ENOUGH EXCESS EQUITY TO SUPPORT ALL THE OUTSTANDING ORDERS ON THE SAME UNDERLYING.' then 'Canceled order 1865'. /api/diag/ib_open_orders at 15:19Z shows ONLY the TP (1864, 3225, parent 1863) for GLD, no stop; alert ib_partial_stop_coverage 14:39Z (stop_qty 0.0, target_qty 3225, trade_ids [8757] = ONE journal trade, so NOT a merge of legs). The position is the single package, sized 3225 sh; alpaca_paper took 1303 sh of the same package, so the size difference is per-account equity sizing, not a size bug (ib_paper equity not read). CAUSE: IB margin rejection of the stop child, not a mechanics bug in the stop placement. GAP: rearm-ib-protective refuses when ANY order rests on the symbol (fully-naked only); attach-ib-target joins a TARGET to an existing stop; neither re-arms a STOP onto a TP-only position; and re-sending the same stop would hit the same Error 201 unless size is reduced. UNKNOWN (not read): ib_paper excess equity / buying power; whether the executor retries or alerts on a rejected child (the alert is the only signal, paper_alert_to_manager). OPTIONS (manager): (a) size IB legs so stop+TP fit excess equity, (b) on child rejection flatten or halve, (c) a re-arm path for TP-only positions (Tier 2 code). Same path serves real-money IB later. Position still unprotected at 15:19Z. 2026-11-30 15:47Z Manager Session 2026-11-30d: restart alert 15:39:32Z (deploy 5297550) shows ib_paper GLD long still 'no SL at broker' (3/4 SL+TP); other books SL+TP complete; prop breakout_2/velotrade_1 not broker-readable from the trader (expected: phone/VM executor path). Disposition: known, operator popup 'Leave it (Recommended)' stands; no action. Thursday planning item.",
+  "phase": "build",
+  "updated_at": "2026-11-30T15:47:14Z",
+  "updated_by": "session_01AFoLuLFToSontp1odcp4oB"
+}
