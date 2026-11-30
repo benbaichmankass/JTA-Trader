@@ -1,0 +1,180 @@
+{
+  "unit": "RQ-20261119-b9d0-02",
+  "rule_id": "RULE-RQ20261119-b9d0-02-ENTRY-SERVED-FWD",
+  "model_id": "ml-decision-entry-v1r20261115",
+  "artifact": "ml/served/ml_decision_entry_v1r20261115/model.json",
+  "artifact_still_served": false,
+  "end": "2026-11-28",
+  "holdout_claim": {
+    "model_id": "ml-decision-entry-v1r20261115",
+    "family": "ENTRY",
+    "start": "2026-10-24",
+    "end": "2026-11-28",
+    "train_end": "2026-10-23",
+    "unit": "RQ-20261119-b9d0-02",
+    "reader": "ml_entry_served_forward",
+    "read_at": "2026-11-30T02:46:11Z",
+    "backfilled": false,
+    "symbols": [
+      "ADAUSDT",
+      "BTCUSDT",
+      "ETHUSDT",
+      "SOLUSDT",
+      "XRPUSDT"
+    ],
+    "variants_on_window": 35,
+    "n_tries": 19,
+    "bar": {
+      "n_tries": 19,
+      "alpha_one_sided": 0.001332,
+      "ci_level": 0.997337,
+      "ci_z": 3.0041,
+      "ci_lo_percentile": 0.1332,
+      "point_t_min": 1.878,
+      "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+    },
+    "next_bar": {
+      "n_tries": 20,
+      "alpha_one_sided": 0.001265,
+      "ci_level": 0.99747,
+      "ci_z": 3.0197,
+      "ci_lo_percentile": 0.1265,
+      "point_t_min": 1.9007,
+      "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+    }
+  },
+  "universe": 60,
+  "symbols_with_window_data": 60,
+  "traded_symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "SOLUSDT"
+  ],
+  "window_rows": 10290,
+  "window_last_ts": "2026-11-27 23:00:00+00:00",
+  "windows": {
+    "A": [
+      "2026-10-24 00:00:00+00:00",
+      "2026-11-01 00:00:00+00:00"
+    ],
+    "SEL": [
+      "2026-11-01 00:00:00+00:00",
+      "2026-11-15 00:00:00+00:00"
+    ],
+    "B": [
+      "2026-11-15 00:00:00+00:00",
+      "2026-11-29 00:00:00+00:00"
+    ]
+  },
+  "fetch_days": {
+    "ADAUSDT": 59,
+    "BTCUSDT": 59,
+    "ETHUSDT": 59,
+    "XRPUSDT": 59,
+    "SOLUSDT": 59
+  },
+  "reads": {
+    "served": {
+      "fresh": {
+        "n": 46,
+        "bars": 22,
+        "mean_net_r": -0.3014,
+        "sum_net_r": -13.863,
+        "ci95": [
+          -0.6433,
+          0.1257
+        ]
+      },
+      "A": {
+        "n": 18,
+        "bars": 8,
+        "mean_net_r": -0.3715,
+        "sum_net_r": -6.686,
+        "ci95": [
+          -0.7948,
+          0.2847
+        ]
+      },
+      "B": {
+        "n": 28,
+        "bars": 14,
+        "mean_net_r": -0.2563,
+        "sum_net_r": -7.177,
+        "ci95": [
+          -0.7293,
+          0.3974
+        ]
+      },
+      "SEL": {
+        "n": 32,
+        "bars": 15,
+        "mean_net_r": 0.0156,
+        "sum_net_r": 0.5,
+        "ci95": [
+          -0.4958,
+          0.637
+        ]
+      }
+    },
+    "frozen_v1": {
+      "fresh": {
+        "n": 61,
+        "bars": 25,
+        "mean_net_r": -0.5264,
+        "sum_net_r": -32.112,
+        "ci95": [
+          -0.8157,
+          -0.1406
+        ]
+      },
+      "A": {
+        "n": 17,
+        "bars": 9,
+        "mean_net_r": -0.3996,
+        "sum_net_r": -6.794,
+        "ci95": [
+          -0.8311,
+          0.2838
+        ]
+      },
+      "B": {
+        "n": 44,
+        "bars": 16,
+        "mean_net_r": -0.5754,
+        "sum_net_r": -25.318,
+        "ci95": [
+          -0.927,
+          -0.0431
+        ]
+      },
+      "SEL": {
+        "n": 50,
+        "bars": 20,
+        "mean_net_r": -0.0407,
+        "sum_net_r": -2.035,
+        "ci95": [
+          -0.5151,
+          0.4496
+        ]
+      }
+    }
+  },
+  "outcome": "c692-01 label fixed bracket (SL 2xATR14, TP 3xATR14, 24h), net of fee 11 + slip 3 bps + funding 1 bps/8h; DECLARED fidelity gap vs the live exit",
+  "reported_never_gating": "SEL slice (the promotion grade's selection window); frozen_v1 on the same rows",
+  "git_sha": "4ddaefe1211e8ef23dc4073a2ba6e23a4a98994c",
+  "elapsed_s": 287,
+  "read_ledger": {
+    "subject": "ml-entry",
+    "window": [
+      null,
+      null
+    ],
+    "window_basis": "window_unstated",
+    "decisive": false,
+    "read_state": "window_unstated",
+    "prior_reads": null,
+    "bar": null
+  }
+}
