@@ -550,6 +550,7 @@ def _robustness(recs: List[dict], arm: str) -> Dict[str, Any]:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    global FEATURE_COVERAGE_MIN
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rows", default="datasets-out/exit_head/1h/donchian/rows.jsonl")
     ap.add_argument("--timeframe", default="1h")
@@ -560,6 +561,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--candles-dir", default=None, help="local override: <dir>/<SYM>_<tf>.csv instead of the trainer resolver")
     ap.add_argument("--arms", default=",".join(DEFAULT_ARMS), help=f"label arms vs the champion, from {sorted(TARGETS)}; 'none' = feature arms only")
     ap.add_argument("--feature-arms", default="", help=f"feature arms vs the champion (champion target), from {sorted(FEATURE_ARMS)}")
+    ap.add_argument("--coverage-min", type=float, default=FEATURE_COVERAGE_MIN,
+                    help="minimum non-null share of a feature arm's ADDED columns on the training rows (default 0.90 = every earlier unit); "
+                         "below it the arm is could_not_look and not trained. A unit that lowers it registers the value before the run")
     ap.add_argument("--threshold-arms", default="", help=f"threshold arms vs the champion (champion target + features), from {sorted(THRESHOLD_ARMS)}")
     ap.add_argument("--unit", default=UNIT)
     ap.add_argument("--exclude-train-symbol", action="append", default=[],
@@ -587,6 +591,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _self_test()
     if not a.json_out:
         ap.error("--json is required")
+    if not 0.0 < a.coverage_min <= 1.0:
+        ap.error("--coverage-min must be in (0, 1]")
+    FEATURE_COVERAGE_MIN = a.coverage_min
     label_arms = [] if a.arms.strip().lower() == "none" else [x for x in a.arms.split(",") if x]
     unknown = [x for x in label_arms if x not in TARGETS]
     if unknown:
