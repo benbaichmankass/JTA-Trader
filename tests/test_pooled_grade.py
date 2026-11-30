@@ -5,10 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "research"))
-import pooled_grade as P  # noqa: E402
+import pooled_grade as P
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,6 +29,7 @@ def _write_family(tmp_path, seed=3, n=700):
     """Two synthetic twin dirs (committed comms/research data is deliberately NOT read: the push paths-ignore on comms/research/**
     forbids a suite reader there, tests/test_push_paths_ignore_bot_data.py). Arms differ from B by noise only, so none may pass."""
     import json
+
     import numpy as np
     rng = np.random.default_rng(seed)
     out = {}
@@ -43,9 +42,8 @@ def _write_family(tmp_path, seed=3, n=700):
         for arm in ("B", "S10T4", "S15T5", "S20T4"):
             r = base if arm == "B" else base + rng.normal(0.0, 0.05, n)
             with open(d / f"{arm}__trades.jsonl", "w") as fh:
-                for i in range(n):
-                    fh.write(json.dumps({"entry_time": times[i] + ":00+00:00", "direction": "long" if i % 2 else "short",
-                                         "net_r": float(r[i])}) + "\n")
+                fh.writelines(json.dumps({"entry_time": times[i] + ":00+00:00", "direction": "long" if i % 2 else "short",
+                                         "net_r": float(r[i])}) + "\n" for i in range(n))
         out[sym] = str(d)
     return out
 
