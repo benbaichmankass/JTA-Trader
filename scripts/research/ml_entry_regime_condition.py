@@ -100,6 +100,7 @@ def decisions(args, win_start: str, win_end: str) -> pd.DataFrame:
     tab = E.build_table(cache, E.universe())
     a, b = pd.Timestamp(win_start, tz="UTC"), pd.Timestamp(win_end, tz="UTC") + pd.Timedelta(days=1)
     win = tab[(tab.ts >= a) & (tab.ts < b)].reset_index(drop=True)
+    # provenance: predict — the served booster's regressed net R of each side (policy() thresholds at tau), not a probability
     taken = E.policy(win, models["long"].predict(win[feats]), models["short"].predict(win[feats]), tau)
     cols = E.regime_columns(cache, E.universe(), tab)       # aligned to tab rows, point-in-time
     reg = cols.assign(ts=tab["ts"].to_numpy())[["ts", "btc_ret168", "btc_dist_sma1200"]].drop_duplicates("ts")
