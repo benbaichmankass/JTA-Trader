@@ -108,6 +108,25 @@ It also does not adjust for multiplicity — a 40-cell sweep must declare its ow
 adjusted `alpha`.
 
 
+## A question over symbol twins is graded POOLED, and P(PASS) is printed at authoring (REFOCUS W3, 2026-11-30)
+
+Operator Q2 (2026-11-29, "Pooled + bootstrap"): when the same question is asked of config-exact symbol twins (ADA/XRP pullback_2h, the donchian_4h legs, ...),
+the default grading is ONE pooled population test, not one unit per symbol. `scripts/research/pooled_grade.py` pairs each member's candidate and
+baseline books by (entry_time, direction), pools the paired per-decision dR into one population, and reads its standard error from a cluster bootstrap over
+ISO weeks (same-week decisions across symbols share the market). Per-symbol means are REPORTED, never gating. It never refuses a unit: thin or diverging data
+comes back `indeterminate` with the reason. **No new gate**: P(PASS) is advice.
+
+At AUTHORING, before the unit is registered, print the advice for the population you expect:
+
+```bash
+python3 scripts/research/pooled_grade.py advice --n <expected pooled decisions> --sd <sd of the per-decision difference> --mean-bar <bar> --t-bar <bar> [--weeks <clusters>]
+```
+
+It prints P(PASS | true effect zero), P(PASS | effect at the bar), P(PASS | an assumed modest effect) and the n for 80% power, as an UPPER bound (fold majority is not
+modelled). Quote the number in the unit's `power.basis`. To grade existing twin units pooled from their committed `arms/<ARM>__trades.jsonl` files:
+`pooled_grade.py arms --base B --arms-dir ADA=<dir> --arms-dir XRP=<dir> --sidak-k <arms tried>` (the t bar becomes the two-sided Sidak z, so the best of many arms is
+not read as if it were the only one). First worked family: the D6 ceiling on the pullback_2h twins, `docs/research/pooled-regrade-pullback-2h-d6-2026-11-30.md`.
+
 ## Recurring units that cannot reach their power floor (RESEARCH-LOOP-AUDIT RC5, 2026-10-15)
 
 A RECURRING e35 unit graded `indeterminate` at `base_oos_trades` below a third of its floor
