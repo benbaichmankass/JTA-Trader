@@ -1,7 +1,7 @@
 {
- "bar": "2026-11-30T11:55:00Z",
- "bar_close": "2026-11-30T12:00:00Z",
- "built_at": "2026-11-30T12:00:47Z",
+ "bar": "2026-11-30T12:00:00Z",
+ "bar_close": "2026-11-30T12:05:00Z",
+ "built_at": "2026-11-30T12:05:42Z",
  "closed": false,
  "order_package_id": "pkg-8ac3a20711844554",
  "packet": {
@@ -74,7 +74,12 @@
    ],
    "direction": "long",
    "funding": null,
-   "news": null,
+   "news": {
+    "adjustment": -0.001847,
+    "decision": "neutral",
+    "ts": "2026-11-30T12:02:55.646014+00:00",
+    "veto": false
+   },
    "previous_review": null,
    "symbol": "XRPUSDT"
   },
@@ -84,13 +89,19 @@
      "AVAXUSDT",
      "short",
      "avax_pullback_2h",
-     0.418
+     0.499
     ],
     [
      "ADAUSDT",
      "short",
      "ada_pullback_2h_hd",
-     0.654
+     0.731
+    ],
+    [
+     "XRPUSDT",
+     "short",
+     "ml_entry",
+     -0.0198
     ],
     [
      "USO",
@@ -99,10 +110,16 @@
      -0.896
     ],
     [
+     "ETHUSDT",
+     "short",
+     "ml_entry",
+     -0.0043
+    ],
+    [
      "BTCUSDT",
      "long",
      "htf_pullback_trend_2h",
-     -0.193
+     -0.241
     ],
     [
      "SPY",
@@ -120,31 +137,31 @@
      "ETHUSDT",
      "short",
      "trend_donchian_eth",
-     0.266
-    ],
-    [
-     "ADAUSDT",
-     "short",
-     "ml_entry",
-     0.24
+     0.29
     ],
     [
      "BTCUSDT",
      "short",
      "ict_scalp_5m",
-     0.165
+     0.282
+    ],
+    [
+     "BTCUSDT",
+     "short",
+     "ml_entry",
+     -0.0001
     ],
     [
      "ETHUSDT",
      "short",
      "eth_pullback_prop_2h",
-     0.283
+     0.322
     ],
     [
      "ETHUSDT",
      "short",
      "eth_pullback_2h",
-     0.239
+     0.293
     ],
     [
      "BTCUSDT",
@@ -168,7 +185,7 @@
      "ADAUSDT",
      "short",
      "ada_pullback_2h",
-     0.593
+     0.667
     ],
     [
      "BTCUSDT",
@@ -372,7 +389,7 @@
     "tp_now": 0.958694
    },
    "htf": {
-    "adx_now": 12.52,
+    "adx_now": 12.44,
     "atr": 0.00982857,
     "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
     "bars_ohlc": [
@@ -430,42 +447,42 @@
       0.9427,
       0.9436,
       0.9354,
-      0.9354
+      0.9361
      ]
     ],
-    "last_close": 0.9354,
+    "last_close": 0.9361,
     "swings": {
      "highs": [
       {
        "bars_ago": 5,
-       "dist_atr": 1.32,
+       "dist_atr": 1.25,
        "px": 0.9484
       },
       {
        "bars_ago": 8,
-       "dist_atr": 1.49,
+       "dist_atr": 1.41,
        "px": 0.95
       },
       {
        "bars_ago": 17,
-       "dist_atr": 2.01,
+       "dist_atr": 1.94,
        "px": 0.9552
       }
      ],
      "lows": [
       {
        "bars_ago": 5,
-       "dist_atr": 0.36,
+       "dist_atr": 0.28,
        "px": 0.9389
       },
       {
        "bars_ago": 12,
-       "dist_atr": -1.5,
+       "dist_atr": -1.57,
        "px": 0.9207
       },
       {
        "bars_ago": 18,
-       "dist_atr": 0.62,
+       "dist_atr": 0.55,
        "px": 0.9415
       }
      ]
@@ -504,18 +521,18 @@
   },
   "features_at_review": {
    "atr_now_over_entry": 0.6441,
-   "bars_since_peak": 32,
-   "giveback_r": 0.9462,
-   "open_r": -0.2028,
+   "bars_since_peak": 33,
+   "giveback_r": 0.9597,
+   "open_r": -0.2163,
    "peak_r": 0.7435,
-   "r_to_stop": 0.7972,
-   "r_to_target": 1.5338
+   "r_to_stop": 0.7837,
+   "r_to_target": 1.5473
   },
   "generator": {
-   "head": "fb7efb346b",
+   "head": "986d981e58",
    "state": "current"
   },
-  "info_cutoff_at": "2026-11-30T12:00:58Z",
+  "info_cutoff_at": "2026-11-30T12:05:50Z",
   "leg": "ict_scalp_xrp_15m",
   "mechanics": {
    "evidence": "package sl 0.92420429 / tp 0.95869357 agree with every readable account",
@@ -541,10 +558,6 @@
    {
     "field": "context.funding",
     "reason": "Bybit public funding API is geo-blocked from session networks and no read-only diag route carries funding_now; needs a diag route"
-   },
-   {
-    "field": "context.news",
-    "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
    }
   ],
   "order_package_id": "pkg-8ac3a20711844554",
@@ -575,7 +588,7 @@
    "candles": "/home/ubuntu/ict-trading-bot/comms/research/RQ-20261027-8b01-01/40498212318/candles/XRPUSDT_15m_419d.csv",
    "condition_used": {
     "asked": "state",
-    "bars_held": 48,
+    "bars_held": 49,
     "mfe_floor_r": 0.7435,
     "n_comparable": 1,
     "n_per_cell": {
@@ -583,7 +596,7 @@
      "hold": 1,
      "tighten": 1
     },
-    "open_r": -0.2028,
+    "open_r": -0.2163,
     "used": "pullback"
    },
    "corpus": "comms/strategy_evidence/runs/2026-10-28/ict_scalp_xrp_15m__trades.jsonl",
@@ -691,7 +704,7 @@
     ]
    },
    "read_state": "insufficient_n",
-   "source": "comms/live_review/tables/LR-20261130T1200Z-pkg-8ac3a20711844554.json"
+   "source": "comms/live_review/tables/LR-20261130T1205Z-pkg-8ac3a20711844554.json"
   },
   "priced_options_state": "priced",
   "regime": {
@@ -703,25 +716,18 @@
    "timeframe_source": "meta",
    "trend_now": "chop"
   },
-  "review_id": "LR-20261130T1200Z-pkg-8ac3a20711844554",
+  "review_id": "LR-20261130T1205Z-pkg-8ac3a20711844554",
   "short_hold": {
-   "atr": 0.0017642857142857182,
-   "bar": "2026-11-30T11:55:00Z",
-   "bar_close": "2026-11-30T12:00:00Z",
+   "atr": 0.001721428571428572,
+   "bar": "2026-11-30T12:00:00Z",
+   "bar_close": "2026-11-30T12:05:00Z",
    "entry": 0.938,
-   "mark": 0.9361,
-   "minutes_held": 728.5,
-   "open_r_at_mark": -0.1284,
+   "mark": 0.9358,
+   "minutes_held": 733.4,
+   "open_r_at_mark": -0.1487,
    "r_unit": "risk_per_unit",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 0.9414,
-     "high": 0.9429,
-     "low": 0.9413,
-     "open": 0.9427,
-     "t": "2026-11-30T11:00:00Z"
-    },
     {
      "close": 0.9419,
      "high": 0.9421,
@@ -798,6 +804,13 @@
      "low": 0.9354,
      "open": 0.937,
      "t": "2026-11-30T11:55:00Z"
+    },
+    {
+     "close": 0.9358,
+     "high": 0.9367,
+     "low": 0.9345,
+     "open": 0.9361,
+     "t": "2026-11-30T12:00:00Z"
     }
    ],
    "risk_per_unit": 0.01479571,
@@ -805,9 +818,9 @@
   },
   "state": {
    "atr_now_over_entry": 0.6441,
-   "bars_held": 48,
-   "giveback_r": 0.9462,
-   "open_r": -0.2028,
+   "bars_held": 49,
+   "giveback_r": 0.9597,
+   "open_r": -0.2163,
    "peak_provenance": "estimated",
    "peak_r": 0.7435,
    "regime_cell_entry": null,
@@ -823,25 +836,18 @@
    }
   ]
  },
- "packet_sha": "f90b5e49827ff267a73e91ab90331e9f81f93bcef4d7815ef8f9e58bdd7a67b7",
+ "packet_sha": "f059e7dc79c11a5faf1ee2e4b2489711795b4b1586642aadb5af35dcaeb6a072",
  "short_hold": {
-  "atr": 0.0017642857142857182,
-  "bar": "2026-11-30T11:55:00Z",
-  "bar_close": "2026-11-30T12:00:00Z",
+  "atr": 0.001721428571428572,
+  "bar": "2026-11-30T12:00:00Z",
+  "bar_close": "2026-11-30T12:05:00Z",
   "entry": 0.938,
-  "mark": 0.9361,
-  "minutes_held": 728.5,
-  "open_r_at_mark": -0.1284,
+  "mark": 0.9358,
+  "minutes_held": 733.4,
+  "open_r_at_mark": -0.1487,
   "r_unit": "risk_per_unit",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 0.9414,
-    "high": 0.9429,
-    "low": 0.9413,
-    "open": 0.9427,
-    "t": "2026-11-30T11:00:00Z"
-   },
    {
     "close": 0.9419,
     "high": 0.9421,
@@ -918,6 +924,13 @@
     "low": 0.9354,
     "open": 0.937,
     "t": "2026-11-30T11:55:00Z"
+   },
+   {
+    "close": 0.9358,
+    "high": 0.9367,
+    "low": 0.9345,
+    "open": 0.9361,
+    "t": "2026-11-30T12:00:00Z"
    }
   ],
   "risk_per_unit": 0.01479571,
@@ -1041,15 +1054,15 @@
   "read_state": "insufficient_n",
   "state": {
    "atr_stop_mult": 2.518123,
-   "bars_held": 48,
+   "bars_held": 49,
    "condition": "pullback",
    "condition_asked": "state",
    "dist_to_stop_atr": null,
    "dist_to_target_atr": null,
-   "open_r": -0.2028,
+   "open_r": -0.2163,
    "peak_r": 0.7435,
    "side": "long"
   }
  },
- "table_path": "comms/live_review/tables/LR-20261130T1200Z-pkg-8ac3a20711844554.json"
+ "table_path": "comms/live_review/tables/LR-20261130T1205Z-pkg-8ac3a20711844554.json"
 }
