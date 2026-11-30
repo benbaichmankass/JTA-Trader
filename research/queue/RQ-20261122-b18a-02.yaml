@@ -69,6 +69,7 @@ run:
   commands:
   - - python3
     - scripts/research/ml_overlay_noninferior.py
+    - --legacy-v1
     - --family
     - TD:trend_donchian_eth_4h+,trend_donchian_xrp_4h+,trend_donchian_eth_prop+,trend_donchian_sol_prop+,trend_donchian_sol_4h,trend_donchian_ada_4h,trend_donchian_avax_4h,trend_donchian_xrp_adx25
     - --start
@@ -95,6 +96,7 @@ run:
     - '{out_dir}/perp'
   - - python3
     - scripts/research/ml_overlay_noninferior.py
+    - --legacy-v1
     - --family
     - TD:trend_donchian_eth_4h+,trend_donchian_xrp_4h+,trend_donchian_eth_prop+,trend_donchian_sol_prop+,trend_donchian_sol_4h,trend_donchian_ada_4h,trend_donchian_avax_4h,trend_donchian_xrp_adx25
     - --start
@@ -175,3 +177,9 @@ grading:
   reason: 'read_state not unanimously measured: [''producer_failed'']'
   rows: 1
   verdict: null
+amendments:
+- at: '2026-11-30'
+  before_any_run: true
+  by: lane ML-PRIMARY (Manager Session 2026-11-30b)
+  text:
+  - 'Behaviour-preserving: ml_overlay_noninferior.py now defaults check (c) to RULE-ML-OVERLAY-NONINFERIOR-V1-SIDAK (V1 admitted 14/100 null corpora). This unit was registered under V1 and is ungraded, so every invocation gains --legacy-v1, which restores the registered V1 p90 exactly; rule, statistic, power and decision unchanged. Record: docs/research/ml-overlay-gate-null-rate-2026-11-30.md.'

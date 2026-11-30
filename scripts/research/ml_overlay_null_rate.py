@@ -39,7 +39,7 @@ def _null_corpus(d: Path, seed: int) -> None:
         fh.write("\n".join(json.dumps(x) for x in rows) + "\n")
 
 
-def run(k: int, sidak: bool = False) -> dict:
+def run(k: int, sidak: bool = True) -> dict:
     M.SIDAK_C = sidak
     verdicts: list[str] = []
     for s in range(k):
@@ -69,9 +69,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--k", type=int, default=40)
     ap.add_argument("--out", default=None)
-    ap.add_argument("--sidak", action="store_true")
+    ap.add_argument("--legacy-v1", action="store_true", help="measure V1 (p90) instead of the default SIDAK")
     a = ap.parse_args(argv)
-    res = run(a.k, a.sidak)
+    res = run(a.k, not a.legacy_v1)
     print(json.dumps(res, indent=1))
     if a.out:
         Path(a.out).mkdir(parents=True, exist_ok=True)

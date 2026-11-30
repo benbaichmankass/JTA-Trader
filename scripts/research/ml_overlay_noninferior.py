@@ -63,9 +63,10 @@ ALPHA = 0.05
 RANDOM_PCTL = 0.90
 # RULE-ML-OVERLAY-NONINFERIOR-V1-SIDAK (2026-11-30, manager decision on ML-LINE-S3-GATE): V1's check (c) at p90 admitted 14/100 null
 # corpora (alpha 0.05; docs/research/ml-overlay-gate-null-rate-2026-11-30.md). The Sidak variant takes the p(1 - 0.10/len(GRID)) of the
-# random arm, off by default, so every registered V1 unit grades exactly as before; only units authored from now on may opt in
-# (--sidak-c). Not named V2: that label is already the holdout-confirmation verdict in main().
-SIDAK_C = False
+# random arm. DEFAULT ON (manager 2026-11-30: opt-in would be forgotten): every unit authored from now on grades under SIDAK with no
+# flag. Units registered before 2026-11-30 and still ungraded carry --legacy-v1 in their run command, which restores V1 exactly,
+# and their verdict's rule id says so. Not named V2: that label is already the holdout-confirmation verdict in main().
+SIDAK_C = True
 MIN_ACT = 0.05
 FOLDS_NEEDED = 4
 N_BOOT = 5000
@@ -1019,7 +1020,7 @@ def main(argv: list[str] | None = None) -> int:
     if "--self-test" in (sys.argv[1:] if argv is None else argv):
         return _self_test()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--sidak-c", action="store_true", help="RULE-ML-OVERLAY-NONINFERIOR-V1-SIDAK: check (c) at the Sidak-over-grid percentile")
+    ap.add_argument("--legacy-v1", action="store_true", help="grade check (c) at the registered V1 p90 (units registered before 2026-11-30); default is RULE-ML-OVERLAY-NONINFERIOR-V1-SIDAK")
     ap.add_argument("--family", action="append", required=True, help="NAME:leg+,leg,... (+ = real-money gate leg)")
     ap.add_argument("--start", required=True)
     ap.add_argument("--end", required=True)
@@ -1058,7 +1059,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     global SIDAK_C
-    SIDAK_C = bool(a.sidak_c)
+    SIDAK_C = not a.legacy_v1
     if a.cpcv_challenger:
         CPCV_CHALLENGERS.update(targets=list(dict.fromkeys(a.cpcv_challenger)),
                                 export_dir=Path(a.export_cpcv_challenger) if a.export_cpcv_challenger else None)
