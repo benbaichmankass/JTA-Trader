@@ -1,6 +1,6 @@
 id: RQ-20261129-5c15-01
 title: 'FIDELITY re-test of ict_scalp_sol_15m (MD-PROMOTE-S1-S2 live-bar promotion 2026-11-29): does the backtest reproduce what the leg did live, and is it net-positive at the cost actually paid?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 1
@@ -108,3 +108,16 @@ related:
 - comms/strategy_evidence/ict_scalp_sol_15m.json
 - comms/mandate_firings/20261129T2223Z-ict_scalp_sol_15m-promote.json
 last_dispatched_at: '2026-11-29T23:20:56+00:00'
+grading:
+  attested: RULE-RQ20261129-ICTSCALP-SOL15M-FIDELITY
+  auto: true
+  decision_rule_id: RULE-RQ20261129-ICTSCALP-SOL15M-FIDELITY
+  evidence:
+  - research/results/RQ-20261129-5c15-01/46322844618.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
