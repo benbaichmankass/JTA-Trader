@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # wiring: research/queue/RQ-20261118-abab-*.yaml (the ict_scalp_eth_15m FIDELITY re-test unit, via research-script-run.yml)
+# wiring: research/queue/RQ-20261129-5c15-01.yaml (the ict_scalp_sol_15m FIDELITY re-test unit, --rule-id names its own rule)
 """FIDELITY re-test of one ict_scalp 15m leg: does the backtest reproduce what the leg did live, and is it
 net-positive at the cost actually paid? (promotion row PI-20261117-LSFHBH4A-0007; manager spec 2026-11-18)
 
@@ -177,7 +178,7 @@ def _candles(leg: str, cfg: dict, start: str, end: str, wd: str, tag: str) -> st
     return csv
 
 
-def run(leg: str, account: str, live_start: str, cost_start: str, cost_end: str, wd: str) -> dict:
+def run(leg: str, account: str, live_start: str, cost_start: str, cost_end: str, wd: str, rule_id: str = RULE_ID) -> dict:
     import regime_debt_matrix as rdm  # noqa: PLC0415
     import live_bt_trade_join as lbj  # noqa: PLC0415
     from src.runtime.execution_costs import resolve_cost_policy  # noqa: PLC0415
@@ -210,7 +211,7 @@ def run(leg: str, account: str, live_start: str, cost_start: str, cost_end: str,
     b["window"] = {"start": cost_start, "end": cost_end}
     v = unit_verdict(a, b)
     return {"verdict": v, "read_state": "measured", "n": a["live_trades_with_r_basis"], "leg": leg, "symbol": sym,
-            "arm_a": a, "arm_b": b, "decision_rule_id": RULE_ID,
+            "arm_a": a, "arm_b": b, "decision_rule_id": rule_id,
             "action": {"pass": "live-bar promotion stands", "fail": "PROPOSE a revert to the operator (a demotion is never done here)",
                        "indeterminate": "no endorsement and no revert: numbers to the manager"}[v]}
 
@@ -257,6 +258,7 @@ def main(argv=None) -> int:
     ap.add_argument("--live-start", default="2026-07-24", help="first live closed trade of the leg on the account (soak start)")
     ap.add_argument("--cost-start", default="2025-10-04", help="the committed 365 d record's window start")
     ap.add_argument("--cost-end", default="2026-10-01")
+    ap.add_argument("--rule-id", default=RULE_ID, help="the decision rule id the calling queue unit registered (written to verdict.json)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -267,9 +269,10 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as wd:
         try:
-            res = run(a.leg, a.account, a.live_start, a.cost_start, a.cost_end, wd)
+            res = run(a.leg, a.account, a.live_start, a.cost_start, a.cost_end, wd, a.rule_id)
         except Exception as e:  # allow-silent: not silent -- recorded in verdict.json as read_state producer_failed with the exception text; noqa: BLE001
-            res = {"verdict": "not_applicable", "read_state": "producer_failed", "note": f"{type(e).__name__}: {e}", "leg": a.leg}
+            res = {"verdict": "not_applicable", "read_state": "producer_failed", "note": f"{type(e).__name__}: {e}", "leg": a.leg,
+                   "decision_rule_id": a.rule_id}
     doc = {"verdict": res["verdict"], "read_state": res["read_state"], "n": res.get("n", 0),
            "population": f"{a.leg}: live closed trades on {a.account} since {a.live_start} joined to the harness replay (arm A); "
                          f"harness re-run on {a.cost_start}..{a.cost_end} at five cost bases (arm B)",
