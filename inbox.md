@@ -459,3 +459,11 @@ The operator sent a screenshot (NinjaTrader app, Market data, ~15:59Z local view
 2. Report whether MES 12-26 shows a live price (last / bid / ask) and its timestamp.
 3. If the entitlement still does not appear after a reconnect, report exactly what NT8 shows.
 Then I queue NTBRT3 (BUY 1 LIMIT ~2% below the price -> expect WORKING -> CANCEL -> CANCELLED). Next id T070.
+
+## T070 (2026-11-30 16:06Z, Manager Session 2026-11-30d): the operator FUNDED the account — watch the balance; round trip + data now
+The operator said (~16:05Z, verbatim): "I funded the account - it might take up to 24h for the funds to show up in the account, so we still might not be able to do a full real money traded yet, but we can test the round trip and start pulling data. Let me know when the account balance updates and we can start trading real money".
+Read-only, no orders (T069 still applies first):
+1. BALANCE WATCH: check the NinjaTrader brokerage account's cash balance / buying power (Client Dashboard or NT8 Accounts tab, the live brokerage account, not Sim101) about once an hour. Report the current value now, and report again the moment it changes from its unfunded value (amount + where you read it + timestamp). Do not connect the live brokerage account for trading or place anything on it.
+2. ROUND TRIP: as soon as MES 12-26 shows a live price on the Simulation connection, report it (T069); I queue NTBRT3 on Sim101.
+3. DATA: tell me what market data NT8 can now give us for MES/MET 12-26 (L1 last/bid/ask/volume, historical minute bars via the Historical Data window) and whether the bridge can post a periodic quote snapshot to the VM; don't build anything yet, just report what is available.
+Next id T071.
