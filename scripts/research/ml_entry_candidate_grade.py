@@ -67,8 +67,16 @@ def plan(run_date: date, window_days: int = WINDOW_DAYS, confirm_days: int = CON
             "confirm_start": c.isoformat(), "confirm_end": (run_date - timedelta(days=1)).isoformat(), "confirm_days": confirm_days}
 
 
+MASK_DEAD = True   # MUST equal what ml_entry_retrain.py trains on (its build_table(..., mask_dead=True)); a mismatch grades a different feature table than the retrain's
+
+
 def _read_tab(cache: Path):
-    return E.build_table(cache, E.universe())
+    """The labelled table the candidate is refit on AND scored on. ``mask_dead=True`` (ML-ENTRY-DEAD-REF-FLAT-BARS): the zero-volume bars Binance keeps
+    publishing for delisted perps leave the cross-section, exactly as the retrain trains and as the live path (ml_decision_features._same_ts_row) drops them.
+    Before 2026-11-30 this read the UNMASKED table: the grader refit and scored on dead-bar-contaminated cross-sectional features the retrain never used,
+    which made refit_reproduces_retrain_candidate false by construction and flipped the 2026-11-29 verdict (run 46264746335: PASS unmasked -0.355 vs served
+    -0.523, FAIL masked -0.761 vs -0.703, docs/research/ml-entry-grade-mask-dead-2026-11-30.md)."""
+    return E.build_table(cache, E.universe(), mask_dead=MASK_DEAD)
 
 
 def hourly_gaps(ts) -> list:
@@ -167,7 +175,7 @@ def run(a) -> int:
           "served": {"path": str(served_path.relative_to(REPO)), "model_id": served_meta.get("model_id"),
                      "train_end_exclusive": served_meta.get("train_end_exclusive")},
           "cost_stack": "ml_decision_entry.label_symbol net R: fee 11.0 bps rt + slippage 3.0 bps + funding 1.0 bps/8h (src/runtime/execution_costs)",
-          "read_state": "error"}
+          "table_mask_dead": MASK_DEAD, "read_state": "error"}
     try:
         tab = _read_tab(Path(a.cache))
         # diagnostics for the train_end vs plan-bound gap: what the labelled table actually holds near its tail
