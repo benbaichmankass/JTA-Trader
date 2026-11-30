@@ -556,6 +556,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/claude/work/handoffs/2026-11-29-29c-to-new.md` | history | historical | — | 2026-11-29 | `dir:handoffs-record-manager-transitions / dir:record-of-a-completed-session` | — |
 | `docs/claude/work/handoffs/2026-11-30-29d-to-new.md` | history | historical | — | 2026-11-30 | `dir:handoffs-record-manager-transitions / dir:record-of-a-completed-session` | — |
 | `docs/claude/work/handoffs/2026-11-30-30a-to-new.md` | history | historical | — | 2026-11-30 | `dir:handoffs-record-manager-transitions / dir:record-of-a-completed-session` | — |
+| `docs/claude/work/handoffs/2026-11-30-30b-to-new.md` | history | historical | — | 2026-11-30 | `dir:handoffs-record-manager-transitions / dir:record-of-a-completed-session` | — |
 | `docs/claude/work/triage-2026-09-28.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/claude/workplan.md` | plan | historical | — | 2026-09-07 | `name:workplan-is-a-forward-commitment / mi159:plan-status-header:historical` | — |
 | `docs/cross-asset-regime-conviction-DESIGN.md` | architecture | unknown | — | never | `name:design-declares-a-contract / not-assessed` | — |
