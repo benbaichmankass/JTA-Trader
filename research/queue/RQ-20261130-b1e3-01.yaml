@@ -43,6 +43,10 @@ power:
   design: one_sample
   alpha: 0.05
   power: 0.8
+  feasibility:
+    source: replay
+    verdict: comms/research/RQ-20261130-b1e3-01/46428076343/verdict.json
+    basis: Same harness, same fixed 8-symbol corpus and OOS trades as the pointed run (its own measured n 2,415, the corpus b1e2-01 and f1a9-04 also read); a re-read of an in-hand corpus, nothing accrues.
   basis: 'sd 0.97 R MEASURED (f1a9-04 paired sd for feat_exh). expected_n 2,415 MEASURED as the OOS n of b1e2-01 on this exact corpus (f1a9-04: 2,403). MDE = (1.960+0.842)
     x 0.97 / sqrt(2415) = 0.0553, declared 0.055: the +0.03 bar is BELOW the 80%-power MDE, so this unit is underpowered for the bar by design, as f1a9-04 was; stated, not
     hidden. P(PASS) ADVICE ONLY (normal approx, se 0.0197; PASS needs mean >= +0.0387 since CI lower > 0 binds above +0.03): 0.21 at the f1a9-04 point effect +0.0227, 0.53
