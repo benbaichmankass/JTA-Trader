@@ -1,0 +1,144 @@
+{
+  "unit": "RQ-20261130-b1e1-01",
+  "started_at": "2026-11-30T11:59:12.587713+00:00",
+  "legs": "trend_donchian:BTCUSDT,trend_donchian_eth:ETHUSDT,trend_donchian_sol:SOLUSDT,trend_donchian:LINKUSDT,trend_donchian:BNBUSDT,trend_donchian:XRPUSDT,trend_donchian:ADAUSDT,trend_donchian:AVAXUSDT,trend_donchian:DOGEUSDT,trend_donchian:LTCUSDT,trend_donchian:DOTUSDT,trend_donchian:NEARUSDT,trend_donchian:ATOMUSDT,trend_donchian:UNIUSDT,trend_donchian:AAVEUSDT,trend_donchian:ARBUSDT,trend_donchian:OPUSDT,trend_donchian:SUIUSDT,trend_donchian:APTUSDT,trend_donchian:FILUSDT",
+  "tf": "1h",
+  "family": "donchian",
+  "required_symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "LINKUSDT",
+    "BNBUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "AVAXUSDT"
+  ],
+  "after": "2026-11-01",
+  "build_out": "datasets-out/exit_head/1h/donchian_wide_fresh_build",
+  "publish": "datasets-out/exit_head/1h/donchian_wide_fresh/rows.jsonl",
+  "published": true,
+  "round_returncode": 0,
+  "per_symbol": {
+    "BTCUSDT": {
+      "rows": 12830,
+      "trades": 395,
+      "last_bar_t": "2026-11-29T21:00:00+00:00",
+      "sources": {
+        "harness": 11654,
+        "live": 1176
+      }
+    },
+    "ETHUSDT": {
+      "rows": 23575,
+      "trades": 697,
+      "last_bar_t": "2026-11-27T14:00:00+00:00",
+      "sources": {
+        "harness": 22744,
+        "live": 831
+      }
+    },
+    "SOLUSDT": {
+      "rows": 9603,
+      "trades": 311,
+      "last_bar_t": "2026-11-27T14:00:00+00:00",
+      "sources": {
+        "harness": 9458,
+        "live": 145
+      }
+    },
+    "LINKUSDT": {
+      "rows": 11282,
+      "trades": 421,
+      "last_bar_t": "2026-11-29T08:00:00+00:00",
+      "sources": {
+        "harness": 11282
+      }
+    },
+    "BNBUSDT": {
+      "rows": 9174,
+      "trades": 395,
+      "last_bar_t": "2026-11-29T21:00:00+00:00",
+      "sources": {
+        "harness": 9174
+      }
+    },
+    "XRPUSDT": {
+      "rows": 7835,
+      "trades": 364,
+      "last_bar_t": "2026-11-23T14:00:00+00:00",
+      "sources": {
+        "harness": 7835
+      }
+    },
+    "ADAUSDT": {
+      "rows": 8850,
+      "trades": 383,
+      "last_bar_t": "2026-11-23T19:00:00+00:00",
+      "sources": {
+        "harness": 8850
+      }
+    },
+    "AVAXUSDT": {
+      "rows": 8230,
+      "trades": 366,
+      "last_bar_t": "2026-11-23T17:00:00+00:00",
+      "sources": {
+        "harness": 8230
+      }
+    }
+  },
+  "reasons": [],
+  "build_report_generated_at": "2026-11-30T12:00:34.132947+00:00",
+  "build_report": {
+    "generated_at": "2026-11-30T12:00:34.132947+00:00",
+    "tf": "1h",
+    "trades_in": 3460,
+    "skipped": {
+      "no_candles": 0,
+      "unresolvable": 128
+    },
+    "entry_alignment": "live_fill_bar_v2",
+    "skipped_at_load": {},
+    "rows_seen_at_load": 3365,
+    "rows_loaded_at_load": 3365,
+    "per_family_load": {
+      "donchian": {
+        "seen": 3365,
+        "loaded": 3365
+      }
+    },
+    "families_starved": [],
+    "holding_pays_threshold_r": 0.25,
+    "families": {
+      "donchian": {
+        "rows": 91379,
+        "trades": {
+          "harness": 3240,
+          "live": 92
+        },
+        "holding_pays_pos": 26041,
+        "holding_pays_rate": 0.285,
+        "rows_by_source": {
+          "harness": 89227,
+          "live": 2152
+        },
+        "rows_by_year": {
+          "2021": 10281,
+          "2022": 14665,
+          "2023": 15661,
+          "2024": 17643,
+          "2025": 16327,
+          "2026": 16450,
+          "2020": 352
+        }
+      }
+    }
+  },
+  "n_rows": 91379,
+  "verdict": "pass",
+  "read_state": "measured",
+  "population": "donchian 1h exit-head rows rebuilt from legs trend_donchian:BTCUSDT,trend_donchian_eth:ETHUSDT,trend_donchian_sol:SOLUSDT,trend_donchian:LINKUSDT,trend_donchian:BNBUSDT,trend_donchian:XRPUSDT,trend_donchian:ADAUSDT,trend_donchian:AVAXUSDT,trend_donchian:DOGEUSDT,trend_donchian:LTCUSDT,trend_donchian:DOTUSDT,trend_donchian:NEARUSDT,trend_donchian:ATOMUSDT,trend_donchian:UNIUSDT,trend_donchian:AAVEUSDT,trend_donchian:ARBUSDT,trend_donchian:OPUSDT,trend_donchian:SUIUSDT,trend_donchian:APTUSDT,trend_donchian:FILUSDT on the trainer's candles; required fresh symbols BTCUSDT,ETHUSDT,SOLUSDT,LINKUSDT,BNBUSDT,XRPUSDT,ADAUSDT,AVAXUSDT (last bar_t after 2026-11-01)",
+  "n": 91379,
+  "note": "PASS (measured): published datasets-out/exit_head/1h/donchian_wide_fresh/rows.jsonl"
+}
