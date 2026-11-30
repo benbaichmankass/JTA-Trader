@@ -1,0 +1,191 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261130T1200Z-pkg-72021b6e2aec4e3c",
+ "reviewed_at": "2026-11-30T12:02:39Z",
+ "order_package_id": "pkg-72021b6e2aec4e3c",
+ "trade_id": null,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-11-30T12:00:00+00:00",
+  "l0_snapshot_at": "2026-11-30T11:59:45.747058+00:00"
+ },
+ "info_cutoff_at": "2026-11-30T12:00:37Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 4,
+  "giveback_r": 0.2103,
+  "open_r": 0.2403,
+  "peak_provenance": "estimated",
+  "peak_r": 0.4506,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.14624107,
+  "tp": 0.13900714285714288
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 2,
+  "giveback_r": 0.2103,
+  "open_r": 0.2403,
+  "peak_r": 0.4506,
+  "r_to_stop": 0.7634,
+  "r_to_target": 1.4099
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_2: ADAUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-e54419e9cb354198); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; bybit_portfolio: ADAUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-e54419e9cb354198); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_2": {
+    "verdict": "match",
+    "evidence": "bybit_2: ADAUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-e54419e9cb354198); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "by_design": null
+   },
+   "bybit_portfolio": {
+    "verdict": "match",
+    "evidence": "bybit_portfolio: ADAUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-e54419e9cb354198); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "by_design": null
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 298,
+   "mean_r": -0.1074,
+   "sd_r": 1.151,
+   "worst_r": -1.2043,
+   "net": true
+  },
+  {
+   "action": "tighten",
+   "level": null,
+   "n": 298,
+   "mean_r": -0.0819,
+   "sd_r": 0.3588,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "tighten",
+   "level": null,
+   "n": 298,
+   "mean_r": -0.0368,
+   "sd_r": 0.637,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "tighten",
+   "level": null,
+   "n": 298,
+   "mean_r": -0.0874,
+   "sd_r": 0.5332,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "tighten",
+   "level": null,
+   "n": 298,
+   "mean_r": -0.1027,
+   "sd_r": 0.3584,
+   "worst_r": -2.1344,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 298,
+   "mean_r": 0.1576,
+   "sd_r": 0.0318,
+   "worst_r": 0.0158,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261130T1200Z-pkg-72021b6e2aec4e3c.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.265,
+  "worst_case_delta_r": 1.2201,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Prev forecast (LR-20261130T1002Z: target 0.139007 / invalid 0.146241, 16x1h) unresolved: neither touched, new low 0.1430, bounce to 0.1452 failed at the 0.1458 lower high, open_r 0.39->0.24. From here TP is +1.41R away vs SL -0.76R: zero-drift P(TP first)=0.35 vs break-even ~0.42 to beat banking +0.16R, and 1h is chop (ADX 18.5), 4h transitional. Table (pullback cell n=298): hold mean -0.107R worst -1.20R vs close mean +0.158R worst +0.016R, delta +0.265R (~4 SE, sd 0.0318/1.151). Peak 0.45R is estimated but corroborated by post-fill low 0.1430 (0.52R) over 3 bars; no giveback basis used. Caveats: corpus hold is extend-only, no structure SL; leg live 2.1 pct vs backtest (n=83)",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "hold_prev_grade: LR-20261130T1002Z hold forecast unresolved (no target/invalidation touch); carried as against-trade retest view",
+  "table: hold n=298 mean -0.1074 worst -1.2043; close n=298 mean +0.1576 worst +0.0158 (measured, pullback cell)",
+  "table_caveat: corpus hold is extend-only exit, does not model live structure SL; close cell conditioned on estimated peak 0.4506",
+  "since_entry_measured: bars=3 low 0.1430 high 0.1452; peak corroborated, no giveback justification used",
+  "live_vs_backtest: ml_entry BELOW_BACKTEST live_r -17.7 over 83 closed (2.1 pct) real money",
+  "book: 8 correlated open shorts incl sibling pkg-e54419e9cb354198 ADAUSDT (netted on bybit_2); this package decided alone",
+  "missing_inputs: atr_now_over_entry, vol_now, cell_entry, funding, news"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.1462 / TP 0.139, position True, matched by order_id, 1 sibling package(s) on ADAUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.1462 / TP 0.139, position True, matched by order_id, 1 sibling package(s) on ADAUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo-less reviewer)",
+ "session": "session_01AFoLuLKX8LPhHv3kAn1WSJ",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "0a911453037892759d5320ed99cf9cbbc0aa045778ed46d1fc7329d50994a467",
+ "forecast": {
+  "thesis": "Price is chopping inside 0.1430-0.1452 on the 1h after a failed bounce at the 0.1458 lower high; 4h is transitional and ADX 18.5, so TP 0.1390 at +1.4R is less likely than even before a retest toward 0.1452-0.1458; closing banks the +0.16R net that the pullback-cell table says beats holding",
+  "direction": "against_trade",
+  "target_px": 0.1452,
+  "p_target": 0.4,
+  "invalidation_px": 0.143,
+  "horizon_bars": 8,
+  "timeframe": "1h",
+  "evidence": [
+   "chart.since_entry: low 0.1430 high 0.1452 bars=3",
+   "chart.swings: lower high 0.1458",
+   "chart.htf: 4h transitional",
+   "regime: 1h chop adx 18.5",
+   "priced_options: close +0.1576 vs hold -0.1074 n=298"
+  ]
+ }
+}
