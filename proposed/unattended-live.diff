@@ -1,0 +1,180 @@
+--- orig/nt8-bridge.ps1
++++ new/nt8-bridge.ps1
+@@ -3,6 +3,8 @@
+ $base='C:\Home\Bentzi\.broker\ninja'; $q="$base\queue"; $res="$base\results.jsonl"; $seenF="$base\seen-ids.txt"; $offF="$base\acked.offset"
+ $log='C:\Home\Bentzi\.broker\nt8-bridge.log'; $flag='C:\Home\Bentzi\.broker\nt8-bridge-flag.txt'
+ $root='https://ict-bot.duckdns.org/api/bot/nt8'; $hostn=$env:COMPUTERNAME
++. 'C:\Home\Bentzi\.broker\ninja\nt8-accounts.ps1'   # allow-list + guard (config: nt8-accounts.json)
++$livePend='C:\Home\Bentzi\.broker\ninja\live-pending.jsonl'   # live-account requests pulled from the VM (read by the confirm watcher)
+ function L($m){ Add-Content $log ("{0} {1}" -f (Get-Date).ToUniversalTime().ToString('o'),$m) }
+ function Ati { try { $c=New-Object Net.Sockets.TcpClient; $r=$c.BeginConnect('127.0.0.1',36973,$null,$null); $ok=$r.AsyncWaitHandle.WaitOne(1000); $up=$ok -and $c.Connected; $c.Close(); $up } catch { $false } }
+ $mtx=New-Object Threading.Mutex($false,'Global\nt8-bridge'); if(-not $mtx.WaitOne(0)){ exit 0 }
+@@ -23,19 +25,21 @@
+     }
+     $up=Ati
+     # PULL (each poll is a heartbeat)
+-    $r=Invoke-RestMethod -Uri "$root/requests?account=Sim101&host=$hostn" -Headers @{'X-NT8-Bridge-Token'=$tok} -TimeoutSec 20
+-    foreach($rq in @($r.requests)){
++    $ls='unknown'; try{ $ls=(Get-Content -Raw 'C:\Home\Bentzi\.broker\nt8-live-state.txt').Trim() }catch{}
++    $reqs=@(); foreach($pa in (Get-AllowedAccounts)){ $r=Invoke-RestMethod -Uri "$root/requests?account=$pa&host=$hostn&live_state=$ls" -Headers @{'X-NT8-Bridge-Token'=$tok} -TimeoutSec 20; $reqs+=@($r.requests) }
++    foreach($rq in $reqs){
+       if(-not $rq -or -not $rq.id){ continue }
+       $id=[string]$rq.id
+       if($seen[$id]){ continue }
+       Add-Content $seenF $id; $seen[$id]=1          # durable BEFORE handing over
+       $acct= if($rq.account){ [string]$rq.account } else { 'Sim101' }
+       $act=([string]$rq.action).ToUpper()
+-      if($acct -ne 'Sim101' -or $act -notin 'PLACE','CANCEL','CHANGE'){
+-        $why= if($acct -ne 'Sim101'){ "account '$acct' is not Sim101" } else { "unsupported action '$act'" }
++      $why=Test-RequestAllowed $rq $acct
++      if($why){
+         Add-Content $res (@{t=(Get-Date).ToUniversalTime().ToString('o');id=$id;event='REFUSED';reason=$why} | ConvertTo-Json -Compress); L "refused $id $why"; continue
+       }
+-      ($rq | ConvertTo-Json -Compress) | Set-Content -Encoding UTF8 "$q\$id.json"; L "queued $id $act"
++      if($acct -ne 'Sim101'){ Add-Content $livePend (@{t=(Get-Date).ToUniversalTime().ToString('o');id=$id;account=$acct;action=$act;instrument=[string]$rq.instrument;side=[string]$rq.side;qty=[int]$rq.qty;type=[string]$rq.type;limit=$rq.limit;stop=$rq.stop} | ConvertTo-Json -Compress) }   # BEFORE queueing
++      ($rq | ConvertTo-Json -Compress) | Set-Content -Encoding UTF8 "$q\$id.json"; L "queued $id $acct $act"
+     }
+     Remove-Item $flag -ErrorAction SilentlyContinue
+     $back=2
+--- orig/nt8-exec.ps1
++++ new/nt8-exec.ps1
+@@ -2,13 +2,14 @@
+ # appends JSON lines to .broker\ninja\results.jsonl. Anything wrong -> .broker\nt8-exec-attention.txt. Log: .broker\nt8-exec.log
+ # Request file (JSON): {"id":"X1","action":"PLACE|CANCEL|CHANGE","account":"Sim101","instrument":"MES 12-26","side":"BUY|SELL","qty":1,
+ #   "type":"LIMIT|MARKET|STOP|STOPLIMIT","limit":0,"stop":0,"tif":"DAY","oco":"","orderid":"<defaults to id>"}  (CANCEL needs only id/orderid)
+-# SIM ONLY: any account other than Sim101 is refused. Live is never touched by this script.
++# Accounts: only those in nt8-accounts.json (Sim101 + guarded 1753042); everything else is refused and logged.
+ $base='C:\Home\Bentzi\.broker'; $q="$base\ninja\queue"; $done="$base\ninja\queue\done"; $res="$base\ninja\results.jsonl"
+ $log="$base\nt8-exec.log"; $att="$base\nt8-exec-attention.txt"
+ New-Item -ItemType Directory -Force $q,$done | Out-Null
+ function L($m){ Add-Content $log ("{0} {1}" -f (Get-Date).ToUniversalTime().ToString('o'),$m) }
+ function Res($o){ $o.t=(Get-Date).ToUniversalTime().ToString('o'); Add-Content $res ($o | ConvertTo-Json -Compress) }
+ function Attn($m){ L "ATTENTION: $m"; Add-Content $att ("{0} {1}" -f (Get-Date).ToUniversalTime().ToString('o'),$m) }
++. 'C:\Home\Bentzi\.broker\ninja\nt8-accounts.ps1'   # allow-list + guard (config: nt8-accounts.json)
+ $mtx=New-Object Threading.Mutex($false,'Global\nt8-exec'); if(-not $mtx.WaitOne(0)){ exit 0 }
+ $nt=(Get-ChildItem "$env:USERPROFILE\OneDrive" -Directory | % { Join-Path $_.FullName 'NinjaTrader 8' } | ? { Test-Path -LiteralPath $_ } | select -First 1)
+ function Ati { try { $c=New-Object Net.Sockets.TcpClient; $r=$c.BeginConnect('127.0.0.1',36973,$null,$null); $ok=$r.AsyncWaitHandle.WaitOne(1500); $up=$ok -and $c.Connected; $c.Close(); $up } catch { $false } }
+@@ -28,7 +29,8 @@
+       $j=Get-Content $rq.FullName -Raw | ConvertFrom-Json
+       $id=[string]$j.id; $oid= if($j.orderid){ [string]$j.orderid } else { $id }
+       $acct= if($j.account){ [string]$j.account } else { 'Sim101' }
+-      if($acct -ne 'Sim101'){ Attn "request ${id} refused: account '$acct' is not Sim101"; Res @{id=$id;event='REFUSED';reason='not Sim101'}; Move-Item $rq.FullName "$done\$($rq.Name)" -Force; continue }
++      $bad=Test-RequestAllowed $j $acct
++      if($bad){ Attn "request ${id} refused: $bad"; Res @{id=$id;event='REFUSED';reason=$bad}; Move-Item $rq.FullName "$done\$($rq.Name)" -Force; continue }
+       if(-not (Ati)){ Attn "request ${id} waiting: ATI 36973 not listening (nt8-ensure should restore it)"; continue }
+       $act=([string]$j.action).ToUpper()
+       switch($act){
+--- orig/nt8-ensure.ps1
++++ new/nt8-ensure.ps1
+@@ -9,9 +9,49 @@
+ function Inv($el){ $el.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+ function NtWins($ntpid){ $A::RootElement.FindAll('Children',[Windows.Automation.Condition]::TrueCondition) | ? { $_.Current.ProcessId -eq $ntpid } }
+ 
++# ---- Live connection (T075 proposal; UNTESTED, needs a supervised dry run) ----------------------------------------------
++# State goes to nt8-live-state.txt: connected | signing_in | not_connected | needs_human   (the bridge sends it as live_state=)
++# Detection: account 1753042 present in NT8's Accounts (the Control Center Accounts tab / log "Connected" line) is the signal for connected.
++# Never types a credential. On a password/code/2FA prompt: leaves the window open, writes nt8-needs-human.txt, sets needs_human;
++# the broker session (and the VM via live_state) report "SIGN-IN NEEDED: <what it asks>" to the manager.
++$liveState='C:\Home\Bentzi\.broker\nt8-live-state.txt'; $liveTry='C:\Home\Bentzi\.broker\nt8-live-lastclick.txt'
++function Set-LiveState($s,$detail){ Set-Content $liveState $s; L "live state: $s $detail" }
++function Test-LiveConnected {
++  $p=Get-Process NinjaTrader -ErrorAction SilentlyContinue | select -First 1; if(-not $p){ return $false }
++  $cc=NtWins $p.Id | ? { $_.Current.AutomationId -eq 'ControlCenter' } | select -First 1; if(-not $cc){ return $false }
++  # connected when an account row named 1753042 is exposed in the Control Center Accounts grid
++  [bool]($cc.FindAll('Descendants',(New-Object Windows.Automation.PropertyCondition($A::NameProperty,'1753042'))) | select -First 1)
++}
++function Ensure-Live {
++  if(Test-LiveConnected){ Set-LiveState 'connected' ''; Remove-Item 'C:\Home\Bentzi\.broker\nt8-needs-human.txt' -ErrorAction SilentlyContinue; return }
++  # retry the click at most every 10 min
++  if((Test-Path $liveTry) -and ((Get-Date)-(Get-Item $liveTry).LastWriteTime).TotalMinutes -lt 10){ return }
++  Set-Content $liveTry (Get-Date).ToUniversalTime().ToString('o')
++  $p=Get-Process NinjaTrader -ErrorAction SilentlyContinue | select -First 1; if(-not $p){ return }
++  $cc=NtWins $p.Id | ? { $_.Current.AutomationId -eq 'ControlCenter' } | select -First 1; if(-not $cc){ return }
++  Set-LiveState 'signing_in' 'clicking Connections > Live'
++  $m=ById $cc 'ControlCenterMenuItemConnections'; if($m){ $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep 1 }
++  $live=$cc.FindAll('Descendants',(New-Object Windows.Automation.PropertyCondition($A::NameProperty,'Live'))) | ? { $_.Current.ControlType -eq [Windows.Automation.ControlType]::MenuItem } | select -First 1
++  if($live){ Inv $live } else { Set-LiveState 'needs_human' 'Live menu item not found'; return }
++  $until=(Get-Date).AddMinutes(3)
++  while((Get-Date) -lt $until){
++    Start-Sleep 5
++    if(Test-LiveConnected){ Set-LiveState 'connected' ''; return }
++    # any sign-in / verification window: describe it, never type into it
++    $g=$A::RootElement.FindAll('Children',[Windows.Automation.Condition]::TrueCondition) | ? { $_.Current.Name -match 'Google Accounts|Sign in|Verify|Log In|Login' -and ($_.Current.ProcessId -eq $p.Id -or $_.Current.Name -match 'Google') } | select -First 1
++    if($g){
++      $asks=($g.FindAll('Descendants',(New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty,[Windows.Automation.ControlType]::Edit))) | % { $_.Current.Name } | ? { $_ }) -join ', '
++      $acct=$g.FindAll('Descendants',[Windows.Automation.Condition]::TrueCondition) | ? { $_.Current.ControlType.ProgrammaticName -eq 'ControlType.Hyperlink' -and $_.Current.Name -match '@' } | select -First 1
++      if($acct -and -not $asks){ Inv $acct; L 'live: clicked Google account in chooser'; continue }   # saved-session path, no credential
++      if($asks){ Set-Content 'C:\Home\Bentzi\.broker\nt8-needs-human.txt' ("{0} SIGN-IN NEEDED: {1} asks for: {2}" -f (Get-Date).ToUniversalTime().ToString('o'),$g.Current.Name,$asks); Set-LiveState 'needs_human' "asks for: $asks"; return }
++    }
++  }
++  Set-LiveState 'not_connected' 'timeout waiting for live connection'
++}
++
+ $mtx=New-Object Threading.Mutex($false,'Global\nt8-ensure'); if(-not $mtx.WaitOne(0)){ L 'another run active, exit'; exit 0 }
+ try {
+- if(Ati){ L 'OK: ATI 36973 listening, nothing to do'; exit 0 }
++ if(Ati){ Ensure-Live; L 'OK: ATI 36973 listening (live state: ' + (Get-Content -Raw $liveState -ErrorAction SilentlyContinue).Trim() + ')'; exit 0 }
+  $p=Get-Process NinjaTrader -ErrorAction SilentlyContinue | select -First 1
+  if(-not $p){ L 'NT8 not running: launching'; Start-Process 'C:\Program Files\NinjaTrader 8\bin\NinjaTrader.exe'; Start-Sleep 20; $p=Get-Process NinjaTrader -ErrorAction SilentlyContinue | select -First 1 }
+  if(-not $p){ L 'FAIL: NT8 did not start'; exit 1 }
+--- orig/nt8-confirm-watch.ps1
++++ new/nt8-confirm-watch.ps1
+@@ -17,7 +17,20 @@
+       }
+       if($btn){
+         $txt=($win.FindAll('Descendants',(New-Object Windows.Automation.PropertyCondition($A::ControlTypeProperty,[Windows.Automation.ControlType]::Text))) | % { $_.Current.Name } | ? { $_ -match 'to account' }) -join ' '
+-        if($txt -match '\sto account Sim101\s*$'){
++        # live account 1753042: confirm ONLY when the dialog matches a request pulled from the VM (live-pending.jsonl, written by nt8-bridge BEFORE queueing)
++        $liveOk=$false
++        if($txt -match '\sto account 1753042\s*$'){
++          $pend=@(); try{ $pend=@(Get-Content 'C:\Home\Bentzi\.broker\ninja\live-pending.jsonl' | % { $_ | ConvertFrom-Json } | ? { ((Get-Date).ToUniversalTime()-[datetime]$_.t).TotalHours -lt 24 -and $_.action -eq 'PLACE' }) }catch{}
++          foreach($pr in $pend){
++            $side= if($pr.side -match 'SELL'){ 'sell' } else { 'buy' }
++            $px= if($pr.limit -and [double]$pr.limit -ne 0){ [double]$pr.limit } else { [double]$pr.stop }
++            $pxs=$px.ToString('0.00',[Globalization.CultureInfo]::InvariantCulture)
++            if($txt -imatch [regex]::Escape($pr.instrument) -and $txt -imatch "\b$side\b" -and $txt -match "\b$($pr.qty)\b" -and ($txt -match [regex]::Escape($pxs) -or $txt -match [regex]::Escape(([string]$px)))){ $liveOk=$true; $why="matches request $($pr.id)"; break }
++          }
++          if(-not $liveOk){ L "LIVE DIALOG NOT MATCHED, left untouched: $txt"; Set-Content 'C:\Home\Bentzi\.broker\nt8-confirm-other.txt' ("{0} LIVE confirm without matching request: {1}" -f (Get-Date).ToUniversalTime().ToString('o'),$txt) }
++        }
++        if($liveOk){ $btn.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); L "CONFIRMED (1753042, $why): $txt"; Start-Sleep 1 }
++        elseif($txt -match '\sto account Sim101\s*$'){
+           $btn.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); L "CONFIRMED (Sim101): $txt"
+           Start-Sleep 1
+         } else {
+--- /dev/null
++++ new/nt8-accounts.ps1
+@@ -0,0 +1,25 @@
++# nt8-accounts.ps1 (dot-sourced by nt8-bridge.ps1 and nt8-exec.ps1): account allow-list (+ OPTIONAL per-account limits).
++# Operator decision 2026-11-30: allow-list ONLY, no instrument/qty/type limits; sizing/risk are decided VM-side. A rule object may still
++# carry instruments / max_qty / types if someone adds them later; an empty {} means no limits.
++# Config: C:\Home\Bentzi\.broker\ninja\nt8-accounts.json (edit there, not in the scripts). Missing/invalid config => Sim101 only.
++$script:AcctCfgPath='C:\Home\Bentzi\.broker\ninja\nt8-accounts.json'
++function Get-AcctCfg {
++  try { $c=Get-Content -Raw -LiteralPath $script:AcctCfgPath | ConvertFrom-Json; if($c.accounts){ return $c } } catch {}
++  return ('{"accounts":{"Sim101":{}}}' | ConvertFrom-Json)
++}
++function Get-AllowedAccounts { @((Get-AcctCfg).accounts.PSObject.Properties | % { $_.Name }) }
++# Returns $null when the request is allowed, else the refusal reason (callers log + post REFUSED).
++function Test-RequestAllowed($rq,$acct){
++  $cfg=(Get-AcctCfg).accounts
++  $rule=$cfg.PSObject.Properties | ? { $_.Name -eq $acct } | select -First 1
++  if(-not $rule){ return "account '$acct' is not in the allow-list" }
++  $r=$rule.Value; $act=([string]$rq.action).ToUpper()
++  if($act -notin 'PLACE','CANCEL','CHANGE'){ return "unsupported action '$act'" }
++  if($act -eq 'PLACE'){
++    if($r.instruments -and ($r.instruments -notcontains [string]$rq.instrument)){ return "$acct guard: instrument '$($rq.instrument)' not allowed (allowed: $($r.instruments -join ', '))" }
++    if($r.max_qty -and ([int]$rq.qty -gt [int]$r.max_qty -or [int]$rq.qty -lt 1)){ return "$acct guard: qty $($rq.qty) outside 1..$($r.max_qty)" }
++    $t=([string]$rq.type).ToUpper()
++    if($r.types -and ($r.types -notcontains $t)){ return "$acct guard: order type '$t' not allowed (allowed: $($r.types -join ', '))" }
++  }
++  return $null
++}
+--- /dev/null
++++ new/nt8-accounts.json
+@@ -0,0 +1,6 @@
++{
++  "accounts": {
++    "Sim101":  {},
++    "1753042": {}
++  }
++}
