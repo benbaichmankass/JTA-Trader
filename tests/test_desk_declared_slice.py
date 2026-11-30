@@ -44,7 +44,10 @@ def _declare(monkeypatch):
 def test_yaml_declares_the_desk_slice_and_the_leg_scope_is_all_six():
     raw = yaml.safe_load((REPO / "config/slice_allocation.yaml").read_text())
     # e4_oi_shock_1h added 2026-10-30 (E4-DEMO-LEG; bybit_1 demo mechanics test, same 0.5 budget).
-    assert raw["declared_slices"] == {"bybit_1": {"claude_desk": 0.5, "e4_oi_shock_1h": 0.5}}
+    # bybit_2 / bybit_portfolio: claude_desk_macro only (MACRO-APPROVED-ROUTED-TO-DEMO 2026-11-30, the named any-account leg).
+    assert raw["declared_slices"] == {"bybit_1": {"claude_desk": 0.5, "e4_oi_shock_1h": 0.5},
+                                      "bybit_2": {"claude_desk_macro": 1.0},
+                                      "bybit_portfolio": {"claude_desk_macro": 1.0}}
     strat = yaml.safe_load((REPO / "config/strategies.yaml").read_text())["strategies"]["claude_desk"]
     from src.config.symbol_sets import leg_symbols
     assert strat["symbols"][:6] == SIX and set(SIX) <= set(leg_symbols(strat, "bybit_1", leg="claude_desk"))
@@ -61,7 +64,9 @@ def test_yaml_declares_the_desk_slice_and_the_leg_scope_is_all_six():
 def test_loader_reads_the_real_file():
     ae.load_allocation_config(force=True)
     cfg = ae.load_allocation_config()
-    assert cfg["declared_slices"] == {"bybit_1": {"claude_desk": 0.5, "e4_oi_shock_1h": 0.5}}
+    assert cfg["declared_slices"] == {"bybit_1": {"claude_desk": 0.5, "e4_oi_shock_1h": 0.5},
+                                      "bybit_2": {"claude_desk_macro": 1.0},
+                                      "bybit_portfolio": {"claude_desk_macro": 1.0}}
 
 
 def test_desk_is_not_blocked_when_a_strategy_leg_spent_the_pooled_budget():
@@ -115,12 +120,13 @@ def test_planner_gives_the_desk_weight_one_and_does_not_dilute_the_pool():
 
 def test_non_demo_accounts_in_the_yaml_are_ignored(tmp_path, monkeypatch):
     f = tmp_path / "slice_allocation.yaml"
-    f.write_text("declared_slices:\n  bybit_1: {claude_desk: 0.5}\n  bybit_2: {claude_desk: 0.5}\n"
+    f.write_text("declared_slices:\n  bybit_1: {claude_desk: 0.5}\n  bybit_2: {claude_desk: 0.5, claude_desk_macro: 1.0}\n"
                  "  breakout_1: {claude_desk: 0.5}\n  alpaca_live: {x: 0.5}\n")
     monkeypatch.setattr(ae, "_ALLOC_CONFIG_PATH", f)
     cfg = ae.load_allocation_config(force=True)
     try:
-        assert cfg["declared_slices"] == {"bybit_1": {"claude_desk": 0.5}}
+        # only the named any-account leg survives on a non-demo account; every other leg is dropped there
+        assert cfg["declared_slices"] == {"bybit_1": {"claude_desk": 0.5}, "bybit_2": {"claude_desk_macro": 1.0}}
     finally:
         monkeypatch.undo()
         ae.load_allocation_config(force=True)

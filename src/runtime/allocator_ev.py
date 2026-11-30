@@ -181,6 +181,13 @@ DEFAULT_ALLOCATION_CONFIG: dict = {
 #: Accounts that may declare a slice. Shared runtime code changes behaviour ONLY through this demo
 #: allowlist (MD-DEMO-FLOOR-BUILD): a YAML entry for any other account is dropped with a warning.
 DECLARED_SLICE_ACCOUNTS = frozenset({"bybit_1", "alpaca_paper", "ib_paper"})
+#: The ONE named exception to the demo allowlist (row MACRO-APPROVED-ROUTED-TO-DEMO, 2026-11-30): the desk's real-money
+#: alias leg trades only rows the operator approved one by one (MACRO-REAL-MONEY-ROUTE; operator 2026-11-29 popup
+#: "Grant it, per-trade approval (Recommended)"). Without its own budget, any other leg's open slice on the symbol spends
+#: the pooled one-trade budget and the approved trade is refused `slice_budget_exhausted`. MEASURED 2026-11-30 14:54Z and
+#: 14:55Z: both approved BTC longs were refused on bybit_2 against an ml_entry short slice. It may hold a declared slice
+#: on ANY slice account. Every other leg stays limited to the demo allowlist above.
+DECLARED_SLICE_ANY_ACCOUNT_LEGS = frozenset({"claude_desk_macro"})
 _TTL_S = 300.0
 _CFG_CACHE: Optional[tuple] = None
 _LIVE_CACHE: Optional[tuple] = None
@@ -214,11 +221,16 @@ def load_allocation_config(force: bool = False) -> dict:
             for a, legs in raw["declared_slices"].items():
                 if not isinstance(legs, dict):
                     continue
-                if str(a) not in DECLARED_SLICE_ACCOUNTS:
-                    logger.warning("allocator_ev: declared_slices for %r ignored -- not a demo account %s",
-                                   a, sorted(DECLARED_SLICE_ACCOUNTS))
-                    continue
-                decl[str(a)] = {str(leg): float(b) for leg, b in legs.items() if float(b) > 0}
+                demo = str(a) in DECLARED_SLICE_ACCOUNTS
+                kept = {str(leg): float(b) for leg, b in legs.items()
+                        if float(b) > 0 and (demo or str(leg) in DECLARED_SLICE_ANY_ACCOUNT_LEGS)}
+                dropped = sorted(str(leg) for leg in legs if str(leg) not in kept)
+                if dropped:
+                    logger.warning("allocator_ev: declared_slices %r on %r ignored -- not a demo account %s and not "
+                                   "a named any-account leg %s", dropped, a, sorted(DECLARED_SLICE_ACCOUNTS),
+                                   sorted(DECLARED_SLICE_ANY_ACCOUNT_LEGS))
+                if kept:
+                    decl[str(a)] = kept
             cfg["declared_slices"] = decl
     except Exception as exc:  # noqa: BLE001
         logger.warning("allocator_ev: allocation config unreadable (%s) — pinned defaults", exc)
