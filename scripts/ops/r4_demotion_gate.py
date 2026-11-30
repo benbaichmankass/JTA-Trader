@@ -113,7 +113,15 @@ accept it (``mandate_resolver.in_repo`` requires tracked-ness in a git tree), so
 ``--apply`` stages the evidence with ``git add`` first. Dry run evaluates
 against a scratch copy of the three config files and never touches git.
 
-Exit codes: 0 ran (whether or not anything was demoted) · 2 could not run.
+Exit codes: 0 ran and looked (whether or not anything was demoted) · 2 could not run · 3 ran but COULD NOT LOOK
+(nothing judged / stale / a candidate the resolver could not decide -- the read-state says which; the workflow
+finishes its other steps, then goes red so a green run never hides a blind gate).
+
+RECORDS (R4-DEMOTION-GATE-NO-MIRROR-RECORDS, 2026-11-30): this gate is the ONLY producer of
+``comms/mandate_evidence/mirror_window/<leg>.json``. It used to write them only for a candidate and the workflow
+committed them only on a FIRE, so a candidate the resolver refused (ml_entry: sole ML incumbent) left nothing on
+main and the resolver read R-RECORD-MISSING for every leg. Now, with ``--apply`` and no demotion, it writes a record
+for EVERY Stage-2 leg plus ``runs/latest-read-state.json``, and the workflow lands them on main.
 """
 from __future__ import annotations
 
@@ -157,6 +165,8 @@ WINDOW_LABEL = f"last{mr.T3_N}"
 #: 72h: Stage-2 spans 7 legs on crypto (24/7) and equities; a fleet-wide 3-day
 #: silence is a stall, not a slow leg. A per-leg bound would silence the 1d legs.
 MAX_STALENESS_HOURS = 72
+#: Ran, but could not look (see read_state()).
+EXIT_COULD_NOT_LOOK = 3
 
 #: The Stage-2 real-money accounts, taken from the resolver so the two can
 #: never disagree about what Stage 2 is.
@@ -364,6 +374,13 @@ def mirror_window_record(dec: Dict[str, Any], source_run_rel: str, window: str,
         "min_trades": chosen.get("minTrades"),
         "r4_status": v["status"],
         "r4_detail": v["detail"],
+        # What this gate concluded from the record, and whether it could look at all
+        # (an abstain is "could not look", never "healthy"). No resolver logic reads these.
+        "gate_action": dec.get("action"),
+        "gate_abstain": dec.get("abstain"),
+        "gate_why": dec.get("why"),
+        "could_not_look": dec.get("action") == ABSTAIN,
+        "provenance": "MEASURED: /api/bot/performance/recent?n=40 (journal rows; broker fill PnL)",
         "cost_basis": ("live realized: MEASURED rows carry the broker fill PnL, so fees and "
                        "slippage are in the fill prices. totalR spans r_population rows, a "
                        "wider population than the MEASURED coverage above."),
@@ -516,7 +533,9 @@ def _scratch_root(root: Path, legs: List[str]) -> Path:
     (the T3 threshold) -- so a dry run exercises the real resolver without
     writing the repo."""
     tmp = Path(tempfile.mkdtemp(prefix="r4-demotion-dry-"))
-    rels = [mr.MANDATES_REL, mr.ACCOUNTS_REL, mr.STRATEGIES_REL]
+    # ML_PLAN_REL: the resolver's sole-incumbent guard reads it; without it a dry run
+    # refused every ML candidate as R-INCUMBENT-UNREADABLE (a dry run that could not look).
+    rels = [mr.MANDATES_REL, mr.ACCOUNTS_REL, mr.STRATEGIES_REL, mr.ML_PLAN_REL]
     for leg in legs:
         ev = f"{mr.EVIDENCE_DIR_REL}/{leg}.json"
         rels.append(ev)
@@ -540,6 +559,66 @@ def _counts(decisions: List[Dict[str, Any]]) -> Dict[str, int]:
     return c
 
 
+
+def read_state(out: Dict[str, Any]) -> Dict[str, Any]:
+    """Published read-state of one gate run (a count that reads 0 may mean "we could not look").
+
+    ``loud`` is the only thing that turns the workflow red: nothing was judged at all (every leg abstained,
+    or the payload is stale), or a candidate whose demotion evidence holds could not be DECIDED (the resolver
+    answered NEEDS-DATA). Thin or evidence-less legs among judged ones are the normal state of new legs and
+    are listed, not red."""
+    decs = out["legs"]
+    judged = [d["leg"] for d in decs if d["action"] in (DEMOTE, HOLD)]
+    blind = [{"leg": d["leg"], "account": d["account"], "why": d["abstain"]} for d in decs if d["action"] == ABSTAIN]
+    undecided = [{"leg": r["leg"], "clause": r["clause"], "detail": r["detail"]} for r in out["refused"]
+                 if r.get("verdict") == "NEEDS-DATA"]
+    fresh = out.get("freshness") or {}
+    loud_why = []
+    if decs and not judged:
+        loud_why.append("no Stage-2 leg could be judged (every leg abstained)")
+    if fresh.get("stale"):
+        loud_why.append(f"payload stale: {fresh.get('why')}")
+    if not decs:
+        loud_why.append("no Stage-2 legs were found on any roster -- the read is empty, not clean")
+    if undecided:
+        loud_why.append("a candidate could not be decided by the resolver (NEEDS-DATA): "
+                        + ", ".join(u["leg"] for u in undecided))
+    return {"state": "could_not_look" if loud_why else ("partial" if blind else "ok"),
+            "loud": bool(loud_why), "loud_why": loud_why,
+            "population": f"{len(decs)} Stage-2 roster entries on {', '.join(STAGE2_ACCOUNTS)}; "
+                          f"last {mr.T3_N} closed trades per leg (real-money, mirror fallback)",
+            "legs_total": len(decs), "legs_judged": len(judged), "judged": judged,
+            "could_not_look": blind, "undecided_candidates": undecided,
+            "generated_at": out.get("generated_at")}
+
+
+LATEST_RUN = f"{RUNS_DIR_REL}/latest-{WINDOW_LABEL}.json"
+LATEST_READ_STATE = f"{RUNS_DIR_REL}/latest-read-state.json"
+
+
+def publish_daily_records(work: Path, recent: Dict[str, Any], out: Dict[str, Any], window: str,
+                          drop_run_rel: Optional[str]) -> List[str]:
+    """Write the mirror-window record for EVERY Stage-2 leg (not only candidates) plus the run's read-state,
+    for the no-demotion case, so the resolver reads a record with its verdict instead of R-RECORD-MISSING and
+    the evidence lands on main. The run snapshot has one stable name (history is git's); the timestamped one a
+    candidate wrote for the resolver is dropped and the records re-pointed at the stable one."""
+    decs = out["legs"]
+    _write_json(work / LATEST_RUN, source_run_payload(recent, [d["leg"] for d in decs], window))
+    written = [LATEST_RUN]
+    for d in decs:
+        rec_rel = f"{mr.MIRROR_DIR_REL}/{d['leg']}.json"
+        _write_json(work / rec_rel, mirror_window_record(d, LATEST_RUN, window, out["generated_at"]))
+        written.append(rec_rel)
+    _write_json(work / LATEST_READ_STATE, out["read_state"])
+    written.append(LATEST_READ_STATE)
+    if drop_run_rel and drop_run_rel != LATEST_RUN:
+        (work / drop_run_rel).unlink(missing_ok=True)
+        if (work / ".git").exists():
+            subprocess.run(["git", "-C", str(work), "rm", "-q", "--cached", "--ignore-unmatch", "--", drop_run_rel],
+                           check=False)
+    return written
+
+
 def run(recent: Dict[str, Any], *, root: Path = REPO, window: str = WINDOW_LABEL, apply: bool,
         coverage_floor: float = COVERAGE_FLOOR, now: Optional[_dt.datetime] = None) -> Dict[str, Any]:
     now = now or _dt.datetime.now(_dt.timezone.utc)
@@ -554,9 +633,13 @@ def run(recent: Dict[str, Any], *, root: Path = REPO, window: str = WINDOW_LABEL
         "freshness": staleness(recent, now), "max_staleness_hours": MAX_STALENESS_HOURS,
         "legs": decisions, "counts": _counts(decisions),
         "no_evidence": [d["leg"] for d in decisions if d["abstain"] == "no_evidence"],
-        "demoted": [], "refused": [], "replacement_search": [], "written": [],
+        "demoted": [], "refused": [], "replacement_search": [], "written": [], "read_state": None,
     }
     if not candidates:
+        out["read_state"] = read_state(out)
+        if apply:
+            out["written"] = publish_daily_records(root, recent, out, window, None)
+            _git_add(root, out["written"])
         return out
     work = root if apply else _scratch_root(root, [d["leg"] for d in candidates])
 
@@ -594,6 +677,10 @@ def run(recent: Dict[str, Any], *, root: Path = REPO, window: str = WINDOW_LABEL
         written.append(firing_rel)
         out["demoted"].append({"leg": d["leg"], "accounts": removed,
                                "moved_back_to": sorted((res["proposal"].get("roster_add") or {}))})
+    out["read_state"] = read_state(out)
+    if apply and not out["demoted"]:
+        # Nothing fired: the records still go on main (see publish_daily_records).
+        written = publish_daily_records(work, recent, out, window, run_rel)
     if apply:
         _git_add(work, written + [mr.ACCOUNTS_REL])
     else:
@@ -620,6 +707,12 @@ def render(out: Dict[str, Any]) -> str:
     lines.append(f"  demoted: {out['demoted'] or 'none'}")
     lines.append(f"  refused by resolver: {out['refused'] or 'none'}")
     lines.append(f"  replacement search (sole incumbent, NOT demoted): {out.get('replacement_search') or 'none'}")
+    rs = out.get("read_state") or {}
+    lines.append(f"  READ-STATE: {rs.get('state')} -- judged {rs.get('legs_judged')}/{rs.get('legs_total')} "
+                 f"({rs.get('population')}); could not look: "
+                 f"{[(b['leg'], b['why']) for b in rs.get('could_not_look') or []] or 'none'}")
+    for w in rs.get("loud_why") or []:
+        lines.append(f"  ❌ COULD NOT LOOK: {w}")
     return "\n".join(lines)
 
 
@@ -669,7 +762,13 @@ def main(argv: Optional[List[str]] = None) -> int:
               f"it cannot be demoted until comms/strategy_evidence/{leg}.json is fixed",
               file=sys.stderr)
     print(json.dumps(out, indent=2, sort_keys=True, default=str) if a.json else render(out))
-    return 0
+    rs = out["read_state"]
+    for w in rs["loud_why"]:
+        print(f"::error::r4-demotion-gate could not look: {w}", file=sys.stderr)
+    if rs["state"] == "partial":
+        print(f"::warning::r4-demotion-gate judged {rs['legs_judged']}/{rs['legs_total']} Stage-2 legs; "
+              f"the rest abstained (thin/no evidence)", file=sys.stderr)
+    return EXIT_COULD_NOT_LOOK if rs["loud"] else 0
 
 
 if __name__ == "__main__":

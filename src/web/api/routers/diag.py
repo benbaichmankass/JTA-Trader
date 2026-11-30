@@ -436,6 +436,8 @@ _ML_DECISION_SHADOW_LOG = runtime_logs_dir() / "ml_decision_shadow.jsonl"
 # ML-REAL-MONEY-OVERLAY shadow scoring (src/runtime/overlay_shadow.py): one row per account per scored
 # package, annotate-only. Allowlisted in the SAME PR as its writer (the read-surface defect class above).
 _OVERLAY_SHADOW_LOG = runtime_logs_dir() / "overlay_shadow.jsonl"
+# One row per APPLIED reduce (src/runtime/overlay_shadow._record_overlay_applied), same PR as its writer.
+_OVERLAY_APPLIED_LOG = runtime_logs_dir() / "overlay_applied.jsonl"
 _TARGET_EXTENSION_SOAK_LOG = runtime_logs_dir() / "target_extension_soak.jsonl"
 # The protection RE-ASSERT soak (2026-08-23). At the default `annotate` mode
 # this is the exact row list to review before flipping PROTECTION_REASSERT_MODE
@@ -829,6 +831,7 @@ _LOG_FILES: dict[str, Path] = {
     # (ict-ml-decision-shadow.timer); ~10k rows/day. Grep a bar_close prefix for a window; /log_aggregate for counts.
     "ml_decision_shadow": _ML_DECISION_SHADOW_LOG,
     "overlay_shadow": _OVERLAY_SHADOW_LOG,
+    "overlay_applied": _OVERLAY_APPLIED_LOG,
     "target_extension_soak": _TARGET_EXTENSION_SOAK_LOG,
     "protection_reassert_soak": _PROTECTION_REASSERT_SOAK_LOG,
     "alpaca_partial_tp_replace": _ALPACA_PARTIAL_TP_LOG,

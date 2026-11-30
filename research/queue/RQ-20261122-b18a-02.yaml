@@ -1,7 +1,7 @@
 id: RQ-20261122-b18a-02
 title: 'D4 Beagle LEARNER challenger, BLIND HOLDOUT: does the monotone LightGBM arm that passed the dev screen (RQ-20261119-e8a1-03, paired +0.0013, disagree 0.23)
   beat the shipped Beagle-1 on the disjoint earlier perp window 2019-12..2020-06, paired, on the TD family?'
-status: queued
+status: done
 cadence: once
 roadmap:
 - L-ML-LIVE
@@ -69,6 +69,7 @@ run:
   commands:
   - - python3
     - scripts/research/ml_overlay_noninferior.py
+    - --legacy-v1
     - --family
     - TD:trend_donchian_eth_4h+,trend_donchian_xrp_4h+,trend_donchian_eth_prop+,trend_donchian_sol_prop+,trend_donchian_sol_4h,trend_donchian_ada_4h,trend_donchian_avax_4h,trend_donchian_xrp_adx25
     - --start
@@ -95,6 +96,7 @@ run:
     - '{out_dir}/perp'
   - - python3
     - scripts/research/ml_overlay_noninferior.py
+    - --legacy-v1
     - --family
     - TD:trend_donchian_eth_4h+,trend_donchian_xrp_4h+,trend_donchian_eth_prop+,trend_donchian_sol_prop+,trend_donchian_sol_4h,trend_donchian_ada_4h,trend_donchian_avax_4h,trend_donchian_xrp_adx25
     - --start
@@ -161,17 +163,19 @@ iteration:
 last_dispatched_at: '2026-11-22T16:22:14+00:00'
 grading:
   attested: RULE-RQ20261122-b18a-02-MLGBM-BLIND
-  auto: true
+  auto: false
   decision_rule_id: RULE-RQ20261122-b18a-02-MLGBM-BLIND
   evidence:
-  - research/results/RQ-20261122-b18a-02/45043479224.jsonl
-  graded_at: '2026-11-25'
-  grader: scripts/research/queue_grade.py
-  needs_review: true
-  owner: ML-ROADMAP-MECE
-  owner_reason: 'producer_failed: the script ran but did not grade against RULE-RQ20261122-b18a-02-MLGBM-BLIND
-    (no verdict.json; raw outputs comms/research/RQ-20261122-b18a-02/45043479224/). D4 slot owner must
-    grade by hand or fix the driver verdict emission.'
-  reason: 'read_state not unanimously measured: [''producer_failed'']'
+  - comms/research/RQ-20261122-b18a-02/45043479224/perp/verdict.json
+  graded_at: '2026-11-30'
+  grader: 'lane ML-PRIMARY (hand disposition, replaces the auto producer_failed stamp; the verdict exists in the perp/ subdir, not the run root)'
+  note: 'perp/verdict.json read_state measured: TD INDETERMINATE, n_gate 1587, CPCV checks a-e all true, fresh-window holdout n 95 < 100 registered floor. Read from the committed file only; the manager may re-check. Not a pass and not a fail.'
+  reason: TD INDETERMINATE (holdout n 95 below the 100 floor)
   rows: 1
-  verdict: null
+  verdict: indeterminate
+amendments:
+- at: '2026-11-30'
+  before_any_run: true
+  by: lane ML-PRIMARY (Manager Session 2026-11-30b)
+  text:
+  - 'Behaviour-preserving: ml_overlay_noninferior.py now defaults check (c) to RULE-ML-OVERLAY-NONINFERIOR-V1-SIDAK (V1 admitted 14/100 null corpora). This unit was registered under V1 and is ungraded, so every invocation gains --legacy-v1, which restores the registered V1 p90 exactly; rule, statistic, power and decision unchanged. Record: docs/research/ml-overlay-gate-null-rate-2026-11-30.md.'
