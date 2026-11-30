@@ -11,5 +11,14 @@ Measured 2026-11-30 by `scripts/research/ml_overlay_null_rate.py --k 100` (local
 - **What this does NOT say:** nothing here changes any graded unit; every committed overlay verdict was issued under the rule as registered.
   It says a PASS under RULE-ML-OVERLAY-NONINFERIOR-V1 carries a ~14% null false-pass rate, so a lone PASS is weaker than alpha 0.05
   implies; PASS rows already rest on holdout / multi-family replication, which this does not touch.
-- **Open decision (Tier-3 / rule change, not made here):** tighten (c) to the 95th percentile or Sidak over the grid, versus keep and
-  require holdout confirmation for every PASS. Route: manager.
+- **Decision (manager 2026-11-30, both Tier 1, neither new policy):**
+  (a) A gate PASS is a CANDIDATE; promotion needs the disjoint read (OPERATING-PLAN section 2, "A number measured only over the
+  grading window never promotes"). Check of committed rows (population: research/results rows naming RULE-ML-OVERLAY-NONINFERIOR-V1/V2,
+  2 found): 5785-01 INDETERMINATE (V1); 5785-02 TD family PASS was the holdout-window run (the harness labels the holdout verdict "-V2"),
+  so the only PASS on file already rests on a disjoint read.
+  (b) Check (c) variant `RULE-ML-OVERLAY-NONINFERIOR-V1-SIDAK` (random-arm percentile 1 - 0.10/len(GRID)), opt-in `--sidak-c`, default off:
+  registered V1 units grade as registered; only units authored from now on may opt in. Not named V2 because the harness already
+  uses "-V2" for the holdout verdict. Re-measured null false-pass rate: see the SIDAK line below.
+- **SIDAK re-measure (same 100 corpora seeds, `--sidak`):** 5 of 100 PASS, false-pass rate 0.05, ub95 0.102 (V1: 0.14, ub95 0.21). The point
+  estimate now equals alpha; the script's own bar (rate <= alpha and ub95 <= 2*alpha) reads "fail" by 0.002 on the bound, reported as is, not re-cut.
+  Net: SIDAK removes ~2/3 of V1's null false passes; it does not prove the rate is below alpha at k=100.

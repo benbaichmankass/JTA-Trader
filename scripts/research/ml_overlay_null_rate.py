@@ -39,7 +39,8 @@ def _null_corpus(d: Path, seed: int) -> None:
         fh.write("\n".join(json.dumps(x) for x in rows) + "\n")
 
 
-def run(k: int) -> dict:
+def run(k: int, sidak: bool = False) -> dict:
+    M.SIDAK_C = sidak
     verdicts: list[str] = []
     for s in range(k):
         with tempfile.TemporaryDirectory() as td:
@@ -58,7 +59,7 @@ def run(k: int) -> dict:
             cdf = sum(math.comb(k, j) * mid ** j * (1 - mid) ** (k - j) for j in range(n_pass + 1))
             lo, hi = (mid, hi) if cdf > 0.05 else (lo, mid)
         ub = hi
-    return {"rule": "RULE-ML-OVERLAY-NONINFERIOR-V1", "population": f"{k} independent null corpora (outcomes independent of features), "
+    return {"rule": "RULE-ML-OVERLAY-NONINFERIOR-V1" + ("-SIDAK" if sidak else ""), "population": f"{k} independent null corpora (outcomes independent of features), "
             f"1 leg each, gate = run_family default grid", "k": k, "n_pass": n_pass, "false_pass_rate": round(rate, 4),
             "ub95": round(ub, 4), "alpha": M.ALPHA, "verdicts": {v: verdicts.count(v) for v in sorted(set(verdicts))},
             "verdict": "pass" if ub <= 2 * M.ALPHA and rate <= M.ALPHA else "fail"}
@@ -68,8 +69,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--k", type=int, default=40)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--sidak", action="store_true")
     a = ap.parse_args(argv)
-    res = run(a.k)
+    res = run(a.k, a.sidak)
     print(json.dumps(res, indent=1))
     if a.out:
         Path(a.out).mkdir(parents=True, exist_ok=True)
