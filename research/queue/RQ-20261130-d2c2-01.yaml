@@ -1,0 +1,103 @@
+# Hand-authored 2026-11-30 by lane ML-PRIMARY (Tier 1 research) for Manager 2026-11-30a, from docs/research/research-refocus-2026-11-29.md section 6.1.
+# Rule registered before any run; the span is closed history after v1's train_end. Gates this adds or changes: none (a research read; changes no
+# config, served model, sizing or order path; a PASS only opens a Tier-3 proposal).
+# P(PASS), ADVICE ONLY (operator Q2): see power.basis.
+id: RQ-20261130-d2c2-01
+title: 'D2 REGIME CONDITIONING on the served ml_entry (frozen v1), HISTORICAL disjoint read: on 2025-10-01..2026-09-29 decisions (after v1 train_end 2025-09-22), does skipping entries AGAINST the frozen directional trend label
+  (longs in down, shorts in up) raise mean net R per decision by >= +0.02 R with a one-sided 95% day-block bootstrap bound > 0, n >= 300?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 1
+roadmap:
+- L-ML-LIVE
+kind: experiment
+origin: follow_up
+practice_precedent: 'T2, T8, M4 (docs/reference/trading-and-model-practice-principles.md): a driver found on one window is confirmed once on a fresh out-of-time
+  window under the same rule before anything is changed.'
+question: On served ml_entry (frozen v1) decisions 2025-10-01..2026-09-29, paired per decision, is mean net R of the conditioned book (counter-label entries removed, counted 0) minus
+  the take-all book >= +0.02 R with a one-sided 95% bound above 0?
+why_this_matters: ml_entry (D3) is the largest real-money ML and was negative live in November, concentrated in longs in a down market. The operator asked for the fix to
+  belong to the regime decision (D2), not to a side cut. This is the same registered test on a HISTORICAL disjoint span (operator RESEARCH-NO-WAIT-FOR-DATA 2026-11-28, no unit waits on data accrual); the frozen label is a fixed rule with no fitted parameter, defined before any run, so nothing is trained on this span. The 2026-12-01..12-21 forward unit (RQ-20261201-d2c1-01) is the second disjoint read.
+evidence_class:
+  holdout: out_of_time
+  claim: edge
+power:
+  expected_n: 9000
+  min_detectable_effect: 0.02
+  effect_units: R
+  sd: 1.2
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE: c4e2-01 measured ~33 decisions/day on the 60-perp universe, so order 10^4 over 365 days (not counted on this span); per-decision contribution sd ~0.6 R (removed share near 0.25 x trade sd 1.2), se ~0.006 R at n 9000, so the +0.02 bar is reachable at a true delta near +0.03 R. P(PASS) ADVICE ONLY, printed by the script (advice_p_pass); the label mix on the span decides the removed share.'
+  feasibility:
+    source: none
+    accrual_basis: Replays public Binance history for a closed span; nothing accrues.
+decision_rule:
+  id: RULE-RQ20261201-d2c1-01-REGIME-CONDITION
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  baseline: the take-all book of the same decisions (paired)
+  statistic: 'delta = mean over ALL decisions of (-net_r if the entry is against the label else 0); frozen label: up = btc_dist_sma1200 > 0 and btc_ret168 > 0, down = both < 0,
+    neutral otherwise (point-in-time BTC columns, ml_decision_entry.regime_columns); paired day-block bootstrap 2,000 draws, seed 20261201, one-sided 95% bound = 5th percentile.'
+  rule: 'PASS IF n >= 300 AND delta >= +0.02 R AND the 5th percentile of the bootstrap > 0 AND >= 20% of decisions carry a non-neutral label. FAIL IF n >= 300 AND delta <= 0.
+    INDETERMINATE otherwise. REPORTED, NOT GRADED: the same delta on 2026-11-01..11-26 (the selection window, never a promotion input) and by side.'
+  what_it_does_not_do: Changes no model, roster or config. A PASS is a Tier-3 proposal to condition ml_entry on the D2 label (data-backed if the record settles it); never a side cut.
+  min_n: 300
+compute: cpu_light
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 300
+  confidence: 0.3
+  basis: 'stand-in as c4e2-01: ml_entry trades real money on bybit_2 + bybit_portfolio and two prop accounts.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 10.0
+  est_minutes: 120
+  why_runner: Keyless public Binance Vision data; one booster predict over 365 days plus a second over 26 for the selection window, no fitting.
+  basis: 'ESTIMATE from c4e2-01 (26 days inside 120 min); the cd01-01 harness already replays this 365-day span (window A) on the same data path, so a longer budget is set.'
+run:
+  workflow: research-script-run.yml
+  command:
+  - python3
+  - scripts/research/ml_entry_regime_condition.py
+  - --fetch
+  - --run-date
+  - '2026-11-30'
+  - --fwd-start
+  - '2025-10-01'
+  - --fwd-end
+  - '2026-09-29'
+  - --sel-start
+  - '2026-11-01'
+  - --sel-end
+  - '2026-11-26'
+  - --cache
+  - /tmp/ml_entry_klines
+  - --model-id
+  - ENTRY-v1-d2-condition-hist
+  - --unit
+  - '{unit}'
+  - --out
+  - '{out_dir}'
+  timeout_minutes: 240
+  inputs:
+    research_unit: RQ-20261130-d2c2-01
+ml_consumer:
+  consumer: src/units/strategies/ml_entry.py
+  decision: whether ml_entry is conditioned on the D2 trend label; no change from this unit
+  legs:
+  - ml_entry
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261201-d2c1-01
+- RQ-20261112-cd01-01
+- RQ-20261129-a5f1-01
+- RQ-20261127-c4e2-01
+- docs/research/research-refocus-2026-11-29.md
+population: The served frozen ml-decision-entry-v1 decisions on 2025-10-01..2026-09-29 (after its train_end 2025-09-22) over the 60-perp universe, each joined to the frozen trend label at its decision bar.
