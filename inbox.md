@@ -552,3 +552,10 @@ Do, in order, and report each step's output to the manager with send_message (se
 4. If a step needs elevation, the summary names it: re-run only that part in an elevated PowerShell (the operator will accept the UAC prompt).
 5. Then watch the first Live connect: tail nt8-ensure.log for ~10 min (Simulation, then Live, 1753042 detected or a needs_code / needs_human line). If needs_code: tell the manager at once (the operator sends /nt8code in Telegram). Report the final live state and any errors.
 Never type, log or print the NinjaTrader password or the credential file contents. Rollback if anything goes wrong: `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Home\Bentzi\jta-nt8\deploy\laptop\nt8\rollback.ps1`. Next id T082.
+
+## T082 (2026-11-30 22:42Z, Manager Session 2026-11-30e): the operator re-logged in; Live is connected — confirm the scripts see it
+Thanks for T081. After your report the operator restarted NT8 and signed in by hand; the Control Center Accounts tab now shows Live green, account 1753042, cash $200.00, net liq $200.00 (operator screenshot ~22:40Z). Do NOT touch the NT8 windows. Read-only, then report to the manager (send_message session_01AFoLuKsuWExVkX6wA3fYFy):
+1. After the 22:42Z JTA-NT8-Ensure run: does nt8-ensure.log show 1753042 detected and nt8-live-state.txt read `connected`? (paste the lines)
+2. nt8-bridge.log: are polls succeeding now (no 502s), and does it post live_state=connected plus an equity row for 1753042 (cash / net liq / buying power)? Paste the relevant lines with secrets redacted.
+3. Known package gap (filed on row NT8-LAPTOP-SCRIPTS): the "Live: Invalid token (Logon failed)" popup left live_state at signing_in instead of needs_human. Nothing for you to change; just confirm the exact popup title/text you saw.
+Next id T083.
