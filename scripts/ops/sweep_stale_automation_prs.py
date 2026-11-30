@@ -198,9 +198,14 @@ ACTIONABLE = (REFRESH,)
 
 
 def git(*args: str, cwd: Optional[Path] = None) -> Tuple[int, str]:
+    # ⚠️ bytes in, decoded with errors="replace": a branch can carry a BINARY
+    # blob (e.g. a gzip file), and `text=True` raised UnicodeDecodeError (byte
+    # 0x8b, the gzip magic) and crashed the whole sweep 2026-11-30 03:28Z
+    # (run 46347322231). A binary blob decodes to garbage that is not JSON, so
+    # `dated_at` returns None and the path routes to `undated_payload`.
     p = subprocess.run(["git", "-C", str(cwd or REPO), *args],
-                       capture_output=True, text=True)
-    return p.returncode, p.stdout.strip()
+                       capture_output=True)
+    return p.returncode, p.stdout.decode("utf-8", errors="replace").strip()
 
 
 def _blob(ref: str, path: str, cwd: Optional[Path] = None) -> Optional[str]:
