@@ -97,9 +97,10 @@ value:
   basis: 'ESTIMATE: ml_entry real-money closes 11-16..11-24 on bybit_2 summed -5.8 R over 26 trades (journal, MEASURED in docs/research/ml-entry-review-2026-11-24.md); this
     arm targets one named cause of that loss.'
 intervention_controls:
-  hold_to_bracket: false
-  hold_to_bracket_note: a pair holds a fixed 24 h time stop with no SL/TP (hedged residual); the recipe baseline keeps its 2/3 ATR bracket. The comparison is on net R per decision
-    in the same risk unit (SL 2 x ATR14).
+  hold_to_bracket: true
+  hold_to_bracket_note: 'The arm and its matched-random-side control hold the SAME fixed exit (24 h time stop, no SL/TP): only the side differs, so the control isolates the
+    side prediction. Against the recipe baseline (2/3 ATR bracket) the pair execution itself is the change under test (target and execution are the lever, stated in the question);
+    both are in the recipe risk unit SL 2 x ATR14.'
   matched_random:
     draws: 100
     note: 'COMPUTED: the SAME entries (|pred| > tau), a random side per draw with p 0.5, 100 seeded draws per fold pooled into one control mean.'
