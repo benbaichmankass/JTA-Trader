@@ -560,11 +560,17 @@ def data_fingerprint(p: Plan, verdict: Optional[Dict[str, Any]], *, repo: Path =
             continue
         if res == out_abs or out_abs in res.parents or not (res == repo.resolve() or repo.resolve() in res.parents):
             continue
-        if res.is_file():
-            walk = [res]
-        elif res.is_dir() and res != repo.resolve():
-            walk = sorted(f for f in res.rglob("*") if f.is_file())
-        else:
+        try:
+            if res.is_file():
+                walk = [res]
+            elif res.is_dir() and res != repo.resolve():
+                walk = sorted(f for f in res.rglob("*") if f.is_file())
+            else:
+                continue
+        except OSError:
+            # An argv token that is not a path at all (e.g. a 300+ char comma list such as `--legs a:X,b:Y,...`) can exceed NAME_MAX and make stat raise
+            # ENAMETOOLONG: it is simply not an input file. Before this guard it crashed derive_record, no record landed and the collector skipped the
+            # run (RQ-20261130-b1e1-01, run 46371699854, 2026-11-30).
             continue
         for f in walk:
             if f in seen:
