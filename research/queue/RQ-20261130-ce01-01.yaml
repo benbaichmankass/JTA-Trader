@@ -1,0 +1,138 @@
+# Hand-authored 2026-11-30 by lane ML-PRIMARY (Tier 1 research) for Manager 2026-11-30b: the re-entry test of AM-V2-CF-DIRECTED as a pre-registered unit (the family's one untested lever: cross-asset state).
+# Rule registered before any run; same bars and shape as RULE-AM-HEADS-RICHER-20261124. Gates this adds or changes: none.
+id: RQ-20261130-ce01-01
+title: 'AM v2 CROSS-ASSET STATE (the family''s untested lever): does BTC market state at bar k (move since the fill, 6- and 24-bar trend, vol regime, all
+  in BTC ATR, signed by the trade''s side) raise the TARGET and INVALIDATION heads'' skill over the SAME rich heads (a9d2-01 features) by >= 1% loss, on
+  identical rows, >= 6 of 8 dev folds and positive on the claimed holdout?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 1
+roadmap:
+- L-ML-LIVE
+programme: P2
+kind: experiment
+iteration:
+  subject: ml-brackets
+  subject_kind: ml_model
+  from_result: RQ-20261125-a9d2-02
+  verdict_read: fail
+  attempt: 2
+  due_by: '2026-12-09'
+  diagnosis: 'a9d2-02 (av_tighten on RICH heads) FAILED R2/R3/R4 on dev and holdout, near-identical to the base-feature c7e3-02: own-bar context features
+    (structure, own vol regime) are not the binding constraint. AM-V2-RICHER-FEATURES'' fail_action named the cross-asset state (BTC/index return since
+    entry, breadth, funding) as the one input class not tried. One factor changed vs a9d2-01: the feature set gains the xctx block (BTC state), same rows,
+    same folds, same seed, same rule bars. Selection-rule iteration on AM-V2-STAGE-B-POLICY-ARM is independent of this unit.'
+  search: 'none: fixed feature block, fixed rule'
+  levers:
+  - features
+question: On the run-w corpus labelled with --context --cross (the a9d2-01 ctx block plus the xctx block from BTCUSDT bars of the same timeframe), do the
+  five graded heads fit with CROSS = RICH + xctx features beat the RICH heads on identical sampled rows per fold, under the richer-rule bars (dev mean delta
+  skill_vs_state >= +0.01, > 0 in >= 6 of 8 dev folds, claimed-holdout delta > 0)?
+why_this_matters: a9d2-02 showed own-bar context features move nothing for the av_tighten policy (near-identical to base), but its fail_action left the
+  cross-asset state (what the market did since entry) untested; it is the one input class a per-trade head cannot see from its own bars. A PASS makes BTC
+  state a candidate input for the target/invalidation heads (a policy unit would still have to beat a matched random control, R4). A FAIL closes the feature
+  lever for AM v2 (own-bar and BTC state both add nothing) and the programme turns to the selection rule. Funding and breadth are the named next extension,
+  not in this block.
+power:
+  expected_n: 400
+  min_detectable_effect: 0.01
+  effect_units: loss_ratio_skill
+  sd: 0.05
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE, same basis as RQ-20261123-a9d1-01: the independent unit is the entry week (~400 weeks); the comparison is PAIRED (same rows, same seed,
+    only the feature set differs), so its se is below Stage A''s across-fold se of 0.003-0.014. ESTIMATE of P(PASS), advice only: a9d2-01''s own-bar block
+    cleared +0.01 on 4 heads; BTC state is a smaller, mostly-redundant increment over a head that already sees the trade''s own vol and structure, so P(PASS)
+    ~0.10-0.15 (the bar needs >= +0.01 skill on a target AND an invalidation head, 6 of 8 folds, plus a positive holdout); ~0.01 under no increment.'
+  feasibility:
+    source: none
+    accrual_basis: Replays committed trade corpus + keyless Binance Vision bars; nothing accrues.
+evidence_class:
+  holdout: holdout_window
+  claim: edge
+ml_consumer:
+  consumer: .claude/skills/live-trade-review/SKILL.md
+  decision: target, invalidation and banking levels a live-review packet states and may move (advice-only until a class passes RULE-AM-RISK-ADJUSTED-V1)
+  legs:
+  - ml_entry
+  book: money
+baseline:
+  definition: The SAME heads on the RICH features (a9d2-01's 9 + 6 ctx columns), fit on the identical sampled rows of each fold; both graded against the
+    training fold's state-conditioned empirical rate / quantile per head.
+  net_of_cost: false
+run:
+  workflow: cf-bar-labels.yml
+  timeout_minutes: 330
+  inputs:
+    research_unit: RQ-20261130-ce01-01
+    run_id: cfbl-cross-ce01-01
+    context: 'true'
+    cross: 'true'
+    fit_feats: cross
+    fit_rich_unit: RQ-20261130-ce01-01
+decision_rule:
+  id: RULE-AM-HEADS-CROSS-20261130
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  baseline: the 9-feature heads on the same rows (same state baseline)
+  statistic: 'scripts/research/am_heads_fit.py run --feats cross on the cf-bar-labels run --context --cross: per fold, every head is fit twice on the SAME
+    sampled rows (RICH = FEATS + ctx; CROSS = RICH + xctx, 4 BTC-state columns), graded as the increment of CROSS over RICH skill_vs_state against the same
+    training-fold state baseline; 8 dev half-year folds 2022-01..2025-07 + the claimed holdout 2026-01.. (family AM-HEADS, claimed before any outcome is
+    scored).'
+  rule: 'Per head PASS iff dev mean (cross - rich) skill_vs_state >= +0.01 AND > 0 in >= 6 of 8 dev folds AND holdout delta > 0. FAIL iff dev mean delta
+    <= 0. INDETERMINATE otherwise. UNIT: PASS iff >= 1 TARGET head (q0.5, q0.9, reach_2) AND >= 1 INVALIDATION head (stop_first, dip_recovers) pass; FAIL
+    iff all five graded heads fail; else INDETERMINATE. Features, windows, params, seed, folds, purge and the 400,000-row cap are fixed now. The disjoint
+    population is the claimed 2026-01+ holdout plus every dev fold''s purged test span (rows never trained on).'
+  pass_action: Re-dump the heads with the ctx block (am_heads_fit dump, rich feature list) and author the next action-value / Stage B iteration on them;
+    nothing graduates on skill.
+  fail_action: 'Record the 6 ctx features closed on research/levers/ml-brackets.yaml; next feature lever: cross-asset state (BTC / index return since entry,
+    breadth, funding).'
+  proposal_mapping: pass -> rich heads feed the next policy unit; fail/indeterminate -> the next feature iteration authored from the per-head deltas.
+  what_it_does_not_do: Applies no head to a bracket, claims no P&L (skill is a loss ratio), changes no config or order; the ml_entry / ml_entry_eq decisions
+    are not in this corpus (rule-strategy backtest trades only).
+  min_n: 100000
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 500
+  confidence: 0.15
+  basis: 'ESTIMATE: operator-named priority (predictive two-way brackets); the value is in the policy units this unit feeds.'
+intervention_controls:
+  hold_to_bracket: true
+  hold_to_bracket_note: no intervention is applied; the control is the 9-feature heads on identical rows, both against the state-conditioned lookup
+  matched_random:
+    draws: 200
+    note: declared, NOT computed here (no policy is applied); the matched random-intervention control belongs to the policy unit under RULE-AM-RISK-ADJUSTED-V1
+      (R4).
+  best_static:
+    grid:
+    - strategy x open_r decile x bar-age bin lookup (state baseline)
+    - the 9-feature heads (BASE)
+    excludes_test_folds: true
+    note: both fit on the training fold only
+  bootstrap_group: week
+practice_precedent: one-factor feature-block increment on identical rows against the same baseline (principles M6, M13); docs/research/ml-am-heads-design-2026-11-23.md.
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 10.0
+  est_minutes: 300
+  why_runner: Re-labels the run-w corpus with --context on the cf-bar-labels matrix (keyless Binance Vision bars), then one fit job (CPU LightGBM, 2 x 8
+    heads x 9 folds on <= 400k rows each) on the merged label artifacts.
+  basis: 'ESTIMATE: a9d2-01 (same matrix, ctx block) plus one cached BTCUSDT bar fetch per shard; the fit job is unchanged (two LightGBM fits per fold).
+    Timeout 330.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- scripts/research/am_heads_fit.py
+- scripts/research/cf_bar_labels.py
+- scripts/research/cf_bar_labels_run.py
+- .github/workflows/cf-bar-labels.yml
+- AM-V2-CF-DIRECTED
+- AM-V2-RICHER-FEATURES
+- research/queue/RQ-20261124-a9d2-01.yaml
+- research/queue/RQ-20261125-a9d2-02.yaml

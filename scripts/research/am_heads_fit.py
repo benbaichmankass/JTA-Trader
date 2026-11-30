@@ -59,6 +59,8 @@ FEATS = ["open_r", "peak_r", "mae_r", "bars_since_peak", "bars_open", "range_atr
 BIN_HEADS = ("reach_1", "reach_2", "stop_first", "dip_recovers")
 CTX_FEATS = ["ctx_fav_ext_r", "ctx_adv_ext_r", "ctx_range_pos", "ctx_trend_atr", "ctx_atr_ratio", "ctx_r0_atr"]   # cf_bar_labels.CTX_KEYS, prefixed
 RICH_FEATS = FEATS + CTX_FEATS
+XCTX_FEATS = ["xctx_x_ret_fill_atr", "xctx_x_ret6_atr", "xctx_x_trend_atr", "xctx_x_atr_ratio"]   # cf_bar_labels.XCTX_KEYS, prefixed "xctx_"
+CROSS_FEATS = RICH_FEATS + XCTX_FEATS
 SEED = 20261123
 LGB = {"n_estimators": 200, "learning_rate": 0.05, "num_leaves": 31, "min_child_samples": 2000, "subsample": 0.7, "subsample_freq": 1,
        "colsample_bytree": 0.8, "reg_lambda": 5.0, "random_state": SEED, "verbose": -1, "n_jobs": 4}
@@ -97,12 +99,12 @@ def skill(loss_model: float, loss_base: float):
     return None if not loss_base else round(1.0 - loss_model / loss_base, 5)
 
 
-def load(label_dirs, jobs, tf_sec, max_trades=None, seed=SEED, rich=False):
+def load(label_dirs, jobs, tf_sec, max_trades=None, seed=SEED, rich=False, cross=False):
     """Per-row arrays + per-row trade index; trade table with entry / label_end (epoch s). Censored rows are dropped (counted).
     ``rich``: also the CTX_FEATS columns from each row's ``ctx`` block (NaN when absent or None)."""
     import lightgbm  # noqa: F401  (fail early, before the long read)
-    cols = {k: array("f") for k in (RICH_FEATS if rich else FEATS) + ["fwd_mfe_r"] + list(BIN_HEADS)}
-    n_ctx_rows = 0
+    cols = {k: array("f") for k in (CROSS_FEATS if cross else RICH_FEATS if rich else FEATS) + ["fwd_mfe_r"] + list(BIN_HEADS)}
+    n_ctx_rows = n_x_rows = 0
     tidx = array("i")
     trade_entry, trade_end, strat_ids = [], [], {}
     rng = np.random.default_rng(seed)
@@ -151,10 +153,16 @@ def load(label_dirs, jobs, tf_sec, max_trades=None, seed=SEED, rich=False):
                         for c in CTX_FEATS:
                             v = cx.get(c[4:])
                             cols[c].append(np.nan if v is None else float(v))
+                    if cross:
+                        xc = x.get("xctx") or {}
+                        n_x_rows += bool(xc) and any(v is not None for v in xc.values())
+                        for c in XCTX_FEATS:
+                            v = xc.get(c[5:])
+                            cols[c].append(np.nan if v is None else float(v))
                     tidx.append(ti)
     arr = {k: np.frombuffer(v, dtype=np.float32) for k, v in cols.items()}
     meta = {"n_files": len(files), "n_trades": n_trades, "n_rows": int(len(tidx)), "n_censored_dropped": n_cens, "n_trades_without_job": n_nojob,
-            "strategies": {v: k for k, v in strat_ids.items()}, **({"n_rows_with_ctx": n_ctx_rows} if rich else {})}
+            "strategies": {v: k for k, v in strat_ids.items()}, **({"n_rows_with_ctx": n_ctx_rows} if rich else {}), **({"n_rows_with_xctx": n_x_rows} if cross else {})}
     return arr, np.frombuffer(tidx, dtype=np.int32), np.array(trade_entry), np.array(trade_end), meta
 
 
@@ -249,7 +257,7 @@ def fit_eval(arr, tidx, train_trades, test_trades, rows_per_fold, rng, feats=Non
 
 
 def run(a) -> int:
-    if getattr(a, "feats", "base") == "rich":
+    if getattr(a, "feats", "base") in ("rich", "cross"):
         return run_rich(a)
     import pandas as pd
     import cf_bars
@@ -325,6 +333,10 @@ RICHER_RULE = {"id": "RULE-AM-HEADS-RICHER-20261124", "min_dev_mean_delta_skill"
                "graded_heads": {"target": ["q0.5", "q0.9", "reach_2"], "invalidation": ["stop_first", "dip_recovers"]}}   # = STAGE_A_RULE graded heads
 
 
+#: AM-V2-CROSS-STATE: the same grading shape and bars, applied to the increment of CROSS (rich + BTC state) over RICH on the same rows
+CROSS_RULE = {**RICHER_RULE, "id": "RULE-AM-HEADS-CROSS-20261130"}
+
+
 def richer_head_verdict(deltas: list, holdout_delta, rule: dict = RICHER_RULE) -> str:
     """Per head: PASS iff the dev mean of (rich - base) skill_vs_state >= the bar AND > 0 in >= min folds AND the holdout delta > 0;
     FAIL iff the dev mean delta <= 0; else INDETERMINATE."""
@@ -357,7 +369,11 @@ def run_rich(a) -> int:
     t0 = time.time()
     root = Path(a.corpus)
     jobs, counts = cf_bulk.load_jobs(cf_bulk.discover(root), root)
-    arr, tidx, te_, tend, meta = load(a.labels, jobs, cf_bars.TF_SECONDS, a.max_trades, rich=True)
+    cross_mode = getattr(a, "feats", "rich") == "cross"
+    # rich mode: base = FEATS vs rich = RICH_FEATS (RICHER_RULE). cross mode: base-arm = RICH_FEATS (keyed "rich") vs "cross" = CROSS_FEATS (CROSS_RULE).
+    arm_a, arm_b, feats_a, feats_b, rule = (("rich", "cross", RICH_FEATS, CROSS_FEATS, CROSS_RULE) if cross_mode
+                                            else ("base", "rich", FEATS, RICH_FEATS, RICHER_RULE))
+    arr, tidx, te_, tend, meta = load(a.labels, jobs, cf_bars.TF_SECONDS, a.max_trades, rich=True, cross=cross_mode)
     print(json.dumps({k: v for k, v in meta.items() if k != "strategies"}), flush=True)
     emb = EMBARGO_DAYS * 86400.0
     ts = lambda s: pd.Timestamp(s, tz="UTC").timestamp()  # noqa: E731
@@ -365,21 +381,22 @@ def run_rich(a) -> int:
     folds = []
     for i, (lo, hi) in enumerate(zip(bounds[:-1], bounds[1:])):
         trn, tst = split(te_, tend, lo, hi, emb)
-        b = fit_eval(arr, tidx, trn, tst, a.rows_per_fold, np.random.default_rng(SEED + i), FEATS)
-        r = fit_eval(arr, tidx, trn, tst, a.rows_per_fold, np.random.default_rng(SEED + i), RICH_FEATS)
-        folds.append({"test_start": DEV_FOLDS[i], "kind": "dev", "base": b, "rich": r})
+        b = fit_eval(arr, tidx, trn, tst, a.rows_per_fold, np.random.default_rng(SEED + i), feats_a)
+        r = fit_eval(arr, tidx, trn, tst, a.rows_per_fold, np.random.default_rng(SEED + i), feats_b)
+        folds.append({"test_start": DEV_FOLDS[i], "kind": "dev", arm_a: b, arm_b: r})
         print(json.dumps({"fold": DEV_FOLDS[i], "rows": r.get("n_train_rows")}), flush=True)
     claim = None
     if not a.no_holdout:
         import holdout_lock
         end_day = pd.Timestamp(float(te_.max()), unit="s", tz="UTC").strftime("%Y-%m-%d")
-        claim = holdout_lock.claim_read("AM-HEADS-richer", HOLDOUT_START, end_day, a.unit or "am-heads-richer", a.reader,
+        claim = holdout_lock.claim_read("AM-HEADS-cross" if cross_mode else "AM-HEADS-richer", HOLDOUT_START, end_day,
+                                        a.unit or ("am-heads-cross" if cross_mode else "am-heads-richer"), a.reader,
                                         Path(a.ledger) if a.ledger else holdout_lock.LEDGER, train_end="2025-12-01", family="AM-HEADS")
         trn, tst = split(te_, tend, bounds[-1], float("inf"), emb)
         k = len(DEV_FOLDS)
         folds.append({"test_start": HOLDOUT_START, "kind": "holdout",
-                      "base": fit_eval(arr, tidx, trn, tst, a.rows_per_fold, np.random.default_rng(SEED + k), FEATS),
-                      "rich": fit_eval(arr, tidx, trn, tst, a.rows_per_fold, np.random.default_rng(SEED + k), RICH_FEATS)})
+                      arm_a: fit_eval(arr, tidx, trn, tst, a.rows_per_fold, np.random.default_rng(SEED + k), feats_a),
+                      arm_b: fit_eval(arr, tidx, trn, tst, a.rows_per_fold, np.random.default_rng(SEED + k), feats_b)})
 
     def sk(f, arm, h):
         return ((f.get(arm) or {}).get("heads") or {}).get(h, {}).get("skill_vs_state")
@@ -387,25 +404,26 @@ def run_rich(a) -> int:
     pooled, per = {}, {}
     ho = next((f for f in folds if f["kind"] == "holdout"), None)
     for h in heads:
-        dl = [sk(f, "rich", h) - sk(f, "base", h) for f in folds if f["kind"] == "dev" and sk(f, "rich", h) is not None and sk(f, "base", h) is not None]
-        hd = (sk(ho, "rich", h) - sk(ho, "base", h)) if ho and sk(ho, "rich", h) is not None and sk(ho, "base", h) is not None else None
-        rs = [sk(f, "rich", h) for f in folds if f["kind"] == "dev" and sk(f, "rich", h) is not None]
+        dl = [sk(f, arm_b, h) - sk(f, arm_a, h) for f in folds if f["kind"] == "dev" and sk(f, arm_b, h) is not None and sk(f, arm_a, h) is not None]
+        hd = (sk(ho, arm_b, h) - sk(ho, arm_a, h)) if ho and sk(ho, arm_b, h) is not None and sk(ho, arm_a, h) is not None else None
+        rs = [sk(f, arm_b, h) for f in folds if f["kind"] == "dev" and sk(f, arm_b, h) is not None]
         pooled[h] = {"dev_deltas": [round(d, 5) for d in dl], "dev_mean_delta_skill_vs_state": round(float(np.mean(dl)), 5) if dl else None,
                      "dev_folds_delta_positive": int(sum(1 for d in dl if d > 0)), "holdout_delta": None if hd is None else round(hd, 5),
                      "dev_mean_rich_skill_vs_state": round(float(np.mean(rs)), 5) if rs else None}
-        per[h] = richer_head_verdict(dl, hd)
-    graded = {h: per[h] for g in RICHER_RULE["graded_heads"].values() for h in g}
-    v = richer_verdict(per) if not a.no_holdout else "indeterminate"
-    res = {"schema": SCHEMA, "unit": a.unit, "feats_base": FEATS, "feats_rich": RICH_FEATS, "folds": folds, "pooled_dev": pooled,
-           "per_head": per, "verdict": v, "rule": RICHER_RULE, "holdout_claim": claim, "meta": {k: x for k, x in meta.items() if k != "strategies"},
+        per[h] = richer_head_verdict(dl, hd, rule)
+    graded = {h: per[h] for g in rule["graded_heads"].values() for h in g}
+    v = richer_verdict(per, rule) if not a.no_holdout else "indeterminate"
+    res = {"schema": SCHEMA, "unit": a.unit, "arms": [arm_a, arm_b], "feats_base": feats_a, "feats_rich": feats_b, "folds": folds, "pooled_dev": pooled,
+           "per_head": per, "verdict": v, "rule": rule, "holdout_claim": claim, "meta": {k: x for k, x in meta.items() if k != "strategies"},
            "corpus_jobs": counts.get("distinct_jobs"), "read_state": "measured", "provenance": "ESTIMATED", "elapsed_s": round(time.time() - t0)}
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(res, indent=1, default=str) + "\n")
     if not a.no_holdout:
-        vj = {"verdict": v, "read_state": "measured", "n": meta["n_rows"], "rule": RICHER_RULE, "per_head": graded,
-              "note": f"graded heads {graded}; increment of rich over base skill_vs_state on the same rows per fold",
-              "population": (f"{meta['n_trades']} labelled trades / {meta['n_rows']} uncensored per-bar rows ({meta.get('n_rows_with_ctx')} with ctx), "
+        vj = {"verdict": v, "read_state": "measured", "n": meta["n_rows"], "rule": rule, "per_head": graded,
+              "note": f"graded heads {graded}; increment of {arm_b} over {arm_a} skill_vs_state on the same rows per fold",
+              "population": (f"{meta['n_trades']} labelled trades / {meta['n_rows']} uncensored per-bar rows ({meta.get('n_rows_with_ctx')} with ctx"
+                             f"{', ' + str(meta.get('n_rows_with_xctx')) + ' with xctx' if cross_mode else ''}), "
                              f"8 dev half-year folds 2022-01..2026-01 + claimed holdout {HOLDOUT_START}.., purged by trade, <= {a.rows_per_fold} rows per fold"),
               "measurement": {"pooled_dev": pooled}}
         (out / "verdict.json").write_text(json.dumps(vj, indent=1, default=str) + "\n")
@@ -457,6 +475,8 @@ def dump_fold(arr, tidx, train_trades, rows_per_fold, rng, fold_id, out_dir: Pat
 
 
 def dump(a) -> int:
+    if getattr(a, "feats", "base") == "cross":
+        raise SystemExit("dump --feats cross is not built: the cross-asset block is graded by `run --feats cross` only (a dump would silently fall back to base features)")
     import pandas as pd
     import cf_bars
     import cf_bulk
@@ -561,7 +581,7 @@ def main(argv=None) -> int:
     ap.add_argument("--max-trades", type=int, default=0, help="subsample ~this many trades (dev smoke only; 0 = all)")
     ap.add_argument("--rows-per-fold", type=int, default=800_000)
     ap.add_argument("--no-holdout", action="store_true", help="dev smoke: do not claim or score the holdout")
-    ap.add_argument("--feats", choices=["base", "rich"], default="base", help="rich: run = base vs base+ctx on the same rows (RICHER_RULE); dump = fit and save the RICH heads (manifest feats = RICH_FEATS)")
+    ap.add_argument("--feats", choices=["base", "rich", "cross"], default="base", help="rich: run = base vs base+ctx on the same rows (RICHER_RULE); cross: run = rich vs rich+BTC state (CROSS_RULE, needs labels built with --context --cross); dump = fit and save the RICH heads (manifest feats = RICH_FEATS)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
