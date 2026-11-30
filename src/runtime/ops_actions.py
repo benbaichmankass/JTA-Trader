@@ -337,7 +337,7 @@ def _v_row(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
     return ({"row": row} if isinstance(row, dict) else {}), errs
 
 
-_ASK_REF_RE = re.compile(r"^([0-9a-f]{10}|(macro:)?DMB-[0-9]{8}T[0-9]{4}Z/T[0-9]{1,2})$")
+_ASK_REF_RE = re.compile(r"^([0-9a-f]{10}|(macro:)?DMB-[0-9]{8}T[0-9]{4}Z/T[0-9]{1,2}(#r[0-9]{1,2})?)$")
 
 
 def _v_macro_approval(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
@@ -347,7 +347,7 @@ def _v_macro_approval(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
     errs = [f"unknown param {k}" for k in p if k not in ("ask", "choice", "channel")]
     ask = str(p.get("ask") or "").strip()
     if not _ASK_REF_RE.match(ask):
-        errs.append("ask: an ask token (10 hex) or a macro trade id DMB-YYYYMMDDTHHMMZ/T<n>")
+        errs.append("ask: an ask token (10 hex) or a macro trade id DMB-YYYYMMDDTHHMMZ/T<n> (re-issue: .../T<n>#r<k>)")
     choice = p.get("choice")
     if choice not in ("approve", "reject"):
         errs.append("choice: approve | reject")

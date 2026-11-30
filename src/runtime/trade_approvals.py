@@ -425,6 +425,9 @@ def render_macro(ask: Dict[str, Any]) -> str:
              f"P(TP first) judge_prior {ask.get('judge_prior')}" + (f" · expected net R {ev:+.2f}"
                                                                    if isinstance(ev, (int, float)) else ""),
              f"Accounts: {', '.join(map(str, ask.get('accounts') or [])) or '-'} (leg {ask.get('leg')})",
+             (f"🔁 RE-ISSUE r{ask.get('attempt')}: your earlier approval reached no account (every account refused "
+              "it before placement); approving again re-queues the same trade in its original entry window.")
+             if int(ask.get("attempt") or 1) > 1 else "",
              " ".join(str(ask.get("catalyst") or "").split())[:300],
              ("invalidated by: " + " ".join(str(ask.get("invalidation") or "").split())[:200])
              if ask.get("invalidation") else "",
@@ -437,15 +440,17 @@ def render_macro(ask: Dict[str, Any]) -> str:
 def offer_macro(brief: Dict[str, Any], index: int, *, accounts: Optional[list] = None,
                 expires_at: Optional[datetime] = None, leg: str = "claude_desk_macro",
                 send: Optional[Sender] = None, fallback: Callable[[str], bool] = _fallback_alert,
-                now: Optional[datetime] = None, root: Optional[Path] = None) -> Dict[str, Any]:
+                now: Optional[datetime] = None, root: Optional[Path] = None,
+                attempt: int = 1) -> Dict[str, Any]:
     """ONE Approve / Reject ask for trade ``index`` of a macro brief, for the real-money book. Idempotent per
-    (brief_id, trade). The ask expires at :func:`macro_expiry` (the entry window), capped at ``expires_at`` (the
-    hold's own expiry). Never raises."""
+    (brief_id, trade, attempt). The ask expires at :func:`macro_expiry` (the entry window), capped at ``expires_at``
+    (the hold's own expiry). ``attempt`` > 1 is a RE-ISSUE after every account refused the previous release before
+    placement (MACRO-APPROVED-ROUTED-TO-DEMO): its own ask (``T<n>#r<k>``) and its own answer. Never raises."""
     try:
         r, t = root or _root(), now or _now()
         trade = (brief.get("trades") or [])[index]
         prop = trade.get("proposal") or {}
-        tid = f"T{index + 1}"
+        tid = f"T{index + 1}" + (f"#r{int(attempt)}" if int(attempt) > 1 else "")
         key = macro_key(str(brief["brief_id"]), tid)
         exp = macro_expiry(brief, trade, cap=expires_at) or (t + timedelta(days=1))
         with _locked(r) as store:
@@ -465,7 +470,7 @@ def offer_macro(brief: Dict[str, Any], index: int, *, accounts: Optional[list] =
                    "judge_prior": _num(trade.get("judge_prior")), "catalyst": trade.get("catalyst"),
                    "invalidation": trade.get("invalidation"), "accounts": list(accounts or []),
                    "judged_at": brief.get("judged_at"), "created_at": _iso(t), "expires_at": _iso(exp),
-                   "state": PENDING}
+                   "attempt": int(attempt), "state": PENDING}
             store["asks"][token] = ask
             store["by_review"][key] = token
         text = render_macro(ask)

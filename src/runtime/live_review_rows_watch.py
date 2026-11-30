@@ -600,9 +600,12 @@ MACRO_HELD_RERUN_S = 600
 
 
 def _macro_held() -> int:
+    """Open real-money holds + approved trades still inside their entry window (``watch``: a refusal there is
+    re-issued by the intake, MACRO-APPROVED-ROUTED-TO-DEMO, so it must keep re-running). A state written before the
+    re-issue existed (no ``watch`` key) counts as 1 so the first pass after the deploy runs."""
     try:
         st = json.loads((ROOT / "runtime_logs" / "desk" / "intake_macro_state.json").read_text())
-        return len(st.get("held") or {})
+        return len(st.get("held") or {}) + (len(st.get("watch") or []) if "watch" in st else 1)
     except (OSError, ValueError, AttributeError):
         return 0
 
