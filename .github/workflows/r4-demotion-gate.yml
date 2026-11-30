@@ -105,7 +105,7 @@ jobs:
     needs: dedupe
     if: ${{ !cancelled() && needs.dedupe.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 110   # outlasts commit-to-main's verify-merged wait (80 min); a quiet run is ~2 min of work
     env:
       WINDOW: ${{ github.event.inputs.window || 'last40' }}
       APPLY: ${{ github.event.inputs.apply || 'true' }}
@@ -353,6 +353,8 @@ jobs:
           pr-title: "chore(r4): daily mirror-window records (auto)"
           pr-body: "Automated r4-demotion-gate evidence records for every Stage-2 leg. Data only; auto-merge."
           branch-prefix: automation/r4-mirror-records
+          # A green run must mean the records are ON MAIN, not that a PR exists (tests/test_commit_to_main_callers.py).
+          verify-merged: "true"
 
       # A green run must never hide a gate that could not look (CLAUDE.md: a count that reads 0 may
       # mean "we could not look"). Last, so every other step has already run.
