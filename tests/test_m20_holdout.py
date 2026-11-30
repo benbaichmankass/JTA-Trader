@@ -162,3 +162,15 @@ def test_confirmation_states():
     assert leg_confirmation(2, [{"holdout_verdict": "holdout_fail"}, {"holdout_verdict": "holdout_pass"}]) == "confirmed"
     assert leg_confirmation(1, [{"holdout_verdict": "holdout_fail"}]) == "not_replicated"
     assert leg_confirmation(1, [{"holdout_verdict": "holdout_underpowered"}]) == "underpowered"
+
+
+def test_open_ended_last_fold_is_capped_in_discovery_never_crashes():
+    """The sweep's last fold is ("2026", "2026-01-01", None): clip_fold must read None as "to the cap", not slice it
+    (the 2026-11-29 mgc_trend_1h crash: TypeError 'NoneType' object is not subscriptable)."""
+    g = HoldoutGuard()
+    g.begin("2026-06-01")
+    assert g.clip_fold("2026-01-01", None) == ("2026-01-01", g.cap)  # open end -> the cap, never past it
+    assert g.clip_fold("2026-06-01", None) is None  # wholly inside the held-back span
+    assert g.clip_fold("2025-01-01", "2026-01-01") == ("2025-01-01", "2026-01-01")
+    off = HoldoutGuard()
+    assert off.clip_fold("2026-01-01", None) == ("2026-01-01", None)  # no holdout: untouched

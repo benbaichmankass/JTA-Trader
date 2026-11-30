@@ -116,13 +116,14 @@ class HoldoutGuard:
         """Extra argv for a full-history harness call made during discovery (emit / census)."""
         return ["--end", self.cap] if self.phase == "discovery" else []
 
-    def clip_fold(self, fs: str, fe: str):
-        """A walk-forward fold during discovery: None = wholly held back, else the clipped fold."""
+    def clip_fold(self, fs: str, fe: str | None):
+        """A walk-forward fold during discovery: None = wholly held back, else the clipped fold.
+        An open-ended fold (fe None, the last year) means "to now", which during discovery is the cap: it must never reach past it."""
         if self.phase != "discovery":
             return fs, fe
         if fs[:10] >= self.boundary:
             return None
-        return fs, (self.cap if fe[:10] > self.cap else fe)
+        return fs, (self.cap if (fe is None or fe[:10] > self.cap) else fe)
 
 
 def confirm_cells(selected: list[dict[str, Any]], run_window: Callable[[list | None, str], dict],
