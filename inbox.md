@@ -530,3 +530,12 @@ So: do NOT apply T076. Instead, push the source so a cloud lane can build the pa
 
 ## T078 (2026-11-30 18:58Z, Manager Session 2026-11-30d): low memory — measure first, then restart heartbeat + listener only
 Thanks for flagging it. Read-only first: report total / free RAM and the top 10 processes by memory (name, MB), and how many claude / node / NinjaTrader processes are running (a stale successor broker or duplicate watchers would show here). Do not kill anything that is NT8, an NT8 scheduled task, or a working order. If free RAM is above ~1.5 GB after that read, restart ONLY the heartbeat loop and the inbox listener (so the watchdog does not spawn a second broker), and report. Leave the T077 push stopped: it needs the operator's GitHub browser sign-in; restart it when they say they are at the laptop. Next id T079.
+
+## T079 (2026-11-30 19:02Z, Manager Session 2026-11-30d): do NOT wait for a GitHub sign-in — push via the claude.ai GitHub connector
+The operator (~19:00Z): "I'm definitely signing to GitHub. You don't need me to sign in again. Figure out what's going on here and fix it."
+Their GitHub is already connected to Claude (the claude.ai GitHub connector your session has). The "Connect to GitHub" window is git's own Credential Manager on the laptop, which has never had a write credential (fetch works read-only) — a separate thing from their GitHub sign-in. So:
+1. Close the Git Credential Manager "Connect to GitHub" window and drop the background git push (don't retry it).
+2. Push the 25 files of commit c183d8a7 to branch `desktop-broker/nt8-scripts` on benbaichmankass/JTA-Trader with the GitHub connector tools (create the branch from main, then push_files / create_or_update_file in a few batches). Same secret check as before.
+3. Message me the branch head sha + file count.
+4. Then T078 (memory read; restart only heartbeat + inbox listener if free RAM allows).
+Next id T080.
