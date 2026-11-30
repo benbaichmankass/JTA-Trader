@@ -332,7 +332,7 @@ CADENCE_REGISTRY: dict[str, dict] = {
     "schedule-keeper.yml": {"receipt": None, "why": "no in-repo trace by design: it reads the Actions API and dispatches; it also fires on every push to main, so its own cron is only the night-time floor (W6-OPS-R 2026-09-27)"},
     "exit-cell-mandate.yml": {"receipt": None, "why": "writes to git ONLY on a FIRE (a held PR on an automation/ branch) or a NEEDS-DATA row that no open row already names; a quiet run commits nothing by design, so no receipt path exists -- a dead run is caught by claude-run-failure-alert"},
     "work-store-export.yml": {"receipt": None, "why": "commits ONLY when the work store differs from the exported files (AM-OPS-9, 2026-11-19); a day with no store writes commits nothing, so no unconditional receipt path exists -- a dead run is caught by claude-run-failure-alert"},
-    "r4-demotion-gate.yml": {"receipt": None, "why": "writes to git ONLY on a FIRE (a held PR on an automation/ branch); a quiet run commits nothing by design, so no receipt path exists -- a dead run is caught by claude-run-failure-alert"},
+    "r4-demotion-gate.yml": {"receipt": None, "why": "a quiet run lands comms/mandate_evidence/mirror_window/runs/latest-read-state.json via an auto-merge PR (2026-11-30) and a FIRE opens a held PR; the receipt is left None here because that file's mtime on a checkout is not the run time -- a dead run is caught by claude-run-failure-alert and a blind gate now turns the run red"},
     # RQ-RUN (2026-09-28): the queue's own replenisher and grader. Both commit
     # ONLY when they changed a unit (a full queue / nothing new to grade is a
     # clean no-op), so no unconditional receipt path exists; a dead scheduled
