@@ -59,3 +59,10 @@ def test_calibrated_arm_predicts_probability_and_one_class_returns_none():
 def test_unknown_recipe_arm_refused(tmp_path):
     with pytest.raises(SystemExit):
         B.main(["--rows", str(tmp_path / "r.jsonl"), "--json", str(tmp_path / "v.json"), "--recipe-arms", "nope"])
+
+
+def test_no_statement_is_swallowed_into_a_trailing_comment():
+    """Regression: a scripted edit once glued `art = {...}` onto a `# could_not_look` comment line (F821 `art` in CI)."""
+    src = Path(B.__file__).read_text(encoding="utf-8").splitlines()
+    bad = [ln for ln in src if "# could_not_look" in ln and " art = " in ln]
+    assert bad == []

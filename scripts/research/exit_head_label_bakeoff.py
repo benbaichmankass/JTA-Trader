@@ -306,7 +306,8 @@ def run_leg(strategy: str, symbol: str, rows: List[dict], arms: List[str], a, ha
                 continue   # could_not_look: the added columns are absent from these rows; never trained on NaN
             booster = train_with_features(teh, tr, feats, arm)
             if booster is None:
-                continue   # could_not_look: a calibration split was one-class            art = {"features": feats, "shape": arm_shape(arm)}
+                continue   # could_not_look: a calibration split was one-class
+            art = {"features": feats, "shape": arm_shape(arm)}
 
             def predict(vec, _b=booster):
                 # provenance: predict_proba — P(class=1) (was .predict = the class label, fixed 2026-11-18) of the binary booster for this arm's target (holding_pays-shaped)
@@ -450,7 +451,8 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
                 continue
             booster = train_with_features(teh, tr, feats, arm)
             if booster is None:
-                continue   # could_not_look: a calibration split was one-class            art = {"features": feats, "shape": arm_shape(arm)}
+                continue   # could_not_look: a calibration split was one-class
+            art = {"features": feats, "shape": arm_shape(arm)}
 
             def predict(vec, _b=booster):
                 # provenance: predict_proba — P(class=1) of the binary booster for this arm's target (as run_leg)
