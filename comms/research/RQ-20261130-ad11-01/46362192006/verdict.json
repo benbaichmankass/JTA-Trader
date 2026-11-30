@@ -1,0 +1,189 @@
+{
+ "schema": "ltr_action_trigger_s0/v1",
+ "action": "tp_pull_in",
+ "triggers": [
+  "age",
+  "vol_expansion"
+ ],
+ "options": {
+  "partial_frac": 0.5,
+  "tp_keep": 0.5,
+  "pivot_bars": 5,
+  "pivot_buffer_atr": 0.1,
+  "max_real_tp_r": 10.0,
+  "be_plus_r": 0.25,
+  "min_room_atr": 1.0
+ },
+ "computed_at": "2026-11-30T05:59:13Z",
+ "population": "346 trades priced of 361 in 4 committed Stage-0 corpora (scha_trend_long_1d, slv_trend_1h, tlt_pullback_1d, tqqq_trend_long_1d); action tp_pull_in; triggers ['age', 'vol_expansion']",
+ "excluded": {
+  "no_path_or_single_bar": 15
+ },
+ "by_leg_priced": {
+  "scha_trend_long_1d": 78,
+  "slv_trend_1h": 85,
+  "tlt_pullback_1d": 49,
+  "tqqq_trend_long_1d": 134
+ },
+ "cost_stack": "corpus rows' recorded fee + slippage + funding legs (live_review_outcomes.trade_costs)",
+ "provenance": "MEASURED",
+ "verdict": "indeterminate",
+ "read_state": "measured",
+ "n": 346,
+ "note": "SCREEN under RULE-AM-RISK-ADJUSTED-V1 (per-trade R; graduation_eligible false). tp_pull_in@age: fail (fails_R3); tp_pull_in@vol_expansion: indeterminate (lever_never_fired)",
+ "measurement": {
+  "rule": {
+   "id": "RULE-AM-RISK-ADJUSTED-V1",
+   "registered_at": "2026-10-29",
+   "doctrine": "docs/ARCHITECTURE-CANONICAL.md \u00a7 Active management, clause 4",
+   "max_r_cost_per_trade": 0.05,
+   "min_dd_cut_pct": 0.15,
+   "min_cvar5_cut_pct": 0.15,
+   "cvar_tail": 0.05,
+   "cvar_basis": "book_iso_week_of_exit",
+   "folds": 6,
+   "fold_majority": 4,
+   "fold_min_risk_cut_pct": 0.0,
+   "n_floor": 39,
+   "random_control": "required",
+   "min_control_beat_frac": 0.99375,
+   "measurement_of_record": "book_usd_sim_per_account (row BOOK-SIM-REAL-SIZER)",
+   "reported_measurements": [
+    "giveback_r_mean_p95 (peak MFE R - realised net R, per trade)",
+    "net_pnl_pct_per_account_and_book (net of the full cost stack)",
+    "net_pnl_usd_per_account_and_book (only from a book_usd_sim; never committed from a per-trade translation, and balances are never committed to this public repo)"
+   ]
+  },
+  "baseline_book": {
+   "n": 346,
+   "net_r": 84.2465,
+   "max_drawdown_r": 14.2589,
+   "cvar5_week_r": -2.472443,
+   "cvar5_trade_r": -1.909133,
+   "weeks": 275,
+   "giveback": {
+    "n_measured": 346,
+    "n_missing_mfe": 0,
+    "mean_r": 0.938926,
+    "p95_r": 2.7704
+   }
+  },
+  "candidates": {
+   "tp_pull_in@age": {
+    "verdict": "fail",
+    "label": "fails_R3",
+    "r_cost_per_trade": 0.018055,
+    "dd_cut_pct": 0.188915,
+    "cvar5_cut_pct": -0.020974,
+    "folds_held": 2,
+    "n_folds": 6,
+    "clauses": {
+     "R1_cost": true,
+     "R2_risk_cut": true,
+     "R3_folds": false,
+     "R4_control": false
+    },
+    "controls": {
+     "n": 200,
+     "beaten": 46
+    },
+    "L1_drop_best_leg": {
+     "best_leg": "slv_trend_1h",
+     "r_cost_per_trade_without": 0.056342,
+     "holds": false
+    },
+    "s0_report": {
+     "n_fired": 247,
+     "mean_dT_vs_hold": -0.0253,
+     "mean_edge_vs_random": 0.0404,
+     "ci95_dT": [
+      -0.1268,
+      0.0734
+     ],
+     "ci95_edge": [
+      -0.0042,
+      0.0873
+     ],
+     "ci_bonf_edge": [
+      -0.0213,
+      0.1049
+     ],
+     "by_leg": {
+      "scha_trend_long_1d": {
+       "n": 75,
+       "sum_dT": -6.799
+      },
+      "slv_trend_1h": {
+       "n": 19,
+       "sum_dT": 8.458
+      },
+      "tlt_pullback_1d": {
+       "n": 43,
+       "sum_dT": -6.628
+      },
+      "tqqq_trend_long_1d": {
+       "n": 110,
+       "sum_dT": -1.278
+      }
+     }
+    },
+    "vs_best_static_mean_dR": 0.010241
+   },
+   "tp_pull_in@vol_expansion": {
+    "verdict": "indeterminate",
+    "label": "lever_never_fired",
+    "r_cost_per_trade": 0.0,
+    "dd_cut_pct": 0.0,
+    "cvar5_cut_pct": 0.0,
+    "folds_held": 0,
+    "n_folds": 6,
+    "clauses": {
+     "R1_cost": true,
+     "R2_risk_cut": false,
+     "R3_folds": false,
+     "R4_control": false
+    },
+    "controls": {
+     "n": 200,
+     "beaten": 0
+    },
+    "L1_drop_best_leg": {
+     "best_leg": "scha_trend_long_1d",
+     "r_cost_per_trade_without": 0.0,
+     "holds": true
+    },
+    "s0_report": {
+     "n_fired": 0,
+     "mean_dT_vs_hold": null,
+     "mean_edge_vs_random": null,
+     "ci95_dT": null,
+     "ci95_edge": null,
+     "ci_bonf_edge": null,
+     "by_leg": {}
+    },
+    "vs_best_static_mean_dR": 0.028296
+   }
+  },
+  "best_static_reported": {
+   "grid": [
+    "hold",
+    "tp_pull_in@age",
+    "tp_pull_in@vol_expansion"
+   ],
+   "excludes_test_folds": true,
+   "chosen_by_fold": {
+    "0": "hold",
+    "1": "hold",
+    "2": "hold",
+    "3": "tp_pull_in@age",
+    "4": "hold",
+    "5": "hold"
+   },
+   "sum_dR_vs_hold": -9.7903,
+   "mean_dR_vs_hold": -0.028296
+  },
+  "passing": [],
+  "min_control_beat_frac": 0.99375,
+  "n_comparisons": 8
+ }
+}
