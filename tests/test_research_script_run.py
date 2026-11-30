@@ -264,3 +264,17 @@ def test_execute_records_peak_rss_mb_per_command_never_zero_for_unmeasured(tmp_p
     row = manifest["commands"][0]
     assert "peak_rss_mb" in row
     assert row["peak_rss_mb"] is None or row["peak_rss_mb"] > 0      # None = not measured; a measured value is never 0
+
+
+def test_data_fingerprint_survives_an_argv_token_longer_than_name_max(tmp_path):
+    """RQ-20261130-b1e1-01 (run 46371699854): `--legs a:X,b:Y,...` was a 300+ char argv token; Path.is_file() raised ENAMETOOLONG, derive_record
+    crashed, no record landed and the collector skipped the run. A token that is not a path is not an input: the fingerprint is simply not_established."""
+    long_legs = ",".join(f"trend_donchian_{i}:SYM{i}USDT" for i in range(40))
+    assert len(long_legs) > 300
+    out = tmp_path / "out"
+    out.mkdir()
+    p = script_run.Plan(unit="RQ-20261130-zzzz-01", path=tmp_path / "u.yaml",
+                        commands=[["python3", "scripts/research/exit_head_fresh_rows.py", "--legs", long_legs, "--out", str(out)]],
+                        timeout_minutes=10, out_dir=out, rule_id="R", rule_registered_at="2026-11-30")
+    fp = script_run.data_fingerprint(p, {}, repo=tmp_path)
+    assert fp["state"] == "not_established"
