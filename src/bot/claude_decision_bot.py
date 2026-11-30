@@ -58,7 +58,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from typing import Any, Optional
+from typing import Any
 
 from dotenv import load_dotenv
 from telegram import (
@@ -74,14 +74,17 @@ from telegram.ext import (
     ContextTypes,
 )
 
+from src.bot.nt8_code_command import NT8_CODE_COMMAND, install_nt8code_command
 from src.bot.operator_commands import OPERATOR_COMMANDS, install_operator_commands
 from src.bot.telegram_routes import claude_route
 from src.runtime.telegram_decisions import CB_PREFIX, handle_decision_callback
-from src.runtime.trade_approvals import CB_PREFIX as TAPV_PREFIX  # TRADE-ACTION-DIRECT-PATH phase 1
 from src.runtime.telegram_poll_registry import (
     heartbeat_interval_seconds,
     log_poll_banner,
     record_poll,
+)
+from src.runtime.trade_approvals import (
+    CB_PREFIX as TAPV_PREFIX,  # TRADE-ACTION-DIRECT-PATH phase 1
 )
 
 load_dotenv()
@@ -115,10 +118,11 @@ HANDLED_PREFIXES: tuple[str, ...] = (CB_PREFIX, "ns", TAPV_PREFIX)  # ns: settin
 _COMMAND_SURFACE: list[tuple[str, str]] = [
     ("start", "What this channel is"),
     *OPERATOR_COMMANDS,
+    NT8_CODE_COMMAND,  # NT8-LAPTOP-SCRIPTS: relay a NinjaTrader sign-in code to the laptop
 ]
 
 
-def _allowed_chat_id() -> Optional[str]:
+def _allowed_chat_id() -> str | None:
     return (os.environ.get("TELEGRAM_CHAT_ID") or "").strip() or None
 
 
@@ -391,6 +395,7 @@ def main() -> None:
         is_authorised=_is_authorised,
         polled_token=route.token,
     )
+    install_nt8code_command(app, is_authorised=_is_authorised)
 
     # Pattern-scoped: this bot claims the `wdec` prefix and nothing else, so the
     # poll claim it registers below is true of exactly what it handles.

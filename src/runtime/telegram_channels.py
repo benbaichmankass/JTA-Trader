@@ -120,6 +120,8 @@ SENDERS: Final[dict[str, tuple[str, ...]]] = {
     "src/bot/telegram_routes.py": ("alert",),
     "src/bot/cloud_notifier.py": ("execution_alert", "trade-open", "claude_ping"),
     "src/bot/claude_bridge.py": ("claude_ping", "command_reply"),
+    "src/bot/nt8_code_command.py": ("command_reply",),   # /nt8code acknowledgement (NT8-LAPTOP-SCRIPTS)
+    "src/web/api/routers/nt8_bridge.py": ("alert",),    # NT8 live sign-in needs_human/needs_code -> SYSTEM (NT8-LAPTOP-SCRIPTS)
     "src/units/ui/telegram_format.py": ("alert",),
     "src/utils/log_redact.py": ("alert",),
     "scripts/send_ping.py": ("claude_ping", "execution_alert"),
