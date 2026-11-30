@@ -119,14 +119,10 @@ def run(args) -> int:
     import holdout_lock
     import pooled_grade as PG
     t0 = time.time()
-    meta_tau_end = None
-    try:
-        import ml_decision_entry as E
-        meta, _ = E._frozen_models(Path(args.served))
-        meta_tau_end = str(pd.Timestamp(meta["train_end_exclusive"]).date())
-        model_id = meta.get("model_id")
-    except Exception as exc:                                 # noqa: BLE001
-        model_id = f"unreadable:{exc}"
+    import ml_decision_entry as E
+    meta, _ = E._frozen_models(Path(args.served))      # an unreadable artifact must stop the run, never grade a half-known model
+    meta_tau_end = str(pd.Timestamp(meta["train_end_exclusive"]).date())
+    model_id = meta.get("model_id")
     claim = holdout_lock.claim_read(args.model_id, args.fwd_start, args.fwd_end, args.unit or "d2-condition", args.reader,
                                     Path(args.ledger) if args.ledger else holdout_lock.LEDGER, train_end=meta_tau_end)
     out = Path(args.out)
