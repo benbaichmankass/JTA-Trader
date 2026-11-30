@@ -520,3 +520,10 @@ Revise proposed\new\* and the diff:
 (d) Auto-logon: the operator wants it ON. Add the exact steps to README as an operator step (netplwiz / "Users must enter a user name and password" untick, or Sysinternals Autologon), since it needs the Windows password typed by the operator; never store or type it yourself.
 Also confirm: the VM's GET /api/bot/nt8/requests ignores unknown query params, so &live_state= is accepted but not recorded (VM follow-up on my side) — keep sending it.
 Then message me the updated paths + summary. Next id T077.
+
+## T077 (2026-11-30 18:45Z, Manager Session 2026-11-30d): plan change — scripts move to the repo; please push the current scripts to a branch
+Operator (~18:40Z, verbatim): "the goal is to take the broker out of the loop on the NinjaTrader. All of those should be scripts, including a script for logging in ... we'll also need to create a function for me to give it authenticator code either through the UI or through Telegram ... keep the laptop awake all the time ... if we're doing everything with scripts, then we don't need like the desk broker to in the loop. We can build the scripts in the cloud and then just have the broker install them at the end."
+So: do NOT apply T076. Instead, push the source so a cloud lane can build the package in the repo:
+1. Push to a NEW branch `desktop-broker/nt8-scripts` (orphan or from the inbox branch, your choice): every script and config under C:\Home\Bentzi\.broker\ninja\ (the live versions), plus proposed\new\* and proposed\README.txt, plus the scheduled-task definitions (export each JTA-NT8-* task with `schtasks /query /tn <name> /xml` into tasks\<name>.xml).
+2. EXCLUDE anything secret: tokens, the bridge token value, credentials, cookies, NT8 user data/logs with account numbers beyond 1753042. Replace the bridge token with the env/var NAME it is read from. Check with a grep for 'token|password|secret|Bearer' before you push and say what you excluded.
+3. Message me the branch + commit sha + file list. Nothing else changes on the laptop. Next id T078.
