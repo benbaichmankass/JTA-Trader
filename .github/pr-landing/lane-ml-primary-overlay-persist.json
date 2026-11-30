@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "why": "Runtime order-path-adjacent change (src/runtime/overlay_shadow.py::apply_overlay_reduce, which runs in the coordinator sizing path): when a reduce is APPLIED (policy mode reduce, would-be multiplier < 1), one row is appended to runtime_logs/overlay_applied.jsonl (order_package_id, account, strategy, applied_multiplier, qty_before, qty_after, tau, p_win, artifact). The returned quantity is byte-identical to before: the write is a best-effort statement after the multiplier is computed, wrapped in its own try/except (a failing write is logged and never changes qty or breaks the tick; tested). Also allowlists log_file name overlay_applied in the diag router and documents it (the coherence test). Row OVERLAY-APPLIED-MULTIPLIER-PERSIST; unblocks RQ-20261112-0f87-02 (D4 live read), which could not be built because the applied multiplier was never persisted.",
+  "hold_reason": "Tier-2: src/runtime/ order path file and the diag router. The manager takes it to the operator. After merge it takes effect at the next trader restart (merged is not deployed is not observed); the first overlay_applied.jsonl row on a reduce leg (trend_donchian_xrp_4h, trend_donchian_eth_prop) is the observation that closes it."
+}
