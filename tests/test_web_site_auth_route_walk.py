@@ -202,6 +202,8 @@ def test_public_set_is_exactly_the_declared_one():
         "/api/bot/alerts", "/api/bot/devices/register", "/api/bot/live-review/rows",
         # NT8-VM-BRIDGE: the laptop poller; nt8_bridge fails closed on X-NT8-Bridge-Token
         "/api/bot/nt8/requests", "/api/bot/nt8/results", "/api/bot/nt8/status",
+        # NT8-LAPTOP-SCRIPTS: GET is the laptop's (bridge token, fail-closed); POST stays session-gated
+        "/api/bot/nt8/code",
         "/api/bot/ops/actions", "/api/bot/ops/jobs/{job_id}", "/api/bot/ops/ledger",
         "/api/bot/prop/report", "/api/bot/wake-toggles", "/api/bot/work/decision",
         "/api/bot/work/items", "/api/bot/work/items/{item_id}/close",
