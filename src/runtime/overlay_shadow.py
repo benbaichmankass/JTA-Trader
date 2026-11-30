@@ -204,6 +204,29 @@ def overlay_policy_mode(strategy: str, path: Path = POLICY_PATH) -> str:
         return "annotate"
 
 
+def _record_overlay_applied(pkg: Any, account_name: str, mult: float, qty_before: float, qty_after: float,
+                            rec: dict) -> None:
+    """OVERLAY-APPLIED-MULTIPLIER-PERSIST: one row per APPLIED reduce (never for an annotate or a mult of 1.0), so the
+    live read of what the overlay actually cut (RQ-20261112-0f87-02) can join ``order_package_id`` to closed trades.
+    ``overlay_shadow.jsonl`` carries only the would-be score; before this nothing persisted the applied multiplier.
+    Append-only, best-effort: a write failure is logged and can never change the quantity or break the tick."""
+    try:
+        from src.utils.paths import runtime_logs_dir
+        meta = getattr(pkg, "meta", None)
+        path = runtime_logs_dir() / "overlay_applied.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {"logged_at_utc": datetime.now(timezone.utc).isoformat(),
+                   "order_package_id": (meta.get("order_package_id") if isinstance(meta, dict) else None),
+                   "account": account_name, "strategy": str(getattr(pkg, "strategy", "") or ""),
+                   "symbol": str(getattr(pkg, "symbol", "") or ""), "direction": str(getattr(pkg, "direction", "") or ""),
+                   "applied_multiplier": mult, "qty_before": qty_before, "qty_after": qty_after,
+                   "tau": rec.get("tau"), "p_win": rec.get("p_win"), "artifact": rec.get("artifact")}
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(payload, default=str) + "\n")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("overlay_applied: record failed (qty unchanged): %s", exc)
+
+
 def apply_overlay_reduce(pkg: Any, sized_qty: float, account_name: str = "") -> float:
     """REDUCE-ONLY application of the overlay (ML-REAL-MONEY-OVERLAY Tier-3 packet). Returns ``sized_qty``
     unchanged unless the strategy declares ``overlay_policy: {mode: reduce}`` AND the cached shadow record
@@ -222,6 +245,7 @@ def apply_overlay_reduce(pkg: Any, sized_qty: float, account_name: str = "") -> 
             return sized_qty
         logger.info("overlay_reduce strategy=%s account=%s mult=%.3f qty %.8f -> %.8f",
                     getattr(pkg, "strategy", "?"), account_name, mult, sized_qty, sized_qty * mult)
+        _record_overlay_applied(pkg, account_name, mult, sized_qty, sized_qty * mult, rec)
         return sized_qty * mult
     except Exception as exc:  # noqa: BLE001
         logger.warning("apply_overlay_reduce failed (qty unchanged): %s", exc)
