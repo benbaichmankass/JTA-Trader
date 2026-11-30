@@ -1,7 +1,7 @@
 id: RQ-20261130-c2f1-01
 title: 'MLP-F-COVARIATE-TSFM build: can a point-in-time Chronos-2 forecast table (funding + OI covariates, ETHUSDT and SOLUSDT, 4h origin grid, 2022-01..2026-09)
   be built on a CPU runner with no look-ahead and usable coverage?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -86,3 +86,14 @@ related:
 population: ETHUSDT and SOLUSDT, every 4h bar close from 2022-01 (kline history start) to the last cached bar
 why_not_inferential: A data-feasibility build with an audit; there is no effect to estimate, so there is no power block.
 last_dispatched_at: '2026-11-30T13:27:16+00:00'
+grading:
+  attested: RULE-MLP-F-COVARIATE-TSFM-BUILD-20261130
+  auto: true
+  decision_rule_id: RULE-MLP-F-COVARIATE-TSFM-BUILD-20261130
+  evidence:
+  - research/results/RQ-20261130-c2f1-01/46410025813.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  reason: 1 row(s), all measured, all pass
+  rows: 1
+  verdict: pass

@@ -1,7 +1,7 @@
 id: RQ-20261130-c2f3-01
 title: 'P2-MPA1126 TSFM: does the covariate-native Chronos-2 forecast family (funding + OI conditioned, builder unit RQ-20261130-c2f1-01 PASS) lift a prop-specific ETH+SOL
   ML entry over price-only on a time-disjoint 2023 held-out, profile tradeify_es, and does it clear V3 on tradeify_1?'
-status: queued
+status: done
 cadence: once
 theme: new_strategy_prop
 priority: 1
@@ -167,3 +167,16 @@ requires_result:
   unit: RQ-20261130-c2f1-01
   verdict: pass
 last_dispatched_at: '2026-11-30T14:50:53+00:00'
+grading:
+  attested: RULE-RQ-20261130-c2f3-01-TSFM-V3
+  auto: true
+  decision_rule_id: RULE-RQ-20261130-c2f3-01-TSFM-V3
+  evidence:
+  - research/results/RQ-20261130-c2f3-01/46441350271.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

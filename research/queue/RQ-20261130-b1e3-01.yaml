@@ -1,7 +1,7 @@
 id: RQ-20261130-b1e3-01
 title: 'EXPLORATORY: ml-exit-head-donchian-1h feat_exh, iteration 2 (b1e2-01 read as could_not_look, not as a null): the same 8-symbol corpus with the coverage gate registered
   at 0.85, so the arm is actually trained and read'
-status: queued
+status: done
 cadence: once
 roadmap:
 - L-ML-LIVE
@@ -163,3 +163,16 @@ requires_result:
   unit: RQ-20261130-b1e2-01
   verdict: indeterminate
 last_dispatched_at: '2026-11-30T13:40:07+00:00'
+grading:
+  attested: RULE-RQ20261130-b1e3-01-EXITHEAD-FEATURES-COV
+  auto: true
+  decision_rule_id: RULE-RQ20261130-b1e3-01-EXITHEAD-FEATURES-COV
+  evidence:
+  - research/results/RQ-20261130-b1e3-01/46428076343.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
