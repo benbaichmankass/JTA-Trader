@@ -112,21 +112,26 @@ def first_fire(rec: dict, models: Dict[float, Any], legs: List[str], margin: flo
     if not models:
         return None
     feats = _features(legs)
-    by_j: Dict[int, List[dict]] = {}
-    for r in state_rows(rec, legs):
-        if max_peak_r is not None and r["peak_r"] >= max_peak_r:
-            continue
-        by_j.setdefault(r["j"], []).append(r)
+    rows = [r for r in state_rows(rec, legs) if (max_peak_r is None or r["peak_r"] < max_peak_r) and r["L"] in models]
+    if not rows:
+        return None
+    # one batched predict per level (identical values to a per-row predict; a per-row call made the gbdt twin ~1000x slower)
+    pred: Dict[int, float] = {}
+    for L in {r["L"] for r in rows}:
+        idx = [i for i, r in enumerate(rows) if r["L"] == L]
+        m, mu, sd = models[L]
+        x = (np.array([[rows[i][f] for f in feats] for i in idx], float) - mu) / sd
+        # provenance: predict — the regressor's .predict (RidgeCV or the gbdt twin) is the regressed give-back-avoided R (a gain in R), not a probability
+        for i, v in zip(idx, m.predict(x)):
+            pred[i] = float(v)
+    by_j: Dict[int, List[Tuple[float, float]]] = {}
+    for i, r in enumerate(rows):
+        by_j.setdefault(r["j"], []).append((pred[i], r["L"]))
     for j in sorted(by_j):
         best = None
-        for r in by_j[j]:
-            if r["L"] not in models:
-                continue
-            m, mu, sd = models[r["L"]]
-            # provenance: predict — the regressor's .predict (RidgeCV or the gbdt twin) is the regressed give-back-avoided R (a gain in R), not a probability
-            p = float(m.predict(((np.array([[r[f] for f in feats]], float)) - mu) / sd)[0])
-            if best is None or p > best[0]:
-                best = (p, r["L"])
+        for p_, lv in by_j[j]:
+            if best is None or p_ > best[0]:
+                best = (p_, lv)
         if best is not None and best[0] > margin:
             return j, best[1]
     return None
