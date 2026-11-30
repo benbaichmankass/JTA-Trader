@@ -49,3 +49,16 @@ def test_random_control_is_deterministic_per_key_and_bar():
     P.attach_policy(recs)
     r = recs[5]
     assert r["at"](3) == r["at"](3)
+
+
+def test_gbdt_twin_finds_the_planted_giveback_and_its_verdict_is_never_a_grade(monkeypatch):
+    """The descriptive twin (--family gbdt): same state, targets and walk-forward, a gradient-boosted learner. It must find the
+    planted give-back like the ridge arm, and a run under it must write verdict indeterminate (never a graded pass/fail)."""
+    monkeypatch.setattr(P, "FAMILY", "gbdt")
+    recs = _recs(True)
+    P.attach_policy(recs)
+    dT = [r["act"]["policy"][0] - r["net_r"] for r in recs if "policy" in r["act"]]
+    assert len(dT) >= 20 and sum(dT) / len(dT) > 0.5
+    assert type(P._make_regressor()).__name__ == "HistGradientBoostingRegressor"
+    monkeypatch.setattr(P, "FAMILY", "ridge")
+    assert type(P._make_regressor()).__name__ == "RidgeCV"

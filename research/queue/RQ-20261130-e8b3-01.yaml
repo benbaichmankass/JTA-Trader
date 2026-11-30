@@ -1,0 +1,134 @@
+# Hand-authored 2026-11-30 by lane ML-PRIMARY (Tier 1 research), LTR-TIGHTEN-REDESIGN unit 4 (descriptive gbdt twin) per docs/research/ltr-tighten-redesign-2026-11-29.md section 4. Rule registered before any run. Gates this adds or changes: none.
+id: RQ-20261130-e8b3-01
+title: 'LTR-tighten v2 gbdt TWIN (descriptive, per docs/research/ltr-tighten-redesign-2026-11-29.md section 2.3c): the ridge all-bars policy with a per-level gradient-boosted
+  regressor in place of RidgeCV, same state, targets, margin, walk-forward and controls. REPORTED, NEVER GRADED: does a non-linear learner find tighten decisions
+  the linear policy (e8b1-01, FAIL) could not?'
+status: queued
+cadence: once
+theme: live_strategy
+priority: 2
+roadmap:
+- L-ATM
+programme: P1
+kind: experiment
+question: 'On the same committed Stage-0 corpora, 6 folds and walk-forward as e8b1-01, how do the RULE-AM-RISK-ADJUSTED-V1 clause readings of a per-level HistGradientBoostingRegressor
+  tighten policy compare with the ridge policy''s (n_fired 502, fails R2/R3)? Descriptive: no verdict is graded.'
+why_this_matters: 'Row LTR-TIGHTEN-REDESIGN (operator ruling 2026-11-29: stop-tightening is a required decision step, total redesign allowed, best current method
+  stays until a tested replacement beats it). Design: docs/research/ltr-tighten-redesign-2026-11-29.md. A PASS is a discovery (SCREEN, graduation_eligible false)
+  and opens a disjoint confirmation; it applies nothing.'
+iteration:
+  subject: ltr-tighten-sl
+  subject_kind: ltr_class
+  from_result: research/results/RQ-20261122-d4a9-03/45093028931.jsonl
+  verdict_read: fail
+  diagnosis: Eleven price-event tightens FAILED (d4a9, 43b6-05, c8e1, f1a5-01..03), all hand-written 'at event E move to level L' rules that fire only on trades that
+    already moved; the book's drawdown is full -1 R losers they never touch. v2 learns the decision per bar of every open trade from trade state, targeting the give-back
+    a tighten would have avoided (net of cost), walk-forward by fold.
+  search: learned policy (RidgeCV per level on standardised trade state) over levels {0, 0.25, 0.5, 1.0} R; margin 0.02 R fixed; walk-forward fit on earlier folds
+    only; matched random bar AND level control
+  levers:
+  - trigger
+  - action_bounds
+  map_entries:
+  - research/levers/ltr-tighten-sl.yaml#levers.timing.open_r_at_tighten
+  attempt: 6
+  due_by: '2026-12-15'
+baseline:
+  arm: hold
+  definition: 'each corpus row''s recorded net_r: the leg''s own declared exit, untouched, net of the full cost stack (fee + slippage + funding per window, as recorded
+    per row by the corpus harness)'
+  source: comms/strategy_evidence/ltr_corpus/<leg>__trades.jsonl
+power:
+  expected_n: 4076
+  min_detectable_effect: 0.05
+  effect_units: metric
+  sd: 0.5
+  design: paired
+  alpha: 0.01
+  power: 0.8
+  basis: 'INFERRED: same 4,076-trade book (3,921 priced); the policy fires on a subset, V1''s n_floor 39 governs; INDETERMINATE (lever_never_fired / under floor)
+    is a live outcome, stated now.'
+  feasibility:
+    source: none
+    accrual_basis: Replays committed corpora and committed candles; nothing accrues.
+decision_rule:
+  id: RULE-RQ-20261130-e8b3-01-DESCRIPTIVE
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  statistic: 'Over the pooled committed Stage-0 per-trade corpora in comms/strategy_evidence/ltr_corpus, scripts/research/ltr_policy_s0.py: at every bar of every
+    open trade a RidgeCV per level on the trade''s own state predicts the give-back-avoided R GBA(j, L) of moving the stop to +L R (L in {0, 0.25, 0.5, 1.0}, only
+    where the level leaves >= 1 ATR of room), fit on trades of EARLIER calendar folds only (fold 0 holds); the trade tightens once at the first bar where the best
+    level''s predicted GBA > 0.02 R, replayed to the recorded exit with lro.replay_tighten, net of the full cost stack; vs the HOLD book and 200 matched random books
+    (same trades, random bar and random level). All bars of every trade are eligible.'
+  rule: 'DESCRIPTIVE, no grade (registered 2026-11-30, before any run). The harness writes verdict indeterminate by construction for family gbdt and reports the RULE-AM-RISK-ADJUSTED-V1
+    clause readings (R1-R4, L1, per-fold, n_fired) of the twin in measurement.candidates. READING: if every clause reading is as bad as the ridge arm (e8b1-01: n_fired
+    502, fails R2/R3), the non-linear family adds nothing on this state set and the family lever is counted tested; if the twin clears R1-R3 and R4 on its own clause
+    readings, that is a LEAD only: it opens ONE pre-registered graded unit with its own rule and a disjoint population before anything is claimed. Never a PASS, never
+    an input to a proposal.'
+  what_it_does_not_do: 'Advice-only research: serves, promotes or applies nothing; adds no gate; changes no config, mandate or roster; places no order. The twin is
+    not a graded arm.'
+practice_precedent: 'T1 (docs/reference/trading-and-model-practice-principles.md): an intervention is graded against a matched random-intervention control in the
+  same trade, net of the full cost stack, per class (RULE-AM-RISK-ADJUSTED-V1); same harness and design as RQ-20261122-d4a9-01/-02/-03 and RQ-20261122-c8e1-01.'
+compute: cpu_light
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 60
+  basis: Estimate from RQ-20261122-c8e1-01 (same harness, 4 triggers x 200 random books, ran inside its 120-minute budget); the first run replaces it.
+  why_runner: Replays committed corpora and candles on CPU; the corpus builder runs the committed harness on committed candle CSVs (no fetch, no secrets).
+value:
+  usd_at_stake_per_month: 150
+  confidence: 0.1
+  bucket: own_losses
+  basis: planning weight by money rank; an estimate, not a measurement
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261129-e8b1-01
+- RQ-20261129-e8b1-02
+- docs/research/ltr-tighten-redesign-2026-11-29.md
+stated_biases:
+- the hold arm is the corpus harness's recorded exit; the tightened stop is replayed on committed candles from the action bar and fills at its level (a gap fills
+  at the open), which flatters stop-based actions
+- triggers are evaluated on bar closes, live on telemetry passes
+- 8 legs; trend_donchian_eth_prop is 1,182 of 4,076 trades, so L1 is a pass condition
+- the age bar counts are a design choice (one trading day intraday, one week on 1d) fixed before any data read, not tuned; a FAIL closes these values, not every age
+- the c7e3-05 finding is on the AM counterfactual corpus with tighten_half, a different population and action; it motivated the condition and is not evidence for
+  this arm
+what_it_does_not_do: 'Advice-only research: serves, promotes or applies nothing; adds no gate; changes no config, mandate or roster; places no order.'
+ml_consumer:
+  not_applicable: 'Not an ML unit: a rule-based live-review action class graded offline.'
+intervention_controls:
+  hold_to_bracket: true
+  matched_random:
+    draws: 200
+    same_cell: true
+  best_static:
+    grid:
+    - hold
+    - tighten_be@age(level=-0.5)
+    - tighten_be@vol_expansion(level=-0.5)
+    excludes_test_folds: true
+    how: leave-one-calendar-fold-out over V1's 6 folds (intervention_controls.best_static_rule); REPORTED, never a pass clause
+  bootstrap_group: trade
+run:
+  workflow: research-script-run.yml
+  command:
+  - python3
+  - scripts/research/ltr_policy_s0.py
+  - --family
+  - gbdt
+  - --draws
+  - '200'
+  - --min-control-beat-frac
+  - '0.975'
+  - --n-comparisons
+  - '2'
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261130-e8b3-01
+  timeout_minutes: 120
