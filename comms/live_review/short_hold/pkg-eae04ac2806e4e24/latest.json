@@ -1,7 +1,7 @@
 {
- "bar": "2026-11-30T14:30:00Z",
- "bar_close": "2026-11-30T14:35:00Z",
- "built_at": "2026-11-30T14:35:53Z",
+ "bar": "2026-11-30T14:35:00Z",
+ "bar_close": "2026-11-30T14:40:00Z",
+ "built_at": "2026-11-30T14:41:34Z",
  "closed": false,
  "order_package_id": "pkg-eae04ac2806e4e24",
  "packet": {
@@ -14,10 +14,10 @@
      "move_tp",
      "tighten"
     ],
-    "evidence": "alpaca_orders: SL 326.0 / TP 345.0, position True, matched by order_id; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "evidence": "alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
     "mechanics": {
      "by_design": null,
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders: SL 326.0 / TP 345.0, position True, matched by order_id; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
      "verdict": "match"
     },
@@ -115,25 +115,25 @@
      "ADAUSDT",
      "short",
      "ada_pullback_2h_hd",
-     0.538
+     0.654
     ],
     [
      "XRPUSDT",
      "short",
      "ml_entry",
-     0.005
+     0.0744
     ],
     [
      "USO",
      "long",
      "uso_trend_1h",
-     0.403
+     0.357
     ],
     [
      "BTCUSDT",
      "long",
      "htf_pullback_trend_2h",
-     -0.191
+     -0.241
     ],
     [
      "SPY",
@@ -151,55 +151,55 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.931
+     0.92
     ],
     [
      "ETHUSDT",
      "short",
      "trend_donchian_eth",
-     0.352
+     0.534
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     0.0
+     -0.0014
     ],
     [
      "SOLUSDT",
      "short",
      "ict_scalp_sol_5m",
-     0.111
+     0.0557
     ],
     [
      "BTCUSDT",
      "short",
      "ml_entry",
-     -0.0163
+     0.127
     ],
     [
      "ETHUSDT",
      "short",
      "eth_pullback_prop_2h",
-     0.35
+     0.491
     ],
     [
      "XRPUSDT",
      "long",
      "ict_scalp_xrp_15m",
-     -0.237
+     -0.311
     ],
     [
      "ETHUSDT",
      "short",
      "ict_scalp_eth_15m",
-     -0.123
+     0.0524
     ],
     [
      "ETHUSDT",
      "short",
      "eth_pullback_2h",
-     0.334
+     0.53
     ],
     [
      "BTCUSDT",
@@ -211,19 +211,19 @@
      "TLT",
      "long",
      "tlt_pullback_1h",
-     -0.305
+     -0.389
     ],
     [
      "IEF",
      "long",
      "ief_pullback_1d",
-     0.919
+     0.91
     ],
     [
      "ADAUSDT",
      "short",
      "ada_pullback_2h",
-     0.481
+     0.593
     ],
     [
      "BTCUSDT",
@@ -575,14 +575,14 @@
    "head": "7cadeae600",
    "state": "current"
   },
-  "info_cutoff_at": "2026-11-30T14:36:01Z",
+  "info_cutoff_at": "2026-11-30T14:41:41Z",
   "leg": "claude_desk",
   "mechanics": {
    "evidence": "package sl 326.0 / tp 345.0 agree with every readable account",
    "per_account": {
     "alpaca_paper": {
      "by_design": null,
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders: SL 326.0 / TP 345.0, position True, matched by order_id; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
      "verdict": "match"
     },
@@ -655,25 +655,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261130T1435Z-pkg-eae04ac2806e4e24",
+  "review_id": "LR-20261130T1441Z-pkg-eae04ac2806e4e24",
   "short_hold": {
-   "atr": 0.6285714285714253,
-   "bar": "2026-11-30T14:30:00Z",
-   "bar_close": "2026-11-30T14:35:00Z",
+   "atr": 0.6407142857142836,
+   "bar": "2026-11-30T14:35:00Z",
+   "bar_close": "2026-11-30T14:40:00Z",
    "entry": 331.48,
-   "mark": 331.67,
-   "minutes_held": 4.6,
-   "open_r_at_mark": 0.0347,
+   "mark": 331.49,
+   "minutes_held": 10.3,
+   "open_r_at_mark": 0.0018,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 333.025,
-     "high": 333.08,
-     "low": 332.7,
-     "open": 332.74,
-     "t": "2026-11-27T17:10:00Z"
-    },
     {
      "close": 332.68,
      "high": 332.94,
@@ -750,6 +743,13 @@
      "low": 331.08,
      "open": 331.25,
      "t": "2026-11-30T14:30:00Z"
+    },
+    {
+     "close": 331.49,
+     "high": 331.95,
+     "low": 331.28,
+     "open": 331.95,
+     "t": "2026-11-30T14:35:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -780,25 +780,18 @@
    }
   ]
  },
- "packet_sha": "e1f848fac3cf960736a4ef31402c70b164e356e813a0df65a0e6268306da0e6f",
+ "packet_sha": "7de0f3baa8d06a8dbba26942d8d94aa6aa51ff6c7d6b5c1e16a1c28080757454",
  "short_hold": {
-  "atr": 0.6285714285714253,
-  "bar": "2026-11-30T14:30:00Z",
-  "bar_close": "2026-11-30T14:35:00Z",
+  "atr": 0.6407142857142836,
+  "bar": "2026-11-30T14:35:00Z",
+  "bar_close": "2026-11-30T14:40:00Z",
   "entry": 331.48,
-  "mark": 331.67,
-  "minutes_held": 4.6,
-  "open_r_at_mark": 0.0347,
+  "mark": 331.49,
+  "minutes_held": 10.3,
+  "open_r_at_mark": 0.0018,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 333.025,
-    "high": 333.08,
-    "low": 332.7,
-    "open": 332.74,
-    "t": "2026-11-27T17:10:00Z"
-   },
    {
     "close": 332.68,
     "high": 332.94,
@@ -875,6 +868,13 @@
     "low": 331.08,
     "open": 331.25,
     "t": "2026-11-30T14:30:00Z"
+   },
+   {
+    "close": 331.49,
+    "high": 331.95,
+    "low": 331.28,
+    "open": 331.95,
+    "t": "2026-11-30T14:35:00Z"
    }
   ],
   "risk_per_unit": null,
