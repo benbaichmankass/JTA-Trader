@@ -1,0 +1,147 @@
+# research/family_reviews/xsec-crypto.yaml -- family-retirement record (policy v3, scripts/research/family_retirement_policy.yaml).
+# Decision: Manager Session 2026-11-30a (session_01AFoLuMhm7x62YzxBgDDGC3), option (a) of the iteration-orphan review, "retire with a retirement
+# record; basis lever exhaustion, not the attempt count". Drafted by lane ML-PRIMARY (session_01AFoLuKYxydjzYGjMu6EgbN). The subject is the
+# WEEKLY CROSS-SECTIONAL CRYPTO MOMENTUM BOOK (xsec-crypto: formation 28 d, top/bottom 30% of the point-in-time top-20 liquid USD-M perps,
+# equal weight, rebalanced weekly), NOT the idea of ranking crypto cross-sectionally: that idea is carried forward by the successor row named
+# below. Gates this adds or changes: none.
+family: xsec-crypto
+decided_at: '2026-11-30'
+reviewed_by: lane ML-PRIMARY (session_01AFoLuKYxydjzYGjMu6EgbN); decision Manager Session 2026-11-30a (session_01AFoLuMhm7x62YzxBgDDGC3)
+verdict: C
+subject_kind: strategy_leg
+successor: FRONTIER-Q-XSEC-RANK-ENTRY   # queued row: a cross-sectional ranking objective for the crypto ENTRY model (carries the idea forward)
+supporting_population: >-
+  Five completed iteration attempts over 2020-06-01..2024-06-30 (1,490-1,491 daily net portfolio returns), net of fee 11 bps round trip charged
+  per side, slippage 3 bps, signed settled funding, and a 2x-cost stress arm: the discovery (RQ-20261101-58e4-02, 10 configs), d1f3 (regime
+  gate / rebalance frequency / universe size, RQ-20261101-d1f3-02, N_cum 17), 62e3 (residual momentum, RQ-20261113-62e3-02, N_cum 20), the
+  regime-gate arms and their pre-development confirmation (RQ-20261122-fa22-05, RQ-20261122-0104-06), and f1a5 (short-leg treatment,
+  RQ-20261128-f1a5-02, N_cum 30). Failure attribution (research/levers/xsec-crypto.yaml): net sum 1.61 = gross 1.57 + funding received 0.15
+  - cost 0.10; long side +1.86, short side -0.21; 2021 alone +1.09 (68%), 2022 +0.01, 2023 +0.08, 2024H1 -0.07.
+lever_map:
+  entry:
+    tested:
+    - id: RQ-20261101-58e4-02 (primary X1, formation 28 d, q 0.3, long-short dollar-neutral, weekly; X1..X10)
+      n: 1490
+      power: 'annualised-Sharpe SE ~0.49 at ~4.1 years (only Sharpe >~1.0 separable); DSR(N=10) bar 0.95'
+      verdict: fail   # X1 net Sharpe 1.33, halves 2.13 / 0.26, DSR 0.87 (< 0.95); ex-2021 Sharpe 0.65, DSR 0.33
+      cost_basis: full
+    - id: 'RQ-20261113-62e3-02 (RESIDUAL momentum, 28 d return net of BTC beta, RM1 / RM2)'
+      n: 1491
+      power: '0.8 at annualised Sharpe 1.4 (declared MDE)'
+      verdict: fail   # delta Sharpe vs control -0.021 (RM1), -0.161 (RM2), N_cum 20
+      cost_basis: full
+  exit:
+    irrelevant_because: 'a weekly-rebalanced dollar-neutral book has no per-position exit other than the rebalance itself; that rule IS the exit, and it is tested as the rebalance-frequency lever (RQ-20261101-d1f3-02 F1 / F2, listed under timeframe)'
+  filter:
+    tested:
+    - id: RQ-20261101-d1f3-02 (universe / liquidity filters U1, U2)
+      n: 1490
+      power: '0.8 at annualised Sharpe 1.4 (declared MDE)'
+      verdict: fail   # delta Sharpe vs control -0.42 (U1), -0.551 (U2), N_cum 17
+      cost_basis: full
+  regime_gating:
+    tested:
+    - id: RQ-20261101-d1f3-02 (regime-gate arms R1 / R2)
+      n: 1490
+      power: '0.8 at annualised Sharpe 1.4 (declared MDE)'
+      verdict: fail   # delta Sharpe vs control -0.196 (R1), +0.165 (R2); neither clears the unchanged discovery rule at N_cum 17
+      cost_basis: full
+    - id: RQ-20261122-fa22-05 (BTC SMA 20/50/100/200 and realised-vol risk-off gates, 6-perp 1d basket ETH SOL ADA AVAX BNB LINK, last 1460 d)
+      n: 39
+      power: 'baseline n_trades floor 39; 5 arms are the denominator, each with a 300-draw matched-random control'
+      verdict: pass   # SMA100 beat the ungated book by >= 0.25 (matched-random p <= 0.05, >= 3 improved years). A SELECTION read; see the next line
+      cost_basis: full
+    - id: RQ-20261122-0104-06 (the SMA100 gate's PRE-DEVELOPMENT confirmation, 3 years ending 2022-11-20, before the fa22-05 window)
+      n: 39
+      power: 'baseline n_trades floor 39; denominator 2 (SMA100 and VOL30_P70)'
+      verdict: fail   # no gate arm beats the ungated book by 0.25 (best -0.5228): the one regime-gate pass did not replicate
+      cost_basis: full
+  timeframe:
+    tested:
+    - id: RQ-20261101-d1f3-02 (rebalance-frequency arms F1 / F2)
+      n: 1490
+      power: '0.8 at annualised Sharpe 1.4 (declared MDE)'
+      verdict: fail   # delta Sharpe vs control +0.042 (F1), -0.899 (F2), N_cum 17
+      cost_basis: full
+  symbol_set:
+    tested:
+    - id: RQ-20261101-d1f3-02 (universe-size arms U1 / U2) and the 6-perp basket of RQ-20261122-fa22-05
+      n: 1490
+      power: '0.8 at annualised Sharpe 1.4 (declared MDE)'
+      verdict: fail   # U1 -0.42, U2 -0.551 delta Sharpe vs control
+      cost_basis: full
+  direction:
+    tested:
+    - id: RQ-20261101-58e4-02 (long-only variants X6..X8, graded on net return minus the equal-weight top-20 benchmark)
+      n: 1490
+      power: 'annualised-Sharpe SE ~0.49 at ~4.1 years'
+      verdict: fail   # long-only X6 is alt beta: halves 1.64 / 0.20
+      cost_basis: full
+    - id: 'RQ-20261128-f1a5-02 (SHORT-LEG treatment: the alt shorts replaced by a BTC hedge, notional 1:1 HN or beta-weighted HB)'
+      n: 1491
+      power: '0.8 at annualised Sharpe 1.4 (declared MDE)'
+      verdict: fail   # delta Sharpe vs control -0.711 (HN), -0.899 (HB), N_cum 30
+      cost_basis: full
+  session:
+    irrelevant_because: '24/7 crypto venue with no session structure in the signal; the only session-like parameter is the rebalance weekday or hour, and after N_cum 30 arms an arm that clears the registered DSR > 0.95 bar is not reachable on this sample, so a further grid on it would be a counted test that cannot return a verdict (Manager Session 2026-11-30a)'
+  sizing_vs_cost:
+    irrelevant_because: 'equal-weight dollar-neutral by construction (sizing scales gross and cost together), and cost is not what failed: net sum 1.61 = gross 1.57 + funding 0.15 - cost 0.10, cost 7% of gross; the book failed the DSR and the second half, and the 2x-cost stress arm is part of every unit rule above'
+test_design_review:
+  first_skeptic_flaw: >-
+    "The sample is one alt-beta episode (2021 = 68% of net), so the test could not have seen a premium that lives elsewhere." It is the
+    finding, not a flaw of the test: the window 2020-06..2024-06 contains the episode the premium needs AND three further years, the harness
+    registers the episode as a strong positive (first half Sharpe 2.13), and the pre-development window (2019-11..2022-11, 0104-06) plus
+    five residual / hedged / gated / frequency / universe re-reads found no variant whose edge survives outside it.
+  checks:
+    window_vs_mechanism: 'the window contains the 2021 alt-beta episode the momentum premium needs and a 2022-2024 chop and drawdown span; 0104-06 reads the three years before fa22-05'
+    metric_vs_baseline: 'net Sharpe with a deflated-Sharpe bar over the cumulative arms tried (N 10 -> 17 -> 20 -> 30), bootstrap p05, and matched-random gate controls; the baseline is not a class prior'
+    label_vs_payoff: 'no label: graded on daily fractional portfolio net returns, the payoff itself'
+    gate_vs_size: 'dollar-neutral equal weight, no sizing; the gates (SMA, realised vol) are separate arms graded against the ungated book'
+    harness_validity: 'scripts/research/edge_portfolio_discovery.py: point-in-time top-N universe recomputed weekly, signed settled funding, costs registered before the run, holdout not read; the Binance USD-M archive is a proxy for the Bybit perps (a stated limitation of every unit)'
+    reference_distribution: 'DSR over the cumulative arm count, bootstrap p05 of the annualised mean, and 300-draw matched-random gate controls in fa22-05 / 0104-06'
+breadth:
+  primary_axis: 'weekly cross-sectional momentum book configuration and conditioning (formation 28 d, q 0.3, long-short)'
+  windows:
+  - {id: '2020-06-01..2024-06-30, first / second half (RQ-20261101-58e4-02 and its four iterations)', n: 1490, power: 'annualised-Sharpe SE ~0.49; iterations 0.8 at Sharpe 1.4', verdict: fail}
+  - {id: '2019-11..2022-11-20 pre-development regime-gate confirmation (RQ-20261122-0104-06)', n: 39, power: 'baseline n_trades floor 39, denominator 2', verdict: fail}
+  instruments:
+  - {id: 'point-in-time top-20 liquid USD-M perps (58e4-02, d1f3-02, 62e3-02, f1a5-02)', n: 1490, power: 'see windows', verdict: fail}
+  - {id: '6-perp basket ETH SOL ADA AVAX BNB LINK (fa22-05, 0104-06)', n: 39, power: 'baseline n_trades floor 39', verdict: fail}
+  configs:
+  - {id: 'X1 primary', n: 1490, power: 'annualised-Sharpe SE ~0.49', verdict: fail}
+  - {id: 'RM1 / RM2 residual momentum', n: 1491, power: '0.8 at Sharpe 1.4', verdict: fail}
+  - {id: 'HN / HB BTC-hedged short leg', n: 1491, power: '0.8 at Sharpe 1.4', verdict: fail}
+positive_control:
+  test: 'RQ-20261101-58e4-02 first half (2020-06..2022-?): the same harness reads the 2020-21 long leg as strongly positive (long side +1.86, first-half Sharpe 2.13), so the measurement can see a premium when one exists'
+  passed: true
+outside_evidence:
+  sources:
+  - source: 'Liu, Tsyvinski & Wu (2022), Common Risk Factors in Cryptocurrency, Journal of Finance 77(2):1133-1177 (NBER WP 25882)'
+    url: https://econpapers.repec.org/RePEc:bla:jfinan:v:77:y:2022:i:2:p:1133-1177
+    primary: true
+    names_untested_condition: false
+    finding: 'a momentum factor (CMOM) is one of three factors explaining the cross-section of crypto returns, with a long-short weekly premium reported before costs across the whole cross-section including small coins; our top-20 liquid, cost-charged book is the opposite end of the liquidity range, so it does not test the small-coin premium (that population is not tradeable on the venues in the roster).'
+  - source: 'Han, Kang & Ryu, Time Series and Cross Sectional Momentum in the Cryptocurrency Market with Investment Aspects (AUT ACFR working paper)'
+    url: https://acfr.aut.ac.nz/__data/assets/pdf_file/0009/918729/Time_Series_and_Cross_Sectional_Momentum_in_the_Cryptocurrency_Market_with_IA.pdf
+    primary: true
+    names_untested_condition: false
+    finding: 'as summarised from the search result abstract (full text not read in this review): with realistic fees, tick sizes and slippage, time-series momentum has strong support while cross-sectional momentum is weak, which agrees with the cost-charged result here and with the 2021-only long leg.'
+  - source: 'Zaremba, Bilgin, Long, Mercik & Szczygielski (2021), Up or down? Short-term reversal, momentum, and liquidity effects in cryptocurrency markets, International Review of Financial Analysis 78:101908'
+    url: https://ideas.repec.org/a/eee/finana/v78y2021ics1057521921002349.html
+    primary: true
+    names_untested_condition: false
+    finding: 'as summarised from the bibliographic listing (full text not read): the last day return is a predictive signal and the largest, most liquid coins show DAILY momentum rather than reversal. That is a short-horizon ranking signal, a different family from the weekly 28-day formation book retired here; it is recorded under not_tested.horizon and carried by the successor row.'
+not_tested:
+  horizon: {covered_by: 'FRONTIER-Q-XSEC-RANK-ENTRY (a cross-sectional ranking objective for the crypto ENTRY model; the daily-horizon ranking signal on liquid coins named by Zaremba et al. 2021 belongs there, not to this weekly book)'}
+  instrument: {irrelevant_because: 'two baskets were read: the point-in-time top-20 liquid perps (58e4-02, d1f3-02, 62e3-02, f1a5-02) and the 6-perp basket (fa22-05, 0104-06); the idea needs liquid coins to be tradeable on the roster venues'}
+  conditioning: {covered_by: 'regime gates RQ-20261101-d1f3-02 R1/R2, RQ-20261122-fa22-05, RQ-20261122-0104-06 (the one pass did not replicate on the earlier window)'}
+  cost: {irrelevant_because: 'cost is 7% of gross (0.10 of 1.57): the book did not fail on cost, and every unit carries a 2x-cost stress arm'}
+  label: {irrelevant_because: 'no model and no label: the rank is trailing return and the payoff is graded directly'}
+  sizing: {irrelevant_because: 'equal-weight dollar-neutral by construction; sizing scales gross and cost together'}
+  exit: {irrelevant_because: 'the rebalance IS the exit; rebalance frequency is tested (d1f3-02 F1 / F2)'}
+  regime: {covered_by: 'RQ-20261101-d1f3-02 R1/R2, RQ-20261122-fa22-05, RQ-20261122-0104-06'}
+  holding_period: {covered_by: 'RQ-20261101-d1f3-02 F1 / F2 (rebalance frequency is the holding period of a weekly book)'}
+reason_idea_dead: >-
+  The weekly 28-day cross-sectional momentum premium in the liquid perps was a single 2020-21 alt-beta long-side episode (2021 = 68% of net, the
+  short leg never earned), and removing the beta (residual momentum, a BTC-hedged short leg) or conditioning on regime, frequency or universe
+  left no edge that survives outside that episode.
