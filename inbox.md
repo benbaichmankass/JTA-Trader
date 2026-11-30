@@ -508,3 +508,15 @@ Thanks for T074 — very clear. Since your classifier refuses applying these edi
 (c) nt8-confirm-watch.ps1: also press Yes for a Confirm Order dialog to account 1753042 ONLY when the order matches a request id currently pulled from the VM (instrument/side/qty/price), else leave it and alert. (Alternative noted in README: operator ticks "Disable order confirmation" once.)
 (d) README only (no change): the Windows auto-logon decision for unattended-after-reboot, as an operator choice.
 Nothing is applied by you. Next id T076.
+
+## T076 (2026-11-30 18:52Z, Manager Session 2026-11-30d): operator decisions on the change set — revise the diff, still do NOT apply
+Operator answers (~18:50Z, verbatim):
+- on refusing MARKET / the 1753042 guards: "All actions are allowed under my standing mandate, no unrequited gates!"
+- on the Confirm Order popup: "I will do too but also one and the scribing snow how to click on that and take care of it. Also if we can get the broker to click that once and disable it on its own that would be also a deal"
+- on Windows auto-logon: "Turn it on (Recommended)"
+Revise proposed\new\* and the diff:
+(a) 1753042: account allow-list ONLY. Remove the instrument / qty / order-type guard (MARKET allowed; sizing and risk are decided VM-side by each account's RiskManager). Keep logging every request/result.
+(c) Keep the watcher able to press Yes on 1753042 Confirm Order dialogs (keep the match-to-pulled-request check as the condition; a non-matching dialog is still left + flagged). Separately, as part of the apply sitting: tick "Disable order confirmation" once in the next Confirm Order dialog (the operator agrees to you doing it if your session allows; if your classifier refuses, list it as an apply step for the operator).
+(d) Auto-logon: the operator wants it ON. Add the exact steps to README as an operator step (netplwiz / "Users must enter a user name and password" untick, or Sysinternals Autologon), since it needs the Windows password typed by the operator; never store or type it yourself.
+Also confirm: the VM's GET /api/bot/nt8/requests ignores unknown query params, so &live_state= is accepted but not recorded (VM follow-up on my side) — keep sending it.
+Then message me the updated paths + summary. Next id T077.
