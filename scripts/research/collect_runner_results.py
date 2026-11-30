@@ -350,6 +350,10 @@ def _null_unmeasured_row_n(root: Path, rec: Dict[str, Any]) -> Dict[str, Any]:
     so the whole run was refused every cycle and its unit sat stamped with no
     result (RQ-20261026-bf56-02/-03, -e535-03; AUD-20261019-RESEARCH-SLO-RED 2026-11-12). Land the row as what it is:
     n null, the observed count kept in its population text. Nothing else changes; the producers are fixed in the same PR."""
+    if str(rec.get("read_state")) in _NON_MEASURED_ROW_STATES and str(rec.get("n", "null")).strip() not in ("", "null", "None"):
+        # the RUN-level record itself (RQ-20261022-3a84-12 run 46201429608, RQ-20261025-005 run 46217634077, 2026-11-30): a
+        # no_data self-test that ran with an empty population shipped n=0; the contract wants n null. The observed count stays in note.
+        rec = {**rec, "n": "null", "note": f"n {rec.get('n')} withheld (read_state {rec.get('read_state')}). " + str(rec.get("note") or "")}
     rf = str(rec.get("records_file") or "")
     path = (root / rf) if rf and not Path(rf).is_absolute() else Path(rf) if rf else None
     if path is None or not path.is_file():
@@ -751,6 +755,17 @@ def _self_test() -> int:
         assert [x["run_id"] for x in got] == [777], got
         assert (r2 / "research/results/RQ-20300101-009/777.jsonl").exists()
         assert recollect_orphans(r2, repo_slug="o/r") == []          # idempotent: now landed
+        # a legacy run-level no_data record with n=0 (pre-_normalise_no_data kaggle-cpu self-tests) is landed with n null
+        d = r2 / "comms/research/RQ-20300101-009/888"
+        d.mkdir(parents=True)
+        (d / "run-manifest.json").write_text(json.dumps({"commit_sha": "abc123", "run_url": None}))
+        (d / "record-inputs.json").write_text(json.dumps({
+            "research_unit": "RQ-20300101-009", "power_state": "runnable", "decision_rule_id": "RULE-X",
+            "decision_rule_registered_at": "2030-01-01", "tool": "python3 x.py", "verdict": "pass", "read_state": "no_data",
+            "population": "0 units", "n": "0", "artifact_store": "comms/research/RQ-20300101-009/888", "artifact_locator": "x",
+            "note": "", "measurement_file": "", "records_file": "", "min_rows": "1"}))
+        got = recollect_orphans(r2, repo_slug="o/r")
+        assert [x["run_id"] for x in got] == [888], got
     # ML-RQ-RUNNER: the trainer twin's artifact name resolves to the same (unit, run id) pair
     m = _ARTIFACT_RE.match("research-script-run-trainer-RQ-20261011-9da8-01-123456")
     assert m and m.group(1) == "RQ-20261011-9da8-01" and m.group(2) == "123456", m
