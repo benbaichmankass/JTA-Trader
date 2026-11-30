@@ -1,0 +1,351 @@
+{
+ "family": "xsec",
+ "registered": {
+  "primary": "X1",
+  "n_universe": 20,
+  "rule": "Same thresholds as tsmom. Long-short graded on its own net return; long-only graded on net return MINUS the equal-weight universe benchmark (same rebalance, same cost). PRIMARY is X1 (L=28, q=0.3, long-short)."
+ },
+ "fee_bps_roundtrip": 11.0,
+ "slippage_bps_roundtrip": 3.0,
+ "discovery_end": "2024-06-30",
+ "eval_start": "2020-06-01",
+ "configs": {},
+ "funding_symbols": 106,
+ "funding_missing_symbols": [],
+ "iteration": {
+  "control": "A0",
+  "grid": "zrm",
+  "n_arms": 3,
+  "n_trials_cumulative": 33,
+  "arms": {
+   "A0": {
+    "spec": {
+     "base": "X1"
+    },
+    "primary": {
+     "state": "computed",
+     "n_days": 1491,
+     "first": "2020-06-01",
+     "last": "2024-06-30",
+     "ann_return_net": 0.3947,
+     "ann_vol": 0.298,
+     "sharpe_net": 1.325,
+     "max_drawdown": -0.2381,
+     "worst_month": -0.1156,
+     "sharpe_h1": 2.132,
+     "sharpe_h2": 0.259,
+     "ann_return_h1": 0.7257,
+     "ann_return_h2": 0.0642,
+     "boot_ann_mean_p05": 0.152,
+     "turnover_per_year": 36.43,
+     "dsr": 0.71596,
+     "psr_n1": 0.996638,
+     "dsr_state": "computed",
+     "n_trials": 33
+    },
+    "primary_parts": {
+     "gross": 1.6863465943201792,
+     "funding": -0.14704054166666666,
+     "cost": 0.10791666666666666
+    },
+    "side_net_sum": {
+     "long": 1.8427,
+     "short": -0.2302
+    },
+    "by_year_net_sum": {
+     "2020": 0.5022,
+     "2021": 1.0914,
+     "2022": 0.0058,
+     "2023": 0.0816,
+     "2024": -0.0686
+    },
+    "stress": {
+     "state": "computed",
+     "n_days": 1491,
+     "first": "2020-06-01",
+     "last": "2024-06-30",
+     "ann_return_net": 0.3692,
+     "ann_vol": 0.2978,
+     "sharpe_net": 1.24,
+     "max_drawdown": -0.2685,
+     "worst_month": -0.1175,
+     "sharpe_h1": 2.062,
+     "sharpe_h2": 0.151,
+     "ann_return_h1": 0.7015,
+     "ann_return_h2": 0.0374,
+     "boot_ann_mean_p05": 0.1266,
+     "turnover_per_year": 36.43,
+     "dsr": 0.65437,
+     "psr_n1": 0.994376,
+     "dsr_state": "computed",
+     "n_trials": 33
+    },
+    "stress_parts": {
+     "gross": 1.6863465943201792,
+     "funding": -0.14704054166666666,
+     "cost": 0.21583333333333332
+    },
+    "verdict": {
+     "verdict": "fail",
+     "checks": {
+      "sharpe>=0.5": true,
+      "stress_sharpe>0": true,
+      "both_halves>0": true,
+      "boot_p05>0": true,
+      "dsr>0.95": false
+     }
+    }
+   },
+   "Z1": {
+    "spec": {
+     "base": "X1",
+     "L": 1,
+     "rb": 1,
+     "n": 10
+    },
+    "primary": {
+     "state": "computed",
+     "n_days": 1491,
+     "first": "2020-06-01",
+     "last": "2024-06-30",
+     "ann_return_net": -0.3518,
+     "ann_vol": 0.4093,
+     "sharpe_net": -0.86,
+     "max_drawdown": -0.8724,
+     "worst_month": -0.25,
+     "sharpe_h1": -0.862,
+     "sharpe_h2": -0.875,
+     "ann_return_h1": -0.3985,
+     "ann_return_h2": -0.3052,
+     "boot_ann_mean_p05": -0.6296,
+     "turnover_per_year": 506.9,
+     "dsr": 6.8e-05,
+     "psr_n1": 0.042615,
+     "dsr_state": "computed",
+     "n_trials": 33
+    },
+    "primary_parts": {
+     "gross": 0.009422108210031699,
+     "funding": 0.0062935174999999895,
+     "cost": 1.4970666666666665
+    },
+    "side_net_sum": {
+     "long": 0.5898,
+     "short": -2.027
+    },
+    "by_year_net_sum": {
+     "2020": 0.0197,
+     "2021": -0.5903,
+     "2022": -0.5666,
+     "2023": -0.3931,
+     "2024": 0.0931
+    },
+    "stress": {
+     "state": "computed",
+     "n_days": 1491,
+     "first": "2020-06-01",
+     "last": "2024-06-30",
+     "ann_return_net": -0.7067,
+     "ann_vol": 0.4092,
+     "sharpe_net": -1.727,
+     "max_drawdown": -0.9639,
+     "worst_month": -0.2746,
+     "sharpe_h1": -1.635,
+     "sharpe_h2": -1.886,
+     "ann_return_h1": -0.7557,
+     "ann_return_h2": -0.6577,
+     "boot_ann_mean_p05": -0.9845,
+     "turnover_per_year": 506.9,
+     "dsr": 0.0,
+     "psr_n1": 0.000335,
+     "dsr_state": "computed",
+     "n_trials": 33
+    },
+    "stress_parts": {
+     "gross": 0.009422108210031699,
+     "funding": 0.0062935174999999895,
+     "cost": 2.994133333333333
+    },
+    "verdict": {
+     "verdict": "fail",
+     "checks": {
+      "sharpe>=0.5": false,
+      "stress_sharpe>0": false,
+      "both_halves>0": false,
+      "boot_p05>0": false,
+      "dsr>0.95": false
+     }
+    }
+   },
+   "Z2": {
+    "spec": {
+     "base": "X1",
+     "L": 3,
+     "rb": 1,
+     "n": 10
+    },
+    "primary": {
+     "state": "computed",
+     "n_days": 1491,
+     "first": "2020-06-01",
+     "last": "2024-06-30",
+     "ann_return_net": 0.0663,
+     "ann_vol": 0.4012,
+     "sharpe_net": 0.165,
+     "max_drawdown": -0.6512,
+     "worst_month": -0.2003,
+     "sharpe_h1": 0.527,
+     "sharpe_h2": -0.329,
+     "ann_return_h1": 0.2422,
+     "ann_return_h2": -0.1094,
+     "boot_ann_mean_p05": -0.2174,
+     "turnover_per_year": 299.23,
+     "dsr": 0.037264,
+     "psr_n1": 0.631058,
+     "dsr_state": "computed",
+     "n_trials": 33
+    },
+    "primary_parts": {
+     "gross": 1.0790514777099909,
+     "funding": -0.02873349333333334,
+     "cost": 0.8852666666666666
+    },
+    "side_net_sum": {
+     "long": 1.5461,
+     "short": -1.2754
+    },
+    "by_year_net_sum": {
+     "2020": 0.5152,
+     "2021": 0.0182,
+     "2022": -0.3395,
+     "2023": 0.0996,
+     "2024": -0.0228
+    },
+    "stress": {
+     "state": "computed",
+     "n_days": 1491,
+     "first": "2020-06-01",
+     "last": "2024-06-30",
+     "ann_return_net": -0.1432,
+     "ann_vol": 0.4012,
+     "sharpe_net": -0.357,
+     "max_drawdown": -0.8181,
+     "worst_month": -0.218,
+     "sharpe_h1": 0.067,
+     "sharpe_h2": -0.952,
+     "ann_return_h1": 0.0308,
+     "ann_return_h2": -0.3169,
+     "boot_ann_mean_p05": -0.429,
+     "turnover_per_year": 299.23,
+     "dsr": 0.002436,
+     "psr_n1": 0.236863,
+     "dsr_state": "computed",
+     "n_trials": 33
+    },
+    "stress_parts": {
+     "gross": 1.0790514777099909,
+     "funding": -0.02873349333333334,
+     "cost": 1.7705333333333333
+    },
+    "verdict": {
+     "verdict": "fail",
+     "checks": {
+      "sharpe>=0.5": false,
+      "stress_sharpe>0": false,
+      "both_halves>0": false,
+      "boot_p05>0": false,
+      "dsr>0.95": false
+     }
+    }
+   }
+  },
+  "delta_sharpe_vs_control": {
+   "Z1": -2.185,
+   "Z2": -1.16
+  },
+  "passing_arms": [],
+  "measurement": {
+   "control": "A0",
+   "delta_sharpe_vs_control": {
+    "Z1": -2.185,
+    "Z2": -1.16
+   },
+   "passing_arms": [],
+   "arms": {
+    "A0": {
+     "spec": {
+      "base": "X1"
+     },
+     "sharpe": 1.325,
+     "h1": 2.132,
+     "h2": 0.259,
+     "dsr": 0.71596,
+     "stress_sharpe": 1.24,
+     "side_net_sum": {
+      "long": 1.8427,
+      "short": -0.2302
+     },
+     "by_year_net_sum": {
+      "2020": 0.5022,
+      "2021": 1.0914,
+      "2022": 0.0058,
+      "2023": 0.0816,
+      "2024": -0.0686
+     },
+     "verdict": "fail"
+    },
+    "Z1": {
+     "spec": {
+      "base": "X1",
+      "L": 1,
+      "rb": 1,
+      "n": 10
+     },
+     "sharpe": -0.86,
+     "h1": -0.862,
+     "h2": -0.875,
+     "dsr": 6.8e-05,
+     "stress_sharpe": -1.727,
+     "side_net_sum": {
+      "long": 0.5898,
+      "short": -2.027
+     },
+     "by_year_net_sum": {
+      "2020": 0.0197,
+      "2021": -0.5903,
+      "2022": -0.5666,
+      "2023": -0.3931,
+      "2024": 0.0931
+     },
+     "verdict": "fail"
+    },
+    "Z2": {
+     "spec": {
+      "base": "X1",
+      "L": 3,
+      "rb": 1,
+      "n": 10
+     },
+     "sharpe": 0.165,
+     "h1": 0.527,
+     "h2": -0.329,
+     "dsr": 0.037264,
+     "stress_sharpe": -0.357,
+     "side_net_sum": {
+      "long": 1.5461,
+      "short": -1.2754
+     },
+     "by_year_net_sum": {
+      "2020": 0.5152,
+      "2021": 0.0182,
+      "2022": -0.3395,
+      "2023": 0.0996,
+      "2024": -0.0228
+     },
+     "verdict": "fail"
+    }
+   },
+   "grid": "zrm"
+  }
+ }
+}

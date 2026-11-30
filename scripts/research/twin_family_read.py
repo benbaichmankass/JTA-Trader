@@ -37,9 +37,13 @@ def read(out: Path, symbols: list[str]) -> dict[str, dict]:
             res[s] = {"verdict": "indeterminate", "read_state": "could_not_look", "why": f"{p} absent or unreadable"}
             continue
         g = (d.get("measurement") or {}).get("grade") or {}
+        cand = g.get("candidates") or {}      # a --grade sweep symbol carries per-candidate deltas vs the baseline arm (the stage0 grade does not)
         res[s] = {"verdict": d.get("verdict") if d.get("verdict") in ("pass", "fail") else "indeterminate",
                   "read_state": d.get("read_state"), "n": g.get("n", d.get("n")), "net_r": g.get("net_r"),
-                  "folds_positive": g.get("folds_positive"), "why": g.get("why") or d.get("note")}
+                  "folds_positive": g.get("folds_positive"), "why": g.get("why") or d.get("note"),
+                  "grade_mode": "sweep" if cand else "stage0",
+                  **({"candidates": {c: {k: v.get(k) for k in ("delta_net_r", "delta_max_drawdown_r", "fold_wins", "passes")}
+                                     for c, v in cand.items()}} if cand else {})}
     return res
 
 
@@ -65,6 +69,12 @@ def self_test() -> None:
         assert decide(per, 2)[0] == "pass"
         assert decide(per, 3)[0] == "indeterminate"            # D could still make it 3
         assert decide(per, 4)[0] == "fail"                     # 2 pass + 1 indeterminate < 4
+        assert per["A"]["grade_mode"] == "stage0" and "candidates" not in per["A"]
+        (out / "E").mkdir()
+        (out / "E" / "verdict.json").write_text(json.dumps({"verdict": "fail", "read_state": "measured", "measurement": {"grade": {
+            "verdict": "fail", "baseline": "A", "candidates": {"arm_hi": {"delta_net_r": -8.37, "delta_max_drawdown_r": 5.4, "fold_wins": 1, "passes": False}}}}}))
+        pe = read(out, ["E"])["E"]
+        assert pe["grade_mode"] == "sweep" and pe["candidates"]["arm_hi"]["delta_net_r"] == -8.37 and pe["candidates"]["arm_hi"]["passes"] is False
     print("twin-family-read self-test OK")
 
 
@@ -86,11 +96,13 @@ def main(argv: list[str] | None = None) -> int:
     per = read(out, syms)
     verdict, why = decide(per, a.min_pass)
     ran = [v for v in per.values() if isinstance(v.get("n"), int)]
+    modes = {v.get("grade_mode") for v in per.values() if v.get("grade_mode")}
+    mode = modes.pop() if len(modes) == 1 else ("mixed" if modes else "stage0")
     pooled = {"n": sum(v["n"] for v in ran), "net_r": round(sum(float(v.get("net_r") or 0.0) for v in ran), 4),
               "symbols_measured": len(ran)}
     doc = {"verdict": verdict, "read_state": "measured" if ran else "could_not_look", "n": pooled["n"],
            "note": why, "population": f"{a.leg} exact config on sibling symbols {syms} (no same-family leg tuned on them), "
-                                      "each graded by exit_lever_ablation --grade stage0 net of fee + slippage + funding",
+                                      f"each graded by exit_lever_ablation --grade {mode} net of fee + slippage + funding",
            "measurement": {"leg": a.leg, "rule": {"min_pass": a.min_pass, "of": len(syms)}, "per_symbol": per,
                            "pooled_descriptive": pooled}}
     out.mkdir(parents=True, exist_ok=True)

@@ -64,6 +64,11 @@ from src.runtime.tp_venue_cap import TP_VENUE_CAP_PCT  # noqa: E402  (the ONE cl
 
 # ── registered constants (RQ-20261015-cab7-0*) ───────────────────────────────
 GRID = [1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0, 6.0, 8.0]
+# STRUCTURE mode (``--structure``, row AFFORDABILITY-PROXY-QQQM, TP-doctrine derivation 3): the target is m x range_top_r per trade, where range_top_r is
+# the distance (in R, known at the entry bar) from the entry to the pullback_lookback range's favourable edge -- the swing the pullback retraced from.
+# The grid below is the multiplier m (1.0 = the prior swing extreme itself). The base bracket is always the declared tp_r in plain R.
+STRUCT_GRID = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
+STRUCTURE = False
 REACH_FLOOR = 0.10          # TP-REACH-FLOOR: a target touched by < 10% of trades is not a prediction
 IS_FRAC = 0.60              # chronological: first 60% of trades choose, last 40% grade
 MIN_OOS = 39                # d = 0.45 at alpha 0.05 / power 0.80: (1.96 + 0.8416)^2 / 0.45^2 = 38.76
@@ -79,6 +84,10 @@ CRYPTO_QUOTES = ("USDT", "USDC", "USD")
 
 
 # ── per-trade rows ───────────────────────────────────────────────────────────
+def _grid() -> List[float]:
+    return STRUCT_GRID if STRUCTURE else GRID
+
+
 def parse_rows(raw: List[Dict[str, Any]], leg: str) -> Tuple[List[Dict[str, Any]], int]:
     """Readable rows (mfe, net, cost, cap_r, risk_pct, adx, t) sorted by entry time; returns (rows, unreadable)."""
     out: List[Dict[str, Any]] = []
@@ -101,26 +110,37 @@ def parse_rows(raw: List[Dict[str, Any]], leg: str) -> Tuple[List[Dict[str, Any]
             adx = float(adx) if adx is not None else None
         except (TypeError, ValueError):
             adx = None
+        scale = 1.0
+        if STRUCTURE:
+            try:
+                scale = float(r["range_top_r"])
+            except (KeyError, TypeError, ValueError):
+                scale = 0.0
+            if not scale > 0:          # a row without a positive structure distance has no structure target: counted unreadable, never defaulted
+                bad += 1
+                continue
         out.append({"leg": leg, "t": t, "mfe": float(m), "net": net, "cost": net - gross,
-                    "cap_r": TP_VENUE_CAP_PCT * entry / risk, "risk_pct": risk / entry, "adx": adx})
+                    "cap_r": TP_VENUE_CAP_PCT * entry / risk, "risk_pct": risk / entry, "adx": adx, "scale": scale})
     out.sort(key=lambda x: x["t"])
     return out, bad
 
 
-def k_eff(row: Dict[str, Any], k: float, capped: bool = True) -> float:
-    return min(k, row["cap_r"]) if capped else k
+def k_eff(row: Dict[str, Any], k: float, capped: bool = True, struct: bool = False) -> float:
+    """The effective target in R: ``k`` plain R, or (``struct``) ``k`` x the row's range_top_r, then venue-capped."""
+    kk = k * row["scale"] if struct else k
+    return min(kk, row["cap_r"]) if capped else kk
 
 
-def cf_net(row: Dict[str, Any], k: float) -> float:
+def cf_net(row: Dict[str, Any], k: float, struct: bool = False) -> float:
     """Counterfactual net R of a TP at k (venue-capped): exact given the path, see module doc."""
-    ke = k_eff(row, k)
+    ke = k_eff(row, k, struct=struct)
     return ke + row["cost"] if row["mfe"] >= ke else row["net"]
 
 
-def reach(rows: List[Dict[str, Any]], k: float) -> Optional[float]:
+def reach(rows: List[Dict[str, Any]], k: float, struct: bool = False) -> Optional[float]:
     if not rows:
         return None
-    return sum(1 for r in rows if r["mfe"] >= k_eff(r, k)) / len(rows)
+    return sum(1 for r in rows if r["mfe"] >= k_eff(r, k, struct=struct)) / len(rows)
 
 
 def mean(xs: List[float]) -> Optional[float]:
@@ -166,12 +186,14 @@ def split(rows: List[Dict[str, Any]], pooled: bool) -> Tuple[List[Dict[str, Any]
 def choose_k(is_rows: List[Dict[str, Any]]) -> Tuple[Optional[float], Dict[str, Any]]:
     """K* = IS-best mean counterfactual net R among K with IS reach >= floor and K <= median IS cap_r."""
     cap_med = quantile([r["cap_r"] for r in is_rows], 0.5)
+    scale_med = quantile([r["scale"] for r in is_rows], 0.5) if STRUCTURE else 1.0
     curve = []
     best_k, best_v = None, None
-    for k in GRID:
-        rr = reach(is_rows, k)
-        v = mean([cf_net(r, k) for r in is_rows])
-        eligible = rr is not None and rr >= REACH_FLOOR and cap_med is not None and k <= cap_med
+    for k in _grid():
+        rr = reach(is_rows, k, STRUCTURE)
+        v = mean([cf_net(r, k, STRUCTURE) for r in is_rows])
+        eligible = (rr is not None and rr >= REACH_FLOOR and cap_med is not None and scale_med is not None
+                    and k * scale_med <= cap_med)
         curve.append({"k": k, "reach_is": rr, "mean_net_is": v, "eligible": eligible})
         if eligible and v is not None and (best_v is None or v > best_v):
             best_k, best_v = k, v
@@ -184,8 +206,10 @@ def grade_unconditioned(rows: List[Dict[str, Any]], base_k: float, pooled: bool)
     mfes = [r["mfe"] for r in rows]
     desc = {"n": len(rows), "n_is": len(is_), "n_oos": len(oos), "base_tp_r": base_k,
             "mfe_r_quantiles": {f"p{int(q * 100)}": quantile(mfes, q) for q in (0.5, 0.6, 0.7, 0.8, 0.9)},
-            "reach_all_uncapped": {str(k): (sum(1 for m in mfes if m >= k) / len(mfes) if mfes else None)
-                                   for k in GRID}}
+            "reach_all_uncapped": ({str(k): (sum(1 for r in rows if r["mfe"] >= k * r["scale"]) / len(rows) if rows else None)
+                                    for k in STRUCT_GRID} if STRUCTURE else
+                                   {str(k): (sum(1 for m in mfes if m >= k) / len(mfes) if mfes else None) for k in GRID}),
+            **({"target_kind": "structure: m x range_top_r (m grid in 'reach_all_uncapped')"} if STRUCTURE else {})}
     k_star, sel = choose_k(is_)
     desc.update(selection=sel, k_star=k_star)
     if len(oos) < MIN_OOS:
@@ -194,11 +218,11 @@ def grade_unconditioned(rows: List[Dict[str, Any]], base_k: float, pooled: bool)
     if k_star is None:
         return {**desc, "outcome": "INDETERMINATE", "verdict": "indeterminate",
                 "why": "no K in the grid is reachable >= floor AND below the median venue cap on IS"}
-    diffs = [cf_net(r, k_star) - cf_net(r, base_k) for r in oos]
+    diffs = [cf_net(r, k_star, STRUCTURE) - cf_net(r, base_k) for r in oos]
     lo, hi = boot_ci(diffs)
-    r_is, r_oos = reach(is_, k_star), reach(oos, k_star)
+    r_is, r_oos = reach(is_, k_star, STRUCTURE), reach(oos, k_star, STRUCTURE)
     gap = abs(r_oos - r_is)
-    desc.update(oos_mean_net_kstar=mean([cf_net(r, k_star) for r in oos]),
+    desc.update(oos_mean_net_kstar=mean([cf_net(r, k_star, STRUCTURE) for r in oos]),
                 oos_mean_net_base=mean([cf_net(r, base_k) for r in oos]),
                 oos_delta_mean=mean(diffs), oos_delta_ci95=[lo, hi],
                 reach_is_kstar=r_is, reach_oos_kstar=r_oos, calibration_gap=gap,
@@ -336,7 +360,8 @@ def replay_uncapped(leg: str, cfg: dict, data_dir: Path, out: Path, start: str, 
     # tp_cap_pct=0.0 -> no --tp-cap-pct and no --tp-r: the harness default 50R sentinel, uncapped = no TP exit.
     args = m20.base_args(leg, cfg, fam, path, resample, 0.0)
     cmd = ([sys.executable, str(REPO / m20.FAMILY_HARNESS[fam])] + args +
-           ["--start", start, "--end", end, "--strategy-name", leg, "--emit-trades", str(emit)])
+           ["--start", start, "--end", end, "--strategy-name", leg, "--emit-trades", str(emit)] +
+           (["--emit-structure"] if STRUCTURE and fam == "pullback" else []))
     try:
         p = run(cmd, capture_output=True, text=True, timeout=3600, cwd=str(REPO))
     except subprocess.TimeoutExpired:
@@ -388,7 +413,7 @@ def assemble(legs: List[str], emits: Dict[str, Path], strategies: Dict[str, Any]
             g = (grade_conditioned(rows, False) if conditioned
                  else grade_unconditioned(rows, declared_tp_r(strategies[lg]), False))
             per_leg[lg] = g
-    rule = "conditioned" if conditioned else "unconditioned"
+    rule = "conditioned" if conditioned else ("unconditioned-structure" if STRUCTURE else "unconditioned")
     if pooled:
         bases = {declared_tp_r(strategies[lg]) for lg in legs}
         if not conditioned and len(bases) != 1:
@@ -407,7 +432,7 @@ def assemble(legs: List[str], emits: Dict[str, Path], strategies: Dict[str, Any]
     outcomes = {k: g["outcome"] for k, g in per_leg.items()}
     meas = {"window": window, "rule": rule, "pooled": pooled, "per_leg": per_leg,
             "unreadable_rows": unreadable,
-            "constants": {"grid": GRID, "reach_floor": REACH_FLOOR, "is_frac": IS_FRAC, "min_oos": MIN_OOS,
+            "constants": {"grid": _grid(), "target_kind": "structure" if STRUCTURE else "r_multiple", "reach_floor": REACH_FLOOR, "is_frac": IS_FRAC, "min_oos": MIN_OOS,
                           "noninf_margin_r": NONINF_MARGIN, "cal_tol": CAL_TOL, "min_cell_is": MIN_CELL_IS,
                           "boot": BOOT, "seed": SEED, "venue_cap_pct": TP_VENUE_CAP_PCT}}
     return dict(verdict=verdict, read_state="measured", n=n,
@@ -425,6 +450,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--days", type=int, default=1830)
     ap.add_argument("--end", default=None, help="window end YYYY-MM-DD (default: yesterday UTC)")
     ap.add_argument("--conditioned", action="store_true")
+    ap.add_argument("--structure", action="store_true",
+                    help="STRUCTURE target: m x range_top_r per trade (needs emits carrying range_top_r), m in STRUCT_GRID; base stays the declared tp_r")
     ap.add_argument("--pool", action="store_true", help="grade the legs as ONE pooled family")
     ap.add_argument("--data-dir", default=None)
     ap.add_argument("--from-emits", default=None, help="SMOKE/TEST: dir of UNCAPPED <leg>.jsonl emits")
@@ -438,6 +465,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         return self_test()
     if not a.out or not a.legs:
         ap.error("--legs and --out are required")
+    if a.structure and a.conditioned:
+        ap.error("--structure is graded unconditioned only (the regime-conditioned arm is not defined for a per-trade structure target)")
+    global STRUCTURE
+    STRUCTURE = bool(a.structure)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
 
