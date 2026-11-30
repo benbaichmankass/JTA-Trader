@@ -1,0 +1,46 @@
+{
+  "factor": "symbol set (10 liquid perps -> frozen 60-perp universe), time exit on BO1/FD1 entries",
+  "control": {
+    "selected": "FD1g",
+    "sharpe": -0.72,
+    "ann": -0.151,
+    "verdict": "fail"
+  },
+  "arm": {
+    "selected": "FD1gt",
+    "sharpe": -0.011,
+    "ann": -0.0036,
+    "stress_sharpe": -0.44,
+    "dsr": 0.020824,
+    "checks": {
+      "sharpe>=0.5": false,
+      "stress_sharpe>0": false,
+      "both_halves>0": false,
+      "boot_p05>0": false,
+      "dsr>0.95": false,
+      "clause:years": false,
+      "clause:concentration": false,
+      "clause:sides": false,
+      "clause:subperiods": false
+    },
+    "per_config_sharpe": {
+      "BO1t": -1.291,
+      "FD1t": -0.335,
+      "BO1gt": -1.042,
+      "FD1gt": -0.011
+    }
+  },
+  "delta_sharpe": 0.709,
+  "read_ledger": {
+    "subject": "movement-capture",
+    "window": [
+      null,
+      null
+    ],
+    "window_basis": "window_unstated",
+    "decisive": false,
+    "read_state": "window_unstated",
+    "prior_reads": null,
+    "bar": null
+  }
+}
