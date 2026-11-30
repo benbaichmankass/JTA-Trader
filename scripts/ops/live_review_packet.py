@@ -1123,6 +1123,20 @@ def _calendar(symbol: str, cutoff: datetime) -> dict:
     return {"state": "read", "events_next_24h": evs}
 
 
+def _condition_used(table: dict) -> dict:
+    """LTR-GRADER-COVERAGE (Manager 2026-11-30a, check 3 of LTR-FUNCTION-CORRECTNESS-AUDIT): which population priced each
+    option. The table carries the resolved conditioning in ``state`` but the packet used to drop it, so 'is the hold/close
+    population matched to the trade state' could not be MEASURED from a packet. ``used`` is peak (trade AT its peak) or
+    pullback (reached ``mfe_floor_r``, now back at ``open_r``); ``n_per_cell`` is the comparable n behind every priced option
+    (the same n each option row carries), ``n_comparable`` the population that survived the conditioning. Read-only metadata."""
+    st = table.get("state") or {}
+    pop = table.get("population") or {}
+    return {"asked": st.get("condition_asked"), "used": st.get("condition"), "mfe_floor_r": st.get("peak_r"),
+            "open_r": st.get("open_r"), "bars_held": st.get("bars_held"), "n_comparable": pop.get("comparable"),
+            "n_per_cell": {str(o.get("action")) + (":" + str(o["label"]) if o.get("label") else ""): o.get("n")
+                           for o in table.get("options") or []}}
+
+
 def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id: str, write: bool,
            tables_out: Optional[Dict[str, dict]] = None) -> Tuple[Optional[dict], Optional[str]]:
     if not (REPO / "comms" / "strategy_evidence" / f"{leg}.json").exists():
@@ -1168,7 +1182,8 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
             "corpus_source": "ltr_full_history" if full else "evidence_source_run",
             "corpus_trades": (table.get("population") or {}).get("corpus_trades"),
             "candles": table.get("candles"), "n_floor": table["n_floor"], "options": table["options"],
-            "population": table["population"], "read_state": table["read_state"], "source": rel}, None
+            "population": table["population"], "read_state": table["read_state"], "source": rel,
+            "condition_used": _condition_used(table)}, None
 
 
 EVIDENCE_MISSING = "evidence_missing"

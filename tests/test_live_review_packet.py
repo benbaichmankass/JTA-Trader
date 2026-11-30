@@ -898,6 +898,31 @@ def test_price_returns_a_named_state_when_the_outcomes_stdout_is_not_json(monkey
     assert priced is None and "not JSON" in why and "[corpus] using fallback" in why
 
 
+def test_price_carries_the_conditioning_that_priced_each_option(monkeypatch):
+    """LTR-GRADER-COVERAGE 2026-11-30: check 3 of LTR-FUNCTION-CORRECTNESS-AUDIT (is the hold/close population matched to the
+    trade state) was unmeasurable because the packet dropped table['state']; condition_used carries it."""
+    leg = next(f.stem for f in (REPO / "comms/strategy_evidence").glob("*.json"))
+    table = {"biases": [], "corpus": "comms/strategy_evidence/ltr_corpus/x.json", "n_floor": 20, "read_state": "measured",
+             "candles": None, "population": {"corpus_trades": 907, "comparable": 16},
+             "state": {"condition_asked": "state", "condition": "pullback", "peak_r": 1.5, "open_r": 0.25, "bars_held": 3},
+             "options": [{"action": "hold", "n": 16}, {"action": "tighten", "label": "r:0.5", "n": 16}, {"action": "close", "n": 16}]}
+    import json as _json
+
+    class _R:
+        returncode, stdout, stderr = 0, _json.dumps(table), ""
+    monkeypatch.setattr(L.subprocess, "run", lambda *a, **k: _R())
+    priced, why = L._price(leg, "long", {"open_r": 0.25, "peak_r": 1.5, "bars_held": 3}, 2.0, "LR-x", False)
+    assert why is None
+    cu = priced["condition_used"]
+    assert cu["asked"] == "state" and cu["used"] == "pullback" and cu["mfe_floor_r"] == 1.5 and cu["open_r"] == 0.25
+    assert cu["n_comparable"] == 16 and cu["n_per_cell"] == {"hold": 16, "tighten:r:0.5": 16, "close": 16}
+
+
+def test_condition_used_is_all_none_for_a_table_without_state_never_raises():
+    cu = L._condition_used({"options": [], "population": {}})
+    assert cu["used"] is None and cu["n_comparable"] is None and cu["n_per_cell"] == {}
+
+
 def test_wake_build_bundle_keeps_the_traceback_frame_not_just_the_exception(monkeypatch):
     import importlib.util
     spec = importlib.util.spec_from_file_location("lrw", REPO / "scripts/ops/live_review_wake.py")
