@@ -173,6 +173,19 @@ trainer_overflow:
 #   (comms/research/utilization, 16:05Z): github_runner in-flight 0/3, due_waiting 0 -- the runner backend had nothing waiting;
 #   the waiting units (5) were routed to `trainer` (cap 1, compute_spare saturated, deliberately unchanged).
 #   research-script-run.yml's concurrency group is per-unit, so --max-fires-per-workflow=1 does not throttle it.
+# COMPUTE-ROUTER-UNMANAGED-WORKFLOWS (Tier 1, manager 2026-11-30a after the research-watchdog incident queue@20261130T0433Z): units that name a
+# DEDICATED research workflow resolved to backend "unmanaged": placed by nothing, counted against no backend, gated only by the global inflight
+# cap. MEASURED 2026-11-30 over research/queue (status queued): 104 units = m20-exit-lever-sweep x49, e35-bracket-sweep x24,
+# research-harness-dispatch x21, am-action-value x5, macro-valuation-backfill x3, plus 2 that cannot dispatch by design ('lane session',
+# 'session-local'; left unaliased). Every alias below is a hosted-runner workflow (no VM, no GPU, no Kaggle), so they belong on github_runner and
+# now count against its max_concurrent. REVERT: empty this block (the units fall back to "unmanaged" exactly as before).
+workflow_aliases:
+  m20-exit-lever-sweep.yml: github_runner
+  e35-bracket-sweep.yml: github_runner
+  research-harness-dispatch.yml: github_runner
+  am-action-value.yml: github_runner
+  macro-valuation-backfill.yml: github_runner
+
 limits:
   max_total_inflight: 8        # OPERATOR 2026-11-03 D5-A: runner 4 + runner_data 1 + trainer 1 + kaggle 1 + kaggle_cpu 1. Was 15: runner 10 + runner_data 2 + trainer 1 + kaggle 1 + kaggle_cpu 1 (RESEARCH-FLOW 2026-11-03; was 11 at runner 6)
   # REPO-QUEUED SHARE (QUEUE-FILL-STANDING-W47b, manager 2026-11-19; PR body has the full table). The dispatcher defers EVERY fire while more
