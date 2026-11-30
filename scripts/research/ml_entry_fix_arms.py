@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair", "resid_pair_q95"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -208,9 +208,11 @@ def mlp_predict(train: pd.DataFrame, test: pd.DataFrame, placebo_seed: int | Non
     return out[0], out[1]
 
 
-RESID_ARMS = ("resid_pair",)
+RESID_ARMS = ("resid_pair", "resid_pair_q95")
 RESID_RULE = dict(META_RULE, id="RULE-ML-ENTRY-V2C-20261129", min_t=2.39)
-RESID_Q = 0.80                          # tau = this quantile of |in-sample prediction| on the TRAIN rows (fixed on the train span, never on test)
+RESID_RULE_D = dict(META_RULE, id="RULE-ML-ENTRY-V2D-20261130", min_t=2.49)   # Sidak over FOUR v2 arms tried (A, B, C, C-q95): 1-(0.95)**(1/4) two-sided z = 2.49
+RESID_QS = {"resid_pair": 0.80, "resid_pair_q95": 0.95}   # V2-D: the SAME pair and ridge at a higher cut, because the V2-C pair paid 0.160 R/decision cost against +0.052 gross
+RESID_Q = RESID_QS["resid_pair"]        # tau = this quantile of |in-sample prediction| on the TRAIN rows (fixed on the train span, never on test)
 BETA_BARS, BETA_MIN_BARS = 720, 360     # trailing 30 d of hourly returns; fewer than 15 d of history = no beta = the row is dropped
 BETA_CLIP = (0.0, 3.0)
 RESID_DROP = ("BTCUSDT",)               # a BTC leg hedged by BTC is zero gross for twice the cost: not a pair
@@ -265,7 +267,7 @@ def pair_labels(cache: Path, symbols: list[str], tab: pd.DataFrame) -> pd.DataFr
     return m.drop(columns=["symbol", "ts"])
 
 
-def resid_predict(train: pd.DataFrame, test: pd.DataFrame, y_train: np.ndarray) -> tuple[np.ndarray, float]:
+def resid_predict(train: pd.DataFrame, test: pd.DataFrame, y_train: np.ndarray, q: float = RESID_Q) -> tuple[np.ndarray, float]:
     """(pred, tau): ridge on per-bar rank-gaussianised features predicting the pair's long-side gross R, fit on train rows only; tau is the
     RESID_Q quantile of |in-sample prediction| on the TRAIN rows. The caller trades |pred| > tau on the side sign(pred)."""
     from sklearn.linear_model import RidgeCV  # noqa: PLC0415
@@ -273,7 +275,7 @@ def resid_predict(train: pd.DataFrame, test: pd.DataFrame, y_train: np.ndarray) 
     ok = np.isfinite(y_train)
     xtr, xte = _xs_rank_gauss(train, feats), _xs_rank_gauss(test, feats)
     m = RidgeCV(alphas=[1.0, 10.0, 100.0, 1000.0]).fit(xtr.to_numpy()[ok], y_train[ok])
-    tau = float(np.quantile(np.abs(m.predict(xtr.to_numpy()[ok])), RESID_Q))
+    tau = float(np.quantile(np.abs(m.predict(xtr.to_numpy()[ok])), q))
     return m.predict(xte.to_numpy()), tau
 
 
@@ -950,7 +952,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         elif arm in RESID_ARMS:
             # V2-C: the coin + opposite-BTC-hedge pair (labels `alt`, risk unit = the recipe's), ridge on the long-side pair gross R; trade
             # |pred| > tau (train-span quantile) on side sign(pred). Control: the SAME entries, a random side. Baseline: the recipe (`base`).
-            pred, tau = resid_predict(train, test, alt.loc[train.index, "resid_gross_long"].to_numpy(float))
+            pred, tau = resid_predict(train, test, alt.loc[train.index, "resid_gross_long"].to_numpy(float), q=RESID_QS[arm])
             seq_pair = Seq(test, alt.loc[test.index])
             tk["arm"] = seq_pair.run(pred, -pred, tau=tau)
             absp = np.abs(pred)
@@ -1224,7 +1226,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         diffs["control_alt_vs_base_bracket"] = M.arm_diff(cat["control"], cat["control_base_bracket"])
     fb, yearly, ys = years_and_folds(cat, folds, "arm", ref)
     ctl_gates = arm not in ("sl_wide", "sl_wide_retrain", "sl_xwide_retrain", "sl_xwide_h48_retrain", "volsl_retrain", "lim_fallback", "h8_retrain")
-    rule = MLP_RULE if arm in MLP_ARMS else RESID_RULE if arm in RESID_ARMS else ABSTAIN_RULE if arm in ABSTAIN_ARMS else META_RULE if arm in META_ARMS + XS_ARMS else LEVER
+    rule = MLP_RULE if arm in MLP_ARMS else (RESID_RULE if arm == "resid_pair" else RESID_RULE_D) if arm in RESID_ARMS else ABSTAIN_RULE if arm in ABSTAIN_ARMS else META_RULE if arm in META_ARMS + XS_ARMS else LEVER
     v, why = M.lever_verdict(diffs, fb, ys, rule=rule, control="vs_control" if ctl_gates else None)
     res |= {"diffs": diffs, "folds_better": fb, "n_folds": len(folds), "yearly_delta": yearly, "years_positive": ys,
             "verdict": v, "why": why, "n": diffs["vs_base"]["n_a"], "rule": rule, "control_gates": ctl_gates}
