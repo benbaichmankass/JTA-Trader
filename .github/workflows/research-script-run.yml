@@ -134,6 +134,21 @@ jobs:
           else
             echo "unit does not run ml_bakeoff: learners not installed"
           fi
+      - name: Install the Chronos-2 forecaster (only for a unit that runs tsfm_cov_forecast.py)
+        # MLP-F-COVARIATE-TSFM (2026-11-30). amazon/chronos-2 (Apache-2.0, 119.5M params, ~0.5 GB, fetched from the HF Hub at run time) runs zero-shot on CPU at
+        # ~0.1 s per origin with covariates (measured 2026-11-30: torch 2.15.0+cpu, chronos-forecasting 2.3.2, batch 16 and 64). Every other unit skips the ~200 MB torch wheel.
+        # A failed install is recorded by the builder as read_state could_not_look (NaN features, verdict indeterminate), never a halt.
+        continue-on-error: true
+        env:
+          UNIT: ${{ inputs.research_unit }}
+        run: |
+          if grep -qs "tsfm_cov_forecast" "research/queue/${UNIT}.yaml"; then
+            pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+            pip install lightgbm==4.6.0 scikit-learn==1.7.2 "chronos-forecasting==2.3.2" pyarrow
+            python3 -c "import torch, chronos; print('chronos-2 stack ok', torch.__version__, chronos.__version__)"
+          else
+            echo "unit does not run tsfm_cov_forecast: chronos not installed"
+          fi
       - name: Materialise corpus v2 (only for a unit whose command reads corpus_v2/)
         # TMBENCH-V2-TRAIN-INPUT (2026-11-12). Corpus v2 (comms/research/broad_paths/<id>/manifest.json) is an Actions artifact,
         # and the artifact of the run that built it expired/was deleted. scripts/research/corpus_v2_materialise.py FETCHES the

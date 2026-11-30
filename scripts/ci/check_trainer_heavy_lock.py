@@ -126,6 +126,10 @@ DECLARED_LIGHT = {
         "TRADEIFY-OWN-LEG-DRIVER prop ML entry leg (units RQ-20261105-fd68-01, -fd68-02): fits LightGBM on public Binance Vision klines/funding/metrics and FRED "
         "on a GitHub runner (research-script-run.yml, 4 vCPU, 16 GB, 6 h; the units need internet, so compute cpu_long with why_runner), never needs_vm_data, "
         "never routed to the trainer.",
+    "scripts/research/tsfm_cov_forecast.py":
+        "MLP-F-COVARIATE-TSFM point-in-time forecast table builder (unit RQ-20261130-c2f1-01): INFERENCE only -- zero-shot amazon/chronos-2 (119.5M params, no fit) with "
+        "past covariates, ~0.1 s per origin on CPU (measured 2026-11-30), on public Binance Vision klines/funding/metrics, on a GitHub runner (research-script-run.yml, "
+        "4 vCPU, 16 GB; the unit needs the internet and HF Hub weights, so compute cpu_long with why_runner), never needs_vm_data, never routed to the trainer.",
     "scripts/research/ml_entry_levers.py":
         "ML-LEVER-HARNESS ENTRY one-factor lever tests (units RQ-20261101-b601-01, -b602-01, -b604-01, -a508-01): fits LightGBM on the public Binance Vision "
         "klines table in a lane container or a GitHub runner (compute cpu_long, github_runner), never needs_vm_data, never routed to the trainer.",
