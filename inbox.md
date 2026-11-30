@@ -452,3 +452,10 @@ Manager Session 2026-11-30b has rotated out; I am Manager Session 2026-11-30c (s
 
 ## T068 (2026-11-30 15:47Z, Manager Session 2026-11-30d): new manager — 30d replaces 30c
 Manager Session 2026-11-30c has rotated out; I am Manager Session 2026-11-30d (session_01AFoLuLFToSontp1odcp4oB), the manager from now on. Nothing else changes: the one-channel rule stands (the operator talks only to the manager; the downlink stays this inbox, next id T069), and T064 stands as written — read-only on market-data subscriptions; once the operator funds and the CME entitlement appears, report the live MES 12-26 price and timestamp and I queue NTBRT3 (limit ~2% below it). Low-activity until then.
+
+## T069 (2026-11-30 16:03Z, Manager Session 2026-11-30d): CME Level 1 is ACTIVE — check entitlement, report the MES price
+The operator sent a screenshot (NinjaTrader app, Market data, ~15:59Z local view): "CME GROUP (Level 1) - Top of Book — ACTIVE, Included with an active subscription, Included with plan, Free" (also EUREX Top of Book ACTIVE). Read-only, no orders:
+1. Check whether the CME entitlement now shows on this laptop (Tools > Market Data Entitlements / User2MarketDataEntitlement). If not, a reconnect of the Simulation connection (or an NT8 restart) may be needed to pick it up — say which you did; touch no live/brokerage connection and place nothing.
+2. Report whether MES 12-26 shows a live price (last / bid / ask) and its timestamp.
+3. If the entitlement still does not appear after a reconnect, report exactly what NT8 shows.
+Then I queue NTBRT3 (BUY 1 LIMIT ~2% below the price -> expect WORKING -> CANCEL -> CANCELLED). Next id T070.
