@@ -72,6 +72,11 @@ blocked_on:
     (overlay_shadow.py docstring says annotate-only while the registry shows the overlay LIVE: the first step of this unit is to read which)'
   clears_when: a read-only diag pull of overlay_shadow.jsonl joined to trade closes shows >= 30 closed reduced trades; then git-mv to research/queue/
     (rule unchanged)
+- kind: work_item
+  ref: OVERLAY-APPLIED-MULTIPLIER-PERSIST
+  what: 'added 2026-11-30 (ML-PRIMARY, W4 finding): the applied multiplier is not persisted per trade, so the join above cannot be built; this
+    Tier-2 row writes order_package_id + applied_multiplier into a persisted ledger inside apply_overlay_reduce'
+  clears_when: the ledger exists on the VM and holds >= 30 closed reduced trades on the 4 legs; then git-mv to research/queue/ (rule unchanged)
 ml_consumer:
   consumer: src/runtime/overlay_shadow.py
   decision: reduce qty x0.5 below tau
