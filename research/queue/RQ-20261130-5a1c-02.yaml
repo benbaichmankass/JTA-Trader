@@ -1,0 +1,113 @@
+# Hand-authored 2026-11-30 by lane ML-PRIMARY (Tier 1 research) on Manager 2026-11-30b's ruling (b): widen the pool and re-read 5a1c-01 (INDETERMINATE) with the same K* derivation and bars; 5a1c-01 is untouched. Gates this adds or changes: none.
+id: RQ-20261130-5a1c-02
+title: 'qqq/qqqm real-money TP, iteration 4 (STRUCTURE target, WIDENED pool): does the m x range_top_r target derived on the pooled pullback family (15 legs: ETF/metal
+  1h and 1d, crypto 2h) pass the SAME registered bars that 5a1c-01 could not read for lack of n?'
+status: queued
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 2
+roadmap:
+- L-LADDER
+question: '5a1c-01 (qqq+spy 1h, n 376, OOS 151) was INDETERMINATE: OOS reach of K*=1.25 x range_top_r 0.384 (bar 0.10), calibration gap 0.096 (bar 0.10), but OOS
+  net delta +0.021 R with CI95 [-0.320,+0.317], so CI lower >= -0.05 could not be established (per-trade sd about 2.0 R, DERIVED from the CI; n_oos about 3,100 needed).
+  On the pooled replay of all 15 rostered pullback legs (config-exact, uncapped no-TP, --emit-structure), does tp_prediction_derive --structure --pool find an m*
+  with OOS reach >= 0.10, calibration gap <= 0.10 and OOS paired net delta CI lower >= -0.05 R/trade?'
+why_this_matters: 'Manager Session 2026-11-30b ruling (b) on AFFORDABILITY-PROXY-QQQM: a real-money roster add needs evidence net of cost, and doctrine compliance
+  alone is not that. The ETF 1h family cannot reach the needed n alone, so this pools every rostered pullback leg. POPULATION CAVEAT, STATED: the pool mixes ETF/metal
+  1h and 1d legs with crypto 2h legs; a pooled PASS speaks to the pullback-structure take-profit as a family mechanism, and the qqq/spy subset is not separately graded
+  by this unit (the instrument reports the pooled population only). A PASS is therefore a screen: the held roster PR for the proxy leg must say so, and the manager
+  decides whether a family-level PASS suffices for one small leg.'
+power:
+  expected_n: 1500
+  min_detectable_effect: 0.45
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATED, not measured: 5a1c-01 counted 376 trades for qqq+spy over 2330 d; 15 legs pooled is expected to give roughly 1,000-2,500 trades (daily legs few,
+    crypto 2h legs several hundred each). The instrument''s floor is 39 OOS trades, easily met, but the CI-lower >= -0.05 bar needs n_oos about 3,100 for a true +0.02
+    R at sd 2.0 R, so even this pool may stay INDETERMINATE. P(PASS) ADVICE ONLY: about 0.10-0.20 (reach and calibration likely hold; the non-inferiority bound is
+    the binding clause; a heterogeneous pool may also inflate sd).'
+  feasibility:
+    source: none
+    accrual_basis: Replays history on dukascopy 1h candles over a pinned window; nothing accrues.
+evidence_class:
+  holdout: final_fold
+  claim: other
+run:
+  timeout_minutes: 240
+  workflow: research-script-run.yml
+  inputs:
+    research_unit: RQ-20261130-5a1c-02
+  commands:
+  - - python3
+    - scripts/research/tp_prediction_derive.py
+    - --legs
+    - qqq_pullback_1h,spy_pullback_1h,gld_pullback_1h,tlt_pullback_1h,gld_pullback_1d,tlt_pullback_1d,ief_pullback_1d,slv_pullback_1d,gdx_pullback_1d,iaum_pullback_1d,eth_pullback_2h,sol_pullback_2h,xrp_pullback_2h,ada_pullback_2h,avax_pullback_2h
+    - --structure
+    - --pool
+    - --days
+    - '2330'
+    - --end
+    - '2026-11-27'
+    - --out
+    - '{out_dir}'
+decision_rule:
+  id: RULE-PULLBACK-TPSTRUCT-POOL-20261130
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  statistic: 'scripts/research/tp_prediction_derive.py --structure --pool over the 15 pullback legs listed in run.commands (config-exact as rostered, uncapped no-TP
+    replay, --emit-structure rows, 2020-07..2026-11-27): per trade the target is min(m x range_top_r, venue cap) in R; IS = chronologically first 60% of POOLED trades
+    (each leg cut at its own 60%), m* = IS-best m in {0.5,0.75,1.0,1.25,1.5,2.0} with IS reach >= 0.10 and m x median(range_top_r) <= the median venue cap; graded
+    OOS net of cost, paired per trade against the declared bracket (50 R sentinel). The pool mixes timeframes and asset classes: STATED, not hidden.'
+  rule: 'Same registered rule shape as 9c1f-01/-02, unchanged apart from the target kind: INDETERMINATE IF n_oos < 39 OR no m eligible. FAIL IF reach_OOS(m*) < 0.10
+    OR calibration gap > 0.10 OR CI upper < -0.05 R/trade. PASS IF reach_OOS(m*) >= 0.10 AND gap <= 0.10 AND CI lower >= -0.05: m* x range_top_r is the 1h ETF pullback
+    family''s predictive TP, declared on the proxy leg in a held roster PR (Tier 3, data-backed; the manager merges) together with the live computation of the same
+    target at entry. Anything but PASS: the leg waits on the next derivation or a values call via the manager, never the operator directly. Fixed now.'
+  what_it_does_not_do: Touches no config by itself. The counterfactual is the instrument's (exact given the path; lagged mfe under-states reach; the slot an earlier
+    TP frees is not modelled). tp_revision (the second doctrine dimension) is a separate question. The candidate config is an override for this run only.
+compute: cpu_light
+value:
+  bucket: structural
+  usd_at_stake_per_month: 30
+  confidence: 0.2
+  basis: 'stand-in: one small real-money leg on alpaca_live; not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 120
+  basis: 'Estimate: 15 legs of keyless public candles replayed through the pullback harness at 1-8 minutes each (5a1c-01: 2 legs); not measured.'
+  why_runner: Keyless public candles for a pinned window; reads no trainer data.
+ml_consumer:
+  not_applicable: 'Not an ML unit: an entry take-profit parameter on a rule-based leg.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+intervention_controls:
+  not_applicable: an offline counterfactual over replayed trades, not an in-trade action
+iteration:
+  subject: qqq_pullback_1h
+  subject_kind: leg
+  from_result: research/results/RQ-20261130-5a1c-01
+  verdict_read: indeterminate
+  diagnosis: '5a1c-01 INDETERMINATE: reach and calibration pass, the OOS delta CI [-0.32,+0.32] cannot establish lower >= -0.05 at n_oos 151. One factor changed:
+    the pooled population (15 rostered pullback legs instead of qqq+spy), same instrument, grid, rule bars and declared base bracket.'
+  search: fixed multiplier grid {0.5, 0.75, 1.0, 1.25, 1.5, 2.0}; m* chosen on IS only
+  levers:
+  - tp
+  attempt: 4
+  due_by: '2026-12-07'
+  map_entries: []
+related:
+- AFFORDABILITY-PROXY-QQQM
+- RQ-20261130-5a1c-01
+- RQ-20261129-9c1f-02
+- scripts/research/tp_prediction_derive.py
+- scripts/backtest_pullback.py
+practice_precedent: 'RQ-20261106-7850-02 (tqqq_trend_long_1d tp_r 1.5) and RQ-20261112-5ab1-01 (tlt_pullback_1h K* 3.5): same instrument, constants and rule shape;
+  M4, M5 (pre-registered rule, held-out grade).'
+follow_up: 'On the verdict a session reports to the manager; a PASS opens the held roster PR for the proxy leg (family-level evidence, stated); anything else: the
+  manager''s values call, no further widening (the rostered pullback family is exhausted).'
