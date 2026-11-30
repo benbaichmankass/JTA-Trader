@@ -1,0 +1,82 @@
+{
+  "unit": "RQ-20261130-c2f3-01",
+  "run_id": "46441350271",
+  "commit_sha": "7cadeae60049c4f853b9fe91f4e872e9d5f1751d",
+  "run_url": "https://github.com/benbaichmankass/JTA-Trader/actions/runs/46441350271",
+  "timeout_minutes": 120,
+  "runner": {
+    "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+    "cpu_simd": [
+      "amx_tile",
+      "avx",
+      "avx2",
+      "avx512_vnni",
+      "avx512bw",
+      "avx512f",
+      "avx512vl",
+      "fma",
+      "sse4_2"
+    ],
+    "cores_logical": 4,
+    "cores_usable": 4,
+    "machine": "x86_64",
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-1018-aws",
+    "image": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261122.9.1",
+      "RUNNER_OS": "Linux",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_ENVIRONMENT": "github-hosted"
+    },
+    "python": "3.11.18",
+    "libs": {
+      "lightgbm": "4.6.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.7.2"
+    },
+    "blas": "blas=scipy-openblas 0.3.31.188.0; lapack=scipy-openblas 0.3.31.188.0",
+    "unread": [],
+    "class_id": "526b395f4fe0",
+    "read_state": "read"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "argv": [
+        "python3",
+        "scripts/research/prop_ml_leg.py",
+        "run",
+        "--profile",
+        "tradeify_es",
+        "--bar-hours",
+        "4",
+        "--taus",
+        "0.35,0.40,0.45,0.50,0.55",
+        "--arms",
+        "F0,F0+TSFM",
+        "--select-from",
+        "F0+TSFM",
+        "--require-positive-sum",
+        "--heldout-span",
+        "2023-03-01:2023-12-21",
+        "--discovery-start",
+        "2024-01-01",
+        "--cache",
+        "/tmp/prop_ml_cache",
+        "--out",
+        "comms/research/RQ-20261130-c2f3-01/46441350271",
+        "--tsfm-dir",
+        "comms/research/RQ-20261130-c2f1-01/46410025813"
+      ],
+      "log": "comms/research/RQ-20261130-c2f3-01/46441350271/logs/cmd-0.log",
+      "exit_code": 0,
+      "peak_rss_mb": 523.1,
+      "seconds": 162.9
+    }
+  ],
+  "all_ok": true,
+  "holdout_claims": 0
+}
