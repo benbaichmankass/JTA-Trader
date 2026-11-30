@@ -97,47 +97,11 @@ value:
   bucket: structural
   basis: 'stand-in: a FAIL is also informative (it ends the session lever for these entries); an estimate, not a measurement'
 run:
-  commands:
-  - - python3
-    - scripts/research/edge_movement_capture.py
-    - --build-data
-    - --data-root
-    - comms/research/_scratch_edge_data
-    - --rt-bps
-    - '14'
-    - --dsr-trials
-    - '22'
-    - --out
-    - '{out_dir}/ctl.json'
-  - - python3
-    - scripts/research/edge_movement_capture.py
-    - --data-root
-    - comms/research/_scratch_edge_data
-    - --grid
-    - session
-    - --rt-bps
-    - '14'
-    - --dsr-trials
-    - '22'
-    - --out
-    - '{out_dir}/arm_session.json'
-  - - python3
-    - scripts/research/edge_iteration_verdict.py
-    - --control
-    - '{out_dir}/ctl.json'
-    - --arm
-    - '{out_dir}/arm_session.json'
-    - --factor
-    - session anchor 13:00 UTC (time exit, no TP/SL) on BO1/FD1 entries
-    - --expect-control-sharpe
-    - '-0.72'
-    - --out
-    - '{out_dir}'
   inputs:
     research_unit: RQ-20261130-af11-01
   timeout_minutes: 300
   workflow: research-script-run.yml
-  command:
+  commands:
   - - python3
     - scripts/research/edge_movement_capture.py
     - --build-data
