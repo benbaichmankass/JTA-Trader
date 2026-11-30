@@ -1,7 +1,7 @@
 {
  "bar": "2026-11-27T18:15:00Z",
  "bar_close": "2026-11-27T18:20:00Z",
- "built_at": "2026-11-30T05:16:02Z",
+ "built_at": "2026-11-30T05:20:58Z",
  "closed": false,
  "order_package_id": "pkg-51ef3ffb1b6748e1",
  "packet": {
@@ -29,13 +29,15 @@
    {
     "account_class": "paper",
     "account_id": "ib_paper",
-    "evidence": "ib_paper ib_orders read_state=could_not_look",
+    "apply_paths": [],
+    "evidence": "ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
     "mechanics": {
      "by_design": null,
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_paper ib_orders read_state=could_not_look",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
-     "verdict": "could_not_look"
+     "verdict": "match"
     },
+    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
     "read_if_amend": "unknown"
@@ -108,19 +110,19 @@
      "AVAXUSDT",
      "short",
      "avax_pullback_2h",
-     0.128
+     0.175
     ],
     [
      "ETHUSDT",
      "long",
      "ict_scalp_eth_15m",
-     0.954
+     0.876
     ],
     [
      "ADAUSDT",
      "short",
      "ada_pullback_2h_hd",
-     0.269
+     0.346
     ],
     [
      "USO",
@@ -132,7 +134,7 @@
      "BTCUSDT",
      "long",
      "htf_pullback_trend_2h",
-     0.29
+     0.268
     ],
     [
      "TLT",
@@ -144,31 +146,31 @@
      "ETHUSDT",
      "short",
      "trend_donchian_eth",
-     -0.432
+     -0.343
     ],
     [
      "ETHUSDT",
      "short",
      "eth_pullback_prop_2h",
-     -0.136
+     -0.116
     ],
     [
      "XRPUSDT",
      "long",
      "ict_scalp_xrp_15m",
-     0.304
+     0.284
     ],
     [
      "ETHUSDT",
      "short",
      "eth_pullback_2h",
-     -0.345
+     -0.318
     ],
     [
      "SOLUSDT",
      "long",
      "ict_scalp_sol_15m",
-     0.554
+     0.478
     ],
     [
      "BTCUSDT",
@@ -192,7 +194,7 @@
      "ADAUSDT",
      "short",
      "ada_pullback_2h",
-     0.222
+     0.296
     ],
     [
      "BTCUSDT",
@@ -541,13 +543,13 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "e3e30bef54",
+   "head": "c015549266",
    "state": "current"
   },
-  "info_cutoff_at": "2026-11-30T05:16:20Z",
+  "info_cutoff_at": "2026-11-30T05:21:06Z",
   "leg": "claude_desk",
   "mechanics": {
-   "evidence": "1 account(s) could not be read",
+   "evidence": "package sl 707.0 / tp 745.0 agree with every readable account",
    "per_account": {
     "alpaca_paper": {
      "by_design": null,
@@ -557,9 +559,9 @@
     },
     "ib_paper": {
      "by_design": null,
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_paper ib_orders read_state=could_not_look",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
-     "verdict": "could_not_look"
+     "verdict": "match"
     }
    },
    "verdict": "match"
@@ -609,12 +611,6 @@
     },
     {
      "count": 1,
-     "denominator": 2,
-     "field": "mechanics",
-     "reason": "venue_read_unreachable"
-    },
-    {
-     "count": 1,
      "denominator": 1,
      "field": "state.open_r",
      "reason": "context_null:state.open_r"
@@ -634,14 +630,14 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261130T0516Z-pkg-51ef3ffb1b6748e1",
+  "review_id": "LR-20261130T0520Z-pkg-51ef3ffb1b6748e1",
   "short_hold": {
    "atr": 1.022142857142837,
    "bar": "2026-11-27T18:15:00Z",
    "bar_close": "2026-11-27T18:20:00Z",
    "entry": 721.93,
    "mark": 728.35,
-   "minutes_held": 3756.4,
+   "minutes_held": 3761.3,
    "open_r_at_mark": 0.43,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
@@ -759,14 +755,14 @@
    }
   ]
  },
- "packet_sha": "5168258fa838765ceceb8a7ebd37eb6d68f35fcd2e9c2d4a444507293768d575",
+ "packet_sha": "f5359db61f6dd999239f6d22125a1675feb51f61600ca208f3a9e27a581232c3",
  "short_hold": {
   "atr": 1.022142857142837,
   "bar": "2026-11-27T18:15:00Z",
   "bar_close": "2026-11-27T18:20:00Z",
   "entry": 721.93,
   "mark": 728.35,
-  "minutes_held": 3756.4,
+  "minutes_held": 3761.3,
   "open_r_at_mark": 0.43,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
