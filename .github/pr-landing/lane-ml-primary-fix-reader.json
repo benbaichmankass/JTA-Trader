@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Tier-1 test-only. main's pytest-run is RED since #30418 (W3): tests/test_pooled_grade.py read committed comms/research/RQ-20261122-b18a-03/.../arms and RQ-20261127-d6c2-02/.../arms, and tests/test_push_paths_ignore_bot_data.py::test_no_ignored_glob_matches_a_path_the_suite_reads refuses any suite reader under a paths-ignore glob (comms/research/RQ-*/**). It fails every data-scope PR's pytest-run (seen on #30420). The integration test is replaced by a synthetic twin-family fixture built in tmp_path (same assertions: arms pooled, no pass, pairing > 500, match_share > 0.8); the committed-data re-grade stays documented and reproducible from docs/research/pooled-regrade-pullback-2h-d6-2026-11-30.md. No runtime, config or roster change."
+}
