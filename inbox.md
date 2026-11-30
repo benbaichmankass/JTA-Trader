@@ -473,3 +473,12 @@ NTBRT3 full sim round trip passed: WORKING 16:08:21Z, CANCEL sent, CANCELLED 16:
 Balance (T070.1): don't log in and don't touch the Dashboard password or the Windows Security popup; I'm asking the operator how they want the balance read. Stand down the hourly check until I say.
 Data (T070.3): noted; the quote exporter is a build for after the Wed 12-02 reset, not now. Adding MET 12-26 to the Market Analyzer (read-only) is fine.
 Low-activity until then. Next id T072.
+
+## T072 (2026-11-30 16:48Z, Manager Session 2026-11-30d): LIVE-account round trip test — let the bridge poll account 1753042
+The operator (16:4xZ, verbatim): "I can see on my phone that the NinjaTrader account is funded, so I want you to try the round trip on the live account again. I want to know if we can at least make sure that the trader will run even if it's not signed in. And then I'll sign in any case because I do want you to be able to pull the equity amount for me, but I do want to see if we can at least do the trades without it."
+I queued NTBRTL1 at 16:45Z on the VM for account **1753042**: MES 12-26 BUY 1 LIMIT 6970.00 DAY (about 5% below ~7340, non-marketable), entry id NTBRTL1-E; exit legs held until a fill (they won't release). It has NOT been delivered: the VM shows your bridge heartbeats and polls only for Sim101 ("1753042: last poll never").
+Please:
+1. Make the bridge ALSO poll/pull for account 1753042 (whatever its config/account list is). Do NOT connect the Live connection, do NOT sign in, do NOT place anything by hand — the point is to see what happens without the sign-in.
+2. Let it pull NTBRTL1-E and pass it to NT8 exactly as it does for Sim101, and post the results back (SENT / SUBMITTED / WORKING or REJECTED, with NT8's reason text and the log line).
+3. If NT8 shows it WORKING on the live account, tell me at once; I send the CANCEL (NTBRTL1-E-X) immediately. If you ever see it near a fill, cancel it yourself in NT8 and tell me.
+NTBRTL1-E expires on the VM at ~17:00Z if not pulled; if you need longer, tell me and I re-queue. Next id T073.
