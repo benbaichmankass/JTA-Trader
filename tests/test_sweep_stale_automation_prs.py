@@ -207,6 +207,28 @@ def test_an_undated_payload_is_reported_not_guessed(repo: Path) -> None:
     assert "COULD NOT BE DETERMINED" in entry["why"]
 
 
+def test_a_binary_gzip_payload_does_not_crash_the_sweep(repo: Path) -> None:
+    """2026-11-30 03:28Z (run 46347322231): `git show` of a gzip blob was decoded
+    as utf-8 (UnicodeDecodeError, byte 0x8b) and killed the whole sweep. A
+    binary payload must be reported as undated, never raise."""
+    import gzip
+
+    def g(*a: str) -> None:
+        subprocess.run(["git", "-C", str(repo), *a], check=True,
+                       capture_output=True)
+
+    g("checkout", "-q", "-b", "automation/gz")
+    (repo / "blob.json.gz").write_bytes(gzip.compress(b'{"generated_at": "x"}'))
+    g("add", "-A")
+    g("commit", "-q", "-m", "gz")
+    g("checkout", "-q", "main")
+    assert sweep.dated_at("automation/gz", "blob.json.gz", cwd=repo) is None
+    # a file absent from main is classified by the existing absent-file rule;
+    # the property under test is only that classification COMPLETES.
+    entry = _classify(repo, 2, "automation/gz")
+    assert entry["state"] == sweep.REFRESH
+
+
 def test_arming_files_and_the_slot_claim_are_not_payload(repo: Path) -> None:
     """Every arming branch writes them, so they cannot discriminate between PRs."""
     _branch(repo, "automation/arming", {

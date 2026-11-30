@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "changes_landing_machinery",
+  "why": "CI tooling only: scripts/ops/sweep_stale_automation_prs.py decoded `git show` output as utf-8 and crashed on a gzip blob (run 46347322231, byte 0x8b); now bytes decoded with errors=replace, plus a regression test. It edits the sweeper, which is landing machinery (R12), so it is HELD for the manager's merge, not self-landed. No src/, no config, no order path."
+}
