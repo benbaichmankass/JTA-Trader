@@ -1,0 +1,108 @@
+# Hand-authored 2026-11-30 by lane ML-PRIMARY (Tier 1 research) for Manager 2026-11-30a: iteration_orphans plan-derived iteration of ml-exit-head-donchian-1h
+# (row ML-EXITHEAD-CORPUS-WIDEN; the feat_exh LEAD of f1a9-04 needs ~7-8k OOS trades). Rule registered before any run. Gates this adds or changes: none.
+id: RQ-20261130-b1e1-01
+title: 'BUILD: widen the donchian 1h exit-head rows corpus from 3 to 20 symbols (leg:SYMBOL re-point, D8 widening) into datasets-out/exit_head/1h/donchian_wide_fresh/rows.jsonl'
+cadence: once
+theme: ml_health
+priority: 1
+roadmap:
+- L-ML-LIVE
+kind: deterministic
+compute: needs_vm_data
+question: Run the 7d49-01 recipe (m20_exit_head_round.py --build-only via exit_head_fresh_rows.py) with the leg list widened to 20 donchian 1h legs (the
+  8 of f1a9-04 plus DOGE, LTC, DOT, NEAR, ATOM, UNI, AAVE, ARB, OP, SUI, APT, FIL). Is build_report.generated_at from this run, is entry_alignment == live_fill_bar_v2,
+  and does each of the 8 f1a9-04 symbols reach a last bar_t after 2026-11-01? Rows for any widened symbol with no trainer candles are skipped and named,
+  never fatal.
+why_this_matters: 'ML-EXITHEAD-CORPUS-WIDEN: feat_exh read +0.0227 R/trade CI [-0.0163, +0.0616] on n_oos 2,403 (f1a9-04), measured paired sd 0.97 R, 80%-power
+  MDE 0.056 R at that n. A +0.03 read needs ~7-8k OOS trades. The rows (training) are the first bottleneck: they exist for BTC/ETH/SOL only; this unit builds
+  them for 20 symbols so the next unit can pool them.'
+why_not_inferential: This estimates no effect. It builds a dataset and checks structural facts about its own output (the report is from this run, carries
+  the fixed anchor, and every required symbol reaches past a fixed date). Row counts are reported, not graded.
+decision_rule:
+  id: RULE-RQ20261130-b1e1-01-EXITHEAD-WIDE-ROWS
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  statistic: 'scripts/research/exit_head_fresh_rows.py --legs trend_donchian:BTCUSDT,trend_donchian_eth:ETHUSDT,trend_donchian_sol:SOLUSDT,trend_donchian:LINKUSDT,trend_donchian:BNBUSDT,trend_donchian:XRPUSDT,trend_donchian:ADAUSDT,trend_donchian:AVAXUSDT,trend_donchian:DOGEUSDT,trend_donchian:LTCUSDT,trend_donchian:DOTUSDT,trend_donchian:NEARUSDT,trend_donchian:ATOMUSDT,trend_donchian:UNIUSDT,trend_donchian:AAVEUSDT,trend_donchian:ARBUSDT,trend_donchian:OPUSDT,trend_donchian:SUIUSDT,trend_donchian:APTUSDT,trend_donchian:FILUSDT
+    --tf 1h --family donchian --symbols BTCUSDT,ETHUSDT,SOLUSDT,LINKUSDT,BNBUSDT,XRPUSDT,ADAUSDT,AVAXUSDT --after 2026-11-01 --db data/trade_journal.db:
+    reports per symbol rows, trades, last bar_t and the build_report (entry_alignment).'
+  rule: PASS iff the script verdict is pass (report from this run; each of the 8 required symbols' last bar_t after 2026-11-01) AND build_report.entry_alignment
+    == live_fill_bar_v2 AND at least 12 of the 20 symbols carry >= 1,000 rows. FAIL otherwise, reasons named. A harness or missing-candles failure is producer_failed,
+    never a FAIL. Symbols, date and paths fixed now.
+  pass_action: b1e2-01 (feat_exh on the widened corpus) dispatches (requires_result).
+  fail_action: Name the symbols without trainer candles; ML-EXITHEAD-CORPUS-WIDEN needs a candle-resolver extension (market_raw 1h for the 60-perp universe)
+    before any re-read.
+  what_it_does_not_do: Trains, registers and serves nothing; overwrites no existing corpus; edits no config; places no order; adds no gate.
+practice_precedent: 'Train on features computed exactly as serving computes them: a one-bar anchor skew between the training rows and the live scorer is
+  train/serve skew (docs/reference/trading-and-model-practice-principles.md).'
+value:
+  usd_at_stake_per_month: 80
+  confidence: 0.5
+  bucket: ai_trader
+  basis: planning weight inherited from a10d-07 (the exit-head pin it confirms); an estimate, not a measurement.
+routing:
+  needs_trainer_resident_data: true
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 240
+  basis: 'ESTIMATE: 7d49-01 (3 legs) est 90; 20 legs ~2.5x the symbol count of that build plus 8 harness-only legs, linear in legs. Timeout 360 (workflow
+    max).'
+  why_runner: The 1h candle resolver and data/trade_journal.db are trainer-resident; the rows stay there.
+run:
+  workflow: research-script-run-trainer.yml
+  timeout_minutes: 360
+  command:
+  - python3
+  - scripts/research/exit_head_fresh_rows.py
+  - --legs
+  - trend_donchian:BTCUSDT,trend_donchian_eth:ETHUSDT,trend_donchian_sol:SOLUSDT,trend_donchian:LINKUSDT,trend_donchian:BNBUSDT,trend_donchian:XRPUSDT,trend_donchian:ADAUSDT,trend_donchian:AVAXUSDT,trend_donchian:DOGEUSDT,trend_donchian:LTCUSDT,trend_donchian:DOTUSDT,trend_donchian:NEARUSDT,trend_donchian:ATOMUSDT,trend_donchian:UNIUSDT,trend_donchian:AAVEUSDT,trend_donchian:ARBUSDT,trend_donchian:OPUSDT,trend_donchian:SUIUSDT,trend_donchian:APTUSDT,trend_donchian:FILUSDT
+  - --tf
+  - 1h
+  - --family
+  - donchian
+  - --symbols
+  - BTCUSDT,ETHUSDT,SOLUSDT,LINKUSDT,BNBUSDT,XRPUSDT,ADAUSDT,AVAXUSDT
+  - --after
+  - '2026-11-01'
+  - --db
+  - data/trade_journal.db
+  - --build-out
+  - datasets-out/exit_head/1h/donchian_wide_fresh_build
+  - --publish
+  - datasets-out/exit_head/1h/donchian_wide_fresh/rows.jsonl
+  - --unit
+  - '{unit}'
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261130-b1e1-01
+ml_consumer:
+  book: demo_floor
+  consumer: src/runtime/exit_head_apply.py
+  decision: none directly; supplies the widened corpus for b1e2-01
+  legs:
+  - trend_donchian
+  - trend_donchian_eth
+  - trend_donchian_sol
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- research/queue/RQ-20261120-f1a9-04.yaml
+- research/queue/RQ-20261120-7d49-01.yaml
+- scripts/research/exit_head_fresh_rows.py
+population: trend_donchian 1h harness trades of 20 USDT perps on trainer-resolved 1h candles plus the closed journal trades of the three live legs.
+status: queued
+iteration:
+  subject: ml-exit-head-donchian-1h
+  subject_kind: ml_model
+  from_result: RQ-20261120-f1a9-04
+  verdict_read: indeterminate
+  attempt: 1
+  diagnosis: 'f1a9-04 feat_exh +0.0227 R/trade CI [-0.0163, +0.0616] INDETERMINATE on n_oos 2,403; ablations f1a9-05 INDETERMINATE; label lever closed (7d49-02).
+    The head''s map lists recipe, horizon, calibration untested and the feature lever a LEAD whose only gap is power (paired sd 0.97 R). One factor changed:
+    the SYMBOL SET of the corpus (3 -> 20) so OOS n can reach ~7k; target, features, folds, embargo, lookback and cost stack are f1a9-04''s.'
+  search: 'none: fixed leg list'
+  due_by: '2026-12-04'
+  map_entries:
+  - research/levers/ml-exit-head-donchian-1h.yaml#features
