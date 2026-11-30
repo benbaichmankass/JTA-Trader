@@ -1,7 +1,7 @@
 {
   "id": "LIVE-BAR-KEY-BY-CONFIG",
   "title": "live_bar.py pools every served model/config of a leg under strategy_name; OPERATING-PLAN says 'the SAME leg configuration'",
-  "state": "queued",
+  "state": "done",
   "owner": "manager",
   "lane": null,
   "model": null,
@@ -10,14 +10,18 @@
     "L-LADDER"
   ],
   "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
-  "priority_rank": 5,
+  "priority_rank": 1,
   "ceiling_usd": null,
   "spend_usd": null,
-  "prs": [],
+  "prs": [
+    30384
+  ],
   "blocked_on": [],
   "due_by": "2026-11-28",
-  "note": "Added 2026-11-25 (manager relay of PERF-REVIEW-PREP-20261125 #28862, PI-20261125-PREP1125-0001; confirmed from the code): live_bar groups by strategy_name across ALL accounts, so a mirror copy and each prop copy of one decision count as separate trades, and repeated-entry fragments do too. That inflates n and narrows the LCB80. Fix: count one decision per order package / entry bar per leg configuration. #28862 says slv_trend_1h, ada_pullback_2h (real money) and ict_scalp_sol_15m go from PASS to FAIL once de-duplicated. Any resulting roster change goes to the operator.",
+  "note": "Added 2026-11-25 (manager relay of PERF-REVIEW-PREP-20261125 #28862, PI-20261125-PREP1125-0001; confirmed from the code): live_bar groups by strategy_name across ALL accounts, so a mirror copy and each prop copy of one decision count as separate trades, and repeated-entry fragments do too. That inflates n and narrows the LCB80. Fix: count one decision per order package / entry bar per leg configuration. #28862 says slv_trend_1h, ada_pullback_2h (real money) and ict_scalp_sol_15m go from PASS to FAIL once de-duplicated. Any resulting roster change goes to the operator. 2026-11-29 RESEARCH-REFOCUS (operator Q4 'Fix + auto-promote'): fix THIS WEEK (plan docs/research/research-refocus-2026-11-29.md \u00a7 5 W2). Measured: of the 5 testing legs passing the live bar only trend_donchian pools mirror/real-money rows (14 real-money of 46); the resolver already FIREs trend_donchian on the live-bar path (live_bar_path granted 2026-11-28), so re-read it after the fix before REFOCUS-LIVE-BAR-FIRE acts on it. [2026-11-29 22:50Z lane LIVE-BAR-PROMOTIONS] Built on branch claude/live-bar-key-by-decision (Tier 1, self-landing): one decision = (strategy, symbol, package side, signal bar), fallback package id; R = median of rows; n_rows reported. Regenerated feed: 1749 confirmed-R rows -> 1363 decisions; slv_trend_1h PASS -> FAIL (n24, +1.37R, lcb80 -0.31); ict_scalp_sol_15m stays PASS; trend_donchian PASS but measured subset aggregator-sensitive (see REFOCUS-LIVE-BAR-FIRE). #28862's sol PASS->FAIL claim does not reproduce on today's journal (its 3h-bucket key; package+signal-bar key here). slv_trend_1h is production on Stage-0 + holdout evidence (2026-11-12), not on the live bar: no promotion relied on the inflated pass.",
   "phase": null,
-  "updated_at": "2026-11-25T19:08:50Z",
-  "updated_by": "session_01AFoLuLQx4b4w8jWqXS8bUY"
+  "rank": 1,
+  "terminal_reason": "merged #30384 (live_bar.py counts decisions: strategy, symbol, package side, signal bar; median R per decision; tests); regenerated feed committed in the PR. Research tooling, no runtime effect; the daily live-bar.yml run regenerates the feed with the merged code.",
+  "updated_at": "2026-11-29T23:34:15Z",
+  "updated_by": "session_01AFoLuJ7hAqVVHFGBgz5yrs"
 }

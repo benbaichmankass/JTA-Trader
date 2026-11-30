@@ -1,0 +1,25 @@
+{
+  "id": "STALE-SWEEP-CRASHES-ON-BINARY-BLOB",
+  "title": "stale-automation-sweep crashed on a gzip blob (UnicodeDecodeError 0x8b, run 46347322231): decode tolerance fix #30458",
+  "state": "done",
+  "owner": "am:OPS",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "CI tooling fix, no roadmap milestone",
+  "priority_rank": 3,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [
+    30458
+  ],
+  "blocked_on": [],
+  "due_by": "2026-12-02",
+  "note": "[2026-11-30 am:OPS, alert from 30a] Cause (from the job log, not HTTP): sweep_stale_automation_prs.py git() used text=True; git show of a gzip blob in one of the 2 open automation PRs raised UnicodeDecodeError byte 0x8b. Fix in #30458: bytes + decode(errors=replace) + regression test (fails pre-fix). NOT yet identified: which path was the gzip blob (did not check the PR file lists). Closes when #30458 merges AND the next scheduled stale-automation-sweep run is green (merged != observed). [2026-11-30 04:09Z am:OPS] #30458 MERGED 04:08:30Z (held per R12 changes_landing_machinery; merged by the manager side). Merged, not observed: closes on the next scheduled stale-automation-sweep run green (check at 04:29Z, then each hygiene pass). [2026-11-30 06:25Z am:OPS] OBSERVED: stale-automation-sweep run 46363190277 (workflow_dispatch on main b9112ba89c, includes #30458) concluded SUCCESS at 06:18:41Z over 7 open automation/* PRs (the run that crashed, 46347322231, had 2). It refreshed #30486 and #30500 and reported 5 for a human read. Population caveat: one dispatched run, not a scheduled one; which PR carried the gzip blob was never identified. Closed done.",
+  "phase": "build",
+  "updated_at": "2026-11-30T06:25:29Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

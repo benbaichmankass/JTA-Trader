@@ -1,0 +1,23 @@
+{
+  "due_when": {
+    "due_date": "2026-12-02",
+    "kind": "date"
+  },
+  "id": "MACRO-BTC-1127-TIME-EXIT",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "session",
+    "ref": "session_01AFoLuKJsexMftNNnf6BxB1",
+    "rerun": "check order_packages pkg-e9983a4846504cb6 status via diag journal table=order_packages",
+    "row": "MACRO-BRIEF-TO-EXECUTION"
+  },
+  "owner": "manager",
+  "roadmap": [
+    "unmapped"
+  ],
+  "severity": null,
+  "state": "queued",
+  "terminal_reason": null,
+  "tier": null,
+  "what": "Close the 11-27 macro BTC long on bybit_1 (pkg-e9983a4846504cb6, DMB-20261127T1350Z/T2, 0.123 BTC @60416, SL 57500 / TP 65000) at its 5-bar horizon ~2026-12-02 14:38Z via a desk/LTR close under MD-TRADE-DESK: it was queued before the max_hold_min fix (#30301) so the leg has no time exit for it. Skip if the bracket already closed it."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "ML-ENTRY-GRADE-TABLE-MASK-DEAD",
+  "title": "ENTRY promotion grader refit and scored on the UNMASKED table while the retrain trains on mask_dead=True: the 2026-11-29 PASS (run 46264746335, held PR #30245) flips to FAIL when graded on the live-like table",
+  "state": "in_flight",
+  "owner": "manager",
+  "lane": "ML-PRIMARY",
+  "model": null,
+  "tier": 3,
+  "roadmap": [
+    "L-ML-LIVE"
+  ],
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-02",
+  "note": "13:13Z MERGED #30633 (grader fix, regrade FAIL record, writeup, ledger read 6), merged by Manager 30c. Merged != deployed != observed: it is research/CI tooling that runs in the ml-entry-retrain workflow (no VM deploy); OBSERVED = the next Sunday ml-entry-retrain run's grade_evidence.json carries table_mask_dead true and its refit is scored on the masked table. Row stays in_flight until that observation (Sun 2026-12-06 ~04:00Z). 30c 13:35Z: #30633 merged at d32f1f53ec (grader reads mask_dead table; live on main before Sunday's ml-entry-retrain). #30245 closed without merge 12:43Z with the masked regrade (FAIL).",
+  "phase": null,
+  "updated_at": "2026-11-30T13:34:36Z",
+  "updated_by": "session_01AFoLuJx6k3Snb4Y92rPkMW"
+}

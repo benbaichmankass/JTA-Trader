@@ -1,9 +1,9 @@
 {
   "id": "RESEARCH-NO-WAIT-FOR-DATA",
   "title": "No research unit waits months for data (operator 2026-11-28): sweep every queued/blocked unit whose clears_when/not_before is future data accrual (not live-trade-record reads, not builds), and redesign each to run on data available now: longer free history (Binance/Bybit vision, Dukascopy, Yahoo, spot-as-perp proxy), sibling symbols/venues/timeframes pooled, re-trained upstream labellers on a disjoint span, reusable-holdout/deflated re-reads under MEASURE-READ-LEDGER-PBO. ~85 units matched a rough text probe on 2026-11-28 (population: research/queue + blocked, status queued/blocked).",
-  "state": "in_flight",
+  "state": "queued",
   "owner": "manager",
-  "lane": "session_01AFoLuLpCY5gABbqk3EBUeV",
+  "lane": null,
   "model": "claude-opus-5",
   "tier": 1,
   "roadmap": [
@@ -15,9 +15,9 @@
   "spend_usd": null,
   "prs": [],
   "blocked_on": [],
-  "due_by": "2026-11-29",
-  "note": "Operator 2026-11-28 ~09:55Z, verbatim: \"if we're getting stuck in a place where, like, we run out of data and we need to wait months in order to retest something, then we're doing something wrong. That's not how R&D works for this kind of project ... There's tons of free data, and this is essential. Eventually, we're going to have to retrain models on the same data. That's fine. We just need to figure out how to redesign and retest them in ways that can use the data available instead of like, there's no question where the answer is we need to wait months for more data, except for live trading records, and that doesn't really impact anything other than performance reviews because we run everything based off of backtesting anyway.\" 2026-11-28 ~10:40Z ML-PRIMARY census + redesigns. Census (origin/main, structured fields): 88 research units waited on data accrual (+ f1a5-05 = 89); excluded 7 live-record reads and 8 builds. Dispositions: 62 converted to run-now holdout re-runs + 5 leg-corpus-s1 producer-health confirmations retired (#29746 held; queue_grade stage0 holdout path + _NO_CONFIRM_FAMILIES); 4 dormant (parent sweep FAILed; re-arm on a new PASS); f1a5-05 + rc4e-01 redesigned with disjoint-span refit labellers (#29723 held; tooling #29747 replay-refit/build_market_features_span, #29748 backtest_system --vol-verdict labels); 5b7a-01/02/03 sibling-symbol reads (#29751 held, twin_family_read.py); RQ-20260928-014 already retired (census over-count). Left (5): c7e5-01, 98e3-13, 5bd9-01, 602, e44a-04, obstacles reported to Manager 2026-11-28b.",
+  "due_by": "2026-12-03",
+  "note": "[2026-11-30 ML-PRIMARY] c7e5-01 (ict_scalp_5m fixed-age tighten, not_before 2027-06-15, am-action-value.yml, ~40 harness trades/month => 283 trades in ~7 months): the wait is real accrual of ONE leg's trades; a no-wait route needs a disjoint population, not a calendar: the candidates are (a) the same fixed-age tighten graded POOLED over the ict_scalp family twins on other symbols if config-exact twins exist (pooled_grade), or (b) a time-disjoint half of the cf_bulk 2025-10..2026-09 corpus if the dev/selection split leaves one (the unit says the leg was chosen on the dev half). Neither is built; both need the dev-half sd and the twin list read from the harness output first. Next in batch 2: 2cb9-01 (needs >= 600 filtered live_paper rows at 10.8/day, the same disjoint-population question), then the four fresh-window confirmations 2823/8c9a/40a6/b7c1 (their original runs are walk-forward lever sweeps; the no-wait route is a held-out-symbol or twin pool, not new months). BACKLOG-DRAIN 2026-11-30: Re-dated: lane tagged, liveness not verified; owns RESEARCH-OPS-20261125-1822 unblock.",
   "phase": null,
-  "updated_at": "2026-11-28T11:19:28Z",
-  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+  "updated_at": "2026-11-30T06:00:25Z",
+  "updated_by": "session_BACKLOG-DRAIN-20261130"
 }

@@ -1,0 +1,22 @@
+{
+  "id": "MIRROR-SIBLING-PARITY-VERIFY",
+  "title": "Verify #28624 (package-level actions reach every sibling leg) holds: no mirror-sibling stop/close divergence after the deploy",
+  "state": "queued",
+  "owner": "am:OPS",
+  "lane": "ORDER-PATH",
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "verification of a merged order-path fix; no milestone",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-06",
+  "note": "11-29 am:OPS read of PI-20261124-RORTRAIL-0001. The fix is MERGED: bcbca1af23 (#28624, 2026-11-24T23:57Z, Tier 2 HOLD title; I did not verify who approved it or the deploy time). Evidence read: alerts ledger GET /api/bot/alerts?since=2026-11-24T22:00:00Z&limit=5000 = 1844 rows 11-24..11-29 (read_state read): 1 EXIT-PATH GAP alert (2026-11-25T20:19:44Z, 'order package(s) hold open legs the monitor cannot manage', body not read in full, may be another failure class) and 0 rows matching 'divergent'/'DIVERGENT'. A zero over this population is weak evidence: I did not confirm that mirror pairs with a stop move or a live-review close occurred in the window. NOT closed: needs an event-positive check, e.g. one package with a trail amend or LTR close on bybit_2 where bybit_portfolio's SL/position matches within one monitor pass (journal trades + live-review rows). Closing observation: such a pair read and matching.",
+  "phase": null,
+  "updated_at": "2026-11-29T06:17:13Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

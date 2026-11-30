@@ -1,0 +1,22 @@
+{
+  "id": "DESKTOP-AM-BROKER",
+  "title": "Desktop assistant manager (am:DESKTOP) on the laptop: the bridge between the cloud manager and local sessions, which rotates itself (operator 2026-11-28)",
+  "state": "done",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "laptop compute node build; map at Thursday 12-03 planning with COMPUTE-TOPOLOGY-REVIEW",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-02",
+  "note": "2026-11-28 23:20Z, DONE CRITERIA MET. (1) T001-T004: links, CLI (Claude Code 2.1.332, logged in to the Max subscription), repo C:\\Home\\Bentzi\\JTA-Trader outside OneDrive, Python 3.11 venv, Comet extension, local worker spawn. (2) First real job T006 landed as PR #29949 (Windows local CI: 64 collection errors -> 0). (3) Watchdog registered as Windows task am-DESKTOP-watchdog (every 15 min; alive = heartbeat loop < 10 min, OR a busy lock < 60 min, OR a listener process). The at-logon task needs admin and was skipped. Two stray brokers started during setup at 00:34 and 00:37 laptop time, both killed within ~1 min, nothing run twice; fixed by the independent heartbeat loop and re-tested. (4) Rollover drill T012 PASSED: successor 1 = bridge session_01AFoLuNE22tB6r7zD4vrUra (local_40355d21), Sonnet. The predecessor verified the successor's processes before stopping its own; the claim-file rule was added; T013 was processed once by the successor; the done list is consistent. LIMITATIONS: start_session fails while the operator is on Remote Control (retry rule added); the watchdog cannot see desktop-app sessions; the manager->laptop downlink is the git inbox only (direct send refused). Current broker = successor 1.",
+  "phase": null,
+  "updated_at": "2026-11-28T23:16:30Z",
+  "updated_by": "session_01AFoLuN4S5nEbLmXRSUcgqp"
+}

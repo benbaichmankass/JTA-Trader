@@ -15,9 +15,9 @@
   "spend_usd": null,
   "prs": [],
   "blocked_on": [],
-  "due_by": "2026-11-28",
-  "note": "2026-11-26 21:40Z: the delete path's '11 candidates' was a LABEL bug, not a filter bug: cand was incremented per loop iteration, so it read 'processed when the 10-refusals stop fired'. The delete's gh run list filter (queued, attempt 1, older than min age) is identical to the census's; census selected 242/242. Fix: PR 29311 (summary prints selected_by_filter and processed). 403 cause still UNKNOWN; delete not re-run. 22:05Z: reset from 'dropped' (no recorded decision to drop) to queued. 242 queued runs >24h, none hold a runner; deletes of runs created since ~2026-11-11 20:30Z return 'Could not delete the workflow run (HTTP 403)' with ample rate budget; cause UNKNOWN. Next check: compare a refused Nov-11 run (event=issues, main) against a deletable older one (event/head_branch/pull_requests/workflow state). Low priority; no re-delete until the cause is known.",
+  "due_by": "2026-12-05",
+  "note": "2026-11-26 21:40Z: the delete path's '11 candidates' was a LABEL bug, not a filter bug: cand was incremented per loop iteration, so it read 'processed when the 10-refusals stop fired'. The delete's gh run list filter (queued, attempt 1, older than min age) is identical to the census's; census selected 242/242. Fix: PR 29311 (summary prints selected_by_filter and processed). 403 cause still UNKNOWN; delete not re-run. 22:05Z: reset from 'dropped' (no recorded decision to drop) to queued. 242 queued runs >24h, none hold a runner; deletes of runs created since ~2026-11-11 20:30Z return 'Could not delete the workflow run (HTTP 403)' with ample rate budget; cause UNKNOWN. Next check: compare a refused Nov-11 run (event=issues, main) against a deletable older one (event/head_branch/pull_requests/workflow state). Low priority; no re-delete until the cause is known. BACKLOG-DRAIN 2026-11-30: Re-dated: unassigned Tier 1 cleanup; GH API rate limits (GH-API-RATE-LIMIT-1126) constrained deletes.",
   "phase": null,
-  "updated_at": "2026-11-26T22:03:16Z",
-  "updated_by": "Manager Session 2026-11-26a"
+  "updated_at": "2026-11-30T06:00:09Z",
+  "updated_by": "session_BACKLOG-DRAIN-20261130"
 }

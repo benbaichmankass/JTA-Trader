@@ -1,0 +1,19 @@
+{
+  "based_on": "work_store:v1",
+  "due_when": {
+    "check_every_days": 7,
+    "clears_when": "comms/mandate_evidence/mirror_window/ml_entry.json exists, is committed, and states a numeric net_r_net_of_full_cost plus 2 full 20-trade T3 windows (MD-DEMOTE-S2-S1/T3-AND-NET-NEG-v1)",
+    "kind": "observation"
+  },
+  "id": "PI-20261130-ONRFBF1W-0001",
+  "next_action": "check_observation",
+  "origin": {
+    "kind": "session",
+    "ref": "session_01AFoLuKa5T8GwybonrFbF1w",
+    "rerun": "python3 scripts/ops/mandate_resolver.py --leg ml_entry --from S2 --to S1 --account bybit_2 --json"
+  },
+  "routed_to": null,
+  "state": "done",
+  "terminal_reason": "closed by Manager Session 2026-11-30c: r4-demotion-gate run 46390397197 succeeded; #30595 landed comms/mandate_evidence/mirror_window/ml_entry.json (bybit_2 real_money last40 n=40, net -15.96R / -$33.32 MEASURED, gate_action demote; sole-ML-incumbent alert path, nothing demoted).",
+  "what": "MD-DEMOTE-S2-S1: ml_entry (S2 -> S1, bybit_2) is NEEDS-DATA at R-RECORD-MISSING -- ml_entry has no usable Stage-2 mirror-window record at comms/mandate_evidence/mirror_window/ml_entry.json -- MD-DEMOTE-S2-S1 needs a stated net_r_net_of_full_cost from a live mirror window before it can decide a demotion."
+}

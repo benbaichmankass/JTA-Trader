@@ -1,0 +1,22 @@
+{
+  "id": "EXPORT-HOLD-PIPELINE-REDATE-1129",
+  "title": "96 OWNED pipeline items held back from the work-store export: due date moved to the owner row's date on 11-26 with no redate block",
+  "state": "queued",
+  "owner": "am:OPS",
+  "lane": "BACKLOG",
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "backlog/export hygiene; no milestone",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-02",
+  "note": "MEASURED 11-29 05:5xZ (work.py export --to-files --no-file in a clean worktree of origin/main; held list 145 = 104 pipeline records + 41 build rows). Class: 96 held pipeline records fail redate_problems(): 'next-due moved A -> B with no redate block' (or 'redate.observation repeats verbatim'). 92 of the 96 carry due_when.last_checked 2026-11-26; all 96 were last updated in the same hour (2026-11-26T06:xx) by session_01AFoLuKkaywKeYRyMNpaZC6, whose per-item note reads 'BACKLOG-DRAIN-20261126: disposition = OWNED. Owner row ... verified open, the observation itself was NOT re-read in depth this pass'. So the writer was honest in its note but wrote the date without the redate block the guard demands, so the export holds them and the work-export files one EXPORT-HOLD observation each (128 of the 169 unrouted pipeline items on 11-29). Population: the 96 held pipeline records in that export run. FIX (not done): per item, check the owner row is still open and record a real redate (pipeline.py --redate ID --observation <what the owner-liveness read showed, with row state+due> --next-due <owner due> --evidence 'work.py get <row>'), or kill with reason if the owner is done/dropped. This is an owner-liveness read, NOT a re-read of each observation; the observation text must say so. Pace: mechanical script reads the owner row for each, writes only the ones whose owner is open and dated; the rest listed here for a manual read. Closing observation: next export's held list has 0 redate-class records. The other 8 held records and 41 held rows are separate classes (33 landed_unproven rows without an observation block, 7 quantitative-evidence-without-basis rows, 6 writeback, 6 how_to_check). 11-29 06:5xZ TRIED ONE, BLOCKED, nothing written: pipeline.redate() on PI-20260922-JN54P2HH-0006 (owner E9 queued, due 2026-12-09) with a real observation (re-read .gitattributes L30-33: the 'register-id-guard runs on every PR' claim stands; check_register_ids.py is in run_guards.py's Removed list and no workflow runs it) was REFUSED by a second validator: 'waits on an event without a full structured block: no machine-checkable clears_when (only manual/free text). Add due_when.conditions, e.g. [pr_merged:123 ... row_state ... date ...]'. So the 96-record fix is NOT a bulk redate: each event-kind item also needs a structured due_when.conditions (e.g. row_state:<owner>:done) written with its redate, i.e. a per-item edit of two fields plus a real observation. Do it per class, not blind: (1) read owner-row state for all 96 (mechanical), (2) for items whose owner is open and dated, write conditions [row_state:<owner>:done, date:<owner due>] + a redate observation that says it is an owner-liveness read, (3) kill with reason those whose owner is done/dropped, (4) the rest manual. Not started beyond this single test; state stays queued, due 2026-12-02.",
+  "phase": null,
+  "updated_at": "2026-11-29T06:19:26Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

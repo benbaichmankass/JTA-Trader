@@ -1,0 +1,22 @@
+{
+  "id": "LIVE-REVIEW-WAKE-DEDUPE-TAIL",
+  "title": "live_review_wake.py reads all ~2,242 ops-flags #17895 comments (23 paginated calls per wake, ~92/h) just to dedupe: read only the tail or keep the dedupe key in a committed file, and log rate-limit-remaining in the workflows that touch #17895, so a rate-limit hour cannot blind the live-review wake",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "L-OPS"
+  ],
+  "priority_rank": 2,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-04",
+  "note": "[2026-11-29T17:20Z am:OPS, requested by 29c 17:10Z] EVIDENCE: live-review-wake run 46287351450 (17:02Z) failed safe: 'gh api --paginate failed after 4 tries ... API rate limit exceeded for installation' -> 'cannot read ops-flags PR #17895 comments: dedupe unknown, not posting'; the 16:47Z and earlier runs were green. #17895 had 2242 comments at 17:10Z; scripts/ops/live_review_wake.py:578 pages them all (per_page=100, oldest first) = 23 calls per wake, 4 wakes/h = ~92 calls/h. A rate-limit hour therefore blinds the live-review wake (live-money monitoring), though it posts nothing rather than duplicating. FIX OPTIONS (Tier 2, live-review path, not built; queued for after NT8/macro land per 29c): (a) read only the tail (last page via the Link header rel=last, or ?since=<last wake>), (b) keep the dedupe key in a committed file (decision keyed per slot), (c) fetch comments sorted desc where the API allows. ALSO: log X-RateLimit-Remaining / gh exit status in every workflow that touches #17895 (desk-scan-packet, kaggle-backups, live-review-rows-mirror, live-review-wake, market-data-lake, research-slo, research-watchdog, reset-protocol-backup) so the next exhaustion names its burner (see WATCHDOG-API-FAILURE-CAUSE-NOT-LOGGED). Closes when a live-review-wake survives an exhausted-installation hour, or when its comment read is O(1) calls.",
+  "phase": "build",
+  "updated_at": "2026-11-29T17:10:42Z",
+  "updated_by": "am:OPS"
+}

@@ -1,9 +1,9 @@
 {
   "id": "COMPUTE-IDLE-TRAINER-GPU-W48",
   "title": "Trainer and GPU have 0 queued units: author two weeks of trainer + GPU research from the plans, and fix why the one trainer unit never ran",
-  "state": "queued",
+  "state": "in_flight",
   "owner": "manager",
-  "lane": null,
+  "lane": "ML-PRIMARY",
   "model": null,
   "tier": 1,
   "roadmap": [
@@ -16,8 +16,8 @@
   "prs": [],
   "blocked_on": [],
   "due_by": "2026-12-09",
-  "note": "14:29Z 11-27 watchdog dispatcher_fires: the cause is an EMPTY QUEUE, not a broken dispatcher. Dispatch log 14:09Z: runnable=4 of 3207 (floor 78); all backends idle with nothing due; programme authoring queue holds 24 ready questions; OPS-AUTHOR-SKIPPED: research-ops 20261124T1525Z, 20261125T1840Z, 20261126T1454Z drafted no nodes. Assigned to ML-PRIMARY (the one lane): draft the authoring queue into plan-derived units after #29500 lands. 2026-11-27 21:1xZ ML-PRIMARY progress (authoring queue drafted into plan-derived units; triage of the 23 nodes in the 18:3xZ message to Manager 26a). Units authored and merged today: GPU RQ-20261127-fc31-01 (fttmc arm, Kaggle, dispatched 20:03Z); runner/kaggle_cpu RQ-20261127-d6c2-01/02 (D6 ceiling, dispatched 19:22/19:28Z); TRAINER RQ-20261127-cb1a-01 (ml_entry close-at-bar-1 on the synced journal, merged 20:42Z, not yet dispatched; the dispatcher dry-run routes it to trainer but classes it power_state=accruing: n~80 vs a floor of 636, so it RUNS as data acquisition and is not graded as a test, which is consistent with its stated power). Pending merge: RQ-20261127-c25a-01 (#29579, P25 pre-dev re-read, runner). Also fixed: the dispatcher_fires watchdog false alarm (#29557, merged). The 18:13Z 'nothing runs' read was the watchdog's 6 h horizon, not the dispatcher. Remaining gap: trainer and Kaggle GPU still lack 2 weeks of runnable work; the honest next sources are build-gated (MLP-F-COVARIATE-TSFM builder for GPU; live-book diagnoses over the synced journal for the trainer).",
+  "note": "2026-11-30 06:35Z ML-PRIMARY (in_flight, lane ML-PRIMARY). (1) 'the one trainer unit never ran' is RESOLVED: cb1a-01 ran (results/RQ-20261127-cb1a-01, INDETERMINATE: n 113 pkgs, mean delta -0.145 R, t -0.53, coverage 1.0). (2) The runnable number was OVERSTATED: runnable_hours.py counted dispatched cadence-once units and gated units. Fix PR #30514 (armed). Honest read on main: trainer 1 unit / 4.0 h runnable (RQ-20261130-b1e1-01, exit-head 20-symbol corpus build, deferred only by the trainer idle window, opens 07:00Z) + 1 gated 4.0 h (b1e2-01 requires b1e1-01 pass); Kaggle GPU 0 runnable (9e72-01 had already run). (3) New trainer work authored today from the plans: b1e1-01 / b1e2-01 (ML-EXITHEAD-CORPUS-WIDEN). (4) GPU: nothing plan-derived is authorable without breaking the dependency rule: D6 head PARKED on evidence (REFOCUS-D6-ML-HEAD: pooled static surface has no headroom), e7a2/e8b1 say a bigger MLP does not follow, D3 needs Dec data (12-15), D7 replay needs 12-14. Not filling the count (floor-filler ban). Observation owed: b1e1-01 dispatches after 07:00Z and lands a row; then b1e2-01 unlocks (trainer 4 h).",
   "phase": null,
-  "updated_at": "2026-11-27T21:10:55Z",
-  "updated_by": "Manager Session 2026-11-26a"
+  "updated_at": "2026-11-30T06:33:28Z",
+  "updated_by": "session_01AFoLuKYxydjzYGjMu6EgbN"
 }

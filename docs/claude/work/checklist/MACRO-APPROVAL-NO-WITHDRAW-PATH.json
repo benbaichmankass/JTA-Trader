@@ -1,0 +1,23 @@
+{
+  "id": "MACRO-APPROVAL-NO-WITHDRAW-PATH",
+  "title": "Macro real-money approvals: no withdraw/override path once an ask is decided, and a Telegram tap can contradict the operator's popup answer",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": "claude-sonnet-5-5",
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 3,
+  "ceiling_usd": 6,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-01",
+  "note": "2026-11-30, Manager 30c. Incident: macro brief DMB-20261130T1322Z T2 (GLD long 332, real money, alpaca_live). The operator answered Reject in the manager popup, but Telegram Approve was tapped at 13:44:03Z (token 827a8de278). trade_approvals.decide refuses any change once an ask is decided (already_approved), and desk_intake had already appended DMB-20261130T1322Z/T2#real_money to runtime_logs/desk/accepted_proposals.jsonl. Operator popup ~13:57Z, verbatim: \"Cancel today's T2 (Recommended)\". Withdrawn by ops exec OPS-20261130T140146Z-exec-8c701b at 14:01Z: that one line removed (46 -> 45), backup accepted_proposals.jsonl.bak-20261130T1402Z-T2RM. Read-back OPS exec at ~14:02Z: today_T2RM=0, T3/T4 RM and the 11-29 rows intact, no GLD/macro order package. Needed (Thursday planning; build after the reset): (a) a withdraw action for an accepted-but-unminted macro trade (ops action + desk leg honours it), (b) a policy on conflicting answers across channels (latest wins? popup vs Telegram), (c) a pre-approval check for duplicate trades already resting (today's T2 duplicated the 11-29 GLD 332). Gates this adds or changes: none.",
+  "phase": null,
+  "updated_at": "2026-11-30T14:02:56Z",
+  "updated_by": "session_01AFoLuJx6k3Snb4Y92rPkMW"
+}

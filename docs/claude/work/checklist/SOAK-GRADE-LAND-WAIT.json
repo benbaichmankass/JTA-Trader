@@ -1,0 +1,20 @@
+{
+  "id": "SOAK-GRADE-LAND-WAIT",
+  "title": "soak-book-grade-weekly holds a runner up to 80 min waiting for its own landing PR (R2 verify-merged)",
+  "state": "dropped",
+  "owner": "am:OPS",
+  "lane": "RESEARCH-OPS",
+  "model": null,
+  "tier": 1,
+  "roadmap_unmapped_reason": "ops reliability; no milestone",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": null,
+  "note": "05:2xZ 11-29. Measured: soak-book-grade-weekly run 46220772318, step 'Land the pointer record on main' (research-result -> commit-to-main verify-merged: true, verify-timeout-minutes default 80) in_progress since 03:43:41Z, job timeout 110 min. The wait is BY DESIGN (R2: a run is done when its record is readable on main) and the PR it waits on sits behind the same saturated ubuntu-latest pool (its own pytest-run/Guards queue). It is 1 slot for <=80 min once a week, 1 of ~17 in-progress runs at 05:12Z; not the cause of the 05:11Z saturation. Bounding it means weakening R2 for this one workflow (job goes red at the deadline while the PR still merges later, or green with nothing verified); the workflow's verify-landed job would then need its own wait, which holds a slot too. DROPPED, not built: no net saving, and a doctrine weakening that needs the operator's say. Re-open if a weekly run is ever seen to hold a slot past its 110-min timeout or the pool stays saturated for hours.",
+  "phase": null,
+  "roadmap": null,
+  "updated_at": "2026-11-29T05:13:23Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}
