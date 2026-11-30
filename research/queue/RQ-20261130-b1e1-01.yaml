@@ -44,12 +44,12 @@ routing:
   needs_gpu: false
   peak_memory_gb: 4.0
   est_minutes: 240
-  basis: 'ESTIMATE: 7d49-01 (3 legs) est 90; 20 legs ~2.5x the symbol count of that build plus 8 harness-only legs, linear in legs. Timeout 360 (workflow
+  basis: 'ESTIMATE: 7d49-01 (3 legs) est 90; 20 legs ~2.5x the symbol count of that build plus 8 harness-only legs, linear in legs. Timeout 330 (workflow
     max).'
   why_runner: The 1h candle resolver and data/trade_journal.db are trainer-resident; the rows stay there.
 run:
   workflow: research-script-run-trainer.yml
-  timeout_minutes: 360
+  timeout_minutes: 330
   command:
   - python3
   - scripts/research/exit_head_fresh_rows.py

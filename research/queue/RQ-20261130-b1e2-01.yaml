@@ -98,10 +98,10 @@ routing:
   peak_memory_gb: 4.0
   est_minutes: 240
   why_runner: The aligned rows.jsonl and the 1h candle resolver are trainer-resident; LightGBM is in the trainer venv.
-  basis: 'ESTIMATE: f1a9-04 (8 legs) est 120; 20 legs ~2.5x. Timeout 360.'
+  basis: 'ESTIMATE: f1a9-04 (8 legs) est 120; 20 legs ~2.5x. Timeout 330.'
 run:
   workflow: research-script-run-trainer.yml
-  timeout_minutes: 360
+  timeout_minutes: 330
   command:
   - python3
   - scripts/research/exit_head_label_bakeoff.py
