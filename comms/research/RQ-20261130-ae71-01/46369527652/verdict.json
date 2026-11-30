@@ -1,0 +1,90 @@
+{
+ "verdict": "fail",
+ "read_state": "measured",
+ "n": 1491,
+ "note": "no arm clears the registered rule at N_cum=33; delta Sharpe vs control {'Z1': -2.185, 'Z2': -1.16}",
+ "population": "xsec iteration grid zrm: 3 arms incl. control A0, daily net returns, 2020-06-01..2024-06-30 (n_days=1491), DSR N_cum=33",
+ "measurement": {
+  "control": "A0",
+  "delta_sharpe_vs_control": {
+   "Z1": -2.185,
+   "Z2": -1.16
+  },
+  "passing_arms": [],
+  "arms": {
+   "A0": {
+    "spec": {
+     "base": "X1"
+    },
+    "sharpe": 1.325,
+    "h1": 2.132,
+    "h2": 0.259,
+    "dsr": 0.71596,
+    "stress_sharpe": 1.24,
+    "side_net_sum": {
+     "long": 1.8427,
+     "short": -0.2302
+    },
+    "by_year_net_sum": {
+     "2020": 0.5022,
+     "2021": 1.0914,
+     "2022": 0.0058,
+     "2023": 0.0816,
+     "2024": -0.0686
+    },
+    "verdict": "fail"
+   },
+   "Z1": {
+    "spec": {
+     "base": "X1",
+     "L": 1,
+     "rb": 1,
+     "n": 10
+    },
+    "sharpe": -0.86,
+    "h1": -0.862,
+    "h2": -0.875,
+    "dsr": 6.8e-05,
+    "stress_sharpe": -1.727,
+    "side_net_sum": {
+     "long": 0.5898,
+     "short": -2.027
+    },
+    "by_year_net_sum": {
+     "2020": 0.0197,
+     "2021": -0.5903,
+     "2022": -0.5666,
+     "2023": -0.3931,
+     "2024": 0.0931
+    },
+    "verdict": "fail"
+   },
+   "Z2": {
+    "spec": {
+     "base": "X1",
+     "L": 3,
+     "rb": 1,
+     "n": 10
+    },
+    "sharpe": 0.165,
+    "h1": 0.527,
+    "h2": -0.329,
+    "dsr": 0.037264,
+    "stress_sharpe": -0.357,
+    "side_net_sum": {
+     "long": 1.5461,
+     "short": -1.2754
+    },
+    "by_year_net_sum": {
+     "2020": 0.5152,
+     "2021": 0.0182,
+     "2022": -0.3395,
+     "2023": 0.0996,
+     "2024": -0.0228
+    },
+    "verdict": "fail"
+   }
+  },
+  "grid": "zrm"
+ }
+}

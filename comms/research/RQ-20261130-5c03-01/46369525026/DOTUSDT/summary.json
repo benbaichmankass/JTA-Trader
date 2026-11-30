@@ -1,0 +1,230 @@
+{
+  "leg": "trend_donchian_avax_4h",
+  "grade": {
+    "verdict": "pass",
+    "label": "reachable_lever_beats_removed",
+    "best": "donchian_lo",
+    "baseline": "A",
+    "candidates": {
+      "donchian_lo": {
+        "delta_net_r": 5.0794,
+        "delta_max_drawdown_r": -1.4402,
+        "fold_wins": 4,
+        "passes": true
+      }
+    },
+    "delta_r_bar": 0.0,
+    "fold_majority": 3,
+    "n_floor": 39,
+    "control": null,
+    "why": "donchian_lo beats the removed-lever baseline by 5.0794 R with no worse drawdown and >= 3/4 fold wins: a Tier-3 proposal to declare it (not done here)"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 187,
+      "net_r": 12.7257,
+      "net_r_fee_only": 17.3515,
+      "max_drawdown_r": 15.5707,
+      "by_outcome": {
+        "take_profit": 45,
+        "stop": 97,
+        "trail_stop": 45
+      },
+      "mean_bars_held": 11.289,
+      "net_r_per_capital_day": 0.0362,
+      "cost_stack": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "donchian": 20,
+        "atr_stop_mult": 1.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.7,
+        "trail_decay_arm_r": 0.0,
+        "trail_decay_stall_bars": 6,
+        "trail_decay_tight_mult": 2.5
+      },
+      "data_start": "2021-11-26 00:00:00+00:00",
+      "data_end": "2026-11-28 20:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-26 00:00:00+00:00",
+          "end": "2023-02-26 05:00:00+00:00",
+          "trades": 46,
+          "net_r": -1.9472
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-26 05:00:00+00:00",
+          "end": "2024-05-28 10:00:00+00:00",
+          "trades": 41,
+          "net_r": 2.8092
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-28 10:00:00+00:00",
+          "end": "2025-08-28 15:00:00+00:00",
+          "trades": 53,
+          "net_r": 2.2245
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-28 15:00:00+00:00",
+          "end": "2026-11-28 20:00:00+00:00",
+          "trades": 47,
+          "net_r": 9.6392
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "DOTUSDT",
+        "--resample",
+        "4h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "1.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.7",
+        "--fee-bps-roundtrip",
+        "7.5",
+        "--emit-trades",
+        "comms/research/RQ-20261130-5c03-01/46369525026/DOTUSDT/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261130-5c03-01/46369525026/DOTUSDT/arms/A__bt.json",
+        "--trail-decay-stall-bars",
+        "6",
+        "--trail-decay-tight-mult",
+        "2.5",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ]
+    },
+    "donchian_lo": {
+      "reach_ge_6r": 0.0,
+      "n": 207,
+      "net_r": 17.8051,
+      "net_r_fee_only": 23.0786,
+      "max_drawdown_r": 14.1305,
+      "by_outcome": {
+        "take_profit": 50,
+        "stop": 105,
+        "trail_stop": 52
+      },
+      "mean_bars_held": 11.589,
+      "net_r_per_capital_day": 0.0445,
+      "cost_stack": {
+        "fee_bps_roundtrip": 7.5,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "donchian": 15,
+        "atr_stop_mult": 1.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.7,
+        "trail_decay_arm_r": 0.0,
+        "trail_decay_stall_bars": 6,
+        "trail_decay_tight_mult": 2.5
+      },
+      "data_start": "2021-11-26 00:00:00+00:00",
+      "data_end": "2026-11-28 20:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-26 00:00:00+00:00",
+          "end": "2023-02-26 05:00:00+00:00",
+          "trades": 51,
+          "net_r": -0.8398
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-26 05:00:00+00:00",
+          "end": "2024-05-28 10:00:00+00:00",
+          "trades": 44,
+          "net_r": 4.3495
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-28 10:00:00+00:00",
+          "end": "2025-08-28 15:00:00+00:00",
+          "trades": 59,
+          "net_r": 3.4344
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-28 15:00:00+00:00",
+          "end": "2026-11-28 20:00:00+00:00",
+          "trades": 53,
+          "net_r": 10.8609
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "15",
+        "--data",
+        "<data>",
+        "--symbol",
+        "DOTUSDT",
+        "--resample",
+        "4h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "1.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.7",
+        "--fee-bps-roundtrip",
+        "7.5",
+        "--emit-trades",
+        "comms/research/RQ-20261130-5c03-01/46369525026/DOTUSDT/arms/donchian_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261130-5c03-01/46369525026/DOTUSDT/arms/donchian_lo__bt.json",
+        "--trail-decay-stall-bars",
+        "6",
+        "--trail-decay-tight-mult",
+        "2.5",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "DOTUSDT",
+      "interval": "240",
+      "resample": "4h"
+    },
+    "fold_edges": [
+      "2021-11-26 00:00:00+00:00",
+      "2023-02-26 05:00:00+00:00",
+      "2024-05-28 10:00:00+00:00",
+      "2025-08-28 15:00:00+00:00",
+      "2026-11-28 20:00:00+00:00"
+    ]
+  }
+}
