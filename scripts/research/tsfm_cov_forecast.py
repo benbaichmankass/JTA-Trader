@@ -126,7 +126,7 @@ OK_SHARE_MIN = 0.97      # share of origins with a full context that must carry 
 AUDIT_TOL = 1e-5         # recomputing a row alone must reproduce it (measured batch-vs-single diff 5e-8, CPU, 2026-11-30)
 
 
-def audit_rows(tables: dict, fn: ForecastFn, bar_h: int, n: int) -> dict:
+def audit_rows(tables: dict, fn: ForecastFn, n: int) -> dict:
     """Recompute n sampled ok rows ONE AT A TIME from the raw inputs and compare with the stored row (a determinism + no-batch-leak check)."""
     rng = np.random.default_rng(20261130)
     diffs = []
@@ -200,7 +200,7 @@ def cmd_build(a) -> int:
         tables[s] = (tab, kl, cov)
         meta["symbols"][s] = {"rows": int(len(tab)), "ok": int(tab["ok"].sum()), "first": str(tab["T"].min()), "last": str(tab["T"].max())}
         print(f"{s}: {meta['symbols'][s]}", flush=True)
-    audit = audit_rows(tables, fn, a.bar_hours, a.audit) if fn is not None else {"n": 0, "max_abs_diff": None, "pass": None}
+    audit = audit_rows(tables, fn, a.audit) if fn is not None else {"n": 0, "max_abs_diff": None, "pass": None}
     meta["audit"] = audit
     (out / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     v = verdict_of(meta, audit)
@@ -223,7 +223,7 @@ def _self_test() -> int:
     kl = pd.DataFrame({"ts": ts, "close": 100 * np.exp(np.cumsum(rng.normal(0, 0.005, n)))})
     cov = pd.DataFrame({"ts": ts, **{c: rng.normal(size=n) for c in COVARIATES}})
 
-    def fake(inputs, horizon):    # a function of the context ONLY: the last 24 returns' mean/std, so any lookahead would change it
+    def fake(inputs, _horizon):    # a function of the context ONLY: the last 24 returns' mean/std, so any lookahead would change it
         res = []
         for i in inputs:
             r = np.diff(i["target"])[-24:]
