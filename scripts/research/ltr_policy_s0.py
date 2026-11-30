@@ -40,6 +40,8 @@ import live_review_outcomes as lro  # noqa: E402
 import ltr_action_trigger_s0 as lsa  # noqa: E402
 
 LEVELS = (0.0, 0.25, 0.5, 1.0)     # stop moved to +L R from bar j+1 (breakeven, +0.25, +0.5, +1.0)
+TRAIL_ATRS = (3.0, 2.0, 1.5, 1.0)  # GRID "trail": the stop moves to (close at the decision bar) - m x ATR, m in this tuple, i.e. a level RELATIVE TO PRICE and volatility
+GRID = "be"                        # "be" = the registered fixed-R grid (LEVELS); "trail" = the behind-price ATR grid (RQ-20261130 ltr-tighten-sl iteration, design doc section 6)
 MARGIN = 0.02                      # fixed: act only when the predicted gain exceeds 0.02 R
 FOLDS = 6
 ALPHAS = [1.0, 10.0, 100.0, 1000.0]
@@ -47,9 +49,29 @@ SEED = lsa.SEED
 STATE = ["k", "open_r", "peak_r", "giveback_r", "atr_r", "room_atr"]
 
 
+def _levels() -> Tuple[float, ...]:
+    return TRAIL_ATRS if GRID == "trail" else LEVELS
+
+
+def _level_r(rec: dict, j: int, L: float) -> Optional[float]:
+    """The stop level in R (relative to entry) that grid value ``L`` means at bar j: ``be`` = L itself; ``trail`` = close_j - L x ATR_j (None
+    when ATR is unread or the level is not a tighten, i.e. at or below -1 R)."""
+    if GRID != "trail":
+        return float(L)
+    t, path, atr_r = rec["ctx"]
+    a = atr_r[j]
+    if a is None or a <= 0:
+        return None
+    lvl = float(path["close"][j]) - float(L) * float(a)
+    return lvl if lvl > -1.0 else None
+
+
 def _price(rec: dict, j: int, level: float) -> Optional[Tuple[float, Any]]:
     t, path, atr_r = rec["ctx"]
-    return lsa.price_tighten_be(t, path, j, be_plus_r=level, min_room_atr=1.0, atr_r=atr_r)
+    lvl = _level_r(rec, j, level)
+    if lvl is None:
+        return None
+    return lsa.price_tighten_be(t, path, j, be_plus_r=lvl, min_room_atr=1.0, atr_r=atr_r)
 
 
 def state_rows(rec: dict, legs: List[str]) -> List[dict]:
@@ -63,12 +85,13 @@ def state_rows(rec: dict, legs: List[str]) -> List[dict]:
         if a is None or a <= 0:
             continue
         close = float(path["close"][j])
-        for L in LEVELS:
+        for L in _levels():
             v = _price(rec, j, L)
             if v is None:
                 continue
+            lvl = _level_r(rec, j, L)
             row = {"key": rec["key"], "j": j, "L": L, "k": float(j), "open_r": close, "peak_r": peak, "giveback_r": peak - close,
-                   "atr_r": float(a), "room_atr": (float(path["open"][j + 1]) - L) / float(a), "gba": float(v[0]) - rec["net_r"]}
+                   "atr_r": float(a), "room_atr": (float(path["open"][j + 1]) - lvl) / float(a), "gba": float(v[0]) - rec["net_r"]}
             for lg in legs:
                 row[f"leg_{lg}"] = 1.0 if rec["leg"] == lg else 0.0
             out.append(row)
@@ -95,7 +118,7 @@ def _make_regressor():
 def fit_level_models(rows: List[dict], legs: List[str]) -> Dict[float, Any]:
     feats = _features(legs)
     models: Dict[float, Any] = {}
-    for L in LEVELS:
+    for L in _levels():
         sub = [r for r in rows if r["L"] == L]
         if len(sub) < 200:
             continue
@@ -165,7 +188,7 @@ def attach_policy(recs: List[dict], max_peak_r: Optional[float] = None) -> Dict[
 
     def make_at(rec: dict) -> Callable[[int], Optional[Tuple[float, Any]]]:
         def at(j: int, _r=rec) -> Optional[Tuple[float, Any]]:
-            lv = LEVELS[random.Random(f"{SEED}:{_r['key']}:{j}").randrange(len(LEVELS))]
+            lv = _levels()[random.Random(f"{SEED}:{_r['key']}:{j}").randrange(len(_levels()))]
             return _price(_r, j, lv)
         return at
     for r in recs:
@@ -181,8 +204,8 @@ def run(args: argparse.Namespace, candle_loader: Optional[Callable[..., Any]] = 
             "be_plus_r": 0.25, "min_room_atr": 1.0}
     recs, excluded = lsa.build_trades(corpora, action="tighten_be", triggers=[], cfg=cfg, opts=opts, candle_loader=candle_loader)
     pop = (f"{len(recs)} trades priced of {sum(len(r) for _, _, r in corpora)} in {len(corpora)} committed Stage-0 corpora "
-           f"({', '.join(lbl for lbl, _, _ in corpora)}); learned per-bar tighten policy, levels {list(LEVELS)}, margin {MARGIN}")
-    base = {"schema": "ltr_policy_s0/v1", "family": FAMILY, "levels": list(LEVELS), "margin": MARGIN, "population": pop,
+           f"({', '.join(lbl for lbl, _, _ in corpora)}); learned per-bar tighten policy, grid {GRID}, levels {list(_levels())}, margin {MARGIN}")
+    base = {"schema": "ltr_policy_s0/v1", "family": FAMILY, "grid": GRID, "levels": list(_levels()), "margin": MARGIN, "population": pop,
             "computed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "excluded": dict(excluded),
             "by_leg_priced": dict(Counter(r["leg"] for r in recs)), "provenance": "MEASURED"}
     if not recs:
@@ -244,12 +267,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--min-control-beat-frac", type=float, default=0.95)
     ap.add_argument("--n-comparisons", type=int, default=2)
     ap.add_argument("--max-peak-r", type=float, default=None, help="restrict training and firing to bars where the trade's peak R so far is below this (the loser-side question)")
+    ap.add_argument("--grid", choices=["be", "trail"], default="be", help="be = fixed-R levels (registered e8b1); trail = stop at close - m x ATR, m in (3, 2, 1.5, 1)")
     ap.add_argument("--family", choices=["ridge", "gbdt"], default="ridge", help="gbdt = the descriptive twin (reported, never graded)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
-    global FAMILY
+    global FAMILY, GRID
     FAMILY = a.family
+    GRID = a.grid
     if a.self_test:
         return _self_test()
     if not a.out:
