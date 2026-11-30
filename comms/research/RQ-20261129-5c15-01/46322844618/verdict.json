@@ -1,0 +1,140 @@
+{
+  "verdict": "fail",
+  "read_state": "measured",
+  "n": 49,
+  "population": "ict_scalp_sol_15m: live closed trades on bybit_1 since 2026-07-23 joined to the harness replay (arm A); harness re-run on 2025-10-24..2026-10-23 at five cost bases (arm B)",
+  "measurement": {
+    "verdict": "fail",
+    "read_state": "measured",
+    "n": 49,
+    "leg": "ict_scalp_sol_15m",
+    "symbol": "SOLUSDT",
+    "arm_a": {
+      "state": "fail",
+      "live_trades_with_r_basis": 49,
+      "live_trades": 56,
+      "matched": 7,
+      "match_rate": 0.1429,
+      "pearson_r_live_vs_replay_gross_r": 0.4849,
+      "mean_gap_gross_r": 0.7666,
+      "gap_ci95_bootstrap": [
+        0.2968,
+        1.2654
+      ],
+      "gap_ci_contains_0": false,
+      "mde_note": "with the observed spread of the gap the CI-contains-0 clause only excludes a gap larger than half the CI width; a narrow-pass is not proof of zero gap",
+      "components_r": {
+        "entry": 17.0724,
+        "exit": 5.1499,
+        "execution": 0.2162
+      },
+      "diverged_because": [
+        "match rate 0.1429 < 0.8: live-only 42 (median 4.8 min into the bar = forming-bar entries), backtest-only 25",
+        "mean live-minus-replay gross R gap 0.7666 CI [0.2968, 1.2654] excludes 0 (entry 17.0724, exit 5.1499, execution 0.2162)"
+      ],
+      "close_reason_mix": {
+        "live_only:tp": 17,
+        "execution_unattributable:other": 5,
+        "matched:sl": 4,
+        "live_only:sl": 19,
+        "live_only:other": 4,
+        "live_only:reconciler": 2,
+        "execution_unattributable:sl": 2,
+        "matched:other": 1,
+        "matched:reconciler": 1,
+        "matched:tp": 1
+      },
+      "account": "bybit_1",
+      "live_window": {
+        "from": "2026-07-23T12:21:29.196291+00:00",
+        "to": "2026-11-28T10:46:30.632000+00:00",
+        "excluded_spans": [],
+        "excluded_bt": {
+          "n": 0,
+          "net_r": 0
+        }
+      },
+      "harness_trades_in_window": 31
+    },
+    "arm_b": {
+      "state": "ambiguous",
+      "primary_basis": "B3",
+      "bases": {
+        "B1": {
+          "n": 87,
+          "net_r": -12.496,
+          "expectancy_r": -0.1436,
+          "expectancy_ci95_bootstrap": [
+            -0.3281,
+            0.0438
+          ]
+        },
+        "B2": {
+          "n": 87,
+          "net_r": -10.2202,
+          "expectancy_r": -0.1175,
+          "expectancy_ci95_bootstrap": [
+            -0.3013,
+            0.07
+          ]
+        },
+        "B3": {
+          "n": 87,
+          "net_r": -11.0784,
+          "expectancy_r": -0.1273,
+          "expectancy_ci95_bootstrap": [
+            -0.3109,
+            0.0602
+          ]
+        },
+        "B4": {
+          "n": 87,
+          "net_r": -8.8019,
+          "expectancy_r": -0.1012,
+          "expectancy_ci95_bootstrap": [
+            -0.2853,
+            0.0865
+          ]
+        },
+        "B5": {
+          "n": 87,
+          "net_r": -11.6115,
+          "expectancy_r": -0.1335,
+          "expectancy_ci95_bootstrap": [
+            -0.3174,
+            0.054
+          ]
+        }
+      },
+      "cost_bases_fee_slip_bps_rt": {
+        "B1": [
+          11.0,
+          3.0
+        ],
+        "B2": [
+          7.5,
+          3.0
+        ],
+        "B3": [
+          11.0,
+          0.82
+        ],
+        "B4": [
+          7.5,
+          0.82
+        ],
+        "B5": [
+          11.0,
+          1.64
+        ]
+      },
+      "window": {
+        "start": "2025-10-24",
+        "end": "2026-10-23"
+      }
+    },
+    "decision_rule_id": "RULE-RQ20261129-ICTSCALP-SOL15M-FIDELITY",
+    "action": "PROPOSE a revert to the operator (a demotion is never done here)"
+  },
+  "note": ""
+}
