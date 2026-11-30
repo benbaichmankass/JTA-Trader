@@ -79,8 +79,20 @@ def _features(legs: List[str]) -> List[str]:
     return STATE + [f"leg_{lg}" for lg in legs]
 
 
-def fit_level_models(rows: List[dict], legs: List[str]) -> Dict[float, Any]:
+FAMILY = "ridge"                   # "ridge" = the graded linear policy; "gbdt" = the descriptive twin (docs section 2.3c): same state, same targets,
+                                   # same margin and walk-forward, per-level HistGradientBoostingRegressor in place of RidgeCV. Reported, NEVER a graded arm.
+GBDT_PARAMS = dict(max_iter=150, learning_rate=0.05, max_depth=3, min_samples_leaf=40, l2_regularization=1.0, random_state=SEED)
+
+
+def _make_regressor():
+    if FAMILY == "gbdt":
+        from sklearn.ensemble import HistGradientBoostingRegressor  # noqa: PLC0415
+        return HistGradientBoostingRegressor(**GBDT_PARAMS)
     from sklearn.linear_model import RidgeCV  # noqa: PLC0415
+    return RidgeCV(alphas=ALPHAS)
+
+
+def fit_level_models(rows: List[dict], legs: List[str]) -> Dict[float, Any]:
     feats = _features(legs)
     models: Dict[float, Any] = {}
     for L in LEVELS:
@@ -91,7 +103,7 @@ def fit_level_models(rows: List[dict], legs: List[str]) -> Dict[float, Any]:
         mu, sd = x.mean(0), x.std(0)
         sd[sd == 0] = 1.0
         y = np.array([r["gba"] for r in sub], float)
-        models[L] = (RidgeCV(alphas=ALPHAS).fit((x - mu) / sd, y), mu, sd)
+        models[L] = (_make_regressor().fit((x - mu) / sd, y), mu, sd)
     return models
 
 
@@ -111,7 +123,7 @@ def first_fire(rec: dict, models: Dict[float, Any], legs: List[str], margin: flo
             if r["L"] not in models:
                 continue
             m, mu, sd = models[r["L"]]
-            # provenance: predict — RidgeCV.predict is the regressed give-back-avoided R (a gain in R), not a probability
+            # provenance: predict — the regressor's .predict (RidgeCV or the gbdt twin) is the regressed give-back-avoided R (a gain in R), not a probability
             p = float(m.predict(((np.array([[r[f] for f in feats]], float)) - mu) / sd)[0])
             if best is None or p > best[0]:
                 best = (p, r["L"])
@@ -165,7 +177,7 @@ def run(args: argparse.Namespace, candle_loader: Optional[Callable[..., Any]] = 
     recs, excluded = lsa.build_trades(corpora, action="tighten_be", triggers=[], cfg=cfg, opts=opts, candle_loader=candle_loader)
     pop = (f"{len(recs)} trades priced of {sum(len(r) for _, _, r in corpora)} in {len(corpora)} committed Stage-0 corpora "
            f"({', '.join(lbl for lbl, _, _ in corpora)}); learned per-bar tighten policy, levels {list(LEVELS)}, margin {MARGIN}")
-    base = {"schema": "ltr_policy_s0/v1", "levels": list(LEVELS), "margin": MARGIN, "population": pop,
+    base = {"schema": "ltr_policy_s0/v1", "family": FAMILY, "levels": list(LEVELS), "margin": MARGIN, "population": pop,
             "computed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "excluded": dict(excluded),
             "by_leg_priced": dict(Counter(r["leg"] for r in recs)), "provenance": "MEASURED"}
     if not recs:
@@ -176,9 +188,14 @@ def run(args: argparse.Namespace, candle_loader: Optional[Callable[..., Any]] = 
                                   "clauses", "controls", "L1_drop_best_leg", "s0_report", "vs_best_static_mean_dR")}
             for c, r in g["candidates"].items()}
     n_fired = sum(1 for r in recs if "policy" in r["act"])
-    return {**base, "verdict": g["verdict"], "read_state": "measured", "n": len(recs), "n_fired": n_fired, "walk_forward": info,
-            "note": f"SCREEN under {ra.RULE_ID} (per-trade R; graduation_eligible false). n_fired {n_fired}; "
-                    + "; ".join(f"{c}: {r['verdict']} ({r['label']})" for c, r in cand.items()),
+    verdict = g["verdict"]
+    note = (f"SCREEN under {ra.RULE_ID} (per-trade R; graduation_eligible false). n_fired {n_fired}; "
+            + "; ".join(f"{c}: {r['verdict']} ({r['label']})" for c, r in cand.items()))
+    if FAMILY == "gbdt":     # the twin is descriptive by registration (docs section 2.3c): its clauses are reported, its verdict is not a grade
+        note = f"DESCRIPTIVE gbdt twin of the ridge policy (not graded; clause verdict would read {verdict}). " + note
+        verdict = "indeterminate"
+    return {**base, "verdict": verdict, "read_state": "measured", "n": len(recs), "n_fired": n_fired, "walk_forward": info,
+            "note": note,
             "measurement": {"rule": g["rule"], "baseline_book": g["baseline_book"], "candidates": cand, "passing": g["passing"],
                             "min_control_beat_frac": args.min_control_beat_frac, "n_comparisons": args.n_comparisons}}
 
@@ -222,9 +239,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--min-control-beat-frac", type=float, default=0.95)
     ap.add_argument("--n-comparisons", type=int, default=2)
     ap.add_argument("--max-peak-r", type=float, default=None, help="restrict training and firing to bars where the trade's peak R so far is below this (the loser-side question)")
+    ap.add_argument("--family", choices=["ridge", "gbdt"], default="ridge", help="gbdt = the descriptive twin (reported, never graded)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
+    global FAMILY
+    FAMILY = a.family
     if a.self_test:
         return _self_test()
     if not a.out:
