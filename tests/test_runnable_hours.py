@@ -62,3 +62,21 @@ def test_render_and_exit_code_zero(tmp_path, capsys):
     assert rh.main(["--queue-dir", str(tmp_path), "--target-hours", "336"]) == 0
     out = capsys.readouterr().out
     assert "runnable hours per backend" in out and "gap to 336 h" in out
+
+
+def test_a_dispatched_cadence_once_unit_is_not_runnable_work():
+    """9e72-01 read as the one GPU unit after it had run (measured 2026-11-30): a stamped once-unit is spent."""
+    assert not rh.counted({"status": "queued", "cadence": "once", "last_dispatched_at": "2026-11-26T20:20:12+00:00"})
+
+
+def test_gated_units_are_split_out_not_counted_as_runnable(tmp_path):
+    _unit(tmp_path, "RQ-NOW")                                                    # runnable now
+    _unit(tmp_path, "RQ-DATED", not_before="2999-01-01T00:00:00+00:00")           # future not_before
+    _unit(tmp_path, "RQ-REQ", requires_result={"unit": "RQ-NOW", "verdict": "pass"})
+    _unit(tmp_path, "RQ-PAST", not_before="2000-01-01T00:00:00+00:00")           # past not_before: runnable
+    assert rh.gated({"not_before": "2999-01-01T00:00:00+00:00"}).startswith("not_before")
+    assert rh.gated({"requires_result": {"unit": "X"}}) == "requires_result X"
+    assert rh.gated({"not_before": "2000-01-01T00:00:00Z"}) is None and rh.gated({}) is None
+    m = rh.measure(tmp_path)
+    assert m["backends"]["trainer"]["units"] == 2                                # RQ-NOW + RQ-PAST
+    assert m["gated_backends"]["trainer"]["units"] == 2                          # RQ-DATED + RQ-REQ
