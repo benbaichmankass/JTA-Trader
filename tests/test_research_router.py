@@ -472,3 +472,32 @@ def test_a_short_unit_overflows_to_the_kernels_only_when_the_runner_is_full():
     assert cr.resolve(u, CFG, st).backend == "kaggle"
     ro = unit(compute="cpu_light", routing=_r(est_minutes=10, needs_internet=True))
     assert cr.class_backends("cpu_light", ro, CFG) == ["github_runner"]      # runner-only: no kernel; no memory declared: no trainer
+
+
+def test_workflow_aliases_place_dedicated_research_workflows_on_a_backend(tmp_path):
+    """COMPUTE-ROUTER-UNMANAGED-WORKFLOWS: a dedicated workflow named in workflow_aliases resolves to its backend (not None/'unmanaged');
+    a backend's own workflow still wins; an unknown workflow stays unplaced; a bad alias target is a load error, never a silent default."""
+    import sys
+    from pathlib import Path
+
+    import yaml
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "research"))
+    import compute_router as cr
+    cfg = cr.load_config()
+    for wf in ("m20-exit-lever-sweep.yml", "e35-bracket-sweep.yml", "research-harness-dispatch.yml", "am-action-value.yml",
+               "macro-valuation-backfill.yml"):
+        assert cr.backend_for_workflow(wf, cfg) == "github_runner", wf
+    assert cr.backend_for_workflow("research-script-run-trainer.yml", cfg) == "trainer"
+    assert cr.backend_for_workflow("not-a-research-workflow.yml", cfg) is None
+    doc = yaml.safe_load(cr.CONFIG_PATH.read_text(encoding="utf-8"))
+    bad = dict(doc, workflow_aliases={"x.yml": "no_such_backend"})
+    p = tmp_path / "research_compute.yaml"
+    p.write_text(yaml.safe_dump(bad), encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError, match="not a declared backend"):
+        cr.load_config(p)
+    dup = dict(doc, workflow_aliases={"research-script-run.yml": "github_runner"})
+    p2 = tmp_path / "dup.yaml"
+    p2.write_text(yaml.safe_dump(dup), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicates a backend"):
+        cr.load_config(p2)
