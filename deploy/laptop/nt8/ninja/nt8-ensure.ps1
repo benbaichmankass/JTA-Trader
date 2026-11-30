@@ -3,7 +3,8 @@
 #  1. NT8 not running -> start it.
 #  2. Startup sign-in until ATI 36973 listens: OK on NT8 message boxes; Google chooser -> click the saved account;
 #     Continue/Allow; Welcome window -> "Sign in with Google" then Simulation/Continue; password / code / e-mail prompts
-#     -> nt8-login.ps1 (DPAPI credential file; relayed code from the VM).
+#     -> nt8-login.ps1 (NT8's own login form from the DPAPI credential file; codes relayed from the VM; a Google
+#     credential page is never filled -> needs_human).
 #  3. Live: when account 1753042 is not in the Control Center, click Connections > Live (at most every 10 min, 30 after needs_human,
 #     unless a sign-in is in flight), answer the sign-in the same way, and wait up to 3 min for 1753042 to appear.
 #  4. Write nt8-live-state.txt every run: connected | signing_in | not_connected | needs_human | needs_code.
@@ -24,10 +25,15 @@ function Test-LiveConnected {
 }
 
 # A Google / NinjaTrader sign-in window (any process: the WebView2 host may not be NinjaTrader.exe).
+# Also any NinjaTrader window holding a password field (NT8's own login / Dashboard login, whatever its title).
 function Get-SignInWindow([int]$NtPid) {
-  Get-TopWindows | Where-Object {
+  $w = Get-TopWindows | Where-Object {
     $n = $_.Current.Name
     ($n -match 'Google Accounts|Sign in|Verify|Log ?In|Login|2-Step|Verification') -and ($_.Current.ProcessId -eq $NtPid -or $n -match 'Google')
+  } | Select-Object -First 1
+  if ($w) { return $w }
+  Get-NT8Windows $NtPid | Where-Object {
+    $_.Current.AutomationId -ne 'ControlCenter' -and (@(Find-AllByType $_ ([System.Windows.Automation.ControlType]::Edit) | Where-Object { $_.Current.IsPassword }).Count -gt 0)
   } | Select-Object -First 1
 }
 

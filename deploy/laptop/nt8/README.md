@@ -31,9 +31,13 @@ stays open and `nt8-needs-human.txt` says what it asks for.
 
 - **Google account chooser:** the script clicks the saved account, and no credential is involved. This is the usual
   path. The Google session renews itself hourly while NT8 runs.
-- **Password field:** the script reads the credential from `%USERPROFILE%\.jta\nt8-cred.xml`, which you create in
-  step 1, and types it through UI Automation. It never logs, echoes, writes or commits the password. It submits a
-  password at most twice an hour; a third request sets `needs_human` so a wrong password cannot lock the account.
+- **NinjaTrader's own login window (Dashboard login: user name + password):** this is the fallback when the
+  chooser click doesn't apply. The script fills the form from `%USERPROFILE%\.jta\nt8-cred.xml`, which holds NT8's
+  Google-linked user name (`Google:<digits>:NTB`) and the **NinjaTrader** password, and types it through UI
+  Automation. It never logs, echoes, writes or commits the password or the user name's digits. It submits a password
+  at most twice an hour; a third request sets `needs_human` so a wrong password cannot lock the account.
+- **A Google page asking for an e-mail or password** is **never** filled with this credential. The script sets
+  `needs_human` instead.
 - **Code field (2FA, e-mail or authenticator):** the script sets `live_state=needs_code`, and the VM pings you **once**.
   Send the code to the Claude bot in Telegram with **`/nt8code 123456`**. The bot deletes your message, and the VM
   holds the code for 3 minutes for one use. The laptop collects it, types it, checks that the prompt moved on, and
@@ -46,14 +50,13 @@ the laptop could not read shows as null, never 0).
 
 ## Your one-time steps (operator)
 
-1. **Save the NinjaTrader login on the laptop, encrypted.** Open PowerShell as yourself, not as administrator, and
-   run:
+1. **NinjaTrader login saved on the laptop, encrypted** (done 2026-11-30). The file
+   `%USERPROFILE%\.jta\nt8-cred.xml` holds the NT8 user name (`Google:<digits>:NTB`) and the **NinjaTrader** password,
+   not the Google one. Windows encrypts it (DPAPI) so only your Windows user on this PC can read it, and it never goes to
+   GitHub. To change it, run this in a normal PowerShell:
    ```powershell
    New-Item -ItemType Directory -Force "$env:USERPROFILE\.jta"; Get-Credential -Message "NinjaTrader login" | Export-Clixml "$env:USERPROFILE\.jta\nt8-cred.xml"
    ```
-   Enter the e-mail and password of the account NinjaTrader signs in with. Windows encrypts the file (DPAPI) so only
-   your Windows user on this PC can read it. It never goes to GitHub. To change the password later, run the same line
-   again.
 2. **Turn on Windows auto-logon.** Without it, nothing runs after a reboot until someone logs in. Pick one option:
    - Built into Windows: press Win+R and run `netplwiz`. Select your user, untick "Users must enter a user name and
      password to use this computer", click OK, and type the Windows password twice. If the tickbox is missing, go to

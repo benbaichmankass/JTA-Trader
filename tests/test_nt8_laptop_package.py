@@ -156,3 +156,13 @@ def test_pure_functions(tmp_path):
                        text=True, timeout=120, env=env, check=False)
     assert r.returncode == 0 and "FAILED" not in r.stdout, r.stdout + r.stderr
     assert r.stdout.count("ok ") >= 20, r.stdout
+
+
+def test_login_never_fills_a_google_page_with_the_nt8_credential():
+    """Operator spec 2026-11-30: the credential is NinjaTrader's own login; Google pages -> needs_human."""
+    src = (NINJA / "nt8-login.ps1").read_text()
+    step = src[src.index("function Invoke-NT8LoginStep"):]
+    assert step.index("Test-NT8OwnWindow") < step.index("Invoke-PasswordStep")
+    assert "Invoke-UserStep" not in src
+    own = src[src.index("function Test-NT8OwnWindow"):src.index("function Invoke-NT8LoginStep")]
+    assert "ProcessId -eq $p.Id" in own and "Google" in own
