@@ -1,5 +1,7 @@
 # ML overlay gate: false-pass rate on a null corpus (ML-LINE-S3-GATE station metric)
 
+> **Doc status:** `unknown` · category `evidence` · last verified `never` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md) · **nobody has verified this document's status — do not act on it as current**
+
 Measured 2026-11-30 by `scripts/research/ml_overlay_null_rate.py --k 100` (local run, ~6 min, commit of this file).
 
 - **Population:** 100 independent synthetic corpora, 1 leg each, ~660 trades, outcomes drawn independent of every feature

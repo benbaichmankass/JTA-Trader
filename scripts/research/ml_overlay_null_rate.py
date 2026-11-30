@@ -6,6 +6,8 @@ the rate at which it returns PASS, against alpha = ml_overlay_noninferior.ALPHA.
 
   python3 scripts/research/ml_overlay_null_rate.py --k 40 --out DIR
 """
+# wiring: manual-only - a measurement instrument run on demand to re-measure the overlay gate null false-pass rate
+# (ML-LINE-S3-GATE station metric); it grades no unit and gates nothing, so there is no scheduler to wire it to.
 from __future__ import annotations
 
 import argparse
