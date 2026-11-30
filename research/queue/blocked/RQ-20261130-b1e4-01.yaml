@@ -1,7 +1,7 @@
 id: RQ-20261130-b1e4-01
 title: 'CONFIRMATION of b1e3-01 on DISJOINT SYMBOLS: the feat_exh head trained on the 8 original symbols (BTC, ETH, SOL, LINK, BNB, XRP, ADA, AVAX) read on DOGE, LTC, DOT,
   NEAR, ATOM, UNI, AAVE, ARB, OP, SUI, APT, FIL never in training or in b1e3-01''s selection'
-status: blocked
+status: retired
 cadence: once
 roadmap:
 - L-ML-LIVE
@@ -151,3 +151,4 @@ blocked_on:
     all 12).
   clears_when: 'datasets-out/exit_head/1h/*/rows.jsonl on the trainer carries >0 rows for at least 6 of the 12 symbols AND b1e3-01 has landed with verdict pass. Then: git mv
     this file to research/queue/, remove blocked_on, set status: queued, and point --rows at the rebuilt rows file.'
+retired_reason: "2026-11-30 ML-PRIMARY (Manager 30c): retired, its precondition can no longer hold. This unit requires b1e3-01 PASS; b1e3-01 (EXPLORATORY feat_exh, trainer run 46428076343) FAILED: n_oos 2,415, mean d -0.0095 R/trade vs the holding_pays champion, CI95 [-0.0347, +0.0158], upper bound below the +0.03 bar, arm trained (fired 1,470 vs champion 1,578). A confirmation of a FAIL is not needed and would only spend runner time; the rule written here is kept for the record and is NOT to be re-registered unless b1e3-01 is superseded by a new exploratory PASS."
