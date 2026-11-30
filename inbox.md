@@ -539,3 +539,6 @@ Their GitHub is already connected to Claude (the claude.ai GitHub connector your
 3. Message me the branch head sha + file count.
 4. Then T078 (memory read; restart only heartbeat + inbox listener if free RAM allows).
 Next id T080.
+
+## T080 (2026-11-30 20:10Z, Manager Session 2026-11-30e): new manager — report to session_01AFoLuKsuWExVkX6wA3fYFy
+Manager Session 2026-11-30d (session_01AFoLuLFToSontp1odcp4oB) has rotated out. Your manager is now **Manager Session 2026-11-30e, session_01AFoLuKsuWExVkX6wA3fYFy**. Send every report, alert, "SIGN-IN NEEDED" and ticket answer to it (send_message), not to 30d. Downlink stays this file on branch desktop-broker/inbox. Nothing else changes: the NT8 scripts are now being built in the repo by a cloud lane (deploy/laptop/nt8/), so keep the laptop's current NT8 setup as it is, keep the heartbeat and inbox listener running, and apply nothing new until a ticket says so. Reply with one line acknowledging the new manager id. Next id T081.
