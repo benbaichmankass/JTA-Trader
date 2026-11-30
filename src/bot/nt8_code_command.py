@@ -18,7 +18,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
@@ -35,7 +36,7 @@ def _put(code: str) -> dict:
 
     st = BridgeStore()
     st.put_code(code, "*")
-    with st._conn() as c:  # noqa: SLF001 -- read-only peek at which hosts are asking right now
+    with st._conn() as c:  # read-only peek at which hosts are asking right now
         asking = [r["host"] for r in c.execute("SELECT host FROM nt8_host_state WHERE live_state='needs_code'")]
     return {"ttl_s": CODE_TTL_S, "asking": asking}
 
@@ -58,12 +59,12 @@ def build_nt8code_handler(is_authorised: Callable[[Update], bool]) -> Callable[.
             return
         try:
             out = await asyncio.to_thread(_put, code)
-        except Exception as exc:  # allow-silent: logged (without the code) and answered in chat
+        except Exception as exc:  # noqa: BLE001  # allow-silent: logged (without the code) and answered in chat
             logger.error("nt8_code_command: could not store the code: %s", type(exc).__name__)
             await update.message.reply_text(f"Could not store the code ({type(exc).__name__}). Try again.")
             return
         finally:
-            code = ""  # noqa: F841 -- drop our reference to the secret
+            code = ""  # drop our reference to the secret
         try:
             await update.message.delete()  # the code must not sit in chat history
             deleted = True

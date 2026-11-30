@@ -33,6 +33,7 @@ import logging
 import os
 import threading
 from datetime import datetime, timezone
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 
@@ -146,7 +147,7 @@ def get_code(host: str = Query(..., min_length=1, max_length=64),
 
 
 @router.post("/code")
-async def post_code(request: Request, _session: dict = Depends(require_device_session)) -> dict:
+async def post_code(request: Request, _session: Annotated[dict, Depends(require_device_session)]) -> dict:
     """The OPERATOR relays an authenticator code (signed-in device session). Never logged, never echoed."""
     try:
         body = await request.json()

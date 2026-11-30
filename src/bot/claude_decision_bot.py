@@ -58,7 +58,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from typing import Any, Optional
+from typing import Any
 
 from dotenv import load_dotenv
 from telegram import (
@@ -74,15 +74,17 @@ from telegram.ext import (
     ContextTypes,
 )
 
-from src.bot.operator_commands import OPERATOR_COMMANDS, install_operator_commands
 from src.bot.nt8_code_command import NT8_CODE_COMMAND, install_nt8code_command
+from src.bot.operator_commands import OPERATOR_COMMANDS, install_operator_commands
 from src.bot.telegram_routes import claude_route
 from src.runtime.telegram_decisions import CB_PREFIX, handle_decision_callback
-from src.runtime.trade_approvals import CB_PREFIX as TAPV_PREFIX  # TRADE-ACTION-DIRECT-PATH phase 1
 from src.runtime.telegram_poll_registry import (
     heartbeat_interval_seconds,
     log_poll_banner,
     record_poll,
+)
+from src.runtime.trade_approvals import (
+    CB_PREFIX as TAPV_PREFIX,  # TRADE-ACTION-DIRECT-PATH phase 1
 )
 
 load_dotenv()
@@ -120,7 +122,7 @@ _COMMAND_SURFACE: list[tuple[str, str]] = [
 ]
 
 
-def _allowed_chat_id() -> Optional[str]:
+def _allowed_chat_id() -> str | None:
     return (os.environ.get("TELEGRAM_CHAT_ID") or "").strip() or None
 
 

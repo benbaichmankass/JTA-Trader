@@ -94,9 +94,9 @@ def test_every_script_parses():
         "$bad=0; Get-ChildItem -Recurse -Filter *.ps1 '%s' | ForEach-Object { $t=$null;$e=$null; "
         "[void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$t,[ref]$e); "
         "if($e.Count){$bad++; $e | ForEach-Object { '{0}:{1}: {2}' -f $_.Extent.File,$_.Extent.StartLineNumber,$_.Message }} }; "
-        "exit $bad" % PKG)
+        "exit $bad").replace("%s", str(PKG))
     r = subprocess.run([PWSH, "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True, text=True,
-                       timeout=120)
+                       timeout=120, check=False)
     assert r.returncode == 0, r.stdout + r.stderr
 
 
@@ -153,6 +153,6 @@ def test_pure_functions(tmp_path):
     shutil.copytree(NINJA, root / "ninja")
     env = dict(os.environ, T_NINJA=str(root / "ninja"), USERPROFILE=str(tmp_path), COMPUTERNAME="TESTPC")
     r = subprocess.run([PWSH, "-NoProfile", "-NonInteractive", "-Command", FUNCTIONAL], capture_output=True,
-                       text=True, timeout=120, env=env)
+                       text=True, timeout=120, env=env, check=False)
     assert r.returncode == 0 and "FAILED" not in r.stdout, r.stdout + r.stderr
     assert r.stdout.count("ok ") >= 20, r.stdout

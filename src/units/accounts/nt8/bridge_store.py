@@ -56,6 +56,7 @@ DEFAULT_NO_RESULT_S = 90
 DEFAULT_HEARTBEAT_STALE_S = 120
 
 # data-wiring: enrichment sidecar (nt8_bridge.db) -- the VM<->laptop order queue and the laptop's read-backs; the trade truth stays in trade_journal.db (journal rows written by execute_pkg; reconcile from these read-backs is row NT8-JOURNAL-RECONCILE). New store, nothing to backfill.
+# data-wiring: enrichment sidecar (nt8_bridge.db), NT8-LAPTOP-SCRIPTS -- nt8_host_state / nt8_equity are the laptop's latest self-report (live connection state; NT8's own read of account cash / net liq / buying power), one row per host / (host, account), overwritten each poll; the venue (NT8) is the truth and no other store holds these. nt8_codes holds a relayed sign-in code for <= 3 min, single use. Nothing to backfill: latest-value tables, empty until the first poll.
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS nt8_requests (
     id TEXT PRIMARY KEY,
