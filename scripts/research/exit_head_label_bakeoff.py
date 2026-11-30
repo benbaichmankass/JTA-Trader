@@ -73,6 +73,16 @@ FEATURE_ARMS = {
     "feat_path_only": lambda base, exh: [f for f in base if f in ("age_bars", "open_r", "mfe_r", "mae_r", "giveback_r",
                                                                    "dist_to_stop_r", "is_long")],
 }
+# RECIPE family (lane ML-PRIMARY, 2026-11-30; levers file `recipe: untested`): the champion TARGET, FEATURES and tau, a different
+# LightGBM recipe (overrides on train_exit_head.train_model's fixed parameters). CALIBRATION family: the champion recipe fitted on
+# the earliest CAL_TRAIN_SHARE of the train rows (by bar_t), then an isotonic map P(class=1) fitted on the remaining latest rows
+# (so the tau gate reads a calibrated probability); it trains on fewer rows, a disclosed confound.
+RECIPE_ARMS = {
+    "rec_shallow": {"n_estimators": 150, "num_leaves": 7, "min_child_samples": 200},
+    "rec_deep": {"n_estimators": 600, "learning_rate": 0.03, "num_leaves": 63, "min_child_samples": 20},
+}
+CAL_ARMS = ("cal_isotonic",)
+CAL_TRAIN_SHARE = 0.8
 FEATURE_COVERAGE_MIN = 0.90   # an arm whose ADDED columns are non-null on fewer rows is could_not_look (not trained)
 
 
@@ -91,11 +101,52 @@ def feature_coverage(rows: List[dict], feats: List[str], base: List[str]) -> flo
     return sum(1 for r in rows if all(r.get(f) is not None for f in added)) / len(rows)
 
 
-def train_with_features(teh, rows: List[dict], feats: List[str]):
+class _IsoWrapped:
+    """predict_proba -> [[1-p, p]] with p the isotonic-calibrated P(class=1) of the wrapped booster."""
+    def __init__(self, booster, iso):
+        self.booster, self.iso = booster, iso
+
+    def predict_proba(self, vec):
+        p = float(self.iso.predict([float(self.booster.predict_proba(vec)[0][1])])[0])
+        return [[1.0 - p, p]]
+
+
+def _train_recipe(teh, rows: List[dict], overrides: Dict[str, Any]):
+    """train_exit_head.train_model's classifier with `overrides` on its fixed parameters (its matrix() reads teh.FEATURES)."""
+    import lightgbm as lgb
+    X, y = teh.matrix(rows)
+    params = dict(n_estimators=300, learning_rate=0.05, num_leaves=31, min_child_samples=50, subsample=0.9,
+                  colsample_bytree=0.9, reg_lambda=1.0, random_state=7, verbose=-1)
+    params.update(overrides)
+    clf = lgb.LGBMClassifier(**params)
+    clf.fit(X, y)
+    return clf
+
+
+def _train_calibrated(teh, rows: List[dict]):
+    """Champion recipe on the earliest CAL_TRAIN_SHARE of rows by bar_t; isotonic P(class=1) on the rest. None if a split is one-class."""
+    from sklearn.isotonic import IsotonicRegression
+    ordered = sorted(rows, key=lambda r: float(r.get("bar_t", 0)))
+    k = int(len(ordered) * CAL_TRAIN_SHARE)
+    fit, cal = ordered[:k], ordered[k:]
+    if len({int(r[CHAMPION]) for r in fit}) < 2 or len({int(r[CHAMPION]) for r in cal}) < 2:
+        return None
+    booster = teh.train_model(fit)
+    X, y = teh.matrix(cal)
+    p = [float(v) for v in booster.predict_proba(X)[:, 1]]
+    iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(p, [int(v) for v in y])
+    return _IsoWrapped(booster, iso)
+
+
+def train_with_features(teh, rows: List[dict], feats: List[str], arm: str = CHAMPION):
     """train_exit_head.train_model on `feats` (its matrix() reads the module global FEATURES); the global is restored."""
     saved = teh.FEATURES
     teh.FEATURES = list(feats)
     try:
+        if arm in RECIPE_ARMS:
+            return _train_recipe(teh, rows, RECIPE_ARMS[arm])
+        if arm in CAL_ARMS:
+            return _train_calibrated(teh, rows)
         return teh.train_model(rows)
     finally:
         teh.FEATURES = saved
@@ -154,7 +205,7 @@ def peak_derivable_share(src: Dict[str, Any]) -> float:
 
 def with_target(rows: List[dict], arm: str) -> Optional[List[dict]]:
     """Copies of `rows` carrying the arm's target under train_exit_head.TARGET's name; None if the source column is absent."""
-    if arm == CHAMPION or arm in FEATURE_ARMS or arm in THRESHOLD_ARMS:
+    if arm == CHAMPION or arm in FEATURE_ARMS or arm in THRESHOLD_ARMS or arm in RECIPE_ARMS or arm in CAL_ARMS:
         return rows
     src, fn = TARGETS[arm]
     have = [r for r in rows if r.get(src) is not None]
@@ -253,7 +304,9 @@ def run_leg(strategy: str, symbol: str, rows: List[dict], arms: List[str], a, ha
             feats = arm_features(teh, arm)
             if feature_coverage(tr, feats, teh.FEATURES) < FEATURE_COVERAGE_MIN:
                 continue   # could_not_look: the added columns are absent from these rows; never trained on NaN
-            booster = train_with_features(teh, tr, feats)
+            booster = train_with_features(teh, tr, feats, arm)
+            if booster is None:
+                continue   # could_not_look: a calibration split was one-class
             art = {"features": feats, "shape": arm_shape(arm)}
 
             def predict(vec, _b=booster):
@@ -396,7 +449,9 @@ def run_pooled(legs: List[tuple], rows: List[dict], arms: List[str], a, conf) ->
             feats = arm_features(teh, arm)
             if feature_coverage(tr, feats, teh.FEATURES) < FEATURE_COVERAGE_MIN:
                 continue
-            booster = train_with_features(teh, tr, feats)
+            booster = train_with_features(teh, tr, feats, arm)
+            if booster is None:
+                continue   # could_not_look: a calibration split was one-class
             art = {"features": feats, "shape": arm_shape(arm)}
 
             def predict(vec, _b=booster):
@@ -565,6 +620,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="minimum non-null share of a feature arm's ADDED columns on the training rows (default 0.90 = every earlier unit); "
                          "below it the arm is could_not_look and not trained. A unit that lowers it registers the value before the run")
     ap.add_argument("--threshold-arms", default="", help=f"threshold arms vs the champion (champion target + features), from {sorted(THRESHOLD_ARMS)}")
+    ap.add_argument("--recipe-arms", default="", help=f"LightGBM-recipe and calibration arms vs the champion (champion target+features+tau), from {sorted(RECIPE_ARMS) + list(CAL_ARMS)}")
     ap.add_argument("--unit", default=UNIT)
     ap.add_argument("--exclude-train-symbol", action="append", default=[],
                     help="drop rows.jsonl rows of this symbol from every fold's training (a held-out-symbol read); repeatable")
@@ -606,8 +662,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     unknown_t = [x for x in thr_arms if x not in THRESHOLD_ARMS]
     if unknown_t:
         ap.error(f"unknown threshold arm(s) {unknown_t}; known {sorted(THRESHOLD_ARMS)}")
-    if not label_arms and not feat_arms and not thr_arms:
-        ap.error("no arm to judge: pass --arms, --feature-arms and/or --threshold-arms")
+    rec_arms = [x for x in a.recipe_arms.split(",") if x]
+    unknown_r = [x for x in rec_arms if x not in RECIPE_ARMS and x not in CAL_ARMS]
+    if unknown_r:
+        ap.error(f"unknown recipe arm(s) {unknown_r}; known {sorted(RECIPE_ARMS) + list(CAL_ARMS)}")
+    if not label_arms and not feat_arms and not thr_arms and not rec_arms:
+        ap.error("no arm to judge: pass --arms, --feature-arms, --threshold-arms and/or --recipe-arms")
     try:
         from scripts.ml._heavy_queue import take_heavy_queue
         _lock = take_heavy_queue("exit-head-label-bakeoff")   # noqa: F841 — held for the process lifetime
@@ -626,11 +686,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     excl = set(a.exclude_train_symbol)
     if excl:
         rows = [r for r in rows if str(r.get("symbol") or "unknown") not in excl]
-    arms = [CHAMPION] + label_arms + feat_arms + thr_arms
+    arms = [CHAMPION] + label_arms + feat_arms + thr_arms + rec_arms
     coverage = {arm: (sum(1 for r in rows if r.get(TARGETS[arm][0]) is not None) / len(rows) if rows else 0.0)
                 for arm in label_arms}
     coverage.update({arm: round(feature_coverage(rows, arm_features(teh, arm), teh.FEATURES), 4) for arm in feat_arms})
-    coverage.update({arm: 1.0 for arm in thr_arms})   # same rows, target and features as the champion
+    coverage.update({arm: 1.0 for arm in thr_arms + rec_arms})   # same rows, target and features as the champion
     arm_feature_lists = {arm: arm_features(teh, arm) for arm in arms}
     conf = yaml.safe_load(open(os.path.join(_REPO_ROOT, "config/strategies.yaml"), encoding="utf-8"))
     legs = [tuple(x.split(":")) for x in a.legs.split(",") if x]
@@ -644,7 +704,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         cost[symbol] = _apply_venue_cost_policy(harness, symbol)
         out_legs.append(run_leg(strategy, symbol, rows, arms, a, harness, conf))
     recs = [r for lg in out_legs for r in lg.get("records", [])]
-    arm_d = {arm: [r[f"r_{arm}"] - r[f"r_{CHAMPION}"] for r in recs if f"r_{arm}" in r] for arm in label_arms + feat_arms + thr_arms}
+    arm_d = {arm: [r[f"r_{arm}"] - r[f"r_{CHAMPION}"] for r in recs if f"r_{arm}" in r] for arm in label_arms + feat_arms + thr_arms + rec_arms}
     j = judge(arm_d, a.z, a.pass_dr)
     context = {arm: paired([r[f"r_{arm}"] - r["baseline_r"] for r in recs if f"r_{arm}" in r]) for arm in arms}
     fired = {arm: sum(1 for r in recs if r.get(f"fired_{arm}")) for arm in arms}
