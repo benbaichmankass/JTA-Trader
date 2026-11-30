@@ -3,7 +3,7 @@ id: RQ-20261130-d7a1-01
 title: 'ml_entry V2-D (resid_pair_q95): the V2-C beta-hedged pair at a 95th-percentile train-span cut. V2-C (c7d1-01) FAILED on cost, not signal: gross +0.052 R against 0.160
   R mean cost per decision, and it beat its random-side control by +0.053 R (t 2.9). Does the same pair, traded only above the 95th percentile of |pred|, clear the registered
   rule?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -130,3 +130,16 @@ related:
 - RQ-20261130-c7d1-01
 - RQ-20261129-e7a2-01
 last_dispatched_at: '2026-11-30T06:58:07+00:00'
+grading:
+  attested: RULE-ML-ENTRY-V2D-20261130
+  auto: true
+  decision_rule_id: RULE-ML-ENTRY-V2D-20261130
+  evidence:
+  - research/results/RQ-20261130-d7a1-01/46364679271.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 2 row(s), all measured, all fail
+  rows: 2
+  verdict: fail

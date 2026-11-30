@@ -2,7 +2,7 @@
 id: RQ-20261130-ad11-01
 title: 'HOLDOUT read of ltr-tp-pull-in@new_peak (43b6-04 PASS: 5 of 6 folds, maxDD cut 43%) on the four REAL-TP legs, where a TP pull-in moves a take-profit that can actually
   fill'
-status: queued
+status: done
 cadence: once
 roadmap:
 - L-ATM
@@ -133,3 +133,16 @@ generated:
   params:
     node: P1-RP1119-ltr-tp-pull-in-newpeak-realtp
 last_dispatched_at: '2026-11-30T06:35:20+00:00'
+grading:
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-P1-RP1119-ltr-tp-pull-in-newpeak-realtp
+  evidence:
+  - research/results/RQ-20261130-ad11-01/46362192006.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 2 row(s), all measured, all indeterminate
+  rows: 2
+  verdict: indeterminate
