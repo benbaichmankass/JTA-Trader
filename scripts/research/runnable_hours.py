@@ -30,6 +30,7 @@ import importlib.util
 import json
 import sys
 from collections import defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -50,7 +51,27 @@ def _router() -> Any:
 def counted(entry: Dict[str, Any]) -> bool:
     """True when the unit is in the population (see the module docstring)."""
     return (entry.get("status") == "queued" and entry.get("cadence") in (None, "once")
-            and not entry.get("blocked_on") and not entry.get("result"))
+            and not entry.get("blocked_on") and not entry.get("result")
+            and not entry.get("last_dispatched_at"))   # a cadence-once unit that already ran is not runnable work (measured 2026-11-30: 9e72-01 read as the one GPU unit after it had run)
+
+
+def gated(entry: Dict[str, Any], now: Optional[datetime] = None) -> Optional[str]:
+    """Why a counted unit cannot be dispatched yet: ``not_before`` in the future, or a ``requires_result`` precondition (its
+    result is not evaluated here, so it is conservatively treated as unmet). None = runnable now."""
+    now = now or datetime.now(timezone.utc)
+    nb = entry.get("not_before")
+    if nb:
+        try:
+            when = datetime.fromisoformat(str(nb).replace("Z", "+00:00"))
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            if when > now:
+                return f"not_before {nb}"
+        except ValueError:
+            return f"not_before unreadable ({nb})"
+    if entry.get("requires_result"):
+        return "requires_result " + str((entry.get("requires_result") or {}).get("unit"))
+    return None
 
 
 def measure(queue_dir: Path, cfg: Optional[Dict[str, Any]] = None, cr: Any = None) -> Dict[str, Any]:
@@ -60,6 +81,8 @@ def measure(queue_dir: Path, cfg: Optional[Dict[str, Any]] = None, cr: Any = Non
     cfg = cfg or cr.load_config()
     hours: Dict[str, float] = defaultdict(float)
     units: Dict[str, int] = defaultdict(int)
+    g_hours: Dict[str, float] = defaultdict(float)
+    g_units: Dict[str, int] = defaultdict(int)
     unplaced: List[Dict[str, str]] = []
     seen = 0
     unreadable: List[str] = []
@@ -76,14 +99,19 @@ def measure(queue_dir: Path, cfg: Optional[Dict[str, Any]] = None, cr: Any = Non
         if not res.ok:
             unplaced.append({"id": str(entry.get("id")), "why": res.error[:100]})
             continue
+        if gated(entry):
+            g_hours[res.backend] += cr.est_hours(entry)
+            g_units[res.backend] += 1
+            continue
         hours[res.backend] += cr.est_hours(entry)
         units[res.backend] += 1
     return {
-        "basis": "status queued, cadence once, no blocked_on, no result; router first-choice backend; est_hours (author estimate)",
+        "basis": "status queued, cadence once, no blocked_on, no result, never dispatched, not gated by not_before/requires_result; router first-choice backend; est_hours (author estimate)",
         "units_read": seen,
         "unreadable": unreadable,
         "backends": {be: {"units": units[be], "est_hours": round(hours[be], 1)} for be in sorted(hours)},
         "unplaced": unplaced,
+        "gated_backends": {be: {"units": g_units[be], "est_hours": round(g_hours[be], 1)} for be in sorted(g_hours)},
     }
 
 
@@ -93,6 +121,8 @@ def render(m: Dict[str, Any], target_hours: Optional[float]) -> str:
     for be, v in m["backends"].items():
         gap = f"   gap to {target_hours:g} h: {max(target_hours - v['est_hours'], 0):.1f} h" if target_hours else ""
         lines.append(f"  {be:<14} {v['units']:>4} units  {v['est_hours']:>8.1f} h{gap}")
+    for be, v in (m.get("gated_backends") or {}).items():
+        lines.append(f"  gated (not_before / requires_result, NOT runnable yet): {be:<12} {v['units']:>3} units {v['est_hours']:>6.1f} h")
     for u in m["unplaced"][:5]:
         lines.append(f"  unplaced: {u['id']}: {u['why']}")
     for u in m["unreadable"][:5]:

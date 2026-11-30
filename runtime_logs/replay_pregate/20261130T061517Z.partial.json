@@ -1,0 +1,1107 @@
+{
+ "stage": 1,
+ "partial": true,
+ "partial_reason": "undetermined",
+ "partial_why": "the transport exit code was not captured, so the failing stage cannot be attributed",
+ "n_models": 16,
+ "n_scored": 15,
+ "results": [
+  {
+   "model_id": "btc-regime-15m-baseline-v1",
+   "symbol": "BTCUSDT",
+   "timeframe": "15m",
+   "dataset": "market_features/BTCUSDT/15m/None",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 15431,
+   "n_skipped": 2,
+   "overall": {
+    "n": 15431,
+    "base_rate": 0.0423,
+    "auc": 0.7101,
+    "brier": 0.03942,
+    "brier_base": 0.04047,
+    "brier_lift": 0.00105,
+    "mean_score": 0.0447
+   },
+   "folds": [
+    {
+     "n": 3857,
+     "base_rate": 0.084,
+     "auc": 0.6359,
+     "brier": 0.07585,
+     "brier_base": 0.07695,
+     "brier_lift": 0.0011,
+     "mean_score": 0.0613,
+     "window": [
+      "2026-01-21T05:00:00Z",
+      "2026-03-02T09:00:00Z"
+     ]
+    },
+    {
+     "n": 3857,
+     "base_rate": 0.0379,
+     "auc": 0.6498,
+     "brier": 0.03651,
+     "brier_base": 0.03642,
+     "brier_lift": -9e-05,
+     "mean_score": 0.0505,
+     "window": [
+      "2026-03-02T09:15:00Z",
+      "2026-04-11T13:15:00Z"
+     ]
+    },
+    {
+     "n": 3857,
+     "base_rate": 0.0091,
+     "auc": 0.59,
+     "brier": 0.01005,
+     "brier_base": 0.00899,
+     "brier_lift": -0.00106,
+     "mean_score": 0.0258,
+     "window": [
+      "2026-04-11T13:30:00Z",
+      "2026-05-21T17:30:00Z"
+     ]
+    },
+    {
+     "n": 3860,
+     "base_rate": 0.0381,
+     "auc": 0.7483,
+     "brier": 0.03527,
+     "brier_base": 0.03663,
+     "brier_lift": 0.00137,
+     "mean_score": 0.0414,
+     "window": [
+      "2026-05-21T17:45:00Z",
+      "2026-06-30T22:30:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "btc-regime-15m-lgbm-v2",
+   "symbol": "BTCUSDT",
+   "timeframe": "15m",
+   "dataset": "market_features/BTCUSDT/15m/v002",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.0308,
+    "auc": 0.8032,
+    "brier": 0.05975,
+    "brier_base": 0.02989,
+    "brier_lift": -0.02985,
+    "mean_score": 0.1131
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.0626,
+     "auc": 0.7759,
+     "brier": 0.09334,
+     "brier_base": 0.0587,
+     "brier_lift": -0.03464,
+     "mean_score": 0.1707,
+     "window": [
+      "2026-01-21T05:00:00Z",
+      "2026-04-09T09:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0223,
+     "auc": 0.7967,
+     "brier": 0.05246,
+     "brier_base": 0.02176,
+     "brier_lift": -0.0307,
+     "mean_score": 0.102,
+     "window": [
+      "2026-04-09T09:15:00Z",
+      "2026-06-26T13:15:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0107,
+     "auc": 0.7651,
+     "brier": 0.0385,
+     "brier_base": 0.01055,
+     "brier_lift": -0.02796,
+     "mean_score": 0.0794,
+     "window": [
+      "2026-06-26T13:30:00Z",
+      "2026-09-12T17:30:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.0278,
+     "auc": 0.793,
+     "brier": 0.05468,
+     "brier_base": 0.02706,
+     "brier_lift": -0.02762,
+     "mean_score": 0.1004,
+     "window": [
+      "2026-09-12T17:45:00Z",
+      "2026-11-29T22:30:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "btc-regime-15m-lgbm-yz-v1",
+   "symbol": "BTCUSDT",
+   "timeframe": "15m",
+   "dataset": "market_features/BTCUSDT/15m/v002",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.0308,
+    "auc": 0.8209,
+    "brier": 0.05383,
+    "brier_base": 0.02989,
+    "brier_lift": -0.02394,
+    "mean_score": 0.1011
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.0626,
+     "auc": 0.7812,
+     "brier": 0.08948,
+     "brier_base": 0.0587,
+     "brier_lift": -0.03078,
+     "mean_score": 0.1629,
+     "window": [
+      "2026-01-21T05:00:00Z",
+      "2026-04-09T09:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0223,
+     "auc": 0.8221,
+     "brier": 0.0443,
+     "brier_base": 0.02176,
+     "brier_lift": -0.02254,
+     "mean_score": 0.0863,
+     "window": [
+      "2026-04-09T09:15:00Z",
+      "2026-06-26T13:15:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0107,
+     "auc": 0.7877,
+     "brier": 0.03226,
+     "brier_base": 0.01055,
+     "brier_lift": -0.02172,
+     "mean_score": 0.0644,
+     "window": [
+      "2026-06-26T13:30:00Z",
+      "2026-09-12T17:30:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.0278,
+     "auc": 0.824,
+     "brier": 0.04927,
+     "brier_base": 0.02706,
+     "brier_lift": -0.0222,
+     "mean_score": 0.091,
+     "window": [
+      "2026-09-12T17:45:00Z",
+      "2026-11-29T22:30:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "btc-regime-1h-lgbm-v2",
+   "symbol": "BTCUSDT",
+   "timeframe": "1h",
+   "dataset": "market_features/BTCUSDT/1h/v002",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.197,
+    "auc": 0.827,
+    "brier": 0.14175,
+    "brier_base": 0.15818,
+    "brier_lift": 0.01643,
+    "mean_score": 0.3161
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.1911,
+     "auc": 0.7904,
+     "brier": 0.15269,
+     "brier_base": 0.15456,
+     "brier_lift": 0.00187,
+     "mean_score": 0.3022,
+     "window": [
+      "2023-06-27T20:00:00Z",
+      "2024-05-05T12:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.2694,
+     "auc": 0.8182,
+     "brier": 0.16574,
+     "brier_base": 0.19683,
+     "brier_lift": 0.03109,
+     "mean_score": 0.3843,
+     "window": [
+      "2024-05-05T13:00:00Z",
+      "2025-03-14T05:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.1456,
+     "auc": 0.9281,
+     "brier": 0.08852,
+     "brier_base": 0.12443,
+     "brier_lift": 0.03591,
+     "mean_score": 0.2753,
+     "window": [
+      "2025-03-14T06:00:00Z",
+      "2026-01-20T22:00:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.1818,
+     "auc": 0.7631,
+     "brier": 0.16003,
+     "brier_base": 0.14875,
+     "brier_lift": -0.01128,
+     "mean_score": 0.3026,
+     "window": [
+      "2026-01-20T23:00:00Z",
+      "2026-11-29T18:00:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "btc-regime-1h-lgbm-yz-v1",
+   "symbol": "BTCUSDT",
+   "timeframe": "1h",
+   "dataset": "market_features/BTCUSDT/1h/v002",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.197,
+    "auc": 0.8392,
+    "brier": 0.1392,
+    "brier_base": 0.15818,
+    "brier_lift": 0.01898,
+    "mean_score": 0.3188
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.1911,
+     "auc": 0.7998,
+     "brier": 0.15917,
+     "brier_base": 0.15456,
+     "brier_lift": -0.0046,
+     "mean_score": 0.3245,
+     "window": [
+      "2023-06-27T20:00:00Z",
+      "2024-05-05T12:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.2694,
+     "auc": 0.8283,
+     "brier": 0.16295,
+     "brier_base": 0.19683,
+     "brier_lift": 0.03388,
+     "mean_score": 0.3892,
+     "window": [
+      "2024-05-05T13:00:00Z",
+      "2025-03-14T05:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.1456,
+     "auc": 0.943,
+     "brier": 0.07551,
+     "brier_base": 0.12443,
+     "brier_lift": 0.04892,
+     "mean_score": 0.2564,
+     "window": [
+      "2025-03-14T06:00:00Z",
+      "2026-01-20T22:00:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.1818,
+     "auc": 0.7726,
+     "brier": 0.15916,
+     "brier_base": 0.14875,
+     "brier_lift": -0.01041,
+     "mean_score": 0.305,
+     "window": [
+      "2026-01-20T23:00:00Z",
+      "2026-11-29T18:00:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "btc-regime-5m-baseline-v1",
+   "symbol": "BTCUSDT",
+   "timeframe": "5m",
+   "dataset": "market_features/BTCUSDT/5m/None",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.004,
+    "auc": 0.7576,
+    "brier": 0.004,
+    "brier_base": 0.00398,
+    "brier_lift": -2e-05,
+    "mean_score": 0.0074
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.004,
+     "auc": 0.7502,
+     "brier": 0.00398,
+     "brier_base": 0.00398,
+     "brier_lift": -0.0,
+     "mean_score": 0.0069,
+     "window": [
+      "2026-08-17T17:40:00Z",
+      "2026-09-12T19:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0011,
+     "auc": 0.9144,
+     "brier": 0.00112,
+     "brier_base": 0.00106,
+     "brier_lift": -5e-05,
+     "mean_score": 0.0055,
+     "window": [
+      "2026-09-12T19:05:00Z",
+      "2026-10-08T20:25:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0019,
+     "auc": 0.6932,
+     "brier": 0.00191,
+     "brier_base": 0.00186,
+     "brier_lift": -5e-05,
+     "mean_score": 0.0047,
+     "window": [
+      "2026-10-08T20:30:00Z",
+      "2026-11-03T21:50:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.0091,
+     "auc": 0.6525,
+     "brier": 0.009,
+     "brier_base": 0.00897,
+     "brier_lift": -2e-05,
+     "mean_score": 0.0123,
+     "window": [
+      "2026-11-03T21:55:00Z",
+      "2026-11-29T23:30:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "btc-regime-5m-lgbm-v2",
+   "symbol": "BTCUSDT",
+   "timeframe": "5m",
+   "dataset": "market_features/BTCUSDT/5m/v002",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.004,
+    "auc": 0.7858,
+    "brier": 0.0092,
+    "brier_base": 0.00398,
+    "brier_lift": -0.00522,
+    "mean_score": 0.0221
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.004,
+     "auc": 0.6925,
+     "brier": 0.00971,
+     "brier_base": 0.00398,
+     "brier_lift": -0.00573,
+     "mean_score": 0.0204,
+     "window": [
+      "2026-08-17T17:40:00Z",
+      "2026-09-12T19:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0011,
+     "auc": 0.9535,
+     "brier": 0.00422,
+     "brier_base": 0.00106,
+     "brier_lift": -0.00316,
+     "mean_score": 0.0153,
+     "window": [
+      "2026-09-12T19:05:00Z",
+      "2026-10-08T20:25:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0019,
+     "auc": 0.7528,
+     "brier": 0.00416,
+     "brier_base": 0.00186,
+     "brier_lift": -0.0023,
+     "mean_score": 0.0117,
+     "window": [
+      "2026-10-08T20:30:00Z",
+      "2026-11-03T21:50:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.0091,
+     "auc": 0.7577,
+     "brier": 0.01871,
+     "brier_base": 0.00897,
+     "brier_lift": -0.00973,
+     "mean_score": 0.0411,
+     "window": [
+      "2026-11-03T21:55:00Z",
+      "2026-11-29T23:30:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "eth-regime-15m-lgbm-selfonly-v901ctrl",
+   "symbol": "ETHUSDT",
+   "timeframe": "15m",
+   "dataset": "market_features/ETHUSDT/15m/v901",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 17159,
+   "n_skipped": 2,
+   "overall": {
+    "n": 17159,
+    "base_rate": 0.2441,
+    "auc": 0.7761,
+    "brier": 0.39318,
+    "brier_base": 0.1845,
+    "brier_lift": -0.20868,
+    "mean_score": 0.6969
+   },
+   "folds": [
+    {
+     "n": 4289,
+     "base_rate": 0.408,
+     "auc": 0.7713,
+     "brier": 0.38131,
+     "brier_base": 0.24154,
+     "brier_lift": -0.13977,
+     "mean_score": 0.814,
+     "window": [
+      "2026-01-21T05:00:00Z",
+      "2026-03-06T21:00:00Z"
+     ]
+    },
+    {
+     "n": 4289,
+     "base_rate": 0.236,
+     "auc": 0.7234,
+     "brier": 0.41343,
+     "brier_base": 0.18028,
+     "brier_lift": -0.23315,
+     "mean_score": 0.7004,
+     "window": [
+      "2026-03-06T21:15:00Z",
+      "2026-04-20T13:15:00Z"
+     ]
+    },
+    {
+     "n": 4289,
+     "base_rate": 0.1098,
+     "auc": 0.7555,
+     "brier": 0.36544,
+     "brier_base": 0.09776,
+     "brier_lift": -0.26769,
+     "mean_score": 0.5747,
+     "window": [
+      "2026-04-20T13:30:00Z",
+      "2026-06-04T05:30:00Z"
+     ]
+    },
+    {
+     "n": 4292,
+     "base_rate": 0.2225,
+     "auc": 0.7437,
+     "brier": 0.41253,
+     "brier_base": 0.173,
+     "brier_lift": -0.23953,
+     "mean_score": 0.6986,
+     "window": [
+      "2026-06-04T05:45:00Z",
+      "2026-07-18T22:30:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "eth-regime-15m-lgbm-xasset-v1",
+   "symbol": "ETHUSDT",
+   "timeframe": "15m",
+   "dataset": "market_features/ETHUSDT/15m/v901",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 17159,
+   "n_skipped": 2,
+   "overall": {
+    "n": 17159,
+    "base_rate": 0.2441,
+    "auc": 0.7001,
+    "brier": 0.17469,
+    "brier_base": 0.1845,
+    "brier_lift": 0.00981,
+    "mean_score": 0.2839
+   },
+   "folds": [
+    {
+     "n": 4289,
+     "base_rate": 0.408,
+     "auc": 0.6559,
+     "brier": 0.23342,
+     "brier_base": 0.24154,
+     "brier_lift": 0.00812,
+     "mean_score": 0.3333,
+     "window": [
+      "2026-01-21T05:00:00Z",
+      "2026-03-06T21:00:00Z"
+     ]
+    },
+    {
+     "n": 4289,
+     "base_rate": 0.236,
+     "auc": 0.6868,
+     "brier": 0.17531,
+     "brier_base": 0.18028,
+     "brier_lift": 0.00497,
+     "mean_score": 0.2905,
+     "window": [
+      "2026-03-06T21:15:00Z",
+      "2026-04-20T13:15:00Z"
+     ]
+    },
+    {
+     "n": 4289,
+     "base_rate": 0.1098,
+     "auc": 0.7097,
+     "brier": 0.12059,
+     "brier_base": 0.09776,
+     "brier_lift": -0.02283,
+     "mean_score": 0.2282,
+     "window": [
+      "2026-04-20T13:30:00Z",
+      "2026-06-04T05:30:00Z"
+     ]
+    },
+    {
+     "n": 4292,
+     "base_rate": 0.2225,
+     "auc": 0.695,
+     "brier": 0.16945,
+     "brier_base": 0.173,
+     "brier_lift": 0.00355,
+     "mean_score": 0.2835,
+     "window": [
+      "2026-06-04T05:45:00Z",
+      "2026-07-18T22:30:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "eth-regime-1h-lgbm-v1",
+   "symbol": "ETHUSDT",
+   "timeframe": "1h",
+   "dataset": "market_features/ETHUSDT/1h/v002",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.3414,
+    "auc": 0.8021,
+    "brier": 0.24443,
+    "brier_base": 0.22484,
+    "brier_lift": -0.01959,
+    "mean_score": 0.6018
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.2613,
+     "auc": 0.772,
+     "brier": 0.24185,
+     "brier_base": 0.19302,
+     "brier_lift": -0.04883,
+     "mean_score": 0.5299,
+     "window": [
+      "2023-06-27T20:00:00Z",
+      "2024-05-05T12:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.4009,
+     "auc": 0.7727,
+     "brier": 0.25584,
+     "brier_base": 0.24019,
+     "brier_lift": -0.01566,
+     "mean_score": 0.65,
+     "window": [
+      "2024-05-05T13:00:00Z",
+      "2025-03-14T05:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.4109,
+     "auc": 0.8961,
+     "brier": 0.20279,
+     "brier_base": 0.24207,
+     "brier_lift": 0.03927,
+     "mean_score": 0.6434,
+     "window": [
+      "2025-03-14T06:00:00Z",
+      "2026-01-20T22:00:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.2924,
+     "auc": 0.7308,
+     "brier": 0.27722,
+     "brier_base": 0.20688,
+     "brier_lift": -0.07034,
+     "mean_score": 0.5839,
+     "window": [
+      "2026-01-20T23:00:00Z",
+      "2026-11-29T18:00:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "eth-regime-1h-lgbm-xasset-v1",
+   "symbol": "ETHUSDT",
+   "timeframe": "1h",
+   "dataset": "market_features/ETHUSDT/1h/v002",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.3414,
+    "auc": 0.7146,
+    "brier": 0.20337,
+    "brier_base": 0.22484,
+    "brier_lift": 0.02147,
+    "mean_score": 0.418
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.2613,
+     "auc": 0.7135,
+     "brier": 0.18838,
+     "brier_base": 0.19302,
+     "brier_lift": 0.00464,
+     "mean_score": 0.3808,
+     "window": [
+      "2023-06-27T20:00:00Z",
+      "2024-05-05T12:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.4009,
+     "auc": 0.6981,
+     "brier": 0.21503,
+     "brier_base": 0.24019,
+     "brier_lift": 0.02515,
+     "mean_score": 0.441,
+     "window": [
+      "2024-05-05T13:00:00Z",
+      "2025-03-14T05:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.4109,
+     "auc": 0.7274,
+     "brier": 0.20645,
+     "brier_base": 0.24207,
+     "brier_lift": 0.03562,
+     "mean_score": 0.4445,
+     "window": [
+      "2025-03-14T06:00:00Z",
+      "2026-01-20T22:00:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.2924,
+     "auc": 0.6944,
+     "brier": 0.2036,
+     "brier_base": 0.20688,
+     "brier_lift": 0.00328,
+     "mean_score": 0.4057,
+     "window": [
+      "2026-01-20T23:00:00Z",
+      "2026-11-29T18:00:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "eth-regime-5m-lgbm-v1",
+   "symbol": "ETHUSDT",
+   "timeframe": "5m",
+   "dataset": "market_features/ETHUSDT/5m/v002",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.0104,
+    "auc": 0.809,
+    "brier": 0.05047,
+    "brier_base": 0.01025,
+    "brier_lift": -0.04022,
+    "mean_score": 0.1185
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.0108,
+     "auc": 0.799,
+     "brier": 0.05012,
+     "brier_base": 0.01068,
+     "brier_lift": -0.03944,
+     "mean_score": 0.115,
+     "window": [
+      "2026-08-17T17:40:00Z",
+      "2026-09-12T19:00:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0032,
+     "auc": 0.7322,
+     "brier": 0.03548,
+     "brier_base": 0.00319,
+     "brier_lift": -0.03229,
+     "mean_score": 0.093,
+     "window": [
+      "2026-09-12T19:05:00Z",
+      "2026-10-08T20:25:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.0041,
+     "auc": 0.8641,
+     "brier": 0.0348,
+     "brier_base": 0.00411,
+     "brier_lift": -0.03069,
+     "mean_score": 0.0931,
+     "window": [
+      "2026-10-08T20:30:00Z",
+      "2026-11-03T21:50:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.0233,
+     "auc": 0.7684,
+     "brier": 0.08148,
+     "brier_base": 0.02277,
+     "brier_lift": -0.05872,
+     "mean_score": 0.1732,
+     "window": [
+      "2026-11-03T21:55:00Z",
+      "2026-11-29T23:30:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "mes-regime-15m-baseline-v1",
+   "symbol": "MES",
+   "timeframe": "15m",
+   "dataset": "market_features/MES/15m/None",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 18090,
+   "n_skipped": 0,
+   "overall": {
+    "n": 18090,
+    "base_rate": 0.3252,
+    "auc": 0.6081,
+    "brier": 0.21437,
+    "brier_base": 0.21945,
+    "brier_lift": 0.00508,
+    "mean_score": 0.281
+   },
+   "folds": [
+    {
+     "n": 4522,
+     "base_rate": 0.2123,
+     "auc": 0.5642,
+     "brier": 0.16771,
+     "brier_base": 0.16723,
+     "brier_lift": -0.00048,
+     "mean_score": 0.2541,
+     "window": [
+      "2025-12-15T15:15:00Z",
+      "2026-05-04T08:45:00Z"
+     ]
+    },
+    {
+     "n": 4522,
+     "base_rate": 0.2996,
+     "auc": 0.5812,
+     "brier": 0.20666,
+     "brier_base": 0.20986,
+     "brier_lift": 0.00319,
+     "mean_score": 0.2759,
+     "window": [
+      "2026-05-04T09:00:00Z",
+      "2026-07-14T00:15:00Z"
+     ]
+    },
+    {
+     "n": 4522,
+     "base_rate": 0.2899,
+     "auc": 0.592,
+     "brier": 0.20093,
+     "brier_base": 0.20586,
+     "brier_lift": 0.00494,
+     "mean_score": 0.2825,
+     "window": [
+      "2026-07-14T00:30:00Z",
+      "2026-09-21T07:45:00Z"
+     ]
+    },
+    {
+     "n": 4524,
+     "base_rate": 0.4989,
+     "auc": 0.5354,
+     "brier": 0.28215,
+     "brier_base": 0.25,
+     "brier_lift": -0.03215,
+     "mean_score": 0.3117,
+     "window": [
+      "2026-09-21T08:00:00Z",
+      "2026-11-27T16:45:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "mes-regime-1d-lgbm-v2",
+   "symbol": "MES",
+   "timeframe": "1d",
+   "dataset": "market_features/MES/1d/v002",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 2972,
+   "n_skipped": 0,
+   "overall": {
+    "n": 2972,
+    "base_rate": 0.5,
+    "auc": 0.9193,
+    "brier": 0.11657,
+    "brier_base": 0.25,
+    "brier_lift": 0.13343,
+    "mean_score": 0.5347
+   },
+   "folds": [
+    {
+     "n": 743,
+     "base_rate": 0.319,
+     "auc": 0.9753,
+     "brier": 0.07884,
+     "brier_base": 0.21723,
+     "brier_lift": 0.13839,
+     "mean_score": 0.3958,
+     "window": [
+      "2015-01-30T00:00:00Z",
+      "2018-01-12T00:00:00Z"
+     ]
+    },
+    {
+     "n": 743,
+     "base_rate": 0.5182,
+     "auc": 0.9646,
+     "brier": 0.08673,
+     "brier_base": 0.24967,
+     "brier_lift": 0.16294,
+     "mean_score": 0.5805,
+     "window": [
+      "2018-01-16T00:00:00Z",
+      "2020-12-24T00:00:00Z"
+     ]
+    },
+    {
+     "n": 743,
+     "base_rate": 0.6487,
+     "auc": 0.9524,
+     "brier": 0.08886,
+     "brier_base": 0.22788,
+     "brier_lift": 0.13903,
+     "mean_score": 0.6532,
+     "window": [
+      "2020-12-28T00:00:00Z",
+      "2023-12-07T00:00:00Z"
+     ]
+    },
+    {
+     "n": 743,
+     "base_rate": 0.5141,
+     "auc": 0.7406,
+     "brier": 0.21186,
+     "brier_base": 0.2498,
+     "brier_lift": 0.03794,
+     "mean_score": 0.5092,
+     "window": [
+      "2023-12-08T00:00:00Z",
+      "2026-11-20T00:00:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  },
+  {
+   "model_id": "mes-regime-5m-baseline-v1",
+   "symbol": "MES",
+   "timeframe": "5m",
+   "dataset": "market_features/MES/5m/None",
+   "label_mode": "dataset_regime_label_join",
+   "n_scored": 30023,
+   "n_skipped": 2,
+   "overall": {
+    "n": 30023,
+    "base_rate": 0.344,
+    "auc": 0.6948,
+    "brier": 0.22194,
+    "brier_base": 0.22568,
+    "brier_lift": 0.00374,
+    "mean_score": 0.2328
+   },
+   "folds": [
+    {
+     "n": 7505,
+     "base_rate": 0.2377,
+     "auc": 0.6453,
+     "brier": 0.17204,
+     "brier_base": 0.1812,
+     "brier_lift": 0.00917,
+     "mean_score": 0.203,
+     "window": [
+      "2026-06-29T09:50:00Z",
+      "2026-08-05T18:15:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.1688,
+     "auc": 0.569,
+     "brier": 0.14232,
+     "brier_base": 0.14032,
+     "brier_lift": -0.002,
+     "mean_score": 0.2056,
+     "window": [
+      "2026-08-05T18:20:00Z",
+      "2026-09-14T03:40:00Z"
+     ]
+    },
+    {
+     "n": 7505,
+     "base_rate": 0.3312,
+     "auc": 0.6593,
+     "brier": 0.2202,
+     "brier_base": 0.22152,
+     "brier_lift": 0.00133,
+     "mean_score": 0.2478,
+     "window": [
+      "2026-09-14T03:45:00Z",
+      "2026-10-21T08:05:00Z"
+     ]
+    },
+    {
+     "n": 7508,
+     "base_rate": 0.6383,
+     "auc": 0.6836,
+     "brier": 0.35314,
+     "brier_base": 0.23089,
+     "brier_lift": -0.12226,
+     "mean_score": 0.2748,
+     "window": [
+      "2026-10-21T08:10:00Z",
+      "2026-11-27T17:45:00Z"
+     ]
+    }
+   ],
+   "auc_verdict": "TRUSTWORTHY_SIGNAL"
+  }
+ ],
+ "errors": [],
+ "note": "PARTIAL fleet report: the run did not complete. n_scored of n_models heads were graded before it stopped; the rest were NOT measured and their absence is not a verdict on them."
+}

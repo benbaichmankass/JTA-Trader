@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Tier-1 tooling (COMPUTE-IDLE-TRAINER-GPU-W48): runnable_hours.py overstated runnable work. It counted cadence-once units that had already been dispatched (9e72-01 read as the one GPU unit after it ran) and units gated by not_before / requires_result. Now a stamped once-unit is not counted, and gated units are reported on a separate `gated_backends` line (the `backends` key is unchanged). Measured on main: trainer 6 units / 11.0 h and GPU 1 unit / 1.0 h become trainer 1 unit / 4.0 h runnable (+1 gated 4.0 h) and GPU 0. 2 tests added, 7 pass. Read-only measurement; no order path, config or unit touched."
+}

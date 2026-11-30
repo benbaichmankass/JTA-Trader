@@ -5,7 +5,7 @@
 id: RQ-20261130-d2c2-01
 title: 'D2 REGIME CONDITIONING on the served ml_entry (frozen v1), HISTORICAL disjoint read: on 2025-10-01..2026-09-29 decisions (after v1 train_end 2025-09-22), does skipping entries AGAINST the frozen directional trend label
   (longs in down, shorts in up) raise mean net R per decision by >= +0.02 R with a one-sided 95% day-block bootstrap bound > 0, n >= 300?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -102,3 +102,15 @@ related:
 - docs/research/research-refocus-2026-11-29.md
 population: The served frozen ml-decision-entry-v1 decisions on 2025-10-01..2026-09-29 (after its train_end 2025-09-22) over the 60-perp universe, each joined to the frozen trend label at its decision bar.
 last_dispatched_at: '2026-11-30T03:38:55+00:00'
+grading:
+  attested: RULE-RQ20261201-d2c1-01-REGIME-CONDITION
+  auto: false
+  decision_rule_id: RULE-RQ20261201-d2c1-01-REGIME-CONDITION
+  evidence:
+  - research/results/RQ-20261130-d2c2-01/46346944344.jsonl
+  graded_at: '2026-11-30'
+  grader: session BACKLOG-DRAIN-20261130 (hand disposition; the mechanical grader cannot close hand-written units)
+  note: 'measured delta -0.0024 R/decision, 5th pct -0.0408, n 11240 (removed 3867): the D2 regime-conditioning candidate does not clear +0.02 R on the historical disjoint span; the forward unit RQ-20261201-d2c1-01 stays its own second read.'
+  reason: 1 row, measured, verdict fail
+  rows: 1
+  verdict: fail
