@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Tier-1 research scheduling infra (COMPUTE-ROUTER-UNMANAGED-WORKFLOWS, manager 2026-11-30a): scripts/research/research_compute.yaml gains a reversible `workflow_aliases` block placing five dedicated hosted-runner research workflows (m20-exit-lever-sweep, e35-bracket-sweep, research-harness-dispatch, am-action-value, macro-valuation-backfill; all runs-on ubuntu-latest) on github_runner, and compute_router.backend_for_workflow consults it after the backends' own workflows (validated on load: a bad target or a duplicate of a backend's own workflow raises). Effect: ~100 queued units stop resolving to 'unmanaged' and count against github_runner's max_concurrent. Touches no trading path, book, roster or risk cap. Tests: new test_workflow_aliases_place_dedicated_research_workflows_on_a_backend; the two 2026-10-16 backpressure tests keep their property with a still-unplaced stand-in workflow name. 122 router, dispatch-order, backpressure and kaggle-route tests pass."
+}

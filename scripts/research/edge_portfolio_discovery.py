@@ -550,8 +550,19 @@ ITER_GRIDS = {
             "HB": dict(base="X1", mode="lh", hedge="beta", beta_win=90),
         },
     },
+    #: ATTEMPT-6 (lane ML-PRIMARY 2026-11-30): DAILY momentum on the largest liquid coins. The retirement review of xsec-crypto found the
+    #: rebalance and formation axes tested only at rb 3 / 7 / 14 days and L 14 / 28 / 56 / 84 days; Zaremba et al. 2021 (IRFA 78:101908) report
+    #: DAILY momentum, not reversal, in the largest most liquid coins. Z1 / Z2 keep X1's long-short q 0.3 equal weight on the top-10 universe
+    #: and change ONLY the horizon: a 1-day (Z1) or 3-day (Z2) formation rebalanced every day. Prior = 27 + 3 f1a5 = 30.
+    "zrm": {
+        "xsec": {
+            "A0": dict(base="X1"),
+            "Z1": dict(base="X1", L=1, rb=1, n=10),
+            "Z2": dict(base="X1", L=3, rb=1, n=10),
+        },
+    },
 }
-ITER_GRID_PRIOR = {"d1f3": ITER_PRIOR_TRIALS, "62e3": {"tsmom": 9 + 7, "xsec": 10 + 7}, "f1a5": {"xsec": 27}}
+ITER_GRID_PRIOR = {"d1f3": ITER_PRIOR_TRIALS, "62e3": {"tsmom": 9 + 7, "xsec": 10 + 7}, "f1a5": {"xsec": 27}, "zrm": {"xsec": 30}}
 
 
 def residual_scores(ret: pd.DataFrame, names: List[str], e: int, L: int, beta_win: int, kind: str,
@@ -660,7 +671,7 @@ def run_iteration(family: str, close, qv, ret, F, fee_rt: float, grid: str = "d1
     base_cfgs = TSMOM_CONFIGS if family == "tsmom" else XSEC_CONFIGS
     out: Dict[str, Any] = {"control": "A0", "grid": grid, "n_arms": len(arms), "n_trials_cumulative": n_cum, "arms": {}}
     for aid, spec in arms.items():
-        cfg = {**base_cfgs[spec["base"]], **{k: spec[k] for k in ("resid", "beta_win", "mode", "hedge") if k in spec}}
+        cfg = {**base_cfgs[spec["base"]], **{k: spec[k] for k in ("resid", "beta_win", "mode", "hedge", "L") if k in spec}}
         kw = {"rebalance": spec.get("rb", 7), "n_univ": spec.get("n", 20)}
         W = tsmom_weights(close, qv, cfg, **kw) if family == "tsmom" else xsec_weights(close, qv, cfg, **kw)
         W = apply_gate(W, close, spec.get("gate"))

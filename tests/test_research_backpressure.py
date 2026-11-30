@@ -300,10 +300,10 @@ def _fired_workflows(fired):
 
 
 def test_unmanaged_units_do_not_take_the_slots_of_a_managed_backend(tmp_path, monkeypatch):
-    """MEASURED 2026-10-16: 08:10Z/08:51Z fired 8 research-harness-dispatch.yml units (no backend in
+    """MEASURED 2026-10-16: 08:10Z/08:51Z fired 8 research-harness-dispatch.yml units (then no backend in
     research_compute.yaml) and deferred trainer + kaggle_cpu units on 'research compute cap 8 reached' with
     both backends at 0 in flight. Managed units are offered the shared cap first; unmanaged keep the rest."""
-    units = [(f"RQ-20300101-00{i}", "research-harness-dispatch.yml") for i in range(1, 4)] + \
+    units = [(f"RQ-20300101-00{i}", "lane-unplaced-sweep.yml") for i in range(1, 4)] + \
             [("RQ-20300101-009", "research-script-run-kaggle-cpu.yml")]
     fired, stamped = _fired_cycle(tmp_path, monkeypatch, units, extra_args=("--max-research-inflight", "2"))
     wfs = _fired_workflows(fired)
@@ -314,10 +314,10 @@ def test_unmanaged_units_do_not_take_the_slots_of_a_managed_backend(tmp_path, mo
 def test_without_managed_first_the_harness_takes_every_slot(tmp_path, monkeypatch):
     """The 2026-10-16 condition, reproduced: fair order alone gives every slot to the unmanaged units."""
     monkeypatch.setattr(dq, "managed_first", lambda jobs, cfg: jobs)
-    units = [(f"RQ-20300101-00{i}", "research-harness-dispatch.yml") for i in range(1, 4)] + \
+    units = [(f"RQ-20300101-00{i}", "lane-unplaced-sweep.yml") for i in range(1, 4)] + \
             [("RQ-20300101-009", "research-script-run-kaggle-cpu.yml")]
     fired, _ = _fired_cycle(tmp_path, monkeypatch, units, extra_args=("--max-research-inflight", "2"))
-    assert _fired_workflows(fired) == ["research-harness-dispatch.yml"] * 2
+    assert _fired_workflows(fired) == ["lane-unplaced-sweep.yml"] * 2
 
 
 # ── workflow_run listener runs do not count toward the repo-queued cap (manager decision 2026-10-16) ──

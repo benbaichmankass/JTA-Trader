@@ -94,3 +94,24 @@ def test_shuffled_labels_find_nothing():
 def test_registered_rule_and_arm_listed():
     assert "resid_pair" in A.ARMS and A.RESID_RULE["min_t"] == 2.39 and A.RESID_RULE["min_delta_r"] == 0.010
     assert A.RESID_RULE["id"] == "RULE-ML-ENTRY-V2C-20261129" and A.RESID_Q == 0.80 and "BTCUSDT" in A.RESID_DROP
+
+
+def test_v2d_quantile_arms_are_registered_with_their_own_rule_and_a_higher_cut():
+    """V2-D (lower-cost expression of the V2-C pair): q95 arm use the same pair and ridge at a higher train-span quantile, never
+    a test-span one, and carry the Sidak-over-four bar (2.49), not V2-C's 2.39."""
+    assert set(A.RESID_ARMS) == {"resid_pair", "resid_pair_q95"}
+    assert all(a in A.ARMS for a in A.RESID_ARMS)
+    assert A.RESID_QS["resid_pair"] < A.RESID_QS["resid_pair_q95"]
+    assert A.RESID_RULE["min_t"] == 2.39 and A.RESID_RULE_D["min_t"] == 2.49 and A.RESID_RULE_D["id"] != A.RESID_RULE["id"]
+    import numpy as np
+    import pandas as pd
+    rng = np.random.default_rng(0)
+    feats = list(A.M.FEATURES)
+    n_ts, n_sym = 60, 8                      # the features are ranked per decision bar, so a bar needs several symbols
+    tr = pd.DataFrame(rng.normal(size=(n_ts * n_sym, len(feats))), columns=feats)
+    tr["ts"] = np.repeat(pd.date_range("2024-01-01", periods=n_ts, freq="h", tz="UTC"), n_sym)
+    tr["symbol"] = np.tile([f"S{k}USDT" for k in range(n_sym)], n_ts)
+    y = tr[feats[0]].to_numpy() * 0.3 + rng.normal(size=n_ts * n_sym) * 0.1
+    _, tau80 = A.resid_predict(tr, tr, y, q=0.80)
+    _, tau95 = A.resid_predict(tr, tr, y, q=0.95)
+    assert tau80 < tau95

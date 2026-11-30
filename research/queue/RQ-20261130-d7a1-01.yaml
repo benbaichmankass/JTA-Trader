@@ -1,0 +1,131 @@
+# Hand-authored 2026-11-30 by lane ML-PRIMARY (Tier 1 research) for Manager 2026-11-30a: ml_entry V2-D, plan-derived iteration of V2-C (c7d1-01 FAIL on cost). Rule registered before any run. Gates this adds or changes: none.
+id: RQ-20261130-d7a1-01
+title: 'ml_entry V2-D (resid_pair_q95): the V2-C beta-hedged pair at a 95th-percentile train-span cut. V2-C (c7d1-01) FAILED on cost, not signal: gross +0.052 R against 0.160
+  R mean cost per decision, and it beat its random-side control by +0.053 R (t 2.9). Does the same pair, traded only above the 95th percentile of |pred|, clear the registered
+  rule?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 1
+roadmap:
+- L-ML-LIVE
+programme: P2
+kind: experiment
+iteration:
+  subject: ml-entry
+  subject_kind: ml_model
+  from_result: research/results/RQ-20261130-c7d1-01/46334137910.jsonl
+  verdict_read: fail
+  diagnosis: 'V2-C (c7d1-01, run 46334137910) FAIL: n 25,408 arm decisions, mean net -0.108 R vs base +0.011 (delta -0.119, t -5.2, 0/8 folds), but it BEAT its matched random-side
+    control by +0.0526 R (t +2.93): the residual pair has directional signal; gross +0.0523 R vs mean cost 0.1602 R per decision (the hedge leg pays beta x cost). The signal
+    is real but too small per trade at the 80th percentile cut. If gross per decision rises with |pred|, a higher cut can clear the cost; if it does not, the pair family is
+    closed. Multiplicity: this is the 4th v2 arm tried, so the Sidak bar rises from 2.39 (k=3) to 2.49 (k=4).'
+  search: 'same pair, labels, ridge, features, folds and cost stack as V2-C; ONE change: the train-span quantile of |in-sample pred| that sets tau, 0.80 -> 0.95'
+  levers:
+  - recipe
+  attempt: 2
+  due_by: '2026-12-15'
+  map_entries:
+  - research/levers/ml-entry.yaml
+question: 'On the 60-perp frozen universe minus BTCUSDT, 8 dev folds, net of fee 11 bps rt + slippage 3 + funding 1 bps/8h and with BOTH legs paying the full cost stack (the
+  hedge leg pays beta x the coin leg cost): fit a ridge on per-bar rank-gaussianised features to the pair gross R (24 h forward coin return minus beta x BTC forward return,
+  beta = trailing 30 d of hourly returns clipped to [0, 3], over the recipe risk unit SL 2 x ATR14), trade the coin with side sign(pred) and the opposite BTC hedge when |pred|
+  exceeds the 0.80 quantile of |in-sample pred| on the train rows. Does it beat the registered recipe (LightGBM refit per fold) by >= +0.010 R per decision (week-clustered
+  t >= 2.49, Sidak k=4) AND the same entries with a random side by >= +0.010, on >= 6 of 8 folds and >= 3 of 4 years?'
+why_this_matters: Row ML-ENTRY-V2-HARNESS, arm V2-C (docs/research/ml-entry-redesign-v2-2026-11-29.md; operator 2026-11-29 "Keep, speed redesign"). The last of the three pre-registered
+  v2 arms. A PASS opens ONE confirming read on the held-out year at the deflated bar and replaces nothing by itself; a pair needs its own execution path (two venue legs) before
+  any live use, which is a separate Tier-3 question.
+power:
+  expected_n: 3000
+  min_detectable_effect: 0.03
+  effect_units: R_per_decision
+  sd: 1.1
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE: same population as the registered recipe on dev (n 71,334 in ML-D3-UNLOCK) less BTCUSDT; the arm trades the ~20% tail by construction (tau at the 0.80 train
+    quantile), so expected_n is the trade count of that tail, about 12,000; delta sd ~ the per-decision sd 1.1 / sqrt(n); INDETERMINATE is a live outcome, stated now. V2-D
+    at the 95th percentile cuts the arm to about 5% of rows: expected n is ~3000 decisions (V2-C''s tail of ~12,000 scaled by the take rate), so the 3,000-decision floor is
+    met. P(PASS) ADVICE ONLY: pooled_grade.advice at sd 1.1 R, MDE 0.03 R and the 2.49 bar is printed below. [advice n=3000: p_pass_if_null=0.0064, p_pass_if_assumed_effect(+0.03 R)=0.16, n for 80% power at +0.03 R = 14,923: P(PASS) is LOW unless the effect per decision exceeds about +0.03 R; a FAIL here closes the residual-pair family]'
+  feasibility:
+    source: none
+    accrual_basis: Replays public Binance Vision USD-M 1h klines; nothing accrues.
+evidence_class:
+  holdout: none
+  claim: edge
+ml_consumer:
+  consumer: ML-ENTRY-LIVE-ADAPTER
+  decision: ml_entry family (see question)
+  legs:
+  - ml_entry
+  book: money
+baseline:
+  definition: The registered recipe (20 FEATURES, LGB_PARAMS) refit per dev fold, better predicted side if > tau 0.10, one open position per symbol, SL 2 / TP 3 ATR14, 24 h
+    time stop, full cost stack (fee 11 bps rt + slip 3 + funding 1 bps/8h).
+  net_of_cost: true
+run:
+  timeout_minutes: 300
+  commands:
+  - - python3
+    - scripts/research/ml_entry_fix_arms.py
+    - --arm
+    - resid_pair_q95
+    - --fetch
+    - --run-date
+    - '2026-11-30'
+    - --cache
+    - /tmp/ml_entry_klines
+    - --unit
+    - '{unit}'
+    - --emit-series
+    - --out
+    - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261130-d7a1-01
+decision_rule:
+  id: RULE-ML-ENTRY-V2D-20261130
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  statistic: 'scripts/research/ml_entry_fix_arms.py --arm resid_pair (RESID_RULE): delta(arm - base) and delta(arm - control) in net R per decision, week-clustered se, folds_better
+    of 8, years_positive of 4; emits series for PBO.'
+  rule: PASS iff n >= 3000 decisions AND delta(arm - base) >= +0.010 AND t >= 2.49 AND delta(arm - control) >= +0.010 AND folds_better >= 6 of 8 AND years_positive >= 3 of
+    4. FAIL iff n >= 3000 AND delta + 2.49 se < +0.010. INDETERMINATE otherwise. A dev PASS opens ONE confirming read on 2025-10-01..2026-11-20 at holdout_lock.bar_for(N);
+    never a promotion by itself. Fixed now; never changed after a result.
+  what_it_does_not_do: Changes no served model, config or roster; builds no pair execution path; the live ml_entry stays the D3 incumbent until a tested replacement beats it.
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 300
+  confidence: 0.15
+  basis: 'ESTIMATE: ml_entry real-money closes 11-16..11-24 on bybit_2 summed -5.8 R over 26 trades (journal, MEASURED in docs/research/ml-entry-review-2026-11-24.md); this
+    arm targets one named cause of that loss.'
+intervention_controls:
+  hold_to_bracket: true
+  hold_to_bracket_note: 'The arm and its matched-random-side control hold the SAME fixed exit (24 h time stop, no SL/TP): only the side differs, so the control isolates the
+    side prediction. Against the recipe baseline (2/3 ATR bracket) the pair execution itself is the change under test (target and execution are the lever, stated in the question);
+    both are in the recipe risk unit SL 2 x ATR14.'
+  matched_random:
+    draws: 100
+    note: 'COMPUTED: the SAME entries (|pred| > tau), a random side per draw with p 0.5, 100 seeded draws per fold pooled into one control mean.'
+  best_static:
+    grid:
+    - recipe (live)
+    - control (see matched_random)
+    excludes_test_folds: true
+    note: nothing is tuned on a fold; tau is a fixed quantile of the train rows, the arm is one fixed definition, no grid
+  bootstrap_group: week
+practice_precedent: one-factor arm vs the registered recipe with a matched control and week-clustered se (principles M6, M13); docs/research/ml-entry-review-2026-11-24.md.
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 10.0
+  est_minutes: 100
+  why_runner: Keyless public Binance Vision data; ridge and LightGBM refits on CPU.
+  basis: ESTIMATE from e7a2-01 (fetch + 8 base refits inside one runner job) plus 8 small ridge fits and one 24 h-pair label pass.
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261130-c7d1-01
+- RQ-20261129-e7a2-01

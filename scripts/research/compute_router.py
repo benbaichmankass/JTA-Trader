@@ -94,6 +94,17 @@ def load_config(path: Optional[Path] = None) -> Dict[str, Any]:
                     errs.append(f"value.theme_bucket[{th!r}] = {bk!r} is not a declared bucket")
     if not isinstance(doc.get("limits"), dict):
         errs.append("`limits` block is required")
+    aliases = doc.get("workflow_aliases") or {}
+    if not isinstance(aliases, dict):
+        errs.append("`workflow_aliases` must be a mapping of workflow file -> backend")
+    else:
+        for wf, be in aliases.items():
+            if not (isinstance(wf, str) and wf.endswith(".yml")):
+                errs.append(f"workflow_aliases key {wf!r} must be a *.yml file")
+            elif be not in backends:
+                errs.append(f"workflow_aliases[{wf!r}] = {be!r} is not a declared backend")
+            elif any(b.get("workflow") == wf for b in backends.values() if isinstance(b, dict)):
+                errs.append(f"workflow_aliases[{wf!r}] duplicates a backend's own workflow")
     if errs:
         raise ValueError("research_compute.yaml: " + "; ".join(errs))
     _cfg_cache[key] = (p.stat().st_mtime_ns, doc)
@@ -109,7 +120,9 @@ def backend_for_workflow(wf: str, cfg: Dict[str, Any]) -> Optional[str]:
     for name, b in cfg["backends"].items():
         if b.get("workflow") == wf:
             return name
-    return None
+    # COMPUTE-ROUTER-UNMANAGED-WORKFLOWS: a dedicated research workflow (a sweep, a harness dispatch) that runs on a hosted runner has no
+    # backend of its own; `workflow_aliases` places it on one so it is counted against that backend's slots and never "unmanaged".
+    return (cfg.get("workflow_aliases") or {}).get(wf)
 
 
 def _explicit_workflow(entry: Dict[str, Any]) -> Optional[str]:
