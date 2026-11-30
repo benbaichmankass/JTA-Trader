@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "why": "Console Workplan-tab projection (src/console_connector/tabs.py, a named Tier-2 path; read path only, no order path, no live read). main's pytest-run is RED on tests/test_console_reads.py and tests/test_wake_toggles.py: the `workplan` page call is 41,999 B against REPLY_BUDGET 40,000 (seen 40,754 B on #30412's CI). Cause: `by_owner` groups by the raw `owner` string, which on many rows is a whole re-ownership history, so it has 173 keys and 11.7 KB. Grouping by the owner's name (text before the first ' (') keeps every count and cuts the reply to 32,212 B (72 keys). The budget is untouched.",
+  "hold_reason": "Tier-2 named path: the manager lands it. It un-reds main's pytest-run, which every open PR inherits."
+}
