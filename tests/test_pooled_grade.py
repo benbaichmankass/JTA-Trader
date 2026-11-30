@@ -5,10 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "research"))
-import pooled_grade as P  # noqa: E402
+import pooled_grade as P
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,11 +25,31 @@ def test_advice_is_advice_only_and_monotone():
     assert P.n_for_power(1.0, 0.05, 2.0, 0.2) < P.n_for_power(1.0, 0.05, 2.0, 0.1)
 
 
-FAMILY = {"ADA": ROOT / "comms/research/RQ-20261122-b18a-03/45043474454/arms", "XRP": ROOT / "comms/research/RQ-20261127-d6c2-02/46056320247/arms"}
+def _write_family(tmp_path, seed=3, n=700):
+    """Two synthetic twin dirs (committed comms/research data is deliberately NOT read: the push paths-ignore on comms/research/**
+    forbids a suite reader there, tests/test_push_paths_ignore_bot_data.py). Arms differ from B by noise only, so none may pass."""
+    import json
+
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    out = {}
+    for sym in ("TW1", "TW2"):
+        d = tmp_path / sym
+        d.mkdir()
+        t0 = np.datetime64("2023-01-02T00:00")
+        times = [str(t0 + np.timedelta64(int(i) * 7, "h")) for i in range(n)]
+        base = rng.normal(0.0, 1.0, n)
+        for arm in ("B", "S10T4", "S15T5", "S20T4"):
+            r = base if arm == "B" else base + rng.normal(0.0, 0.05, n)
+            with open(d / f"{arm}__trades.jsonl", "w") as fh:
+                fh.writelines(json.dumps({"entry_time": times[i] + ":00+00:00", "direction": "long" if i % 2 else "short",
+                                         "net_r": float(r[i])}) + "\n" for i in range(n))
+        out[sym] = str(d)
+    return out
 
 
-@pytest.mark.skipif(not all((p / "B__trades.jsonl").exists() for p in FAMILY.values()), reason="committed twin-family trade files absent")
-def test_committed_pullback_family_regrades_pooled_with_no_pass():
-    r = P.grade_arms({k: str(v) for k, v in FAMILY.items()}, "B", sidak_k=19, n_floor=100, draws=400)
-    assert r["n_arms"] >= 15 and r["passes"] == [] and abs(r["t_bar_used"] - 3.0) < 0.05
+def test_synthetic_twin_family_regrades_pooled_with_no_pass(tmp_path):
+    fam = _write_family(tmp_path)
+    r = P.grade_arms(fam, "B", sidak_k=3, n_floor=100, draws=400)
+    assert r["n_arms"] >= 3 and r["passes"] == []
     assert all(v["n_paired"] > 500 and v["match_share"] > 0.8 for v in r["arms"].values())
