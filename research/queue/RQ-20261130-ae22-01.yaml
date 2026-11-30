@@ -1,0 +1,135 @@
+# Hand-authored 2026-11-30 by lane ML-PRIMARY (Tier 1 research) for Manager 2026-11-30b: LTR orphan iterations after ad11-01 / ad12-01 landed; one factor changed (the ACTION BOUND), rule shape and corpus unchanged. Gates this adds or changes: none.
+id: RQ-20261130-ae22-01
+title: 'LTR ltr-partial-close ITERATION 4 (ACTION BOUND): does a lighter bank (partial_close frac 0.25) at the age and vol_expansion triggers pass the risk-adjusted
+  rule where frac 0.5 failed R2/R3?'
+status: queued
+cadence: once
+roadmap:
+- L-ATM
+theme: live_strategy
+priority: 2
+kind: experiment
+question: On the eight Stage-0 corpora of RQ-20261119-017 / ad12-01, does partial_close at frac 0.25 fired at age or vol_expansion clear RULE-AM-RISK-ADJUSTED-V1
+  (R1-R4, L1, n_floor 39) in either arm?
+why_this_matters: 'Decision it changes: ltr-partial-close is an ORPHAN. Its two iterations searched 6 triggers, never new_peak. new_peak is the only trigger
+  that cleared R2 and R3 for another action class on this corpus (tp_pull_in, 43% dd cut; sl_to_structure 4 of 6). PASS -> holdout read on the real-TP corpus;
+  FAIL -> this configuration (partial_close 0.5 @ new_peak) is closed on this corpus and the next pass moves to action_bounds (frac 0.33 / 0.75) on the
+  least-bad trigger.'
+iteration:
+  subject: ltr-partial-close
+  subject_kind: ltr_class
+  from_result: research/results/RQ-20261130-ad12-01
+  verdict_read: fail
+  attempt: 3
+  due_by: '2026-12-07'
+  diagnosis: 'ad12-01 (timing): partial_close@age FAIL fails_R2_R3 and partial_close@vol_expansion FAIL fails_R2_R3 at frac 0.5 on the eight committed corpora
+    (n ~3,921). With every price-event trigger and both timing triggers failing at frac 0.5, the lever map''s remaining untested lever is ACTION BOUNDS:
+    banking half is a large intervention whose cost (the half that would have run) may exceed the risk it removes; a lighter bank is the natural bound.'
+  hypothesis: banking a quarter (frac 0.25) instead of a half reduces the cost of the banked share on trades that go on to run, while still cutting drawdown
+    and weekly CVaR on the trades that give back
+  search: 'same action (partial_close), same eight committed Stage-0 corpora as ad12-01, same two timing triggers, ONE change: partial-frac 0.5 -> 0.25'
+  levers:
+  - action_bounds
+  map_entries:
+  - research/levers/ltr-partial-close.yaml
+baseline:
+  arm: hold
+  definition: 'each corpus row''s recorded net_r: the leg''s own declared exit, untouched, net of the full cost stack recorded per row by the corpus harness'
+  source: the committed corpus named in --corpus-dir (default comms/strategy_evidence/ltr_corpus)
+power:
+  expected_n: 3921
+  min_detectable_effect: 0.45
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'MEASURED corpus size (committed comms/strategy_evidence corpora); the harness grades INDETERMINATE when the lever fires on fewer than the n_floor
+    trades, never FAIL. P(PASS) ADVICE ONLY (pooled_grade.advice, per-trade-R sd 1.0 ASSUMED, n 3921, t bar 2.0): 0.0228 under the null, 0.871 at an assumed
+    +0.05 R/trade; the rule''s R1-R4 clauses decide, not this number. Two timing arms, never a fishing expedition: the corpus, legs and action are unchanged
+    from the unit this follows. P(PASS) advice for this bound (one more arm, same n): about 0.02 under the null; the rule''s R1-R4 clauses decide.'
+  feasibility:
+    source: none
+    accrual_basis: Replays a pinned in-hand window (or a committed corpus); nothing accrues.
+decision_rule:
+  id: RULE-RQ20261130ae2201-ACTION-BOUND
+  registered_at: '2026-11-30'
+  registered_before_run: true
+  statistic: scripts/research/ltr_action_trigger_s0.py on the committed per-trade corpora named in the command, per-trade R books net of the full cost stack
+    the corpus carries; R1-R4 and L1 computed by the harness.
+  rule: 'RULE-AM-RISK-ADJUSTED-V1 (am_risk_adjusted.grade_risk_adjusted): R1 r_cost <= 0.05 R per baseline trade; R2 maxDD cut >= 15% OR weekly-CVaR5 cut
+    >= 15%; R3 >= 4 of 6 calendar folds hold; R4 beats >= 0.9962 of 200 matched random-time books (Bonferroni over n_comparisons 15: the 11 reads this class
+    already carries plus the 2 here, cumulative and disclosed); L1 r_cost <= 0.05 R/trade after dropping the leg with the largest favourable contribution;
+    n_floor 39. PASS iff either arm''s label is risk_adjusted_pass. FAIL iff both arms carry a fails_* label. INDETERMINATE iff lever_never_fired or n below
+    the floor on both. Thresholds are not changed after any result.'
+  what_it_does_not_do: Changes no config, no live-review policy and no order; places nothing. A SCREEN under per-trade R books (graduation_eligible false
+    until BOOK-SIM-REAL-S0). A PASS is a lead for the iteration pass, never an apply.
+compute: cpu_light
+value:
+  bucket: structural
+  usd_at_stake_per_month: 200
+  confidence: 0.15
+  basis: planning weight for a lever read on a rostered or testing leg; an estimate, not a measurement
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 10
+  basis: ltr_action_trigger_s0.py runs of the 43b6 / abab batches finished in 3-60 min; the first run replaces it.
+  why_runner: Reads committed corpora in the checkout only; no data fetch; CPU only. Short, so runner (kaggle_first applies > 30 min).
+run:
+  command:
+  - python3
+  - scripts/research/ltr_action_trigger_s0.py
+  - --action
+  - partial_close
+  - --partial-frac
+  - '0.25'
+  - --triggers
+  - age,vol_expansion
+  - --legs
+  - ada_pullback_2h,iaum_pullback_1d,ml_entry,trend_donchian_eth_4h,trend_donchian_eth_prop,trend_donchian_sol_prop,trend_donchian_xrp_4h,xrp_pullback_2h
+  - --draws
+  - '200'
+  - --min-control-beat-frac
+  - '0.99667'
+  - --n-comparisons
+  - '15'
+  - --out
+  - '{out_dir}'
+  timeout_minutes: 150
+  inputs:
+    research_unit: RQ-20261130-ae22-01
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+ml_consumer:
+  not_applicable: 'Not an ML unit: an in-trade action screen on committed per-trade corpora.'
+intervention_controls:
+  hold_to_bracket: true
+  matched_random:
+    draws: 200
+    same_cell: true
+  bootstrap_group: trade
+what_it_does_not_do: Changes no config, no live-review policy and no order; places nothing. A SCREEN under per-trade R books (graduation_eligible false
+  until BOOK-SIM-REAL-S0). A PASS is a lead for the iteration pass, never an apply.
+practice_precedent: M4, M5, M13 (docs/reference/trading-and-model-practice-principles.md); RULE-AM-RISK-ADJUSTED-V1 with matched random-time controls; every
+  arm counted in the Bonferroni family.
+related:
+- PROGRAMME-REPLAN-2026-11-19
+- research/levers/ltr-partial-close.yaml
+- research/queue/RQ-20261130-ad11-01.yaml
+- research/queue/RQ-20261130-ad12-01.yaml
+design: single_config
+programme_node:
+  programme: P1
+  node: P1-RP1119-ltr-partial-close-newpeak
+  goal: G1
+  after: []
+generated:
+  family: programme:P1
+  template: research/programmes/01-active-trade-management.yaml
+  template_sha: 225cd60e1567
+  key: programme:P1-RP1119-ltr-partial-close-newpeak
+  params:
+    node: P1-RP1119-ltr-partial-close-newpeak

@@ -62,3 +62,28 @@ def test_gbdt_twin_finds_the_planted_giveback_and_its_verdict_is_never_a_grade(m
     assert type(P._make_regressor()).__name__ == "HistGradientBoostingRegressor"
     monkeypatch.setattr(P, "FAMILY", "ridge")
     assert type(P._make_regressor()).__name__ == "RidgeCV"
+
+
+def test_trail_grid_levels_are_relative_to_price_and_atr_and_the_planted_giveback_is_found(monkeypatch):
+    """ltr-tighten-sl iteration (behind-price ATR grid): the level is close_j - m x ATR_j in R, never a non-tighten (<= -1 R), and the same
+    walk-forward machinery still finds a planted give-back and leaves a planted runner alone."""
+    monkeypatch.setattr(P, "GRID", "trail")
+    assert P._levels() == P.TRAIL_ATRS
+    recs = _recs(True)
+    r0 = recs[0]
+    t, path, atr_r = r0["ctx"]
+    j = next(i for i in range(r0["n_bars"]) if atr_r[i] and atr_r[i] > 0)
+    for m in P.TRAIL_ATRS:
+        lv = P._level_r(r0, j, m)
+        if lv is not None:
+            assert abs(lv - (float(path["close"][j]) - m * float(atr_r[j]))) < 1e-12 and lv > -1.0
+    assert P._level_r({"ctx": (t, path, [None] * len(atr_r))}, j, 1.0) is None           # ATR unread: no level, never a guess
+    P.attach_policy(recs)
+    dT = [r["act"]["policy"][0] - r["net_r"] for r in recs if "policy" in r["act"]]
+    assert len(dT) >= 20 and sum(dT) / len(dT) > 0.3
+    runners = _recs(False)
+    P.attach_policy(runners)
+    dr = [r["act"]["policy"][0] - r["net_r"] for r in runners if "policy" in r["act"]]
+    assert (not dr) or sum(dr) / len(dr) > -0.05
+    monkeypatch.setattr(P, "GRID", "be")
+    assert P._levels() == P.LEVELS and P._level_r(r0, j, 0.25) == 0.25                    # the registered grid is unchanged

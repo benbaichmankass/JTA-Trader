@@ -179,3 +179,63 @@ def test_driver_context_rows_match_plain_rows():
     plain = D.label_job(job, bs, "1h")
     ctx = D.label_job(job, bs, "1h", context=True)
     assert plain and [{k: v for k, v in r.items() if k != "ctx"} for r in ctx] == plain and "ctx" in ctx[0]
+
+
+# ---- AM-V2-CROSS-STATE: the xctx block (BTC state at bar k's open time and before, signed by side) ----------------------------------------------------
+def _btc(seed=11):
+    return _walk(seed=seed)
+
+
+def _xrows(side, xb, bs=None):
+    bs = bs or _walk()
+    et, e = 150 * H, bs[150]["close"]
+    sl = e * 0.95 if side == "long" else e * 1.05
+    return L.build_rows(side=side, entry=e, sl=sl, bars=bs, entry_time=et, bar_seconds=H, context=True, xbars=xb)
+
+
+def test_cross_off_is_byte_identical_and_on_only_adds_xctx():
+    bs = _walk()
+    et, e = 150 * H, bs[150]["close"]
+    base = L.build_rows(side="long", entry=e, sl=e * 0.95, bars=bs, entry_time=et, bar_seconds=H, context=True)
+    cross = _xrows("long", _btc())
+    assert base and [{k: v for k, v in r.items() if k != "xctx"} for r in cross] == base
+    assert all(set(r["xctx"]) == set(L.XCTX_KEYS) for r in cross)
+    assert all(r["xctx"][k] is not None for r in cross for k in L.XCTX_KEYS)      # 150 bars of BTC history cover every window
+
+
+def test_cross_never_reads_a_future_btc_bar():
+    xb = _btc()
+    full = _xrows("short", xb)
+    for k in (1, 3, 7):
+        cut = [b for b in xb if b["time"] < 150 * H + H * k + 1]                      # BTC bars opening at or before bar k's open
+        part = _xrows("short", cut)
+        assert part[k - 1]["xctx"] == full[k - 1]["xctx"]
+    poisoned = [dict(b, close=b["close"] * 3.0, high=b["high"] * 3.0) if b["time"] > 150 * H + 5 * H else b for b in xb]
+    assert _xrows("short", poisoned)[0]["xctx"] == full[0]["xctx"]                    # a far-future BTC move cannot reach an early row
+
+
+def test_cross_is_signed_by_side_and_none_when_btc_bar_missing():
+    xb = _btc()
+    lg, sh = _xrows("long", xb), _xrows("short", xb)
+    for a, b in zip(lg, sh):
+        for k in ("x_ret_fill_atr", "x_ret6_atr", "x_trend_atr"):
+            assert abs(a["xctx"][k] + b["xctx"][k]) < 1e-9                            # BTC moving with a long moves against the short
+        assert abs(a["xctx"]["x_atr_ratio"] - b["xctx"]["x_atr_ratio"]) < 1e-9       # vol regime is unsigned
+    gap = [b for b in xb if b["time"] != 153 * H]                                     # no BTC bar opening at bar k=3's open time
+    rows = _xrows("long", gap)
+    assert all(v is None for v in rows[2]["xctx"].values())                           # never the nearest bar
+    assert rows[1]["xctx"]["x_ret_fill_atr"] is not None
+    short_hist = _xrows("long", [b for b in xb if b["time"] >= 140 * H])              # fewer than ATR14 bars before the fill
+    assert short_hist[0]["xctx"]["x_trend_atr"] is None and short_hist[0]["xctx"]["x_atr_ratio"] is None
+
+
+def test_driver_cross_rows_match_context_rows_and_slice_btc_window():
+    D = _driver()
+    bs = _walk()
+    job = {"entry": bs[150]["close"], "sl": bs[150]["close"] * 0.95, "direction": "long", "entry_time": 150 * H, "exit_time": 180 * H,
+           "strategy": "s", "symbol": "ETHUSDT"}
+    xb = _btc()
+    ctx = D.label_job(job, bs, "1h", context=True)
+    crs = D.label_job(job, bs, "1h", context=True, xbars=xb)
+    assert [{k: v for k, v in r.items() if k != "xctx"} for r in crs] == ctx and "xctx" in crs[0]
+    assert crs == D.label_job(job, bs, "1h", context=True, xbars=xb, xtimes=[b["time"] for b in xb])
