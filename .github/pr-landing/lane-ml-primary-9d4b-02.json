@@ -1,7 +1,5 @@
 {
   "tier": 1,
-  "landing": "hold",
-  "hold_reason": "manager_review",
-  "hold_text": "RQ-20261129-9d4b-02: iteration 2 of the GDX hourly-history build. 9d4b-01 read INDETERMINATE (n_both 199 < 200, one bar short of the floor). Same rule and thresholds, parity overlap widened to 2025-01-31 (committed GDX_60.csv covers to 2026-10-16). Queue YAML only. Revert: git revert.",
-  "why": "Closes the one-bar overlap shortfall so the parity gate can answer."
+  "landing": "self",
+  "why": "Tier-1 research: ONE new unit RQ-20261130-9d4c-01, the re-run of 9d4b-01 (GDX hourly history build + parity proof, INDETERMINATE by one bar: n_both 199 < 200) with only the parity window end widened (2024-11-30 -> 2025-03-31; the committed file runs to 2026-10-16). Same script, same rule and thresholds. No existing unit edited, no code, config, roster or order path touched. Unblocks the e44a-04 GDX post-CPI read (NO-WAIT)."
 }
