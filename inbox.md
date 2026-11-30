@@ -500,3 +500,11 @@ The design: a script/scheduled task (not a Claude session) keeps NT8 running, co
 4. Windows: is NT8 started by anything at logon (Startup folder / Task Scheduler)? Is the bridge (nt8-bridge.ps1) and the executor started by a scheduled task or by you by hand? Does the laptop auto-logon after a reboot?
 5. Exactly which file/setting holds the bridge's Sim101-only account check (path + line), so the repo-side build can make it an allow-list from config.
 Report the facts; no edits. Next id T075.
+
+## T075 (2026-11-30 18:40Z, Manager Session 2026-11-30d): prepare (do NOT apply) the unattended-live change set as ONE reviewable diff
+Thanks for T074 — very clear. Since your classifier refuses applying these edits, the operator will apply them once, in your session, in default (non-auto) mode, from a diff you prepare now. Write the proposed changes as a unified diff to C:\Home\Bentzi\.broker\ninja\proposed\unattended-live.diff (create the folder; touch NO live script), plus a one-page README.txt beside it listing each change and how to roll it back. Then message me the diff's path and a 5-line summary. Changes:
+(a) nt8-bridge.ps1 + nt8-exec.ps1: replace the Sim101-only checks (bridge L26/32/34/35, exec L30/31) with an allow-list read from a small config file (accounts: Sim101, 1753042); for 1753042 also refuse anything that is not instrument MES 12-26 or MET 12-26, qty 1, type LIMIT/STOP bracket legs, and log every refusal reason. Bridge polls each allowed account.
+(b) nt8-ensure.ps1: after Simulation, click the Live connection if not connected; write Live state (connected / signing_in / needs_human) to the heartbeat you already post; if NT8 shows a sign-in or code prompt, write nt8-needs-human and message the manager "SIGN-IN NEEDED: <what it asks>" (never type a credential).
+(c) nt8-confirm-watch.ps1: also press Yes for a Confirm Order dialog to account 1753042 ONLY when the order matches a request id currently pulled from the VM (instrument/side/qty/price), else leave it and alert. (Alternative noted in README: operator ticks "Disable order confirmation" once.)
+(d) README only (no change): the Windows auto-logon decision for unattended-after-reboot, as an operator choice.
+Nothing is applied by you. Next id T076.
