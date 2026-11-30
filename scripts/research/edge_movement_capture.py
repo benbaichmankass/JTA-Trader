@@ -117,14 +117,22 @@ def sim_day(o, h, lo, c, rh, cfg):
     return None
 
 
-def build_klines_1h(root, symbols=None, ms=None):
-    """<root>/klines_1h.pkl = (series, manifest) for the 10-symbol UNIVERSE from the public archive (HOLDOUT-LOCK: edge_data caps at 2024-06)."""
+def universe_wide():
+    """ATTEMPT-5 symbol-set arm (lane ML-PRIMARY 2026-11-30): the frozen 60-perp universe of the ML entry harness (ml_decision_entry.universe(),
+    BTCUSDT included), instead of the 10 liquid perps. A symbol listed after 2020 contributes only from its first complete day."""
+    import ml_decision_entry as M
+
+    return sorted(M.universe())
+
+
+def build_klines_1h(root, symbols=None, ms=None, name="klines_1h.pkl"):
+    """<root>/<name> = (series, manifest) for the 10-symbol UNIVERSE (or the given symbols) from the public archive (HOLDOUT-LOCK: edge_data caps at 2024-06)."""
     import edge_data as E
 
     root.mkdir(parents=True, exist_ok=True)
     ser, man = E.assemble(E.fetch(symbols or UNIVERSE, root, kinds=("k",), ms=ms, interval="1h"), "k")
-    pickle.dump((ser, man), open(root / "klines_1h.pkl", "wb"))
-    return root / "klines_1h.pkl"
+    pickle.dump((ser, man), open(root / name, "wb"))
+    return root / name
 
 
 def main():
@@ -140,17 +148,23 @@ def main():
                     help="if <data-root>/klines_1h.pkl is absent, build it from the public Binance Vision 1h archive first")
     ap.add_argument("--grid", choices=sorted(GRIDS), default="base",
                     help="config grid (default base = the committed 8-config CFG; time_exit = the attempt-3 no-TP/SL exit grid)")
+    ap.add_argument("--universe", choices=["core", "wide"], default="core",
+                    help="symbol set (default core = the committed 10 liquid perps; wide = the frozen 60-perp ML-entry universe, attempt 5)")
     a = ap.parse_args()
     grid = GRIDS[a.grid]
-    if a.build_data and not (Path(a.data_root) / "klines_1h.pkl").is_file():
-        build_klines_1h(Path(a.data_root))
-    ser, _ = pickle.load(open(Path(a.data_root) / "klines_1h.pkl", "rb"))
-    out = {"universe": UNIVERSE, "configs": {}, "n_trials": a.dsr_trials}
+    uni = UNIVERSE if a.universe == "core" else universe_wide()
+    pkl = "klines_1h.pkl" if a.universe == "core" else "klines_1h_wide.pkl"
+    if a.build_data and not (Path(a.data_root) / pkl).is_file():
+        build_klines_1h(Path(a.data_root), None if a.universe == "core" else uni, name=pkl)
+    ser, _ = pickle.load(open(Path(a.data_root) / pkl, "rb"))
+    missing = [x for x in uni if x not in ser] if a.universe == "wide" else []   # the core set keeps its old hard KeyError on a gap
+    uni = [x for x in uni if x not in missing]
+    out = {"universe": uni, "universe_missing": missing, "configs": {}, "n_trials": a.dsr_trials}
     if a.grid != "base":
         out["grid"] = a.grid
     recs = {}
     pred_rows = []
-    for s in UNIVERSE:
+    for s in uni:
         df = ser[s]
         df = df[
             df.index <= D.END_DISCOVERY + pd.Timedelta(days=1) - pd.Timedelta(hours=1)
@@ -197,7 +211,7 @@ def main():
             sn = net.copy()
             cnt = net.copy()
             outc = {"tp": 0, "sl": 0, "time": 0, "amb": 0}
-            for s in UNIVERSE:
+            for s in uni:
                 df, dd = recs[s]
                 med = dd.rh.rolling(60).median().shift(1)
                 bars = {t: g for t, g in df.groupby(df.index.normalize())}
@@ -220,9 +234,9 @@ def main():
                     if sim is None:
                         continue
                     ret, d, why = sim
-                    ret = (ret - a.rt_bps * mult / 1e4) / len(UNIVERSE)
+                    ret = (ret - a.rt_bps * mult / 1e4) / len(uni)
                     net[t] += ret
-                    cnt[t] += 1 / len(UNIVERSE)
+                    cnt[t] += 1 / len(uni)
                     outc[why] += 1
                     if d > 0:
                         ln[t] += ret
