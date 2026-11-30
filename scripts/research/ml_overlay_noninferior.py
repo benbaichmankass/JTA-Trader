@@ -61,6 +61,12 @@ GRID = [{"C": c, "q": q} for c in (0.1, 1.0) for q in (0.10, 0.20, 0.30)]
 NI_MARGIN = -0.02
 ALPHA = 0.05
 RANDOM_PCTL = 0.90
+# RULE-ML-OVERLAY-NONINFERIOR-V1-SIDAK (2026-11-30, manager decision on ML-LINE-S3-GATE): V1's check (c) at p90 admitted 14/100 null
+# corpora (alpha 0.05; docs/research/ml-overlay-gate-null-rate-2026-11-30.md). The Sidak variant takes the p(1 - 0.10/len(GRID)) of the
+# random arm. DEFAULT ON (manager 2026-11-30: opt-in would be forgotten): every unit authored from now on grades under SIDAK with no
+# flag. Units registered before 2026-11-30 and still ungraded carry --legacy-v1 in their run command, which restores V1 exactly,
+# and their verdict's rule id says so. Not named V2: that label is already the holdout-confirmation verdict in main().
+SIDAK_C = True
 MIN_ACT = 0.05
 FOLDS_NEEDED = 4
 N_BOOT = 5000
@@ -375,7 +381,7 @@ def evaluate(df: pd.DataFrame, res: dict, gate_mask: np.ndarray, rng: np.random.
     dd_take, dd_ovl = max_dd(Rg[order]), max_dd((Rg * mg)[order])
     cv_take, cv_ovl = cvar5(Rg), cvar5(Rg * mg)
     rnd = random_deltas(Rg, mg, gg, rng)
-    rnd_thr = float(np.quantile(rnd, RANDOM_PCTL))
+    rnd_thr = float(np.quantile(rnd, (1.0 - (1.0 - RANDOM_PCTL) / len(GRID)) if SIDAK_C else RANDOM_PCTL))
     act = float(np.mean(1.0 - mg) / (1.0 - MULTIPLIER))
     w = (1.0 - mg)
     red_mean = float(np.sum(w * Rg) / np.sum(w)) if np.sum(w) > 0 else float("nan")
@@ -1014,6 +1020,7 @@ def main(argv: list[str] | None = None) -> int:
     if "--self-test" in (sys.argv[1:] if argv is None else argv):
         return _self_test()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--legacy-v1", action="store_true", help="grade check (c) at the registered V1 p90 (units registered before 2026-11-30); default is RULE-ML-OVERLAY-NONINFERIOR-V1-SIDAK")
     ap.add_argument("--family", action="append", required=True, help="NAME:leg+,leg,... (+ = real-money gate leg)")
     ap.add_argument("--start", required=True)
     ap.add_argument("--end", required=True)
@@ -1051,6 +1058,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="V2 follow-up units: RULE-ML-OVERLAY-CALIBRATION-V1 / RULE-ML-OVERLAY-NESTED-SELECT-V1")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    global SIDAK_C
+    SIDAK_C = not a.legacy_v1
     if a.cpcv_challenger:
         CPCV_CHALLENGERS.update(targets=list(dict.fromkeys(a.cpcv_challenger)),
                                 export_dir=Path(a.export_cpcv_challenger) if a.export_cpcv_challenger else None)
@@ -1098,7 +1107,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     results = [run_family(n, legs, g, corpus, runs, ref, Path(a.export_dir) if a.export_dir else None,
                           a.parity_basis, holdout) for n, legs, g in fams]
-    verdict = {"rule": RULE_ID if a.parity_basis == "net_r" and not a.holdout_start else RULE_ID.replace("-V1", "-V2"),
+    verdict = {"rule": (RULE_ID + "-SIDAK" if SIDAK_C else RULE_ID) if a.parity_basis == "net_r" and not a.holdout_start else RULE_ID.replace("-V1", "-V2"),
                "window": [a.start, a.end], "multiplier": MULTIPLIER, "primary": PRIMARY,
                "grid": GRID, "cpcv": {"n_groups": N_GROUPS, "k_test": K_TEST, "embargo_days": EMBARGO_DAYS},
                "families": {r["family"]: {"verdict": r["verdict"], "reasons": r["reasons"]} for r in results},

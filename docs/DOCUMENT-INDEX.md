@@ -1084,6 +1084,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/research/m20-what-remains-2026-08-13.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/m30-to-m16-integration-backbone-DESIGN.md` | architecture | unknown | — | never | `name:design-declares-a-contract / not-assessed` | — |
 | `docs/research/macro-brief-to-execution-2026-11-29.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
+| `docs/research/ml-overlay-gate-null-rate-2026-11-30.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/nt8-sim-round-trip-2026-11-29.md` | evidence | unknown | — | 2026-11-29 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/market-alternatives-2026-06-10.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/nt8-small-account-contracts-2026-11-29.md` | evidence | unknown | — | 2026-11-29 | `dir:research-is-measurement / not-assessed` | — |
