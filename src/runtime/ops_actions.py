@@ -93,7 +93,11 @@ TERMINAL = (DONE, FAILED, REFUSED, REJECTED, EXPIRED)
 REFUSED_BY_NAME: Dict[str, str] = {
     "set-account-mode": "Tier 3 / account-mode promotion: a config/accounts.yaml PR with the operator's approval "
                         "(system-actions `set-account-mode` commits it to git)",
-    "config-edit": "config edits stay in git: open a PR",
+    # Operator 2026-12-01 reversed 11-05 "Keep via git" for config VALUES: "I never want to hear about another PR push
+    # and CI checks for a configuration change". Use `exec` to write the VM overlay (manager SKILL § "Config changes").
+    "config-edit": "use `exec`: write the file under /home/ubuntu/ict-runtime-config/overlay/config/<path> "
+                   "(git-sync re-applies it after every reset), restart the reading service, verify; no PR "
+                   "(manager SKILL.md § Config changes go direct on the VM)",
     "code-edit": "code edits stay in git: open a PR",
     "strategy-params": "Tier 3 (strategy logic and params): a config/strategies.yaml PR with operator approval",
     "risk-caps": "Tier 3 (risk caps / sizing): a PR with operator approval",
