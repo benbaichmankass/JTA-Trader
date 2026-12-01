@@ -102,28 +102,7 @@
   "direction": "long",
   "funding": null,
   "news": null,
-  "previous_review": {
-   "action": "hold",
-   "forecast": {
-    "direction": "with_trade",
-    "evidence": [
-     "chart.htf: 1d trend trending, ADX 41.87, swing high 75.76",
-     "chart.swings: 73.89 high 22 bars ago",
-     "exit_plan: SL 71.59 TP 81.22",
-     "priced_options: hold n=68 +0.175R"
-    ],
-    "horizon_bars": 12,
-    "invalidation_px": 71.59,
-    "p_target": 0.45,
-    "target_px": 75.76,
-    "thesis": "Daily breakout above the 73.89 swing high with a trending 1d (ADX 41.9); 4h chop just after entry, so expect a retest of 73.9 then continuation toward the 1d swing high 75.76 before the 71.59 stop.",
-    "timeframe": "4h"
-   },
-   "reason": "Fresh fill (bars_held 0, open_r 0.0): 1d breakout through the 73.89 swing high with 1d ADX 41.9 trending; no excursion exists to protect. HOLD n=68 mean +0.175R beats tighten atr:1.0 (+0.005R, ev_cost 0.170R, SE 0.229, so not significant) and close (-0.046R). Tighten worst improves only 0.066R, below the 1R tail tie-break. atr:1.5/2.0 stops sit below the current SL (invalid). Stop 71.59 is 1.5 AT\u2026",
-   "review_id": "LR-20261201T0411Z-pkg-1ab6390a905548c1",
-   "reviewed_at": "2026-12-01T04:15:00Z",
-   "route": null
-  },
+  "previous_review": null,
   "symbol": "SOLUSDT"
  },
  "context_v3": {
@@ -442,7 +421,7 @@
    "tp_now": 81.2161
   },
   "htf": {
-   "adx_now": 41.87,
+   "adx_now": null,
    "atr": 4.28643,
    "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
    "bars_ohlc": [
@@ -541,7 +520,7 @@
     ]
    },
    "timeframe": "1d",
-   "trend_now": "trending"
+   "trend_now": null
   },
   "live_vs_backtest": {
    "read_state": "read",
@@ -570,7 +549,7 @@
   }
  },
  "cost": {
-  "basis": "evidence-record net_r per trade (fee + slippage + funding, execution_costs.resolve_cost_policy)"
+  "basis": null
  },
  "features_at_review": {
   "atr_now_over_entry": 1.0162,
@@ -601,7 +580,7 @@
   "head": "76dc950de2",
   "state": "current"
  },
- "info_cutoff_at": "2026-12-01T08:04:21Z",
+ "info_cutoff_at": "2026-12-01T08:04:22Z",
  "leg": "trend_donchian_sol_4h",
  "mechanics": {
   "evidence": "order_packages status=emitted close_reason=prop_ticket_emitted; package sl 71.58892857 / tp 81.2161 agree with every readable account",
@@ -617,6 +596,10 @@
  },
  "missing_inputs": [
   {
+   "field": "regime.trend_now",
+   "reason": "fewer than 30 closed bars, or the detector could not be imported"
+  },
+  {
    "field": "state.open_r",
    "reason": "ESTIMATED from prop ticket prop-manual-6129d131a0cd + last closed 4h bar close (risk basis declared_initial_risk); not a venue mark"
   },
@@ -627,6 +610,10 @@
   {
    "field": "regime.cell_entry",
    "reason": "entry meta regime='chop' vol_regime='unknown': not both known"
+  },
+  {
+   "field": "priced_options",
+   "reason": "live_review_outcomes failed: r/work/JTA-Trader/JTA-Trader/scripts/research/live_review_outcomes.py\", line 79, in <module>\n    import pandas as pd  # noqa: E402\n    ^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'pandas'"
   },
   {
    "field": "context.funding",
@@ -643,147 +630,27 @@
  ],
  "order_package_id": "pkg-1ab6390a905548c1",
  "packet_health": {
-  "defects": [],
-  "status": "ok"
- },
- "packet_version": 3,
- "priced_options": {
-  "biases": [
-   "stop fills at the stop price (a gap fills at the open): flatters every tighten, so the real cost of tightening is, if anything, larger",
-   "the original trail path is not recorded: on the recorded exit bar a touched tightened stop is taken as hit (SL-first)",
-   "live peak_r is a lower bound on true MFE",
-   "one leg, one window, i.i.d. trades; parameter selection on the window is not undone"
-  ],
-  "candles": "/home/ubuntu/ict-trading-bot/comms/research/RQ-20261017-003/39011789606/candles/SOLUSDT_4h_1102d.csv",
-  "condition_used": {
-   "asked": "state",
-   "bars_held": 0,
-   "mfe_floor_r": -0.325,
-   "n_comparable": 68,
-   "n_per_cell": {
-    "close": 68,
-    "hold": 68,
-    "tighten": 68
-   },
-   "open_r": -0.325,
-   "used": "peak"
-  },
-  "corpus": "comms/strategy_evidence/runs/2026-11-13-closed/trend_donchian_sol_4h__trades.jsonl",
-  "corpus_source": "evidence_source_run",
-  "corpus_trades": 115,
-  "n_floor": 20,
-  "options": [
+  "defects": [
    {
-    "action": "hold",
-    "mean_r": 0.1751,
-    "n": 68,
-    "n_floor": 20,
-    "p05_r": -1.0821,
-    "p_giveback_gt_half": 0.6912,
-    "sd_r": 1.903,
-    "state": "measured",
-    "worst_r": -1.1312
-   },
-   {
-    "action": "tighten",
-    "ev_cost_r": 0.1698,
-    "ev_cost_se_r": 0.2288,
-    "mean_r": 0.0054,
-    "n": 68,
-    "n_floor": 20,
-    "p05_r": -0.9241,
-    "p_giveback_gt_half": 0.5882,
-    "sd_r": 0.8437,
-    "spec": "atr:1.0",
-    "state": "measured",
-    "stop_at_r_now": -0.9917,
-    "within_auto_bound": true,
-    "within_shadow_bound": true,
-    "worst_case_gain_r": 0.0662,
-    "worst_r": -1.065
-   },
-   {
-    "action": "tighten",
-    "ev_cost_r": null,
-    "ev_cost_se_r": null,
-    "mean_r": null,
-    "n": 68,
-    "p05_r": null,
-    "p_giveback_gt_half": null,
-    "reason": "stop_level_not_above_current_stop",
-    "sd_r": null,
-    "spec": "atr:1.5",
-    "state": "invalid_level",
-    "stop_at_r_now": -1.325,
-    "within_auto_bound": null,
-    "within_shadow_bound": null,
-    "worst_case_gain_r": null,
-    "worst_r": null
-   },
-   {
-    "action": "tighten",
-    "ev_cost_r": null,
-    "ev_cost_se_r": null,
-    "mean_r": null,
-    "n": 68,
-    "p05_r": null,
-    "p_giveback_gt_half": null,
-    "reason": "stop_level_not_above_current_stop",
-    "sd_r": null,
-    "spec": "atr:2.0",
-    "state": "invalid_level",
-    "stop_at_r_now": -1.6583,
-    "within_auto_bound": null,
-    "within_shadow_bound": null,
-    "worst_case_gain_r": null,
-    "worst_r": null
-   },
-   {
-    "action": "close",
-    "ev_cost_r": 0.5463,
-    "ev_cost_se_r": 0.2312,
-    "mean_r": -0.3711,
-    "n": 68,
-    "n_floor": 20,
-    "p05_r": -0.3964,
-    "p_giveback_gt_half": 1.0,
-    "sd_r": 0.0152,
-    "spec": "close",
-    "state": "measured",
-    "within_auto_bound": false,
-    "within_shadow_bound": false,
-    "worst_case_gain_r": 0.7069,
-    "worst_r": -0.4243
+    "count": 1,
+    "denominator": 1,
+    "field": "priced_options",
+    "reason": "could_not_price"
    }
   ],
-  "population": {
-   "beyond_bars_slack": 0,
-   "comparable": 68,
-   "corpus_trades": 115,
-   "mfe_replay_mismatch": 0,
-   "never_reached_peak": 0,
-   "no_candles": 0,
-   "no_pullback_after_peak": 0,
-   "side_excluded": 47,
-   "side_filter": "long",
-   "symbol_excluded": 0,
-   "symbol_filter": null,
-   "symbols": [
-    "SOLUSDT"
-   ]
-  },
-  "read_state": "measured",
-  "source": "comms/live_review/tables/LR-20261201T0804Z-pkg-1ab6390a905548c1.json"
+  "status": "degraded"
  },
- "priced_options_state": "priced",
+ "packet_version": 3,
+ "priced_options": null,
+ "priced_options_state": "could_not_price",
  "regime": {
-  "adx_now": 14.6318,
+  "adx_now": null,
   "atr_now_over_entry": 1.0162,
   "cell_entry": null,
   "cell_now": null,
   "timeframe": "4h",
   "timeframe_source": "meta",
-  "trend_now": "chop"
+  "trend_now": null
  },
  "review_id": "LR-20261201T0804Z-pkg-1ab6390a905548c1",
  "state": {
