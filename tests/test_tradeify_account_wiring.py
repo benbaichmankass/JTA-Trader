@@ -67,7 +67,8 @@ def test_one_net_position_per_symbol_so_our_own_legs_cannot_hedge():
     Was test_one_leg_per_symbol_so_our_own_legs_cannot_hedge (one leg per symbol), superseded by that decision."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("ssa", REPO / "scripts" / "ci" / "check_same_symbol_allocation.py")
-    ssa = importlib.util.module_from_spec(spec); spec.loader.exec_module(ssa)
+    ssa = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ssa)
     for acct in ("tradeify_1", "velotrade_1", "breakout_2"):
         assert acct not in ssa.SLICE_SUPPORT_ACCOUNTS, acct          # one net position per symbol
         assert str(ACCOUNTS[acct].get("position_model") or "").lower() != "slices", acct
