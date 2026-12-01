@@ -266,6 +266,25 @@ if [ "$(git config --bool core.sparseCheckout 2>/dev/null || echo false)" = "tru
 fi
 # <<< VM-SPARSE-SYNC end
 
+# >>> VM-CONFIG-OVERLAY (operator 2026-12-01, chat to Manager Session 2026-12-01a, verbatim: "When I tell you to do a
+# configuration change, there should be a short 5 to 10 minutes ... There should be no code, and I never want to hear
+# about another PR push and CI checks for a configuration change"). Config VALUES live on the VM: a file at
+# ${OVERLAY_DIR}/config/<path> replaces the repo copy of config/<path> right after the hard reset, every tick, so a
+# VM-side config edit (written through the ops channel `exec`, logged in the VM change ledger) is never undone by this
+# sync. ONLY config/ is overlaid (code always comes from origin/main). The overlay itself restarts nothing: whoever
+# writes it restarts the service that reads it. Remove a file from the overlay to fall back to the repo copy.
+OVERLAY_DIR="${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}"
+if [ -d "${OVERLAY_DIR}/config" ]; then
+    find "${OVERLAY_DIR}/config" -type f | while read -r _ov_src; do
+        _ov_rel="${_ov_src#"${OVERLAY_DIR}"/}"
+        mkdir -p "$(dirname "${REPO_DIR}/${_ov_rel}")" \
+            && cp -p "${_ov_src}" "${REPO_DIR}/${_ov_rel}" \
+            && echo ">>> [overlay] applied ${_ov_rel}" \
+            || echo ">>> WARNING: [overlay] could not apply ${_ov_rel} — the repo copy stays this tick."
+    done
+fi
+# <<< VM-CONFIG-OVERLAY end
+
 POST_SYNC_HEAD=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
 echo ">>> Post-sync HEAD: ${POST_SYNC_HEAD}"
 

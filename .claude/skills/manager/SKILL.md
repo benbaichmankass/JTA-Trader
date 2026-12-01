@@ -151,6 +151,28 @@ How the manager orders work, whatever the lane count:
 | 4 | `list_pull_requests(state="open")`; landing intent `.github/pr-landing/<slug>.json`; Tier-2/3 call `python3 scripts/ops/mandate_resolver.py` (FIRE / REFUSE / NEEDS_DATA) |
 | 5 | `list_sessions` → `lane_reconcile.py --sweep` → `archive_session(<id>)` → `checklist.py archive-lane <ROW>` |
 
+## Config changes go direct on the VM — never a PR (operator, 2026-12-01, binding) — gates this adds or changes: none
+
+Operator, 2026-12-01 ~12:20Z, verbatim: *"When I tell you to do a configuration change, there should be a short 5 to 10
+minutes, probably less. It's just changing a configuration. There should be no code, and I never want to hear about
+another PR push and CI checks for a configuration change where there's no change to the actual trading code."* And:
+*"PRs are for code changes, they're not for configuration changes, they're not for communications."* This REVERSES the
+11-05 "Config path = Keep via git" choice for config VALUES. (Incident: the 12-01 prop-roster change took ~3.5 h as
+PR #30789 — refused guard edits, two out-of-auto windows, 18 test pins — and was then done in 35 s by ops job
+OPS-20261201T121819Z-exec-49cf0f.)
+
+**Recipe (5 minutes):** one ops-channel `exec` job (`POST https://ict-bot.duckdns.org/api/bot/ops/actions`, action
+`exec`, `operator_quote` = the operator's words, `change.touched` listed) that:
+1. writes the new file to `/home/ubuntu/ict-runtime-config/overlay/config/<same path as in the repo>` — the
+   VM-CONFIG-OVERLAY step in `scripts/deploy_pull_restart.sh` copies it over the repo copy after every git-sync reset,
+   so it is never undone (accounts.yaml may also use `ACCOUNTS_YAML_PATH` in `.env`, set 12-01);
+2. copies it into the live tree at once (`cp` to `/home/ubuntu/ict-trading-bot/config/<path>`);
+3. restarts the service(s) that read it (`sudo -n systemctl restart ict-trader-live.service ict-web-api.service`);
+4. then verify the post-state (`/api/bot/config`, positions with SL/TP) and tell the operator. The VM change ledger
+   records it; folding the value back into the repo is optional housekeeping, never a precondition.
+The two execution gates and the tier rules are unchanged (a Tier-3 value still needs the operator's OK; the OK goes in
+`operator_quote`, not in a PR). Code changes still go through PRs.
+
 ## Standing alert subscriptions (operator, 2026-10-13, binding)
 
 Recipes (the exact `create_session` arguments, marker fields and receipts per wake kind): [`manager-runbooks.md`](../../../docs/plans/manager-runbooks.md) § A.
