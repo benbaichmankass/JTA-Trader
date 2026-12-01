@@ -1,0 +1,26 @@
+{
+  "kind": "allocation_weights",
+  "covers": [
+    {
+      "account": "breakout_2",
+      "symbol": "SOLUSDT"
+    }
+  ],
+  "legs": [
+    "ict_scalp_sol_15m",
+    "trend_donchian_sol_prop"
+  ],
+  "weights": {
+    "ict_scalp_sol_15m": 0.375553,
+    "trend_donchian_sol_prop": 0.624447
+  },
+  "inputs": [
+    "src/runtime/allocator_ev.py backtest_input (c_bt = 0.5 + expectancy_r_oos, comms/strategy_evidence/<leg>.json, coverage_state measured) -> compute_conviction -> allocation_weights (score_i / sum score)"
+  ],
+  "recorded_at": "2026-12-01",
+  "basis": "Same method as xrpusdt-bybit_2-bybit_portfolio.json: the allocator's score blend over the only factor available offline, c_bt. ict_scalp_sol_15m c_bt 0.3564 (expectancy_r_oos -0.1436, evidence generated 2026-10-28T18:23:53.118871+00:00); trend_donchian_sol_prop c_bt 0.5926 (expectancy_r_oos 0.0926, evidence generated 2026-11-12T10:48:57.255842+00:00). weights = score / sum (0.9490).",
+  "population": "OOS per comms/strategy_evidence/<leg>.json for each leg named above.",
+  "not_in_basis": "c_strat, c_setup, c_wr, c_reg, c_live are runtime-only; not read, not invented.",
+  "applies_to_runtime": "no. This is the record same-symbol-allocation-guard reads. These SOL legs reached the prop rosters with PROP-SAME-AS-BYBIT2 (operator 2026-12-01 ~08:45-08:50Z: \"Basically everything that's trading on by bit 2 needs to be trading on the prop accounts.\"). Live election on these accounts is unchanged (src/runtime/intents.py).",
+  "supersede_with": "slice support for these prop accounts, or the post-reset prop threshold redesign."
+}
