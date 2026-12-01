@@ -79,8 +79,8 @@
      "n": 162
     },
     "invalidation_first": {
-     "brier": 0.1512,
-     "n": 167
+     "brier": 0.1515,
+     "n": 168
     },
     "target_first": {
      "brier": 0.3312,
@@ -106,10 +106,10 @@
     },
     {
      "mean_p": 0.4535,
-     "n": 288,
+     "n": 289,
      "p_hi": 0.6,
      "p_lo": 0.4,
-     "target_first_rate": 0.3854
+     "target_first_rate": 0.3841
     },
     {
      "mean_p": 0.6036,
@@ -128,24 +128,24 @@
    ],
    "classes": {
     "expired": 162,
-    "invalidation_first": 167,
+    "invalidation_first": 168,
     "no_data": 14,
-    "pending": 0,
+    "pending": 1,
     "target_first": 173,
     "tie_unresolved": 0
    },
    "direction_hit_rate": {
-    "n": 486,
-    "rate": 0.4918
+    "n": 487,
+    "rate": 0.4908
    },
-   "n": 516,
-   "n_graded": 502,
-   "n_packages": 193,
-   "n_scored_with_p": 502,
+   "n": 518,
+   "n_graded": 503,
+   "n_packages": 195,
+   "n_scored_with_p": 503,
    "unresolved_ties": 0
   }
  },
- "computed_at": "2026-12-01T00:40:59Z",
+ "computed_at": "2026-12-01T02:24:33Z",
  "inventory": {
   "desk_entry": {
    "no_trade_without_forecast": 222,
@@ -153,12 +153,20 @@
    "with_forecast": 32
   },
   "live_review": {
-   "records": 914,
-   "with_forecast": 516
+   "records": 916,
+   "with_forecast": 518
   },
   "ml_prediction_logs": "none found carrying target/invalidation/horizon (grep invalidation_px|target_px over *.py, *.jsonl, *.yaml outside docs/tests: only the review, desk and ML-family readers)"
  },
- "pending": [],
+ "pending": [
+  {
+   "fid": "LR-20261201T0204Z-pkg-3ff644dfedbc4551",
+   "horizon_end": "2026-12-01T10:07:58Z",
+   "source": "live_review",
+   "symbol": "ADAUSDT",
+   "time_remaining_s": 27804
+  }
+ ],
  "pooled": {
   "brier_by_class": {
    "expired": {
@@ -166,8 +174,8 @@
     "n": 177
    },
    "invalidation_first": {
-    "brier": 0.1506,
-    "n": 173
+    "brier": 0.1509,
+    "n": 174
    },
    "target_first": {
     "brier": 0.3326,
@@ -193,10 +201,10 @@
    },
    {
     "mean_p": 0.4516,
-    "n": 304,
+    "n": 305,
     "p_hi": 0.6,
     "p_lo": 0.4,
-    "target_first_rate": 0.3849
+    "target_first_rate": 0.3836
    },
    {
     "mean_p": 0.6036,
@@ -215,23 +223,23 @@
   ],
   "classes": {
    "expired": 177,
-   "invalidation_first": 173,
+   "invalidation_first": 174,
    "no_data": 14,
-   "pending": 0,
+   "pending": 1,
    "target_first": 184,
    "tie_unresolved": 0
   },
   "direction_hit_rate": {
-   "n": 516,
-   "rate": 0.4981
+   "n": 517,
+   "rate": 0.4971
   },
-  "n": 548,
-  "n_graded": 534,
-  "n_packages": 193,
-  "n_scored_with_p": 534,
+  "n": 550,
+  "n_graded": 535,
+  "n_packages": 195,
+  "n_scored_with_p": 535,
   "unresolved_ties": 0
  },
- "population": "548 forecasts: live_review=516, desk_entry=32 (every record carrying target+invalidation+horizon+probability)",
+ "population": "550 forecasts: live_review=518, desk_entry=32 (every record carrying target+invalidation+horizon+probability)",
  "read_state": {
   "candles": "live /api/bot/candles (tf + 1m)",
   "desk": {
@@ -241,9 +249,9 @@
   },
   "ledger": "comms/desk/forecast_ledger.jsonl",
   "live_review": {
-   "main_reviews": 866,
-   "rows_branch": 572,
-   "union": 914
+   "main_reviews": 868,
+   "rows_branch": 574,
+   "union": 916
   },
   "null_means": "could-not-look (no_data / tie_unresolved), never 0",
   "packages_read": 1000
