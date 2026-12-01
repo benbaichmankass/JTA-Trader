@@ -172,6 +172,10 @@ OPS-20261201T121819Z-exec-49cf0f.)
    records it; folding the value back into the repo is optional housekeeping, never a precondition.
 The two execution gates and the tier rules are unchanged (a Tier-3 value still needs the operator's OK; the OK goes in
 `operator_quote`, not in a PR). Code changes still go through PRs.
+**General rule (operator, 2026-12-01): PRs are for CODE changes only.** Config values, communications, receipts,
+records and other non-code changes each take their own direct path (config: this recipe; trade actions:
+`directed_action.py` / the ops channel; messages: send-ping / send_message), never the code PR queue and its CI.
+Before opening any PR, ask "is this a code change?" If not, find or use the direct path first.
 
 ## Standing alert subscriptions (operator, 2026-10-13, binding)
 
