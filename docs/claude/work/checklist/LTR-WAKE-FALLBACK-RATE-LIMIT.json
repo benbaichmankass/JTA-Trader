@@ -1,0 +1,23 @@
+{
+  "id": "LTR-WAKE-FALLBACK-RATE-LIMIT",
+  "title": "live-review-wake fallback fails on GitHub installation rate limit (paginates all 2,343 ops-flags comments each run)",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": "claude-sonnet-5-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 2,
+  "ceiling_usd": 5,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-02",
+  "note": "MEASURED 2026-12-01 03:40Z (Manager 30e): live-review-wake.yml runs 46561842821 (02:32Z), 46567373371 (03:17Z), 46569265146 (03:32Z) failed: 'gh api --paginate failed after 4 tries: API rate limit exceeded for installation' then '::error::cannot read ops-flags PR #17895 comments: dedupe unknown, not posting' (fails closed, correct). Cause: the dedupe read paginates the whole ops-flags thread (2,343 comments = ~24 pages) every 15 min, sharing the installation budget with every other workflow. Impact so far: limited, the VM poster is primary and real-money ltr-wake markers kept arriving (e.g. 02:04Z), but the fallback is blind while the limit is spent. Fix: dedupe with a bounded read (since= the last N hours, or per_page=100 newest pages only via the marker id), or a dedupe ledger file instead of re-reading the thread; consider rotating ops-flags to a fresh PR. After the 12-02 reset. [2026-12-01 08:15Z am:OPS, appended at Manager 12-01a's request; NOT verified by 12-01a or am:OPS, no investigation; bare minimum] NEW EVIDENCE, likely a second defect of the fallback path: for the 08:00Z slot the VM wake (comment 7304946344, packets at 01c5768e8d83) AND the GitHub-backup wake (comment 7304949150, packets at aa3238c49282) BOTH posted, using the SAME review_id LR-20261201T0804Z-pkg-1ab6390a905548c1 with different packet_shas (VM 34250f99.. health ok; backup d6101af8.. health degraded, could_not_price). The reviewer found the committed file's bytes did NOT match the VM marker's packet_sha and read health degraded, so the backup's packet appears to have OVERWRITTEN the VM's packet on live-review/rows. Also at 06:47Z the backup failed on the installation rate limit (run 46593153237).",
+  "phase": null,
+  "updated_at": "2026-12-01T08:14:08Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

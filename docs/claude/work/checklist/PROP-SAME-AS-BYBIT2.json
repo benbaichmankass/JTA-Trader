@@ -1,0 +1,23 @@
+{
+  "id": "PROP-SAME-AS-BYBIT2",
+  "title": "Prop rosters = bybit_2 roster (incl. claude_desk_macro); prop-roster-gate suspended until post-reset RR/confidence thresholds",
+  "state": "in_flight",
+  "owner": "lane PROP-SAME-AS-BYBIT2",
+  "lane": "PROP-SAME-AS-BYBIT2",
+  "model": null,
+  "tier": 3,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "operator config directive 2026-12-01; no milestone",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-03",
+  "note": "OPERATOR 2026-12-01 ~08:50Z verbatim: \"Basically everything that's trading on by bit 2 needs to be trading on the prop accounts.\" Popup ~08:55Z: \"We're just spending this ruin [suspending this rule]. Definitely it's going to be replaced with the thresholds.\" tradeify_1: \"Leave dry_run for now\". Lane PR: rosters + macro prompt tradability step. OPEN: the guard warn-only edit (scripts/ci/check_prop_roster_gate.py) was refused by the lane session permission classifier; manager to land it with the OPERATING-PLAN/CLAUDE.md doctrine edits. Venue: velotrade_1 fills ETH/SOL (XRP mapped+lots measured but not in enabled_venue_symbols); tradeify_1 ETH/SOL/XRP (dry); breakout_2 phone ETH/SOL only and is breached/ON ICE since 11-12. ADA/BTC/equities: no prop path. Close = rosters observed on /api/bot/config + a prop ticket from a new leg. Time correction (manager 12-01a): the operator message and the popup answers were both ~08:45-08:50Z 2026-12-01 (not ~08:50Z / ~08:55Z). 12:20Z: OBSERVED by lane -- GET /api/bot/config shows breakout_2 = bybit_2's 7 legs; velotrade_1 and tradeify_1 = those 7 + trend_donchian_sol_4h. Applied via the VM-side override (ops job OPS-20261201T121819Z-exec-49cf0f, ACCOUNTS_YAML_PATH), NOT via merge: PR #30789 (head f2a8d37) stays OPEN as the fold-back record, auto-merge disarmed by the manager. OPEN: fold back to main, i.e. merge #30789 and remove the VM override so main == live. Main also has 2 pre-existing pytest reds (test_lake_mirror, sprint015 test_sample_data). Lane stood down on manager order.",
+  "phase": null,
+  "queue_pos": 1000000.5,
+  "updated_at": "2026-12-01T13:13:21Z",
+  "updated_by": "operator-spa"
+}

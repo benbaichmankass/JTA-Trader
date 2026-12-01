@@ -1,0 +1,23 @@
+{
+  "id": "MIRROR-ORPHAN-CHECK-AFFORDABILITY-SUPERSET",
+  "title": "mirror-orphan-watch flags ORPHAN alpaca_live->alpaca_portfolio GLD long 48 when live's twin was refused for AFFORDABILITY (sized_qty=0, balance 193.80); checker only knows side_filter_superset",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "checker false-positive class, no roadmap milestone",
+  "priority_rank": 4,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-03",
+  "note": "[2026-12-01 am:OPS, requested by Manager 12-01a; filed per bare-minimum: no code, no acknowledge entry now] EVIDENCE (journalctl ict-trader-live 14:31Z 11-30): claude_desk_macro GLD long (macro brief DMB-20261129T2100Z T4, approved) dispatched eligible_accounts=2: 'sizing_refused: account=alpaca_live strategy=claude_desk_macro symbol=GLD reason=risk_refused: sized_qty=0 with balance=193.80 available_usd=31.10'; then 'mirror independent: alpaca_portfolio dispatching claude_desk_macro/GLD on its own sizing -- mirror_independent:alpaca_live_not_placed:risk_refused'; alpaca_portfolio placed 48 sh (trade 8760, pkg-524c30daee0d4949). Live read 06:10Z: alpaca_live holds only TLT 1, no GLD. So the orphan is the DECLARED Alpaca superset path (operator 2026-11-01: mirror carries symbols live cannot yet trade), here for AFFORDABILITY (a ~$194 live account cannot buy 1 GLD share at ~$331), NOT a roster/mirror defect. DEFECT IS IN THE CHECKER: scripts/ops/check_mirror_orphans.py recognises only verdict side_filter_superset (dry_cause side_filter:*); it needs an affordability-superset verdict (live twin refused risk_refused sized_qty=0 / mirror_independent:alpaca_live_not_placed). Run 46587648420 (06:04Z) red on this; previous 7 runs green. NOTE for the manager (not a defect): the real-money T4 GLD the operator approved did NOT place on alpaca_live (unaffordable); only the paper mirror holds it. Closes when the checker grades this case as superset and the next scheduled run is green. NOT verified: whether other symbols hit the same path.",
+  "phase": "build",
+  "updated_at": "2026-12-01T06:11:20Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

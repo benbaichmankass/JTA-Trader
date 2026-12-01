@@ -1,0 +1,22 @@
+{
+  "id": "DESK-PAPER-TWIN-LOST-ON-HELD-SYMBOL",
+  "title": "Desk paper twin of a macro trade is consumed with zero accounts when claude_desk already holds the symbol on bybit_1 (strategy_monocle exclusive hold)",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "found by lane MACRO-APPROVED-ROUTED-TO-DEMO; manager maps",
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-07",
+  "note": "MEASURED 2026-11-30 (ict-trader-live journal). Paper rows DMB-20261129T1320Z/T2 (14:54:09Z), DMB-20261129T2100Z/T2 (15:10:07Z) and DMB-20261130T1322Z/T3 (15:11:07Z) touched and minted claude_desk packages (pkg-a76596dd, pkg-f5c9c8e8, pkg-026552ff). Each logged 'strategy_monocle: narrowing dispatch ... held by {bybit_1: pkg-e9983a4846504cb6} ... dispatching to [alpaca_paper, ib_paper]'; neither account can trade BTC, so EMPTY SIZING MAP and multi_account_results []. The package is still minted, so cd.consumed_decision_ids burns the paper decision. Paper only; it degrades the desk's paper track record (the sample the MD-MACRO-BRIEF-ENTRY mandate needs, >=30 graded trades). Options: (a) the claude_desk builder skips (waits on) a symbol it already holds on its only venue for that class, instead of minting; (b) apply the #30685 re-issue rule to the paper book too. Real money is NOT affected: claude_desk_macro has its own roster, and #30685 re-issues a real-money release refused everywhere.",
+  "phase": null,
+  "updated_at": "2026-11-30T19:50:54Z",
+  "updated_by": "session_01AFoLuNJmnAHzeW7ff3yg3i"
+}

@@ -1,0 +1,28 @@
+{
+  "due_when": {
+    "due_date": "2026-12-02",
+    "kind": "date"
+  },
+  "id": "EXPORT-HOLD-20261130-MACRO-ALLOC-RULE-RESEARCH",
+  "next_action": "check_observation",
+  "observation": {
+    "due_by": "2026-12-02",
+    "how_to_check": "the next export's summary no longer lists MACRO-ALLOC-RULE-RESEARCH as held",
+    "what": "MACRO-ALLOC-RULE-RESEARCH lands in the work-store export"
+  },
+  "origin": {
+    "by": "work-export",
+    "kind": "audit",
+    "ref": "scripts/ops/work.py export --to-files https://github.com/benbaichmankass/JTA-Trader/actions/runs/46458317089; held item MACRO-ALLOC-RULE-RESEARCH",
+    "rerun": "python3 scripts/ops/work.py export --to-files  # re-checks every held row; it lands once the guard row check passes"
+  },
+  "owner": "manager",
+  "roadmap": [
+    "unmapped"
+  ],
+  "severity": null,
+  "state": "queued",
+  "terminal_reason": null,
+  "tier": null,
+  "what": "EXPORT HELD BACK [MACRO-ALLOC-RULE-RESEARCH] held back from the work-store export of 2026-11-30: the store pipeline record fails the guard row check -- new pipeline item MACRO-ALLOC-RULE-RESEARCH (docs/claude/work/pipeline/20261130T161227414740Z-export-MACRO-ALLOC-RULE-RESEARCH.json) is a check_observation with no definition of done: add due_when.soak or a SOAKS.json contract (something that ACCRUES), or `observation: {what, how_to_check, due_by}` (a one-shot check)."
+}

@@ -1,0 +1,24 @@
+{
+  "id": "GITLEAKS-MACRO-EVENT-KEY-FALSE-POSITIVES",
+  "title": "gitleaks-history-weekly: 238 new generic-api-key false positives from macro-desk 'key': 'evt-...' event keys; allowlist them so the weekly security scan is readable again",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": "claude-sonnet-5-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 45,
+  "ceiling_usd": 4,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-07",
+  "note": "2026-11-30 17:10Z (30d) MEASURED: alert 17:07Z [RUN failure] gitleaks-history-weekly, run 46467816357 (schedule, main): 252 findings, all rule generic-api-key; previous run 45211501436 (11-23): 14. The new findings sit in comms/desk/macro/*.json, comms/desk/macro/packets/analysis-*.json and docs/research/desk-macro-samples/2026-11-26/* (macro desk, first committed 11-26). Sampled 3 lines of comms/desk/macro/2026-11-30.json (326/406/438): '\"event_key\": \"US_FOMC_2026-12-09\"', '\"key\": \"evt-continuing-jobless-claims-2026-12-03-us\"', '\"key\": \"evt-initial-jobless-claims-2026-12-03-us\"' = event identifiers, not secrets (false positives; sample 3/238, not every line read). The workflow has failed every week since at least 11-02 (5/5 runs), so it already carried the older 14 (incl. docs/claude/work/checklist/SEC-HOST-CHANGES-1112.json). Fix (after the reset, no new builds now): add a .gitleaks.toml allowlist for the evt-/event_key shape (or the macro brief paths) and re-triage the residual 14 so the scan can go green; a green weekly scan is the closing observation. Not a live-money issue; no secret found.",
+  "phase": null,
+  "updated_at": "2026-11-30T17:10:37Z",
+  "updated_by": "session_01AFoLuLFToSontp1odcp4oB",
+  "week_lane": "throttle"
+}

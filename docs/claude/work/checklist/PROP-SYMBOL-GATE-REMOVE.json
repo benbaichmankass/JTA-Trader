@@ -1,0 +1,23 @@
+{
+  "id": "PROP-SYMBOL-GATE-REMOVE",
+  "title": "Remove the per-account prop symbol gate (executor.enabled_venue_symbols): derive the tradable set from roster symbols intersected with the venue symbol map/lots",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 3,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "operator rule: accounts have no symbol lists (2026-11-04) applied to the prop executor",
+  "priority_rank": 3,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-03",
+  "note": "[2026-12-01 12:53Z am:OPS, filed at Manager 12-01a's request; operator words and facts as relayed, NOT verified by am:OPS, no investigation] FOR AFTER THE 12-02 18:00Z RESET, near the top of the post-reset list. OPERATOR ~12:50Z 12-01 verbatim: \"accounts are not supposed to have symbol lists. They are enabled, and they trade whatever strategies on their roster tell them to trade ... There should be no gate regarding what symbols it's allowed to trade or not, because that's not a relevant gate, and I never asked for it.\" THE GATE (per the manager): config/prop_platforms.yaml executor.enabled_venue_symbols (+ PROP_EXECUTOR_SYMBOLS_* env), enforced in src/prop/prop_executor.py (~L1355, ~L1733) and src/prop/prop_trail.py (~L521). FIX IN CODE: derive the tradable set from the account roster's symbols INTERSECT the venue's symbol map/lots; delete the per-account list. No new gate. INTERIM (done 12:50Z via ops job OPS-20261201T125029Z-exec-56adb0, VM overlay, no PR): velotrade_1 list = every venue symbol with measured lots [ETHUSD, SOLUSD, XRPUSD, BTCUSD]; tradeify_1 already [ETHUSD, SOLUSD, XRPUSD]; breakout_2 phone path ETH/SOL only (venue map). ALSO: the operator's 12:20Z rule is now in the manager SKILL (#30803 merged): config changes go direct on the VM via the ops exec + overlay, never a PR. Tier is set to 3 because it edits prop executor code on real-money accounts (Tier-3 path; the manager may re-tier).",
+  "phase": "build",
+  "updated_at": "2026-12-01T12:50:54Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

@@ -1,0 +1,27 @@
+{
+  "due_when": {
+    "due_date": "2026-12-03",
+    "kind": "date"
+  },
+  "id": "PI-20261130-LPRIMARY-0002",
+  "next_action": "check_observation",
+  "observation": {
+    "due_by": "2026-12-03",
+    "how_to_check": "python3 scripts/research/queue_replenish.py --authoring-queue | grep -c 'P8-Q[568]'  # 0 when closed",
+    "what": "queue_replenish --authoring-queue no longer lists P8-Q5-features, P8-Q8-horizon, P8-Q6-pool"
+  },
+  "origin": {
+    "by": "ml-primary",
+    "kind": "audit",
+    "ref": "Manager 30e 2026-11-30 22:50Z; research/programmes/08-ALPACA-LIVE-BOOK.yaml; research/queue/RQ-20261118-f7c1-03.yaml, -04.yaml",
+    "rerun": "python3 scripts/research/queue_replenish.py --authoring-queue | python3 -c \"import sys,json;print([x['node'] for x in json.load(sys.stdin) if x['node'].startswith('P8-Q')])\""
+  },
+  "owner": "ml-primary",
+  "roadmap": [
+    "unmapped"
+  ],
+  "severity": null,
+  "state": "queued",
+  "tier": 1,
+  "what": "[research programme tree] queue_replenish --authoring-queue over-reports 'ready' needs_authoring nodes: P8-Q5-features, P8-Q8-horizon and P8-Q6-pool are already authored and run (RQ-20261118-f7c1-03 features FAIL, f7c1-04 horizon FAIL, RQ-20261129-6602-01 pool), but the programme node carries no unit link, so the node stays 'ready' and the authoring queue (and anyone filling the queue to a target) is misled. 2026-11-30 queue-fill pass: 17 'ready' nodes, 3 verified already done. Fix: record the unit on each node (and make --authoring-queue/--programme-state resolve a node to its unit by the unit's programme_node or related refs); then re-count the authoring queue."
+}

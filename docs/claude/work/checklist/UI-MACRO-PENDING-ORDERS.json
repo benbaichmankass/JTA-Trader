@@ -1,0 +1,24 @@
+{
+  "id": "UI-MACRO-PENDING-ORDERS",
+  "title": "UI: show approved macro-desk trades waiting to execute as pending orders on the Overview page + their own section in the data tables",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": "claude-sonnet-5-5",
+  "tier": 1,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 40,
+  "ceiling_usd": 10,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-07",
+  "note": "2026-11-30 ~16:25Z operator to Manager 30d, verbatim: \"something else to queue up for after the reset for the UI. I want to see like if we have those trades now from the macro desk that are waiting to execute. Then those should also be visible, like pending orders on the overview page, and also have their own section in the. Like in the data tables.\" SCHEDULE: after the Wed 12-02 18:00Z reset (Thursday planning disposes; UI class). Context: approved real-money macro limits rest INSIDE claude_desk (accepted_proposals queue) until price touches, e.g. 11-29 BTC long 58,800 + ETH 1,690 and 11-30 T3 BTC long 59,300 + T4 ETH short 1,700 on bybit_2; known gap: the accepted_proposals queue has no diag/API route (29d note on MACRO-REAL-MONEY-ROUTE), so this needs (1) a read route exposing desk_intake held/accepted macro proposals (symbol, side, limit, SL/TP, accounts, approval quote/time, good_till, state) with read_state; (2) SPA ict-trader-dashboard: Overview pending-orders panel + a data-tables section. Cross-repo: benbaichmankass/ict-trader-dashboard (CORS is load-bearing). Related rows: DESK-CLOSE-REASON-VISIBLE, MACRO-APPROVAL-NO-WITHDRAW-PATH.",
+  "phase": null,
+  "updated_at": "2026-11-30T16:27:30Z",
+  "updated_by": "session_01AFoLuLFToSontp1odcp4oB",
+  "week_lane": "throttle"
+}
