@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-01T05:10:00Z",
- "bar_close": "2026-12-01T05:15:00Z",
- "built_at": "2026-12-01T05:15:55Z",
+ "bar": "2026-12-01T05:15:00Z",
+ "bar_close": "2026-12-01T05:20:00Z",
+ "built_at": "2026-12-01T05:21:08Z",
  "closed": false,
  "order_package_id": "pkg-e9983a4846504cb6",
  "packet": {
@@ -9,24 +9,16 @@
    {
     "account_class": "paper",
     "account_id": "bybit_1",
-    "apply_paths": [
-     "close",
-     "move_tp",
-     "reduce",
-     "tighten",
-     "widen_sl"
-    ],
-    "evidence": "bybit_orders: SL 57500.0 / TP 65000.0, position True, matched by order_id, 2 sibling package(s) on BTCUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "evidence": "bybit_1 bybit_orders read_state=timed_out",
     "mechanics": {
      "by_design": null,
      "evidence": "bybit_1: BTCUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-539dc74a6fce4161, pkg-ba1ffcf8ed9b498e); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     },
-    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "would_apply"
+    "read_if_amend": "unknown"
    }
   ],
   "assembled_by": "generator scripts/ops/live_review_packet.py",
@@ -125,13 +117,13 @@
      "SOLUSDT",
      "long",
      "trend_donchian_sol_prop",
-     -0.0612
+     -0.0141
     ],
     [
      "ADAUSDT",
      "long",
      "ml_entry",
-     0.846
+     0.974
     ],
     [
      "USO",
@@ -143,7 +135,7 @@
      "SOLUSDT",
      "long",
      "trend_donchian_sol",
-     -0.0612
+     -0.0141
     ],
     [
      "SPY",
@@ -167,7 +159,7 @@
      "BTCUSDT",
      "long",
      "trend_donchian_1h",
-     0.182
+     0.243
     ],
     [
      "ETHUSDT",
@@ -191,7 +183,7 @@
      "AVAXUSDT",
      "long",
      "ict_scalp_avax_5m",
-     0.428
+     0.392
     ],
     [
      "TLT",
@@ -221,7 +213,7 @@
      "ETHUSDT",
      "long",
      "ml_entry",
-     -0.184
+     -0.118
     ],
     [
      "GLD",
@@ -233,7 +225,7 @@
      "ETHUSDT",
      "long",
      "trend_donchian_eth",
-     0.327
+     0.388
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -585,19 +577,19 @@
    "head": "7c9f6cc83c",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-01T05:16:05Z",
+  "info_cutoff_at": "2026-12-01T05:21:36Z",
   "leg": "claude_desk",
   "mechanics": {
-   "evidence": "bybit_1: BTCUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-539dc74a6fce4161, pkg-ba1ffcf8ed9b498e); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+   "evidence": "bybit_1: BTCUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-539dc74a6fce4161, pkg-ba1ffcf8ed9b498e); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; 1 account(s) could not be read",
    "per_account": {
     "bybit_1": {
      "by_design": null,
      "evidence": "bybit_1: BTCUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-539dc74a6fce4161, pkg-ba1ffcf8ed9b498e); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     }
    },
-   "verdict": "match"
+   "verdict": "could_not_look"
   },
   "missing_inputs": [
    {
@@ -645,11 +637,17 @@
     {
      "count": 1,
      "denominator": 1,
+     "field": "mechanics",
+     "reason": "venue_read_unreachable"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
      "field": "state.open_r",
      "reason": "context_null:state.open_r"
     }
    ],
-   "status": "degraded"
+   "status": "could_not_look"
   },
   "packet_version": 3,
   "priced_options": null,
@@ -663,25 +661,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261201T0515Z-pkg-e9983a4846504cb6",
+  "review_id": "LR-20261201T0521Z-pkg-e9983a4846504cb6",
   "short_hold": {
-   "atr": 102.70714285714295,
-   "bar": "2026-12-01T05:10:00Z",
-   "bar_close": "2026-12-01T05:15:00Z",
+   "atr": 112.12142857142888,
+   "bar": "2026-12-01T05:15:00Z",
+   "bar_close": "2026-12-01T05:20:00Z",
    "entry": 60497.5,
-   "mark": 60541.7,
-   "minutes_held": 5197.4,
-   "open_r_at_mark": 0.0147,
+   "mark": 60692.4,
+   "minutes_held": 5202.6,
+   "open_r_at_mark": 0.065,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 60389.5,
-     "high": 60520.8,
-     "low": 60382.2,
-     "open": 60514.9,
-     "t": "2026-12-01T04:15:00Z"
-    },
     {
      "close": 60355.0,
      "high": 60410.0,
@@ -758,6 +749,13 @@
      "low": 60474.0,
      "open": 60500.0,
      "t": "2026-12-01T05:10:00Z"
+    },
+    {
+     "close": 60692.4,
+     "high": 60750.7,
+     "low": 60541.7,
+     "open": 60541.7,
+     "t": "2026-12-01T05:15:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -783,25 +781,18 @@
    }
   ]
  },
- "packet_sha": "1244ff673ee8ace11a3171f4630f50b80a9caca7d08520dadc2be17e672dfac0",
+ "packet_sha": "a83ea3577b928d99df04b1a6210611d642dc3420b811d79785a8189aad37c572",
  "short_hold": {
-  "atr": 102.70714285714295,
-  "bar": "2026-12-01T05:10:00Z",
-  "bar_close": "2026-12-01T05:15:00Z",
+  "atr": 112.12142857142888,
+  "bar": "2026-12-01T05:15:00Z",
+  "bar_close": "2026-12-01T05:20:00Z",
   "entry": 60497.5,
-  "mark": 60541.7,
-  "minutes_held": 5197.4,
-  "open_r_at_mark": 0.0147,
+  "mark": 60692.4,
+  "minutes_held": 5202.6,
+  "open_r_at_mark": 0.065,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 60389.5,
-    "high": 60520.8,
-    "low": 60382.2,
-    "open": 60514.9,
-    "t": "2026-12-01T04:15:00Z"
-   },
    {
     "close": 60355.0,
     "high": 60410.0,
@@ -878,6 +869,13 @@
     "low": 60474.0,
     "open": 60500.0,
     "t": "2026-12-01T05:10:00Z"
+   },
+   {
+    "close": 60692.4,
+    "high": 60750.7,
+    "low": 60541.7,
+    "open": 60541.7,
+    "t": "2026-12-01T05:15:00Z"
    }
   ],
   "risk_per_unit": null,
