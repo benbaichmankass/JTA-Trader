@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-01T04:00:00Z",
- "bar_close": "2026-12-01T04:05:00Z",
- "built_at": "2026-12-01T04:06:13Z",
+ "bar": "2026-12-01T04:05:00Z",
+ "bar_close": "2026-12-01T04:10:00Z",
+ "built_at": "2026-12-01T04:10:54Z",
  "closed": false,
  "order_package_id": "pkg-e9983a4846504cb6",
  "packet": {
@@ -36,6 +36,11 @@
     "state": "read"
    },
    "correlated_open_packages": [
+    {
+     "direction": "long",
+     "order_package_id": "pkg-1ab6390a905548c1",
+     "symbol": "SOLUSDT"
+    },
     {
      "direction": "long",
      "order_package_id": "pkg-2c79dee9a1544a89",
@@ -118,14 +123,20 @@
     [
      "SOLUSDT",
      "long",
+     "trend_donchian_sol_4h",
+     null
+    ],
+    [
+     "SOLUSDT",
+     "long",
      "trend_donchian_sol_prop",
-     0.137
+     0.0989
     ],
     [
      "ADAUSDT",
      "long",
      "ml_entry",
-     1.1
+     1.15
     ],
     [
      "USO",
@@ -137,7 +148,7 @@
      "SOLUSDT",
      "long",
      "trend_donchian_sol",
-     0.137
+     0.0989
     ],
     [
      "SPY",
@@ -185,13 +196,13 @@
      "MGC",
      "short",
      "mgc_trend_1h",
-     -0.83
+     -0.915
     ],
     [
      "AVAXUSDT",
      "long",
      "ict_scalp_avax_5m",
-     0.702
+     0.593
     ],
     [
      "TLT",
@@ -221,7 +232,7 @@
      "ETHUSDT",
      "long",
      "ml_entry",
-     0.0116
+     0.0085
     ],
     [
      "GLD",
@@ -233,7 +244,7 @@
      "ETHUSDT",
      "long",
      "trend_donchian_eth",
-     0.508
+     0.505
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -585,7 +596,7 @@
    "head": "de001a8345",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-01T04:06:28Z",
+  "info_cutoff_at": "2026-12-01T04:11:10Z",
   "leg": "claude_desk",
   "mechanics": {
    "evidence": "bybit_1: BTCUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-539dc74a6fce4161, pkg-ba1ffcf8ed9b498e); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
@@ -659,25 +670,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261201T0406Z-pkg-e9983a4846504cb6",
+  "review_id": "LR-20261201T0410Z-pkg-e9983a4846504cb6",
   "short_hold": {
-   "atr": 128.8571428571413,
-   "bar": "2026-12-01T04:00:00Z",
-   "bar_close": "2026-12-01T04:05:00Z",
+   "atr": 125.31428571428374,
+   "bar": "2026-12-01T04:05:00Z",
+   "bar_close": "2026-12-01T04:10:00Z",
    "entry": 60497.5,
-   "mark": 60506.9,
-   "minutes_held": 5127.7,
-   "open_r_at_mark": 0.0031,
+   "mark": 60538.4,
+   "minutes_held": 5132.4,
+   "open_r_at_mark": 0.0136,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 60344.0,
-     "high": 60474.5,
-     "low": 60281.3,
-     "open": 60294.5,
-     "t": "2026-12-01T03:05:00Z"
-    },
     {
      "close": 60304.6,
      "high": 60404.1,
@@ -754,6 +758,13 @@
      "low": 60450.5,
      "open": 60544.3,
      "t": "2026-12-01T04:00:00Z"
+    },
+    {
+     "close": 60538.4,
+     "high": 60584.0,
+     "low": 60506.8,
+     "open": 60506.9,
+     "t": "2026-12-01T04:05:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -779,25 +790,18 @@
    }
   ]
  },
- "packet_sha": "8ceae66aea0feb1e4f15b3e2e9eb6016c5bc79389376c7303f1feaf79a527575",
+ "packet_sha": "95fede5389a2b234988ae68fb0306f66da0cf5a5e5d7668d2276f7f413065ee3",
  "short_hold": {
-  "atr": 128.8571428571413,
-  "bar": "2026-12-01T04:00:00Z",
-  "bar_close": "2026-12-01T04:05:00Z",
+  "atr": 125.31428571428374,
+  "bar": "2026-12-01T04:05:00Z",
+  "bar_close": "2026-12-01T04:10:00Z",
   "entry": 60497.5,
-  "mark": 60506.9,
-  "minutes_held": 5127.7,
-  "open_r_at_mark": 0.0031,
+  "mark": 60538.4,
+  "minutes_held": 5132.4,
+  "open_r_at_mark": 0.0136,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 60344.0,
-    "high": 60474.5,
-    "low": 60281.3,
-    "open": 60294.5,
-    "t": "2026-12-01T03:05:00Z"
-   },
    {
     "close": 60304.6,
     "high": 60404.1,
@@ -874,6 +878,13 @@
     "low": 60450.5,
     "open": 60544.3,
     "t": "2026-12-01T04:00:00Z"
+   },
+   {
+    "close": 60538.4,
+    "high": 60584.0,
+    "low": 60506.8,
+    "open": 60506.9,
+    "t": "2026-12-01T04:05:00Z"
    }
   ],
   "risk_per_unit": null,
