@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "as_of": "2026-12-01T15:13:45Z",
+ "as_of": "2026-12-01T17:19:40Z",
  "producer": "scripts/research/research_slo.py",
  "config": "scripts/research/research_slo.yaml",
  "counts": {
@@ -430,7 +430,7 @@
    "evidence": {
     "p50": 0.0,
     "p90": 1.0,
-    "n": 571,
+    "n": 567,
     "ungraded_fresh": 34,
     "basis": "whole days (graded_at is a date); units whose newest result landed in 7 d, newest result -> grading on or after it",
     "read_state": "measured"
@@ -447,7 +447,7 @@
    "evidence": {
     "p50": 0.0,
     "p90": 1.0,
-    "n": 571,
+    "n": 567,
     "ungraded_fresh": 34,
     "basis": "whole days (graded_at is a date); units whose newest result landed in 7 d, newest result -> grading on or after it",
     "read_state": "measured"
@@ -489,14 +489,14 @@
   {
    "slo": "authoring_supply_ratio_7d",
    "state": "ok",
-   "value": 1.11,
+   "value": 1.13,
    "op": ">=",
    "threshold": 1.0,
    "what": "authored (non-generated) units created in 7 d / authored units first-or-re-fired in 7 d",
    "diagnostic": true,
    "evidence": {
     "authored_7d": 385,
-    "consumed_7d": 346,
+    "consumed_7d": 342,
     "authored_since_yesterday": 26,
     "basis": "non-generated units: id date in 7 d / last_dispatched_at in 7 d",
     "read_state": "measured"
@@ -538,22 +538,22 @@
    "evidence": {
     "per_theme": {
      "regime": {
-      "fires": 8,
-      "share": 0.013,
+      "fires": 7,
+      "share": 0.011,
       "weight_share": 0.227,
-      "ratio": 0.06
+      "ratio": 0.05
      },
      "live_strategy": {
-      "fires": 434,
-      "share": 0.705,
+      "fires": 430,
+      "share": 0.704,
       "weight_share": 0.182,
-      "ratio": 3.88
+      "ratio": 3.87
      },
      "ml_health": {
       "fires": 94,
-      "share": 0.153,
+      "share": 0.154,
       "weight_share": 0.136,
-      "ratio": 1.12
+      "ratio": 1.13
      },
      "new_strategy_prop": {
       "fires": 7,
@@ -569,9 +569,9 @@
      },
      "infra": {
       "fires": 70,
-      "share": 0.114,
+      "share": 0.115,
       "weight_share": 0.091,
-      "ratio": 1.25
+      "ratio": 1.26
      },
      "timeframes": {
       "fires": 0,
@@ -580,7 +580,7 @@
       "ratio": 0.0
      }
     },
-    "fires_themed": 616,
+    "fires_themed": 611,
     "fires_untheme_or_unknown": 0,
     "basis": "7 d of utilization `dispatched` ids joined to unit theme vs THEMES.yaml weight share",
     "read_state": "measured"
@@ -615,13 +615,13 @@
   {
    "slo": "dispatcher_age_h",
    "state": "ok",
-   "value": 0.28,
+   "value": 1.03,
    "op": "<=",
    "threshold": 3,
    "what": "hours since the newest dispatcher utilization record on main (one per dispatch cycle that ran; lands ~1 h late)",
    "diagnostic": true,
    "evidence": {
-    "newest": "2026-12-01T14:56:41.968199+00:00",
+    "newest": "2026-12-01T16:17:36.086609+00:00",
     "basis": "newest utilization record generated_at",
     "read_state": "measured"
    }
@@ -629,7 +629,7 @@
   {
    "slo": "collector_age_h",
    "state": "breach",
-   "value": 7.14,
+   "value": 9.24,
    "op": "<=",
    "threshold": 6,
    "what": "hours since the newest commit on main touching research/results/ (a result landed)",
@@ -643,7 +643,7 @@
   {
    "slo": "grader_age_h",
    "state": "ok",
-   "value": 1.52,
+   "value": 3.62,
    "op": "<=",
    "threshold": 14,
    "what": "hours since the last SUCCESSFUL research-queue-grade.yml run (GitHub; could_not_look without a token)",
@@ -657,7 +657,7 @@
   {
    "slo": "research_ops_age_h",
    "state": "breach",
-   "value": 96.06,
+   "value": 98.16,
    "op": "<=",
    "threshold": 26,
    "what": "hours since the newest research-ops pass record (comms/research/ops/*.json finished_at); the pass runs ONCE a day at 14:47Z",
@@ -835,6 +835,25 @@
   },
   {
    "at": "2026-12-01T15:13:45Z",
+   "counts": {
+    "ok": 13,
+    "breach": 7,
+    "could_not_look": 0
+   },
+   "not_ok": [
+    "runnable_floor",
+    "fires_24h",
+    "undispositioned_24h",
+    "theme_share_min_ratio",
+    "blocked_over_age",
+    "collector_age_h",
+    "research_ops_age_h"
+   ],
+   "alert": null,
+   "delivered": null
+  },
+  {
+   "at": "2026-12-01T17:19:40Z",
    "counts": {
     "ok": 13,
     "breach": 7,
