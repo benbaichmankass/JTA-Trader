@@ -38,7 +38,7 @@ each **one marker, one lane, never spawn twice for the same id**; a `could_not_*
   n/denominator, or `none`"** (PACKET-HEALTH, operator 2026-11-05). The wake comment prints `PACKET HEALTH <pkg>: …` from the packet's computed
   `packet_health`; a `degraded` / `could_not_look` line with a report that says `none` is a failed report, so re-ask once. **You file each reported
   defect once** on its one owner (`LTR-GRADER-COVERAGE` pricing, `LTR-PACKET-READ-REACH` venue reads; else a PIPELINE item), never a duplicate and never a new
-  row. Never commit a packet or table yourself from the comment text. `packet_state` `could_not_commit` / `evidence_conflict` → no reviewer;
+  row. **Every reviewer dispatch prompt also asks for the `BOOK FLAGS:` line** (REVIEWER-BRIEF § 2b step 4, operator 2026-12-01); you read it and dispatch a review for a flagged real-money/prop package when warranted (one lane per package, never twice for the same package within its slot). Never commit a packet or table yourself from the comment text. `packet_state` `could_not_commit` / `evidence_conflict` → no reviewer;
   an incident (the VM receipt `ltr_wake_post_receipt` and the poller run name the http code). An `ltr-mirror-refused` comment (a row the
   mirror refused on `packet_sha` or a missing cited file) is an incident: repair the branch file from the generator's bytes, never by hand.
   **Getting the brief to the reviewer** (2026-11-16: the SLV reviewer's bare `git fetch origin main` hung and timed out, so it wrote its row
