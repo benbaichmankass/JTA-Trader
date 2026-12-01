@@ -574,3 +574,6 @@ The operator wants a ping the first time each of these happens, with the result.
 7. A live order confirm or read-back step, and what it showed.
 8. A disconnect followed by a reconnect with nobody at the laptop: times and whether Live came back on its own.
 Do not change any setting, restart NT8, or click anything for these; observe and report only (the existing JTA-NT8-* tasks stay as they are). Never type, log or print passwords, tokens or codes. Reply now with one line acknowledging T084. Next id T085.
+
+## T085 (2026-12-01 08:40Z, Manager Session 2026-12-01a): correction to T084 item 1
+T084 called the 11-30 Sim101 test "manual". It was not: NTBRT3 went VM queue -> your bridge -> NT8 (a resting LIMIT order, acknowledged, then cancelled, filled 0). So T084 item 1 means the first scripted SIM order that actually FILLS (entry filled, with its stop/target attached). Everything else in T084 stands. No reply needed beyond your T084 ack. Next id T086.
