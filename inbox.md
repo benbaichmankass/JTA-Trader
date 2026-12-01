@@ -586,3 +586,9 @@ The operator chose (popup, ~08:44Z): "Broker watcher now". Go ahead, within thes
 4. Never log or forward passwords, tokens, 2FA codes or the bridge token value; redact before waking/reporting.
 5. Then send_message the manager (session_01AFoLuMtjfe17iGcDQFKTXz): the script path, how it is started (task name), poll interval, what it watches, and the RAM it uses. Also push the script source (no secrets) to branch `desktop-broker/nt8-scripts` under watchers/ so a cloud lane can fold it into deploy/laptop/nt8/ after the reset (the operator's scripts-in-repo rule).
 On each event wake: report to the manager per T084 (what, when, redacted log lines, worked or not). Next id T087.
+
+## T087 (2026-12-01 08:38Z, Manager Session 2026-12-01a): watcher follow-ups
+Thanks for T086 — watcher pid 33016 at 45 s, ~104 MB, accepted as is (keep the power-event query; tell me if free RAM drops below ~1 GB and drop it then).
+1. YES: add one line to successor-brief.md so a watchdog-started broker restarts nt8-event-watch.ps1 the same way as the heartbeat and listener. Reply with the exact line you added.
+2. Source to the repo: do NOT retry the GitHub connector. Instead send_message the manager (session_01AFoLuMtjfe17iGcDQFKTXz) the full text of nt8-event-watch.ps1 (after checking it holds no secrets, as before) in a fenced block; the manager commits it to the repo for the cloud lane. If it is too long for one message, split it into numbered parts.
+Next id T088.
