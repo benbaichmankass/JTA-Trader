@@ -1,0 +1,26 @@
+{
+  "kind": "allocation_weights",
+  "covers": [
+    {
+      "account": "alpaca_options_paper",
+      "symbol": "SLV"
+    }
+  ],
+  "legs": [
+    "slv_pullback_1d",
+    "slv_trend_1h"
+  ],
+  "weights": {
+    "slv_pullback_1d": 0.444537,
+    "slv_trend_1h": 0.555463
+  },
+  "inputs": [
+    "src/runtime/allocator_ev.py backtest_input (c_bt = 0.5 + expectancy_r_oos, comms/strategy_evidence/<leg>.json, coverage_state measured) -> compute_conviction -> allocation_weights (score_i / sum score; a missing score is 0.0)"
+  ],
+  "recorded_at": "2026-12-01",
+  "basis": "Same method as xrpusdt-bybit_2-bybit_portfolio.json: the allocator's score blend over the only factor available offline, c_bt. slv_pullback_1d c_bt 0.8003 (expectancy_r_oos 0.3003, evidence generated 2026-10-22T07:38:14.590719+00:00); slv_trend_1h c_bt 1.0000 (expectancy_r_oos 0.5927, evidence generated 2026-11-13T15:32:20.141827+00:00). weights = score / sum (1.8003).",
+  "population": "OOS per comms/strategy_evidence/<leg>.json for each leg named above.",
+  "not_in_basis": "c_strat, c_setup, c_wr, c_reg, c_live are runtime-only; not read, not invented.",
+  "applies_to_runtime": "no. This is the record same-symbol-allocation-guard reads after the grandfather for alpaca_options_paper/SLV lapsed 2026-11-30 (unit RQ-20261015-1631-04). alpaca_options_paper is a PAPER account; live election (src/runtime/intents.py) is unchanged; no roster, sizing or gate changes.",
+  "supersede_with": "the head-to-head result of RQ-20261015-1631-04, or slice support for alpaca_options_paper."
+}
