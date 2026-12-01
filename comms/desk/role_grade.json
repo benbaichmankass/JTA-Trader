@@ -87,21 +87,21 @@
    "worst": -3.3
   }
  },
- "generated_at": "2026-11-30T23:18:26Z",
+ "generated_at": "2026-12-01T00:34:39Z",
  "live_review_calibration": {
   "close/all": {
-   "brier": 0.1659,
+   "brier": 0.1657,
    "brier_ref": 0.0,
    "dropped_unpriced": 0,
    "hit_rate": 1.0,
-   "mean_confidence": 0.5948,
-   "n": 25,
-   "overconfidence_gap": -0.4052,
+   "mean_confidence": 0.595,
+   "n": 26,
+   "overconfidence_gap": -0.405,
    "reliability": [
     {
      "bucket": "[0.5,0.7]",
      "mean_confidence": 0.586,
-     "n": 23,
+     "n": 24,
      "realised_hit_rate": 1.0
     },
     {
@@ -115,18 +115,18 @@
    "verdict": "UNDERCONFIDENT"
   },
   "close/judgement": {
-   "brier": 0.1893,
+   "brier": 0.1866,
    "brier_ref": 0.0,
    "dropped_unpriced": 0,
    "hit_rate": 1.0,
-   "mean_confidence": 0.566,
-   "n": 10,
-   "overconfidence_gap": -0.434,
+   "mean_confidence": 0.5691,
+   "n": 11,
+   "overconfidence_gap": -0.4309,
    "reliability": [
     {
      "bucket": "[0.5,0.7]",
-     "mean_confidence": 0.566,
-     "n": 10,
+     "mean_confidence": 0.569,
+     "n": 11,
      "realised_hit_rate": 1.0
     }
    ],
@@ -355,16 +355,16 @@
   },
   "close": {
    "ci95": [
-    0.2368,
-    0.5634
+    0.2311,
+    0.5499
    ],
    "ci95_basis": "per-package mean delta_r",
-   "hit_rate": 0.912,
-   "mean_dr": 0.4,
-   "mean_dr_per_package": 0.4001,
-   "n": 34,
-   "n_applied": 29,
-   "n_packages": 32,
+   "hit_rate": 0.914,
+   "mean_dr": 0.3909,
+   "mean_dr_per_package": 0.3905,
+   "n": 35,
+   "n_applied": 30,
+   "n_packages": 33,
    "verdict": "PROPOSE_WIDEN",
    "worst_dr": -1.3569
   },
@@ -455,12 +455,12 @@
   },
   "abstain_vs_random_mean": 0.1729,
   "awaiting_ready_at": [
-   "2026-12-01T00:04:00+00:00",
    "2026-12-01T04:01:00+00:00",
    "2026-12-01T08:09:00+00:00",
    "2026-12-03T00:01:00+00:00",
    "2026-12-03T04:02:00+00:00",
-   "2026-12-03T08:03:00+00:00"
+   "2026-12-03T08:03:00+00:00",
+   "2026-12-03T12:04:00+00:00"
   ],
   "could_not_look_reasons": {
    "0 of 1 symbols had 12 forward bars": 72
@@ -535,7 +535,7 @@
    ],
    "class": "tighten_sl",
    "eta_earliest": "2026-11-20",
-   "eta_note": "-15 more call(s) at 1.353/day + 1.0d to price; earliest, assumes each prices",
+   "eta_note": "-15 more call(s) at 1.339/day + 1.0d to price; earliest, assumes each prices",
    "mean_delta_r": 0.4604,
    "n_applied": 0,
    "n_graded": 8,
@@ -550,7 +550,7 @@
     "replay_mismatch": 15,
     "trade_open": 2
    },
-   "recorded_per_day_7d": 1.353,
+   "recorded_per_day_7d": 1.339,
    "role": "in_trade (live review)",
    "state": "insufficient_n",
    "verdict": "HOLD_SCOPE (INDETERMINATE: n_packages=4 < 20; 8 priced calls)"
@@ -599,19 +599,19 @@
   },
   {
    "ci95_delta_r": [
-    0.2368,
-    0.5634
+    0.2311,
+    0.5499
    ],
    "class": "close",
    "eta_earliest": null,
    "eta_note": "already at n_needed",
-   "mean_delta_r": 0.4,
-   "n_applied": 29,
-   "n_graded": 34,
+   "mean_delta_r": 0.3909,
+   "n_applied": 30,
+   "n_graded": 35,
    "n_needed": 20,
    "n_not_yet_graded": 29,
-   "n_packages": 32,
-   "n_recorded": 63,
+   "n_packages": 33,
+   "n_recorded": 64,
    "not_yet_graded_breakdown": {
     "candles_start_after_review": 31,
     "hold_replay_unresolved": 1,
@@ -619,7 +619,7 @@
     "replay_mismatch": 15,
     "trade_open": 2
    },
-   "recorded_per_day_7d": 2.34,
+   "recorded_per_day_7d": 2.467,
    "role": "in_trade (live review)",
    "state": "graded",
    "verdict": "PROPOSE_WIDEN"
@@ -701,7 +701,7 @@
    "class": "hold (vs close-at-review, ESTIMATED)",
    "eta_earliest": null,
    "eta_note": "already at n_needed",
-   "mean_delta_r": 0.1,
+   "mean_delta_r": 0.0999,
    "n_graded": 511,
    "n_needed": 20,
    "n_not_yet_graded": 108,
@@ -709,7 +709,7 @@
    "not_yet_graded_breakdown": {
     "trade_still_open_or_not_joined": 108
    },
-   "recorded_per_day_7d": 1.95,
+   "recorded_per_day_7d": 1.93,
    "role": "in_trade (live review)",
    "state": "graded",
    "verdict": null
