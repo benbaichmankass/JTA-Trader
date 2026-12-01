@@ -1,0 +1,27 @@
+{
+  "due_when": {
+    "due_date": "2026-12-03",
+    "kind": "date"
+  },
+  "id": "PI-20261201-LPRIMARY-0003",
+  "next_action": "check_observation",
+  "observation": {
+    "due_by": "2026-12-03",
+    "how_to_check": "python3 scripts/ops/research_loss_detector.py --repo benbaichmankass/JTA-Trader 2>&1 | grep -c '4630[0-9]*'  # 0 when closed",
+    "what": "research_loss_detector no longer flags runs 46308907599 / 46308382634 under B_unlanded_result_runs"
+  },
+  "origin": {
+    "by": "ml-primary",
+    "kind": "audit",
+    "ref": "Manager 30e 2026-12-01 03:06Z; research loss detector run 46562940150 (02:44Z)",
+    "rerun": "gh api repos/benbaichmankass/JTA-Trader/actions/runs/46308907599 --jq '[.conclusion,.created_at]'"
+  },
+  "owner": "ml-primary",
+  "roadmap": [
+    "unmapped"
+  ],
+  "severity": null,
+  "state": "queued",
+  "tier": 1,
+  "what": "[research loss detector] needs a known-no-result disposition: research_loss_detector B_unlanded_result_runs re-alerts for the whole --lookback-days (14) on a run whose failure was fixed at source and which holds no result. Case: m20-exit-lever-sweep runs 46308907599 and 46308382634 (2026-11-29, mgc_trend_1h) crashed in m20_holdout.clip_fold on a None fold end (fixed by #30586, merged 2026-11-30); only artifact is a 5 KB sweep log; every later m20 sweep succeeded. Add a small committed known-no-result list (run id + cause + fixing change) that q_unlanded excludes AND reports as counted-not-flagged, with a self-test, so a fixed-at-source failure stops re-alerting."
+}

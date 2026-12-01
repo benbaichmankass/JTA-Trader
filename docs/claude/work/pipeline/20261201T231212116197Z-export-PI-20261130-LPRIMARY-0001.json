@@ -1,0 +1,27 @@
+{
+  "due_when": {
+    "due_date": "2026-12-03",
+    "kind": "date"
+  },
+  "id": "PI-20261130-LPRIMARY-0001",
+  "next_action": "check_observation",
+  "observation": {
+    "due_by": "2026-12-03",
+    "how_to_check": "GITHUB_REPOSITORY=benbaichmankass/JTA-Trader python3 scripts/research/collect_runner_results.py --recollect-orphans 2>&1 | grep -c '::error'  # 0 when closed",
+    "what": "recollect_orphans no longer prints ::error for 38747768830 / 41567569662 / 42134900236 (landed or recorded as lost with a reason)"
+  },
+  "origin": {
+    "by": "ml-primary",
+    "kind": "audit",
+    "ref": "Manager 30e 2026-11-30 request; collect_runner_results.py --recollect-orphans output",
+    "rerun": "GITHUB_REPOSITORY=benbaichmankass/JTA-Trader python3 scripts/research/collect_runner_results.py --recollect-orphans 2>&1 | grep '::error' | cut -c1-120"
+  },
+  "owner": "ml-primary",
+  "roadmap": [
+    "unmapped"
+  ],
+  "severity": null,
+  "state": "queued",
+  "tier": 1,
+  "what": "[research collector] 3 legacy orphan runs the collector can never land: 38747768830, 41567569662, 42134900236 carry record-inputs.json that research_result.py refuses (read_state=measured with population.n None; run 42134900236 also lacks a population statement). recollect_orphans logs ::error every cycle. Distinct defect from the no_data n=0 orphans fixed in #30701. Fix is a per-run decision: normalise (measured+null n -> producer_failed/could_not_look with the observed count in note, like _unpair_measured_not_applicable) or accept them as permanently lost with a record naming why."
+}

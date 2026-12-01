@@ -10,7 +10,7 @@
     "unmapped"
   ],
   "roadmap_unmapped_reason": "order-path defect found by lane MACRO-BRIEF-TO-EXECUTION; manager maps",
-  "priority_rank": 2,
+  "priority_rank": 1,
   "ceiling_usd": null,
   "spend_usd": null,
   "prs": [],
@@ -18,6 +18,7 @@
   "due_by": "2026-12-01",
   "note": "MEASURED 2026-11-29 ~15:00Z via GET /api/bot/order-packages?strategy=claude_desk: the ONLY claude_desk package since the macro paper route opened is pkg-427cf3227f0041e1 (status rejected). meta.account_election: rounds=[{strategy claude_desk, accounts [alpaca_paper,bybit_1,ib_paper], allocation {bybit_1:1.0}}], per_account bybit_1=allocated; yet empty_sizing_refusal.excluded_by_account.bybit_1=outside_account_scope (src/core/coordinator.py ~L1381, account_scope check), ib_paper/alpaca_paper correctly excluded (exchange routing / leg scope). So the dispatch round's account_scope passed to the coordinator did not contain bybit_1 although the election planned it. Population: VM desk intake log (diag log_file name=desk_intake, 250 lines) shows 12 desk_macro trades accepted 11-27..11-29 (DMB-20261127T1350Z T1-4, DMB-20261128T1330Z T1-5, DMB-20261129T1320Z T1-3); only this one touched its limit so far; desk_leg.jsonl absent. Every crypto macro (and likely desk scan) entry on bybit_1 will be dropped the same way. Next: an order-path lane reads pipeline._dispatch_rounds for a declared_slice allocation round and fixes the scope it hands multi_account_execute; verify on the next claude_desk package (sized_qty_by_account.bybit_1 > 0). 2026-11-29 ~16:10Z RE-SCOPED by lane MACRO-BRIEF-TO-EXECUTION. Diagnosis (VM audit_query): 08:23:04Z open_package_scoped held_by_account {bybit_1: pkg-e9983a4846504cb6}, dispatch_accounts [alpaca_paper, ib_paper]. pkg-e9983a4846504cb6 = DMB-20261127T1350Z/T2 BTCUSDT long, FILLED on bybit_1 11-27 14:38Z (trade 8638, 0.123 BTC @60416.1, venue SL 57500 + TP 65000 orders). So the outside_account_scope refusal of the 11-28 BTC long was the per-account anti-stacking gate working as designed; no coordinator bug; the same gate serves every account (Stage-2 pairs coupled) correctly. My earlier 'only claude_desk package' read was wrong: the console journal tool hides paper unless include_paper. REAL GAP found instead: macro proposals carry horizon_bars, not max_hold_min, so claude_desk had NO time exit for macro trades. Fix: PR #30301 (Tier 2, landing hold, desk_intake.run_macro_pass derives max_hold_min). The open 11-27 package keeps no max hold: close it around 12-02 14:38Z (5 bars after fill) via a desk/LTR close. #30301 (horizon_bars -> max_hold_min time exit for macro trades) MERGED 17:45Z 2026-11-29 as f6acfeb88a. Deploys with the next git-sync/restart; observed when the next macro trade's claude_desk package carries max_hold_min. Open 11-27 BTC paper package (no max-hold) reminder set for 12-02 14:38Z.",
   "phase": null,
-  "updated_at": "2026-11-29T17:45:31Z",
-  "updated_by": "session_01AFoLuL5t6HDbNbGm71Gfqu"
+  "queue_pos": 1000000.5,
+  "updated_at": "2026-12-01T17:34:59Z",
+  "updated_by": "operator-spa"
 }

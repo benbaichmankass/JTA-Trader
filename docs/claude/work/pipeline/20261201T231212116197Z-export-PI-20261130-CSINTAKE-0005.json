@@ -1,0 +1,16 @@
+{
+  "due_when": {
+    "check_every_days": 1,
+    "clears_when": "trade 8718's fault is root-caused and fixed (or the grader rule is corrected); or killed with a stated reason",
+    "kind": "observation"
+  },
+  "id": "PI-20261130-CSINTAKE-0005",
+  "next_action": "dispatch_lane",
+  "origin": {
+    "kind": "audit",
+    "ref": "mechanics-fault:8718 (mechanics monitoring)",
+    "rerun": "python3 scripts/ops/mechanics_fault_intake.py  # grades closed trades; trade 8718"
+  },
+  "state": "queued",
+  "what": "mechanics fault on trade 8718 (bybit_1/eth_pullback_2h ETHUSDT, exit_reason='sl'): bracket_real_at_venue: TP 52R from entry is a sentinel, not a prediction"
+}

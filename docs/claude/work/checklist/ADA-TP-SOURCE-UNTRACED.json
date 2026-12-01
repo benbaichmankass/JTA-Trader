@@ -1,0 +1,23 @@
+{
+  "id": "ADA-TP-SOURCE-UNTRACED",
+  "title": "bybit_2 ADA ml_entry long (trade 8797): TP moved 0.15275 -> 0.1583 after the 02:07Z live review with no recorded move; find what changed the bracket",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": null,
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "unexplained real-money bracket change, TP-doctrine mechanics",
+  "priority_rank": 5,
+  "ceiling_usd": null,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-03",
+  "note": "[2026-12-01 am:OPS, filed at Manager 12-01a's request; NO investigation done (bare minimum)] FACTS as relayed by 12-01a (not re-verified by am:OPS): real-money bybit_2 ADA ml_entry long pkg-3ff644dfedbc4551, trade 8797, 597 @ 0.1474. Live review LR-20261201T0204Z (02:07Z) recommended HOLD and named exit_plan TP 0.15275 / SL 0.1435 (packet tp_now 0.15275). /api/bot/positions at 06:18Z: SL 0.1472 (breakeven; 30e applied it), TP 0.1583. So the TP changed 0.15275 -> 0.1583 between 02:07Z and 06:18Z with no live-review row recommending it. CHECKED by 12-01a, NOT FOUND: comms/live_review/reviews.jsonl on main (only the 02:04Z hold row); audit_query symbol=ADAUSDT since 02:00Z (only eval/pipeline_result events); git grep 0.1583 in comms (only unrelated 11-14/11-15 packets). HYPOTHESIS to test: the breakeven SL apply (directed_action / rows watcher) re-placed the bracket with a different TP; alternatives: the TP-doctrine/active-management path, or a venue-side change. TO DO after the 12-02 18:00Z reset: read trade 8797's stop/target history (journal + bybit order history) and the ict-trader-live journal around the 30e breakeven apply for who set 0.1583. Exposure small (SL at breakeven), but an unexplained bracket change on real money is a TP-doctrine / mechanics defect. [2026-12-01 06:32Z am:OPS, appended at Manager 12-01a's request; relayed, not re-verified, no investigation] The bracket is RESTORED: at 06:31:35Z the LTR giveback review LR-20261201T0627Z-pkg-3ff644dfedbc4551 move_tp 0.15275 was auto-applied by the rows watcher under MD-TRADE-DESK (verified_readback true; venue_after 0.1528 on bybit_2 + bybit_portfolio; /api/bot/positions now SL 0.1472 TP 0.15275 on both). The open question stays WHY the TP went to 0.1583. The reviewer adds: the 04:01Z review's account evidence read venue TP 0.1528, so the change happened between 04:01Z and 06:27Z, and the only action it can see in that window is the breakeven tighten_sl apply. Also true on bybit_portfolio, so it is not account-specific. Exposure now: none from this (TP restored).",
+  "phase": "build",
+  "updated_at": "2026-12-01T06:32:32Z",
+  "updated_by": "session_01AFoLuJuDcYdZt3MkUAcvPA"
+}

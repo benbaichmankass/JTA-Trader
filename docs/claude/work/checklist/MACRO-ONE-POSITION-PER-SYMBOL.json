@@ -1,0 +1,24 @@
+{
+  "id": "MACRO-ONE-POSITION-PER-SYMBOL",
+  "title": "Macro desk: one position per symbol; a repeat proposal for a held symbol is the same trade (management: hold/add/partial close), never a new entry or a new approval ask; brief knows its open trades",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": "claude-opus-5-5",
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 6,
+  "ceiling_usd": 12,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-03",
+  "note": "Operator ruling 2026-11-30 ~20:00Z: see row MACRO-APPROVED-ROUTED-TO-DEMO (verbatim). Build: (1) brief generator reads the desk's open macro positions and, for a held symbol, emits a management block (hold/add/partial close/move stop) instead of a new entry; (2) desk_intake refuses to ask the operator for a new real-money entry on a symbol the macro leg already holds (and does not mint/burn), and the re-issue rule does not fire for 'leg already holds symbol'; (3) adds/partial closes route through the existing management/live-review path and the account RiskManager. Interim (now): the 13:07Z brief lane prompt tells it to treat open macro positions as managed (no new entries on held symbols). 2026-11-30 ~20:05Z operator popup confirms (verbatim choice): \"Same trade, manage it (Recommended)\" \u2014 one position per coin; a repeat idea becomes a management note on the open trade (hold/add/partial close/move stop); no second entry; the 11-30 BTC #r3 ask is not approved and expires.",
+  "phase": null,
+  "updated_at": "2026-11-30T19:57:41Z",
+  "updated_by": "session_01AFoLuLFToSontp1odcp4oB",
+  "week_lane": "surge"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "ALERT-ROUTING-TRIAGE",
+  "title": "Review every system alert kind: route self-fixable alerts to the manager (not Telegram); operator pinged only when the manager cannot fix it; UI dashboard of incoming vs resolved incidents per day",
+  "state": "queued",
+  "owner": "manager",
+  "lane": null,
+  "model": "claude-sonnet-5-5",
+  "tier": 2,
+  "roadmap": [
+    "unmapped"
+  ],
+  "roadmap_unmapped_reason": "not set at filing -- manager to map to a milestone at the next weekly pass",
+  "priority_rank": 35,
+  "ceiling_usd": 12,
+  "spend_usd": null,
+  "prs": [],
+  "blocked_on": [],
+  "due_by": "2026-12-07",
+  "note": "2026-11-30 ~19:55Z operator to Manager 30d, verbatim: \"I want to queue up another item for after the reset, which is to make a review of all of the different alerts that we get from the system. A lot of them are things that we do need an alert from the system on, but you can fix it on your own. And so I want to set those up so that those don't go directly to Telegram, those go to you. And I only get a ping if you're unable to fix it and it actually needs me. But there's lots of ongoing issues that just they pop up and get resolved, and that's fine. That's how it should work, and I'm glad that you're able to do that. But I don't need to necessarily be directly in the loop on all of this. I can maybe somewhere on the UI we can also have a dashboard of bugs incoming and bugs resolved, and look at them so I can see them per day or whatever. But not all of those need to ping me necessarily. It's more noise than I need.\" SCHEDULE: after the Wed 12-02 reset (Thursday planning). Scope: (1) inventory every alert kind in the alert ledger (kinds, counts/day, current channel, who resolved, typical fix); (2) classify each: manager-only (ops-flags/alert-watch path, no Telegram) / operator-ping (real-money decision, physical/credential step, manager could not fix within N min) / record-only; (3) implement routing so manager-only kinds reach the manager (existing #17895 alert-watch) and escalate to Telegram only on a stated unresolved timeout; (4) SPA dashboard: incidents incoming vs resolved per day with open list. Related rows: TELEGRAM-TRIM, ALERT-LEDGER-TO-MANAGER, WORK-GAP-ALERTS. 2026-11-30 ~20:00Z operator addendum (verbatim): \"Also things that, like, for example, when the Trader VM restarts, if it restarts and everything's fine, then that's also like a ping I don't need to get. I only need to get a ping if there's an error. And again, really only if an error needs me. Like sometimes there's a restart and there's a small error, but you're able to fix it pretty quickly. So like all of those ongoing things that don't actually need me involved, again, we should have like a summary of them somewhere so that I can go and see the logs if we need. But I don't necessarily need to get pinged on every one of those. Again, this is all for after the reset.\" -> explicit case: restart alerts: clean restart = record only (no Telegram); restart with a problem = manager first; Telegram only if it needs the operator. Every suppressed item stays in the summary/log view.",
+  "phase": null,
+  "updated_at": "2026-11-30T19:51:55Z",
+  "updated_by": "session_01AFoLuLFToSontp1odcp4oB",
+  "week_lane": "throttle"
+}
