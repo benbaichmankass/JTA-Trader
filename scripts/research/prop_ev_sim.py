@@ -1116,11 +1116,16 @@ def grade_v2(results: Dict[str, Any]) -> Tuple[str, str]:
 # 2026-11-05 ~21:05Z (Tier-3, operator "Baseline at min size (Rec.)"): the min-size BASELINE book, eth_4h + sol_4h.
 # 2026-11-12: breakout_2 is ON ICE (operator; roster emptied, #25306). The same two baseline legs run on the live
 # prop books, so those are the books now; evidence is per leg, so a --book breakout_* run scores the identical population.
-BOOKS = {"tradeify_1": ("trend_donchian_eth_4h", "trend_donchian_sol_4h"),
-         "velotrade_1": ("trend_donchian_eth_4h", "trend_donchian_sol_4h")}
+# 2026-12-01 PROP-SAME-AS-BYBIT2 (Tier-3, operator ~08:45-08:50Z, verbatim: "Basically everything that's trading on by bit 2
+# needs to be trading on the prop accounts."): the prop books carry bybit_2's roster; BOOKS updated deliberately to match.
+_PROP_BOOK = ("trend_donchian_eth_4h", "trend_donchian_sol_4h", "trend_donchian_xrp_4h", "ada_pullback_2h",
+              "trend_donchian_sol_prop", "ict_scalp_sol_15m")
+BOOKS = {"tradeify_1": _PROP_BOOK, "velotrade_1": _PROP_BOOK}
 # Roster legs this tool does NOT simulate (no <leg>__bt.json / __trades.jsonl pair behind the evidence record's cost_stack.source). 2026-11-08
 # ML-ENTRY-PROP-BASELINE (operator chat ~23:35Z): ml_entry runs on the prop books under comms/prop_survival/ml_entry.json (own prop gate record, FAIL, operator_exception).
-UNSIMULATED_ROSTER_LEGS = frozenset({"ml_entry"})
+# 2026-12-01 PROP-SAME-AS-BYBIT2: claude_desk_macro (discretionary macro desk, no Stage-0 evidence record by nature) is
+# rostered on the prop books too; it has nothing for this tool to simulate.
+UNSIMULATED_ROSTER_LEGS = frozenset({"ml_entry", "claude_desk_macro"})
 # `--book breakout_1` is still named by queued research units (RQ-20260928-015). The legs'
 # evidence records are per-leg, not per-account, so the retired book scores identically on
 # breakout_2's roster; the alias keeps those units runnable.

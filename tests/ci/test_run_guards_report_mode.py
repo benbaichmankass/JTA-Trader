@@ -28,6 +28,9 @@ REPORT_ONLY = {
     "queue-harness-flags-guard",
     # operator popup 2026-11-26, verbatim: "Yes, warn only (Recommended)" -- annotates a new refusal/limit reason, exit 0 always
     "new-refusal-reasons-warn",
+    # operator 2026-12-01 ~08:45-08:50Z popup (PROP-SAME-AS-BYBIT2), verbatim: "We're just spending this ruin [suspending this
+    # rule]. Definitely it's going to be replaced with the thresholds." -- report-only until the post-reset prop thresholds
+    "prop-roster-gate-guard",
 }
 
 

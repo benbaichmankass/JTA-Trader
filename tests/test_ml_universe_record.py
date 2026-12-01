@@ -27,7 +27,9 @@ def _accts():
 _ML_ENTRY_BEFORE = {"bybit_2": ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT"],
                     "bybit_portfolio": ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT"]}
 # The other rostered books' sets (the retired account_symbols map's values, now derived: ML-UNIVERSE-RULE 2026-11-26).
+# 2026-12-01 PROP-SAME-AS-BYBIT2: breakout_2 carries ml_entry again (ETH+SOL slice, like the other prop books).
 _ML_ENTRY_OTHER = {"tradeify_1": ["ETHUSDT", "SOLUSDT"], "velotrade_1": ["ETHUSDT", "SOLUSDT"],
+                   "breakout_2": ["ETHUSDT", "SOLUSDT"],
                    "alpaca_paper": ["SPY", "QQQ", "IWM", "TLT", "IEF", "SLV", "USO", "GDX", "TQQQ", "QLD", "SPYM", "IAUM", "SCHA"]}
 
 

@@ -26,6 +26,7 @@ from src.units.strategies import claude_desk as cd
 
 REPO = Path(__file__).resolve().parents[1]
 REAL_MONEY_BOOKS = ["alpaca_live", "alpaca_portfolio", "bybit_2", "bybit_portfolio"]
+PROP_BOOKS = ["breakout_2", "tradeify_1", "velotrade_1"]
 
 
 def _row(did, book=None):
@@ -79,7 +80,9 @@ def test_real_money_row_is_emitted_by_the_macro_leg_and_the_paper_twin_by_the_de
 def test_macro_leg_is_rostered_on_exactly_the_real_money_books():
     acc = yaml.safe_load((REPO / "config/accounts.yaml").read_text())["accounts"]
     macro = sorted(a for a, c in acc.items() if "claude_desk_macro" in (c.get("strategies") or []))
-    assert macro == REAL_MONEY_BOOKS
+    # PROP-SAME-AS-BYBIT2 2026-12-01 (operator ~08:45-08:50Z: "The macro desk needs to be trading on all the accounts all
+    # the time, no exception."; manager relay ~11:30Z): the macro leg also rides every prop book.
+    assert macro == sorted(REAL_MONEY_BOOKS + PROP_BOOKS)
     assert not {a for a, c in acc.items() if "claude_desk" in (c.get("strategies") or [])} & set(REAL_MONEY_BOOKS)
 
 
