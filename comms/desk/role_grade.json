@@ -87,7 +87,7 @@
    "worst": -3.3
   }
  },
- "generated_at": "2026-12-01T07:13:38Z",
+ "generated_at": "2026-12-01T11:23:52Z",
  "live_review_calibration": {
   "close/all": {
    "brier": 0.1657,
@@ -435,47 +435,48 @@
  "no_trade": {
   "abstain_value_all_overlapping": {
    "ci95": [
-    -1.3199,
-    -0.4828
+    -1.4232,
+    -0.5689
    ],
-   "hit_rate": 0.371,
-   "mean": -0.9013,
-   "n": 143,
+   "hit_rate": 0.356,
+   "mean": -0.9961,
+   "n": 135,
    "worst": -12.6677
   },
   "abstain_value_independent": {
    "ci95": [
-    -1.0126,
-    0.4122
+    -1.1316,
+    0.3019
    ],
-   "hit_rate": 0.433,
-   "mean": -0.3002,
-   "n": 30,
+   "hit_rate": 0.429,
+   "mean": -0.4148,
+   "n": 28,
    "worst": -4.2712
   },
-  "abstain_vs_random_mean": 0.1729,
+  "abstain_vs_random_mean": 0.176,
   "awaiting_ready_at": [
-   "2026-12-01T08:09:00+00:00",
    "2026-12-03T00:01:00+00:00",
    "2026-12-03T04:02:00+00:00",
    "2026-12-03T08:03:00+00:00",
    "2026-12-03T12:04:00+00:00",
-   "2026-12-03T16:01:00+00:00"
+   "2026-12-03T16:01:00+00:00",
+   "2026-12-03T20:09:00+00:00"
   ],
   "could_not_look_reasons": {
-   "0 of 1 symbols had 12 forward bars": 72
+   "0 of 1 symbols had 12 forward bars": 72,
+   "19 of 41 symbols had 12 forward bars": 8
   },
-  "hindsight_best_cell_mean": 8.1904,
+  "hindsight_best_cell_mean": 8.1266,
   "horizon_bars": 12,
   "limits": "overlapping hourly windows (verdict uses the independent subset); cell-average baseline, not the best trade; hindsight_best_cell is an upper bound, never graded; abstain vs random is ~ the round-trip cost by symmetry (context only)",
   "n_awaiting": 6,
-  "n_could_not_look": 72,
-  "n_independent": 30,
+  "n_could_not_look": 80,
+  "n_independent": 28,
   "n_independent_recorded": 35,
-  "n_priced": 144,
+  "n_priced": 136,
   "n_priced_without_listed_alternative": 1,
   "n_recorded": 222,
-  "n_without_near_signals": 129,
+  "n_without_near_signals": 121,
   "near_signal_mean_r_independent": {
    "ci95": [
     -0.7588,
@@ -509,19 +510,20 @@
    "verdict": "INDETERMINATE (n=26 < 30)"
   },
   {
-   "abstain_value_mean_r": -0.3002,
+   "abstain_value_mean_r": -0.4148,
    "class": "no_trade vs entering (counterfactual)",
    "eta_earliest": null,
    "eta_note": "already at n_needed",
-   "n_graded": 30,
+   "n_graded": 28,
    "n_needed": 20,
-   "n_not_yet_graded": 192,
-   "n_priced_overlapping": 144,
+   "n_not_yet_graded": 194,
+   "n_priced_overlapping": 136,
    "n_recorded": 222,
    "not_yet_graded_breakdown": {
     "0 of 1 symbols had 12 forward bars": 72,
+    "19 of 41 symbols had 12 forward bars": 8,
     "awaiting_horizon": 6,
-    "priced_but_overlapping_not_independent": 114
+    "priced_but_overlapping_not_independent": 108
    },
    "recorded_per_day_7d": 2.0,
    "role": "entry_generation",
@@ -535,7 +537,7 @@
    ],
    "class": "tighten_sl",
    "eta_earliest": "2026-11-21",
-   "eta_note": "-16 more call(s) at 1.453/day + 1.0d to price; earliest, assumes each prices",
+   "eta_note": "-16 more call(s) at 1.409/day + 1.0d to price; earliest, assumes each prices",
    "mean_delta_r": 0.4604,
    "n_applied": 0,
    "n_graded": 8,
@@ -550,7 +552,7 @@
     "replay_mismatch": 16,
     "trade_open": 4
    },
-   "recorded_per_day_7d": 1.453,
+   "recorded_per_day_7d": 1.409,
    "role": "in_trade (live review)",
    "state": "insufficient_n",
    "verdict": "HOLD_SCOPE (INDETERMINATE: n_packages=4 < 20; 8 priced calls)"
@@ -619,7 +621,7 @@
     "replay_mismatch": 16,
     "trade_open": 4
    },
-   "recorded_per_day_7d": 2.445,
+   "recorded_per_day_7d": 2.339,
    "role": "in_trade (live review)",
    "state": "graded",
    "verdict": "PROPOSE_WIDEN"
@@ -627,8 +629,8 @@
   {
    "ci95_delta_r": null,
    "class": "move_tp",
-   "eta_earliest": "2026-12-03",
-   "eta_note": "19 more call(s) at 24.0/day + 1.0d to price; earliest, assumes each prices",
+   "eta_earliest": "2026-12-06",
+   "eta_note": "19 more call(s) at 4.891/day + 1.0d to price; earliest, assumes each prices",
    "mean_delta_r": null,
    "n_applied": 0,
    "n_graded": 0,
@@ -643,7 +645,7 @@
     "replay_mismatch": 16,
     "trade_open": 4
    },
-   "recorded_per_day_7d": 24.0,
+   "recorded_per_day_7d": 4.891,
    "role": "in_trade (live review)",
    "state": "insufficient_n",
    "verdict": "HOLD_SCOPE (INDETERMINATE: n_packages=0 < 20)"
@@ -715,7 +717,7 @@
    "not_yet_graded_breakdown": {
     "trade_still_open_or_not_joined": 109
    },
-   "recorded_per_day_7d": 2.015,
+   "recorded_per_day_7d": 1.953,
    "role": "in_trade (live review)",
    "state": "graded",
    "verdict": null
