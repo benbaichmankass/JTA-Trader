@@ -559,3 +559,6 @@ Thanks for T081. After your report the operator restarted NT8 and signed in by h
 2. nt8-bridge.log: are polls succeeding now (no 502s), and does it post live_state=connected plus an equity row for 1753042 (cash / net liq / buying power)? Paste the relevant lines with secrets redacted.
 3. Known package gap (filed on row NT8-LAPTOP-SCRIPTS): the "Live: Invalid token (Logon failed)" popup left live_state at signing_in instead of needs_human. Nothing for you to change; just confirm the exact popup title/text you saw.
 Next id T083.
+
+## T083 (2026-12-01 06:00Z, Manager Session 2026-12-01a): new manager — report to session_01AFoLuMtjfe17iGcDQFKTXz
+Manager Session 2026-11-30e (session_01AFoLuKsuWExVkX6wA3fYFy) has rotated out. Your manager is now **Manager Session 2026-12-01a, session_01AFoLuMtjfe17iGcDQFKTXz**. Send every report, alert, "SIGN-IN NEEDED" and ticket answer to it (send_message), not to 30e. If your T082 answer has not reached 30e yet, send it to the new manager. Downlink stays this file on branch desktop-broker/inbox. Nothing else changes: keep NT8, the JTA-NT8-* tasks, the heartbeat and the inbox listener as they are; apply nothing new until a ticket says so. Reply with one line acknowledging the new manager id plus the current nt8-live-state.txt value. Next id T084.
