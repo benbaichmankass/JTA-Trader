@@ -1,6 +1,6 @@
 id: RQ-20261130-d3a1-01
 title: 'EXPLORATORY: ml-exit-head-donchian-1h recipe + calibration levers (rec_shallow, rec_deep, cal_isotonic) vs the shipped holding_pays recipe on the 8-symbol corpus'
-status: queued
+status: done
 cadence: once
 roadmap:
 - L-ML-LIVE
@@ -154,3 +154,17 @@ levers:
   - cal_isotonic
   hypothesised_effect: a less over-fit (shallow) or better-calibrated head fires the tau gate on better-timed exits
 last_dispatched_at: '2026-12-01T07:06:45+00:00'
+grading:
+  attested: RULE-RQ20261130-d3a1-01-EXITHEAD-RECIPE-CAL
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261130-d3a1-01-EXITHEAD-RECIPE-CAL
+  evidence:
+  - research/results/RQ-20261130-d3a1-01/46595753603.jsonl
+  graded_at: '2026-12-01'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate
