@@ -1,0 +1,154 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261201T0204Z-pkg-3ff644dfedbc4551",
+ "reviewed_at": "2026-12-01T02:07:58Z",
+ "order_package_id": "pkg-3ff644dfedbc4551",
+ "trade_id": 8797,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-01T00:00:00+00:00",
+  "l0_snapshot_at": "2026-12-01T02:04:00.246761+00:00"
+ },
+ "info_cutoff_at": "2026-12-01T02:04:53Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 2,
+  "giveback_r": 0.1026,
+  "open_r": 0.1538,
+  "peak_provenance": "estimated",
+  "peak_r": 0.2564,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.1435,
+  "tp": 0.15275
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 1,
+  "giveback_r": 0.1026,
+  "open_r": 0.1538,
+  "peak_r": 0.2564,
+  "r_to_stop": 1.1538,
+  "r_to_target": 1.2179
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 0.1435 / tp 0.15275 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 8797 status open; bybit_orders: SL 0.1435 / TP 0.1528, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 8798 status open; bybit_orders: SL 0.1435 / TP 0.1528, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 157,
+   "mean_r": -0.0153,
+   "sd_r": 1.0795,
+   "worst_r": -1.1269,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 157,
+   "mean_r": 0.0919,
+   "sd_r": 0.0236,
+   "worst_r": 0.0118,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261201T0204Z-pkg-3ff644dfedbc4551.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "No previous review to grade. 1h has just closed above the 0.1455/0.1458 swing highs (0.1481 close, 4 higher closes), so the long thesis is intact and 1 post-fill bar held entry. Table close +0.092R vs hold -0.015R (n=157, hold SE ~0.086) is only ~1.2 SE apart, not decisive, and the exit_plan's 1.5R TP at 0.15275 and stop 0.1435 already express the view; keep both brackets."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "judgement: close cell +0.0919R vs hold -0.0153R n=157 each, SE(hold)~0.086, diff ~1.2 SE: not decisive",
+  "since_entry_unmeasured: peak_provenance estimated, since_entry bars=1; no giveback/peak justification used",
+  "regime: 1h trend_now chop adx 19.7; atr_now_over_entry null, cell_entry/cell_now null",
+  "book: 13 other open longs incl. SOL ml_entry, ETH, XRP, BTC; heavy crypto-long beta (correlated_open_packages)",
+  "opposite_side: no ADAUSDT short on real-money/prop in packet book; bybit_1 paper ada_pullback_2h_hd short not visible in this packet, geometry not checked",
+  "live_vs_backtest: ml_entry live -18.3R over 90 trades, BELOW_BACKTEST (context only, not a deciding reason)",
+  "missing_inputs: funding, news, vol_now, cell_entry, atr_now_over_entry; htf null"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.1435 / TP 0.1528, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.1435 / TP 0.1528, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": null,
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo-less reviewer)",
+ "session": "session_01AFoLuKtFMFD6QdRqr7UqLc",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "2b9d057e68f3e6a51f694a15a2b30771f985b770e530b8ee547058118b772fe1",
+ "forecast": {
+  "thesis": "1h reclaimed the prior swing highs 0.1455-0.1458 and closed 0.1481, a breakout from the 0.142-0.1455 range; follow-through should test the 0.1528 target while 0.1455 holds as support",
+  "direction": "with_trade",
+  "target_px": 0.15275,
+  "p_target": 0.3,
+  "invalidation_px": 0.1455,
+  "horizon_bars": 8,
+  "timeframe": "1h",
+  "evidence": [
+   "chart.bars_ohlc: 1h closes 0.1432>0.1446>0.1462>0.1472>0.1474>0.1481",
+   "chart.swings: highs 0.1455/0.1458/0.1452 reclaimed",
+   "exit_plan: stop 0.1435 tp 0.15275",
+   "priced_options: hold n=157 -0.015R, close n=157 +0.092R"
+  ]
+ }
+}
