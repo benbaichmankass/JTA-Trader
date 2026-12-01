@@ -414,6 +414,27 @@ BASELINE_2026_10_06: dict[str, frozenset[str]] = {
     # velotrade_1 it is plumbed. Same exit recipe as bybit_2/eth_4h (E) and bybit_1/sol_4h (ER). Record: ML-PROP-ITERATE.
     "tradeify_1/trend_donchian_sol_4h": ER,
     "velotrade_1/trend_donchian_sol_4h": ER,
+    # PROP-SAME-AS-BYBIT2 (operator 2026-12-01, chat to the manager: prop accounts trade everything bybit_2
+    # trades, "I'm willing to take the risk"): the SAME TP debt these legs already carry on bybit_2, recorded
+    # per new prop slot as visible, deliberate lines (added by the manager with the operator taking it out
+    # of auto mode for this edit, ~09:48Z).
+    "breakout_2/ada_pullback_2h": R,
+    "breakout_2/claude_desk_macro": ER,
+    "breakout_2/ict_scalp_sol_15m": R,
+    "breakout_2/ml_entry": R,
+    "breakout_2/trend_donchian_eth_4h": R,
+    "breakout_2/trend_donchian_sol_prop": ER,
+    "breakout_2/trend_donchian_xrp_4h": R,
+    "tradeify_1/ada_pullback_2h": R,
+    "tradeify_1/claude_desk_macro": ER,
+    "tradeify_1/ict_scalp_sol_15m": R,
+    "tradeify_1/trend_donchian_sol_prop": ER,
+    "tradeify_1/trend_donchian_xrp_4h": R,
+    "velotrade_1/ada_pullback_2h": R,
+    "velotrade_1/claude_desk_macro": ER,
+    "velotrade_1/ict_scalp_sol_15m": R,
+    "velotrade_1/trend_donchian_sol_prop": ER,
+    "velotrade_1/trend_donchian_xrp_4h": R,
 }
 
 
