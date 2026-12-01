@@ -91,6 +91,7 @@ work? 1–2 clean trades; an instrument, not a decision surface) → *Gate 2* �
 
 - **Prop legs clear a SUPERSET** (operator, 2026-10-15): everything a real-money leg clears **plus** the prop EV/survival gate against the
   firm's DD limits (`comms/prop_survival/<leg>.json`); never a lower bar (`prop-roster-gate-guard`). Live prop trades count as Stage-1 soak trades.
+  **SUSPENDED 2026-12-01** (operator): prop accounts trade the same strategies as bybit_2; the guard is report-only until prop RR/confidence thresholds replace it after the reset (OPERATING-PLAN § 2).
 - ⚠️ **The soak is MECHANICAL — 1–2 clean trades, never a sample size, never a date** (operator, 2026-10-15, binding): *"A soak is a
   mechanical verification that was already proven in backtesting, and nothing needs to soak for more than one or two trades."* Stated ONCE, in
   [`docs/plans/OPERATING-PLAN-2026-09-21.md`](docs/plans/OPERATING-PLAN-2026-09-21.md) § 2 "The soak is MECHANICAL" — point at it, never
