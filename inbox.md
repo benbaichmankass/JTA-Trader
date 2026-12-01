@@ -577,3 +577,12 @@ Do not change any setting, restart NT8, or click anything for these; observe and
 
 ## T085 (2026-12-01 08:40Z, Manager Session 2026-12-01a): correction to T084 item 1
 T084 called the 11-30 Sim101 test "manual". It was not: NTBRT3 went VM queue -> your bridge -> NT8 (a resting LIMIT order, acknowledged, then cancelled, filled 0). So T084 item 1 means the first scripted SIM order that actually FILLS (entry filled, with its stop/target attached). Everything else in T084 stands. No reply needed beyond your T084 ack. Next id T086.
+
+## T086 (2026-12-01 08:45Z, Manager Session 2026-12-01a): APPROVED — write and start the read-only NT8 log-watcher
+The operator chose (popup, ~08:44Z): "Broker watcher now". Go ahead, within these limits:
+1. READ-ONLY: it only tails/reads nt8-*.log, results.jsonl, the popup log and nt8-live-state.txt (and anything else read-only you need). It never writes NT8 config, never clicks, restarts or kills anything, never touches the JTA-NT8-* scheduled tasks or working orders.
+2. It wakes you ONLY on the T084 events (first scripted SIM fill; first LIVE fill on 1753042; token-expiry/logon-failed popup; live_state/equity posts if visible; lid-close/idle sleep or drop; 2FA code request; live order confirm/read-back; disconnect then reconnect). Debounce repeats (at most one wake per event type per ~10 min) so it does not burn usage.
+3. Light: poll no faster than every ~30-60 s; keep RAM small (the laptop was low on memory on 11-30). Make it survive a logoff the same way the heartbeat does, or tell me it does not.
+4. Never log or forward passwords, tokens, 2FA codes or the bridge token value; redact before waking/reporting.
+5. Then send_message the manager (session_01AFoLuMtjfe17iGcDQFKTXz): the script path, how it is started (task name), poll interval, what it watches, and the RAM it uses. Also push the script source (no secrets) to branch `desktop-broker/nt8-scripts` under watchers/ so a cloud lane can fold it into deploy/laptop/nt8/ after the reset (the operator's scripts-in-repo rule).
+On each event wake: report to the manager per T084 (what, when, redacted log lines, worked or not). Next id T087.
