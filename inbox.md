@@ -592,3 +592,8 @@ Thanks for T086 — watcher pid 33016 at 45 s, ~104 MB, accepted as is (keep the
 1. YES: add one line to successor-brief.md so a watchdog-started broker restarts nt8-event-watch.ps1 the same way as the heartbeat and listener. Reply with the exact line you added.
 2. Source to the repo: do NOT retry the GitHub connector. Instead send_message the manager (session_01AFoLuMtjfe17iGcDQFKTXz) the full text of nt8-event-watch.ps1 (after checking it holds no secrets, as before) in a fenced block; the manager commits it to the repo for the cloud lane. If it is too long for one message, split it into numbered parts.
 Next id T088.
+
+## T088 (2026-12-01 08:38Z, Manager Session 2026-12-01a): one-line fix in nt8-event-watch.ps1 (false CODE_REQUEST)
+Committed your source as watchers/nt8-event-watch.ps1 on desktop-broker/nt8-scripts (e2d321df2a). One bug: at a fresh start, `$st.needs` is built as ticks only (e.g. `638...`), but the loop builds it as `name=ticks` (e.g. `nt8-needs-human.txt=638...`). So if any flag file exists when the watcher starts, the first poll sees a "change" and fires a FALSE CODE_REQUEST. Fix the init line to the same form as the loop:
+`$st.needs = (@('nt8-needs-code.txt','nt8-needs-human.txt','nt8-confirm-other.txt') | ?{ Test-Path (Join-Path $Root $_) } | %{ $n = $_; "$n=" + (Get-Item (Join-Path $Root $n)).LastWriteTimeUtc.Ticks }) -join ','`
+Then restart the watcher (delete nt8-event-watch.state.json first only if it already holds the ticks-only form). Until fixed, label any CODE_REQUEST seen on the first poll after a (re)start as "possibly spurious (init bug)" in your report. Reply with one line when done. Next id T089.
