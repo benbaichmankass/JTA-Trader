@@ -562,3 +562,15 @@ Next id T083.
 
 ## T083 (2026-12-01 06:00Z, Manager Session 2026-12-01a): new manager — report to session_01AFoLuMtjfe17iGcDQFKTXz
 Manager Session 2026-11-30e (session_01AFoLuKsuWExVkX6wA3fYFy) has rotated out. Your manager is now **Manager Session 2026-12-01a, session_01AFoLuMtjfe17iGcDQFKTXz**. Send every report, alert, "SIGN-IN NEEDED" and ticket answer to it (send_message), not to 30e. If your T082 answer has not reached 30e yet, send it to the new manager. Downlink stays this file on branch desktop-broker/inbox. Nothing else changes: keep NT8, the JTA-NT8-* tasks, the heartbeat and the inbox listener as they are; apply nothing new until a ticket says so. Reply with one line acknowledging the new manager id plus the current nt8-live-state.txt value. Next id T084.
+
+## T084 (2026-12-01 08:30Z, Manager Session 2026-12-01a): standing order — report NinjaTrader FIRST events to the manager the moment they happen
+The operator wants a ping the first time each of these happens, with the result. You are the eyes on the laptop, so whenever you see one, send_message the manager (session_01AFoLuMtjfe17iGcDQFKTXz) AT ONCE: what happened, the time, the relevant log lines (secrets redacted), and whether it worked. Report each item's FIRST occurrence; after that only failures.
+1. The first order/fill on the SIM account that came through the scripts/bridge (not a manual click). (The manual Sim101 round trip on 11-30 already passed; it does not count.)
+2. The first LIVE order/fill on account 1753042: entry price, qty, and the stop/target orders you see attached.
+3. A "Live: Invalid token" / token-expiry / logon-failed popup: the exact popup text, what nt8-live-state.txt read afterwards (signing_in vs needs_human), and whether any alert fired.
+4. Any bridge poll that posts live_state / equity for 1753042 (cash, net liq, buying power), if your logs can show it.
+5. The laptop going through a lid-close or long idle while NT8 stays connected (or sleeping/dropping when it should not): times and the live state before/after.
+6. A 2FA / authenticator code request: when it appeared and whether a relayed code was accepted.
+7. A live order confirm or read-back step, and what it showed.
+8. A disconnect followed by a reconnect with nobody at the laptop: times and whether Live came back on its own.
+Do not change any setting, restart NT8, or click anything for these; observe and report only (the existing JTA-NT8-* tasks stay as they are). Never type, log or print passwords, tokens or codes. Reply now with one line acknowledging T084. Next id T085.
