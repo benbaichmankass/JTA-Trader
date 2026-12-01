@@ -1,0 +1,782 @@
+{
+  "judge": {
+    "verdict": "indeterminate",
+    "chosen": null,
+    "why": "an arm is below n_oos or between the pass bar and the fail floor",
+    "arms": {
+      "rec_shallow": {
+        "n": 2415,
+        "mean": -0.0041,
+        "se": 0.01662,
+        "ci": [
+          -0.0439,
+          0.0357
+        ],
+        "z": 2.394
+      },
+      "rec_deep": {
+        "n": 2415,
+        "mean": -0.00552,
+        "se": 0.01411,
+        "ci": [
+          -0.03929,
+          0.02826
+        ],
+        "z": 2.394
+      },
+      "cal_isotonic": {
+        "n": 2415,
+        "mean": -0.03106,
+        "se": 0.01766,
+        "ci": [
+          -0.07334,
+          0.01122
+        ],
+        "z": 2.394
+      }
+    }
+  },
+  "arm_dr_vs_hold_context": {
+    "holding_pays": {
+      "n": 2415,
+      "mean": 0.05975,
+      "se": 0.01897,
+      "ci": [
+        0.02257,
+        0.09694
+      ],
+      "z": 1.96
+    },
+    "rec_shallow": {
+      "n": 2415,
+      "mean": 0.05565,
+      "se": 0.00919,
+      "ci": [
+        0.03764,
+        0.07367
+      ],
+      "z": 1.96
+    },
+    "rec_deep": {
+      "n": 2415,
+      "mean": 0.05424,
+      "se": 0.02322,
+      "ci": [
+        0.00872,
+        0.09975
+      ],
+      "z": 1.96
+    },
+    "cal_isotonic": {
+      "n": 2415,
+      "mean": 0.02869,
+      "se": 0.01084,
+      "ci": [
+        0.00745,
+        0.04994
+      ],
+      "z": 1.96
+    }
+  },
+  "fired": {
+    "holding_pays": 1578,
+    "rec_shallow": 1127,
+    "rec_deep": 1703,
+    "cal_isotonic": 862
+  },
+  "target_coverage": {
+    "rec_shallow": 1.0,
+    "rec_deep": 1.0,
+    "cal_isotonic": 1.0
+  },
+  "arm_features": {
+    "holding_pays": [
+      "age_bars",
+      "open_r",
+      "mfe_r",
+      "mae_r",
+      "giveback_r",
+      "chop_frac_so_far",
+      "stagnation_run",
+      "dist_to_stop_r",
+      "vol_ratio_vs_entry",
+      "atr_ratio_vs_entry",
+      "donchian_mid_dist_atr",
+      "hour_of_day",
+      "dayofweek",
+      "is_long"
+    ],
+    "rec_shallow": [
+      "age_bars",
+      "open_r",
+      "mfe_r",
+      "mae_r",
+      "giveback_r",
+      "chop_frac_so_far",
+      "stagnation_run",
+      "dist_to_stop_r",
+      "vol_ratio_vs_entry",
+      "atr_ratio_vs_entry",
+      "donchian_mid_dist_atr",
+      "hour_of_day",
+      "dayofweek",
+      "is_long"
+    ],
+    "rec_deep": [
+      "age_bars",
+      "open_r",
+      "mfe_r",
+      "mae_r",
+      "giveback_r",
+      "chop_frac_so_far",
+      "stagnation_run",
+      "dist_to_stop_r",
+      "vol_ratio_vs_entry",
+      "atr_ratio_vs_entry",
+      "donchian_mid_dist_atr",
+      "hour_of_day",
+      "dayofweek",
+      "is_long"
+    ],
+    "cal_isotonic": [
+      "age_bars",
+      "open_r",
+      "mfe_r",
+      "mae_r",
+      "giveback_r",
+      "chop_frac_so_far",
+      "stagnation_run",
+      "dist_to_stop_r",
+      "vol_ratio_vs_entry",
+      "atr_ratio_vs_entry",
+      "donchian_mid_dist_atr",
+      "hour_of_day",
+      "dayofweek",
+      "is_long"
+    ]
+  },
+  "peak_is_in_source": null,
+  "cost_basis": {
+    "BTCUSDT": {
+      "fee_bps_roundtrip": 7.5,
+      "slippage_bps_roundtrip": 3.0,
+      "funding_bps_per_window": 1.0,
+      "funding_window_hours": 8.0
+    },
+    "ETHUSDT": {
+      "fee_bps_roundtrip": 7.5,
+      "slippage_bps_roundtrip": 3.0,
+      "funding_bps_per_window": 1.0,
+      "funding_window_hours": 8.0
+    },
+    "SOLUSDT": {
+      "fee_bps_roundtrip": 7.5,
+      "slippage_bps_roundtrip": 3.0,
+      "funding_bps_per_window": 1.0,
+      "funding_window_hours": 8.0
+    },
+    "LINKUSDT": {
+      "fee_bps_roundtrip": 7.5,
+      "slippage_bps_roundtrip": 3.0,
+      "funding_bps_per_window": 1.0,
+      "funding_window_hours": 8.0
+    },
+    "BNBUSDT": {
+      "fee_bps_roundtrip": 7.5,
+      "slippage_bps_roundtrip": 3.0,
+      "funding_bps_per_window": 1.0,
+      "funding_window_hours": 8.0
+    },
+    "XRPUSDT": {
+      "fee_bps_roundtrip": 7.5,
+      "slippage_bps_roundtrip": 3.0,
+      "funding_bps_per_window": 1.0,
+      "funding_window_hours": 8.0
+    },
+    "ADAUSDT": {
+      "fee_bps_roundtrip": 7.5,
+      "slippage_bps_roundtrip": 3.0,
+      "funding_bps_per_window": 1.0,
+      "funding_window_hours": 8.0
+    },
+    "AVAXUSDT": {
+      "fee_bps_roundtrip": 7.5,
+      "slippage_bps_roundtrip": 3.0,
+      "funding_bps_per_window": 1.0,
+      "funding_window_hours": 8.0
+    }
+  },
+  "lookback": 500,
+  "rows_by_symbol": {
+    "BTCUSDT": 12830,
+    "ETHUSDT": 23575,
+    "SOLUSDT": 9603,
+    "LINKUSDT": 11282,
+    "BNBUSDT": 9174,
+    "XRPUSDT": 7835,
+    "ADAUSDT": 8850,
+    "AVAXUSDT": 8230
+  },
+  "excluded_train_symbols": [],
+  "train_rows_after_exclusion": 91379,
+  "z": 2.394,
+  "pass_dr": 0.03,
+  "legs": [
+    {
+      "leg": "trend_donchian",
+      "symbol": "BTCUSDT",
+      "candle_source": {
+        "path": "/home/ubuntu/ict-trading-bot/data/BTCUSDT_15m.csv",
+        "resampled_to": "1h",
+        "bars": 47260
+      },
+      "read_state": "measured",
+      "n_total_trades": 378,
+      "block_n": 94,
+      "folds": [
+        {
+          "fold_index": 1,
+          "n_test_trades": 94,
+          "train_rows_n": 26422,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 49,
+            "rec_shallow": 28,
+            "rec_deep": 53,
+            "cal_isotonic": 19
+          }
+        },
+        {
+          "fold_index": 2,
+          "n_test_trades": 94,
+          "train_rows_n": 44770,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 55,
+            "rec_shallow": 38,
+            "rec_deep": 63,
+            "cal_isotonic": 9
+          }
+        },
+        {
+          "fold_index": 3,
+          "n_test_trades": 94,
+          "train_rows_n": 65917,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 60,
+            "rec_shallow": 48,
+            "rec_deep": 61,
+            "cal_isotonic": 57
+          }
+        }
+      ]
+    },
+    {
+      "leg": "trend_donchian_eth",
+      "symbol": "ETHUSDT",
+      "candle_source": {
+        "path": "/home/ubuntu/ict-trading-bot/data/ETHUSDT_5m.csv",
+        "resampled_to": "1h",
+        "bars": 50092
+      },
+      "read_state": "measured",
+      "n_total_trades": 665,
+      "block_n": 166,
+      "folds": [
+        {
+          "fold_index": 1,
+          "n_test_trades": 166,
+          "train_rows_n": 21089,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 122,
+            "rec_shallow": 67,
+            "rec_deep": 135,
+            "cal_isotonic": 73
+          }
+        },
+        {
+          "fold_index": 2,
+          "n_test_trades": 166,
+          "train_rows_n": 41747,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 116,
+            "rec_shallow": 82,
+            "rec_deep": 124,
+            "cal_isotonic": 29
+          }
+        },
+        {
+          "fold_index": 3,
+          "n_test_trades": 166,
+          "train_rows_n": 64050,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 94,
+            "rec_shallow": 69,
+            "rec_deep": 110,
+            "cal_isotonic": 68
+          }
+        }
+      ]
+    },
+    {
+      "leg": "trend_donchian_sol",
+      "symbol": "SOLUSDT",
+      "candle_source": {
+        "path": "/home/ubuntu/ict-trading-bot/data/SOLUSDT_5m.csv",
+        "resampled_to": "1h",
+        "bars": 44956
+      },
+      "read_state": "measured",
+      "n_total_trades": 291,
+      "block_n": 72,
+      "folds": [
+        {
+          "fold_index": 1,
+          "n_test_trades": 72,
+          "train_rows_n": 27344,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 51,
+            "rec_shallow": 31,
+            "rec_deep": 55,
+            "cal_isotonic": 20
+          }
+        },
+        {
+          "fold_index": 2,
+          "n_test_trades": 72,
+          "train_rows_n": 45708,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 55,
+            "rec_shallow": 41,
+            "rec_deep": 59,
+            "cal_isotonic": 12
+          }
+        },
+        {
+          "fold_index": 3,
+          "n_test_trades": 72,
+          "train_rows_n": 66683,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 37,
+            "rec_shallow": 31,
+            "rec_deep": 44,
+            "cal_isotonic": 36
+          }
+        }
+      ]
+    },
+    {
+      "leg": "trend_donchian",
+      "symbol": "LINKUSDT",
+      "candle_source": {
+        "path": "/home/ubuntu/ict-trading-bot/data/LINKUSDT_5m.csv",
+        "resampled_to": "1h",
+        "bars": 53563
+      },
+      "read_state": "measured",
+      "n_total_trades": 405,
+      "block_n": 101,
+      "folds": [
+        {
+          "fold_index": 1,
+          "n_test_trades": 101,
+          "train_rows_n": 13738,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 73,
+            "rec_shallow": 32,
+            "rec_deep": 80,
+            "cal_isotonic": 0
+          }
+        },
+        {
+          "fold_index": 2,
+          "n_test_trades": 101,
+          "train_rows_n": 37759,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 67,
+            "rec_shallow": 47,
+            "rec_deep": 72,
+            "cal_isotonic": 10
+          }
+        },
+        {
+          "fold_index": 3,
+          "n_test_trades": 101,
+          "train_rows_n": 64390,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 64,
+            "rec_shallow": 51,
+            "rec_deep": 66,
+            "cal_isotonic": 49
+          }
+        }
+      ]
+    },
+    {
+      "leg": "trend_donchian",
+      "symbol": "BNBUSDT",
+      "candle_source": {
+        "path": "/home/ubuntu/ict-trading-bot/data/BNBUSDT_5m.csv",
+        "resampled_to": "1h",
+        "bars": 47541
+      },
+      "read_state": "measured",
+      "n_total_trades": 403,
+      "block_n": 100,
+      "folds": [
+        {
+          "fold_index": 1,
+          "n_test_trades": 100,
+          "train_rows_n": 23219,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 63,
+            "rec_shallow": 42,
+            "rec_deep": 70,
+            "cal_isotonic": 51
+          }
+        },
+        {
+          "fold_index": 2,
+          "n_test_trades": 100,
+          "train_rows_n": 44334,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 67,
+            "rec_shallow": 51,
+            "rec_deep": 70,
+            "cal_isotonic": 12
+          }
+        },
+        {
+          "fold_index": 3,
+          "n_test_trades": 100,
+          "train_rows_n": 67715,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 65,
+            "rec_shallow": 52,
+            "rec_deep": 67,
+            "cal_isotonic": 62
+          }
+        }
+      ]
+    },
+    {
+      "leg": "trend_donchian",
+      "symbol": "XRPUSDT",
+      "candle_source": {
+        "path": "/home/ubuntu/ict-trading-bot/data/XRPUSDT_5m.csv",
+        "resampled_to": "1h",
+        "bars": 48667
+      },
+      "read_state": "measured",
+      "n_total_trades": 368,
+      "block_n": 92,
+      "folds": [
+        {
+          "fold_index": 1,
+          "n_test_trades": 92,
+          "train_rows_n": 21740,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 59,
+            "rec_shallow": 34,
+            "rec_deep": 64,
+            "cal_isotonic": 27
+          }
+        },
+        {
+          "fold_index": 2,
+          "n_test_trades": 92,
+          "train_rows_n": 43866,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 61,
+            "rec_shallow": 51,
+            "rec_deep": 65,
+            "cal_isotonic": 14
+          }
+        },
+        {
+          "fold_index": 3,
+          "n_test_trades": 92,
+          "train_rows_n": 67685,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 62,
+            "rec_shallow": 53,
+            "rec_deep": 66,
+            "cal_isotonic": 61
+          }
+        }
+      ]
+    },
+    {
+      "leg": "trend_donchian",
+      "symbol": "ADAUSDT",
+      "candle_source": {
+        "path": "/home/ubuntu/ict-trading-bot/data/ADAUSDT_5m.csv",
+        "resampled_to": "1h",
+        "bars": 50013
+      },
+      "read_state": "measured",
+      "n_total_trades": 370,
+      "block_n": 92,
+      "folds": [
+        {
+          "fold_index": 1,
+          "n_test_trades": 92,
+          "train_rows_n": 19988,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 63,
+            "rec_shallow": 41,
+            "rec_deep": 72,
+            "cal_isotonic": 38
+          }
+        },
+        {
+          "fold_index": 2,
+          "n_test_trades": 92,
+          "train_rows_n": 40098,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 70,
+            "rec_shallow": 51,
+            "rec_deep": 70,
+            "cal_isotonic": 30
+          }
+        },
+        {
+          "fold_index": 3,
+          "n_test_trades": 92,
+          "train_rows_n": 65153,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 54,
+            "rec_shallow": 51,
+            "rec_deep": 58,
+            "cal_isotonic": 45
+          }
+        }
+      ]
+    },
+    {
+      "leg": "trend_donchian",
+      "symbol": "AVAXUSDT",
+      "candle_source": {
+        "path": "/home/ubuntu/ict-trading-bot/data/AVAXUSDT_5m.csv",
+        "resampled_to": "1h",
+        "bars": 45668
+      },
+      "read_state": "measured",
+      "n_total_trades": 354,
+      "block_n": 88,
+      "folds": [
+        {
+          "fold_index": 1,
+          "n_test_trades": 88,
+          "train_rows_n": 25322,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 55,
+            "rec_shallow": 41,
+            "rec_deep": 62,
+            "cal_isotonic": 49
+          }
+        },
+        {
+          "fold_index": 2,
+          "n_test_trades": 88,
+          "train_rows_n": 47837,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 59,
+            "rec_shallow": 46,
+            "rec_deep": 57,
+            "cal_isotonic": 38
+          }
+        },
+        {
+          "fold_index": 3,
+          "n_test_trades": 88,
+          "train_rows_n": 69421,
+          "read_state": "measured",
+          "arms_trained": [
+            "cal_isotonic",
+            "holding_pays",
+            "rec_deep",
+            "rec_shallow"
+          ],
+          "n_fired": {
+            "holding_pays": 57,
+            "rec_shallow": 49,
+            "rec_deep": 60,
+            "cal_isotonic": 53
+          }
+        }
+      ]
+    }
+  ],
+  "read_ledger": {
+    "subject": "ml-exit-head-donchian-1h",
+    "window": [
+      null,
+      null
+    ],
+    "window_basis": "window_unstated",
+    "decisive": false,
+    "read_state": "window_unstated",
+    "prior_reads": null,
+    "bar": null
+  }
+}
