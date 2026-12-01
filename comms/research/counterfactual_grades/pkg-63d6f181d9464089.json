@@ -1,0 +1,1521 @@
+{
+ "schema_version": 2,
+ "order_package_id": "pkg-63d6f181d9464089",
+ "strategy": "ml_entry",
+ "symbol": "ADAUSDT",
+ "side": "long",
+ "graded_at": "2026-12-01T23:07:12Z",
+ "biases": [
+  "stop fills at its price (+ half round-trip slippage); a gap fills at the open",
+  "a touch is not a fill: stop / TP need price to trade THROUGH the level (calibrated on one stop fill, n=1)",
+  "intrabar order unknown: stop checked before TP; rule triggers and trails take effect from the next bar",
+  "path stitched from the finest candles served (1m ~16h, 5m ~3.5d, 15m ~10d); older parts use coarser bars",
+  "entry is the actual fill, shared by every arm; R unit = INITIAL risk (exit_plan.stop)",
+  "an unresolved arm is marked at the last close and costed as closed there (resolved=false)",
+  "post-exit bars end at t_close + horizon (leg max-hold, else a per-timeframe default); an arm open there is unresolved and never in a verdict",
+  "post-exit excursions start at the first bar opening after the close; the bar containing the exit is excluded",
+  "funding = policy default x windows held (ESTIMATED); account balance is never recorded (R and USD P&L only)",
+  "alt-bracket arms hold the risk budget constant (wider stop => smaller size); margin and lot size not modelled"
+ ],
+ "status": "graded",
+ "reason": null,
+ "bracket": {
+  "entry_pkg": 0.1493,
+  "stop0": 0.14578571428571427,
+  "stop0_source": "exit_plan.stop|risk_per_unit",
+  "tp": 0.15457142857142855,
+  "tp_r": 1.5,
+  "r_dist": 0.00351428571428572,
+  "atr": null,
+  "trail_mult": null
+ },
+ "legs": [
+  {
+   "account_id": "bybit_2",
+   "trade_id": 8665,
+   "account_class": "real_money",
+   "qty": 688.0,
+   "entry_fill": 0.1492,
+   "exit_price": 0.1474,
+   "exit_reason": "sl",
+   "risk_usd": 2.417829,
+   "pnl_usd_journal": -1.35063344,
+   "pnl_usd_venue": -1.35063344,
+   "closed_at": "2026-11-27T22:12:49.312000+00:00",
+   "provenance": "MEASURED"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "trade_id": 8666,
+   "account_class": "paper",
+   "qty": 81268.0,
+   "entry_fill": 0.1492,
+   "exit_price": 0.1474,
+   "exit_reason": "sl",
+   "risk_usd": 285.598971,
+   "pnl_usd_journal": -160.86537373,
+   "pnl_usd_venue": -160.86537373,
+   "closed_at": "2026-11-27T22:12:49.348000+00:00",
+   "provenance": "MEASURED"
+  }
+ ],
+ "path": {
+  "bars": 1805,
+  "bars_by_tf": {
+   "1m": 943,
+   "5m": 798,
+   "15m": 64
+  },
+  "first_bar": "2026-11-27T20:00:00Z",
+  "last_bar": "2026-12-01T22:13:00Z",
+  "t_entry": "2026-11-27T20:05:31Z",
+  "t_close": "2026-11-27T22:12:49Z"
+ },
+ "actions": [
+  {
+   "kind": "set_stop",
+   "level": 0.14736071,
+   "source": "path_history_sl_change",
+   "time_provenance": "ESTIMATED(bar_bounded)",
+   "ts": "2026-11-27T22:00:00Z"
+  }
+ ],
+ "arms": [
+  {
+   "arm_id": "actual",
+   "family": "actual",
+   "label": "ACTUAL (journal / venue closed-pnl)",
+   "params": {},
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-27T22:12:49.312000+00:00",
+    "px": 0.1474,
+    "reason": "sl"
+   },
+   "gross_r": null,
+   "cost_r": null,
+   "net_r": -0.5586,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -1.3506,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -160.8654,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "MEASURED",
+   "note": "venue closed_pnl is booked net of the OPEN fee only; the simulated arms use the full recorded round trip",
+   "delta_vs_replayed_actual_r": 0.0186,
+   "delta_vs_actual_r": 0.0
+  },
+  {
+   "arm_id": "replayed_actual",
+   "family": "baseline",
+   "label": "Actual management replayed (like-for-like baseline)",
+   "params": {
+    "actions": 1
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-27T22:00:00Z",
+    "px": 0.14736071,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14736071,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.5234,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.001
+   },
+   "net_r": -0.5772,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -1.3955,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -164.8406,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": 0.0,
+   "delta_vs_actual_r": -0.0186,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": 0.0,
+    "bybit_portfolio": 0.0
+   }
+  },
+  {
+   "arm_id": "original_brackets",
+   "family": "entry_brackets",
+   "label": "Original SL/TP, no in-trade action (own trail only)",
+   "params": {},
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "alt_sl0.75x_tp2R",
+   "family": "alt_brackets",
+   "label": "SL 0.75x original distance, TP 2R",
+   "params": {
+    "sl_mult": 0.75,
+    "tp_r": 2.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:00:00Z",
+    "px": 0.14666429,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14666429,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9621,
+   "cost_r": {
+    "fee": 0.0619,
+    "slip": 0.0085,
+    "funding": 0.0063
+   },
+   "net_r": -1.0387,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.5115,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -296.6648,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4615,
+   "delta_vs_actual_r": -0.4801,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.116,
+    "bybit_portfolio": -131.8242
+   }
+  },
+  {
+   "arm_id": "alt_sl0.75x_tp3R",
+   "family": "alt_brackets",
+   "label": "SL 0.75x original distance, TP 3R",
+   "params": {
+    "sl_mult": 0.75,
+    "tp_r": 3.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:00:00Z",
+    "px": 0.14666429,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14666429,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9621,
+   "cost_r": {
+    "fee": 0.0619,
+    "slip": 0.0085,
+    "funding": 0.0063
+   },
+   "net_r": -1.0387,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.5115,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -296.6648,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4615,
+   "delta_vs_actual_r": -0.4801,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.116,
+    "bybit_portfolio": -131.8242
+   }
+  },
+  {
+   "arm_id": "alt_sl0.75x_tp4R",
+   "family": "alt_brackets",
+   "label": "SL 0.75x original distance, TP 4R",
+   "params": {
+    "sl_mult": 0.75,
+    "tp_r": 4.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:00:00Z",
+    "px": 0.14666429,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14666429,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9621,
+   "cost_r": {
+    "fee": 0.0619,
+    "slip": 0.0085,
+    "funding": 0.0063
+   },
+   "net_r": -1.0387,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.5115,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -296.6648,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4615,
+   "delta_vs_actual_r": -0.4801,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.116,
+    "bybit_portfolio": -131.8242
+   }
+  },
+  {
+   "arm_id": "alt_sl0.75x_tp5R",
+   "family": "alt_brackets",
+   "label": "SL 0.75x original distance, TP 5R",
+   "params": {
+    "sl_mult": 0.75,
+    "tp_r": 5.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:00:00Z",
+    "px": 0.14666429,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14666429,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9621,
+   "cost_r": {
+    "fee": 0.0619,
+    "slip": 0.0085,
+    "funding": 0.0063
+   },
+   "net_r": -1.0387,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.5115,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -296.6648,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4615,
+   "delta_vs_actual_r": -0.4801,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.116,
+    "bybit_portfolio": -131.8242
+   }
+  },
+  {
+   "arm_id": "alt_sl0.75x_tp6R",
+   "family": "alt_brackets",
+   "label": "SL 0.75x original distance, TP 6R",
+   "params": {
+    "sl_mult": 0.75,
+    "tp_r": 6.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:00:00Z",
+    "px": 0.14666429,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14666429,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9621,
+   "cost_r": {
+    "fee": 0.0619,
+    "slip": 0.0085,
+    "funding": 0.0063
+   },
+   "net_r": -1.0387,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.5115,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -296.6648,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4615,
+   "delta_vs_actual_r": -0.4801,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.116,
+    "bybit_portfolio": -131.8242
+   }
+  },
+  {
+   "arm_id": "alt_sl1x_tp2R",
+   "family": "alt_brackets",
+   "label": "SL 1x original distance, TP 2R",
+   "params": {
+    "sl_mult": 1.0,
+    "tp_r": 2.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "alt_sl1x_tp3R",
+   "family": "alt_brackets",
+   "label": "SL 1x original distance, TP 3R",
+   "params": {
+    "sl_mult": 1.0,
+    "tp_r": 3.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "alt_sl1x_tp4R",
+   "family": "alt_brackets",
+   "label": "SL 1x original distance, TP 4R",
+   "params": {
+    "sl_mult": 1.0,
+    "tp_r": 4.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "alt_sl1x_tp5R",
+   "family": "alt_brackets",
+   "label": "SL 1x original distance, TP 5R",
+   "params": {
+    "sl_mult": 1.0,
+    "tp_r": 5.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "alt_sl1x_tp6R",
+   "family": "alt_brackets",
+   "label": "SL 1x original distance, TP 6R",
+   "params": {
+    "sl_mult": 1.0,
+    "tp_r": 6.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "alt_sl1.25x_tp2R",
+   "family": "alt_brackets",
+   "label": "SL 1.25x original distance, TP 2R",
+   "params": {
+    "sl_mult": 1.25,
+    "tp_r": 2.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T10:45:00Z",
+    "px": 0.14490714,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14490714,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9772,
+   "cost_r": {
+    "fee": 0.0371,
+    "slip": 0.0051,
+    "funding": 0.0062
+   },
+   "net_r": -1.0257,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4799,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.9357,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4485,
+   "delta_vs_actual_r": -0.4671,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0844,
+    "bybit_portfolio": -128.0951
+   }
+  },
+  {
+   "arm_id": "alt_sl1.25x_tp3R",
+   "family": "alt_brackets",
+   "label": "SL 1.25x original distance, TP 3R",
+   "params": {
+    "sl_mult": 1.25,
+    "tp_r": 3.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T10:45:00Z",
+    "px": 0.14490714,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14490714,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9772,
+   "cost_r": {
+    "fee": 0.0371,
+    "slip": 0.0051,
+    "funding": 0.0062
+   },
+   "net_r": -1.0257,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4799,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.9357,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4485,
+   "delta_vs_actual_r": -0.4671,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0844,
+    "bybit_portfolio": -128.0951
+   }
+  },
+  {
+   "arm_id": "alt_sl1.25x_tp4R",
+   "family": "alt_brackets",
+   "label": "SL 1.25x original distance, TP 4R",
+   "params": {
+    "sl_mult": 1.25,
+    "tp_r": 4.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T10:45:00Z",
+    "px": 0.14490714,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14490714,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9772,
+   "cost_r": {
+    "fee": 0.0371,
+    "slip": 0.0051,
+    "funding": 0.0062
+   },
+   "net_r": -1.0257,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4799,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.9357,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4485,
+   "delta_vs_actual_r": -0.4671,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0844,
+    "bybit_portfolio": -128.0951
+   }
+  },
+  {
+   "arm_id": "alt_sl1.25x_tp5R",
+   "family": "alt_brackets",
+   "label": "SL 1.25x original distance, TP 5R",
+   "params": {
+    "sl_mult": 1.25,
+    "tp_r": 5.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T10:45:00Z",
+    "px": 0.14490714,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14490714,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9772,
+   "cost_r": {
+    "fee": 0.0371,
+    "slip": 0.0051,
+    "funding": 0.0062
+   },
+   "net_r": -1.0257,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4799,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.9357,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4485,
+   "delta_vs_actual_r": -0.4671,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0844,
+    "bybit_portfolio": -128.0951
+   }
+  },
+  {
+   "arm_id": "alt_sl1.25x_tp6R",
+   "family": "alt_brackets",
+   "label": "SL 1.25x original distance, TP 6R",
+   "params": {
+    "sl_mult": 1.25,
+    "tp_r": 6.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T10:45:00Z",
+    "px": 0.14490714,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14490714,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9772,
+   "cost_r": {
+    "fee": 0.0371,
+    "slip": 0.0051,
+    "funding": 0.0062
+   },
+   "net_r": -1.0257,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4799,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.9357,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4485,
+   "delta_vs_actual_r": -0.4671,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0844,
+    "bybit_portfolio": -128.0951
+   }
+  },
+  {
+   "arm_id": "alt_sl1.5x_tp2R",
+   "family": "alt_brackets",
+   "label": "SL 1.5x original distance, TP 2R",
+   "params": {
+    "sl_mult": 1.5,
+    "tp_r": 2.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T19:30:00Z",
+    "px": 0.14402857,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14402857,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.981,
+   "cost_r": {
+    "fee": 0.0309,
+    "slip": 0.0042,
+    "funding": 0.0083
+   },
+   "net_r": -1.0245,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4771,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.597,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4473,
+   "delta_vs_actual_r": -0.4659,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0816,
+    "bybit_portfolio": -127.7564
+   }
+  },
+  {
+   "arm_id": "alt_sl1.5x_tp3R",
+   "family": "alt_brackets",
+   "label": "SL 1.5x original distance, TP 3R",
+   "params": {
+    "sl_mult": 1.5,
+    "tp_r": 3.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T19:30:00Z",
+    "px": 0.14402857,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14402857,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.981,
+   "cost_r": {
+    "fee": 0.0309,
+    "slip": 0.0042,
+    "funding": 0.0083
+   },
+   "net_r": -1.0245,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4771,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.597,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4473,
+   "delta_vs_actual_r": -0.4659,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0816,
+    "bybit_portfolio": -127.7564
+   }
+  },
+  {
+   "arm_id": "alt_sl1.5x_tp4R",
+   "family": "alt_brackets",
+   "label": "SL 1.5x original distance, TP 4R",
+   "params": {
+    "sl_mult": 1.5,
+    "tp_r": 4.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T19:30:00Z",
+    "px": 0.14402857,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14402857,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.981,
+   "cost_r": {
+    "fee": 0.0309,
+    "slip": 0.0042,
+    "funding": 0.0083
+   },
+   "net_r": -1.0245,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4771,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.597,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4473,
+   "delta_vs_actual_r": -0.4659,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0816,
+    "bybit_portfolio": -127.7564
+   }
+  },
+  {
+   "arm_id": "alt_sl1.5x_tp5R",
+   "family": "alt_brackets",
+   "label": "SL 1.5x original distance, TP 5R",
+   "params": {
+    "sl_mult": 1.5,
+    "tp_r": 5.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T19:30:00Z",
+    "px": 0.14402857,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14402857,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.981,
+   "cost_r": {
+    "fee": 0.0309,
+    "slip": 0.0042,
+    "funding": 0.0083
+   },
+   "net_r": -1.0245,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4771,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.597,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4473,
+   "delta_vs_actual_r": -0.4659,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0816,
+    "bybit_portfolio": -127.7564
+   }
+  },
+  {
+   "arm_id": "alt_sl1.5x_tp6R",
+   "family": "alt_brackets",
+   "label": "SL 1.5x original distance, TP 6R",
+   "params": {
+    "sl_mult": 1.5,
+    "tp_r": 6.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T19:30:00Z",
+    "px": 0.14402857,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14402857,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.981,
+   "cost_r": {
+    "fee": 0.0309,
+    "slip": 0.0042,
+    "funding": 0.0083
+   },
+   "net_r": -1.0245,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4771,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -292.597,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4473,
+   "delta_vs_actual_r": -0.4659,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0816,
+    "bybit_portfolio": -127.7564
+   }
+  },
+  {
+   "arm_id": "less_without_action_1",
+   "family": "less_management",
+   "label": "Without action 1 (2026-11-27T22:00:00Z stop->0.14736); kept: none",
+   "params": {
+    "removed": 1,
+    "kept": 0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "more_rule_1R_to_0R",
+   "family": "more_management",
+   "label": "stop to break-even at +1R",
+   "params": {
+    "trigger_r": 1.0,
+    "level_r": 0.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "more_rule_1.5R_to_0R",
+   "family": "more_management",
+   "label": "stop to break-even at +1.5R",
+   "params": {
+    "trigger_r": 1.5,
+    "level_r": 0.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "more_rule_2R_to_1R",
+   "family": "more_management",
+   "label": "lock +1R at +2R",
+   "params": {
+    "trigger_r": 2.0,
+    "level_r": 1.0
+   },
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  },
+  {
+   "arm_id": "more_rule_ladder_be1_lock2",
+   "family": "more_management",
+   "label": "ladder: BE at +1R, then lock +1R at +2R",
+   "params": {},
+   "resolved": true,
+   "exit": {
+    "ts": "2026-11-28T05:45:00Z",
+    "px": 0.14578571,
+    "reason": "stop",
+    "fills": [
+     {
+      "frac": 1.0,
+      "px": 0.14578571,
+      "reason": "stop"
+     }
+    ]
+   },
+   "gross_r": -0.9715,
+   "cost_r": {
+    "fee": 0.0464,
+    "slip": 0.0064,
+    "funding": 0.0051
+   },
+   "net_r": -1.0295,
+   "per_account": {
+    "bybit_2": {
+     "pnl_usd": -2.4891,
+     "account_class": "real_money"
+    },
+    "bybit_portfolio": {
+     "pnl_usd": -294.012,
+     "account_class": "paper"
+    }
+   },
+   "provenance": "ESTIMATED",
+   "delta_vs_replayed_actual_r": -0.4523,
+   "delta_vs_actual_r": -0.4709,
+   "delta_vs_replayed_actual_usd": {
+    "bybit_2": -1.0936,
+    "bybit_portfolio": -129.1714
+   }
+  }
+ ],
+ "random_control": {
+  "n": 300,
+  "class": "stop_tighten x1",
+  "mean_r": -1.0254,
+  "p10_r": -1.0295,
+  "p50_r": -1.0295,
+  "p90_r": -1.0295,
+  "p_random_ge_replayed_actual": 0.0033,
+  "note": "random control uses unresolved marks where the path ends open (see resolved flags)",
+  "mode": "causal"
+ },
+ "fidelity": {
+  "replayed_exit": {
+   "ts": "2026-11-27T22:00:00Z",
+   "px": 0.14736071
+  },
+  "actual_exit": {
+   "ts": "2026-11-27T22:12:49.312000+00:00",
+   "px": 0.1474
+  },
+  "replayed_actual_net_r": -0.5772,
+  "actual_net_r": -0.5586,
+  "abs_gap_r": 0.0186
+ },
+ "post_exit": {
+  "horizon": {
+   "seconds": 345600.0,
+   "hours": 96.0,
+   "source": "default_by_timeframe",
+   "timeframe": "1h",
+   "end": "2026-12-01T22:12:49Z"
+  },
+  "horizon_reached": true,
+  "mfe_r": 1.4228,
+  "mae_r": -2.1626,
+  "tp_reach": {
+   "reached": false,
+   "bars": null,
+   "seconds": null
+  },
+  "wider_sl_arms": [
+   {
+    "arm_id": "alt_sl1.25x_tp2R",
+    "sl_mult": 1.25,
+    "tp_r": 2.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0257,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4671,
+    "provenance": "estimated"
+   },
+   {
+    "arm_id": "alt_sl1.25x_tp3R",
+    "sl_mult": 1.25,
+    "tp_r": 3.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0257,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4671,
+    "provenance": "estimated"
+   },
+   {
+    "arm_id": "alt_sl1.25x_tp4R",
+    "sl_mult": 1.25,
+    "tp_r": 4.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0257,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4671,
+    "provenance": "estimated"
+   },
+   {
+    "arm_id": "alt_sl1.25x_tp5R",
+    "sl_mult": 1.25,
+    "tp_r": 5.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0257,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4671,
+    "provenance": "estimated"
+   },
+   {
+    "arm_id": "alt_sl1.25x_tp6R",
+    "sl_mult": 1.25,
+    "tp_r": 6.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0257,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4671,
+    "provenance": "estimated"
+   },
+   {
+    "arm_id": "alt_sl1.5x_tp2R",
+    "sl_mult": 1.5,
+    "tp_r": 2.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0245,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4659,
+    "provenance": "estimated"
+   },
+   {
+    "arm_id": "alt_sl1.5x_tp3R",
+    "sl_mult": 1.5,
+    "tp_r": 3.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0245,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4659,
+    "provenance": "estimated"
+   },
+   {
+    "arm_id": "alt_sl1.5x_tp4R",
+    "sl_mult": 1.5,
+    "tp_r": 4.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0245,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4659,
+    "provenance": "estimated"
+   },
+   {
+    "arm_id": "alt_sl1.5x_tp5R",
+    "sl_mult": 1.5,
+    "tp_r": 5.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0245,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4659,
+    "provenance": "estimated"
+   },
+   {
+    "arm_id": "alt_sl1.5x_tp6R",
+    "sl_mult": 1.5,
+    "tp_r": 6.0,
+    "survived": false,
+    "resolved": true,
+    "net_r": -1.0245,
+    "marked_net_r_unresolved": null,
+    "exit_reason": "stop",
+    "delta_vs_actual_r": -0.4659,
+    "provenance": "estimated"
+   }
+  ],
+  "verdict": {
+   "verdict": "exit_saved_r",
+   "r_diff": -0.4659,
+   "resolved": true,
+   "n_held_arms": 21,
+   "n_unresolved": 0,
+   "basis_arm": "alt_sl1.5x_tp2R",
+   "provenance": "estimated"
+  }
+ }
+}
