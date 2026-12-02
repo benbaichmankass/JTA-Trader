@@ -6,7 +6,7 @@ cadence: once
 theme: ml_health
 priority: 1
 roadmap:
-- L-ML-LIVE
+- L-ML-MECE
 kind: experiment
 practice_precedent: 'T1, M6 (docs/reference/trading-and-model-practice-principles.md): purged + embargoed walk-forward; shadow-feature (Boruta-style) controls so a model that cannot reject noise columns is not trusted to admit real ones.'
 question: 'Baseline recipe (arm A) loses 0.017 leave-one-fold-out net R per decision when 9 pure-noise columns are added (A +0.0010, A+9 noise -0.0157; 2026-11-01). Arms: R0 baseline recipe; R1 colsample_bytree 0.5, min_child_samples 2000, reg_lambda 50; R2 R1 plus num_leaves 15 and learning_rate 0.02 with 450 trees; R3 baseline parameters with fold-internal shadow selection (inside each training fold, fit on the first 80 percent by time, keep a real column only if its permutation importance on the last 20 percent, after a 7-day embargo, exceeds the maximum importance of 9 injected noise columns). For each arm four feature sets: S0 the 20 baseline columns, S1 S0 plus 9 noise columns (the NOISE CONTROL), S2 S0 plus all families F1..F5 (arm G of fs01-01), S3 S0 plus the families admitted by fs01-01 (may be empty). Three seeds per arm and set (7, 11, 13) give the seed-to-seed spread. No sealed window is read.'
