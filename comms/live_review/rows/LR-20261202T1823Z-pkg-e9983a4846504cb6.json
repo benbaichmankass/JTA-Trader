@@ -1,0 +1,150 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261202T1823Z-pkg-e9983a4846504cb6",
+ "reviewed_at": "2026-12-02T18:23:54Z",
+ "order_package_id": "pkg-e9983a4846504cb6",
+ "trade_id": 8638,
+ "leg": "claude_desk",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "manual",
+  "level": null,
+  "l0_snapshot_at": null
+ },
+ "info_cutoff_at": "2026-12-02T18:23:04Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 57500.0,
+  "tp": 65000.0
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_1: BTCUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-539dc74a6fce4161); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "evidence": "bybit_1: BTCUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-539dc74a6fce4161); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Horizon expiry: desk thesis window ended 2026-12-02 14:38Z (opened 2026-11-27 14:38Z, brief DMB-20261127T1350Z T2) and no time-stop exists, so the leg is an unmanaged paper position. Mark 59667.1 vs entry 60416.1 (about -0.26R on the 2916 stop distance, estimated, open_r not measured), 1d lower-high structure (62180 swing high, 4 bars ago), weekly trend down; no evidence the long thesis is progressing. Close the stale paper leg; both brackets stay until the close executes.",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "horizon_expiry: desk horizon ended 2026-12-02T14:38Z, no time-stop; position unmanaged (operator task under MD-TRADE-DESK)",
+  "since_entry_measured: 4 bars; state.peak_r null/unverified so no giveback or peak argument is used",
+  "judgement: priced_options could_not_price (no committed Stage-0 evidence for claude_desk), no table",
+  "mechanics_note: BTCUSDT netted across 2 open packages on bybit_1 (this + pkg-539dc74a6fce4161); close is qty-scoped to this package (0.123)",
+  "book: mixed \u2014 BTCUSDT also short ml_entry (+0.10R), long trend_donchian_1h (-0.47R), long claude_desk_macro (R unmeasured); no single direction dominates",
+  "packet_defect: priced_options could_not_price 1/1",
+  "packet_defect: state.open_r context_null:state.open_r 1/1",
+  "packet_defect: desk_handoff opening desk row 'DMB-20261127T1350Z/T2' not found"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 57500.0 / TP 65000.0, position True, matched by order_id, 1 sibling package(s) on BTCUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane)",
+ "session": "session_01AFoLuJrPx5qrPXzqyhZx9T",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "field": "priced_options",
+   "reason": "could_not_price",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "state.open_r",
+   "reason": "context_null:state.open_r",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "desk_handoff",
+   "reason": "opening desk row 'DMB-20261127T1350Z/T2' not found",
+   "count": null,
+   "denominator": null
+  }
+ ],
+ "packet_sha": "7c2d8bbe8c5db21f41ca0779b315d3f19e18aba991e6da83b42ebb31b7c776ff",
+ "forecast": {
+  "thesis": "Horizon over and daily structure is lower highs under 62180 with weekly trend down; the stale long drifts toward the since-entry low rather than the 65000 TP, so exiting costs little expected R.",
+  "direction": "against_trade",
+  "target_px": 57831.2,
+  "p_target": 0.35,
+  "invalidation_px": 62180.0,
+  "horizon_bars": 4,
+  "timeframe": "1d",
+  "evidence": [
+   "chart.swings: high 62180 (4 bars ago), lows 57257/55100",
+   "chart.since_entry: 4 bars, low 57831.2 (-0.59 ATR), high 61490.9 (+0.58 ATR)",
+   "context_v3.htf: weekly trend down",
+   "exit_plan: SL 57500 / TP 65000 (entry-time, no time stop)"
+  ]
+ },
+ "handoff": {
+  "prior_decision_id": null,
+  "verdict": "exit",
+  "reason": "Horizon expired; thesis window over.",
+  "read_state": "could_not_look"
+ }
+}
