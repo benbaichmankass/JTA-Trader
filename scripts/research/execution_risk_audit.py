@@ -33,7 +33,6 @@ import statistics as st
 import subprocess
 import sys
 
-import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DASH = "—"
@@ -93,7 +92,9 @@ def main() -> int:
         trades = _fetch("trades", a.pages, a.save_dir)
         pkgs = _fetch("order_packages", a.pages, a.save_dir)
         bals = _fetch("balance_snapshots", a.pages + 3, a.save_dir)
-    accts = yaml.safe_load((ROOT / "config/accounts.yaml").read_text())["accounts"]
+    sys.path.insert(0, str(ROOT))
+    from src.config.accounts_loader import load_accounts_dict  # the canonical loader (canonical-config-loaders guard)
+    accts = load_accounts_dict(ROOT / "config/accounts.yaml")
     pk = {p["order_package_id"]: p for p in pkgs}
     bal = collections.defaultdict(list)
     for b in bals:
