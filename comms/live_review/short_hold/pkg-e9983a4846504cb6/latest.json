@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-02T18:15:00Z",
- "bar_close": "2026-12-02T18:20:00Z",
- "built_at": "2026-12-02T18:22:05Z",
+ "bar": "2026-12-02T18:20:00Z",
+ "bar_close": "2026-12-02T18:25:00Z",
+ "built_at": "2026-12-02T18:26:45Z",
  "closed": false,
  "order_package_id": "pkg-e9983a4846504cb6",
  "packet": {
@@ -110,22 +110,37 @@
    "direction": "long",
    "funding": null,
    "news": null,
-   "previous_review": null,
+   "previous_review": {
+    "action": "close",
+    "forecast": {
+     "direction": "against_trade",
+     "evidence": [
+      "chart.swings: high 62180 (4 bars ago), lows 57257/55100",
+      "chart.since_entry: 4 bars, low 57831.2 (-0.59 ATR), high 61490.9 (+0.58 ATR)",
+      "context_v3.htf: weekly trend down",
+      "exit_plan: SL 57500 / TP 65000 (entry-time, no time stop)"
+     ],
+     "horizon_bars": 4,
+     "invalidation_px": 62180.0,
+     "p_target": 0.35,
+     "target_px": 57831.2,
+     "thesis": "Horizon over and daily structure is lower highs under 62180 with weekly trend down; the stale long drifts toward the since-entry low rather than the 65000 TP, so exiting costs little expected R.",
+     "timeframe": "1d"
+    },
+    "reason": "Horizon expiry: desk thesis window ended 2026-12-02 14:38Z (opened 2026-11-27 14:38Z, brief DMB-20261127T1350Z T2) and no time-stop exists, so the leg is an unmanaged paper position. Mark 59667.1 vs entry 60416.1 (about -0.26R on the 2916 stop distance, estimated, open_r not measured), 1d lower-high structure (62180 swing high, 4 bars ago), weekly trend down; no evidence the long thesis is progre\u2026",
+    "review_id": "LR-20261202T1823Z-pkg-e9983a4846504cb6",
+    "reviewed_at": "2026-12-02T18:23:54Z",
+    "route": null
+   },
    "symbol": "BTCUSDT"
   },
   "context_v3": {
    "book": [
     [
-     "BTCUSDT",
-     "short",
-     "ml_entry",
-     0.102
-    ],
-    [
      "TLT",
      "long",
      "tlt_pullback_1d",
-     -0.048
+     -0.036
     ],
     [
      "SOLUSDT",
@@ -143,19 +158,19 @@
      "SOLUSDT",
      "long",
      "trend_donchian_sol_prop",
-     -0.678
+     -0.74
     ],
     [
      "QQQ",
      "short",
      "ml_entry",
-     -0.356
+     -0.466
     ],
     [
      "SOLUSDT",
      "long",
      "trend_donchian_sol",
-     -0.678
+     -0.74
     ],
     [
      "SPY",
@@ -173,7 +188,7 @@
      "BTCUSDT",
      "long",
      "trend_donchian_1h",
-     -0.471
+     -0.547
     ],
     [
      "ETHUSDT",
@@ -185,19 +200,19 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.133
+     0.146
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.131
+     -0.113
     ],
     [
      "ETHUSDT",
      "short",
      "ml_entry",
-     -0.0886
+     0.0014
     ],
     [
      "USO",
@@ -209,7 +224,7 @@
      "XRPUSDT",
      "short",
      "ml_entry",
-     -0.0976
+     0.105
     ],
     [
      "SOLUSDT",
@@ -227,19 +242,19 @@
      "TQQQ",
      "short",
      "ml_entry",
-     -0.304
+     -0.42
     ],
     [
      "MGC",
      "long",
      "mgc_trend_1h",
-     -0.108
+     -0.145
     ],
     [
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     0.215
+     0.467
     ],
     [
      "GLD",
@@ -251,7 +266,7 @@
      "ETHUSDT",
      "long",
      "trend_donchian_eth",
-     -0.332
+     -0.395
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -579,14 +594,30 @@
    "basis": null
   },
   "desk_handoff": {
-   "chain_length": 0,
-   "chain_tail": [],
+   "chain_length": 1,
+   "chain_tail": [
+    {
+     "action": "close",
+     "forecast": {
+      "direction": "against_trade",
+      "horizon_bars": 4,
+      "invalidation_px": 62180.0,
+      "p_target": 0.35,
+      "target_px": 57831.2,
+      "timeframe": "1d"
+     },
+     "reason": "Horizon expired; thesis window over.",
+     "review_id": "LR-20261202T1823Z-pkg-e9983a4846504cb6",
+     "reviewed_at": "2026-12-02T18:23:54Z",
+     "verdict": "exit"
+    }
+   ],
    "instruction": "CONFIRM, REVISE (with a reason) or EXIT this position against the opening thesis and the newest view in the chain; copy prior_decision_id into handoff.prior_decision_id.",
    "missing": [
     "opening desk row 'DMB-20261127T1350Z/T2' not found"
    ],
    "opening": null,
-   "prior_decision_id": null,
+   "prior_decision_id": "LR-20261202T1823Z-pkg-e9983a4846504cb6",
    "protocol": "DESK-HANDOFF-PROTOCOL",
    "read_state": "could_not_look"
   },
@@ -603,7 +634,7 @@
    "head": "7a4fdb4b60",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-02T18:22:34Z",
+  "info_cutoff_at": "2026-12-02T18:27:36Z",
   "leg": "claude_desk",
   "mechanics": {
    "evidence": "bybit_1: BTCUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-539dc74a6fce4161); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
@@ -681,25 +712,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261202T1822Z-pkg-e9983a4846504cb6",
+  "review_id": "LR-20261202T1826Z-pkg-e9983a4846504cb6",
   "short_hold": {
-   "atr": 101.76428571428498,
-   "bar": "2026-12-02T18:15:00Z",
-   "bar_close": "2026-12-02T18:20:00Z",
+   "atr": 94.50714285714223,
+   "bar": "2026-12-02T18:20:00Z",
+   "bar_close": "2026-12-02T18:25:00Z",
    "entry": 60497.5,
-   "mark": 59588.1,
-   "minutes_held": 7423.5,
-   "open_r_at_mark": -0.3034,
+   "mark": 59504.3,
+   "minutes_held": 7428.2,
+   "open_r_at_mark": -0.3313,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 59407.6,
-     "high": 59459.3,
-     "low": 59351.1,
-     "open": 59440.6,
-     "t": "2026-12-02T17:20:00Z"
-    },
     {
      "close": 59450.9,
      "high": 59455.4,
@@ -776,6 +800,13 @@
      "low": 59430.0,
      "open": 59441.8,
      "t": "2026-12-02T18:15:00Z"
+    },
+    {
+     "close": 59504.3,
+     "high": 59597.7,
+     "low": 59500.0,
+     "open": 59588.1,
+     "t": "2026-12-02T18:20:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -801,25 +832,18 @@
    }
   ]
  },
- "packet_sha": "01f02bc4bdab2c8c4ec915cea657db639da4a947fa8023b63e1d10dcd6b35f51",
+ "packet_sha": "8880a6de5d527ba4fc9e0ff895e86d061b1a8932845400363660d884e917e3a0",
  "short_hold": {
-  "atr": 101.76428571428498,
-  "bar": "2026-12-02T18:15:00Z",
-  "bar_close": "2026-12-02T18:20:00Z",
+  "atr": 94.50714285714223,
+  "bar": "2026-12-02T18:20:00Z",
+  "bar_close": "2026-12-02T18:25:00Z",
   "entry": 60497.5,
-  "mark": 59588.1,
-  "minutes_held": 7423.5,
-  "open_r_at_mark": -0.3034,
+  "mark": 59504.3,
+  "minutes_held": 7428.2,
+  "open_r_at_mark": -0.3313,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 59407.6,
-    "high": 59459.3,
-    "low": 59351.1,
-    "open": 59440.6,
-    "t": "2026-12-02T17:20:00Z"
-   },
    {
     "close": 59450.9,
     "high": 59455.4,
@@ -896,6 +920,13 @@
     "low": 59430.0,
     "open": 59441.8,
     "t": "2026-12-02T18:15:00Z"
+   },
+   {
+    "close": 59504.3,
+    "high": 59597.7,
+    "low": 59500.0,
+    "open": 59588.1,
+    "t": "2026-12-02T18:20:00Z"
    }
   ],
   "risk_per_unit": null,
