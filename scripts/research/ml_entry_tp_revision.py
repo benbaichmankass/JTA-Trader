@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# wiring: research/queue/RQ-20261101-383f-01.yaml (ml_entry MOVING TP, lane ML-ENTRY-TP-REVISION); spec docs/research/ml-decision-models-2026-11-01/TP-REVISION.md
+# wiring: research/queue/RQ-20261101-383f-01.yaml (ml_entry MOVING TP, lane ML-ENTRY-TP-REVISION), research/queue/RQ-20261202-d6b1-01.yaml (U4 structure SL-only stop vs fixed SL, run-structure-sl-year); spec docs/research/ml-decision-models-2026-11-01/TP-REVISION.md
 """ml_entry MOVING TP: a pooled first-passage model re-scored at each 4h check-in moves the TP (Tier-1 research).
 
 Spec (pre-registered before any run): docs/research/ml-decision-models-2026-11-01/TP-REVISION.md; rule in
@@ -767,6 +767,42 @@ def dev_stage(cache: Path) -> dict:
                                                                            index=False).to_numpy().tobytes()).hexdigest()[:16]}
 
 
+STRUCT_SL = ""     # run-structure-sl-year (U4, 2026-12-02): when set (e.g. "pivot=5"), forward_stage ALSO scores the structure-SL arm; "" = unchanged
+STRUCT_RULE = {"id": "RULE-RQ20261202-U4-STRUCTURE-SL", "min_n": 3000, "min_delta_r": 0.01, "min_t": 2.0, "fail_delta_r": 0.0, "fail_k_se": 2.0}
+
+
+def struct_compare(f_net, e_net, ts, spec: str, draws: int = 2000, seed: int = 20261202) -> dict:
+    """U4: the live SL-ONLY structure stop (arm F) vs the fixed 2-ATR SL it replaces, on the SAME trades, SAME extend-only TP policy, SAME costs.
+    delta = mean(F - E) per trade; week-clustered bootstrap (ISO weeks of the entry bar) gives se and t. PASS iff n >= 3000 AND delta >= +0.01 R
+    AND t >= 2.0 (keep the structure stop); FAIL iff delta + 2 se < 0 (the structure stop is worse than the plain SL: a Tier-3 revert proposal, the
+    revert clause is on the config line); else INDETERMINATE. The left tail (mean of the worst 5% trades) of each arm is reported beside."""
+    f, e = np.asarray(f_net, float), np.asarray(e_net, float)
+    n = len(f)
+    out: dict = {"rule": STRUCT_RULE["id"], "spec": spec, "n": int(n), "mean_f": float(f.mean()) if n else None, "mean_e": float(e.mean()) if n else None}
+    if n == 0 or len(e) != n:
+        return {**out, "verdict": "indeterminate", "why": "no trades or arm length mismatch", "delta": None, "se": None, "t": None}
+    d = f - e
+    iso = pd.to_datetime(pd.Series(np.asarray(ts)), utc=True).dt.isocalendar()
+    wk = pd.factorize(iso.year.astype(str) + "-" + iso.week.astype(str).str.zfill(2))[0]
+    k = int(wk.max()) + 1
+    sums, cnts = np.bincount(wk, weights=d, minlength=k), np.bincount(wk, minlength=k).astype(float)
+    idx = np.random.default_rng(seed).integers(0, k, size=(draws, k))
+    boot = sums[idx].sum(axis=1) / cnts[idx].sum(axis=1)
+    delta, se = float(d.mean()), float(boot.std(ddof=1))
+    t = delta / se if se > 0 else None
+
+    def es5(x):
+        q = max(1, int(np.ceil(0.05 * len(x))))
+        return float(np.sort(x)[:q].mean())
+    out |= {"delta": delta, "se": se, "t": t, "n_weeks": k, "es5_f": es5(f), "es5_e": es5(e), "frac_trades_changed": float(np.mean(np.abs(d) > 1e-9))}
+    r = STRUCT_RULE
+    if n >= r["min_n"] and delta >= r["min_delta_r"] and t is not None and t >= r["min_t"]:
+        return {**out, "verdict": "pass", "why": f"structure SL-only beats the fixed SL: delta {delta:+.4f} R/trade, t {t:.2f}, n {n}"}
+    if delta + r["fail_k_se"] * se < r["fail_delta_r"]:
+        return {**out, "verdict": "fail", "why": f"structure SL-only is worse than the fixed SL: delta {delta:+.4f} + 2 se {se:.4f} < 0"}
+    return {**out, "verdict": "indeterminate", "why": f"delta {delta:+.4f}, t {t}, n {n}: between the pass bar and the fail floor"}
+
+
 def forward_stage(cache: Path, out: Path, dev: dict) -> dict:
     """THE ONE READ of the forward window."""
     t0 = time.time()
@@ -833,6 +869,10 @@ def forward_stage(cache: Path, out: Path, dev: dict) -> dict:
     MVL.write_ledger(led, out)
     rng = np.random.default_rng(SEED)
     h = summarize_delta(trades, base, pol, rng)
+    if STRUCT_SL:
+        scf = Scorer(trades, bars, probs, tm["class_mean_net_r"], tie_maker, structure_sl=STRUCT_SL)
+        polf = scf.policy(dev["margin_star"], [], extend_only=EXTEND_ONLY)
+        h["structure_sl"] = struct_compare([x[0] for x in polf], [x[0] for x in pol], trades.ts.to_numpy(), STRUCT_SL)
     h["ledger_ethsol"] = {"rows": len(led), "read_state": read_state, "window": "forward served-trade window (policy arm)"}
     elig = [x for x in log if x["eligible"]]
     rate = h["n_moves"] / max(1, len(elig))
@@ -880,6 +920,13 @@ def run_extend_only_year(args) -> int:
     return run(args)
 
 
+def run_structure_sl_year(args) -> int:
+    """U4 (RQ-20261202-d6b1-01): the sealed year, with the SL-only structure stop scored against the fixed SL on the same trades."""
+    global STRUCT_SL
+    STRUCT_SL = "pivot=5"
+    return run_extend_only_year(args)
+
+
 def run(args) -> int:
     cache, out = Path(args.cache), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -897,6 +944,8 @@ def run(args) -> int:
     (out / "holdout_claim.json").write_text(json.dumps(claim, indent=1) + "\n")
     h = forward_stage(cache, out, dev)
     v, why = verdict(h, claim["bar"])
+    if STRUCT_SL:
+        v, why = h["structure_sl"]["verdict"], h["structure_sl"]["why"]
     summary = {"schema": SCHEMA, "unit": args.unit or UNIT, "verdict": v, "why": why, "git_sha": E._git_sha(),
                "variants_read_on_window": claim["variants_on_window"], "n_tries": claim["n_tries"],
                "holdout_bar": claim["bar"], "config": {k: globals()[k] for k in (
@@ -1559,7 +1608,7 @@ def exit_now_v0(args) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", nargs="?", default="run", choices=["run", "run-extend-only-year", "export", "entry-forward", "evidence-extend-only",
+    ap.add_argument("cmd", nargs="?", default="run", choices=["run", "run-extend-only-year", "run-structure-sl-year", "export", "entry-forward", "evidence-extend-only",
                                                                      "pointer-v0", "exit-now-v0"])
     ap.add_argument("--cache", default="/tmp/ml_decision_klines")
     ap.add_argument("--out", default="/tmp/ml_entry_tp_revision_out")
@@ -1580,6 +1629,8 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "run-extend-only-year":
         return run_extend_only_year(a)
+    if a.cmd == "run-structure-sl-year":
+        return run_structure_sl_year(a)
     if a.cmd == "evidence-extend-only":
         return evidence_extend_only(a)
     if a.cmd == "entry-forward":

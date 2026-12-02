@@ -1,0 +1,164 @@
+id: RQ-20261202-d6b1-01
+status: queued
+cadence: once
+theme: ml_health
+priority: 1
+roadmap:
+- L-ML-LIVE
+kind: experiment
+title: 'ml_entry WIN U4: on the SAME served trades and the SAME extend-only TP policy, does the live SL-ONLY structure stop (pivot=5) beat the fixed 2-ATR SL it replaced, on
+  the sealed year 2025-10-01..2026-09-30 (>= +0.01 R/trade, week-clustered t >= 2.0, n >= 3000)?'
+practice_precedent: 'T1, M6 (docs/reference/trading-and-model-practice-principles.md): an in-trade intervention judged against hold-to-bracket and a matched random intervention,
+  purged walk-forward, a sealed held-out window; triple-barrier first-passage labels (Lopez de Prado 2018, ch. 3); docs/research/ml-decision-models-2026-11-01/DESIGN.md sections
+  1b, 1c and 7.'
+question: On the frozen ENTRY-v1 served trades of the sealed year 2025-10-01..2026-09-30 over the 60-perp universe (n about 11,240, the 383f-02 population), paired trade by
+  trade, is mean net R per trade of the live exit (SL-ONLY structure stop pivot=5, tighten-only, plus the extend-only ml_first_passage TP, i.e. config ml_entry structure_exit
+  "pivot=5;sl_only") minus the same trades under the fixed 2-ATR SL and the same extend-only TP >= +0.01 R with week-clustered t >= 2.0? Left tail (mean of the worst 5% trades)
+  reported for both arms.
+why_this_matters: 'ML-FRONTIER-PREP-20261202 measured that since the 11-25 revert 0 of frozen v1''s 36 bybit_2 closes were TP and 18 were SL (sum -13.4%): the live exit is
+  not the Stage-0 exit. The structure stop is live by an operator override whose only measure is RQ-20261103-5e04-01: pass vs ">= 0", arm F +0.0371 vs extend-only +0.0271 R/decision
+  on the 5 traded coins (n 907), delta +0.0100 with NO significance test. This is the paired, week-clustered read of that lever on the full pooled sealed year (383f-02 population),
+  with the left tail. FAIL means the structure stop is worse than the plain SL (a Tier-3 revert proposal; the revert clause is on the config line); PASS keeps it on an evidence
+  record. Reads the window once through the holdout ledger (n_tries deflation).'
+decision_rule:
+  id: RULE-RQ20261202-U4-STRUCTURE-SL
+  registered_at: '2026-12-02'
+  registered_before_run: true
+  baseline: the same served trades under the fixed 2-ATR SL and the same extend-only TP policy (arm E of 383f-02)
+  statistic: delta = mean over trades of (net R with SL-only structure stop pivot=5 + extend-only TP) minus (net R with the fixed SL + extend-only TP); week-clustered bootstrap
+    (ISO weeks of the entry bar, 2,000 draws, seed 20261202) gives se and t = delta / se.
+  rule: 'PASS iff n >= 3000 AND delta >= +0.01 R/trade AND t >= 2.0. FAIL iff delta + 2 se < 0. INDETERMINATE otherwise. Reported, not graded: left tail (mean of the worst
+    5% trades) per arm, share of trades the structure stop changed, per-symbol deltas via the 383f-02 harness. Thresholds, window, pivot and seeds are not changed after any
+    result.'
+  what_it_does_not_do: Changes no config; a FAIL is a data-backed Tier-3 revert proposal (delete the structure_exit line), a PASS an evidence record for keeping it. Does not
+    test other pivots or the TP-side structure exit.
+  min_n: 3000
+intervention_controls:
+  hold_to_bracket: true
+  matched_random:
+    draws: 200
+    how: same per-check-in move rate and pull-in / extend mix as the policy on the held-out, random valid target level, sequential
+  best_static:
+    grid:
+    - 1.0
+    - 1.5
+    - 2.0
+    - 2.5
+    - 3.0
+    - 4.0
+    - 5.0
+    - 6.0
+    excludes_test_folds: true
+    how: the one entry-time TP level (ATR14) with the best dev mean net R on the dev ENTRY OOS trades, scored once on the held-out
+  bootstrap_group: trade
+power:
+  expected_n: 11240
+  min_detectable_effect: 0.01
+  effect_units: R per trade
+  sd: 0.15
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'MEASURED n 11,240 (383f-02 on this exact window and harness). The paired per-trade delta is zero on every trade where the structure stop never binds, so its sd is
+    far below the 0.56 R trade sd (assumed ~0.15 R; the 5e04-01 arm F vs A delta was +0.0100 R at n 907). With week clustering the expected se is ~0.003-0.006 R: +0.01 at t
+    >= 2.0 is reachable. P(PASS) ADVICE ONLY: the unclustered 5e04-01 point estimate was exactly +0.0100 on a 907-trade subset, so P(PASS at +0.01, t 2) is about 0.35.'
+  feasibility:
+    source: replay
+    verdict: comms/research/RQ-20261101-383f-02/43724363250/verdict.json
+    basis: Same harness, same fixed sealed-year window and trades as the pointed run (its measured n 11,240); a re-read of an in-hand window, nothing accrues.
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 800
+  confidence: 0.2
+  basis: 'stand-in: the operator priority-1 goal (ML decision models on real money); not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 8.0
+  est_minutes: 100
+  why_runner: Keyless public Binance Vision klines; same flow as 383f-02 plus one extra scored arm.
+  basis: INFERRED from 383f-02 (90 min est) plus one extra Scorer pass over the same trades; timeout 240.
+run:
+  workflow: research-script-run.yml
+  timeout_minutes: 240
+  command:
+  - python3
+  - scripts/research/ml_entry_tp_revision.py
+  - run-structure-sl-year
+  - --cache
+  - /tmp/ml_decision_klines
+  - --unit
+  - '{unit}'
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261202-d6b1-01
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261101-383f-02
+- RQ-20261103-5e04-01
+- RQ-20261105-5e05-01
+ml_consumer:
+  consumer: config/strategies.yaml
+  decision: keep or revert the live SL-only structure stop pivot=5 on ml_entry
+  legs:
+  - ml_entry
+what_it_does_not_do: Registers, serves and promotes nothing; changes no config; places no order; sizes nothing; never moves the SL.
+amendments:
+- at: '2026-11-05'
+  before_any_run: true
+  by: lane RESEARCH-NO-WAIT
+  text:
+  - 'RESEARCH-NO-WAIT (lane of Manager Session 2026-11-05b). Operator 2026-11-05 ~17:08Z, verbatim: "Why does it need to wait for November? That''s not the workflow - we iterate
+    in the data we have till we find what works, we don''t wait for new months of data". Window registered BEFORE any run; no outcome inside it was read by this lane; the rule
+    text and every threshold are NOT edited.'
+  - 'WINDOW CHANGE: the read registered on the "forward window" / "fresh window" (2026-11) is REPLACED by the in-hand window below. S = symbol holdout: the 20 lexicographically
+    first Binance USDT-M perps NOT in manifest bp2-f4271084b120 that have >= 3 years of 1h bars, over 2022-01-01..2026-10-31; list frozen by the driver and written to the result
+    before any outcome is read; claimed through holdout_lock.py with an explicit symbols list (a disjoint symbol claim: correlated with the 60-perp windows, reported as such).'
+  - 'The data/accrual blocker is removed: nothing here waits for a month to elapse. What remains is the driver option that reads this window (named in blocked_on, owner lane
+    ML-DECISION-MODELS / the unit''s own lane).'
+- at: '2026-11-15'
+  before_any_run: true
+  by: lane ML-PRIMARY-3 (session_01AFoLuMkZYvbttnmb2gtVcA), dispatched by Manager Session 2026-11-15a
+  text:
+  - 'WINDOW RE-POINT (supersedes the 2026-11-05 window S). Both registered windows are unreadable for this unit under holdout_lock (HOLDOUT-DEFLATED-REUSE, operator 2026-11-05
+    "Adopt (Rec.)"): the served TP model ml/served/ml_entry_tp_revision_v1 was fit on dev rows up to 2026-09-30, so window S (2022-01..2026-10, other symbols over training
+    dates) and a re-read of 2025-10..2026-09 both overlap its training and are REFUSED (check_window_disjoint, the one hard refusal). October 2026 is contaminated for this
+    variant: extend-only was chosen from the October post-hoc split (+0.029 R, n 296).'
+  - 'NEW HELD-OUT WINDOW, in-hand (operator 2026-11-05 "we iterate in the data we have"): decisions 2025-10-01..2026-09-30 whose 24 h ends inside it, the frozen ENTRY v1 (train_end
+    2025-09-22) trades exactly as before. The TP RECIPE is refit (same features, grid, classes, LightGBM params, cost stack) with its dev cut moved to 2025-10-01: TP walk-forward
+    folds 2022-01..2025-10 only, the margin chosen on that dev with the EXTEND-ONLY chooser, the final fit on rows before 2025-10-01 minus the embargo. Harness: ml_entry_tp_revision.py
+    run-extend-only-year (configure_extend_only_year; module globals only, every other subcommand keeps the October defaults; self-test asserts the window is claimable and
+    the v1 window is refused).'
+  - 'RULE (thresholds unchanged): the read is claimed through holdout_lock BEFORE any held-out outcome (family TPREV, model TPREV-RQ-20261101-383f-02, train_end 2025-09-30);
+    TPREV has no prior read on this window, so N = 1 and the point bar is exactly the registered one (mean delta >= 0). INDETERMINATE floors unchanged (300 trades, 10 symbols,
+    30 moved). The ONE-READ language above is replaced by the ledger (a re-read is allowed and graded on the deflated bar). The two-way re-score is reported, not ruled on.'
+  - 'POWER (restated before the run): c692-01 took 11,240 decisions on this year (MEASURED, comms/research/ML-ENTRY-UNIVERSE/local-20261101T1830Z); at the registered per-trade
+    delta sd ~0.3 R, SE ~0.003 R, MDE at 80 percent one-sided ~0.007 R, well inside the registered 0.02.'
+  - 'WHAT IT DOES NOT TEST: the served artifact itself (a refit of its recipe is graded), nor the live structure SL (5e04 arm F). A PASS supports keeping the extend-only policy
+    live (it already is, operator 2026-11-01 "Extend-only, now"); a FAIL is routed to ML-ENTRY-TP-REVISION as an evidence record against the live extend-only TP, Tier-3, the
+    manager''s.'
+grading:
+  attested: RULE-RQ20261101-383f-02-ML-ENTRY-TP-EXTEND-ONLY
+  auto: true
+  decision_rule_id: RULE-RQ20261101-383f-02-ML-ENTRY-TP-EXTEND-ONLY
+  evidence:
+  - research/results/RQ-20261101-383f-02/43724363250.jsonl
+  graded_at: '2026-11-15'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
+population: 'Frozen ENTRY-v1 served trades 2025-10-01..2026-09-30 over the 60-perp universe: fixed 2-ATR SL vs SL-only structure stop pivot=5, both with the extend-only TP
+  policy.'
+levers:
+- name: ml_entry_structure_stop
+  values:
+  - fixed 2 ATR SL
+  - SL-only structure stop pivot=5
+  hypothesised_effect: the tighten-only structure stop cuts the SL-exit losses (18 of 36 live closes) without giving up winners
