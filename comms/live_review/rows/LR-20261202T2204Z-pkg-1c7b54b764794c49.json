@@ -1,0 +1,201 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261202T2204Z-pkg-1c7b54b764794c49",
+ "reviewed_at": "2026-12-02T22:12:00Z",
+ "order_package_id": "pkg-1c7b54b764794c49",
+ "trade_id": null,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-02T20:00:00+00:00",
+  "l0_snapshot_at": "2026-12-02T22:03:26.976956+00:00"
+ },
+ "info_cutoff_at": "2026-12-02T22:04:24Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 2,
+  "giveback_r": 0.4975,
+  "open_r": 0.4264,
+  "peak_provenance": "estimated",
+  "peak_r": 0.9239,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.14971428571428572,
+  "tp": 0.14267857142857143
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 1,
+  "giveback_r": 0.4975,
+  "open_r": 0.4264,
+  "peak_r": 0.9239,
+  "r_to_stop": 1.4264,
+  "r_to_target": 1.0736
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 0.14971428571428572 / tp 0.14267857142857143 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 8941 status open; bybit_orders: SL 0.1497 / TP 0.1427, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null
+   },
+   "bybit_portfolio": {
+    "verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 8942 status open; bybit_orders: SL 0.1497 / TP 0.1427, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 171,
+   "mean_r": 0.0128,
+   "sd_r": 1.1043,
+   "worst_r": -1.2032,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 171,
+   "mean_r": 0.1065,
+   "sd_r": 0.2755,
+   "worst_r": -1.6363,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 171,
+   "mean_r": 0.12,
+   "sd_r": 0.3342,
+   "worst_r": -1.6363,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 171,
+   "mean_r": 0.1073,
+   "sd_r": 0.4571,
+   "worst_r": -1.6363,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 171,
+   "mean_r": 0.1184,
+   "sd_r": 0.6983,
+   "worst_r": -1.6363,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 171,
+   "mean_r": 0.1113,
+   "sd_r": 0.451,
+   "worst_r": -1.6363,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 171,
+   "mean_r": 0.34,
+   "sd_r": 0.0324,
+   "worst_r": 0.2369,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261202T2204Z-pkg-1c7b54b764794c49.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.3272,
+  "worst_case_delta_r": 1.4401,
+  "basis": "ev_positive",
+  "confidence": "measured",
+  "evidence_source": "table",
+  "judgement_confidence": null,
+  "reason": "ml_entry short pullback table (n=171 measured, the same state class that closed XRP/ETH at 20:00Z): close +0.340R vs hold +0.013R, delta +0.327R at ~3.9 SE of the difference (sd 0.032/1.104), worst +0.237R vs -1.203R; price sits on the 0.1457 4h/1h swing low in 1h chop (ADX 16), the leg trades live at -19.8R over 97 real-money trades (1.6th pct of its backtest), so lock the +0.43R open now rather than hold into the support",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry: measured, 1 bar after the fill (high 0.1473, low 0.1443); peak_provenance estimated (not thin_window/unanchored)",
+  "regime: 1h chop ADX 16.4; 4h lower highs 0.1509/0.1497/0.1484 with lows 0.1473/0.1461/0.1457 (downtrend intact, but price at its low)",
+  "structure: price 0.06 ATR above the 0.1457 swing low (3 bars ago); stop 0.1497 at the swing high 8 bars ago",
+  "live_vs_backtest: realMoney -19.82R / 97 trades, live percentile 1.6 (BELOW_BACKTEST); mirror -19.24R, pct 1.8",
+  "missing_inputs: regime.atr_now_over_entry, regime.vol_now, regime.cell_entry, context.funding (not readable from the packet)",
+  "calendar: null (could_not_look); htf trend field null",
+  "book: mixed \u2014 crypto: BTC short ml_entry +0.50R and XRP short e4_oi_shock +0.51R in line; BTC long trend_donchian_1h -0.70R and ETH long trend_donchian_eth -0.64R against; equities ml_entry shorts QQQ/QLD/TQQQ/SLV small +",
+  "tail: close worst +0.237R vs hold worst -1.203R (worst_case gain +1.44R)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.1497 / TP 0.1427, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.1497 / TP 0.1427, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "af38593e33ebdf331ce36367191fa4cfd78b28080435b0cb6f6289e19f051891",
+ "forecast": {
+  "thesis": "ADA is sitting on the 0.1457 swing low that also holds as the 4h low, with 1h in chop; the next move is more likely a bounce back toward the post-entry high 0.1473 than an immediate break to the 0.1427 target, which is why locking the open gain beats holding",
+  "direction": "against_trade",
+  "target_px": 0.1473,
+  "p_target": 0.55,
+  "invalidation_px": 0.144,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "chart.swings lows 0.1457 (3 bars ago, -0.06 ATR)",
+   "chart.since_entry high 0.1473 / low 0.1443",
+   "htf 4h bars lows 0.1473/0.1461/0.1457",
+   "regime adx 16.4 chop",
+   "priced_options close vs hold n=171"
+  ]
+ }
+}
