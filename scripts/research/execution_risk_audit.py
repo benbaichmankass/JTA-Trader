@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# wiring: manual-only - an on-demand review instrument run by audit/review lanes (rerun command in its review doc); not a scheduled job
 """Execution / risk / sizing audit, measured from the journal (lane EXECUTION-RISK-SIZING-AUDIT, 2026-12-02).
 
 Read-only. Pulls ``trades``, ``order_packages`` and ``balance_snapshots`` pages from ``/api/diag/journal`` through
@@ -19,8 +20,6 @@ Prints RATIOS only -- never a balance or an account dollar figure (public repo).
 Provenance: every number is MEASURED from the journal rows named; a missing value prints as "—".
 """
 from __future__ import annotations
-
-# wiring: manual-only - an on-demand review instrument run by audit/review lanes (rerun command in its review doc); not a scheduled job
 
 import argparse
 import bisect
