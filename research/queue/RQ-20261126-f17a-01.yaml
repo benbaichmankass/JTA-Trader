@@ -10,7 +10,7 @@ kind: deterministic
 theme: ml_health
 priority: 2
 roadmap:
-- L-ML-LIVE
+- L-ML-MECE
 question: For every registry entry at stage shadow or advisory, do the last 2,000 rows of its manifest dataset carry every feature column the head
   reads (non-null) and only categorical values in its frozen mappings; and for regime heads, does vol_bucket match the head's frozen edges?
 why_this_matters: 'ml/predictors/lightgbm.py::_encode_row degrades SILENTLY: a missing numeric becomes NaN and an unseen categorical becomes -1,
