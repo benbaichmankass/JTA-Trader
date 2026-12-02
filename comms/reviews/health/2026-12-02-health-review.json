@@ -1,0 +1,538 @@
+{
+ "request_id": "HEALTH-REVIEW-20261202",
+ "reviewed_at": "2026-12-02T19:05:00Z",
+ "reviewer": "session_01AFoLuMhVkeD3exxFFMXztZ",
+ "lane": "HEALTH-REVIEW-20261202",
+ "window_start": "2026-11-25T18:30:00Z",
+ "window_end": "2026-12-02T18:45:00Z",
+ "window": "7d",
+ "overall_assessment": "investigate",
+ "operator_attention_required": true,
+ "scoreboard": {
+  "source": "/api/bot/performance?window=7d since 2026-11-25T18:12Z",
+  "real_money": {
+   "n": 42,
+   "net_usd": -27.76,
+   "net_r": -15.63,
+   "pf": 0.2,
+   "pnl_coverage": 0.976,
+   "read_state": "read; bybit_2 known-divergent, alpaca_live unrecorded"
+  },
+  "mirror": {
+   "n": 44,
+   "net_usd": -10282.48,
+   "net_r": -15.31,
+   "pf": 0.17,
+   "pnl_coverage": 0.932
+  },
+  "paper": {
+   "n": 119,
+   "net_usd": -42050.95,
+   "net_r": -39.56,
+   "pf": 0.26,
+   "pnl_coverage": 0.933
+  },
+  "pct_per_book": null,
+  "sceptical_quant": "ml_entry is 35 of 42 real-money closes (-9.27 R). Its offline record (expR +0.0271, 95% CI [-0.042, +0.099], n 907; quoted from PI-20261104-PREP1104-0001, not re-run) spans zero: no."
+ },
+ "prior_calls_scorecard": {
+  "source": "comms/reviews/health/2026-11-25-health-review.json",
+  "grades": {
+   "C1": "unresolved / stalled-ish: IB-MGC-INACTIVE-1125 landed_unproven; mgc_trend_1h entered ib_paper 12-02 14:11Z (8851 open), so entries now place; no stop fill since to grade pricing",
+   "C2": "hit / closed+detector: HEALTH-20261125-CFI-ALERTER done (#28878)",
+   "C3": "unresolved: not re-read",
+   "C4": "unresolved: not re-read",
+   "C5": "miss / stalled (>= 3 reviews): floor red 102/102, worse",
+   "C6": "unresolved: not re-read",
+   "C7": "hit / closed: TRAINER-NO-TRAINS done",
+   "C8": "stalled: OOH-FALSE-FLAT queued past due 11-30 (2nd review)"
+  },
+  "counts": {
+   "hit": 2,
+   "miss": 1,
+   "unresolved": 4,
+   "stalled": 2
+  },
+  "brier": "INDETERMINATE (n<10)",
+  "followthrough": "health-review cohort 11 filed / 2 done; backlog 77 open, median 94 d"
+ },
+ "checks": [
+  {
+   "id": "H1",
+   "status": "watch",
+   "value": "all canonical units active (ict-web-api-watchdog.service activating = its timer firing; ib-gateway-watchdog inactive by design); heartbeat 27.6 s; 671 snapshots/168 h: 522 ok, 149 watch (89 git_drift, 58 accounts_api = nt8 API-down, 2 both), 0 concern; restarts 12-01 11:26Z, 12:19Z, 12:45Z (overlay deploy #30803)",
+   "population": "canonical units in diag._CANONICAL_UNITS; health snapshots 168 h",
+   "window": "",
+   "evidence": "diag services, status; /api/bot/health/latest, history?hours=168; alerts ledger kind=restart",
+   "prior": [
+    "watch",
+    "watch",
+    "ok",
+    "watch"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H2",
+   "status": "watch",
+   "value": "code: running c76e5f6c6d (#30803), main 7a4fdb4, 0 src/config files differ. config: by design the VM now overlays config/strategies.yaml, instruments.yaml, prop_platforms.yaml from /home/ubuntu/ict-runtime-config/overlay every git-sync tick, and nt8_sim/nt8_live run live (main accounts.yaml: dry_run, strategies []). Main is no longer the config truth; verify_running_roster could not run here (no fastapi)",
+   "population": "files under src/+config changed since running SHA; overlay files from the git-sync log",
+   "window": "",
+   "evidence": "git diff c76e5f6c6d..origin/main; ict-git-sync journal 17:45-17:56Z; /api/bot/config accounts",
+   "prior": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H3",
+   "status": "watch",
+   "value": "10 broker-API accounts probed: 8 api_ok; nt8_sim + nt8_live api_ok false (balance None); 4 prop + ib_live/oanda not checked",
+   "population": "accounts with a probe in health/latest accounts_api",
+   "window": "",
+   "evidence": "/api/bot/accounts/balances; health/latest",
+   "prior": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H4",
+   "status": "concern",
+   "value": "12 invariants: 1 FAIL, 4 NOT-MEASURED, 7 pass. FAIL INV-PROTECT-STOP: ib_paper GLD 3225 sh (trade 8757) has TP only, no stop. NOT-MEASURED: prop x2, exit-interval (exit_loop_health route absent), flatten-intent. pass: overcover n=4, target n=4, leg-matches-row n=40, journal-exchange n=24, netted-dup n=8, package-leg n=32",
+   "population": "IB open positions n=4 (ib_live blind); bybit legs n=40; (acct,symbol) pairs n=24",
+   "window": "",
+   "evidence": "scripts/ops/system_invariants.py --payloads <scratch>",
+   "prior": [
+    "watch",
+    "watch",
+    "ok",
+    "watch"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H5",
+   "status": "concern",
+   "value": "6 packages on 12-02 whose symbol is not in the strategy's declared symbols (gld/mgc/slv_pullback_1d on ADAUSDT 17:52Z; mgc/slv/tlt_pullback_1d on MES 08:01Z), 0 in the prior 16 days; mgc_trend_1h re-emits every ~4 min while its ib_paper position is open (62 'empty_sizing_map 16 of 16' rejects 12-02); bybit_2 110007 at 16:03Z on the 4th same-tick ml_entry order; 9660 ticks ok / 0 errored in the 12-16Z health window",
+   "population": "order_packages 500 rows 11-16..12-02; journal trades 500 rows 11-23..12-02",
+   "window": "",
+   "evidence": "diag journal?table=order_packages&limit=500; trades&limit=500; journalctl 17:52Z, 08:01Z",
+   "prior": [
+    "concern",
+    "watch",
+    "watch",
+    "concern"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H6",
+   "status": "watch",
+   "value": "real money: 42 closes in window, all priced (21 sl, 20 live_review_close, 1 sl_cross). paper: 120 closes; unpriced: 2 exit_coverage_no_strategy, 2 entry_unfilled, 1 exchange_flat_reconciled (+ IEF 7702/TLT 7587 alpaca_paper 14:36Z unpriced); 1 adopted_orphan_disappeared. mirror-orphan-watch red 12-01 06:05Z and 12-02 13:15Z: alpaca_portfolio GLD 48 with the live twin refused for affordability (row MIRROR-ORPHAN-CHECK-AFFORDABILITY-SUPERSET)",
+   "population": "closed rows with closed_at in window (162; the 500-row page reaches 11-23 so the window is covered)",
+   "window": "",
+   "evidence": "journal trades; Actions runs 46889353788, 46587648420",
+   "prior": [
+    "concern",
+    "concern",
+    "watch",
+    "concern"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H7",
+   "status": "could_not_look",
+   "value": "check_db_integrity.py needs the VM DB; not run. Proxy: health/latest db SELECT 1 ok; journal ids monotonic in the page",
+   "population": "\u2014",
+   "window": "",
+   "evidence": "\u2014",
+   "prior": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "coverage": "none"
+  },
+  {
+   "id": "H8",
+   "status": "concern",
+   "value": "5 producers: 4 fresh, cot_snapshots stale 306 h (>240 h); news_decisions could_not_look (6th week)",
+   "population": "scripts/macro/check_producer_liveness.py consumer checks",
+   "window": "",
+   "evidence": "run 12-02 ~18:40Z",
+   "prior": [
+    "watch",
+    "watch",
+    "watch",
+    "watch"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H9",
+   "status": "watch",
+   "value": "money-at-risk criticals reached a channel by policy: the 14:32-14:35Z alpaca_paper criticals went to the manager (suppressed_by_policy paper_alert_to_manager), the bybit 110007 and conflicting-exposure alerts went to Telegram (telegram_ok). RUN-failure alerts carry delivered 'unknown' (12 in the window)",
+   "population": "alerts ledger 6048 rows 12-01 03:08Z..12-02 18:13Z (500-row page; earlier window not enumerated)",
+   "window": "",
+   "evidence": "diag alerts?limit=500",
+   "prior": [
+    "concern",
+    "concern",
+    "ok",
+    "watch"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H10",
+   "status": "concern",
+   "value": "8 daily files present (12-02 partial, 8 runs); breaches per run 4.8 -> 4.0 -> 4.4 -> 5.0 -> 5.8 -> 5.0 -> 6.0 -> 6.2; runnable_floor red 102/102 runs; research_ops_age_h red every run since 11-29; fires_24h + collector_age_h new reds",
+   "population": "days x SLOs in comms/research/health/2026-11-25..12-02",
+   "window": "",
+   "evidence": "files on main",
+   "prior": [
+    "concern",
+    "concern",
+    "concern",
+    "concern"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H11",
+   "status": "could_not_look",
+   "value": "trainer relay not fired this run (budget). Proxy only: 16:00Z health digest 'trainer heartbeat green, 0 cycles / 0 builds in the last hour, newest backtest sweep on disk 2026-06-09'",
+   "population": "\u2014",
+   "window": "",
+   "evidence": "alerts ledger system_health 16:07Z",
+   "prior": [
+    "watch",
+    "watch",
+    "watch",
+    "watch"
+   ],
+   "coverage": "none"
+  },
+  {
+   "id": "H12",
+   "status": "concern",
+   "value": "live VM free disk 22.0% (11.3 GB); 32.3 -> 29.7 -> 22.0 over 3 reviews, -7.7 points this week, crosses 10% about 12-13 at that rate; memory 22.5%, cpu 9.5%. Trainer disk not read",
+   "population": "live VM; trainer could_not_look",
+   "window": "",
+   "evidence": "health/latest disk; status vm_health",
+   "prior": [
+    "watch",
+    "watch",
+    "watch",
+    "watch"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H13",
+   "status": "could_not_look",
+   "value": "ssh sweep, secret scanning and collaborator re-read not run this window (budget)",
+   "population": "\u2014",
+   "window": "",
+   "evidence": "\u2014",
+   "prior": [
+    "watch",
+    "watch",
+    "watch",
+    "watch"
+   ],
+   "coverage": "none"
+  },
+  {
+   "id": "H14",
+   "status": "watch",
+   "value": "1856 commits on main in window, 106 touch Tier-2/3 paths; config commits all HELD/operator-approved with records (e.g. #30307, #30293, #30385). New blind spot: since #30803 config changes go to the VM overlay, never to main, so H14 cannot see them (nt8_live real-money flip is not on main)",
+   "population": "commits touching config/ src/runtime src/core src/units/accounts deploy .github/workflows scripts/ops/*.sh",
+   "window": "",
+   "evidence": "git log origin/main --since 2026-11-25T18:30Z",
+   "prior": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H15",
+   "status": "concern",
+   "value": "gate set 245 (due 863, excluded 618); unrouted 63 (alarm 100; was 140) but oldest unrouted 9 d > 7 d (PI-20261123-NEIELEFR-0003); health-review backlog 77 open, 86% due, median age 94 d; cohort 11 filed / 2 done. Walk not run",
+   "population": "pipeline.py --gate/--stats; review_followthrough.py",
+   "window": "",
+   "evidence": "",
+   "prior": [
+    "concern",
+    "concern",
+    "concern",
+    "concern"
+   ],
+   "coverage": "full"
+  },
+  {
+   "id": "H16",
+   "status": "could_not_look",
+   "value": "not graded (budget)",
+   "population": "\u2014",
+   "window": "",
+   "evidence": "\u2014",
+   "prior": [
+    "could_not_look",
+    "could_not_look",
+    "could_not_look",
+    "could_not_look"
+   ],
+   "coverage": "none"
+  }
+ ],
+ "analysis": {
+  "trend": [
+   "research SLO breaches/run up 4 reviews",
+   "live disk free down 3 reviews (-7.7 pts this week)",
+   "IB/Alpaca paper protection breaks weekly (TLT 11-04, MGC 11-25, GLD + IEF/TLT 12-02)",
+   "real-money exits priced 5 reviews running"
+  ],
+  "questions": [
+   {
+    "q": "Why did gold/bond pullback legs emit on ADAUSDT and MES?",
+    "hypotheses": [
+     "torn read of strategies.yaml during the overlay rewrite (p 0.7)",
+     "tick settings carried an empty symbol (eliminated: the builder logged 'at ADAUSDT', the gate uses the same settings key)",
+     "scope config-load exception (eliminated: no 'scope unavailable' warning in 17:51-17:53Z or 08:00-08:02Z)"
+    ],
+    "test": "git-sync log vs trader log timestamps",
+    "survivor": "overlay torn read; 17:52:08 matches to the second; 08:01:44 falls between syncs (07:56:37, 08:03:37), left open",
+    "p": 0.7
+   },
+   {
+    "q": "Is the bybit 110007 a margin bug or noise?",
+    "hypotheses": [
+     "same-tick stale-available sizing (p 0.85)",
+     "account genuinely out of margin (p 0.15)"
+    ],
+    "test": "order sequence 16:02:21-16:03:32Z: 3 fills then the 4th refused",
+    "survivor": "same-tick class, existing row",
+    "p": 0.85
+   },
+   {
+    "q": "Is NT8 visible on the health surfaces?",
+    "hypotheses": [
+     "visible",
+     "partly visible"
+    ],
+    "test": "read health/latest, balances, exchange_positions, config",
+    "survivor": "partly: accounts_api warns; diag labels a null read ok; DD switch blind; main config disagrees with the VM",
+    "p": 0.9
+   },
+   {
+    "q": "Were the 14:32Z alpaca_paper criticals a real naked window?",
+    "hypotheses": [
+     "venue did not trigger stops on opening prints (p 0.5)",
+     "stop cancelled by a partial TP (p 0.4)",
+     "noise (p 0.1)"
+    ],
+    "test": "filed: alpaca_order_history TLT/IEF 14:25-14:40Z",
+    "survivor": "open; outcome was a venue flatten booked unpriced",
+    "p": 0.5
+   }
+  ],
+  "correlations": [
+   "One mechanism (non-atomic config rewrite on the VM) explains the 08:01Z and 17:52Z foreign-symbol packages and the 62 'empty_sizing_map' noise is unrelated (position-open re-emission)",
+   "NT8 api-down accounts for all 58 accounts_api watch snapshots"
+  ],
+  "hunt": "Compared every 12-02 package's symbol to its strategy's declared symbols (500 packages, 16 days): 6 mismatches, all 12-02. No check covers this.",
+  "surprises": "The pullback builders do not check their own symbol; they rely entirely on the multiplexer scope gate."
+ },
+ "calls": [
+  {
+   "id": "HR-20261202-C1",
+   "claim": "A tick that reads config/strategies.yaml while git-sync's overlay rewrites it runs the *_pullback_1d builders on the tick's symbol; this recurs until the overlay apply is atomic and the scope gate fails closed",
+   "evidence": "order_packages 6 foreign-symbol rows 12-02; trader log 17:52:08.712; ict-git-sync log 17:52:08 reset + overlay applied",
+   "population": "order_packages 11-16..12-02 (500)",
+   "trend": "new 12-02, after #30803 deployed 12-01 12:41Z",
+   "cause": "scripts/deploy_pull_restart.sh VM-CONFIG-OVERLAY cp -p after git reset --hard (non-atomic) + intent_multiplexer._strategy_symbol_scope permissive on a missing entry; 08:01Z event does not align to a sync (open)",
+   "p": 0.7,
+   "blast_radius": "any leg after the truncation point on any account; observed paper only (alpaca_paper order sent, ib_paper refused by exposure cap)",
+   "tier": 2,
+   "check": {
+    "command": "order_packages 72 h: symbol not in strategies.yaml symbols",
+    "rule": "0 rows",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "row HEALTH-20261202-CONFIG-OVERLAY-TORN-READ (due 2026-12-04)"
+  },
+  {
+   "id": "HR-20261202-C2",
+   "claim": "ib_paper GLD 3225 sh rests with no stop until re-armed",
+   "evidence": "INV-PROTECT-STOP FAIL; ib_open_orders GLD only LMT 345",
+   "population": "IB open positions n=4",
+   "trend": "new",
+   "cause": "desk bracket (11-30) rested without its stop leg; cause unread",
+   "p": 0.95,
+   "blast_radius": "demo floor",
+   "tier": 2,
+   "check": {
+    "command": "system_invariants INV-PROTECT-STOP",
+    "rule": "pass with GLD in population",
+    "resolves_when": "2026-12-04"
+   },
+   "ending": "row HEALTH-20261202-IBPAPER-GLD-NAKED (due 2026-12-03)"
+  },
+  {
+   "id": "HR-20261202-C3",
+   "claim": "NT8 accounts are live but cannot size or be measured: balance None, DD switch blind, diag labels the null read ok",
+   "evidence": "balances api_ok false; config daily_dd_switch could_not_look streak 829; trade 8923 sizing_failed; exchange_positions read_state ok positions null",
+   "population": "nt8_sim, nt8_live",
+   "trend": "new 12-02",
+   "cause": "bridge returns no balance; diag maps a None read to ok",
+   "p": 0.9,
+   "blast_radius": "real money (nt8_live) once a package sizes; today none can",
+   "tier": 1,
+   "check": {
+    "command": "diag exchange_positions nt8_*; /api/bot/config daily_dd_switch",
+    "rule": "read_state could_not_look while null, or a balance read",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "row HEALTH-20261202-NT8-HEALTH-VISIBILITY (due 2026-12-05)"
+  },
+  {
+   "id": "HR-20261202-C4",
+   "claim": "bybit_2 same-tick fan-out keeps hitting 110007 on the 4th order",
+   "evidence": "8870/8871 16:03:32Z",
+   "population": "bybit_2 ml_entry orders 12-02 16:02-16:03Z",
+   "trend": "recurring (row filed 11-25)",
+   "cause": "available balance not decremented between same-tick orders",
+   "p": 0.85,
+   "blast_radius": "real money: missed entries, no exposure",
+   "tier": 2,
+   "check": {
+    "command": "alerts ledger 110007 over 7 d",
+    "rule": "0",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "row BYBIT2-MARGIN-PREFLIGHT-SAME-TICK (note; past due 11-30, stalled)"
+  },
+  {
+   "id": "HR-20261202-C5",
+   "claim": "mirror-orphan-watch stays red on a known affordability-superset case",
+   "evidence": "runs 46587648420, 46889353788",
+   "population": "mirror pairs",
+   "trend": "2 consecutive runs",
+   "cause": "checker knows side_filter superset only",
+   "p": 0.95,
+   "blast_radius": "observability (masks a real orphan)",
+   "tier": 1,
+   "check": {
+    "command": "mirror-orphan-watch next run",
+    "rule": "success or a different finding",
+    "resolves_when": "2026-12-04"
+   },
+   "ending": "row MIRROR-ORPHAN-CHECK-AFFORDABILITY-SUPERSET (note; due 2026-12-03)"
+  },
+  {
+   "id": "HR-20261202-C6",
+   "claim": "alpaca_paper stop exits at the US open are booked unpriced",
+   "evidence": "IEF 7702, TLT 7587 14:36:53Z exchange_flat_reconciled",
+   "population": "alpaca_paper closes 12-02",
+   "trend": "recurring class",
+   "cause": "reconciler wins the race vs fill detection; stop-at-open trigger open",
+   "p": 0.6,
+   "blast_radius": "demo floor P&L truth",
+   "tier": 2,
+   "check": {
+    "command": "journal exit_price on next alpaca_paper stop fill",
+    "rule": "priced",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "row JOURNAL-PNL-TRUTH (note)"
+  },
+  {
+   "id": "HR-20261202-C7",
+   "claim": "live disk crosses 10% free around 12-13 unless a grower is pruned",
+   "evidence": "health/latest",
+   "population": "live VM /",
+   "trend": "3 reviews down",
+   "cause": "unnamed",
+   "p": 0.6,
+   "blast_radius": "all books if the DB volume fills",
+   "tier": 1,
+   "check": {
+    "command": "health/latest disk free_pct",
+    "rule": ">= 22%",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "row HEALTH-20261202-LIVE-DISK-TREND (due 2026-12-06)"
+  },
+  {
+   "id": "HR-20261202-C8",
+   "claim": "research SLO floor stays red until re-scoped",
+   "evidence": "comms/research/health",
+   "population": "102 runs",
+   "trend": "worsening 4 reviews",
+   "cause": "supply below floor; research-ops age red since 11-29",
+   "p": 0.9,
+   "blast_radius": "research liveness",
+   "tier": 1,
+   "check": {
+    "command": "runnable_floor",
+    "rule": "green once or retired",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "row HEALTH-20261125-RESEARCH-SLO-STALL (note; due 2026-12-03, stalled)"
+  },
+  {
+   "id": "HR-20261202-C9",
+   "claim": "COT producer stopped",
+   "evidence": "liveness 306 h",
+   "population": "cot_snapshots",
+   "trend": "new stale",
+   "cause": "cron not firing (unread)",
+   "p": 0.8,
+   "blast_radius": "macro inputs",
+   "tier": 1,
+   "check": {
+    "command": "check_producer_liveness.py",
+    "rule": "cot fresh",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "row HEALTH-20261202-COT-STALE (due 2026-12-05)"
+  }
+ ],
+ "backlog_coverage": {
+  "open_at_start": 245,
+  "due_total": 863,
+  "excluded": 618,
+  "sources": [
+   "pipeline",
+   "checklist"
+  ],
+  "count_untriaged": 245,
+  "walk": "not run (budget)"
+ },
+ "security_check": {
+  "status": "could_not_look",
+  "reason": "ssh sweep, secret scanning and collaborator re-read not run"
+ },
+ "new_work_compliance": {
+  "commits": 1856,
+  "tier23_commits": 106,
+  "violations": 0,
+  "blind_spot": "VM config overlay changes are not on main"
+ },
+ "soak_decisions_due": [],
+ "recommended_action": "Operator: approve the Tier-2 overlay fix (atomic apply + fail-closed scope) before more config moves to the overlay; desk: re-arm the ib_paper GLD stop.",
+ "claude_channel_ping": "/health-review \u2014 investigate: 6 concerns, 6 watches, 2 stalled; top: VM config overlay torn reads route legs to the wrong symbol (Tier 2)"
+}

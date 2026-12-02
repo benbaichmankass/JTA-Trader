@@ -1,0 +1,838 @@
+{
+ "schema": "desk_macro_brief/1",
+ "brief_id": "DMB-20261202T1817Z",
+ "judged_at": "2026-12-02T18:17:18Z",
+ "info_cutoff_at": "2026-12-02T18:17:00Z",
+ "model": "sonnet-tier",
+ "skill_sha": "trading-desk-7b",
+ "supersedes": null,
+ "packet_path": "comms/desk/macro/packets/20261202T1808Z.json",
+ "packet_sha": "37f81aed46e4e641f0af36eeec47c4ec9ae46877a1aed03c9c2265ee7205440d",
+ "fetch_paths": [],
+ "analysis_paths": [
+  "comms/desk/macro/packets/analysis-20261202T181447Z.json",
+  "comms/desk/macro/packets/analysis-20261202T181700Z.json"
+ ],
+ "sources": [
+  {
+   "source_id": "S1",
+   "kind": "packet",
+   "ref": "comms/desk/macro/packets/20261202T1808Z.json",
+   "retrieved_at": "2026-12-02T18:13:00Z",
+   "content_sha256": "37f81aed46e4e641f0af36eeec47c4ec9ae46877a1aed03c9c2265ee7205440d",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S2",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261202T181447Z.json",
+   "retrieved_at": "2026-12-02T18:14:47Z",
+   "content_sha256": "387e76f7f941c5f5669875583fbdbf7002d3f23816a08237035f1d7dab74da69",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S3",
+   "kind": "news_mt_oil_vessel",
+   "ref": "https://app.bigdata.com/documents/3CF7BD972DEA5E5E9CC65F96B0227F55",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "eb666e7596e6b0a4e2c761b550c44ffe76461cf8694a5a85efd18b214a29487c",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S4",
+   "kind": "news_mt_oil_hormuz",
+   "ref": "https://app.bigdata.com/documents/9CA7A654F354DB56DF78843EAEB3D2D7",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "a5009392add67f229e84f6d8f5d882b35970d6b7db01de2fc01b770e54ecfc4a",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S5",
+   "kind": "news_nasdaq_crude",
+   "ref": "https://app.bigdata.com/documents/D0DBDC58FB6067D1C7B38D132007264D",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "7e607b93d581393b923735212bf69bde962f56b1adf76b4810886581e651bf0f",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S6",
+   "kind": "news_fxstreet_wti",
+   "ref": "https://app.bigdata.com/documents/D710E918F480489D1BD00A5B96A84497",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "f9266b3ced74c0b9b37526b560e4dcd0b04162da5acddd8e0b9886253f9083a3",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S7",
+   "kind": "news_fxstreet_td_fed",
+   "ref": "https://app.bigdata.com/documents/C460AE5E79CD6395BF4686EA4E1E50F0",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "423902e8b50e24a60cbe869e16bf5226deea9ef0f0a6db9a54f5aaac2985fd36",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S8",
+   "kind": "news_ubp_weekly",
+   "ref": "https://app.bigdata.com/documents/29CF8D9A8EC6DA4B119A45698B17B755",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "efef8fbc20cf7fbdc673a66e487a36271fdcb0f317e3130d95aec6db59f58168",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S9",
+   "kind": "news_reuters_poll_93",
+   "ref": "https://app.bigdata.com/documents/E1EBDDF273F7886207BD428FB0D7E179",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "06aea7758b1d4796679e40499ee2c19ad70cf8c34c63aca349f84683f60ef480",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S10",
+   "kind": "news_aol_gerlach_dots",
+   "ref": "https://app.bigdata.com/documents/AA6C841B3A8157C92BEE227E7ED8B6F3",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "c02eeb28b0ac8e6ad442e14be9032c05605f4caf570d2273e6c7ebbb79756b52",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S11",
+   "kind": "news_fxstreet_bny_fed",
+   "ref": "https://app.bigdata.com/documents/F686CE12DAFB4CAC1A86ACB430CBE80F",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "eb150d042aec5e4d21ccf8c08f999bbbc051e8e689d7bbb073e15dee85e13d5f",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S12",
+   "kind": "news_benzinga_btc_glassnode",
+   "ref": "https://app.bigdata.com/documents/DBCC997BC728E629F01D248F8E69C6FC",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "a13e1ea10e15e33bb28a129f3ec1d2b100f715f57eecea522719a48775ef15e4",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S13",
+   "kind": "news_mt_crypto_dec2",
+   "ref": "https://app.bigdata.com/documents/ACB38D4F27C9F0B34C1BE98C0BCBAF04",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "bb5365d02519e25f513f3520b380352e53ed8e350b62940cf7fa76df1f519429",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S14",
+   "kind": "news_benzinga_crypto_dec1",
+   "ref": "https://app.bigdata.com/documents/4DDC69E60994ECC24CEA19CBDB31A808",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "6b856949506316f33e3cd2356357efcaffdcad2774c4d9967d7749337b716ee9",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S15",
+   "kind": "news_alliance_commodities",
+   "ref": "https://app.bigdata.com/documents/72ACA1AD6DDE884B383862BF15AB124E",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "30c194ecc0198cbff73730356d9d4d2820fdb2fd226377115ffebb7201f687b8",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S16",
+   "kind": "news_infoquanta_copper",
+   "ref": "https://app.bigdata.com/documents/C2AE0DBA173B22A361D484195AA287BA",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "2c06da68bb772650b1fed574eda2d09a9ae37f0f0efee469e6ff271e5a5bcc88",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S17",
+   "kind": "news_finwire_pareto",
+   "ref": "https://app.bigdata.com/documents/9522A06A091BF99DE36DA5E5304B56FD",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "c7a427e1bb553ed04592944b663ef9368b5a63aba477f42f5e81f3940d59d305",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S18",
+   "kind": "news_globemail_dec1",
+   "ref": "https://app.bigdata.com/documents/EB3E6F15F5C3CBE4EBB440C74FA12A6E",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "34dd262e5a5e0e1b2abb9b8d3eed87f9338c6e26d5f4845d29ce6b84b563be40",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S19",
+   "kind": "news_eastmoney_dec",
+   "ref": "https://app.bigdata.com/documents/C560CDB1FB0B960A7A421131DB6A2386",
+   "retrieved_at": "2026-12-02T18:14:00Z",
+   "content_sha256": "45f185c3ff20887b173634eaf5f8c19eeb7b78319977bb62e76a71e2a12f5585",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S20",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261202T181700Z.json",
+   "retrieved_at": "2026-12-02T18:17:00Z",
+   "content_sha256": "d4f8136210fffc54119a2944679d28edee054a691fc0a5ecb165aad24dd48979",
+   "influence": "decisive"
+  }
+ ],
+ "regime": {
+  "call": "risk_off",
+  "axes": {
+   "growth": 1,
+   "inflation": 1,
+   "liquidity": -1,
+   "vol": 0
+  },
+  "confidence": 0.4,
+  "basis": "S9,S8,S10: Dec 9 25bp hike ~100% priced, core PCE 3.3%, ~75bp more by mid-2027; stocks rebound (S&P +0.8%, Nasdaq +1.3% Dec 1) after the worst November since 2008; crypto Extreme Fear with record $6.2B Nov BTC-ETF outflows (S13); Brent ~92-99 on Hormuz mines/Houthi strikes with OPEC+ deferring quotas to June (S4,S5); gold and copper under pressure from a stronger dollar and higher yields (S15,S17)."
+ },
+ "tilts": [
+  {
+   "asset": "TLT",
+   "tilt": -1,
+   "horizon_days": 5,
+   "confidence": 0.2,
+   "source_ids": [
+    "S8",
+    "S10"
+   ],
+   "basis": "hawkish dot-plot risk with the hike priced; conditional p_tp 0.20 vs 0.19 uncond: thin"
+  },
+  {
+   "asset": "SMH",
+   "tilt": 1,
+   "horizon_days": 5,
+   "confidence": 0.15,
+   "source_ids": [
+    "S18"
+   ],
+   "basis": "AI rebound vs correlated QQQ limit; conditional p_tp 0.145"
+  },
+  {
+   "asset": "GLD",
+   "tilt": -1,
+   "horizon_days": 5,
+   "confidence": 0.2,
+   "source_ids": [
+    "S15",
+    "S17"
+   ],
+   "basis": "UBS cut year-end target to 4,250, Pareto bearish on hikes and dollar; informs the HELD GLD long management, not a new entry"
+  }
+ ],
+ "calendar": [
+  {
+   "event_key": "US_ISM_SERVICES_2026-12-03",
+   "at": "2026-12-03T15:00:00Z",
+   "class": "scheduled.macro.pmi",
+   "source_ids": [
+    "S1"
+   ]
+  },
+  {
+   "event_key": "US_NFP_2026-12-04",
+   "at": "2026-12-04T13:30:00Z",
+   "class": "scheduled.macro.nfp",
+   "source_ids": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "event_key": "US_FOMC_2026-12-09",
+   "at": "2026-12-09T19:00:00Z",
+   "class": "scheduled.macro.rate_decision",
+   "source_ids": [
+    "S1"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "event_id": "EV-20261202-HORMUZ",
+   "published_at": "2026-12-01T13:36:05Z",
+   "class": "unscheduled.geopolitical.conflict",
+   "source_ids": [
+    "S4",
+    "S3"
+   ],
+   "direction": 1,
+   "magnitude": "medium",
+   "horizon_days": 5,
+   "confidence": 0.4,
+   "affected": [
+    "USO",
+    "XLE"
+   ],
+   "summary": "Third tanker hit a naval mine in the southern Strait of Hormuz and a Houthi strike on a Saudi gas facility lifted WTI to ~$84 (+2%); OPEC+ deferred quota decisions to Jun 6 2027 while the IEA sees a Q4 surplus. Supports the held USO long; XLE long was tested and has no edge."
+  }
+ ],
+ "forecasts": [
+  {
+   "forecast_id": "F-continuing_jobless_claims",
+   "target": {
+    "kind": "release",
+    "key": "evt-continuing-jobless-claims-2026-12-03-us",
+    "resolves_at": "2026-12-03T13:30:00Z",
+    "series": "CCSA",
+    "transform": "level",
+    "period": "2026-11-21",
+    "naive_point": 1697000.0,
+    "unit": "claims"
+   },
+   "own_point": 1694291.772653,
+   "interval": {
+    "lo": 1655747.183317,
+    "hi": 1732836.361989,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CCSA (level), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181447Z"
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "packet calendar has none; Bigdata.com credits exhausted before this release was searched, open-web search returned no Dec 2026 consensus page",
+   "gap_z": null
+  },
+  {
+   "forecast_id": "F-initial_jobless_claims",
+   "target": {
+    "kind": "release",
+    "key": "evt-initial-jobless-claims-2026-12-03-us",
+    "resolves_at": "2026-12-03T13:30:00Z",
+    "series": "ICSA",
+    "transform": "level",
+    "period": "2026-11-28",
+    "naive_point": 189000.0,
+    "unit": "claims"
+   },
+   "own_point": 187470.748599,
+   "interval": {
+    "lo": 176152.0744,
+    "hi": 198789.422797,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED ICSA (level), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181447Z"
+   },
+   "consensus": 195000.0,
+   "own_minus_consensus": -7529.251400999987,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": -0.8525281694918279,
+   "consensus_unit_note": "packet calendar quotes 195.0 (thousands); converted to 195000 claims to match the FRED level. The analysis file's raw gap_z 21.2 is a unit mismatch and is NOT used.",
+   "consensus_note": "consensus from the packet calendar (observed 2026-12-01 11:09Z); NOT re-sourced in-run: Bigdata.com credits were exhausted after 11 searches and open-web search returned no 2026 consensus pages"
+  },
+  {
+   "forecast_id": "F-average_hourly_earnings_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-average-hourly-earnings-mom-2026-12-04-us",
+    "resolves_at": "2026-12-04T13:30:00Z",
+    "series": "CES0500000003",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.369783,
+    "unit": "% m/m"
+   },
+   "own_point": 0.25054,
+   "interval": {
+    "lo": 0.085989,
+    "hi": 0.415091,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CES0500000003 (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181447Z"
+   },
+   "consensus": 0.3,
+   "own_minus_consensus": -0.04946,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": -0.385218,
+   "consensus_note": "consensus from the packet calendar (observed 2026-12-01 11:09Z); NOT re-sourced in-run: Bigdata.com credits were exhausted after 11 searches and open-web search returned no 2026 consensus pages"
+  },
+  {
+   "forecast_id": "F-nfp",
+   "target": {
+    "kind": "release",
+    "key": "evt-nfp-2026-12-04-us",
+    "resolves_at": "2026-12-04T13:30:00Z",
+    "series": "PAYEMS",
+    "transform": "diff",
+    "period": "2026-11-01",
+    "naive_point": 165.0,
+    "unit": "thousands, m/m change"
+   },
+   "own_point": 138.718948,
+   "interval": {
+    "lo": -11.702296,
+    "hi": 289.140193,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED PAYEMS (diff), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181447Z"
+   },
+   "consensus": 90.0,
+   "own_minus_consensus": 48.718948,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": 0.415089,
+   "consensus_note": "consensus from the packet calendar (observed 2026-12-01 11:09Z); NOT re-sourced in-run: Bigdata.com credits were exhausted after 11 searches and open-web search returned no 2026 consensus pages"
+  },
+  {
+   "forecast_id": "F-unemployment_rate",
+   "target": {
+    "kind": "release",
+    "key": "evt-unemployment-rate-2026-12-04-us",
+    "resolves_at": "2026-12-04T13:30:00Z",
+    "series": "UNRATE",
+    "transform": "level",
+    "period": "2026-11-01",
+    "naive_point": 4.1,
+    "unit": "%"
+   },
+   "own_point": 4.149111,
+   "interval": {
+    "lo": 3.987974,
+    "hi": 4.310248,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED UNRATE (level), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181447Z"
+   },
+   "consensus": 4.1,
+   "own_minus_consensus": 0.049111,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": 0.390603,
+   "consensus_note": "consensus from the packet calendar (observed 2026-12-01 11:09Z); NOT re-sourced in-run: Bigdata.com credits were exhausted after 11 searches and open-web search returned no 2026 consensus pages"
+  },
+  {
+   "forecast_id": "F-core_cpi_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-core-cpi-mom-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "CPILFESL",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.296256,
+    "unit": "% m/m"
+   },
+   "own_point": 0.273985,
+   "interval": {
+    "lo": 0.149771,
+    "hi": 0.398199,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CPILFESL (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181447Z"
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "packet calendar has none; Bigdata.com credits exhausted before this release was searched, open-web search returned no Dec 2026 consensus page",
+   "gap_z": null
+  },
+  {
+   "forecast_id": "F-cpi_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-cpi-mom-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "CPIAUCSL",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.350285,
+    "unit": "% m/m"
+   },
+   "own_point": 0.300926,
+   "interval": {
+    "lo": 0.036715,
+    "hi": 0.565137,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CPIAUCSL (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181447Z"
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "packet calendar has none; Bigdata.com credits exhausted before this release was searched, open-web search returned no Dec 2026 consensus page",
+   "gap_z": null
+  },
+  {
+   "forecast_id": "F-retail_sales_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-retail-sales-mom-2026-12-11-us",
+    "resolves_at": "2026-12-11T13:30:00Z",
+    "series": "RSAFS",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.212017,
+    "unit": "% m/m"
+   },
+   "own_point": 0.264985,
+   "interval": {
+    "lo": -0.667343,
+    "hi": 1.197312,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED RSAFS (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181447Z"
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "packet calendar has none; Bigdata.com credits exhausted before this release was searched, open-web search returned no Dec 2026 consensus page",
+   "gap_z": null
+  },
+  {
+   "forecast_id": "F-TLT-short-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "TLT_short_80.17",
+    "resolves_at": "2026-12-10T21:00:00Z"
+   },
+   "own_point": 0.18,
+   "interval": {
+    "lo": 0.1,
+    "hi": 0.24,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors), conditional shrunk toward unconditional",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181447Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability; benchmark = own unconditional rate 0.192 (n=543); conditional 0.201 (n=159)"
+  },
+  {
+   "forecast_id": "F-SMH-long-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "SMH_long_459.0",
+    "resolves_at": "2026-12-10T21:00:00Z"
+   },
+   "own_point": 0.28,
+   "interval": {
+    "lo": 0.2,
+    "hi": 0.34,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors), conditional shrunk toward unconditional",
+   "inputs": {
+    "analysis_ref": "DMA-20261202T181700Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability; benchmark = own unconditional rate 0.320 (n=578); conditional 0.282 (n=117)"
+  }
+ ],
+ "informs": [],
+ "no_trade_reason": null,
+ "notes": {
+  "parts_not_measured": {
+   "prices": "partial: 192/196 symbols measured; MNQ, M2K, MYM and SIX have 0 closed daily bars (could_not_look); equity bars are the Dec 1 close, US cash session still open at the 18:15Z draft"
+  },
+  "data_gaps": [
+   "Bigdata.com credits were exhausted after 11 searches (oil, Fed, crypto, metals, equities); NOT searched: ADP/ISM consensus, per-symbol searches for ETH/SOL/QQQ/EWZ/XLE, Brazil, Europe/Asia, stablecoins; open-web search returned only 2025 or undated pages",
+   "consensus values (NFP 90, AHE 0.3, UR 4.1, claims 195K) come from the packet calendar observed 2026-12-01 11:09Z, not re-sourced in-run; no consensus for continuing claims, core CPI, CPI, retail sales",
+   "initial-claims consensus unit: packet quotes 195.0 (thousands); the analysis file's gap_z 21.2 is a unit mismatch, corrected in forecasts[] to -0.85",
+   "unemployment-rate nowcast does NOT beat naive in backtest (model RMSE 0.126 vs naive 0.113): treat it as no information",
+   "futures (MES, MHG, MGC) have 0 daily bars in the trader's candle API, so the empirical TP-before-SL prior could not be computed for any futures candidate; MNQ/M2K/MYM have no packet bars at all. No futures trade was proposed for that reason, not for lack of a view",
+   "10y yield and TLT move conflict across sources (4.93% close Dec 1 vs 5.05% Dec 2; TLT -1.9% on a day described as yields 'edged lower'); Brent quotes also differ (92 vs 99)",
+   "the outcome record has 1 graded batch so judge_priors are calibrated mainly on own-history p_tp; content_sha256 of news sources is the sha256 of 'headline|document id' because chunk text is not archived"
+  ],
+  "universe_coverage": "scanned the full 196-symbol panel (rates, metals, energy, country/sector ETFs, equity indices and index futures, crypto) via the screen, relative-value z and the price table. Non-crypto trades proposed: TLT short, SMH long. Considered and rejected on measured own-history: XLE long (conditional mean R -0.16, n=164), EWA long (conditional -0.04, n=76, p_tp 0.05). XLC/EWZ/LABU are extended (+3 to +28% in 5d, >1 ATR over SMA20). Gold/silver/copper shorts conflict with the held GLD thesis or lack a measured prior. Short-duration ETFs (BIL, SHV, MINT) show -5 to -7 ATR moves that are distribution/ex-dividend artefacts, not trades. Crypto: BTC, ETH, SOL are held (one position per symbol); XRP/BNB/ADA/AVAX have no edge evidence beyond a +2% BNB bounce",
+  "one_position_per_symbol": "MACRO-ONE-POSITION-PER-SYMBOL: no new entry for BTCUSDT, ETHUSDT, SOLUSDT, QQQ (limit 655, approved, waiting), GLD, SPY, USO, SLV (Dec 1 limit 38.2, status not verifiable from the positions API). The rejected 1,700 ETH limit is not re-armed. Management of existing trades below.",
+  "existing_trade_management": {
+   "BTCUSDT long (bybit_2, bybit_portfolio)": "HOLD. Price ~59.6K (Dec 2 low ~59.5K) vs SL 57,200 / TP 61,850; Glassnode defends 54-59K as the multi-year support band and sees whales accumulating, but record ETF outflows persist and Fear & Greed is 'Extreme Fear'. No add (record outflows), no stop move until a close above 60,800, then trail to entry. Invalidation: a weekly close under 54K.",
+   "ETHUSDT short (bybit_2, bybit_portfolio)": "HOLD on SL 1,790 / TP 1,560; price ~1,663, in favour. ETH ETFs still bleeding; no add, trail the stop to entry (1,691) on a close under 1,640. Never re-arm the rejected 1,700 limit. The ml_entry long pairing stays untouched.",
+   "SOLUSDT long (bybit_2, bybit_portfolio)": "HOLD. Price ~72.4 vs the Dec 1 SL 67.7 / TP 78.8 geometry; own-history conditional edge is thin (p_tp 0.17), so no add. Exit early on a close under 67.7 or if BTC loses 57,200.",
+   "QQQ limit 655 (alpaca_live, approved, waiting)": "KEEP RESTING, DO NOT CHASE. QQQ closed 670.2 (+1.8% Dec 1), so 655 is 2.3% (0.76 ATR) under the market and 3 bars of good_till remain; it fills only on a hawkish-dots dip. SMH is a correlated idea: do not hold both at full size.",
+   "GLD long (alpaca_portfolio)": "HOLD, tighten risk. Price 330.7, -2.4 ATR vs SMA20 and -8.5% in 20d; UBS cut its year-end target to 4,250 and Pareto sees 3,875 average in 2027 on hikes and a strong dollar (DXY 104.8). Existing SL 326 stays (do not widen); no add; exit early on a close under 326. Move stop to entry only on a close above 337.",
+   "SPY long and USO long (paper)": "HOLD on existing brackets (SPY 707/745, USO 132.6/144.8). USO 143.5 is within 1.3 of its 144.8 TP after +4.4% on Hormuz mines: consider a partial close at 144 and trail the rest, since OPEC+/IEA surplus and a US-Iran diplomacy headline are the downside. No add.",
+   "SLV long limit 38.2 (paper)": "If not filled, let it lapse at 3 bars; SLV closed 39.02. Silver stalled ~$43.85 on higher US yields; no add."
+  }
+ },
+ "training": {
+  "train_eligible": true,
+  "gate_eligible": false,
+  "label_clean_from": "2026-06-30"
+ },
+ "trades": [
+  {
+   "proposal": {
+    "symbol": "TLT",
+    "venue_class": "etf",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 80.17,
+     "good_till_bars": 3
+    },
+    "stop": {
+     "level": 81.05,
+     "basis": "1.0 ATR above entry (ATR 0.86)"
+    },
+    "tp": {
+     "level": 78.4,
+     "basis": "1.8 ATR below entry (2.2%, inside venue cap), through the 79.12 20d low",
+     "p_hit": 0.18
+    },
+    "expected_r_net": 0.06,
+    "thesis": "Own-history geometry on TLT: TP hit 19% uncond (n=543) / 20% conditional on a down-5d state near SMA20 (n=159); mean gross R +0.07 uncond, +0.11 conditional; net of ~0.05R cost about +0.06R: a thin edge, listed honestly. Macro case: a 25bp Dec 9 hike is ~100% priced (CME via Alliance) and all 93 Reuters-polled economists expect it; core PCE 3.3% is the highest since Nov 2023; ~75bp more is priced by mid-2027 and Gerlach would not be surprised by a more hawkish dot plot; TD sees three straight hikes; 10y quoted ~5.05% (Alliance) vs 4.93% (Globe and Mail Dec 1 close): sources differ. Against: a weak NFP gives a bull steepening (TD), TLT is 1.2 ATR under SMA20 so the move is part-done, and TLT was -1.9% on Dec 1 on the same data that lifted stocks, which I could not reconcile with 'yield edged lower'. Routes: paper books; TLT is on the claude_desk_macro list now so it is real-money-eligible where the venue can short it.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.18,
+   "catalyst": "scheduled.macro.rate_decision: Dec 9 hike plus dot plot; NFP Dec 4 first",
+   "invalidation": "daily close above 81.05, or NFP below -50K with a bull-steepening bid",
+   "forecast_ids": [
+    "F-nfp",
+    "F-TLT-short-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S7",
+    "S8",
+    "S9",
+    "S10",
+    "S15",
+    "S18"
+   ],
+   "management": {
+    "design": "Short limit 0.3 ATR above the last close; stop 1 ATR above entry; TP 1.8 ATR below, under the 79.12 20d low. A rates-continuation trade into the Dec 4 NFP and Dec 9 FOMC; most such trades stop or time out.",
+    "expected_path": "Hawkish dots and a firm NFP push the 10y through 5.1%; TLT slides to 78.5 within 3-5 sessions.",
+    "watch_for": [
+     {
+      "signal": "daily close above 81.05 (stop)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 81.05
+      }
+     },
+     {
+      "signal": "daily low below 78.4 (TP)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 78.4
+      }
+     },
+     {
+      "signal": "NFP Dec 4 vs 90K consensus, own 139K; unemployment 4.1",
+      "source_ids": [
+       "S1",
+       "S2"
+      ]
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-02T13:15:00Z ADP",
+     "2026-12-03T15:00:00Z ISM services (cons 54.6)",
+     "2026-12-04T13:30:00Z NFP",
+     "2026-12-09T19:00:00Z FOMC + dot plot"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close below 79.1: trail stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 79.1
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close above 81.05",
+      "check": {
+       "kind": "close_above",
+       "level": 81.05
+      }
+     }
+    ],
+    "do_not": [
+     "do not chase below 79.5 if the limit misses",
+     "do not hold a loser through a weak NFP"
+    ],
+    "thesis_invalidated_by": "NFP materially negative or the Fed signalling a pause after December"
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "TLT below 81.05",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 81.05
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 5
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "SMH",
+    "venue_class": "etf",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 459.0,
+     "good_till_bars": 3
+    },
+    "stop": {
+     "level": 435.0,
+     "basis": "0.9 ATR below entry (ATR 27.8), above the 393.9 20d low"
+    },
+    "tp": {
+     "level": 500.0,
+     "basis": "1.5 ATR above entry (8.9%, inside venue cap), under the 524.7 20d high",
+     "p_hit": 0.28
+    },
+    "expected_r_net": 0.02,
+    "thesis": "Own-history geometry on SMH (TP 500, first draft 520 was past the venue cap): TP hit 32% uncond (n=578) / 28% conditional (n=117); mean gross R +0.10 uncond, +0.07 conditional; net of ~0.05R cost about +0.02R: very thin. SMH +4.2% on Dec 1 (1.5 ATR) on renewed AI/semis strength with Nasdaq +1.3% after the worst November since 2008 (Globe and Mail, Eastmoney); realised vol 94% means wide ranges. Against: it is the same factor as the approved QQQ limit 655 (correlated), a 25bp hike is priced but a hawkish dot plot would hit duration-sensitive tech, and BNY flags AI-trade weakness as a key risk. A pullback entry 1.7% under the last close only fills on a dip. Routes: paper books; real-money-eligible now (SMH on the widened list).",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.28,
+   "catalyst": "unscheduled.equity.ai_rebound: semis lead the post-November bounce",
+   "invalidation": "daily close below 435, or QQQ loses 655 (the held limit's thesis)",
+   "forecast_ids": [
+    "F-SMH-long-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S18",
+    "S19",
+    "S11"
+   ],
+   "management": {
+    "design": "Limit 0.3 ATR under the last close so the entry is a dip, stop 0.9 ATR under entry, TP 1.5 ATR above, under the 20d high. Convex payoff after a sharp November drawdown; correlated with the QQQ limit, so size is the operator's decision.",
+    "expected_path": "Dip toward 459 fills; semis grind back to 490-500 over 3-5 sessions if the dot plot is not worse than priced.",
+    "watch_for": [
+     {
+      "signal": "daily close below 435 (stop)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 435.0
+      }
+     },
+     {
+      "signal": "daily high above 500 (TP)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 500.0
+      }
+     },
+     {
+      "signal": "NFP Dec 4 and the Dec 9 dot plot",
+      "source_ids": [
+       "S1"
+      ]
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-04T13:30:00Z NFP",
+     "2026-12-09T19:00:00Z FOMC + dot plot"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close above 485: trail stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 485.0
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close below 435",
+      "check": {
+       "kind": "close_below",
+       "level": 435.0
+      }
+     }
+    ],
+    "do_not": [
+     "do not chase above 475 if the limit misses",
+     "do not add while the QQQ limit is also open"
+    ],
+    "thesis_invalidated_by": "AI-capex sentiment breaking again or a dot plot well above 75bp more tightening"
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "SMH above 435",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 435.0
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 5
+    }
+   }
+  }
+ ]
+}

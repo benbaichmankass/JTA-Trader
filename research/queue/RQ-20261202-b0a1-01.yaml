@@ -1,0 +1,167 @@
+id: RQ-20261202-b0a1-01
+title: 'EXPLORATORY: ml-exit-head-donchian-1h HORIZON lever (hor_h12, hor_h24: does holding H more bars pay, instead of holding to the end) vs the shipped holding_pays head
+  on the 8-symbol corpus'
+status: queued
+cadence: once
+roadmap:
+- L-ML-LIVE
+theme: ml_health
+priority: 2
+programme: P2
+kind: experiment
+iteration:
+  subject: ml-exit-head-donchian-1h
+  subject_kind: ml_model
+  from_result: research/results/RQ-20261130-d3a1-01
+  verdict_read: indeterminate
+  attempt: 4
+  diagnosis: 'Feature (f1a9-04, b1e3-01), label, threshold and recipe+calibration (d3a1-01, 12-01) levers are all read and null-like on this corpus; HORIZON is the one lever
+    left untested (research/levers/ml-exit-head-donchian-1h.yaml). Horizon labels are derived from the rows already built (per-bar open_r + per-trade final_r), so no rows rebuild
+    is needed (earlier note that it needs one was wrong). One factor changed: the label asks whether holding 12 / 24 more bars pays >= +0.25 R, not whether holding to the end
+    does.'
+  search: two registered arms fixed before the run (Bonferroni z 2.241 over 2)
+  due_by: '2026-12-09'
+  map_entries:
+  - research/levers/ml-exit-head-donchian-1h.yaml#horizon
+question: EXPLORATORY (cannot promote). On the 8-symbol 91,379-row corpus and f1a9-04's design (3 folds, 7 d embargo, lookback 500, champion holding_pays, same features/recipe/tau
+  0.10), is the pooled paired per-trade replayed R of a head trained on holding_pays_h12 or holding_pays_h24 (label = 1 iff the trade's open R H bars later, or its final R
+  if it ends first, exceeds the current open R by >= +0.25) >= +0.03 R vs the champion with the Bonferroni-deflated (z 2.241) 95% CI lower bound > 0?
+why_this_matters: 'Last untested exit-head lever; its verdict closes the lever set for the Thursday 12-04 retire-vs-build disposition of the donchian-1h exit-head line (Manager
+  12-02a: cheapest plan-derived item first). EXPLORATORY: these folds were read 4 times (f1a9-04, b1e3-01, d3a1-01 and the label arms), so a PASS is a lead that earns an out-of-time
+  confirmation only. Caveat stated up front: the tau 0.10 gate is on P(hold pays over H bars), whose base rate differs from the champion''s, so firing rates differ (reported
+  in fired counts).'
+evidence_class:
+  holdout: walk_forward
+  claim: model_quality
+power:
+  expected_n: 2415
+  min_detectable_effect: 0.061
+  effect_units: r_multiple
+  sd: 0.97
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  feasibility:
+    source: replay
+    verdict: comms/research/RQ-20261130-b1e3-01/46428076343/verdict.json
+    basis: Same harness, same fixed 8-symbol corpus and OOS trades as the pointed run (its measured n 2,415); a re-read of an in-hand corpus, nothing accrues.
+  basis: 'sd 0.97 R MEASURED (f1a9-04 paired sd). expected_n 2,415 MEASURED (b1e3-01 / d3a1-01 OOS n on this corpus). MDE = (2.241+0.842) x 0.97 / sqrt(2415) = 0.0609, declared
+    0.061: the +0.03 bar is BELOW the 80%-power MDE, underpowered by design, stated. P(PASS) ADVICE ONLY (normal approx, se 0.0197; PASS needs mean >= +0.0441 since z 2.241
+    CI lower > 0 binds): about 0.01 at a true effect 0, 0.19 at +0.03, 0.52 at +0.044. Prior that a horizon relabel moves a head that recipe, features, labels, threshold and
+    calibration could not is low: expect INDETERMINATE or FAIL.'
+baseline:
+  definition: The holding_pays champion (the shipped recipe, train_exit_head.FEATURES, unchanged hyper-parameters) retrained on the SAME fold training rows and replayed on
+    the SAME OOS trades with the live predicate; each trade net of fee + slippage + funding. Hold (no head) is reported as context.
+  net_of_cost: true
+decision_rule:
+  id: RULE-RQ20261202-b0a1-01-EXITHEAD-HORIZON
+  registered_at: '2026-12-02'
+  registered_before_run: true
+  statistic: 'scripts/research/exit_head_label_bakeoff.py --derive-horizon 12,24 --arms hor_h12,hor_h24 on datasets-out/exit_head/1h/donchian_wide_fresh/rows.jsonl (8 symbols),
+    3 folds, 7 d embargo, lookback 500: per arm the pooled paired per-trade replayed R minus the holding_pays champion, CI at z 2.241 (Bonferroni over 2 arms).'
+  rule: 'EXPLORATORY: PASS iff pooled n_oos >= 300 (harness N_OOS_MIN) AND for at least one arm mean d >= +0.03 R/trade AND its CI lower bound (z 2.241) > 0; a PASS earns only
+    an out-of-time confirmation, never a promotion. FAIL iff n_oos >= 300 and every arm CI upper bound < +0.03. INDETERMINATE otherwise, including an arm not trained or horizon_label_source.horizons[H]
+    derived+already_labelled < 90% of rows (could_not_look). FEEDS the Thursday 2026-12-04 exit-head retire-vs-build call: with this lever read, every lever in research/levers/ml-exit-head-donchian-1h.yaml
+    has been tested on this corpus. Arms, thresholds, z, folds, embargo, lookback and rows path are not changed after any result.'
+  what_it_does_not_do: 'Does not widen symbols, does not change tau, changes no served head. Exploratory: folds already read four times.'
+practice_precedent: 'Size the test to the decision: a pre-registered minimum effect with power computed from the measured variance, rather than a bar the data cannot reach
+  (docs/reference/trading-and-model-practice-principles.md).'
+intervention_controls:
+  hold_to_bracket: true
+  hold_to_bracket_note: every arm keeps the leg's own entry, stop and trail; only the head's close decision differs, replayed by the live predicate
+  matched_random:
+    draws: 200
+    note: 'not computed by this unit; the champion''s own matched random truncation control is RQ-20260927-002 / 78fc-03. Reported here as context only: hold (no head) per
+      arm.'
+  best_static:
+    grid:
+    - holding_pays (shipped, fixed)
+    - hor_h12
+    - hor_h24
+    excludes_test_folds: true
+    note: each fold trains on rows with bar_t <= fold start - 7 d only; nothing is tuned on a test fold
+  bootstrap_group: trade
+compute: needs_vm_data
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 80
+  confidence: 0.25
+  basis: 'stand-in inherited from 7d49-02: three demo-floor legs annotate on the head; the main value is the keep / retire decision on the exit head''s levers.'
+routing:
+  needs_trainer_resident_data: true
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 120
+  why_runner: The aligned rows.jsonl and the 1h candle resolver are trainer-resident; LightGBM is in the trainer venv.
+  basis: 'ESTIMATE 120 min: 2 extra heads per fold on 91,379 rows, same order as d3a1-01 (3 extra arms, ~ 2h est, ran well inside). Timeout 240.'
+run:
+  workflow: research-script-run-trainer.yml
+  timeout_minutes: 240
+  command:
+  - python3
+  - scripts/research/exit_head_label_bakeoff.py
+  - --rows
+  - datasets-out/exit_head/1h/donchian_wide_fresh/rows.jsonl
+  - --legs
+  - trend_donchian:BTCUSDT,trend_donchian_eth:ETHUSDT,trend_donchian_sol:SOLUSDT,trend_donchian:LINKUSDT,trend_donchian:BNBUSDT,trend_donchian:XRPUSDT,trend_donchian:ADAUSDT,trend_donchian:AVAXUSDT
+  - --num-folds
+  - '3'
+  - --embargo-days
+  - '7'
+  - --lookback
+  - '500'
+  - --arms
+  - hor_h12,hor_h24
+  - --derive-horizon
+  - 12,24
+  - --z
+  - '2.241'
+  - --pass-dr
+  - '0.03'
+  - --unit
+  - '{unit}'
+  - --rule-id
+  - RULE-RQ20261202-b0a1-01-EXITHEAD-HORIZON
+  - --registered-at
+  - '2026-12-02'
+  - --json
+  - '{out_dir}/verdict.json'
+  inputs:
+    research_unit: RQ-20261202-b0a1-01
+ml_consumer:
+  book: demo_floor
+  consumer: src/runtime/exit_head_apply.py
+  decision: which exit_head_model feature list (annotate-only) the three donchian 1h legs carry
+  legs:
+  - trend_donchian
+  - trend_donchian_eth
+  - trend_donchian_sol
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- research/queue/RQ-20261120-f1a9-04.yaml
+- scripts/research/exit_head_label_bakeoff.py
+- research/queue/RQ-20261130-d3a1-01.yaml
+- research/queue/RQ-20261130-b1e3-01.yaml
+population: trend_donchian 1h harness trades of the 8 USDT perps with trainer candles (BTC, ETH, SOL, LINK, BNB, XRP, ADA, AVAX); heads trained on the 91,379-row corpus.
+levers:
+- name: exit_head_label_horizon
+  values:
+  - to trade end (shipped)
+  - 12 bars
+  - 24 bars
+  hypothesised_effect: a head asked about a bounded horizon predicts the near-term path better than one asked about the end of the trade
+grading:
+  attested: RULE-RQ20261130-b1e3-01-EXITHEAD-FEATURES-COV
+  auto: true
+  decision_rule_id: RULE-RQ20261130-b1e3-01-EXITHEAD-FEATURES-COV
+  evidence:
+  - research/results/RQ-20261130-b1e3-01/46428076343.jsonl
+  graded_at: '2026-11-30'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
