@@ -1,0 +1,7 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "unvouchable_paths",
+  "hold_text": "src/runtime/ops_actions.py (run_macro_approval gains an optional now= passed to trade_approvals.decide, default None = wall clock, unchanged) is outside TIER1_SURFACE, so the guard cannot certify self-landing; the manager merges. The other path is a test.",
+  "why": "tests/test_macro_reissue.py::test_a_release_refused_everywhere_is_reissued_and_released_on_a_new_approval fails on main because the macro ask's entry window (fixed 2026-11-29 brief times) has lapsed against the wall clock inside ops.run_macro_approval -> ta.decide ('expired' != 'approved'); reproduced on origin/main. The test already injects now for desk_intake and ta.decide; run_macro_approval had no now parameter. Optional kwarg, production default unchanged. Not skipped, xfailed or deleted."
+}
