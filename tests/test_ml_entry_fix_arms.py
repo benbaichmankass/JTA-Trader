@@ -306,3 +306,24 @@ def test_w_verdict_is_the_registered_w4_rule():
     assert A.w_verdict(d(5000, -0.010, -1.0, 0.004), 1, 1)[0] == "fail"                # -0.010 + 0.008 < +0.0068
     assert A.w_verdict(d(5000, 0.010, 1.0, 0.010), 6, 3)[0] == "indeterminate"         # 0.010 + 0.020 >= 0.0068
     assert A.w_verdict(d(2999, 0.050, 9.0, 0.005), 8, 4)[0] == "indeterminate"         # n floor
+
+
+def test_w2_combo_w49_is_two_components_on_the_xwide_h48_label_set():
+    """W2 (EDITED by PROGRAMME-REVIEW-20261202): rsw regime-weighted scores + the ret_72 long mute on ONE xwide H48 label set; lim_paired dropped."""
+    import ml_entry_fix_arms as A
+    assert "combo_w49" in A.ARMS and A.W2_RULE["min_delta_r"] == 0.03 and A.W2_RULE["min_t"] == 2.0 and A.W2_RULE["fail_delta_r"] == 0.0068
+    src = (REPO / "scripts/research/ml_entry_fix_arms.py").read_text()
+    body = src[src.index('elif arm == "combo_w49"'):src.index('elif arm == "rsw_xwide_h48"')]
+    assert "regime_weights(" in body and "test.ret_72" in body and "lim_" not in body and 'tk["gate_only"]' in body and 'tk["rsw_only"]' in body
+    assert 'tk["arm"] = seq_alt.run(gate(wl), ws)' in body and "SEED + fi" in body
+    # built on the same labels as rsw_xwide_h48: regime columns, SL4/TP6, horizon H48
+    assert src.count('"rsw_xwide_h48", "combo_w49"') >= 3
+
+
+def test_w_verdict_w2_rule_thresholds():
+    import ml_entry_fix_arms as A
+    d = lambda n, dl, t, se: {"vs_base": {"n_a": n, "delta": dl, "t": t, "se_week_clustered": se}}   # noqa: E731
+    assert A.w_verdict(d(5000, 0.035, 2.1, 0.015), 6, 3, A.W2_RULE)[0] == "pass"
+    assert A.w_verdict(d(5000, 0.025, 2.5, 0.01), 8, 4, A.W2_RULE)[0] == "indeterminate"      # delta below +0.03
+    assert A.w_verdict(d(5000, 0.035, 1.9, 0.018), 8, 4, A.W2_RULE)[0] == "indeterminate"     # t below 2.0
+    assert A.w_verdict(d(5000, -0.02, -2.0, 0.005), 2, 1, A.W2_RULE)[0] == "fail"
