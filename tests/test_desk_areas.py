@@ -305,3 +305,36 @@ def test_the_area_trigger_record_passes_the_packet_schema(tmp_path):
 def test_the_diag_route_serves_the_area_receipt():
     src = (ROOT / "src/web/api/routers/diag.py").read_text()
     assert '"desk_area_trigger_receipt": _DESK_AREA_TRIGGER_RECEIPT' in src
+
+
+def test_position_items_fire_only_on_an_open_symbol_and_an_unread_book_never_silences():
+    h = int(datetime(2026, 12, 2, 21, 0, tzinfo=timezone.utc).timestamp())
+    intra = {"ETHUSDT": [{"time": h, "open": 1650, "high": 1655, "low": 1590.0, "close": 1610}]}
+    now = datetime(2026, 12, 2, 22, 1, tzinfo=timezone.utc)
+    run = lambda book: det.detect_brief_conditions("macro_followthrough", _cfg("macro_followthrough"), now, [BRIEF],  # noqa: E731
+                                                   {"ETHUSDT": []}, intra, "1h", book)[0]
+    assert run(set()) == []                       # the book was read and nothing is open on ETH: a trail has nothing to act on
+    assert len(run({"ETHUSDT"})) == 1             # open: the tighten_if fires
+    assert len(run(None)) == 1                    # could not look: fire, never silence on doubt
+    hourly = {"system_book": {"read_state": "read", "items": [{"symbol": "ETHUSDT", "status": "open"},
+                                                              {"symbol": "SOLUSDT", "status": "near_signal"}]}}
+    assert det.open_symbols_of(hourly) == {"ETHUSDT"}
+    assert det.open_symbols_of({"system_book": {"read_state": "could_not_look"}}) is None
+
+
+def test_the_same_condition_restated_by_two_briefs_is_one_firing():
+    d0 = int(datetime(2026, 12, 2, tzinfo=timezone.utc).timestamp())
+    again = dict(copy.deepcopy(BRIEF), brief_id="DMB-20261202T2000Z", info_cutoff_at="2026-12-02T20:00:00Z")
+    fs, _ = det.detect_brief_conditions("macro_followthrough", _cfg("macro_followthrough"),
+                                        datetime(2026, 12, 3, 0, 4, tzinfo=timezone.utc), [BRIEF, again],
+                                        {"ETHUSDT": [_day(d0, 1640.0)]}, {"ETHUSDT": []}, "1h")
+    assert [f["key"] for f in fs] == ["ETHUSDT|brief_condition|close_below|1650"]
+
+
+def test_a_brief_condition_marker_says_whether_it_is_an_entry_cue_or_a_position_instruction():
+    entry = {"packet_id": "DP-20261202T2200Z-x", "packet_sha": "a" * 64, "commit": "c" * 40, "area": "macro_followthrough",
+             "trigger": {"kind": "brief_condition", "symbol": "ETHUSDT", "bar": "b", "detail": {"group": "tighten_if"}}}
+    assert "OPEN macro position" in det.render_marker(entry, WED)
+    entry["trigger"]["detail"]["group"] = "watch_for"
+    body = det.render_marker(entry, WED)
+    assert "entry cue" in body and "area `macro_followthrough`" in body
