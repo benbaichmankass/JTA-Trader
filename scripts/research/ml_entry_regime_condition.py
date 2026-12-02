@@ -84,6 +84,135 @@ def grade(net_r: np.ndarray, side: np.ndarray, label: np.ndarray, day: np.ndarra
     return out
 
 
+GATE_RULE_ID = "RULE-RQ20261202-W1W3-LONG-TREND-GATE"
+GATE_DELTA_PASS, GATE_DELTA_FAIL, GATE_T_PASS, GATE_N_KEPT = 0.05, 0.02, 2.24, 3000   # W1/W3 (Bonferroni over 2 -> t >= 2.24)
+
+
+def gate_mute(win: pd.DataFrame, kind: str) -> np.ndarray:
+    """Per-row LONG mute (True = the long score is muted, shorts unchanged). Registered definitions (programme node
+    P2-PR1202-mlentry-W1/W3): own_symbol = mute unless the symbol's trailing-72h return ret_72 > 0 (the d3e1-01 definition);
+    btc_168 = mute unless BTC's trailing-168h return btc_ret168 > 0. A NaN input mutes (never imputed as aligned)."""
+    col = {"own_symbol": "ret_72", "btc_168": "btc_ret168"}[kind]
+    return ~(win[col].to_numpy(float) > 0)
+
+
+def grade_gate(base_net, base_ts, gate_net, gate_ts, draws: int = BOOT, seed: int = SEED, t_pass: float = GATE_T_PASS) -> dict:
+    """delta = mean net R per decision of the gated book minus the ungated book (each over its own decisions); week-clustered bootstrap
+    (resample ISO weeks, both books together) gives se and t = delta / se. PASS iff delta >= +0.05 AND t >= t_pass AND n_kept >= 3000;
+    FAIL iff delta + 2 se < +0.02; else INDETERMINATE (W1/W3, registered by the programme review 2026-12-02 before any run)."""
+    b, g = np.asarray(base_net, float), np.asarray(gate_net, float)
+    out: dict = {"rule_id": GATE_RULE_ID, "n_base": int(len(b)), "n_kept": int(len(g))}
+    if len(b) == 0 or len(g) == 0:
+        return dict(out, verdict="indeterminate", reason="empty book", delta=None, se=None, t=None)
+    # one id space for both books: align by the week label so a week with no gated decision still contributes its base decisions
+    labels = pd.concat([pd.Series(np.asarray(base_ts)), pd.Series(np.asarray(gate_ts))])
+    allw = pd.factorize(_week_labels(labels))[1]
+    wb, wg = pd.Categorical(_week_labels(base_ts), categories=allw).codes, pd.Categorical(_week_labels(gate_ts), categories=allw).codes
+    k = len(allw)
+    sb, cb = np.bincount(wb, weights=b, minlength=k), np.bincount(wb, minlength=k).astype(float)
+    sg, cg = np.bincount(wg, weights=g, minlength=k), np.bincount(wg, minlength=k).astype(float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, k, size=(draws, k))
+    mb, mg = sb[idx].sum(axis=1) / np.maximum(cb[idx].sum(axis=1), 1), sg[idx].sum(axis=1) / np.maximum(cg[idx].sum(axis=1), 1)
+    boot = mg - mb
+    delta = float(g.mean() - b.mean())
+    se = float(boot.std(ddof=1))
+    t = delta / se if se > 0 else None
+    out.update(delta=delta, se=se, t=t, n_weeks=int(k), base_mean=float(b.mean()), gate_mean=float(g.mean()))
+    if len(g) >= GATE_N_KEPT and delta >= GATE_DELTA_PASS and t is not None and t >= t_pass:
+        out["verdict"] = "pass"
+    elif delta + 2 * se < GATE_DELTA_FAIL:
+        out["verdict"] = "fail"
+    else:
+        out["verdict"] = "indeterminate"
+    return out
+
+
+def _week_labels(ts) -> np.ndarray:
+    iso = pd.to_datetime(pd.Series(np.asarray(ts)), utc=True).dt.isocalendar()
+    return (iso.year.astype(str) + "-" + iso.week.astype(str).str.zfill(2)).to_numpy()
+
+
+def gated_books(args, win_start: str, win_end: str) -> dict:
+    """The served model's take-all book and the two long-gated books (W1 own-symbol, W3 BTC-168) on one window. A muted long gets score
+    -inf, so the symbol falls back to its short side iff that clears tau (shorts unchanged) and a muted bar does not block the symbol."""
+    from datetime import date
+
+    import ml_decision_entry as E
+    import ml_entry_retrain as R
+    cache = Path(args.cache)
+    meta, models = E._frozen_models(Path(args.served))
+    feats = meta["features"]
+    feats = feats if isinstance(feats, list) else json.loads(feats.replace("'", '"'))
+    tau = float(meta["tau"])
+    if args.fetch:
+        R.fetch_through(cache, E.universe(), R.plan(date.fromisoformat(args.run_date)))
+    tab = E.build_table(cache, E.universe())
+    a, b = pd.Timestamp(win_start, tz="UTC"), pd.Timestamp(win_end, tz="UTC") + pd.Timedelta(days=1)
+    win = tab[(tab.ts >= a) & (tab.ts < b)].reset_index(drop=True)
+    cols = E.regime_columns(cache, E.universe(), tab)
+    reg = cols.assign(ts=tab["ts"].to_numpy())[["ts", "btc_ret168"]].drop_duplicates("ts")
+    win = win.merge(reg, on="ts", how="left")
+    # provenance: predict — the served booster's regressed net R of each side (policy() thresholds at tau), not a probability
+    pl, ps = models["long"].predict(win[feats]), models["short"].predict(win[feats])
+    base = E.policy(win, pl, ps, tau)
+    books = {"base": base}
+    mutes = {}
+    for name, kind in (("W1_own_symbol", "own_symbol"), ("W3_btc_168", "btc_168")):
+        m = gate_mute(win, kind)
+        mutes[name] = m
+        books[name] = E.policy(win, np.where(m, -np.inf, pl), ps, tau)
+    # base longs the gate would mute (report FIRST, as registered): join the base decisions to the per-row mute by (symbol, ts)
+    key = win[["symbol", "ts"]].assign(**{n: v for n, v in mutes.items()})
+    bj = base.merge(key, on=["symbol", "ts"], how="left")
+    long_b = bj[bj.side == "long"]
+    muted = {n: {"base_longs": int(len(long_b)), "muted_base_longs": int(long_b[n].fillna(True).astype(bool).sum()),
+                 "base_decisions": int(len(base))} for n in mutes}
+    agree = float(np.mean(mutes["W1_own_symbol"] == mutes["W3_btc_168"]))
+    return {"books": books, "muted": muted, "mute_agreement_share_rows": agree, "meta": {"model_id": meta.get("model_id")}}
+
+
+def run_gates(args) -> int:
+    import holdout_lock
+    t0 = time.time()
+    import ml_decision_entry as E
+    meta, _ = E._frozen_models(Path(args.served))
+    meta_tau_end = str(pd.Timestamp(meta["train_end_exclusive"]).date())
+    claim = holdout_lock.claim_read(args.model_id, args.fwd_start, args.fwd_end, args.unit or "w1w3", args.reader,
+                                    Path(args.ledger) if args.ledger else holdout_lock.LEDGER, train_end=meta_tau_end)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    fw = gated_books(args, args.fwd_start, args.fwd_end)
+    base = fw["books"]["base"]
+    graded = {n: grade_gate(base.net_r, base.ts, fw["books"][n].net_r, fw["books"][n].ts) for n in ("W1_own_symbol", "W3_btc_168")}
+    passed = [n for n, g in graded.items() if g["verdict"] == "pass"]
+    if passed:
+        best = max(passed, key=lambda n: (graded[n]["delta"], n == "W1_own_symbol"))   # higher delta wins, a tie goes to the own-symbol gate
+        verdict, chosen = "pass", best
+    elif all(g["verdict"] == "fail" for g in graded.values()):
+        verdict, chosen = "fail", None
+    else:
+        verdict, chosen = "indeterminate", None
+    sel = None
+    if args.sel_start:
+        sw = gated_books(args, args.sel_start, args.sel_end)
+        sb = sw["books"]["base"]
+        sel = {n: {k: v for k, v in grade_gate(sb.net_r, sb.ts, sw["books"][n].net_r, sw["books"][n].ts).items()
+                   if k in ("n_base", "n_kept", "delta", "se", "t", "verdict")} for n in ("W1_own_symbol", "W3_btc_168")}
+    meas = {"schema": "ml_entry_regime_condition/gates1", "rule_id": GATE_RULE_ID, "served": str(args.served), "model_id": fw["meta"]["model_id"],
+            "window": [args.fwd_start, args.fwd_end], "holdout_claim": claim, "muted_counts_first": fw["muted"],
+            "mute_agreement_share_rows": fw["mute_agreement_share_rows"], "graded": graded, "chosen": chosen,
+            "selection_window_not_graded": ({"window": [args.sel_start, args.sel_end], **sel} if sel else None), "elapsed_s": round(time.time() - t0)}
+    (out / "summary.json").write_text(json.dumps(meas, indent=1, default=str) + "\n")
+    note = (f"{GATE_RULE_ID}: muted {fw['muted']}; " + "; ".join(f"{n}: delta {g.get('delta')}, t {g.get('t')}, n_kept {g['n_kept']}, {g['verdict']}" for n, g in graded.items())
+            + f"; chosen {chosen}: {verdict.upper()}")
+    vj = {"verdict": verdict, "read_state": "measured", "n": graded["W1_own_symbol"]["n_kept"], "measurement": meas, "note": note,
+          "population": f"served {fw['meta']['model_id']} decisions {args.fwd_start}..{args.fwd_end}, 60-perp universe, ungated vs long-gated (own-symbol ret_72 / BTC ret_168)"}
+    (out / "verdict.json").write_text(json.dumps(vj, indent=1, default=str) + "\n")
+    print(note, flush=True)
+    return 0
+
+
 def decisions(args, win_start: str, win_end: str) -> pd.DataFrame:
     """Served-model take-all decisions on a window, each joined to the frozen trend label at its decision bar."""
     from datetime import date
@@ -174,6 +303,19 @@ def self_test() -> int:
     lab = trend_label(np.array([1, -1, 1, np.nan]), np.array([1, -1, -1, 1]))
     assert list(lab) == ["up", "down", "neutral", "neutral"], lab
     assert list(counter_mask(np.array(["long", "short", "long"]), np.array(["down", "up", "up"]))) == [True, True, False]
+    # W1/W3 gate grader: null -> never pass; planted +0.3 R improvement (muted longs lose) -> pass; muted-loses-nothing -> not pass
+    ts = pd.date_range("2025-10-01", periods=6000, freq="3h", tz="UTC")
+    base = rng.normal(0.0, 1.0, 6000)
+    keep = rng.random(6000) < 0.6
+    g_null = grade_gate(base, ts, base[keep], ts[keep])
+    assert g_null["verdict"] != "pass", g_null
+    base2 = base - 0.4 * (~keep)                       # the muted 40% were losers in the base book
+    g_plant = grade_gate(base2, ts, base2[keep], ts[keep])
+    assert g_plant["verdict"] == "pass" and g_plant["delta"] > 0.05, g_plant
+    g_small = grade_gate(base2[:800], ts[:800], base2[:800][keep[:800]], ts[:800][keep[:800]])
+    assert g_small["verdict"] != "pass", g_small       # n_kept < 3000 can never pass
+    w = pd.DataFrame({"ret_72": [1.0, -1.0, np.nan, 0.5], "btc_ret168": [-1.0, 1.0, 1.0, np.nan]})
+    assert list(gate_mute(w, "own_symbol")) == [False, True, True, False] and list(gate_mute(w, "btc_168")) == [True, False, False, True]
     print("ml_entry_regime_condition self-test OK")
     return 0
 
@@ -193,11 +335,13 @@ def main(argv=None) -> int:
     ap.add_argument("--reader", default="research-script-run")
     ap.add_argument("--ledger", default=None)
     ap.add_argument("--out")
+    ap.add_argument("--condition", choices=["counter_label", "long_gates"], default="counter_label",
+                    help="counter_label (default, d2c1-01) or long_gates (W1 own-symbol ret_72 + W3 BTC ret_168 long-mute gates)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
-    return run(a)
+    return run_gates(a) if a.condition == "long_gates" else run(a)
 
 
 if __name__ == "__main__":
