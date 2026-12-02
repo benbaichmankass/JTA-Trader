@@ -12,6 +12,8 @@ The path (no repo, PR or Actions hop):
 1. The VM rows watcher classifies a new row. A row the VM will NOT execute itself (route ``operator_ask``, or an
    ``advice_only`` class on a non-``none`` route) whose action has a directed executor gets :func:`offer`: ONE ask
    per review_id, stored in ``pending.json``, sent to the operator's Telegram chat with Approve / Reject buttons.
+   An operator ask NO button can carry (no directed executor, a ``flag_mechanics``, a missing level) still pings: ONE
+   plain alert per review_id (LTR-STALE-RECORD-BLOCKS-APPLY (c), 2026-12-02: an operator ask is never silent).
 2. A tap reaches :func:`handle_callback` in whichever polled bot carries the ``tapv`` prefix (the Claude decision
    bot or the trader bot). Only the operator's chat (``TELEGRAM_CHAT_ID``, fail-closed) may decide; an ask is decided
    once (file lock + state machine) and expires after :func:`expiry_minutes`.
@@ -62,8 +64,13 @@ DIRECTED_BY = "operator:telegram"
 #: add_entry have none anywhere (LTR-ACTION-EXECUTOR-GAPS) and are logged ``no_direct_executor``.
 ACTION_MAP = {"close": "close", "partial_close": "partial_close", "move_tp": "move_tp",
               "tighten_sl": "tighten_sl", "widen_sl": "move_sl"}
-#: Mechanics verdicts that may carry a button. ``mismatch`` is an order-path bug (flag_mechanics), never an exit call.
-BUTTON_MECHANICS = ("match", "could_not_look")
+#: Mechanics verdicts that may carry a button. LTR-STALE-RECORD-BLOCKS-APPLY (c), operator 2026-12-01 verbatim: "I want
+#: pinged but close the trade". ``mismatch`` was excluded, so the 12-01 ETH CLOSE (routed operator_ask on a stale package
+#: TP record) reached nobody. Every operator ask now pings; a mismatch ask shows its evidence in the ping, and Approve
+#: still runs each account's own RiskManager and venue read-back exactly as for any other ask.
+BUTTON_MECHANICS = ("match", "could_not_look", "mismatch")
+#: Actions that are not a decision for anyone (nothing to approve or be told about).
+NO_DECISION_ACTIONS = (None, "hold", "no_recommendation")
 
 PENDING, APPROVED, REJECTED, EXPIRED, REFUSED = "pending", "approved", "rejected", "expired", "refused"
 #: MANAGER-VM-DIRECT-OPS: an ask for a Tier-2 job of the direct ops channel (src/runtime/ops_actions.py) rides
@@ -116,15 +123,25 @@ def _num(v: Any) -> Optional[float]:
 
 # ─────────────────────────────────────────────────────────────────────────── classification
 
+def needs_operator(row: Dict[str, Any], vm_verdict: Optional[str]) -> bool:
+    """True when the VM will not execute this row itself and a human must decide: route ``operator_ask``, or an
+    ``advice_only`` class on a non-``none`` route. Such a row is NEVER silent (:func:`offer`): a button when one can
+    carry it, else a plain alert."""
+    rec = row.get("recommendation") or {}
+    if rec.get("action") in NO_DECISION_ACTIONS:
+        return False
+    route = (row.get("disposition") or {}).get("route")
+    return route == "operator_ask" or (vm_verdict == "advice_only" and route not in (None, "none"))
+
+
 def wants_button(row: Dict[str, Any], vm_verdict: Optional[str]) -> Tuple[bool, str]:
     """Whether a row the watcher just classified should become an operator ask. Returns (yes, why)."""
     rec = row.get("recommendation") or {}
     action = rec.get("action")
     route = (row.get("disposition") or {}).get("route")
-    if action in (None, "hold", "no_recommendation", "flag_mechanics"):
+    if action in NO_DECISION_ACTIONS or action == "flag_mechanics":
         return False, f"action_{action}"
-    needs_operator = route == "operator_ask" or (vm_verdict == "advice_only" and route not in (None, "none"))
-    if not needs_operator:
+    if not needs_operator(row, vm_verdict):
         return False, f"route_{route}"
     if action not in ACTION_MAP:
         return False, "no_direct_executor"
@@ -238,11 +255,73 @@ def render(ask: Dict[str, Any]) -> str:
              f"Accounts: {', '.join(map(str, ask.get('accounts') or [])) or '-'}",
              ev_line,
              (reason[:420] + "…") if len(reason) > 420 else reason]
-    if ask.get("mechanics") != "match":
-        lines.append(f"⚠️ mechanics: {ask.get('mechanics')} (the venue read did not complete at review time)")
+    lines += _mechanics_lines(ask)
     lines += [f"Review {ask['review_id']} · expires {ask['expires_at'][11:16]}Z",
               "Approve executes now on every account carrying the package, through each account's own risk checks."]
     return "\n".join(x for x in lines if x)
+
+
+def _mechanics_detail(row: Dict[str, Any]) -> Optional[str]:
+    """The row's mechanics evidence for the ping: the per-account evidence of every non-matching account, else the
+    package evidence. Whitespace-collapsed and capped; None when the row states none."""
+    mech = row.get("mechanics") or {}
+    per = mech.get("per_account") if isinstance(mech.get("per_account"), dict) else {}
+    bits = [str((v or {}).get("evidence") or f"{a}: {(v or {}).get('verdict')}") for a, v in sorted(per.items())
+            if isinstance(v, dict) and v.get("verdict") != "match"]
+    text = " | ".join(bits) or str(mech.get("evidence") or "")
+    text = " ".join(text.split())
+    return (text[:600] + "…" if len(text) > 600 else text) or None
+
+
+def _mechanics_lines(ask: Dict[str, Any]) -> list:
+    m = ask.get("mechanics")
+    if m == "match":
+        return []
+    if m == "could_not_look":
+        return [f"⚠️ mechanics: {m} (the venue read did not complete at review time)"]
+    out = [f"⚠️ mechanics: {m}" + (" (a close on a level-only account still applies: it does not depend on a "
+                                   "bracket level)" if ask.get("close_verdict") == "match" else "")]
+    if ask.get("mechanics_detail"):
+        out.append(f"mechanics detail: {ask['mechanics_detail']}")
+    return out
+
+
+def render_alert(row: Dict[str, Any], why: str) -> str:
+    """The plain ping for an operator ask no button can carry (no directed executor, a mechanics flag, a missing
+    level): the operator still hears about it, with what to do."""
+    rec = row.get("recommendation") or {}
+    reason = " ".join(str(rec.get("reason") or "").split())
+    ask = {"mechanics": (row.get("mechanics") or {}).get("verdict"),
+           "close_verdict": (row.get("mechanics") or {}).get("close_verdict"),
+           "mechanics_detail": _mechanics_detail(row)}
+    lines = [f"🔔 Trade decision needs you: {row.get('symbol') or row.get('leg') or '?'} ({row.get('leg')})",
+             f"➡️ {rec.get('action')}" + (f" level {rec.get('level')}" if rec.get("level") is not None else ""),
+             f"Accounts: {', '.join(map(str, row.get('accounts') or [])) or '-'}",
+             (reason[:420] + "…") if len(reason) > 420 else reason]
+    lines += _mechanics_lines(ask)
+    lines += [f"Review {row.get('review_id')} · package {row.get('order_package_id')}",
+              f"No one-tap button for this ask ({why}): direct it with scripts/ops/directed_action.py submit, "
+              "or answer the manager."]
+    return "\n".join(x for x in lines if x)
+
+
+def _alert_unbuttoned(row: Dict[str, Any], why: str, fallback: Callable[[str], bool], r: Path,
+                      t: datetime) -> Dict[str, Any]:
+    """ONE plain alert per review_id for an operator ask with no button (LTR-STALE-RECORD-BLOCKS-APPLY (c))."""
+    rid = str(row.get("review_id"))
+    key = f"alert:{rid}"
+    with _locked(r) as store:
+        if key in store["by_review"]:
+            return {"state": "already_alerted", "why": why}
+        store["by_review"][key] = _iso(t)
+    sent = False
+    try:
+        sent = bool(fallback(render_alert(row, why)))
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("trade_approvals: unbuttoned alert failed: %s", exc)
+    _journal(r, {"event": "alerted", "at": _iso(t), "review_id": rid, "order_package_id": row.get("order_package_id"),
+                 "why": why, "sent": sent})
+    return {"state": "alerted", "why": why, "sent": sent}
 
 
 # ─────────────────────────────────────────────────────────────────────────── sending
@@ -297,9 +376,12 @@ def offer(row: Dict[str, Any], *, vm_verdict: Optional[str] = None, send: Option
     watcher's log line (``{"approval": ...}``). Idempotent per review_id."""
     try:
         yes, why = wants_button(row, vm_verdict)
-        if not yes:
-            return {"state": "not_offered", "why": why}
         r, t = root or _root(), now or _now()
+        if not yes:
+            if needs_operator(row, vm_verdict):
+                # an operator ask is never silent: no button can carry it, so a plain alert does
+                return _alert_unbuttoned(row, why, fallback, r, t)
+            return {"state": "not_offered", "why": why}
         rid = str(row.get("review_id"))
         rec = row.get("recommendation") or {}
         with _locked(r) as store:
@@ -312,6 +394,8 @@ def offer(row: Dict[str, Any], *, vm_verdict: Optional[str] = None, send: Option
                    "ev_delta_r": _num(rec.get("ev_delta_r")), "basis": rec.get("basis"),
                    "confidence": rec.get("confidence"), "reason": rec.get("reason"),
                    "mechanics": (row.get("mechanics") or {}).get("verdict"),
+                   "close_verdict": (row.get("mechanics") or {}).get("close_verdict"),
+                   "mechanics_detail": _mechanics_detail(row),
                    "route": (row.get("disposition") or {}).get("route"), "vm_verdict": vm_verdict,
                    "created_at": _iso(t), "expires_at": _iso(t + timedelta(minutes=expiry_minutes())),
                    "state": PENDING}

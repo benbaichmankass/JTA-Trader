@@ -78,6 +78,12 @@ each **one marker, one lane, never spawn twice for the same id**; a `could_not_*
 - **`desk-wake` / `desk-trigger-wake`** (operator 2026-10-26/27): `create_session` exactly as `.claude/skills/trading-desk/SKILL.md` § 6b
   specifies (Sonnet, auto, `desk/decisions`, depth-1 sparse checkout, WAKE PROMPT verbatim; the trigger kind adds the packet-id line). Do
   not read the packet. `could_not_commit` http 403 → tell the operator.
+  **A desk AREA marker** (`desk-trigger-wake` carrying `area`: `macro_followthrough` · `us_etf` · `commodities_energy`; row
+  `DESK-EXPANSION-BUILD`, operator 2026-12-02 Q4 *"I want it triggered by the manager, not a routine in Claude"*): forward it to the
+  desk-operations lane (row `DESK-OPS-*`) by `send_message` with the marker's `area`, `packet_id` and trigger; that lane runs the same
+  desk wake (the area's brief is inside the packet, `meta.trigger.detail.area_brief`). No lane up → `create_session` it yourself exactly
+  as above. Never spawn twice for one `packet_id`. Volume: ~25 desk wakes/day across areas is a measuring stick, never a cap (Q5);
+  the count is on `/api/diag/log_file?name=desk_area_trigger_receipt`.
 - **`short-hold-wake`** (DESK-SHORT-HOLD-LANE, operator 2026-10-27): ONE Sonnet lane per `order_package_id` on `live-review/rows`
   following `SHORT-HOLD-BRIEF.md`; on `short-hold-closed` note package, leg, rows, cost, latency and close reason on the row. A dead lane is
   noted, not an incident (the trade keeps its venue brackets).

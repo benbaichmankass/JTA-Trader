@@ -402,8 +402,11 @@ def mechanics_scope(row: Dict[str, Any], action: Optional[str] = None
     per = mech.get("per_account")
     if isinstance(per, dict) and per:
         lvl_ok = action in LEVEL_INDEPENDENT_ACTIONS
+        # LTR-STALE-RECORD-BLOCKS-APPLY (b): the packet's per-account ``close_verdict`` (match for a level-only
+        # difference) governs a close / partial_close; ``level_only`` is kept for rows written before it existed.
         ok = sorted(a for a, v in per.items() if isinstance(v, dict) and (
-            v.get("verdict") == "match" or (lvl_ok and v.get("verdict") == "mismatch" and v.get("level_only") is True)))
+            v.get("verdict") == "match" or (lvl_ok and (v.get("close_verdict") == "match" or (
+                "close_verdict" not in v and v.get("verdict") == "mismatch" and v.get("level_only") is True)))))
         skipped = {a: f"mechanics_{(v or {}).get('verdict') or 'unstated'}: "
                       f"{str((v or {}).get('evidence') or 'no evidence stated')[:240]}"
                    for a, v in per.items() if a not in ok}

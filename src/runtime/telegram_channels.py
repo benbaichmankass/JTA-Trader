@@ -124,6 +124,7 @@ SENDERS: Final[dict[str, tuple[str, ...]]] = {
     "src/web/api/routers/nt8_bridge.py": ("alert",),    # NT8 live sign-in needs_human/needs_code -> SYSTEM (NT8-LAPTOP-SCRIPTS)
     "src/units/ui/telegram_format.py": ("alert",),
     "src/utils/log_redact.py": ("alert",),
+    "src/config/config_overlay.py": ("alert",),   # malformed VM config overlay alert (VM-OVERLAY-FIELD-LEVEL)
     "scripts/send_ping.py": ("claude_ping", "execution_alert"),
     "scripts/ops/send_route_test_ping.py": ("alert",),
     "scripts/research/research_watchdog.py": ("alert",),   # RESEARCH-WATCHDOG escalations/resolutions -> SYSTEM (direct sendMessage)

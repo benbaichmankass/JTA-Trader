@@ -255,6 +255,31 @@ def queue_book(row: Dict[str, Any]) -> str:
     return b if b in BOOKS else "paper"
 
 
+#: DESK-SCAN-REAL-MONEY (operator 2026-12-02 ~20:23Z, verbatim "Okay, so I'm gonna get the scan desk running live on real
+#: money now"): this leg may now be rostered on real-money accounts. The macro brief's AUTOMATIC paper rows (source
+#: ``desk_macro``, book ``paper``) feed this same leg, but macro real money is per-trade operator approval only (operator
+#: 2026-11-29 popup "Grant it, per-trade approval (Recommended)"; only ``claude_desk_macro`` trades approved rows). So a
+#: macro paper row trades here only while EVERY account rostering this leg is a demo/paper account; otherwise it is
+#: skipped, named, and still held for the operator's per-trade answer by desk_intake. Fail closed: unreadable => off.
+MACRO_SOURCE = "desk_macro"
+DEMO_CLASSES = ("paper", "soak")
+R_MACRO_PAPER_OFF_FLOOR = "macro_paper_row_off_demo_floor"
+
+
+def off_floor_accounts(accounts: Any, leg: str = NAME) -> Optional[List[str]]:
+    """Accounts rostering ``leg`` that are NOT demo/paper (``demo: true`` or account_class paper/soak); None when the
+    accounts mapping is unreadable. Accepts ``{account_id: cfg}`` or the file's ``{"accounts": {...}}``. Pure."""
+    acc = accounts.get("accounts", accounts) if isinstance(accounts, dict) else None
+    if not isinstance(acc, dict):
+        return None
+    return sorted(k for k, v in acc.items() if isinstance(v, dict) and leg in (v.get("strategies") or [])
+                  and not (v.get("demo") is True or v.get("account_class") in DEMO_CLASSES))
+
+
+def is_macro_paper_row(row: Dict[str, Any]) -> bool:
+    return isinstance(row, dict) and row.get("source") == MACRO_SOURCE and queue_book(row) == "paper"
+
+
 def read_queue(path: Optional[Path] = None) -> List[Dict[str, Any]]:
     """Every parseable row of the accepted-proposals queue; a missing file is an empty queue."""
     q = path or queue_path()
