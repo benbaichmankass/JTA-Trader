@@ -1,0 +1,416 @@
+{
+ "run": "session_01AFoLuKT52NfpDCeDEpWP9u",
+ "finished_at": "2026-12-02T19:30:00Z",
+ "plan_items": 85,
+ "open": 16,
+ "flags": {
+  "before": 131,
+  "after": 115,
+  "unplanned": 114,
+  "open_done": [
+   "ML-D6"
+  ]
+ },
+ "plumbing_findings": [
+  "ADVISORY-SILENT Labrador-3 exit-head-pullback-2h-v1 (untracked)",
+  "REGISTRY-STAGES-CHANGED 3/16/80/1 vs 3/21/72/1"
+ ],
+ "results_read": [
+  {
+   "unit": "RQ-20261119-b9d0-02",
+   "verdict": "indeterminate",
+   "plan_item": null
+  },
+  {
+   "unit": "RQ-20261128-b0f1-01",
+   "verdict": "no_action_warranted",
+   "plan_item": null
+  },
+  {
+   "unit": "RQ-20261129-a4c1-01",
+   "verdict": "pass",
+   "plan_item": null
+  },
+  {
+   "unit": "RQ-20261128-f4d8-01",
+   "verdict": "pass",
+   "plan_item": null
+  },
+  {
+   "unit": "RQ-20261129-c5a1-03",
+   "verdict": "pass",
+   "plan_item": null
+  },
+  {
+   "unit": "RQ-20261127-fc31-01",
+   "verdict": "fail",
+   "plan_item": null
+  },
+  {
+   "unit": "RQ-20261129-e7a2-01",
+   "verdict": "fail",
+   "plan_item": null
+  },
+  {
+   "unit": "RQ-20261127-7ab1-01",
+   "verdict": "pass",
+   "plan_item": null
+  },
+  {
+   "unit": "RQ-20261130-c2f1-01",
+   "verdict": "pass",
+   "plan_item": null
+  }
+ ],
+ "ideas": [
+  {
+   "id": "P-6",
+   "source": "frontier: TiRex-2 (Apache-2.0)",
+   "rule_registered": false,
+   "power_unit": "folds (>=8 purged)",
+   "note": "proposed, not queued (dispatch: queue no new units)"
+  }
+ ],
+ "frontier": {
+  "run": "session_01AFoLuKT52NfpDCeDEpWP9u",
+  "finished_at": "2026-12-02T19:30:00Z",
+  "previous_scan_read": [
+   {
+    "unit": "RQ-20261119-b9d0-02",
+    "verdict": "INDETERMINATE",
+    "family": null
+   },
+   {
+    "unit": "RQ-20261128-b0f1-01",
+    "verdict": "no_action_warranted (PBO 0.484)",
+    "family": null
+   }
+  ],
+  "grades": [
+   {
+    "candidate": "Held-out read ledger",
+    "call": "kept",
+    "grade": "hit",
+    "evidence": "holdout_reads.jsonl read count cited in promotion-rule re-grade"
+   },
+   {
+    "candidate": "PBO/CSCV deflation",
+    "call": "kept",
+    "grade": "hit",
+    "evidence": "b0f1-01 PBO 0.484 over 12870 splits"
+   },
+   {
+    "candidate": "Fresh-window confirmation",
+    "call": "kept",
+    "grade": "miss",
+    "evidence": "b9d0-02 indeterminate n46<60"
+   },
+   {
+    "candidate": "TabAbax/Kumo",
+    "call": "dropped",
+    "grade": "unresolved",
+    "evidence": "none"
+   },
+   {
+    "candidate": "TiRex-2/Toto2/TimesFM-3 for D2",
+    "call": "dropped",
+    "grade": "hit",
+    "evidence": "D2 parity still open"
+   },
+   {
+    "candidate": "Exit-policy replay 2604.27150",
+    "call": "dropped",
+    "grade": "unresolved",
+    "evidence": "none"
+   },
+   {
+    "candidate": "Triple-barrier libs",
+    "call": "dropped",
+    "grade": "hit",
+    "evidence": "duplicate"
+   }
+  ],
+  "diversity": {
+   "command": "ml_plan_status.py --diversity",
+   "findings": [
+    "CONCENTRATION gbdt 14/19 (74%)",
+    "MANIFEST-CONCENTRATION 79/109",
+    "UNMAPPED-TRAINER 9 served"
+   ]
+  },
+  "sources_checked": [
+   {
+    "source": "hf-hub",
+    "date": "2026-12-02",
+    "state": "checked",
+    "note": "TiRex-2 card apache-2.0; TabICLv2 bsd-3; Toto-2.0; chronos-2; papers/trending"
+   },
+   {
+    "source": "arxiv",
+    "date": "2026-12-02",
+    "state": "checked",
+    "note": "2605.04004, 2601.05975, 2611.14539 (refs only)"
+   },
+   {
+    "source": "lab-releases",
+    "date": "2026-12-02",
+    "state": "checked",
+    "note": "secondary roundup"
+   },
+   {
+    "source": "quant-practitioner",
+    "date": "2026-12-02",
+    "state": "checked",
+    "note": "preprints.org 202610.1262; CXO"
+   },
+   {
+    "source": "github",
+    "date": "2026-12-02",
+    "state": "could-not-look",
+    "note": "every-other-week; checked 11-25"
+   },
+   {
+    "source": "competitions",
+    "date": "2026-12-02",
+    "state": "could-not-look",
+    "note": "every-other-week; checked 11-25"
+   }
+  ],
+  "candidates": [
+   {
+    "name": "TiRex-2 covariate forecasts -> pullback exit head",
+    "family": "ts_foundation_model",
+    "licence": "apache-2.0 (primary)",
+    "gate_failed": "none",
+    "kept": true,
+    "unit_or_row": "P-6 proposed unit",
+    "baseline": "head without TiRex columns, same folds/costs",
+    "kill": "paired delta <=0 or CI incl 0 at >=8 folds",
+    "business_question": "D8 exit-now on ada_pullback_2h / trend_donchian_eth_4h",
+    "power": {
+     "unit": "folds",
+     "n": 8,
+     "mde": 0.01,
+     "ok": false
+    },
+    "p_pass": 0.2
+   },
+   {
+    "name": "TabICLv2 for D3",
+    "family": "tabular_foundation_model",
+    "licence": "bsd-3-clause (primary)",
+    "gate_failed": "business",
+    "kept": false,
+    "unit_or_row": null,
+    "baseline": null,
+    "kill": null,
+    "business_question": "D3 entry; learner not binding (Q2)",
+    "power": null,
+    "p_pass": 0.05
+   },
+   {
+    "name": "TimesFM-3",
+    "family": "ts_foundation_model",
+    "licence": "research-only (secondary)",
+    "gate_failed": "licence",
+    "kept": false,
+    "unit_or_row": null
+   },
+   {
+    "name": "Timestral",
+    "family": "ts_foundation_model",
+    "licence": "revenue threshold (secondary)",
+    "gate_failed": "licence",
+    "kept": false,
+    "unit_or_row": null
+   },
+   {
+    "name": "DeePM cost-in-objective",
+    "family": "deep_sequence",
+    "licence": "paper",
+    "gate_failed": "compute (no code)",
+    "kept": false,
+    "unit_or_row": "design note -> ML-ENTRY-NT8-FUTURES"
+   },
+   {
+    "name": "Micro-futures intraday OHLCV momentum",
+    "family": "rule_baseline",
+    "licence": "-",
+    "gate_failed": "business (documented null net of cost)",
+    "kept": false,
+    "unit_or_row": "design note -> ML-ENTRY-NT8-FUTURES"
+   }
+  ],
+  "strategy_ideas": [],
+  "none_because": null,
+  "lever_rows_raised": [
+   "MEASURE-READ-LEDGER-PBO queued across 2 scans (~$5 Sonnet lane to clear)"
+  ]
+ },
+ "practice": {
+  "run": "session_01AFoLuKT52NfpDCeDEpWP9u",
+  "finished_at": "2026-12-02T19:30:00Z",
+  "previous_refresh_read": "not done (carried)",
+  "trading": {
+   "sources_checked": [
+    {
+     "url": "https://www.cxoadvisory.com/technical-trading/higher-measurement-frequency-and-stop-losses-for-trend-followers",
+     "tag": "PRAC",
+     "read": "summary"
+    },
+    {
+     "url": "https://www.lpl.com/research/blog/a-tale-of-two-ctas.html",
+     "tag": "PRAC",
+     "read": "summary"
+    },
+    {
+     "url": "https://arxiv.org/abs/2605.04004",
+     "tag": "ACAD",
+     "read": "abstract"
+    }
+   ],
+   "deltas": [
+    "micro-futures intraday is cost-dominated (T3 weight for NT8)"
+   ],
+   "gaps_filed": [],
+   "none_because": null
+  },
+  "model": {
+   "sources_checked": [
+    {
+     "url": "https://www.preprints.org/manuscript/202610.1262",
+     "tag": "ACAD",
+     "read": "summary"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2105.01380",
+     "tag": "ACAD",
+     "read": "abstract"
+    },
+    {
+     "url": "https://arxiv.org/pdf/2611.14539",
+     "tag": "ACAD",
+     "read": "summary"
+    }
+   ],
+   "deltas": [
+    "R5 tension noted (search width, net-of-cost selection; unreviewed)"
+   ],
+   "gaps_filed": [],
+   "none_because": null
+  },
+  "principles_revised": []
+ },
+ "drift": {
+  "scan_rc": 0,
+  "heads_scanned": 19,
+  "drifted": [],
+  "persistent": [],
+  "watch": [
+   "btc-regime-15m-lgbm-fc-pcv-v2 api ks 0.186 (down from 0.504)"
+  ],
+  "rows_filed": [],
+  "could_not_look": []
+ },
+ "checks": {
+  "C1": "finding",
+  "C2": "finding",
+  "C3": "ok",
+  "C4": "finding",
+  "C5": "could_not_look",
+  "C6": "finding",
+  "C7": "watch",
+  "C8": "finding",
+  "C9": "ok",
+  "C10": "finding",
+  "C11": "could_not_look",
+  "live_vs_backtest": "finding"
+ },
+ "calls": [
+  {
+   "id": "ML-20261202-1",
+   "call": "ml_entry real-money lifetime sum R < 0 at the 12-09 read",
+   "p": 0.8,
+   "tier": 1,
+   "check": {
+    "command": "GET /api/bot/performance?window=all perStrategy ml_entry totalR (real-money block)",
+    "rule": "hit if < 0",
+    "resolves_when": "2026-12-09 ml-review"
+   },
+   "ending": "no action, because: tracks Q1"
+  },
+  {
+   "id": "ML-20261202-2",
+   "call": "live_decay_cusum ml_entry trips by 12-09",
+   "p": 0.35,
+   "tier": 1,
+   "check": {
+    "command": "python3 scripts/research/live_decay_cusum.py --leg ml_entry --out <dir>",
+    "rule": "hit if verdict != pass",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "a trip is an iteration input (U3 moves to the top), not a demotion proposal (operator 12-02 ~18:35Z)"
+  },
+  {
+   "id": "ML-20261202-3",
+   "call": "U4: pivot=5;sl_only trail loses R vs fixed SL on frozen-v1 crypto decisions",
+   "p": 0.4,
+   "tier": 1,
+   "check": {
+    "command": "U4 result record",
+    "rule": "hit if trail - fixed < 0 net of cost",
+    "resolves_when": "void if not graded by 2026-12-09"
+   },
+   "ending": "P-1 U4 (ML-PRIMARY authors)"
+  },
+  {
+   "id": "ML-20261202-4",
+   "call": "RQ-20261130-b9d3-01 fresh-window re-read reads PASS",
+   "p": 0.15,
+   "tier": 1,
+   "check": {
+    "command": "research/results/RQ-20261130-b9d3-01/*.jsonl verdict",
+    "rule": "hit if pass",
+    "resolves_when": "on grade"
+   },
+   "ending": "no action, because: unit already queued"
+  },
+  {
+   "id": "ML-20261202-5",
+   "call": "No D3 crypto (subject ml-entry) result graded 12-02..12-09 passes",
+   "p": 0.8,
+   "tier": 1,
+   "check": {
+    "command": "C9 filter iteration.subject == ml-entry, generated_at in window",
+    "rule": "hit if 0 pass",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "P-7"
+  },
+  {
+   "id": "ML-20261202-6",
+   "call": "BTC fc-pcv-v2 /shadow/drift KS < 0.20 on 12-09",
+   "p": 0.65,
+   "tier": 1,
+   "check": {
+    "command": "GET /api/bot/shadow/drift?model_id=btc-regime-15m-lgbm-fc-pcv-v2",
+    "rule": "hit if ks < 0.20",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "P-8"
+  }
+ ],
+ "writebacks": [
+  "docs/plans/ml-plan-items.yaml: 11 CLOSED-OPEN -> done, 5 STALE -> parked"
+ ],
+ "rows_filed": [],
+ "units_filed": [],
+ "next_by_value_per_cost": [
+  "P-1",
+  "P-4",
+  "P-2",
+  "P-3",
+  "P-6"
+ ],
+ "handoff": "manager: P-7 at Thursday planning; P-9 new row; API degradation to HEALTH lane"
+}
