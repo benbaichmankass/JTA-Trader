@@ -4,6 +4,31 @@
 
 Numbers marked MEASURED were measured in this lane on 2026-10-14 from the file or command named beside them. Re-run the command rather than quoting the figure. Seeds: [`.claude/skills/perf-followup/SKILL.md`](../../../.claude/skills/perf-followup/SKILL.md) (the four tracks), `comms/reviews/performance-review-20261010-191000.json` and its follow-up record `comms/perf_followup/perf-followup-20261010-191000.json`, `research/THEMES.yaml`, `research/queue/PLANNING.md`, `docs/roadmap/milestones.yaml`.
 
+## Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202) — TRADING track
+
+Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-12-02T18:12Z: 3,374 units read (0 unreadable), 1,115 result rows in the window, **540 units with rows** (163 pass / 209 fail / 96 indeterminate / 10 no-action / 62 no verdict yet). 132 carry a programme field (P1 15, P2 68, P3 33, P5 3, P6 10, P8 3); the 408 that do not are assigned by what they ask: symbol twins 123, walk-forward lever sweeps 94, holdout re-runs 20, exit re-runs 22, stage0 13 → P3; timeframe twins 44 → P7; ml_health 40 → P2; infra 12 → P6; new_strategy_prop 5 → P5; macro 2 → P4. **P3 in the window:** 33 programmed units (5 pass, 21 fail, 7 indeterminate) plus the unprogrammed cluster this review assigns here (symbol twins 123: 55 pass / 39 fail / 29 ind; walk-forward lever sweeps 94: 16 pass / 42 fail / 11 ind / 25 no verdict; holdout re-runs 20; exit re-runs 22).
+
+**What was learned**
+- **Confirmed single-leg levers are waiting on the config step, not on research.** cooldown_bars 16 on the 2h crypto pullback family held on pre-development XRP history (RQ-20261124-bd30-04) and on a disjoint symbol, ADA (RQ-20261128-bd30-06); spy_pullback_1h long-only held on 2017-03..2018-05 (RQ-20261125-0838-06). Neither is in `config/strategies.yaml` (read 2026-12-02; qqq's long-only is). Both go to Thursday as data-backed Tier-3 proposals (row THURSDAY-TIER3-SURVIVORS-W49).
+- **Twin discoveries confirm at a third to a half, and they cluster.** Twin holdouts graded since 11-25: 14 pass / 16 fail / 11 indeterminate (n 41). Six of the 14 passes are GDX or GLD twins of three different parents (spy, qqq, tlt pullback 1h) on the same 2025-26 window — one gold-trend effect, not six discoveries. The donchian passes cluster on BTC / AVAX / ADA. Belief: the effective number of independent twin discoveries this week is closer to 5 than 14.
+- **A walk-forward "PASS" can be a losing leg trading less.** All four ict_scalp entry-sweep holdouts confirmed displacement_atr_mult_hi, and every best arm is still net-negative (ict_scalp_5m −145.2 R, n 453 → −65.8 R, n 222). 8 of the 14 sweep PASS rows this week are of this kind. The arms now differ (5 distinct argvs, no omitted levers), so the no-op bug that RESEARCH-LEVER-ARM-NOOP was filed for looks fixed in effect; what remains is that the template grades a loss cut as an edge (row **RESEARCH-TPL-LOSE-LESS-CLAUSE**).
+- **The generator reached a new family, but only one.** All 19 roster walk-forward units emitted since 11-26 that name a non-entry/exit family name *direction*; timeframe, symbol_set, sizing_vs_cost, session and regime_gating are still never emitted (RESEARCH-LEVER-FAMILY-REACH is marked done).
+
+**Failed tests — diagnosis.** ict_scalp sweeps: *idea* (no gross edge at the entry; monotone in trade count) — next is a gross-edge read on the 7e69-04 disjoint twin corpus, never another entry sweep. xsec-crypto (f1a5-02 BTC hedge, ae71-01 daily) and movement-capture (f1a5-03 US-open, af11-01 60 perps): *idea*, every family read → family-review records. Twin fails: *regime / window* for the gold cluster vs *noise*; test is the pre-development read.
+
+**Answered:** spy long-only side filter (PASS, pre-dev); cooldown 16 transfer (PASS, ada); xsec short-leg treatment (FAIL); movement-capture symbol set (FAIL). **Retired:** none; FAMILY-REVIEW-C-W49 carries xsec-crypto and movement-capture. **Unlocked:** P3-PR1202-gold-twin-cluster-predev (GDX hourly 2016-2024 now exists, RQ-20261130-9d4c-01), P3-PR1202-ict-scalp-trade-less.
+
+**Next 3–4 weeks**
+| # | Test / row | Decision it changes | PASS → | FAIL → | Cost | Pre-mortem |
+|---|---|---|---|---|---|---|
+| 1 | Tier-3: cooldown_bars 16 (xrp, ada pullback 2h); spy long-only | whether three legs trade the confirmed config | declare + mirror tests | — | manager | the confirmations used the leg's fee-only harness (verify the cost stack in the record first) |
+| 2 | P3-PR1202-gold-twin-cluster-predev | whether a gold leg is a candidate or a regime artefact | P8 / Tier-3 candidate | regime-labelled episode for P2 | runner | GLD hourly pre-2016 not available; read on daily if the leg is 1d |
+| 3 | P3-PR1202-ict-scalp-trade-less | whether the ict_scalp family gets a review or a cost lever | cost family next | family-review record | runner | the twin corpus was built for a different cost stack |
+| 4 | RESEARCH-TPL-LOSE-LESS-CLAUSE | whether net-negative arms stop reading as passes | — | — | build | the clause also hides genuine cost-reducing levers on positive legs (it only bites when best net ≤ 0) |
+| 5 | FAMILY-REVIEW-C-W49 (xsec-crypto, movement-capture) | whether two research subjects stop iterating | — | — | authoring | power: weekly xsec has few independent periods; the record must say so |
+
+**Feeds:** P3 → P2: the gold-cluster pre-dev FAIL (if it fails) is a labelled regime episode for REGIME-PROGRAM; cooldown 16 is a candidate feature (bars-since-last-signal) for D3. P3 → P1: any declared lever is exit-processed. P6 → P3: GDX SIP hourly history unblocks the gold pre-dev read.
+
 ## Mid-week re-plan 2026-11-19 (lane PROGRAMME-REPLAN-20261119) — TRADING track, iteration loop only
 
 **Population:** the regime / direction lever cells graded 2026-11-17..19: 9e1a (top-vol skip, 7 legs), 9e1b (cold-vol skip,

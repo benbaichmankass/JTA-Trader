@@ -157,6 +157,29 @@ Common to every rung:
 
 A FAIL is written with its number and closes only the line its rule names. It never closes the family ("first test failed → variants queued", exit-refinement § "Reading a FAIL").
 
+## Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202) — TRADING track
+
+Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-12-02T18:12Z: 3,374 units read (0 unreadable), 1,115 result rows in the window, **540 units with rows** (163 pass / 209 fail / 96 indeterminate / 10 no-action / 62 no verdict yet). 132 carry a programme field (P1 15, P2 68, P3 33, P5 3, P6 10, P8 3); the 408 that do not are assigned by what they ask: symbol twins 123, walk-forward lever sweeps 94, holdout re-runs 20, exit re-runs 22, stage0 13 → P3; timeframe twins 44 → P7; ml_health 40 → P2; infra 12 → P6; new_strategy_prop 5 → P5; macro 2 → P4. **P1 in the window:** 15 programmed units (13 fail, 2 indeterminate), all live-review (LTR) action classes or structure-bracket reads.
+
+**What was learned**
+- **A static in-trade action does not pay on these books, and the reason is not the trigger.** Since 11-22 eleven graded LTR reads on three classes failed or were flat: ltr-tighten-sl six (f1a5-01 age / vol-regime — the two conditions the 11-28 verdict-A review said were untested; e8b1-01 / -02 / ae23-01, a walk-forward learned per-bar policy that also acts on the full −1 R losers the price-event triggers never reach; e8b3-01 gbdt twin flat), ltr-partial-close three (ad12-01, ae22-01 at 25%, e7a0-01 at 75%), ltr-tp-pull-in two (ad11-01, ae21-01). Every family for the class kind (trigger, timing, action_bounds) and now the learner family are read. Belief (high confidence): a rule- or ridge-chosen tighten or partial bank adds nothing net of cost here; the remaining path for a tighten is a policy learned jointly with the exit (P2 D7), not another LTR rule.
+- **tp-pull-in on real take-profits is unread at power.** All three real-TP reads used the same four legs (n 346); the one arm with a risk cut (ad11-01 age, maxDD −18.9%) failed fold consistency and its drop-best-leg check (slv_trend_1h carries it). The TP doctrine has since given real entry TPs to most routings, so the missing factor is the population.
+- **Structure-based brackets (5e01-09/-10/-12/-13) FAILED on ml_entry, ml_entry_v2, the donchian family and the pullback family** — the structure family is read across four populations; it stays in the lever map as tested.
+
+**Failed tests — diagnosis.** LTR tighten / partial: *idea* (no net edge in a static in-trade action) over *design* (the learned policy removed the selection flaw and still failed) and *noise* (eleven consistent fails). tp-pull-in: *power / population* (four legs, L1 fails). Structure brackets: *idea* on these legs.
+
+**Answered:** ltr-tighten-sl verdict-A conditions (age, vol regime) — FAIL; LTR-tighten v2 learned policy — FAIL; partial-close action bounds — FAIL. **Retired:** none here; four lever-exhausted subjects go to family-review records (row **FAMILY-REVIEW-C-W49**, due 12-09), never on an attempt count. **Unlocked:** ltr-tp-pull-in iteration 5 on a widened real-TP corpus (RQ-20261202-79fa-01, blocked on **LTR-REALTP-CORPUS-WIDEN**). **Closed to the manager:** P1-Q6-eth4h-stop-declare, P1-Q6-slv1d-declare, P1-Q6-eth4h-measured-move-w05-declare (Tier-3 declares that topped the authoring queue for two weeks; MOMENTUM-LEVERS-LIVE is done, the October confirmations predate the current incumbents → re-confirm first; row THURSDAY-TIER3-SURVIVORS-W49).
+
+**Next 3–4 weeks** (two weeks written in `research/programmes/01-active-trade-management.yaml` → `rollforward_2026_12_02`)
+| # | Test / row | Decision it changes | PASS → | FAIL → | Cost | Pre-mortem |
+|---|---|---|---|---|---|---|
+| 1 | LTR-REALTP-CORPUS-WIDEN then RQ-20261202-79fa-01 | whether tp-pull-in has a real-TP lead or joins the C batch | one out-of-time confirmation | C record | build + 30 min CPU | many entry-TP legs lack a harness that emits trades, so the corpus stays small |
+| 2 | FAMILY-REVIEW-C-W49 (tighten-sl, partial-close) | whether the classes stop iterating (stay advice-only) | — | — | authoring | the record finds a condition (e.g. per-leg-class) that the pooled reads hid |
+| 3 | ltr-close RQ-20261112-c1a5-01 (stale 20 d) on the wide corpus | whether the one positive class signal has a disjoint read | Tier-3 class proposal | class stays advice-only | runner | n of real closes still below the floor |
+| 4 | eth_4h / slv_1d momentum-lever re-confirmation vs current incumbent (manager) | whether the Oct-confirmed levers are declared | Tier-3 declare | node closed | runner | the new incumbents already capture the lever |
+
+**Feeds:** P1 → P2: the LTR fails are the static baselines D7 Stage B v2 must beat (P2-PR1125-D7-stageB-v2-policy). P1 → P6: the wide real-TP corpus is also the ltr-close confirmation population.
+
 ## Mid-week re-plan 2026-11-19 (lane PROGRAMME-REPLAN-20261119) — TRADING track, iteration loop only
 
 **Population:** the active-management and exit-lever results graded 2026-11-17..19: the b2f1 / b2f2 exit cells (MS, SE, TA on 13

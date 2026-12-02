@@ -2653,6 +2653,90 @@ nodes:
       opt-in --window-start / --window-end on ml_entry_residual.py (frozen v1 skipped when the window overlaps its training; drafted in
       this lane, not landed: no unit uses it yet). Unit: compute gpu, decide_vs_raw rule, est 8-12 h (dbf8-03 declares ~4 h for 13 windows
       at full n; earlier origins train on fewer rows), --gpu-arm-budget-min so a budget cut is INDETERMINATE.
+  # ── ml_entry WIN PLAN, week of 2026-12-02 (lane PROGRAMME-REVIEW-20261202; operator 12-02 ~18:35Z via Manager 12-02a: "don't bother
+  # coming to me with a demotion call for ML entry. We just need to figure out what we're doing this week to make it a winning ML
+  # instead of a losing one."). DIAGNOSIS (read from committed results, not re-measured): live Nov replay RQ-20261127-c4e2-01 (served v1,
+  # 2026-11-01..11-26, n 867, 49 symbols): mean -0.085 R/decision, LONG -0.462 (n 381, sum -176.1 R), SHORT +0.211 (n 486, sum +102.6 R),
+  # gross -0.021, cost 0.063 R/decision; the model's own grade window (11-08..11-21) shows the same split (IPW-ML-ENTRY-SIDE-SPLIT). On the
+  # 8 dev folds (2022-01..2025-10) the registered recipe nets only ~+0.003 R/decision (gross ~0.07, cost ~0.066), longs are NOT
+  # structurally bad there (long_trend_gate arm: long +0.047, short +0.015), so the November long loss is a downtrend REGIME effect on a
+  # recipe whose dev edge is ~equal to its cost. Lever map over ~30 one-factor arms (ml_entry_fix_arms.py): best deltas vs base are side /
+  # trend (long_trend_gate +0.019 t 1.74, 5/8 folds), bracket width (rsw_xwide_h48 +0.013, sl_xwide_retrain +0.009) and maker entry
+  # (lim_paired +0.007); learners, features, calibration, regime heads, horizon all <= +0.004 or negative. The three best families act on
+  # different things (selection, cost-in-R, cost) and were never combined.
+  - id: P2-PR1202-mlentry-W1-longgate-oot
+    goal: G1
+    theme: ml_health
+    roadmap: [L-ML-LIVE]
+    value: {usd_at_stake_per_month: 400, confidence: 0.3}
+    after: []
+    needs_authoring: >-
+      RANK 1 (fastest data-backed path to a winning ml_entry this week; no retrain). OUT-OF-TIME read of the long trend gate on the FROZEN
+      served v1: mute a LONG unless the symbol's trailing 72 h return is > 0 (the d3e1-01 definition, unchanged), shorts unchanged, on
+      2025-10-01..2026-10-31 (disjoint from the dev folds where d3e1-01 measured +0.019 R/decision, and from November 2026, the window
+      that surfaced the long loss: Nov is reported as the selection window, never graded). Build: a --condition long_trend_gate option in
+      scripts/research/ml_entry_regime_condition.py (it already does fwd/sel windows on the frozen v1; d2c2-01 used it). RULE: PASS iff
+      delta(gate - ungated) >= +0.05 R/decision AND week-clustered t >= 2 AND n_kept >= 3000 on the fwd window; FAIL iff delta + 2 se <
+      +0.02; else INDETERMINATE. ON PASS: a data-backed Tier-3 proposal of the gate on ml_entry and ml_entry_v2 (served path change, one
+      feature already computed); ON FAIL: the side lever is sub-material out of time and W2 carries the plan. Pre-mortem: Oct-2025..Oct-2026
+      was mostly an uptrend for crypto, so the gate rarely fires and the read is underpowered (report the muted count first).
+    ml_consumer:
+      consumer: src/units/strategies ml_entry side policy (served decision layer)
+      decision: whether ml_entry / ml_entry_v2 mute longs against the symbol's 72 h trend
+      legs: [ml_entry, ml_entry_v2]
+      book: money
+  - id: P2-PR1202-mlentry-W2-combo-dev
+    goal: G1
+    theme: ml_health
+    roadmap: [L-ML-LIVE]
+    value: {usd_at_stake_per_month: 400, confidence: 0.2}
+    after: []
+    needs_authoring: >-
+      RANK 2. COMBINATION arm on the registered dev folds: long_trend_gate + rsw_xwide_h48 bracket + lim_paired entry composed in ONE new
+      arm (combo_w49) of scripts/research/ml_entry_fix_arms.py; each component is an existing arm, so the build is composition only. RULE
+      (the LEVER rule d3e1-01 used, raised): PASS iff n >= 3000 AND delta(arm - base) >= +0.03 R/decision AND t >= 2 AND folds_better >= 6
+      of 8 AND years_positive >= 3 of 4; FAIL iff delta + 2 se < +0.0068; else INDETERMINATE. The dev folds already chose each component
+      (PBO b0f1-01), so a PASS is a DISCOVERY: it earns one out-of-time read on 2025-10..2026-10 (as W1) before any proposal. Pre-mortem:
+      not additive -- the wide bracket changes which trades exist, so the trend gate's mute cell and the limit fill rate shift; report each
+      component's marginal inside the combo.
+    ml_consumer:
+      consumer: ml/served ENTRY refit + strategies.yaml ml_entry bracket
+      decision: whether the next ENTRY refit ships with the combined side / bracket / entry recipe
+      legs: [ml_entry, ml_entry_v2]
+      book: money
+  - id: P2-PR1202-mlentry-W3-btctrend-gate
+    goal: G1
+    theme: ml_health
+    roadmap: [L-ML-LIVE]
+    value: {usd_at_stake_per_month: 200, confidence: 0.15}
+    after: []
+    needs_authoring: >-
+      RANK 3. The same out-of-time read as W1 with the MARKET trend instead of the symbol's: mute longs unless BTC's trailing 168 h return
+      is > 0. Fixed now, before W1 is read; graded in the same run as W1 with Bonferroni over 2 (t >= 2.24). Decision: which state variable
+      the Tier-3 gate uses if both pass (the higher delta; a tie goes to the symbol's own trend, already computed). Pre-mortem: BTC trend and
+      own-symbol trend coincide on most bars in 2025-26, so the two arms are near-duplicates (report their agreement share).
+    ml_consumer:
+      consumer: src/units/strategies ml_entry side policy (served decision layer)
+      decision: market-state vs own-symbol trend for the long gate
+      legs: [ml_entry, ml_entry_v2]
+      book: money
+  - id: P2-PR1202-mlentry-W4-side-tau
+    goal: G1
+    theme: ml_health
+    roadmap: [L-ML-LIVE]
+    value: {usd_at_stake_per_month: 150, confidence: 0.15}
+    after: []
+    needs_authoring: >-
+      RANK 4. Side-asymmetric selectivity on the dev folds: the long side's tau at 1.5x and 2x the short side's (tau 0.10), one new arm
+      (side_tau) of ml_entry_fix_arms.py with two pre-declared doses; the LEVER rule of W2 at +0.02, Bonferroni over 2. Decision: whether
+      the long side trades less rather than being gated by trend. Pre-mortem: a higher long tau keeps the most confident longs, which in a
+      downtrend are the worst (the score-band cap bc1a-01 FAIL says the top band is not the best).
+    ml_consumer:
+      consumer: ml/served ENTRY decision policy (tau per side)
+      decision: per-side tau on ml_entry / ml_entry_v2
+      legs: [ml_entry, ml_entry_v2]
+      book: money
+
 two_week_plan:
   schema: iteration-plan-2w/v1
   authored: '2026-11-23'

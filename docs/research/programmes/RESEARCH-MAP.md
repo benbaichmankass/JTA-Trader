@@ -6,6 +6,25 @@
 
 How this fits the work system: a programme is a *plan*, not a third category of work (CLAUDE.md § "Two categories"). Each question below becomes a `research/queue/` unit and each build a checklist row, every one carrying a `roadmap` milestone ref. Full plan per programme: `01-ACTIVE-TRADE-MANAGEMENT.md`, `02-AI-TRADER.md`, `03-STRATEGY-IMPROVEMENT.md` (lane P3-STRATEGY-PROGRAMME), `04-MACRO-SLEEVE.md` (lane P4-MACRO-PROGRAMME) and `05-PROP.md` (lane P5-PROP-PROGRAMME) are all landed (2026-10-14); none is owed.
 
+## Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202)
+
+Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-12-02T18:12Z: 3,374 units read (0 unreadable), 1,115 result rows in the window, **540 units with rows** (163 pass / 209 fail / 96 indeterminate / 10 no-action / 62 no verdict yet). 132 carry a programme field; the 408 that do not are assigned by what they ask: twins / sweeps / holdouts / exit re-runs / stage0 → P3 (272), timeframe twins → P7 (44), ml_health → P2 (40), infra → P6 (12), new_strategy_prop → P5 (5), macro → P4 (2). Iteration loop (iteration_orphans 2026-12-02, testing legs + iteration_subjects.yaml): strategy legs 57 (29 covered / 26 overdue / 2 orphan), ML models 13 (6 / 6 / 1), live-review classes 7 (2 / 2 / 3 → 3 / 2 / 2 after this review). Last week's six calls: 4 hit, 2 miss.
+
+**Two tracks.** *TRADING:* the loop is producing confirmations faster than the system declares them — cooldown_bars 16 (xrp → ada pullback 2h) and spy long-only both passed a disjoint read and are undeclared; four subjects (ltr-tighten-sl, ltr-partial-close, xsec-crypto, movement-capture) have every lever family read and go to family-review records instead of another iteration; and the weekly sweep grades "the leg loses less by trading less" as a pass (all four ict_scalp confirmations). *MODEL:* the crypto ml_entry head did not move on any learner or feature family this week (≈ 15 reads), so the binding question is the label, not the model; the one model action with disjoint evidence (pullback exit-now close, two PASSes) is not yet served because its export failed; regime-as-a-skip-rule failed five times. Per the operator (12-02, via Manager 12-02a) ml_entry gets a this-week win plan, not a demotion: the November loss is longs in a downtrend (−0.46 vs shorts +0.21 R/decision) on a recipe whose dev edge ≈ its cost; four ranked units (P2-PR1202-mlentry-W1..W4, row ML-ENTRY-WIN-W49) lead with an out-of-time trend gate on the frozen model, which on PASS is a data-backed Tier-3 change with no retrain.
+
+**Feed table (changes this week)**
+| From | To | What | Destination | State |
+|---|---|---|---|---|
+| P1 | P2 | eleven LTR static-rule FAILs incl. a learned per-bar tighten | P2-PR1125-D7-stageB-v2-policy baselines | planned (ML-AM-NEXT-LIVE) |
+| P2 | P1 | pullback exit-now CLOSE head (a4b1-01, a4c1-01 PASS) | c9b2-01 export re-run → bybit_1 twin wiring | export producer_failed; ML-PRIMARY |
+| P3 | P8 / P2 | six GDX/GLD twin holdout passes on three parents | P3-PR1202-gold-twin-cluster-predev | node added |
+| P6 | P3 | GDX hourly 2016-2025 (Alpaca SIP, parity PASS) | gold pre-dev read | landed |
+| P3 | P6 | sweep PASS with a net-negative best arm | RESEARCH-TPL-LOSE-LESS-CLAUSE | row filed |
+| P6 | all | authoring queue lists already-authored nodes (9 of 13) | AUTHORING-QUEUE-CITATION-LINK | row filed; 5 closed by hand |
+| P1 | P6 | every real-TP LTR read used 4 legs | LTR-REALTP-CORPUS-WIDEN → RQ-20261202-79fa-01 | row filed, unit blocked |
+| P7 | P5 | eth_pullback 4h twin holdout PASS | P5 prop EV read | named in P5 plan |
+| P2 | P3 | regime skip rules fail (5 reads) | stop authoring regime skips without a new state | belief recorded |
+
 ## Mid-week re-plan 2026-11-19 (lane PROGRAMME-REPLAN-20261119)
 
 Dispatched by the manager for queue runway: ~52 due units at ~5 fires/h against a 48 h target. The iteration loop was run on

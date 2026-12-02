@@ -129,7 +129,8 @@ nodes:
     value: {usd_at_stake_per_month: 50, confidence: 0.3}
     after:
     - {unit: RQ-20261111-207f-01, verdict: any}
-    needs_authoring: >-
+    authoring_closed: '2026-12-02 lane PROGRAMME-REVIEW-20261202: AUTHORED as RQ-20261129-6602-01 (per-family split + affordable sub-pool vs the pooled 173-ETF recipe on the alpaca_live book) and graded FAIL; the node still showed needs_authoring because the unit carries no programme_node link. Pool lever counted tested; next P8 entry levers are Q5 features (6602-02 calendar arm in flight).'
+    authoring_closed_ask: >-
       ETF-family pooling. The model trains on one pool of ~173 ETFs (equity index, bonds, sector, leveraged and inverse, commodity
       miners). Author ONE unit: per-family models (equity-beta / rates-credit / commodity / leveraged-inverse) vs the pooled model,
       and the pooled model trained on the affordable sub-pool only, each on the live book, count-matched. Per-symbol results never
@@ -155,7 +156,8 @@ nodes:
     value: {usd_at_stake_per_month: 40, confidence: 0.25}
     after:
     - {unit: RQ-20261108-98e3-15, verdict: any}
-    needs_authoring: >-
+    authoring_closed: '2026-12-02 lane PROGRAMME-REVIEW-20261202: AUTHORED as RQ-20261118-f7c1-04 (48/72-bar time stop or one daily decision vs the live 24-bar 4h recipe on the alpaca_live book) and graded FAIL; the node still read needs_authoring because the unit carries no programme_node link (row AUTHORING-QUEUE-CITATION-LINK). Horizon lever counted tested.'
+    authoring_closed_ask: >-
       Holding period and exit plan. Pivot 8 read +0.109 vs pivot 5 +0.132 (98e3-16, dev, one point); pivot 3 (98e3-15) is queued after
       a producer failure. Untested: the 24-bar time stop vs 48 / 72 bars, and a DAILY decision bar (one decision per session at the
       close; fewer, longer trades suit a T+1 cash book). Author ONE unit with those arms on the live book. The structure exit stays

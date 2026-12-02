@@ -1,0 +1,922 @@
+{
+ "run": "PROGRAMME-REVIEW-2026-12-02",
+ "finished_at": "2026-12-02T18:40:13Z",
+ "by": "session_01AFoLuN6Lvnccm8QMYBgykU",
+ "dispatched_by": "Manager Session 2026-12-02a (session_01AFoLuN9qGryV1otxEjyEGH)",
+ "population": "research_ops_checks.py --kind programme_review --since 7d at 2026-12-02T18:12Z: 3,374 units (0 unreadable); 1,115 result rows in window; 540 units with rows (163 pass / 209 fail / 96 indeterminate / 10 no_action / 62 no verdict). 132 programmed (P1 15, P2 68, P3 33, P5 3, P6 10, P8 3); 408 unprogrammed assigned by content: P3 272 (twins 123, WF sweeps 94, holdout re-runs 20, exit re-runs 22, stage0 13), P7 44, P2 40, P6 12, P5 5, P4 2.",
+ "prior_calls_scorecard": [
+  {
+   "call": "RESEARCH-LEVER-ARM-NOOP reaches done (or landed_unproven) by the next review",
+   "p": 0.4,
+   "check_rerun": "python3 scripts/ops/work.py get RESEARCH-LEVER-ARM-NOOP",
+   "outcome": "miss",
+   "action_happened": false,
+   "note": "row still queued (updated 11-25). In effect the bug looks fixed: the 11-29 ict_scalp sweeps carry 5 distinct argvs with omitted_levers_per_builder empty; close-out of the row is in RESEARCH-TPL-LOSE-LESS-CLAUSE's note."
+  },
+  {
+   "call": "At least one roster-walkforward unit emitted after 2026-11-25 names a lever in {timeframe, symbol_set, sizing_vs_cost, session, regime_gating, direction}",
+   "p": 0.15,
+   "check_rerun": "grep -lE 'next lever (timeframe|symbol_set|sizing_vs_cost|session|regime_gating|direction)' research/queue/RQ-2026112[6-9]*.yaml research/queue/RQ-202612*.yaml | wc -l",
+   "outcome": "hit",
+   "action_happened": true,
+   "note": "19 files, every one 'next lever direction'; none of the other five families emitted."
+  },
+  {
+   "call": ">= 3 of the 8 P2-PR1125-D* nodes have an authored unit citing them",
+   "p": 0.45,
+   "check_rerun": "grep -ohE 'P2-PR1125-D[0-9]+' research/queue/RQ-2026112[6-9]*.yaml research/queue/RQ-202612*.yaml | sort -u",
+   "outcome": "hit",
+   "action_happened": true,
+   "note": "5 distinct nodes cited (D3, D5, D6, D8, D9); 22 unit files."
+  },
+  {
+   "call": "RQ-20261122-b18a-02 (Beagle learner blind holdout) grades PASS",
+   "p": 0.35,
+   "check_rerun": "grep -A12 '^grading:' research/queue/RQ-20261122-b18a-02.yaml | grep verdict",
+   "outcome": "miss",
+   "action_happened": true,
+   "note": "indeterminate (hand disposition by ML-PRIMARY): CPCV checks a-e true but fresh-window holdout n 95 < 100 registered floor."
+  },
+  {
+   "call": "IPW-ML-ENTRY-SIDE-SPLIT reaches landed_unproven or done",
+   "p": 0.4,
+   "check_rerun": "python3 scripts/ops/work.py get IPW-ML-ENTRY-SIDE-SPLIT",
+   "outcome": "hit",
+   "action_happened": true,
+   "note": "done 2026-11-28."
+  },
+  {
+   "call": "The TLT cost-lever iteration unit is authored and dispatched",
+   "p": 0.6,
+   "check_rerun": "grep -l 'tlt_pullback_1h' research/queue/RQ-2026112[6-9]*.yaml research/queue/RQ-202612*.yaml",
+   "outcome": "hit",
+   "action_happened": true,
+   "note": "RQ-20261126-11d7-16 (COST ITERATION 2, post-only limit at 26 bps) dispatched and graded FAIL."
+  }
+ ],
+ "prior_calls_summary": "4 hit / 2 miss of 6; Brier 0.305 (p 0.40,0.15,0.45,0.35,0.40,0.60 vs 0,1,1,0,1,1) -- worse than a 0.5 coin (0.25): the two lowest-p calls (0.15, 0.45) both hit, i.e. last week under-rated how fast authoring and builds move and over-rated a single holdout PASS.",
+ "followthrough": {
+  "command": "python3 scripts/ops/review_followthrough.py --source programme-review --window-days 7",
+  "cohort": "22 filed in 7 d: 4 done, 0 killed, 18 open (18% closed)",
+  "backlog": "22 open, 73% due, median age 7 d, 1 without owner",
+  "oldest_open": [
+   "PI-20261104-SVCWDSDX-0001 (28 d, evidence builder omits skip_hours for pullback legs)",
+   "PI-20261104-SVCWDSDX-0002 (28 d, stale live-review subjects in iteration_subjects.yaml)",
+   "RESEARCH-VERDICT-N-CONTRACT (14 d)",
+   "PI-20261119-VEWZICCB-0001 (13 d, desk_trigger_replay --decluster-bars)"
+  ],
+  "call": "the two 28-d SVCWDSDX items are > 14 d: schedule or kill at Thursday planning (handoff), not re-filed"
+ },
+ "iteration": {
+  "orphans_before": {
+   "strategy_leg": 2,
+   "ml_model": 1,
+   "ltr_class": 3
+  },
+  "orphans_after": {
+   "strategy_leg": 2,
+   "ml_model": 1,
+   "ltr_class": 2
+  },
+  "orphan_dispositions": {
+   "ltr-tp-pull-in": "AUTHORED RQ-20261202-79fa-01 (iteration 5, population; blocked on LTR-REALTP-CORPUS-WIDEN). Now covered.",
+   "ltr-tighten-sl": "NOT authored, by design: every family for ltr_class (trigger, timing, action_bounds) plus the verdict-A conditions (age, vol_expansion: f1a5-01) and the learner family (v2 learned policy e8b1-01/-02, ae23-01 FAIL; gbdt e8b3-01 flat) are read. Next act is the family-review record (FAMILY-REVIEW-C-W49, due 12-09), not another iteration.",
+   "ltr-partial-close": "NOT authored, by design: trigger / timing / action_bounds all FAIL (ed2b-01, 43b6, e7a0-01, ad12-01, ae22-01). FAMILY-REVIEW-C-W49.",
+   "xsec-crypto": "NOT authored, by design: regime (fa22-05 dev PASS -> 0104-06 pre-dev FAIL), residual (62e3-02), universe, rebalance, direction (f1a5-02), daily horizon (ae71-01) all FAIL; long side earns only in 2021. FAMILY-REVIEW-C-W49.",
+   "movement-capture": "NOT authored, by design: fade (0 gross), breakout (adverse), drift (62e3-04), US-open drift (f1a5-03), 60-perp drift (af11-01) all FAIL. FAMILY-REVIEW-C-W49.",
+   "ml-exit-head-donchian-1h": "ML-PRIMARY (12-02): it authors nothing before 12-09 unless the manager directs; it confirms the lever line is exhausted except horizon and the parked branch is obsolete (#30714). Disposition to Thursday (analysis.exit_head_disposition); unit authoring follows the manager's choice."
+  },
+  "overdue": {
+   "strategy_leg": 26,
+   "ml_model": 6,
+   "ltr_class": 2
+  },
+  "advanced": 11,
+  "advanced_note": "graded iteration reads on orphan/overdue subjects this week: LTR 11 (tighten 6, partial 3, tp-pull-in 2), xsec 2, movement-capture 2 -- counted for the LTR classes only to avoid double counting with P3",
+  "survivors": [
+   "cooldown_bars 16 on xrp_pullback_2h + ada_pullback_2h (RQ-20261124-bd30-04 pre-dev PASS, RQ-20261128-bd30-06 disjoint-symbol PASS): Tier-3 declare candidate",
+   "spy_pullback_1h side_filter long (RQ-20261125-0838-06 pre-dev PASS): Tier-3 declare candidate",
+   "pullback exit-now close head (a4b1-01, a4c1-01 PASS on disjoint populations): served-artifact build (c9b2-01 producer_failed) then held wiring PR"
+  ],
+  "lever_coverage": {
+   "ltr-tighten-sl": {
+    "tested": [
+     "trigger",
+     "timing",
+     "action_bounds",
+     "learner"
+    ],
+    "remaining": []
+   },
+   "ltr-partial-close": {
+    "tested": [
+     "trigger",
+     "timing",
+     "action_bounds"
+    ],
+    "remaining": []
+   },
+   "ltr-tp-pull-in": {
+    "tested": [
+     "trigger",
+     "action_bounds"
+    ],
+    "remaining": [
+     "timing (indeterminate on 4 legs; population)"
+    ]
+   },
+   "xsec-crypto": {
+    "tested": [
+     "entry",
+     "filter",
+     "regime_gating",
+     "timeframe",
+     "symbol_set",
+     "direction"
+    ],
+    "remaining": [
+     "exit (rebalance = exit for weekly xsec; read F1/F2)",
+     "session (n/a for weekly)",
+     "sizing_vs_cost (underpowered)"
+    ]
+   },
+   "movement-capture": {
+    "tested": [
+     "entry",
+     "exit",
+     "symbol_set",
+     "session",
+     "sizing_vs_cost"
+    ],
+    "remaining": [
+     "regime_gating",
+     "timeframe",
+     "direction (moot without gross edge at the touch)"
+    ]
+   },
+   "ml-exit-head-donchian-1h": {
+    "tested": [
+     "features",
+     "labels",
+     "universe",
+     "action_class"
+    ],
+    "remaining": [
+     "recipe",
+     "calibration (parked d3a1-01)",
+     "horizon (needs rows rebuild)"
+    ]
+   }
+  },
+  "lever_coverage_note": "full per-subject coverage: python3 scripts/research/iteration_orphans.py --levers (2026-12-02).",
+  "retirement_proposals": [
+   {
+    "subject": "ltr-tighten-sl",
+    "record": "research/family_reviews/ltr-tighten-sl.yaml (to write, FAMILY-REVIEW-C-W49)"
+   },
+   {
+    "subject": "ltr-partial-close",
+    "record": "research/family_reviews/ltr-partial-close.yaml (to write)"
+   },
+   {
+    "subject": "xsec-crypto",
+    "record": "research/family_reviews/xsec-crypto.yaml (to write)"
+   },
+   {
+    "subject": "movement-capture",
+    "record": "research/family_reviews/movement-capture.yaml (to write)"
+   }
+  ],
+  "workflow": {
+   "read_state": "measured",
+   "window_days": 7,
+   "population": "research/queue units with id date >= 20261125 (499); result dirs of units with id date >= 20261125 (423)",
+   "structured_designs": {
+    "count": 76,
+    "of": 499,
+    "share": 0.152
+   },
+   "units_citing_parent_or_map": {
+    "count": 467,
+    "of": 499,
+    "share": 0.936
+   },
+   "units_declaring_levers": {
+    "count": 447,
+    "of": 499,
+    "share": 0.896
+   },
+   "results_in_a_lever_map": {
+    "count": 60,
+    "of": 423,
+    "share": 0.142
+   },
+   "note": "results_in_a_lever_map counts a result only once lever_map.py --backfill has recorded its arms; stage0/holdout reads of a baseline carry no lever and are not expected there"
+  }
+ },
+ "checks": {
+  "graded_by_window": {
+   "7d": {
+    "INFRA": {
+     "pass": 8,
+     "fail": 4
+    },
+    "MODEL": {
+     "pass": 33,
+     "fail": 64,
+     "indeterminate": 54,
+     "no_action_warranted": 1
+    },
+    "TRADING": {
+     "no_action_warranted": 22,
+     "pass": 131,
+     "indeterminate": 71,
+     "fail": 167
+    }
+   },
+   "30d": {
+    "INFRA": {
+     "pass": 8,
+     "fail": 4
+    },
+    "MODEL": {
+     "pass": 96,
+     "fail": 191,
+     "indeterminate": 115,
+     "no_action_warranted": 2
+    },
+    "TRADING": {
+     "no_action_warranted": 37,
+     "pass": 338,
+     "indeterminate": 136,
+     "fail": 625,
+     "not_applicable": 1
+    }
+   },
+   "lifetime": {
+    "INFRA": {
+     "pass": 11,
+     "indeterminate": 1,
+     "fail": 5
+    },
+    "MODEL": {
+     "fail": 251,
+     "pass": 142,
+     "indeterminate": 178,
+     "no_action_warranted": 2
+    },
+    "TRADING": {
+     "pass": 579,
+     "indeterminate": 292,
+     "no_action_warranted": 57,
+     "fail": 1341,
+     "not_applicable": 1
+    }
+   }
+  },
+  "runnable_by_track": {
+   "TRADING": 1,
+   "MODEL": 4,
+   "INFRA": 2,
+   "total": 7
+  },
+  "fails_without_next": 104,
+  "batches_quoted": [
+   "twin holdouts since 11-25: 41 (14 pass / 16 fail / 11 ind)",
+   "timeframe twin holdouts: 20 (4 / 8 / 8)",
+   "WF lever-sweep PASS rows: 14, of which 8 best-arm net_r <= 0"
+  ],
+  "needs_review": {
+   "count": 92,
+   "unowned": 28
+  },
+  "stale": {
+   "days": 14,
+   "count": 5,
+   "by_track": {
+    "MODEL": 4,
+    "TRADING": 1
+   },
+   "oldest": [
+    {
+     "unit": "RQ-20260930-602",
+     "track": "MODEL",
+     "age_days": 63
+    },
+    {
+     "unit": "RQ-20261101-b610-01",
+     "track": "MODEL",
+     "age_days": 31
+    },
+    {
+     "unit": "RQ-20261108-98e3-13",
+     "track": "MODEL",
+     "age_days": 24
+    },
+    {
+     "unit": "RQ-20261112-c1a5-01",
+     "track": "TRADING",
+     "age_days": 20
+    },
+    {
+     "unit": "RQ-20261116-cc86-02",
+     "track": "MODEL",
+     "age_days": 16
+    }
+   ]
+  },
+  "pipeline": {
+   "as_of": "2026-12-02T18:12:04.433651+00:00",
+   "runnable": 7,
+   "queued": 271,
+   "units": 3374,
+   "fired_24h": 22,
+   "fired_7d": 558,
+   "results_landed_24h": 25,
+   "result_files_unreadable": 0,
+   "last_dispatched_at": "2026-12-02T16:42:13.412730+00:00",
+   "hours_since_last_dispatch": 1.5,
+   "idle_threshold_hours": 12.0,
+   "idle_alarm": false,
+   "floor": 25
+  },
+  "could_not_look": [
+   "c9b2-01 pullback export: producer_failed (no artifact to read)",
+   "6602-02 (P8 calendar) no verdict yet"
+  ]
+ },
+ "analysis": {
+  "ranking_error": "Last week ranked two lever-machinery builds (RESEARCH-LEVER-ARM-NOOP, -FAMILY-REACH) as the top TRADING work. The week's most decision-relevant TRADING outputs were instead two disjoint confirmations (cooldown_bars 16 xrp->ada; spy long-only pre-dev) that no plan ranked and no row carries to config, and the machinery fix that landed produced a new failure mode (net-negative arms graded PASS). On MODEL, last week expected the Beagle blind holdout to be decisive (p 0.35 PASS); it was under its n floor. The ranking over-weighted building instruments and under-weighted the research-to-config step.",
+  "exit_head_disposition": {
+   "subject": "ml-exit-head-donchian-1h (exit-head-donchian-1h-v1; ETH still closes trades on bybit_1)",
+   "evidence": "Basis: BTC FAIL pooled -0.0141 R/trade n_oos 1041; SOL FAIL IS -0.0246; ETH +0.0215 IS only. On the 8-symbol 91,379-row corpus (n_oos 2,415): features f1a9-04 + b1e3-01 FAIL (feat_exh -0.0095 [-0.035,+0.016]); labels FAIL; threshold null-like (e5d0-01); recipe + calibration d3a1-01 INDETERMINATE 12-01 (rec_shallow -0.004, rec_deep -0.006, cal_isotonic -0.031, all CIs span 0). Horizon is authored and merged: RQ-20261202-b0a1-01 (hor_h12 / hor_h24, EXPLORATORY, trainer, PR #30963; labels from the rows' own open_r/final_r, no rebuild), verdict expected before Thursday. b1e2-01 reports the champion holding_pays vs HOLD as unregistered context: +0.0598 R/trade, 95% CI [+0.023, +0.097], n 2,415.",
+   "parked_branch": "claude/ml-primary-exit-recipe is OBSOLETE (ML-PRIMARY 12-02): its arms + unit d3a1-01 merged in #30714 (7bcbaf5da5) and read INDETERMINATE; the branch can be deleted.",
+   "proposal": "RETIRE THE LEVER-ITERATION LINE (features, labels, threshold, recipe, calibration read; none moves the head), once RQ-20261202-b0a1-01 (horizon, exploratory) reads: if it is not a PASS every lever family is read and the line retires (ML-PRIMARY's position matches); a horizon PASS earns only its own out-of-time confirmation. Separately, the head-vs-hold question is not answered on a population the head never selected on: author ONE registered champion-vs-HOLD read on the symbols b1e1-01 added beyond the original 8. PASS -> ETH's live close keeps standing with disjoint evidence; FAIL -> family-review record for the head and a Tier-3 proposal to move ETH's exit_head_action from close to annotate (it acts today on IS-only evidence). Capacity goes to the pullback head serving (c9b2-01 re-run) and the ml_entry win plan.",
+   "alternative": "Retire outright (ML-PRIMARY's lean) without the champion-vs-hold read: cheaper, but leaves ETH closing live trades on IS-only evidence.",
+   "owner": "manager decides Thursday; ML-PRIMARY authors the unit either way",
+   "row": "THURSDAY-TIER3-SURVIVORS-W49 item 4"
+  },
+  "programmes": {
+   "P1": {
+    "learned": [
+     "A static in-trade action does not pay on these books: 11 graded LTR reads on tighten-sl / partial-close / tp-pull-in since 11-22 FAIL or flat, including the verdict-A conditions (age, vol regime; f1a5-01) and a walk-forward learned per-bar tighten that also acts on the full -1 R losers (e8b1-01/-02, ae23-01). High confidence for tighten and partial bank.",
+     "tp-pull-in on real TPs is unread at power: every real-TP read used 4 legs, n 346; the age arm's risk cut (maxDD -18.9%) fails R3 (2/6 folds) and L1 (slv_trend_1h carries it).",
+     "Structure-based SL+TP fails on all four populations it was read on (5e01-09/-10/-12/-13)."
+    ],
+    "fail_diagnoses": [
+     {
+      "cluster": "LTR tighten/partial",
+      "cause": "idea",
+      "evidence": "learned policy removed the selection flaw and still failed; 11 consistent fails",
+      "variant": "none in P1; D7 learned joint policy in P2"
+     },
+     {
+      "cluster": "tp-pull-in",
+      "cause": "power / population",
+      "evidence": "4 legs, L1 fails",
+      "variant": "RQ-20261202-79fa-01 on the wide real-TP corpus"
+     }
+    ],
+    "answered": [
+     "ltr-tighten-sl verdict-A conditions (FAIL)",
+     "LTR-tighten v2 (FAIL)",
+     "partial-close action bounds (FAIL)"
+    ],
+    "retired": [],
+    "next": [
+     {
+      "node_or_unit": "LTR-REALTP-CORPUS-WIDEN -> RQ-20261202-79fa-01",
+      "decision_changed": "tp-pull-in lead vs C record",
+      "on_pass": "one out-of-time confirmation",
+      "on_fail": "C record",
+      "cost": "build + ~30 min CPU",
+      "premortem": "most entry-TP legs lack a trade-emitting harness; corpus stays small"
+     },
+     {
+      "node_or_unit": "FAMILY-REVIEW-C-W49 (tighten-sl, partial-close)",
+      "decision_changed": "classes stop iterating, stay advice-only",
+      "on_pass": "-",
+      "on_fail": "-",
+      "cost": "authoring",
+      "premortem": "a per-leg-class condition hidden by pooling"
+     },
+     {
+      "node_or_unit": "RQ-20261112-c1a5-01 ltr-close (stale 20 d)",
+      "decision_changed": "whether the one positive class has a disjoint read",
+      "on_pass": "Tier-3 class proposal",
+      "on_fail": "stays advice-only",
+      "cost": "runner",
+      "premortem": "real closes below the n floor"
+     }
+    ]
+   },
+   "P2": {
+    "learned": [
+     "No learner or feature family beat the registered LightGBM ml_entry recipe this week (~15 graded reads: MLP, GRU x4, TabICL, FTT x2, capacity, score-band cap, TSFM, macro features, beta-hedged pairs all FAIL; calibration, staleness, derivatives, IV, regime state, meta-label INDETERMINATE). The residual is the label/population.",
+     "Exit-now CLOSE is the only in-trade model action with disjoint evidence, on the pullback family only (a4b1-01, a4c1-01 PASS); donchian-4h PASS on bp2 then FAIL on bp2_next60 (1e75-01); partial / BE-tighten actions FAIL. The pullback export c9b2-01 landed producer_failed: the evidenced head is not served.",
+     "Regime as a skip rule failed 5 times (f1a0-35, e9a4-01, b71e-01, d2c2-01, c4f2-01 live hard-gate drops did not save money).",
+     "The D6 static-bracket ceiling exists on trend_donchian_eth_4h only (3 PASS) and on none of 6 other legs."
+    ],
+    "fail_diagnoses": [
+     {
+      "cluster": "ml_entry learner/feature",
+      "cause": "design (label)",
+      "evidence": "every family flat on the same dev folds; PBO b0f1-01",
+      "variant": "label redesign before any learner arm (ML-PRIMARY)"
+     },
+     {
+      "cluster": "regime gates",
+      "cause": "idea (as a gate)",
+      "evidence": "5 FAILs incl. live replay",
+      "variant": "regime as a state feature only"
+     },
+     {
+      "cluster": "D6 ceiling",
+      "cause": "symbol",
+      "evidence": "ETH only",
+      "variant": "none; declare only via ETH evidence"
+     }
+    ],
+    "answered": [
+     "D8 pullback close (PASS x2)",
+     "D7 keep-open actions (FAIL)",
+     "D6 ceiling 6 legs (ETH only)",
+     "regime-as-gate (FAIL x5)"
+    ],
+    "retired": [],
+    "next": [
+     {
+      "node_or_unit": "c9b2-01 export re-run (ML-PRIMARY)",
+      "decision_changed": "pullback head served on the bybit_1 twin",
+      "on_pass": "held wiring PR",
+      "on_fail": "route fix",
+      "cost": "75 min trainer",
+      "premortem": "export path differs from in-process recipe"
+     },
+     {
+      "node_or_unit": "exit-head line disposition",
+      "decision_changed": "donchian-1h head slot",
+      "on_pass": "see analysis.exit_head_disposition",
+      "on_fail": "same",
+      "cost": "proposal",
+      "premortem": "-"
+     },
+     {
+      "node_or_unit": "D7 Stage B v2 vs P1 static baselines",
+      "decision_changed": "any learned in-trade tighten",
+      "on_pass": "Tier-3 candidate",
+      "on_fail": "tighten closed in both P1 and P2",
+      "cost": "ML-AM-NEXT-LIVE",
+      "premortem": "learns the same give-back"
+     }
+    ]
+   },
+   "P3": {
+    "learned": [
+     "Confirmed single-leg levers wait on config, not research: cooldown_bars 16 (bd30-04 xrp pre-dev, bd30-06 ada disjoint) and spy long-only (0838-06 pre-dev) are undeclared (config/strategies.yaml read 2026-12-02).",
+     "Twin holdouts confirm 14 of 30 decided (n 41) but cluster: six of 14 are GDX/GLD twins of spy/qqq/tlt pullback 1h on one 2025-26 window, i.e. one gold effect.",
+     "8 of 14 WF lever-sweep PASS rows this week leave the leg net-negative (all 4 ict_scalp confirmations: e.g. -145.2 R n 453 -> -65.8 R n 222): the template grades a loss cut as an edge.",
+     "The generator now emits direction (19 units) but still never timeframe / symbol_set / sizing / session / regime_gating."
+    ],
+    "fail_diagnoses": [
+     {
+      "cluster": "ict_scalp entry sweeps",
+      "cause": "idea (no gross edge)",
+      "evidence": "loss monotone in trade count",
+      "variant": "P3-PR1202-ict-scalp-trade-less gross-edge read on 7e69-04 twins"
+     },
+     {
+      "cluster": "xsec-crypto / movement-capture",
+      "cause": "idea",
+      "evidence": "every family read",
+      "variant": "family-review records"
+     },
+     {
+      "cluster": "twin fails",
+      "cause": "regime/window vs noise",
+      "evidence": "gold cluster",
+      "variant": "P3-PR1202-gold-twin-cluster-predev"
+     }
+    ],
+    "answered": [
+     "spy long-only (PASS pre-dev)",
+     "cooldown 16 transfer (PASS ada)",
+     "xsec short-leg (FAIL)",
+     "movement-capture symbol set (FAIL)"
+    ],
+    "retired": [],
+    "next": [
+     {
+      "node_or_unit": "THURSDAY-TIER3-SURVIVORS-W49 items 1-2",
+      "decision_changed": "three legs trade the confirmed config",
+      "on_pass": "declare + mirror tests",
+      "on_fail": "-",
+      "cost": "manager",
+      "premortem": "a confirmation ran on a fee-only harness"
+     },
+     {
+      "node_or_unit": "P3-PR1202-gold-twin-cluster-predev",
+      "decision_changed": "gold leg candidate vs regime artefact",
+      "on_pass": "P8/Tier-3 candidate",
+      "on_fail": "labelled regime episode for P2",
+      "cost": "runner",
+      "premortem": "GLD hourly pre-2016 unavailable"
+     },
+     {
+      "node_or_unit": "P3-PR1202-ict-scalp-trade-less",
+      "decision_changed": "family review vs cost lever",
+      "on_pass": "cost family",
+      "on_fail": "family-review record",
+      "cost": "runner",
+      "premortem": "twin corpus cost stack differs"
+     },
+     {
+      "node_or_unit": "RESEARCH-TPL-LOSE-LESS-CLAUSE",
+      "decision_changed": "sweep grading semantics",
+      "on_pass": "-",
+      "on_fail": "-",
+      "cost": "build",
+      "premortem": "hides cost levers on positive legs (only bites at best net <= 0)"
+     }
+    ]
+   },
+   "P4": {
+    "learned": [
+     "Both macro leads that reached a disjoint read failed: GDX post-CPI (e44a-04, PPI lead does not transfer to CPI) and NEWS-ALPHA U05 OOT (7e69-06). Noise is the leading competitor (best-of-scan leads)."
+    ],
+    "fail_diagnoses": [
+     {
+      "cluster": "macro leads",
+      "cause": "window/selection",
+      "evidence": "one lead each",
+      "variant": "none; move to event-risk coverage (d3a5-01)"
+     }
+    ],
+    "answered": [
+     "GDX post-CPI (FAIL)",
+     "U05 OOT (FAIL)"
+    ],
+    "retired": [],
+    "next": [
+     {
+      "node_or_unit": "DESK-MACRO-DAILY 3a re-read at power",
+      "decision_changed": "event-window desk overlay",
+      "on_pass": "annotation proposal",
+      "on_fail": "no overlay",
+      "cost": "runner",
+      "premortem": "n per leg too small"
+     }
+    ]
+   },
+   "P5": {
+    "learned": [
+     "trend_donchian_eth_prop holds net-positive on its latest-25% holdout (11d7-03).",
+     "Pullback 2h cost-share levers (4h bar, 3.0 ATR) fail their cost-share rule (0838-02/-03) although eth_pullback 4h is net-positive on its own holdout (P7 b5bc-01): different questions.",
+     "Tradeify commodity re-runs on current data (a7f1-04/-05/-06) and covariate TSFM prop entries (c2f2-01, c2f3-01) FAIL."
+    ],
+    "fail_diagnoses": [
+     {
+      "cluster": "Tradeify re-runs",
+      "cause": "window + idea",
+      "evidence": "original samples ended mid-2026",
+      "variant": "none"
+     }
+    ],
+    "answered": [
+     "eth_prop holdout (PASS)",
+     "Tradeify re-runs (FAIL)"
+    ],
+    "retired": [],
+    "next": [
+     {
+      "node_or_unit": "eth_pullback 4h prop EV/survival on b5bc-01 trades",
+      "decision_changed": "prop leg candidate",
+      "on_pass": "prop_survival record",
+      "on_fail": "stays research",
+      "cost": "runner",
+      "premortem": "n too small on prop window"
+     }
+    ]
+   },
+   "P6": {
+    "learned": [
+     "Integrity self-checks pass; throughput/disposition checks fail (disposition census, blocked backlog, theme supply, value coverage, related paths). 92 needs_review, 28 unowned.",
+     "The authoring queue lists already-authored nodes: 9 of 13 ready nodes are cited by a unit without a programme_node link; 3 Tier-3 declare nodes topped it for 2 weeks.",
+     "Builds landed: GDX hourly 2016-2025 (SIP, parity PASS), SIP entitlement, 20-symbol exit-head corpus, covariate TSFM table."
+    ],
+    "fail_diagnoses": [
+     {
+      "cluster": "queue health checks",
+      "cause": "harness/process",
+      "evidence": "self-check units",
+      "variant": "AUTHORING-QUEUE-CITATION-LINK; owner the 28 unowned"
+     }
+    ],
+    "answered": [
+     "SIP entitlement",
+     "GDX history"
+    ],
+    "retired": [],
+    "next": [
+     {
+      "node_or_unit": "AUTHORING-QUEUE-CITATION-LINK",
+      "decision_changed": "research-ops authors from a true queue",
+      "on_pass": "-",
+      "on_fail": "-",
+      "cost": "build",
+      "premortem": "related: names nodes loosely"
+     },
+     {
+      "node_or_unit": "LTR-REALTP-CORPUS-WIDEN",
+      "decision_changed": "P1 reads at power",
+      "on_pass": "-",
+      "on_fail": "-",
+      "cost": "build",
+      "premortem": "harness coverage"
+     }
+    ]
+   },
+   "P7": {
+    "learned": [
+     "Timeframe twins confirm 4 of 12 decided holdouts (n 20) and all four are ETH (donchian eth 2h/4h, eth_prop 4h, eth_pullback 4h): an ETH property, or ETH legs simply have the most power."
+    ],
+    "fail_diagnoses": [
+     {
+      "cluster": "timeframe holdouts",
+      "cause": "power + symbol",
+      "evidence": "8 indeterminate; ETH-only passes",
+      "variant": "same timeframes on BTC"
+     }
+    ],
+    "answered": [
+     "four ETH timeframe twins (PASS)"
+    ],
+    "retired": [],
+    "next": [
+     {
+      "node_or_unit": "ETH timeframe passes read on BTC (one unit, research-ops)",
+      "decision_changed": "timeframe as family property vs ETH-only",
+      "on_pass": "Tier-3 candidates",
+      "on_fail": "ETH-only declares with the denominator",
+      "cost": "runner",
+      "premortem": "BTC window differs"
+     }
+    ]
+   },
+   "P8": {
+    "learned": [
+     "Pool (6602-01) and horizon (f7c1-04) levers FAIL vs the pooled 173-ETF recipe; the pooled population is right.",
+     "The ENTRY-EQ frozen 5-seed ensemble passes two symbol holdouts outside the pool (7e69-05, c5a1-03) and is indeterminate on its first out-of-time month (c5a1-02)."
+    ],
+    "fail_diagnoses": [
+     {
+      "cluster": "pool/horizon",
+      "cause": "idea",
+      "evidence": "both vs pooled",
+      "variant": "features (Q5) next"
+     }
+    ],
+    "answered": [
+     "P8-Q6 pool (FAIL)",
+     "P8-Q8 horizon (FAIL)"
+    ],
+    "retired": [],
+    "next": [
+     {
+      "node_or_unit": "ENTRY-EQ out-of-time re-read at power",
+      "decision_changed": "ensemble replaces live recipe",
+      "on_pass": "data-backed Tier-3",
+      "on_fail": "stays shadow",
+      "cost": "runner",
+      "premortem": "one month cannot power it"
+     }
+    ]
+   }
+  },
+  "tracks": {
+   "TRADING": "The loop iterates (11 LTR reads, 4 sweep confirmations, 41 twin holdouts) but its weakest link moved from authoring to the research-to-config step: three confirmed levers are undeclared. Four subjects are lever-exhausted and go to family-review records rather than another iteration. The weekly sweep needs a clause so a losing leg trading less is not read as an edge.",
+   "MODEL": "The crypto ml_entry head is stuck on its label, not its learner (~15 flat reads). The one model action with disjoint evidence (pullback close) is blocked on a failed export. Regime is not a skip rule.",
+   "INFRA": "Integrity is fine; disposition and the authoring queue are not -- the queue ranks nodes that already have units, which wastes the lane that reads it."
+  },
+  "feeds": [
+   {
+    "from": "P1",
+    "to": "P2",
+    "what": "11 LTR static-rule FAILs incl. learned tighten",
+    "dest": "P2-PR1125-D7-stageB-v2-policy",
+    "state": "planned (ML-AM-NEXT-LIVE)"
+   },
+   {
+    "from": "P2",
+    "to": "P1",
+    "what": "pullback exit-now close head",
+    "dest": "c9b2-01 re-run -> bybit_1 twin wiring",
+    "state": "export producer_failed"
+   },
+   {
+    "from": "P3",
+    "to": "P8/P2",
+    "what": "gold twin cluster",
+    "dest": "P3-PR1202-gold-twin-cluster-predev",
+    "state": "node added"
+   },
+   {
+    "from": "P6",
+    "to": "P3",
+    "what": "GDX hourly 2016-2025",
+    "dest": "gold pre-dev read",
+    "state": "landed"
+   },
+   {
+    "from": "P3",
+    "to": "P6",
+    "what": "net-negative sweep PASS",
+    "dest": "RESEARCH-TPL-LOSE-LESS-CLAUSE",
+    "state": "row filed"
+   },
+   {
+    "from": "P6",
+    "to": "all",
+    "what": "authoring queue lists authored nodes",
+    "dest": "AUTHORING-QUEUE-CITATION-LINK",
+    "state": "row filed; 5 closed by hand"
+   },
+   {
+    "from": "P1",
+    "to": "P6",
+    "what": "real-TP corpus is 4 legs",
+    "dest": "LTR-REALTP-CORPUS-WIDEN",
+    "state": "row filed"
+   },
+   {
+    "from": "P7",
+    "to": "P5",
+    "what": "eth_pullback 4h holdout PASS",
+    "dest": "P5 prop EV read",
+    "state": "named in plan"
+   },
+   {
+    "from": "P2",
+    "to": "P3",
+    "what": "regime skip rules fail x5",
+    "dest": "belief; no new regime-skip units without a new state",
+    "state": "recorded"
+   }
+  ],
+  "surprises": [
+   "The ict_scalp 'confirmed' entry levers are a losing leg trading less (8 of 14 sweep PASS rows best-arm net <= 0).",
+   "Six of 14 twin holdout passes are GDX/GLD across three parents (one effect).",
+   "ml-exit-head-donchian-1h champion beats HOLD by +0.06 R/trade (CI > 0, n 2415) as unregistered context inside an indeterminate unit, while its subject basis still reads BTC/SOL FAIL.",
+   "Live regime_hard_gate drops did not save money (c4f2-01)."
+  ],
+  "ml_entry_win_plan": {
+   "direction": "operator 2026-12-02 ~18:35Z via Manager 12-02a (verbatim relayed): \"don't bother coming to me with a demotion call for ML entry. We just need to figure out what we're doing this week to make it a winning ML instead of a losing one.\"",
+   "diagnosis": "Nov replay RQ-20261127-c4e2-01 (served v1, 11-01..11-26, n 867, 49 symbols): -0.085 R/decision; LONG -0.462 (n 381, sum -176.1), SHORT +0.211 (n 486, sum +102.6); gross -0.021, cost 0.063. Dev folds (2022-01..2025-10): base ~+0.003 R/decision (gross ~0.07, cost ~0.066); long side +0.047 under the trend gate (not structurally bad). => downtrend regime on a recipe whose dev edge ~ its cost. Competing: noise (rejected: long t ~ -10 in Nov); model artefact on the long side (weak: dev longs positive).",
+   "lever_map": "~30 ml_entry_fix_arms.py arms on dev: long_trend_gate +0.019 (t 1.74, 5/8), rsw_xwide_h48 +0.013, sl_xwide_retrain +0.009, lim_paired +0.007, long_mute +0.006; learners/features/calibration/regime heads/horizon <= +0.004 or negative.",
+   "units": [
+    "P2-PR1202-mlentry-W1-longgate-oot",
+    "P2-PR1202-mlentry-W2-combo-dev",
+    "P2-PR1202-mlentry-W3-btctrend-gate",
+    "P2-PR1202-mlentry-W4-side-tau"
+   ],
+   "row": "ML-ENTRY-WIN-W49 (owner ML-PRIMARY, due 2026-12-06)",
+   "handed_to": "ML-PRIMARY by send_message 2026-12-02"
+  }
+ },
+ "calls": [
+  {
+   "call": ">= 2 of the 4 FAMILY-REVIEW-C-W49 records (ltr-tighten-sl, ltr-partial-close, xsec-crypto, movement-capture) exist in research/family_reviews/",
+   "p": 0.45,
+   "track": "TRADING",
+   "check": {
+    "command": "ls research/family_reviews/ | grep -cE 'ltr-tighten-sl|ltr-partial-close|xsec-crypto|movement-capture'",
+    "rule": "hit iff >= 2",
+    "resolves_when": "2026-12-09"
+   }
+  },
+  {
+   "call": "cooldown_bars 16 on xrp_pullback_2h or ada_pullback_2h, or side_filter long on spy_pullback_1h, is declared in config/strategies.yaml",
+   "p": 0.4,
+   "track": "TRADING",
+   "check": {
+    "command": "python3 -c \"import yaml;S=yaml.safe_load(open('config/strategies.yaml'))['strategies'];print(S['xrp_pullback_2h'].get('cooldown_bars'),S['ada_pullback_2h'].get('cooldown_bars'),S['spy_pullback_1h'].get('side_filter'))\"",
+    "rule": "hit iff any printed value is not None",
+    "resolves_when": "2026-12-09"
+   }
+  },
+  {
+   "call": "RQ-20261202-79fa-01 is unblocked (moved to research/queue/ with status queued or later)",
+   "p": 0.3,
+   "track": "TRADING",
+   "check": {
+    "command": "ls research/queue/RQ-20261202-79fa-01.yaml",
+    "rule": "hit iff the file exists",
+    "resolves_when": "2026-12-09"
+   }
+  },
+  {
+   "call": "The pullback exit head artifact exit-head-pullback-2h-v1 is exported with a measured PASS (c9b2-01 re-run or a successor citing it)",
+   "p": 0.5,
+   "track": "MODEL",
+   "check": {
+    "command": "grep -l 'exit-head-pullback-2h-v1' research/queue/RQ-2026120*.yaml research/queue/RQ-20261129-c9b2-01.yaml | xargs grep -A14 '^grading:' | grep ' verdict:'",
+    "rule": "hit iff any verdict: pass",
+    "resolves_when": "2026-12-09"
+   }
+  },
+  {
+   "call": "No unit whose title starts 'ml_entry' and whose id date is >= 20261202 grades PASS",
+   "p": 0.75,
+   "track": "MODEL",
+   "check": {
+    "command": "for f in research/queue/RQ-2026120*.yaml; do grep -q \"^title: '\\?ml_entry\" $f && grep -A14 '^grading:' $f | grep -q ' verdict: pass' && echo $f; done | wc -l",
+    "rule": "hit iff 0",
+    "resolves_when": "2026-12-09"
+   }
+  },
+  {
+   "call": "AUTHORING-QUEUE-CITATION-LINK reaches landed_unproven or done",
+   "p": 0.35,
+   "track": "INFRA",
+   "check": {
+    "command": "python3 scripts/ops/work.py get AUTHORING-QUEUE-CITATION-LINK",
+    "rule": "hit iff state in (landed_unproven, done)",
+    "resolves_when": "2026-12-09"
+   }
+  },
+  {
+   "call": "P2-PR1202-mlentry-W1 (out-of-time long trend gate) has a graded verdict (any) by 2026-12-09",
+   "p": 0.35,
+   "track": "MODEL",
+   "check": {
+    "command": "grep -l 'P2-PR1202-mlentry-W1' research/queue/RQ-2026120*.yaml | xargs -r grep -A14 '^grading:' | grep ' verdict:'",
+    "rule": "hit iff any verdict line",
+    "resolves_when": "2026-12-09"
+   }
+  }
+ ],
+ "nodes_authored": [
+  {
+   "node": "P1-PR1202-ltr-tp-pull-in-wide-realtp",
+   "unit": "RQ-20261202-79fa-01 (blocked)"
+  }
+ ],
+ "nodes_added": [
+  "P1-PR1202-ltr-tp-pull-in-wide-realtp",
+  "P3-PR1202-gold-twin-cluster-predev (needs_authoring)",
+  "P3-PR1202-ict-scalp-trade-less (needs_authoring)",
+  "P2-PR1202-mlentry-W1-longgate-oot",
+  "P2-PR1202-mlentry-W2-combo-dev",
+  "P2-PR1202-mlentry-W3-btctrend-gate",
+  "P2-PR1202-mlentry-W4-side-tau"
+ ],
+ "rows_filed": [
+  "PROGRAMME-REVIEW-20261202",
+  "FAMILY-REVIEW-C-W49",
+  "LTR-REALTP-CORPUS-WIDEN",
+  "RESEARCH-TPL-LOSE-LESS-CLAUSE",
+  "THURSDAY-TIER3-SURVIVORS-W49",
+  "AUTHORING-QUEUE-CITATION-LINK",
+  "ML-ENTRY-WIN-W49"
+ ],
+ "not_run": [
+  "fails_without_next 104 (TRADING twin 34, other 30, WF sweep 11, ltr 5, structure 3; MODEL other 9, D6 4, ml_entry 3; INFRA 3): config-exact twin and sweep FAILs close their cell by template and are not diagnosed one by one; every cluster with a decision is diagnosed above (LTR, ict_scalp, xsec, movement-capture, D6, regime gates, ml_entry learners, Tradeify, macro).",
+  "P2 and P8 ML-slot unit bodies: ML-PRIMARY's (coordination message 12-02 18:2xZ).",
+  "P4 / P5 / P7 nodes named in the plans (DESK-MACRO-DAILY 3a re-read, eth_pullback 4h prop EV, ETH timeframe on BTC) are left for research-ops to author, ranked in handoff."
+ ],
+ "handoff": [
+  "Thursday (manager): THURSDAY-TIER3-SURVIVORS-W49 -- (1) cooldown_bars 16 xrp/ada pullback 2h, (2) spy long-only, (3) P1-Q6 momentum levers re-confirm vs current incumbent, (4) exit-head line disposition (analysis.exit_head_disposition: retire the arms build, keep the subject, retire the lever line, one registered champion-vs-hold read on never-selected symbols; parked branch obsolete).",
+  "ml_entry win plan (operator direction): row ML-ENTRY-WIN-W49, nodes P2-PR1202-mlentry-W1..W4, handed to ML-PRIMARY 12-02; ML-PRIMARY says it authors nothing before 12-09 unless the manager directs -> the manager directs or re-assigns.",
+  "research-ops (ranked): P3-PR1202-ict-scalp-trade-less; P3-PR1202-gold-twin-cluster-predev; P7 ETH timeframe passes on BTC (author as a node next week if not done); P5 eth_pullback 4h prop EV; P4 DESK-MACRO-DAILY 3a re-read; FAMILY-REVIEW-C-W49; LTR-REALTP-CORPUS-WIDEN; dispatch or re-scope stale RQ-20261112-c1a5-01 (ltr-close).",
+  "Follow-through > 14 d: PI-20261104-SVCWDSDX-0001 and -0002 (28 d): schedule or kill at Thursday planning.",
+  "RESEARCH-LEVER-ARM-NOOP: verify fixed (11-29 sweeps carry distinct argvs) and close; noted on RESEARCH-TPL-LOSE-LESS-CLAUSE.",
+  "Two-week horizon: P1 and P3 have rollforward_2026_12_02 (weeks of 12-08 and 12-15); P2/P8 two-week plan is ML-PRIMARY's; P4/P5/P6/P7 carry their next tables in the plan sections.",
+  "Delete the obsolete branch claude/ml-primary-exit-recipe (manager; content merged in #30714)."
+ ],
+ "nodes_closed": [
+  {
+   "node": "P1-Q6-eth4h-stop-declare",
+   "to": "manager (THURSDAY-TIER3-SURVIVORS-W49)"
+  },
+  {
+   "node": "P1-Q6-slv1d-declare",
+   "to": "manager"
+  },
+  {
+   "node": "P1-Q6-eth4h-measured-move-w05-declare",
+   "to": "manager"
+  },
+  {
+   "node": "P8-Q6-pool",
+   "why": "authored RQ-20261129-6602-01 FAIL"
+  },
+  {
+   "node": "P8-Q8-horizon",
+   "why": "authored RQ-20261118-f7c1-04 FAIL"
+  }
+ ],
+ "plans_extended": [
+  "research/programmes/01-active-trade-management.yaml rollforward_2026_12_02",
+  "research/programmes/03-strategy-improvement.yaml rollforward_2026_12_02"
+ ]
+}
