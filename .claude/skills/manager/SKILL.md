@@ -171,7 +171,7 @@ OPS-20261201T121819Z-exec-49cf0f.)
    logs, alerts and leaves main's file in effect. Report: `/home/ubuntu/ict-runtime-config/config-overlay-report.json`
    (overrides / removable = identical to main, delete those / new_keys = absent from main). **Never write a whole-file
    copy**; do not use `ACCOUNTS_YAML_PATH` for new work (the existing one migrates via `python3 -m src.config.config_overlay migrate`);
-2. copies it into the live tree at once (`cp` to `/home/ubuntu/ict-trading-bot/config/<path>`);
+2. applies it to the live tree at once (`cd /home/ubuntu/ict-trading-bot && python3 -m src.config.config_overlay apply --overlay-dir /home/ubuntu/ict-runtime-config/overlay --repo-dir /home/ubuntu/ict-trading-bot`, the same step the deploy tick runs);
 3. restarts the service(s) that read it (`sudo -n systemctl restart ict-trader-live.service ict-web-api.service`);
 4. then verify the post-state (`/api/bot/config`, positions with SL/TP) and tell the operator. The VM change ledger
    records it; folding the value back into the repo is optional housekeeping, never a precondition.
