@@ -43,7 +43,7 @@ def test_stratified_folds_are_disjoint():
 def test_stratified_folds_balance_recency_bands():
     ref = date(2026, 5, 1)
     folds = sd.stratified_folds(ref, n_folds=5, seed=42)
-    summary = sd.fold_summary(folds)
+    summary = sd.fold_summary(folds, ref)  # same ref date as the folds: independent of today's date
     # Each fold should have a comparable mix of recent / mid / old.
     # 12 recent / 24 mid / 24 old buckets across 5 folds -> ~2-3 / ~5 / ~5 per fold.
     for counts in summary:
