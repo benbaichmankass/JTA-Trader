@@ -258,3 +258,28 @@ def test_served_artifact_matches_the_evidence_record():
     m = P.load_tp_model(art)["meta"]
     assert m["features"] == H.TP_FEATURES and m["grid_atr"] == H.GRID and m["checkins_bars_held"] == H.CHECKINS
     assert m["margin_r"] == 0.05 and m["unit"] == "RQ-20261101-383f-01"
+
+
+def test_u4_struct_compare_is_the_registered_rule_and_the_subcommand_exists():
+    """U4 (RQ-20261202-d6b1-01): paired week-clustered structure-SL vs fixed-SL read; PASS delta>=+0.01 & t>=2 & n>=3000; FAIL delta+2se<0."""
+    import sys
+    from pathlib import Path
+    import numpy as np
+    import pandas as pd
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "research"))
+    import ml_entry_tp_revision as R
+    n = 4000
+    rng = np.random.default_rng(3)
+    ts = pd.date_range("2025-10-01", periods=n, freq="2h", tz="UTC")
+    e = rng.normal(0.0, 1.0, n)
+    changed = rng.random(n) < 0.3
+    better = e + np.where(changed, 0.05, 0.0)                 # the structure stop adds +0.05 on the 30% of trades it binds (mean +0.015)
+    g = R.struct_compare(better, e, ts, "pivot=5")
+    assert g["verdict"] == "pass" and g["delta"] >= 0.01 and g["t"] >= 2.0 and abs(g["frac_trades_changed"] - changed.mean()) < 0.02, g
+    worse = e - np.where(changed, 0.3, 0.0)
+    assert R.struct_compare(worse, e, ts, "pivot=5")["verdict"] == "fail"
+    assert R.struct_compare(e + rng.normal(0, 0.001, n), e, ts, "pivot=5")["verdict"] == "indeterminate"      # no effect: neither pass nor fail
+    assert R.struct_compare(better[:500], e[:500], ts[:500], "pivot=5")["verdict"] != "pass"                  # n floor
+    assert R.struct_compare([], [], [], "pivot=5")["verdict"] == "indeterminate"
+    src = Path(R.__file__).read_text()
+    assert '"run-structure-sl-year"' in src and 'STRUCT_SL = "pivot=5"' in src and "structure_sl=STRUCT_SL" in src
