@@ -40,6 +40,12 @@ def send_telegram_direct(
     try:
         from src.runtime import telegram_policy as _tp
 
+        # ALERT-ROUTING-TRIAGE: message-shape rules (config/telegram_policy.yaml `ledger_only`) record, not send.
+        _lo = _tp.ledger_only_reason(kind, message, channel or _channel_for_token(bot_token))
+        if _lo:
+            _tp.record_suppressed(kind or "unclassified", message, reason=_lo,
+                                  channel=channel or _channel_for_token(bot_token), priority=priority)
+            return True
         _route = _tp.paper_alert_route(kind, message, channel or _channel_for_token(bot_token))
         if _route == _tp.PAPER_ALERT_MANAGER:
             _tp.record_suppressed(kind or "unclassified", message, reason="paper_alert_to_manager",
