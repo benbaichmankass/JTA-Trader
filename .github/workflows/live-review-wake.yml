@@ -54,7 +54,7 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --quiet pyyaml
+      - run: pip install --quiet pyyaml pandas  # pandas: live_review_packet.py prices options via live_review_outcomes.py (import pandas); without it every wake-built packet is could_not_price (12-02 18:05Z)
       - name: Wake
         env:
           WAKE_TOGGLES_REMOTE: "1"  # console wake switches (per account class), read live over HTTP; unreadable => post
