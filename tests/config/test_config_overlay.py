@@ -190,3 +190,44 @@ def test_migrate_plans_then_applies_with_backup_and_verified_reduction(tmp_path)
     co.apply_overlay_dir(ovd, repo, alert_fn=lambda *a: None)
     assert yaml.safe_load((repo / "config/other.yaml").read_text()) == {"k": 1, "j": 3, "new": 4}
     assert yaml.safe_load((repo / "config/accounts.yaml").read_text())["accounts"]["a"]["mode"] == "live"
+
+
+def test_prepared_merge_is_used_when_keys_match_and_ignored_when_stale(tmp_path):
+    repo = _git_repo(tmp_path, {"config/accounts.yaml": MAIN})
+    ovd = tmp_path / "overlay"
+    (ovd / "config").mkdir(parents=True)
+    (ovd / "config/accounts.yaml").write_text("accounts:\n  a:\n    mode: live\n")
+    prep = co.prepare_overlay_dir(ovd, repo, ref="HEAD")
+    assert yaml.safe_load(prep["config/accounts.yaml"]["text"])["accounts"]["a"]["mode"] == "live"
+    assert (repo / "config/accounts.yaml").read_text() == MAIN                   # prepare touches nothing
+    sentinel = dict(prep["config/accounts.yaml"], text="accounts: {sentinel: 1}\n")
+    co.apply_overlay_dir(ovd, repo, prepared={"config/accounts.yaml": sentinel})
+    assert (repo / "config/accounts.yaml").read_text() == "accounts: {sentinel: 1}\n"   # matching key -> used as-is
+    stale = dict(sentinel, key="stale")
+    co.apply_overlay_dir(ovd, repo, prepared={"config/accounts.yaml": stale})
+    assert yaml.safe_load((repo / "config/accounts.yaml").read_text())["accounts"]["b"]["mode"] == "live"  # recomputed
+
+
+def test_apply_leaves_no_temp_files_and_replaces_atomically(tmp_path, monkeypatch):
+    repo = _git_repo(tmp_path, {"config/accounts.yaml": MAIN, "config/n.json": "{}"})
+    ovd = tmp_path / "overlay"
+    (ovd / "config").mkdir(parents=True)
+    (ovd / "config/accounts.yaml").write_text("accounts:\n  a:\n    mode: live\n")
+    (ovd / "config/n.json").write_text('{"x": 1}')
+    replaced = []
+    real = co.os.replace
+    monkeypatch.setattr(co.os, "replace", lambda a, b: (replaced.append(Path(b).name), real(a, b))[1])
+    co.apply_overlay_dir(ovd, repo)
+    assert sorted(replaced) == sorted(["accounts.yaml", "n.json", co.REPORT_NAME])      # every write is a rename, none in place
+    assert not list((repo / "config").glob("*.tmp"))
+
+
+def test_cli_prepare_then_apply_with_prepared(tmp_path):
+    repo = _git_repo(tmp_path, {"config/a.yaml": "k: 1\nj: 2\n"})
+    ovd = tmp_path / "overlay"
+    (ovd / "config").mkdir(parents=True)
+    (ovd / "config/a.yaml").write_text("j: 3\n")
+    out = tmp_path / "prep.json"
+    assert co.main(["prepare", "--overlay-dir", str(ovd), "--repo-dir", str(repo), "--ref", "HEAD", "--out", str(out)]) == 0
+    assert co.main(["apply", "--overlay-dir", str(ovd), "--repo-dir", str(repo), "--prepared", str(out)]) == 0
+    assert yaml.safe_load((repo / "config/a.yaml").read_text()) == {"k": 1, "j": 3}

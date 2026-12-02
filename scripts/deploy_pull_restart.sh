@@ -221,6 +221,16 @@ else
     echo ">>> WARNING: origin/main:${SPARSE_SRC} unreadable — leaving the current checkout shape unchanged."
 fi
 
+# VM-OVERLAY-FIELD-LEVEL: precompute the overlay merges against origin/main BEFORE the reset, so after it the overlaid files
+# are put back by one atomic rename (a reader never sees main's un-overlaid copy for the python-startup + merge time, and
+# never a torn file). Best effort: a failure here only means the post-reset step computes the merge itself.
+OVERLAY_PREP_FILE="${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}/../config-overlay-prepared.json"
+rm -f "${OVERLAY_PREP_FILE}" 2>/dev/null || true
+if [ -d "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}/config" ] && [ -f "${REPO_DIR}/src/config/config_overlay.py" ]; then
+    ( cd "${REPO_DIR}" && /usr/bin/python3 -m src.config.config_overlay prepare \
+        --overlay-dir "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}" --repo-dir "${REPO_DIR}" \
+        --ref origin/main --out "${OVERLAY_PREP_FILE}" ) >/dev/null 2>&1 || true
+fi
 echo ">>> Hard-resetting to origin/main (VM is a read-only mirror)..."
 git reset --hard origin/main
 echo ">>> [timing] hard-reset done"
@@ -281,7 +291,8 @@ OVERLAY_DIR="${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}"
 if [ -d "${OVERLAY_DIR}/config" ]; then
     if [ -f "${REPO_DIR}/src/config/config_overlay.py" ]; then
         ( cd "${REPO_DIR}" && /usr/bin/python3 -m src.config.config_overlay apply \
-            --overlay-dir "${OVERLAY_DIR}" --repo-dir "${REPO_DIR}" ) \
+            --overlay-dir "${OVERLAY_DIR}" --repo-dir "${REPO_DIR}" \
+            --prepared "${OVERLAY_PREP_FILE:-/nonexistent}" ) \
             && echo ">>> [overlay] field-level apply done (report: $(dirname "${OVERLAY_DIR}")/config-overlay-report.json)" \
             || echo ">>> WARNING: [overlay] field-level apply failed — the repo (main) copy stays this tick."
     else

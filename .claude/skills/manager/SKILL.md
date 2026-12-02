@@ -163,7 +163,7 @@ OPS-20261201T121819Z-exec-49cf0f.)
 
 **Recipe (5 minutes):** one ops-channel `exec` job (`POST https://ict-bot.duckdns.org/api/bot/ops/actions`, action
 `exec`, `operator_quote` = the operator's words, `change.touched` listed) that:
-1. writes ONLY the overridden keys to `/home/ubuntu/ict-runtime-config/overlay/config/<same path as in the repo>` — the
+1. writes ONLY the overridden keys (to a temp file in the same dir, then `mv`: never an in-place rewrite, a reader must not see a torn file) to `/home/ubuntu/ict-runtime-config/overlay/config/<same path as in the repo>` — the
    VM-CONFIG-OVERLAY step in `scripts/deploy_pull_restart.sh` deep-merges a `*.yaml` overlay over main's file after every
    git-sync reset (`src/config/config_overlay.py`, VM-OVERLAY-FIELD-LEVEL), so it is never undone and later main changes
    to other keys flow through. Mapping keys merge; scalars and lists replace; `__delete__` drops a key; a list takes

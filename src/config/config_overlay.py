@@ -241,10 +241,11 @@ def merge_texts(main_text: str, overlay_text: str, rel: str = "config/file.yaml"
     return text, {**rep, "effective": True}
 
 
-def _main_text(repo_dir: Path, rel: str) -> Optional[str]:
-    """main's version: ``git show HEAD:<rel>`` (the tick just hard-reset to it), else the on-disk file, else None."""
+def _main_text(repo_dir: Path, rel: str, ref: str = "HEAD") -> Optional[str]:
+    """main's version: ``git show <ref>:<rel>`` (HEAD after the hard reset; ``origin/main`` before it), else the on-disk
+    file, else None."""
     try:
-        out = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=str(repo_dir), capture_output=True, text=True, timeout=60)
+        out = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=str(repo_dir), capture_output=True, text=True, timeout=60)
         if out.returncode == 0:
             return out.stdout
     except Exception:  # noqa: BLE001  # allow-silent: falls through to the on-disk read below
@@ -259,6 +260,20 @@ def _atomic_write(dst: Path, text: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(text)
+        os.replace(tmp, dst)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def _atomic_copy(src: Path, dst: Path) -> None:
+    """Copy via a temp file in the destination directory + ``os.replace``: a reader sees the old or the new file, never a
+    truncated one (the 2026-12-02 torn read of strategies.yaml was a non-atomic in-place rewrite)."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=dst.name + ".", suffix=".tmp", dir=str(dst.parent))
+    os.close(fd)
+    try:
+        shutil.copy2(src, tmp)
         os.replace(tmp, dst)
     finally:
         if os.path.exists(tmp):
@@ -281,8 +296,12 @@ def apply_overlay_dir(
     main_text_fn: Optional[Callable[[Path, str], Optional[str]]] = None,
     alert_fn: Optional[Callable[[str, str, str], None]] = None,
     report_path: Optional[Path] = None,
+    prepared: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Apply every file under ``<overlay_dir>/config``. Never raises. Returns the report (also written to disk)."""
+    """Apply every file under ``<overlay_dir>/config``. Never raises. Returns the report (also written to disk).
+
+    ``prepared`` (from :func:`prepare_overlay_dir`, computed BEFORE the hard reset) lets the post-reset step be a bare
+    atomic rename: an entry is used only when its key (overlay sha + main text sha) matches what is on hand now."""
     main_text_fn = main_text_fn or _main_text
     report_path = report_path or (overlay_dir.parent / REPORT_NAME)
     prev = _read_json(report_path)
@@ -293,7 +312,7 @@ def apply_overlay_dir(
         rel = src.relative_to(overlay_dir).as_posix()
         entry: Dict[str, Any] = {"sha256": _sha(src)}
         try:
-            entry.update(_apply_one(src, repo_dir, rel, main_text_fn))
+            entry.update(_apply_one(src, repo_dir, rel, main_text_fn, (prepared or {}).get(rel)))
         except OverlayError as exc:
             entry.update({"status": "malformed", "error": str(exc)})
             logger.error("[overlay] %s MALFORMED, main's file stays: %s", rel, exc)
@@ -311,7 +330,30 @@ def apply_overlay_dir(
     return report
 
 
-def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn) -> Dict[str, Any]:
+def _prep_key(overlay_text: str, main_text: str) -> str:
+    return hashlib.sha256(overlay_text.encode()).hexdigest() + ":" + hashlib.sha256(main_text.encode()).hexdigest()
+
+
+def prepare_overlay_dir(overlay_dir: Path, repo_dir: Path, *, ref: str = "origin/main") -> Dict[str, Any]:
+    """Compute every YAML merge against ``ref`` WITHOUT touching the working tree (run before ``git reset --hard``).
+    Never raises; an entry that cannot be prepared is simply absent and is computed at apply time."""
+    out: Dict[str, Any] = {}
+    root = overlay_dir / "config"
+    for src in sorted(p for p in root.rglob("*") if p.is_file() and p.suffix in YAML_SUFFIXES) if root.is_dir() else []:
+        rel = src.relative_to(overlay_dir).as_posix()
+        try:
+            main_text = _main_text(repo_dir, rel, ref)
+            if main_text is None:
+                continue
+            ov_text = src.read_text(encoding="utf-8")
+            text, rep = merge_texts(main_text, ov_text, rel)
+            out[rel] = {"key": _prep_key(ov_text, main_text), "text": text, "rep": rep}
+        except Exception:  # noqa: BLE001  # allow-silent: apply recomputes (and reports/alerts) this file itself
+            continue
+    return out
+
+
+def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn, prep: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     dst = repo_dir / rel
     overlay_text = src.read_text(encoding="utf-8")
     main_text = main_text_fn(repo_dir, rel) if rel.endswith(YAML_SUFFIXES) else None
@@ -322,11 +364,13 @@ def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn) -> Dict[str, A
                 _yaml().safe_load(overlay_text)
             except Exception as exc:  # noqa: BLE001
                 raise OverlayError(f"overlay {rel} does not parse: {exc}") from exc
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst)
+        _atomic_copy(src, dst)
         logger.info("[overlay] copied whole %s (%s)", rel, "new file" if rel.endswith(YAML_SUFFIXES) else "not YAML")
         return {"status": "whole_file_copy"}
-    merged, rep = merge_texts(main_text, overlay_text, rel)
+    if prep and prep.get("key") == _prep_key(overlay_text, main_text):
+        merged, rep = prep["text"], prep["rep"]
+    else:
+        merged, rep = merge_texts(main_text, overlay_text, rel)
     cur = dst.read_text(encoding="utf-8") if dst.exists() else None
     if cur != merged:
         _atomic_write(dst, merged)
@@ -436,6 +480,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     a = sub.add_parser("apply", help="deploy-tick step: merge every overlay/config file over main's (never fails the tick)")
     a.add_argument("--overlay-dir", required=True)
     a.add_argument("--repo-dir", required=True)
+    a.add_argument("--prepared", help="the file `prepare` wrote (optional; used only where its keys still match)")
+    pp = sub.add_parser("prepare", help="before git reset: precompute the merges (against origin/main) into --out; touches no config")
+    pp.add_argument("--overlay-dir", required=True)
+    pp.add_argument("--repo-dir", required=True)
+    pp.add_argument("--ref", default="origin/main")
+    pp.add_argument("--out", required=True)
     r = sub.add_parser("report", help="read-only: what each overlay file overrides / could drop (does not write)")
     r.add_argument("--overlay-dir", required=True)
     r.add_argument("--repo-dir", required=True)
@@ -453,8 +503,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s", stream=sys.stderr)
     try:
         if args.cmd == "apply":
-            rep = apply_overlay_dir(Path(args.overlay_dir), Path(args.repo_dir))
+            prep = _read_json(Path(args.prepared)) if args.prepared else None
+            rep = apply_overlay_dir(Path(args.overlay_dir), Path(args.repo_dir), prepared=prep)
             print(json.dumps({k: {"status": v.get("status")} for k, v in rep["files"].items()}))
+        elif args.cmd == "prepare":
+            _atomic_write(Path(args.out), json.dumps(prepare_overlay_dir(Path(args.overlay_dir), Path(args.repo_dir), ref=args.ref)))
         elif args.cmd == "report":
             with tempfile.TemporaryDirectory() as td:
                 shadow = Path(td) / "repo"
@@ -480,7 +533,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 sys.stdout.write(text)
     except Exception as exc:  # noqa: BLE001  # the CLI must never fail a deploy tick; apply already contains its own faults
         logger.exception("config_overlay %s failed: %s", args.cmd, exc)
-        return 0 if args.cmd == "apply" else 1
+        return 0 if args.cmd in ("apply", "prepare") else 1
     return 0
 
 
