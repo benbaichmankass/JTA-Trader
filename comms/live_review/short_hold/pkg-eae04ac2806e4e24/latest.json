@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-02T19:50:00Z",
- "bar_close": "2026-12-02T19:55:00Z",
- "built_at": "2026-12-02T19:56:51Z",
+ "bar": "2026-12-02T19:55:00Z",
+ "bar_close": "2026-12-02T20:00:00Z",
+ "built_at": "2026-12-02T20:02:43Z",
  "closed": false,
  "order_package_id": "pkg-eae04ac2806e4e24",
  "packet": {
@@ -30,10 +30,10 @@
     "account_class": "paper",
     "account_id": "ib_paper",
     "apply_paths": [],
-    "evidence": "ib_orders: SL None / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+    "evidence": "ib_orders: SL 326.0 / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
     "mechanics": {
      "by_design": null,
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL None / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL 326.0 / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
      "verdict": "match"
     },
@@ -130,7 +130,7 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     -0.0624
+     -0.0456
     ],
     [
      "SOLUSDT",
@@ -154,13 +154,13 @@
      "QQQ",
      "short",
      "ml_entry",
-     -0.339
+     -0.454
     ],
     [
      "SOLUSDT",
      "long",
      "trend_donchian_sol",
-     -0.424
+     -0.419
     ],
     [
      "SPY",
@@ -178,7 +178,7 @@
      "BTCUSDT",
      "long",
      "trend_donchian_1h",
-     -0.311
+     -0.306
     ],
     [
      "ETHUSDT",
@@ -190,31 +190,37 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.117
+     0.136
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.183
+     -0.201
     ],
     [
      "ETHUSDT",
      "short",
      "ml_entry",
-     -0.366
+     -0.374
     ],
     [
      "USO",
      "long",
      "uso_trend_1h",
-     0.0609
+     0.0425
+    ],
+    [
+     "BTCUSDT",
+     "short",
+     "ml_entry",
+     null
     ],
     [
      "XRPUSDT",
      "short",
      "ml_entry",
-     -0.436
+     -0.368
     ],
     [
      "SOLUSDT",
@@ -232,25 +238,25 @@
      "TQQQ",
      "short",
      "ml_entry",
-     -0.337
+     -0.414
     ],
     [
      "MGC",
      "long",
      "mgc_trend_1h",
-     0.0282
+     0.0305
     ],
     [
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     -0.205
+     -0.121
     ],
     [
      "ETHUSDT",
      "long",
      "trend_donchian_eth",
-     -0.139
+     -0.134
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -599,10 +605,10 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "8fa2df5257",
+   "head": "ccf2775315",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-02T19:56:59Z",
+  "info_cutoff_at": "2026-12-02T20:03:15Z",
   "leg": "claude_desk",
   "mechanics": {
    "evidence": "package sl 326.0 / tp 345.0 agree with every readable account",
@@ -615,7 +621,7 @@
     },
     "ib_paper": {
      "by_design": null,
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL None / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL 326.0 / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
      "verdict": "match"
     }
@@ -682,25 +688,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261202T1956Z-pkg-eae04ac2806e4e24",
+  "review_id": "LR-20261202T2002Z-pkg-eae04ac2806e4e24",
   "short_hold": {
-   "atr": 0.20357142857142208,
-   "bar": "2026-12-02T19:50:00Z",
-   "bar_close": "2026-12-02T19:55:00Z",
+   "atr": 0.19499999999999318,
+   "bar": "2026-12-02T19:55:00Z",
+   "bar_close": "2026-12-02T20:00:00Z",
    "entry": 331.48,
-   "mark": 335.375,
-   "minutes_held": 3205.6,
-   "open_r_at_mark": 0.7108,
+   "mark": 335.57,
+   "minutes_held": 3211.4,
+   "open_r_at_mark": 0.7464,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 334.74,
-     "high": 334.74,
-     "low": 334.66,
-     "open": 334.73,
-     "t": "2026-12-02T18:55:00Z"
-    },
     {
      "close": 335.02,
      "high": 335.02,
@@ -777,6 +776,13 @@
      "low": 335.21,
      "open": 335.24,
      "t": "2026-12-02T19:50:00Z"
+    },
+    {
+     "close": 335.57,
+     "high": 335.57,
+     "low": 335.4,
+     "open": 335.4,
+     "t": "2026-12-02T19:55:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -807,25 +813,18 @@
    }
   ]
  },
- "packet_sha": "3e1b71163ba83f9f58fe02dbb3f279afa7cd8506563518d12e4a9f66f4268977",
+ "packet_sha": "18e726f2b2503e280db8346d2a7256f051e08fdbe9357b484cad3b90a62c98ca",
  "short_hold": {
-  "atr": 0.20357142857142208,
-  "bar": "2026-12-02T19:50:00Z",
-  "bar_close": "2026-12-02T19:55:00Z",
+  "atr": 0.19499999999999318,
+  "bar": "2026-12-02T19:55:00Z",
+  "bar_close": "2026-12-02T20:00:00Z",
   "entry": 331.48,
-  "mark": 335.375,
-  "minutes_held": 3205.6,
-  "open_r_at_mark": 0.7108,
+  "mark": 335.57,
+  "minutes_held": 3211.4,
+  "open_r_at_mark": 0.7464,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 334.74,
-    "high": 334.74,
-    "low": 334.66,
-    "open": 334.73,
-    "t": "2026-12-02T18:55:00Z"
-   },
    {
     "close": 335.02,
     "high": 335.02,
@@ -902,6 +901,13 @@
     "low": 335.21,
     "open": 335.24,
     "t": "2026-12-02T19:50:00Z"
+   },
+   {
+    "close": 335.57,
+    "high": 335.57,
+    "low": 335.4,
+    "open": 335.4,
+    "t": "2026-12-02T19:55:00Z"
    }
   ],
   "risk_per_unit": null,
