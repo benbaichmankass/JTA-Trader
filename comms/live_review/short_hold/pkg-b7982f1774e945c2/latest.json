@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-02T20:05:00Z",
- "bar_close": "2026-12-02T20:10:00Z",
- "built_at": "2026-12-02T20:11:30Z",
+ "bar": "2026-12-02T20:10:00Z",
+ "bar_close": "2026-12-02T20:15:00Z",
+ "built_at": "2026-12-02T20:18:59Z",
  "closed": false,
  "order_package_id": "pkg-b7982f1774e945c2",
  "packet": {
@@ -9,24 +9,16 @@
    {
     "account_class": "paper",
     "account_id": "bybit_1",
-    "apply_paths": [
-     "close",
-     "move_tp",
-     "reduce",
-     "tighten",
-     "widen_sl"
-    ],
-    "evidence": "bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id, 1 sibling package(s) on SOLUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "evidence": "bybit_1 bybit_orders read_state=timed_out",
     "mechanics": {
      "by_design": null,
      "evidence": "bybit_1: SOLUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-4fb85538f24b432c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     },
-    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "would_apply"
+    "read_if_amend": "unknown"
    }
   ],
   "assembled_by": "generator scripts/ops/live_review_packet.py",
@@ -119,7 +111,7 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     -0.0672
+     -0.0528
     ],
     [
      "SOLUSDT",
@@ -131,7 +123,7 @@
      "ADAUSDT",
      "short",
      "ml_entry",
-     0.0
+     0.0355
     ],
     [
      "SOLUSDT",
@@ -149,13 +141,13 @@
      "QQQ",
      "short",
      "ml_entry",
-     -0.476
+     -0.514
     ],
     [
      "SOLUSDT",
      "long",
      "trend_donchian_sol",
-     -0.49
+     -0.452
     ],
     [
      "SPY",
@@ -173,7 +165,7 @@
      "BTCUSDT",
      "long",
      "trend_donchian_1h",
-     -0.362
+     -0.365
     ],
     [
      "ETHUSDT",
@@ -185,43 +177,43 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.112
+     0.128
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.215
+     -0.22
     ],
     [
      "QLD",
      "short",
      "ml_entry",
-     -0.011
+     -0.0146
     ],
     [
      "ETHUSDT",
      "short",
      "ml_entry",
-     -0.303
+     -0.316
     ],
     [
      "USO",
      "long",
      "uso_trend_1h",
-     0.164
+     0.0756
     ],
     [
      "BTCUSDT",
      "short",
      "ml_entry",
-     0.006
+     0.0096
     ],
     [
      "XRPUSDT",
      "short",
      "ml_entry",
-     -0.308
+     -0.353
     ],
     [
      "BTCUSDT",
@@ -233,25 +225,25 @@
      "TQQQ",
      "short",
      "ml_entry",
-     -0.434
+     -0.448
     ],
     [
      "MGC",
      "long",
      "mgc_trend_1h",
-     0.068
+     0.0774
     ],
     [
      "SLV",
      "short",
      "ml_entry",
-     -0.0255
+     -0.07
     ],
     [
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     -0.0467
+     -0.103
     ],
     [
      "GLD",
@@ -263,7 +255,7 @@
      "ETHUSDT",
      "long",
      "trend_donchian_eth",
-     -0.183
+     -0.174
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -555,31 +547,7 @@
     "timeframe": "1w",
     "trend_now": null
    },
-   "live_vs_backtest": {
-    "read_state": "read",
-    "rows": [
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "realMoney",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     },
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "mirror",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     }
-    ]
-   }
+   "live_vs_backtest": null
   },
   "cost": {
    "basis": null
@@ -606,24 +574,40 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "fd1ee0f21c",
+   "head": "5202483962",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-02T20:11:49Z",
+  "info_cutoff_at": "2026-12-02T20:20:17Z",
   "leg": "claude_desk",
   "mechanics": {
-   "evidence": "bybit_1: SOLUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-4fb85538f24b432c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+   "evidence": "bybit_1: SOLUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-4fb85538f24b432c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; 1 account(s) could not be read",
    "per_account": {
     "bybit_1": {
      "by_design": null,
      "evidence": "bybit_1: SOLUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-4fb85538f24b432c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     }
    },
-   "verdict": "match"
+   "verdict": "could_not_look"
   },
   "missing_inputs": [
+   {
+    "field": "read:ib_orders",
+    "reason": "diag ib_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and"
+   },
+   {
+    "field": "read:alpaca_orders",
+    "reason": "diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP"
+   },
+   {
+    "field": "read:perf_recent",
+    "reason": "timed out"
+   },
+   {
+    "field": "read:bybit_history:bybit_1:SOLUSDT",
+    "reason": "diag bybit_raw_order_history?account_id=bybit_1&symbol=SOLUSDT&start_ms=1796182452736&end_ms=1796242877795: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is "
+   },
    {
     "field": "regime.atr_now_over_entry",
     "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
@@ -653,6 +637,14 @@
     "reason": "no bar has opened since the fill yet: no in-trade excursion is measurable (REVIEWER-BRIEF step 0)"
    },
    {
+    "field": "context_v3.live_vs_backtest",
+    "reason": "api/bot/performance/recent not read"
+   },
+   {
+    "field": "context.live_vs_backtest",
+    "reason": "per-leg live-vs-backtest read failed (api/bot/performance/recent); see context_v3"
+   },
+   {
     "field": "desk_handoff",
     "reason": "opening desk row 'DMB-20261201T1318Z/T2' not found"
    }
@@ -669,11 +661,23 @@
     {
      "count": 1,
      "denominator": 1,
+     "field": "mechanics",
+     "reason": "venue_read_unreachable"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
+     "field": "context_v3.live_vs_backtest",
+     "reason": "context_null:live_vs_backtest"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
      "field": "state.open_r",
      "reason": "context_null:state.open_r"
     }
    ],
-   "status": "degraded"
+   "status": "could_not_look"
   },
   "packet_version": 3,
   "priced_options": null,
@@ -687,25 +691,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261202T2011Z-pkg-b7982f1774e945c2",
+  "review_id": "LR-20261202T2018Z-pkg-b7982f1774e945c2",
   "short_hold": {
-   "atr": 0.15214285714285783,
-   "bar": "2026-12-02T20:05:00Z",
-   "bar_close": "2026-12-02T20:10:00Z",
+   "atr": 0.1335714285714289,
+   "bar": "2026-12-02T20:10:00Z",
+   "bar_close": "2026-12-02T20:15:00Z",
    "entry": 71.98,
    "mark": 72.64,
-   "minutes_held": 996.4,
+   "minutes_held": 1003.8,
    "open_r_at_mark": 0.1542,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 72.51,
-     "high": 72.52,
-     "low": 72.3,
-     "open": 72.35,
-     "t": "2026-12-02T19:10:00Z"
-    },
     {
      "close": 72.49,
      "high": 72.62,
@@ -782,6 +779,13 @@
      "low": 72.53,
      "open": 72.6,
      "t": "2026-12-02T20:05:00Z"
+    },
+    {
+     "close": 72.64,
+     "high": 72.7,
+     "low": 72.61,
+     "open": 72.64,
+     "t": "2026-12-02T20:10:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -807,25 +811,18 @@
    }
   ]
  },
- "packet_sha": "8de44a33be5c9275374949f05f1ca8e63622995d118a6b420aed53dfe20879f7",
+ "packet_sha": "956ef48ca087ead75edc047bd3e1b1b0332f8d6c9bb67a853ad8344d558f5bc7",
  "short_hold": {
-  "atr": 0.15214285714285783,
-  "bar": "2026-12-02T20:05:00Z",
-  "bar_close": "2026-12-02T20:10:00Z",
+  "atr": 0.1335714285714289,
+  "bar": "2026-12-02T20:10:00Z",
+  "bar_close": "2026-12-02T20:15:00Z",
   "entry": 71.98,
   "mark": 72.64,
-  "minutes_held": 996.4,
+  "minutes_held": 1003.8,
   "open_r_at_mark": 0.1542,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 72.51,
-    "high": 72.52,
-    "low": 72.3,
-    "open": 72.35,
-    "t": "2026-12-02T19:10:00Z"
-   },
    {
     "close": 72.49,
     "high": 72.62,
@@ -902,6 +899,13 @@
     "low": 72.53,
     "open": 72.6,
     "t": "2026-12-02T20:05:00Z"
+   },
+   {
+    "close": 72.64,
+    "high": 72.7,
+    "low": 72.61,
+    "open": 72.64,
+    "t": "2026-12-02T20:10:00Z"
    }
   ],
   "risk_per_unit": null,
