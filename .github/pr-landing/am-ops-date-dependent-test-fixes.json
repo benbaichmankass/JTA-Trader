@@ -1,5 +1,7 @@
 {
   "tier": 1,
-  "landing": "self",
-  "why": "Tier-1 test-only fix: two date-dependent tests that are red on main and block every PR's pytest-run. tests/test_lake_mirror.py pins 'now' for lake.frozen_end(); scripts/sprint015/sample_data.py::fold_summary gains an optional ref_date (default unchanged: today) and its test passes the fold's own ref date. No order path, no config, no runtime code path of the trader or web-api (the sprint015 sampler is an offline research script). Opened by assistant manager am:OPS at the manager's request. Neither test is skipped, xfailed or deleted."
+  "landing": "hold",
+  "hold_reason": "unvouchable_paths",
+  "hold_text": "scripts/sprint015/sample_data.py (an offline research helper: fold_summary gains an optional ref_date, default unchanged) is outside TIER1_SURFACE, so the guard cannot certify self-landing; the manager merges. The other two paths are tests (tests/test_lake_mirror.py, tests/sprint015/test_sample_data.py).",
+  "why": "Tier-1 date-dependence fix for two tests that are red on main and block every PR's pytest-run: tests/test_lake_mirror.py pins 'now' for lake.frozen_end(); sample_data.fold_summary measures bands from the fold's own ref_date instead of the wall clock. No order path, no config, no trader/web-api runtime. Neither test is skipped, xfailed or deleted. Held for the manager's merge (R5: a path outside the Tier-1 surface)."
 }
