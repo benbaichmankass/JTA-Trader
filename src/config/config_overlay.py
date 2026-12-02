@@ -1,0 +1,488 @@
+"""Field-level VM config overlay (row VM-OVERLAY-FIELD-LEVEL; operator 2026-12-01 "config goes direct on the VM").
+
+WHAT IT REPLACES. ``scripts/deploy_pull_restart.sh`` used to ``cp`` every file under
+``${OVERLAY_DIR}/config/`` over the repo copy after each ``git reset --hard`` (whole-file replace). A later change to
+``main`` in ANY key of such a file was then silently overridden on the VM (measured 2026-12-02: strategies.yaml since
+04:13Z, instruments.yaml since 04:21Z, prop_platforms.yaml since 12-01 12:44Z, accounts.yaml via ``ACCOUNTS_YAML_PATH``).
+
+NOW. For ``*.yaml`` / ``*.yml`` the overlay file holds ONLY the overridden keys and is deep-merged over main's version of
+the file (``git show HEAD:<path>``, so main stays the source of truth and the result is idempotent). Everything else
+under ``overlay/config`` is still copied whole (non-YAML, or a file main does not have).
+
+Merge rules (a small, closed set):
+
+* mapping + mapping  -> merged key by key, recursively;
+* anything else      -> the overlay value replaces main's (scalars, lists);
+* ``"__delete__"``   -> removes that key from the merged result;
+* list base + mapping carrying only ``__append__`` / ``__remove__`` / ``__set__`` -> a list patch (remove, then append the
+  items not already present; ``__set__`` replaces). This is how a roster gains a strategy without freezing the rest of the
+  list against later main edits.
+
+Reports (``<overlay>/../config-overlay-report.json`` + the log): per file ``overlay_keys`` / ``overrides`` (differ from
+main) / ``removable`` (identical to main: delete from the overlay) / ``new_keys`` (absent from main: either new on
+purpose or main renamed/removed the key).
+
+FAIL LOUD, FALL BACK TO MAIN, NEVER HALT. A malformed overlay (YAML error, not a mapping at the top, merged result that
+does not re-parse, an exception of any kind) leaves main's file untouched on disk, logs at ERROR, writes the report with
+``status: malformed`` and sends ONE alert per overlay content (``alerts_ledger`` + Telegram when configured). It never
+produces an empty config, never raises into the deploy script, and exits 0.
+
+Gates this adds or changes: **none** (no flag; the overlay is applied whenever the file exists, exactly as before).
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import logging
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+logger = logging.getLogger("config_overlay")
+
+DELETE = "__delete__"
+LIST_OPS = ("__append__", "__remove__", "__set__")
+YAML_SUFFIXES = (".yaml", ".yml")
+REPORT_NAME = "config-overlay-report.json"
+GENERATED_HEADER = (
+    "# GENERATED on the VM by src/config/config_overlay.py: main's file deep-merged with overlay/config/{rel}.\n"
+    "# Do not edit this copy (rewritten every deploy tick); edit the overlay file, which holds only the overridden keys.\n"
+)
+_MAX_LISTED = 200
+
+
+class OverlayError(ValueError):
+    """The overlay (or the merge result) is unusable. The caller falls back to main's file."""
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# merge
+# ----------------------------------------------------------------------------------------------------------------------
+def _is_list_patch(v: Any) -> bool:
+    return isinstance(v, dict) and bool(v) and all(k in LIST_OPS for k in v)
+
+
+def _patch_list(base: List[Any], patch: Dict[str, Any], path: str) -> List[Any]:
+    if "__set__" in patch:
+        if len(patch) > 1 or not isinstance(patch["__set__"], list):
+            raise OverlayError(f"{path}: __set__ must be the only op and a list")
+        return copy.deepcopy(patch["__set__"])
+    out = list(base)
+    for op in ("__remove__", "__append__"):
+        v = patch.get(op, [])
+        if not isinstance(v, list):
+            raise OverlayError(f"{path}: {op} must be a list")
+    drop = patch.get("__remove__", [])
+    out = [x for x in out if x not in drop]
+    for x in patch.get("__append__", []):
+        if x not in out:
+            out.append(copy.deepcopy(x))
+    return out
+
+
+def merge(base: Any, ov: Any, path: str = "") -> Any:
+    """Deep-merge ``ov`` over ``base`` (neither is mutated)."""
+    if isinstance(base, dict) and isinstance(ov, dict):
+        out = copy.deepcopy(base)
+        for k, v in ov.items():
+            p = f"{path}/{k}"
+            if isinstance(v, str) and v == DELETE:
+                out.pop(k, None)
+            elif k in out:
+                out[k] = merge(out[k], v, p)
+            else:
+                out[k] = _strip_ops(v)
+        return out
+    if isinstance(base, list) and _is_list_patch(ov):
+        return _patch_list(base, ov, path or "/")
+    return copy.deepcopy(_strip_ops(ov)) if isinstance(ov, dict) else copy.deepcopy(ov)
+
+
+def _strip_ops(v: Any) -> Any:
+    """A key new to main carries no base to patch: a ``__set__``/``__append__`` there is its list."""
+    if _is_list_patch(v):
+        return list(v.get("__set__", v.get("__append__", [])))
+    return copy.deepcopy(v)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# analysis (what is the overlay actually doing?)
+# ----------------------------------------------------------------------------------------------------------------------
+def analyse(base: Any, ov: Any, path: str = "") -> Dict[str, List[str]]:
+    """``{overrides, removable, new_keys}`` as lists of ``/key/path`` strings, leaf-level."""
+    res: Dict[str, List[str]] = {"overrides": [], "removable": [], "new_keys": []}
+    _analyse(base, ov, path, res)
+    return res
+
+
+def _analyse(base: Any, ov: Any, path: str, res: Dict[str, List[str]]) -> None:
+    here = path or "/"
+    if isinstance(ov, str) and ov == DELETE:
+        (res["overrides"] if base is not _MISSING else res["removable"]).append(here)
+        return
+    if base is _MISSING:
+        res["new_keys"].append(here)
+        return
+    if isinstance(base, dict) and isinstance(ov, dict):
+        for k, v in ov.items():
+            _analyse(base.get(k, _MISSING), v, f"{path}/{k}", res)
+        return
+    if isinstance(base, list) and _is_list_patch(ov):
+        same = merge(base, ov, path) == base
+        (res["removable"] if same else res["overrides"]).append(here)
+        return
+    (res["removable"] if merge(base, ov) == base else res["overrides"]).append(here)
+
+
+class _Missing:
+    def __repr__(self) -> str:  # pragma: no cover
+        return "<missing>"
+
+
+_MISSING = _Missing()
+
+
+def reduce_overlay(base: Any, full: Any) -> Any:
+    """The minimal overlay that, merged over ``base``, gives ``full`` (migration of a whole-file overlay).
+
+    Returns ``None`` when ``full == base`` (nothing to override). A key in ``base`` that ``full`` lacks becomes
+    ``__delete__`` so the old whole-file behaviour is preserved exactly.
+    """
+    r = _reduce(base, full)
+    return None if r is _SAME else r
+
+
+class _Same:
+    pass
+
+
+_SAME = _Same()
+
+
+def _reduce(base: Any, full: Any) -> Any:
+    if full == base:
+        return _SAME
+    if isinstance(base, dict) and isinstance(full, dict):
+        out: Dict[str, Any] = {}
+        for k, v in full.items():
+            if k in base:
+                r = _reduce(base[k], v)
+                if r is not _SAME:
+                    out[k] = r
+            else:
+                out[k] = copy.deepcopy(v)
+        for k in base:
+            if k not in full:
+                out[k] = DELETE
+        return out
+    if isinstance(base, list) and isinstance(full, list):
+        removed = [x for x in base if x not in full]
+        extras = [x for x in full if x not in base]
+        kept = [x for x in base if x in full]
+        if full == kept + extras and (removed or extras):
+            patch: Dict[str, Any] = {}
+            if removed:
+                patch["__remove__"] = removed
+            if extras:
+                patch["__append__"] = extras
+            return patch
+    return copy.deepcopy(full)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# file level
+# ----------------------------------------------------------------------------------------------------------------------
+def _yaml():
+    import yaml  # PyYAML is a hard dependency of the trader; imported lazily so a missing one is a loud fallback
+    return yaml
+
+
+def _dump(data: Any) -> str:
+    y = _yaml()
+
+    class _NoAlias(y.SafeDumper):
+        def ignore_aliases(self, data):  # noqa: ANN001
+            return True
+
+    return y.dump(data, Dumper=_NoAlias, sort_keys=False, default_flow_style=False, allow_unicode=True, width=10_000)
+
+
+def merge_texts(main_text: str, overlay_text: str, rel: str = "config/file.yaml") -> Tuple[str, Dict[str, Any]]:
+    """``(merged_text, report)``. Raises :class:`OverlayError` for anything unusable."""
+    y = _yaml()
+    try:
+        main = y.safe_load(main_text)
+    except Exception as exc:  # noqa: BLE001
+        raise OverlayError(f"main's {rel} does not parse: {exc}") from exc
+    try:
+        ov = y.safe_load(overlay_text)
+    except Exception as exc:  # noqa: BLE001
+        raise OverlayError(f"overlay {rel} does not parse: {exc}") from exc
+    if ov is None:
+        raise OverlayError(f"overlay {rel} is empty (an empty overlay file is almost certainly a mistake: delete it to use main)")
+    if not isinstance(ov, dict) or not isinstance(main, dict):
+        raise OverlayError(f"overlay {rel} / main must both be YAML mappings at the top level")
+    rep = analyse(main, ov)
+    merged = merge(main, ov)
+    if merged == main:
+        return main_text, {**rep, "effective": False}
+    text = GENERATED_HEADER.format(rel=rel) + _dump(merged)
+    try:
+        round_trip = y.safe_load(text)
+    except Exception as exc:  # noqa: BLE001
+        raise OverlayError(f"merged {rel} does not re-parse: {exc}") from exc
+    if round_trip != merged:
+        raise OverlayError(f"merged {rel} does not round-trip to the same data")
+    return text, {**rep, "effective": True}
+
+
+def _main_text(repo_dir: Path, rel: str) -> Optional[str]:
+    """main's version: ``git show HEAD:<rel>`` (the tick just hard-reset to it), else the on-disk file, else None."""
+    try:
+        out = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=str(repo_dir), capture_output=True, text=True, timeout=60)
+        if out.returncode == 0:
+            return out.stdout
+    except Exception:  # noqa: BLE001  # allow-silent: falls through to the on-disk read below
+        pass
+    p = repo_dir / rel
+    return p.read_text(encoding="utf-8") if p.exists() else None
+
+
+def _atomic_write(dst: Path, text: str) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=dst.name + ".", suffix=".tmp", dir=str(dst.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        os.replace(tmp, dst)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def _cap(report: Dict[str, Any]) -> Dict[str, Any]:
+    out = dict(report)
+    for k in ("overrides", "removable", "new_keys"):
+        if k in out:
+            out[f"{k}_count"] = len(out[k])
+            out[k] = out[k][:_MAX_LISTED]
+    return out
+
+
+def apply_overlay_dir(
+    overlay_dir: Path,
+    repo_dir: Path,
+    *,
+    main_text_fn: Optional[Callable[[Path, str], Optional[str]]] = None,
+    alert_fn: Optional[Callable[[str, str, str], None]] = None,
+    report_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Apply every file under ``<overlay_dir>/config``. Never raises. Returns the report (also written to disk)."""
+    main_text_fn = main_text_fn or _main_text
+    report_path = report_path or (overlay_dir.parent / REPORT_NAME)
+    prev = _read_json(report_path)
+    files: Dict[str, Any] = {}
+    root = overlay_dir / "config"
+    sources = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
+    for src in sources:
+        rel = src.relative_to(overlay_dir).as_posix()
+        entry: Dict[str, Any] = {"sha256": _sha(src)}
+        try:
+            entry.update(_apply_one(src, repo_dir, rel, main_text_fn))
+        except OverlayError as exc:
+            entry.update({"status": "malformed", "error": str(exc)})
+            logger.error("[overlay] %s MALFORMED, main's file stays: %s", rel, exc)
+        except Exception as exc:  # noqa: BLE001  # the deploy tick must never fail on an overlay; fall back to main
+            entry.update({"status": "malformed", "error": f"{type(exc).__name__}: {exc}"})
+            logger.exception("[overlay] %s failed, main's file stays", rel)
+        files[rel] = entry
+        _maybe_alert(rel, entry, (prev.get("files") or {}).get(rel), alert_fn)
+    report = {"schema": "config-overlay-report/v1", "applied_at": _now(), "overlay_dir": str(overlay_dir),
+              "population": f"{len(files)} file(s) under {root}", "files": files}
+    try:
+        _atomic_write(report_path, json.dumps(report, indent=1, sort_keys=True, default=str))
+    except Exception as exc:  # noqa: BLE001
+        logger.error("[overlay] could not write report %s: %s", report_path, exc)
+    return report
+
+
+def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn) -> Dict[str, Any]:
+    dst = repo_dir / rel
+    overlay_text = src.read_text(encoding="utf-8")
+    main_text = main_text_fn(repo_dir, rel) if rel.endswith(YAML_SUFFIXES) else None
+    if not rel.endswith(YAML_SUFFIXES) or main_text is None:
+        # non-YAML, or a file main does not have: whole-file copy (the pre-2026-12-02 behaviour), validated if YAML.
+        if rel.endswith(YAML_SUFFIXES):
+            try:
+                _yaml().safe_load(overlay_text)
+            except Exception as exc:  # noqa: BLE001
+                raise OverlayError(f"overlay {rel} does not parse: {exc}") from exc
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        logger.info("[overlay] copied whole %s (%s)", rel, "new file" if rel.endswith(YAML_SUFFIXES) else "not YAML")
+        return {"status": "whole_file_copy"}
+    merged, rep = merge_texts(main_text, overlay_text, rel)
+    cur = dst.read_text(encoding="utf-8") if dst.exists() else None
+    if cur != merged:
+        _atomic_write(dst, merged)
+    status = "merged" if rep["effective"] else "noop"
+    logger.info("[overlay] %s %s: %d override(s), %d removable, %d new key(s)", status, rel,
+                len(rep["overrides"]), len(rep["removable"]), len(rep["new_keys"]))
+    return {"status": status, **_cap(rep)}
+
+
+def _maybe_alert(rel: str, entry: Dict[str, Any], prev: Optional[Dict[str, Any]], alert_fn) -> None:
+    """ONE alert per (file, overlay content) for a malformed overlay; none while unchanged and still malformed."""
+    if entry.get("status") != "malformed":
+        return
+    if prev and prev.get("status") == "malformed" and prev.get("sha256") == entry.get("sha256"):
+        return
+    msg = (f"VM config overlay {rel} is MALFORMED; the repo (main) copy is in effect, nothing was emptied: "
+           f"{entry.get('error')}")
+    try:
+        (alert_fn or _default_alert)("config_overlay_malformed", rel, msg)
+    except Exception:  # noqa: BLE001  # allow-silent: the alert is best-effort; the ERROR log + report already carry it
+        logger.exception("[overlay] alert failed")
+
+
+def _default_alert(kind: str, rel: str, msg: str) -> None:
+    from src.runtime import alerts_ledger
+    alerts_ledger.append(kind, "deploy", msg, priority="high", dedup_key=f"{kind}:{rel}", delivered="unknown")
+    try:
+        from src.runtime.notify import send_telegram_direct
+        send_telegram_direct(msg, parse_mode=None, kind=kind, channel="deploy", priority="high", dedup_key=f"{kind}:{rel}")
+    except Exception:  # noqa: BLE001  # allow-silent: no credentials / no network on this host; the ledger row stands
+        logger.warning("[overlay] telegram alert not sent")
+
+
+def _sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def _now() -> str:
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _read_json(p: Path) -> Dict[str, Any]:
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001  # allow-silent: no prior report is the normal first run
+        return {}
+
+
+def migrate_whole_file_overlays(overlay_dir: Path, repo_dir: Path, *, accounts_whole: Optional[Path] = None,
+                                apply: bool = False, main_text_fn: Optional[Callable[[Path, str], Optional[str]]] = None,
+                                stamp: Optional[str] = None) -> Dict[str, Any]:
+    """Plan (``apply=False``, the default; writes nothing) or perform the rewrite of each whole-file overlay as its
+    field-level reduction. Every reduction is verified: ``merge(main, reduced) == whole`` or the file is skipped.
+    ``apply`` backs the original up under ``<overlay_dir>/../overlay-backup/<stamp>/`` first. The caller (the ops job)
+    owns ``.env`` / restarts; this only rewrites overlay files."""
+    y = _yaml()
+    main_text_fn = main_text_fn or _main_text
+    stamp = stamp or _now().replace(":", "")
+    jobs: List[Tuple[str, Path, Path]] = []   # (rel, whole file, overlay destination)
+    root = overlay_dir / "config"
+    for src in sorted(p for p in root.rglob("*") if p.is_file() and p.suffix in YAML_SUFFIXES) if root.is_dir() else []:
+        jobs.append((src.relative_to(overlay_dir).as_posix(), src, src))
+    if accounts_whole is not None:
+        jobs.append(("config/accounts.yaml", accounts_whole, overlay_dir / "config" / "accounts.yaml"))
+    plan: Dict[str, Any] = {}
+    for rel, whole, dest in jobs:
+        try:
+            main_text = main_text_fn(repo_dir, rel)
+            if main_text is None:
+                plan[rel] = {"status": "skipped", "why": "main has no such file (stays a whole-file copy)"}
+                continue
+            main_obj, whole_obj = y.safe_load(main_text), y.safe_load(whole.read_text(encoding="utf-8"))
+            red = reduce_overlay(main_obj, whole_obj)
+            if red is None:
+                plan[rel] = {"status": "identical_to_main", "action": "delete the overlay file", "overlay_keys": 0}
+                new_text = None
+            else:
+                if merge(main_obj, red) != whole_obj:
+                    raise OverlayError("reduction does not reproduce the whole-file overlay")
+                new_text = _dump(red)
+                rep = analyse(main_obj, red)
+                plan[rel] = {"status": "reducible", "bytes_before": whole.stat().st_size, "bytes_after": len(new_text),
+                             **_cap({k: rep[k] for k in ("overrides", "new_keys")})}
+            if apply:
+                bdir = overlay_dir.parent / "overlay-backup" / stamp
+                bdir.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(whole, bdir / rel.replace("/", "__"))
+                if new_text is None:
+                    if dest.exists():
+                        dest.unlink()
+                else:
+                    _atomic_write(dest, new_text)
+                plan[rel]["applied"] = True
+        except Exception as exc:  # noqa: BLE001  # one file failing never blocks the others; it stays as it is
+            plan[rel] = {"status": "skipped", "why": f"{type(exc).__name__}: {exc}"}
+    return {"schema": "config-overlay-migration/v1", "apply": apply, "population": f"{len(jobs)} whole-file overlay(s)", "files": plan}
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# CLI:  python3 -m src.config.config_overlay apply|report|reduce ...
+# ----------------------------------------------------------------------------------------------------------------------
+def main(argv: Optional[List[str]] = None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(prog="config_overlay")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("apply", help="deploy-tick step: merge every overlay/config file over main's (never fails the tick)")
+    a.add_argument("--overlay-dir", required=True)
+    a.add_argument("--repo-dir", required=True)
+    r = sub.add_parser("report", help="read-only: what each overlay file overrides / could drop (does not write)")
+    r.add_argument("--overlay-dir", required=True)
+    r.add_argument("--repo-dir", required=True)
+    d = sub.add_parser("reduce", help="migration: print the field-level overlay equivalent to a whole-file overlay file")
+    d.add_argument("--rel", required=True, help="path under the repo, e.g. config/strategies.yaml")
+    d.add_argument("--whole", required=True, help="the whole-file overlay (or ACCOUNTS_YAML_PATH) file to reduce")
+    d.add_argument("--repo-dir", required=True)
+    d.add_argument("--out", help="write here instead of stdout")
+    m = sub.add_parser("migrate", help="migration: reduce every whole-file overlay to its field-level form (dry-run unless --apply)")
+    m.add_argument("--overlay-dir", required=True)
+    m.add_argument("--repo-dir", required=True)
+    m.add_argument("--accounts-whole", help="the ACCOUNTS_YAML_PATH file, to fold into overlay/config/accounts.yaml")
+    m.add_argument("--apply", action="store_true")
+    args = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s", stream=sys.stderr)
+    try:
+        if args.cmd == "apply":
+            rep = apply_overlay_dir(Path(args.overlay_dir), Path(args.repo_dir))
+            print(json.dumps({k: {"status": v.get("status")} for k, v in rep["files"].items()}))
+        elif args.cmd == "report":
+            with tempfile.TemporaryDirectory() as td:
+                shadow = Path(td) / "repo"
+                shadow.mkdir()
+                rep = apply_overlay_dir(Path(args.overlay_dir), shadow, main_text_fn=lambda _r, rel: _main_text(Path(args.repo_dir), rel),
+                                        alert_fn=lambda *_a: None, report_path=Path(td) / REPORT_NAME)
+            print(json.dumps(rep, indent=1, sort_keys=True, default=str))
+        elif args.cmd == "migrate":
+            print(json.dumps(migrate_whole_file_overlays(
+                Path(args.overlay_dir), Path(args.repo_dir),
+                accounts_whole=Path(args.accounts_whole) if args.accounts_whole else None, apply=args.apply),
+                indent=1, sort_keys=True, default=str))
+        else:
+            y = _yaml()
+            main_text = _main_text(Path(args.repo_dir), args.rel)
+            if main_text is None:
+                raise OverlayError(f"main has no {args.rel}")
+            red = reduce_overlay(y.safe_load(main_text), y.safe_load(Path(args.whole).read_text(encoding="utf-8")))
+            text = _dump(red) if red is not None else "{}\n"
+            if args.out:
+                Path(args.out).write_text(text, encoding="utf-8")
+            else:
+                sys.stdout.write(text)
+    except Exception as exc:  # noqa: BLE001  # the CLI must never fail a deploy tick; apply already contains its own faults
+        logger.exception("config_overlay %s failed: %s", args.cmd, exc)
+        return 0 if args.cmd == "apply" else 1
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

@@ -163,9 +163,14 @@ OPS-20261201T121819Z-exec-49cf0f.)
 
 **Recipe (5 minutes):** one ops-channel `exec` job (`POST https://ict-bot.duckdns.org/api/bot/ops/actions`, action
 `exec`, `operator_quote` = the operator's words, `change.touched` listed) that:
-1. writes the new file to `/home/ubuntu/ict-runtime-config/overlay/config/<same path as in the repo>` — the
-   VM-CONFIG-OVERLAY step in `scripts/deploy_pull_restart.sh` copies it over the repo copy after every git-sync reset,
-   so it is never undone (accounts.yaml may also use `ACCOUNTS_YAML_PATH` in `.env`, set 12-01);
+1. writes ONLY the overridden keys to `/home/ubuntu/ict-runtime-config/overlay/config/<same path as in the repo>` — the
+   VM-CONFIG-OVERLAY step in `scripts/deploy_pull_restart.sh` deep-merges a `*.yaml` overlay over main's file after every
+   git-sync reset (`src/config/config_overlay.py`, VM-OVERLAY-FIELD-LEVEL), so it is never undone and later main changes
+   to other keys flow through. Mapping keys merge; scalars and lists replace; `__delete__` drops a key; a list takes
+   `{__append__: [...], __remove__: [...]}` (a roster gains a strategy without freezing the rest). A malformed overlay
+   logs, alerts and leaves main's file in effect. Report: `/home/ubuntu/ict-runtime-config/config-overlay-report.json`
+   (overrides / removable = identical to main, delete those / new_keys = absent from main). **Never write a whole-file
+   copy**; do not use `ACCOUNTS_YAML_PATH` for new work (the existing one migrates via `python3 -m src.config.config_overlay migrate`);
 2. copies it into the live tree at once (`cp` to `/home/ubuntu/ict-trading-bot/config/<path>`);
 3. restarts the service(s) that read it (`sudo -n systemctl restart ict-trader-live.service ict-web-api.service`);
 4. then verify the post-state (`/api/bot/config`, positions with SL/TP) and tell the operator. The VM change ledger

@@ -274,14 +274,25 @@ fi
 # sync. ONLY config/ is overlaid (code always comes from origin/main). The overlay itself restarts nothing: whoever
 # writes it restarts the service that reads it. Remove a file from the overlay to fall back to the repo copy.
 OVERLAY_DIR="${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}"
+# FIELD-LEVEL (VM-OVERLAY-FIELD-LEVEL, 2026-12-02): a *.yaml overlay file holds ONLY the overridden keys and is deep-merged
+# over main's file (src/config/config_overlay.py), so later main changes to other keys flow through; other files are still
+# copied whole. A malformed overlay logs + alerts and leaves main's file in effect (never an empty config, never a failed
+# tick). Report: ${OVERLAY_DIR}/../config-overlay-report.json. Fallback if the module is absent (old checkout): whole-file cp.
 if [ -d "${OVERLAY_DIR}/config" ]; then
-    find "${OVERLAY_DIR}/config" -type f | while read -r _ov_src; do
-        _ov_rel="${_ov_src#"${OVERLAY_DIR}"/}"
-        mkdir -p "$(dirname "${REPO_DIR}/${_ov_rel}")" \
-            && cp -p "${_ov_src}" "${REPO_DIR}/${_ov_rel}" \
-            && echo ">>> [overlay] applied ${_ov_rel}" \
-            || echo ">>> WARNING: [overlay] could not apply ${_ov_rel} — the repo copy stays this tick."
-    done
+    if [ -f "${REPO_DIR}/src/config/config_overlay.py" ]; then
+        ( cd "${REPO_DIR}" && /usr/bin/python3 -m src.config.config_overlay apply \
+            --overlay-dir "${OVERLAY_DIR}" --repo-dir "${REPO_DIR}" ) \
+            && echo ">>> [overlay] field-level apply done (report: $(dirname "${OVERLAY_DIR}")/config-overlay-report.json)" \
+            || echo ">>> WARNING: [overlay] field-level apply failed — the repo (main) copy stays this tick."
+    else
+        find "${OVERLAY_DIR}/config" -type f | while read -r _ov_src; do
+            _ov_rel="${_ov_src#"${OVERLAY_DIR}"/}"
+            mkdir -p "$(dirname "${REPO_DIR}/${_ov_rel}")" \
+                && cp -p "${_ov_src}" "${REPO_DIR}/${_ov_rel}" \
+                && echo ">>> [overlay] applied ${_ov_rel}" \
+                || echo ">>> WARNING: [overlay] could not apply ${_ov_rel} — the repo copy stays this tick."
+        done
+    fi
 fi
 # <<< VM-CONFIG-OVERLAY end
 
