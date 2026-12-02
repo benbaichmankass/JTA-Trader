@@ -1,7 +1,7 @@
 {
  "bar": "2026-12-02T21:30:00Z",
  "bar_close": "2026-12-02T21:35:00Z",
- "built_at": "2026-12-02T23:26:16Z",
+ "built_at": "2026-12-02T23:32:05Z",
  "closed": false,
  "order_package_id": "pkg-51ef3ffb1b6748e1",
  "packet": {
@@ -17,6 +17,7 @@
     "evidence": "alpaca_orders: SL 707.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
     "mechanics": {
      "by_design": null,
+     "close_verdict": "match",
      "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8640 status open; alpaca_orders: SL 707.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
      "verdict": "match"
@@ -33,6 +34,7 @@
     "evidence": "ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
     "mechanics": {
      "by_design": null,
+     "close_verdict": "match",
      "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
      "verdict": "match"
@@ -170,7 +172,7 @@
      "BTCUSDT",
      "short",
      "ml_entry",
-     0.748
+     0.753
     ],
     [
      "SOLUSDT",
@@ -194,7 +196,7 @@
      "MGC",
      "long",
      "mgc_trend_1h",
-     -0.0563
+     -0.106
     ],
     [
      "SLV",
@@ -206,7 +208,7 @@
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     1.11
+     1.09
     ],
     [
      "GLD",
@@ -561,22 +563,25 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "177e28de9c",
+   "head": "011b5fc90d",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-02T23:26:28Z",
+  "info_cutoff_at": "2026-12-02T23:32:13Z",
   "leg": "claude_desk",
   "mechanics": {
+   "close_verdict": "match",
    "evidence": "package sl 707.0 / tp 745.0 agree with every readable account",
    "per_account": {
     "alpaca_paper": {
      "by_design": null,
+     "close_verdict": "match",
      "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8640 status open; alpaca_orders: SL 707.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
      "verdict": "match"
     },
     "ib_paper": {
      "by_design": null,
+     "close_verdict": "match",
      "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
      "verdict": "match"
@@ -644,14 +649,14 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261202T2326Z-pkg-51ef3ffb1b6748e1",
+  "review_id": "LR-20261202T2332Z-pkg-51ef3ffb1b6748e1",
   "short_hold": {
    "atr": 0.4278571428571435,
    "bar": "2026-12-02T21:30:00Z",
    "bar_close": "2026-12-02T21:35:00Z",
    "entry": 721.93,
    "mark": 738.11,
-   "minutes_held": 7726.6,
+   "minutes_held": 7732.4,
    "open_r_at_mark": 1.0837,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
@@ -769,14 +774,14 @@
    }
   ]
  },
- "packet_sha": "4643c97cf64aeb6638b6310eae512b658eabe21bd9970391c43106bb3bbe4eb5",
+ "packet_sha": "cd5c9d45c25da15635c9e0ad2161ad5cefcc95fdfd7e55458a1cd8efe25d2f2e",
  "short_hold": {
   "atr": 0.4278571428571435,
   "bar": "2026-12-02T21:30:00Z",
   "bar_close": "2026-12-02T21:35:00Z",
   "entry": 721.93,
   "mark": 738.11,
-  "minutes_held": 7726.6,
+  "minutes_held": 7732.4,
   "open_r_at_mark": 1.0837,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
