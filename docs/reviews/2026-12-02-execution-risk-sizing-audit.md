@@ -1,6 +1,6 @@
 # Execution, risk and sizing audit — 2026-12-02
 
-> **Doc status:** `live` · category `review` · last verified `2026-12-02` · lane `EXECUTION-RISK-SIZING-AUDIT` (dispatched by Manager Session 2026-12-02a)
+> **Doc status:** `unknown` · category `evidence` · last verified `2026-12-02` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md) · lane `EXECUTION-RISK-SIZING-AUDIT`, dispatched by Manager Session 2026-12-02a
 
 **Gates this adds or changes:** none. This review measures and proposes. Every sizing or risk change below is a **Tier-3 proposal**, and evidence decides it. No config was edited, and no order was placed or modified.
 

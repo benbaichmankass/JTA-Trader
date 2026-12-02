@@ -20,6 +20,8 @@ Provenance: every number is MEASURED from the journal rows named; a missing valu
 """
 from __future__ import annotations
 
+# wiring: manual-only - an on-demand review instrument run by audit/review lanes (rerun command in its review doc); not a scheduled job
+
 import argparse
 import bisect
 import collections
