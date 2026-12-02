@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-02T08:55:00Z",
- "bar_close": "2026-12-02T09:00:00Z",
- "built_at": "2026-12-02T09:01:00Z",
+ "bar": "2026-12-02T09:00:00Z",
+ "bar_close": "2026-12-02T09:05:00Z",
+ "built_at": "2026-12-02T09:05:47Z",
  "closed": false,
  "order_package_id": "pkg-b7982f1774e945c2",
  "packet": {
@@ -100,6 +100,11 @@
      "direction": "long",
      "order_package_id": "pkg-eeaea9a1659a4c6d",
      "symbol": "ETHUSDT"
+    },
+    {
+     "direction": "long",
+     "order_package_id": "pkg-f2f1200f4e354c51",
+     "symbol": "ADAUSDT"
     }
    ],
    "direction": "long",
@@ -131,13 +136,13 @@
      "SOLUSDT",
      "long",
      "trend_donchian_sol_prop",
-     -0.335
+     -0.4
     ],
     [
      "SOLUSDT",
      "long",
      "trend_donchian_sol",
-     -0.335
+     -0.4
     ],
     [
      "SPY",
@@ -155,7 +160,7 @@
      "BTCUSDT",
      "long",
      "trend_donchian_1h",
-     -0.115
+     -0.15
     ],
     [
      "ETHUSDT",
@@ -185,7 +190,7 @@
      "AVAXUSDT",
      "long",
      "ict_scalp_avax_5m",
-     -0.452
+     -0.431
     ],
     [
      "USO",
@@ -221,7 +226,13 @@
      "ETHUSDT",
      "long",
      "trend_donchian_eth",
-     -0.0901
+     -0.133
+    ],
+    [
+     "ADAUSDT",
+     "long",
+     "e4_oi_shock_1h",
+     -0.0484
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -564,10 +575,10 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "903f43c5ec",
+   "head": "e615e106cc",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-02T09:01:16Z",
+  "info_cutoff_at": "2026-12-02T09:05:54Z",
   "leg": "claude_desk",
   "mechanics": {
    "evidence": "bybit_1: SOLUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-4fb85538f24b432c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
@@ -645,25 +656,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261202T0901Z-pkg-b7982f1774e945c2",
+  "review_id": "LR-20261202T0905Z-pkg-b7982f1774e945c2",
   "short_hold": {
-   "atr": 0.21499999999999833,
-   "bar": "2026-12-02T08:55:00Z",
-   "bar_close": "2026-12-02T09:00:00Z",
+   "atr": 0.2242857142857133,
+   "bar": "2026-12-02T09:00:00Z",
+   "bar_close": "2026-12-02T09:05:00Z",
    "entry": 71.98,
-   "mark": 72.91,
-   "minutes_held": 325.9,
-   "open_r_at_mark": 0.2173,
+   "mark": 72.76,
+   "minutes_held": 330.6,
+   "open_r_at_mark": 0.1822,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 73.41,
-     "high": 73.73,
-     "low": 72.76,
-     "open": 72.78,
-     "t": "2026-12-02T08:00:00Z"
-    },
     {
      "close": 73.41,
      "high": 73.48,
@@ -740,6 +744,13 @@
      "low": 72.87,
      "open": 72.9,
      "t": "2026-12-02T08:55:00Z"
+    },
+    {
+     "close": 72.76,
+     "high": 72.91,
+     "low": 72.71,
+     "open": 72.91,
+     "t": "2026-12-02T09:00:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -765,25 +776,18 @@
    }
   ]
  },
- "packet_sha": "68d5838550afc759040defacfcd70ce891ceeccaea1cf59d4d21a3e4b0a99641",
+ "packet_sha": "333e968d76ecb430b8c1bced937f39738663ed5a446334e7d3476ca7f4fd133f",
  "short_hold": {
-  "atr": 0.21499999999999833,
-  "bar": "2026-12-02T08:55:00Z",
-  "bar_close": "2026-12-02T09:00:00Z",
+  "atr": 0.2242857142857133,
+  "bar": "2026-12-02T09:00:00Z",
+  "bar_close": "2026-12-02T09:05:00Z",
   "entry": 71.98,
-  "mark": 72.91,
-  "minutes_held": 325.9,
-  "open_r_at_mark": 0.2173,
+  "mark": 72.76,
+  "minutes_held": 330.6,
+  "open_r_at_mark": 0.1822,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 73.41,
-    "high": 73.73,
-    "low": 72.76,
-    "open": 72.78,
-    "t": "2026-12-02T08:00:00Z"
-   },
    {
     "close": 73.41,
     "high": 73.48,
@@ -860,6 +864,13 @@
     "low": 72.87,
     "open": 72.9,
     "t": "2026-12-02T08:55:00Z"
+   },
+   {
+    "close": 72.76,
+    "high": 72.91,
+    "low": 72.71,
+    "open": 72.91,
+    "t": "2026-12-02T09:00:00Z"
    }
   ],
   "risk_per_unit": null,
