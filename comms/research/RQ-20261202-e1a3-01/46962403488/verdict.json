@@ -1,0 +1,112 @@
+{
+ "verdict": "indeterminate",
+ "read_state": "measured",
+ "n": 10653,
+ "measurement": {
+  "schema": "ml_entry_regime_condition/gates1",
+  "rule_id": "RULE-RQ20261202-W1W3-LONG-TREND-GATE",
+  "served": "/home/runner/work/JTA-Trader/JTA-Trader/ml/served/ml_decision_entry_v1/model.json",
+  "model_id": "ml-decision-entry-v1",
+  "window": [
+   "2025-10-01",
+   "2026-10-31"
+  ],
+  "holdout_claim": {
+   "model_id": "ENTRY-v1-w1w3-longgate",
+   "family": "ENTRY",
+   "start": "2025-10-01",
+   "end": "2026-10-31",
+   "train_end": "2025-09-22",
+   "unit": "RQ-20261202-e1a3-01",
+   "reader": "research-script-run",
+   "read_at": "2026-12-02T20:33:27Z",
+   "backfilled": false,
+   "symbols": null,
+   "variants_on_window": 64,
+   "n_tries": 28,
+   "bar": {
+    "n_tries": 28,
+    "alpha_one_sided": 0.000904,
+    "ci_level": 0.998192,
+    "ci_z": 3.1201,
+    "ci_lo_percentile": 0.0904,
+    "point_t_min": 2.0448,
+    "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+   },
+   "next_bar": {
+    "n_tries": 29,
+    "alpha_one_sided": 0.000873,
+    "ci_level": 0.998255,
+    "ci_z": 3.1305,
+    "ci_lo_percentile": 0.0873,
+    "point_t_min": 2.0594,
+    "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+   }
+  },
+  "muted_counts_first": {
+   "W1_own_symbol": {
+    "base_longs": 3643,
+    "muted_base_longs": 1849,
+    "base_decisions": 12148
+   },
+   "W3_btc_168": {
+    "base_longs": 3643,
+    "muted_base_longs": 1989,
+    "base_decisions": 12148
+   }
+  },
+  "mute_agreement_share_rows": 0.6531517471373889,
+  "graded": {
+   "W1_own_symbol": {
+    "rule_id": "RULE-RQ20261202-W1W3-LONG-TREND-GATE",
+    "n_base": 12148,
+    "n_kept": 10653,
+    "delta": 0.007944712386193126,
+    "se": 0.019894939086090094,
+    "t": 0.39933333556913553,
+    "n_weeks": 57,
+    "base_mean": 0.004639252497700174,
+    "gate_mean": 0.012583964883893298,
+    "verdict": "indeterminate"
+   },
+   "W3_btc_168": {
+    "rule_id": "RULE-RQ20261202-W1W3-LONG-TREND-GATE",
+    "n_base": 12148,
+    "n_kept": 10482,
+    "delta": 0.017095001754086587,
+    "se": 0.020595307302212665,
+    "t": 0.8300435387167046,
+    "n_weeks": 57,
+    "base_mean": 0.004639252497700174,
+    "gate_mean": 0.02173425425178676,
+    "verdict": "indeterminate"
+   }
+  },
+  "chosen": null,
+  "selection_window_not_graded": {
+   "window": [
+    "2026-11-01",
+    "2026-11-26"
+   ],
+   "W1_own_symbol": {
+    "n_base": 867,
+    "n_kept": 659,
+    "delta": 0.08811588063860523,
+    "se": 0.028673132454421435,
+    "t": 3.073116645998601,
+    "verdict": "indeterminate"
+   },
+   "W3_btc_168": {
+    "n_base": 867,
+    "n_kept": 591,
+    "delta": 0.19195592995666105,
+    "se": 0.08266791286921973,
+    "t": 2.3220125353876355,
+    "verdict": "indeterminate"
+   }
+  },
+  "elapsed_s": 524
+ },
+ "note": "RULE-RQ20261202-W1W3-LONG-TREND-GATE: muted {'W1_own_symbol': {'base_longs': 3643, 'muted_base_longs': 1849, 'base_decisions': 12148}, 'W3_btc_168': {'base_longs': 3643, 'muted_base_longs': 1989, 'base_decisions': 12148}}; W1_own_symbol: delta 0.007944712386193126, t 0.39933333556913553, n_kept 10653, indeterminate; W3_btc_168: delta 0.017095001754086587, t 0.8300435387167046, n_kept 10482, indeterminate; chosen None: INDETERMINATE",
+ "population": "served ml-decision-entry-v1 decisions 2025-10-01..2026-10-31, 60-perp universe, ungated vs long-gated (own-symbol ret_72 / BTC ret_168)"
+}
