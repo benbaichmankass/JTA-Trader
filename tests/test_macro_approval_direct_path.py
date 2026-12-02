@@ -269,7 +269,10 @@ def test_ops_macro_approval_without_a_quote_waits_and_with_one_queues(tmp_path):
     assert job["state"] == ops.QUEUED and job["authority"] == "operator_quote"
 
 
-def test_run_macro_approval_reaches_decide_as_manager(tmp_path):
+def test_run_macro_approval_reaches_decide_as_manager(tmp_path, monkeypatch):
+    # run_macro_approval -> decide() reads the wall clock; pin it to NOW so the fixture ask (expires 2026-12-02T21:00Z)
+    # does not go stale with the calendar (red on main from 2026-12-02 21:00Z).
+    monkeypatch.setattr(ta, "_now", lambda: NOW)
     res, _ = _offer(tmp_path, brief=_brief(trades=[_trade("USO", "etf"), _trade("BTCUSDT")]), i=1)
     job = {"job_id": "OPS-x", "params": {"ask": "DMB-20261129T2100Z/T2", "choice": "approve", "channel": "email"},
            "operator_quote": "Approve T2 please"}
