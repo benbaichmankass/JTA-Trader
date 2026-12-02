@@ -170,3 +170,67 @@ def test_stale_flag_pings_once(sandbox, tmp_path, monkeypatch):
     M.run_ml_entry_live_monitor(rows=[], force=True)
     assert len([m for m in sent if "freshness" in m]) == 1   # once per cooldown
     assert M._load_state()["__model_freshness__"]["read_state"] == "measured"
+
+
+# ── frozen by decision (PI-20261202-LPRIMARY-0005, operator alert rule 2026-12-02) ─────────────────────────────────
+
+def _served_root(tmp_path, *, frozen, refit_bar=None):
+    import json
+    root = tmp_path / "served"
+    (root / "ml_decision_entry_v1").mkdir(parents=True)
+    (root / "ml_decision_entry_v1" / "model.json").write_text(
+        json.dumps({"model_id": "ml-decision-entry-v1", "train_end_exclusive": "2025-09-22 19:00:00+00:00"}))
+    ptr = {"artifact_dir": "ml_decision_entry_v1", "note": "pinned"}
+    if frozen:
+        ptr["frozen_by_decision"] = {"date": "2026-11-25", "decision": "Keep live, revert model (Recommended)"}
+    (root / "ENTRY_SERVED.json").write_text(json.dumps(ptr))
+    if refit_bar is not None:
+        (root / "ml_decision_entry_v1r20261122").mkdir()
+        art = {"model_id": "ml-decision-entry-v1r20261122", "train_end_exclusive": "2026-10-30 19:00:00+00:00"}
+        if refit_bar:
+            art["promotion_bar"] = {"disjoint": True}
+        (root / "ml_decision_entry_v1r20261122" / "model.json").write_text(json.dumps(art))
+    return root
+
+
+def _point(monkeypatch, root):
+    monkeypatch.setattr("src.runtime.ml_entry_served.SERVED_ROOT", root)
+    monkeypatch.setattr("src.runtime.ml_entry_served.POINTER", root / "ENTRY_SERVED.json")
+
+
+def test_frozen_by_decision_is_record_only(sandbox, tmp_path, monkeypatch):
+    _point(monkeypatch, _served_root(tmp_path, frozen=True))
+    recorded = []
+    monkeypatch.setattr("src.runtime.telegram_policy.record_suppressed",
+                        lambda kind, text, **kw: recorded.append((kind, text, kw)) or True)
+    M.run_ml_entry_live_monitor(rows=[], force=True)
+    assert [m for m in sandbox if "freshness" in m] == []          # no Telegram
+    assert len(recorded) == 1 and recorded[0][2]["reason"] == "frozen_by_decision"
+    assert "Frozen by decision (2026-11-25)" in recorded[0][1]
+    st = M._load_state()["__model_freshness__"]
+    assert st["grade"] == "stale" and st["frozen_by_decision"]["date"] == "2026-11-25"   # the age is still reported
+
+
+def test_no_decision_note_still_warns(sandbox, tmp_path, monkeypatch):
+    _point(monkeypatch, _served_root(tmp_path, frozen=False))
+    M.run_ml_entry_live_monitor(rows=[], force=True)
+    assert len([m for m in sandbox if "freshness" in m]) == 1
+
+
+def test_a_refit_that_cleared_the_disjoint_bar_re_arms_the_warn(sandbox, tmp_path, monkeypatch):
+    _point(monkeypatch, _served_root(tmp_path, frozen=True, refit_bar=True))
+    M.run_ml_entry_live_monitor(rows=[], force=True)
+    assert len([m for m in sandbox if "freshness" in m]) == 1
+    # a newer refit WITHOUT the marker (the 2026-11-22 refit as it stands) does not re-arm
+    sandbox.clear()
+    _point(monkeypatch, _served_root(tmp_path / "b", frozen=True, refit_bar=False))
+    monkeypatch.setattr("src.runtime.telegram_policy.record_suppressed", lambda *a, **k: True)
+    M.run_ml_entry_live_monitor(rows=[], force=True)
+    assert [m for m in sandbox if "freshness" in m] == []
+
+
+def test_the_repo_pointer_records_the_11_25_decision_and_no_artifact_clears_the_bar():
+    from src.runtime import ml_entry_served as es
+    fd = es.frozen_by_decision()
+    assert fd and fd["date"] == "2026-11-25"
+    assert es.refit_clears_disjoint_bar("2025-09-22 19:00:00+00:00") is None
