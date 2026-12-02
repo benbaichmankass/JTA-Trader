@@ -1,0 +1,984 @@
+{
+ "request_id": "ML-FRONTIER-PREP-20261202",
+ "reviewed_at": "2026-12-02T19:30:00Z",
+ "reviewer": "session_01AFoLuKT52NfpDCeDEpWP9u",
+ "window_start": "2026-11-25T20:00:00Z",
+ "window_end": "2026-12-02T19:30:00Z",
+ "overall_assessment": "investigate",
+ "overall_assessment_reason": "no trainer registry entry for any served model (C1, 2nd week); C5 and C11 could not look",
+ "headline": "frozen ml_entry v1 lost 9.27 R over 35 real-money trades since the 11-25 revert; 18 of 36 closes were cut by the live trade review and 0 reached TP; this-week plan U1-U5 attacks the exit side and the regime term (operator 12-02: no demotion call)",
+ "scoreboard": {
+  "source": "GET /api/bot/performance window=7d|30d|all (~18:35Z)",
+  "unit": "R on declared signal-time risk",
+  "real_money": {
+   "7d": [
+    42,
+    -15.63
+   ],
+   "30d": [
+    111,
+    -25.82
+   ],
+   "all": [
+    584,
+    -182.0
+   ]
+  },
+  "mirror": {
+   "7d": [
+    44,
+    -15.31
+   ],
+   "30d": [
+    126,
+    18.37
+   ],
+   "all": [
+    281,
+    -18.76
+   ]
+  },
+  "paper": {
+   "7d": [
+    116,
+    -39.86
+   ],
+   "30d": [
+    489,
+    36.21
+   ],
+   "all": [
+    2170,
+    -118.28
+   ]
+  },
+  "ml_legs": {
+   "ml_entry_real": {
+    "7d": [
+     35,
+     -9.27
+    ],
+    "30d": [
+     93,
+     -20.17
+    ],
+    "all": [
+     94,
+     -19.11
+    ]
+   },
+   "ml_entry_eq_struct_real": {
+    "all": [
+     1,
+     -0.11
+    ]
+   },
+   "ml_entry_v2_paper": {
+    "30d": [
+     24,
+     -8.59
+    ]
+   },
+   "ml_entry_eq_paper": {
+    "30d": [
+     6,
+     -4.77
+    ]
+   }
+  }
+ },
+ "prior_calls_scorecard": {
+  "graded": [
+   {
+    "id": "ML-20261125-1",
+    "grade": "miss",
+    "evidence": "RQ-20261119-b9d0-02 indeterminate (46 fresh decisions < 60); re-read RQ-20261130-b9d3-01 queued",
+    "action_happened": true
+   },
+   {
+    "id": "ML-20261125-2",
+    "grade": "hit",
+    "evidence": "/performance?window=all real-money ml_entry totalR -19.11 n94",
+    "action_happened": null
+   },
+   {
+    "id": "ML-20261125-3",
+    "grade": "hit",
+    "evidence": "live_decay_cusum pass S4.45 peak7.24 h8.02 n95",
+    "action_happened": null
+   },
+   {
+    "id": "ML-20261125-4",
+    "grade": "miss",
+    "evidence": "/shadow/drift ks 0.186 psi 0.033 moderate ref3321 cur707",
+    "action_happened": null
+   },
+   {
+    "id": "ML-20261125-5",
+    "grade": "miss",
+    "evidence": "D8 13 units ran; D7 ml-entry-tp-revision 0 queued (RQ-20261112-0f87-03 overdue)",
+    "action_happened": false
+   },
+   {
+    "id": "ML-20261125-6",
+    "grade": "miss",
+    "evidence": "promotion-rule-grade-window-2026-11-25.md s2c: leg keeps its record; served refit had no disjoint number; operator \"Keep live, revert model\" (#28890)",
+    "action_happened": true
+   }
+  ],
+  "counts": {
+   "hit": 2,
+   "miss": 4,
+   "unresolved": 0,
+   "void": 0
+  },
+  "brier": 0.262,
+  "brier_state": "INDETERMINATE (<10 resolved)"
+ },
+ "checks": {
+  "C1": {
+   "state": "finding",
+   "summary": "cycle 12-02 01:46Z trained 24 skipped 1 failed 0 rc0; 0 OOM red flags; stage-guard demote [] hold 100/100; gate-check no registry entry for all 9 served models (2nd week); disk 77%",
+   "source": "issue #30960"
+  },
+  "C2": {
+   "state": "finding",
+   "summary": "--plumbing rc1 131 flags (114 UNPLANNED, 11 CLOSED-OPEN, 5 STALE, 1 OPEN-DONE) -> 115 after 16 resolved; staleness 0/25; stages 3/16/80/1 vs plan 3/21/72/1; ADVISORY-SILENT Labrador-3 exit-head-pullback-2h-v1 last 11-30T22:00Z (untracked)"
+  },
+  "C3": {
+   "state": "ok",
+   "summary": "ml_order_changers: 10 feed rows / 9 ids with consumer; Labrador-3/4 NO POWER RECORD; ML changes 14/94 rostered account-legs, 4/16 real-money"
+  },
+  "C4": {
+   "state": "finding",
+   "summary": "desk H1 15 -> H2 0; live_review H1 35 H2 43 H3 could_not_look; H5 198 H6 0 H7 6* (3 real/prop)"
+  },
+  "C5": {
+   "state": "could_not_look",
+   "summary": "no registry entries for served models; row ML-LIVE-PARITY-ML-LEGS queued"
+  },
+  "C6": {
+   "state": "finding",
+   "summary": "exit-now heads pass on disjoint sets (a4c1-01 +0.049 5/5 folds; f4d8-01 +0.052; 7d3a-01/03); D3 learner swaps fail (fc31-01, e7a2-01, c7d1/d7a1, a1e0-02)"
+  },
+  "C7": {
+   "state": "watch",
+   "summary": "(a) plan-only scan 0 drifted / 19 rows; BTC fc-pcv-v2 KS 0.186 PSI 0.033 moderate; (b) CUSUM ml_entry no trip S4.45 peak7.24 h8.02 n95; eq_struct n1 indeterminate"
+  },
+  "C8": {
+   "state": "finding",
+   "summary": "CONCENTRATION gbdt 14/19 open items (74%); manifests 79/109; 9 served UNMAPPED"
+  },
+  "C9": {
+   "state": "ok",
+   "summary": "123 ML-tagged results since 11-25T20Z: fail 60, indet 27, pass 28, n/a 7, no_action 1; ml-entry subject 24 results 0 pass"
+  },
+  "C10": {
+   "state": "finding",
+   "summary": "dsr_probation: ml_entry / ml_entry_eq_struct not_computed; 8/12 production legs on probation"
+  },
+  "C11": {
+   "state": "could_not_look",
+   "summary": "vm-diag batch rejected at validation (auto-appended footer parsed as a path), run 46939832733; chased once"
+  },
+  "live_vs_backtest": {
+   "state": "finding",
+   "summary": "ml_entry BELOW_BACKTEST realMoney n91 -20.36R band p5 -14.34 p50 +3.14 pct 1.3 (cut 2026-11-03T20:44Z); mirror pct 1.2; eq_struct INSUFFICIENT_N"
+  }
+ },
+ "weekly_progress_lines": {
+  "data_coverage": "could_not_look (2nd week; no instrument)",
+  "features_in_use": "could_not_look (2nd week)",
+  "retrain_freshness": "served frozen ml_decision_entry_v1 deliberately not retrained (operator 11-25 revert); INFERRED from ml/served/ENTRY_SERVED.json",
+  "live_vs_heldout": "frozen v1 live -0.265 R/decision n35 (7d, 5 symbols) vs held-out +0.0371 n907"
+ },
+ "analysis": {
+  "questions": [
+   {
+    "q": "Q1 ml_entry why it loses / this-week plan",
+    "hypotheses": [
+     "noise",
+     "regime (cd01-01: regime -0.200)",
+     "fidelity via desk closes (18/36 live_review_close, 0 TP)"
+    ],
+    "eliminated": [
+     "cost as driver (cd01-01 COST-NOT-DRIVER)"
+    ],
+    "test": "U1-U5"
+   },
+   {
+    "q": "Q2 why D3 levers fail",
+    "hypotheses": [
+     "learner",
+     "features",
+     "no edge at this horizon/cost",
+     "underpowered"
+    ],
+    "eliminated": [
+     "learner (4 families tied/lost)"
+    ],
+    "test": "none queued; P-7 re-points capacity"
+   },
+   {
+    "q": "Q3 exit-now heads pass on disjoint data",
+    "hypotheses": [
+     "real edge on twins transfers to money legs",
+     "twin-corpus artifact"
+    ],
+    "eliminated": [],
+    "test": "P-4 Stage-0 question"
+   },
+   {
+    "q": "Q4 NT8 futures ML entry inputs",
+    "hypotheses": [],
+    "eliminated": [],
+    "test": "note on ML-ENTRY-NT8-FUTURES (P-5)"
+   },
+   {
+    "q": "Q5 concentration/frontier",
+    "hypotheses": [],
+    "eliminated": [],
+    "test": "P-6 TiRex-2"
+   }
+  ],
+  "surprises": [
+   "cb1a-01 reads +0.10 R/trade held over 113 ml_entry packages vs journal -0.2 R/trade (population/R-basis mismatch, unexplained)",
+   "live API degraded ~18:15-19:00Z (shadow/drift 500, trade-series 502, work store 502)"
+  ]
+ },
+ "calls": [
+  {
+   "id": "ML-20261202-1",
+   "call": "ml_entry real-money lifetime sum R < 0 at the 12-09 read",
+   "p": 0.8,
+   "tier": 1,
+   "check": {
+    "command": "GET /api/bot/performance?window=all perStrategy ml_entry totalR (real-money block)",
+    "rule": "hit if < 0",
+    "resolves_when": "2026-12-09 ml-review"
+   },
+   "ending": "no action, because: tracks Q1"
+  },
+  {
+   "id": "ML-20261202-2",
+   "call": "live_decay_cusum ml_entry trips by 12-09",
+   "p": 0.35,
+   "tier": 1,
+   "check": {
+    "command": "python3 scripts/research/live_decay_cusum.py --leg ml_entry --out <dir>",
+    "rule": "hit if verdict != pass",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "a trip is an iteration input (U3 moves to the top), not a demotion proposal (operator 12-02 ~18:35Z)"
+  },
+  {
+   "id": "ML-20261202-3",
+   "call": "U4: pivot=5;sl_only trail loses R vs fixed SL on frozen-v1 crypto decisions",
+   "p": 0.4,
+   "tier": 1,
+   "check": {
+    "command": "U4 result record",
+    "rule": "hit if trail - fixed < 0 net of cost",
+    "resolves_when": "void if not graded by 2026-12-09"
+   },
+   "ending": "P-1 U4 (ML-PRIMARY authors)"
+  },
+  {
+   "id": "ML-20261202-4",
+   "call": "RQ-20261130-b9d3-01 fresh-window re-read reads PASS",
+   "p": 0.15,
+   "tier": 1,
+   "check": {
+    "command": "research/results/RQ-20261130-b9d3-01/*.jsonl verdict",
+    "rule": "hit if pass",
+    "resolves_when": "on grade"
+   },
+   "ending": "no action, because: unit already queued"
+  },
+  {
+   "id": "ML-20261202-5",
+   "call": "No D3 crypto (subject ml-entry) result graded 12-02..12-09 passes",
+   "p": 0.8,
+   "tier": 1,
+   "check": {
+    "command": "C9 filter iteration.subject == ml-entry, generated_at in window",
+    "rule": "hit if 0 pass",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "P-7"
+  },
+  {
+   "id": "ML-20261202-6",
+   "call": "BTC fc-pcv-v2 /shadow/drift KS < 0.20 on 12-09",
+   "p": 0.65,
+   "tier": 1,
+   "check": {
+    "command": "GET /api/bot/shadow/drift?model_id=btc-regime-15m-lgbm-fc-pcv-v2",
+    "rule": "hit if ks < 0.20",
+    "resolves_when": "2026-12-09"
+   },
+   "ending": "P-8"
+  }
+ ],
+ "trainer_findings": [
+  "gate-check: no registry entry for 9 served ids",
+  "list-models printed JSON not table"
+ ],
+ "model_status": [
+  {
+   "model_id": "ml-decision-entry-v1",
+   "slot": "D3"
+  },
+  {
+   "model_id": "ml-entry-eq-struct-ens5-v1",
+   "slot": "D3"
+  },
+  {
+   "model_id": "ml-entry-tp-revision-v1",
+   "slot": "D7"
+  },
+  {
+   "model_id": "overlay-td-v1",
+   "slot": "D4"
+  },
+  {
+   "model_id": "exit-head-donchian-1h-v1",
+   "slot": "D8"
+  },
+  {
+   "model_id": "exit-head-donchian-4h-neg25-v1",
+   "slot": "D8"
+  },
+  {
+   "model_id": "exit-head-pullback-2h-v1",
+   "slot": "D8"
+  },
+  {
+   "model_id": "ml-decision-entry-v2",
+   "slot": "D3"
+  },
+  {
+   "model_id": "ml-entry-eq-v1",
+   "slot": "D3"
+  }
+ ],
+ "model_status_summary": "110 feed rows; 9 ids with a consumer; remaining ~100 candidate/shadow regime heads, gbdt 79/109 manifests",
+ "promotion_recommendations": [
+  {
+   "model": "exit-now heads (Labrador-3/4)",
+   "recommendation": "decide Stage-0 status of twin-corpus passes; Tier-3 data-backed proposal if yes",
+   "row": "ML-EXITHEAD-VALUE",
+   "due_by": "2026-12-05"
+  }
+ ],
+ "experiments_proposed": [
+  {
+   "id": "P-1",
+   "track": "MODEL+TRADING",
+   "what": "ml_entry plan after overlap check with ML-PRIMARY: U4 trail vs fixed SL (new, first); U3 via W1/W3 PR #30978; U1 as ml_entry filter on RQ-20261112-c1a5-01 (c1a5-01 all-class close vs hold +0.361 R, desk helped); U5 taker-flow after ML-FS-STORE; U2 dropped (383f-02 graded -0.0029 se 0.0053 n 11240)",
+   "maps_to": "proposed units subject ml-entry; author ML-PRIMARY; runs 12-03/04/05/05/07",
+   "due_by": "2026-12-09"
+  },
+  {
+   "id": "P-2",
+   "track": "MODEL",
+   "what": "D7 TP revision paired unit vs original TP on frozen-v1 trades, net of cost",
+   "maps_to": "proposed unit subject ml-entry-tp-revision run 2026-12-05; row ML-ENTRY-TP-REVISION",
+   "due_by": "2026-12-06"
+  },
+  {
+   "id": "P-3",
+   "track": "MODEL",
+   "what": "served models have no trainer registry entry (2nd week)",
+   "maps_to": "row ML-REGISTRY-SERVED-MODELS-NO-STAGE",
+   "due_by": "2026-12-09"
+  },
+  {
+   "id": "P-4",
+   "track": "TRADING",
+   "what": "exit-now heads: do twin-corpus passes count as Stage-0 for ada_pullback_2h / trend_donchian_eth_4h; power records Labrador-3/4; track Labrador-3 silence",
+   "maps_to": "row ML-EXITHEAD-VALUE",
+   "due_by": "2026-12-05"
+  },
+  {
+   "id": "P-5",
+   "track": "MODEL",
+   "what": "NT8 ML entry design inputs (horizon/cost filter, frozen disjoint artifact, non-NT8 history + parity)",
+   "maps_to": "note on row ML-ENTRY-NT8-FUTURES (written)",
+   "due_by": "2026-12-04"
+  },
+  {
+   "id": "P-6",
+   "track": "MODEL",
+   "what": "TiRex-2 covariate forecasts as pullback exit-head features, >= 8 purged folds",
+   "maps_to": "proposed unit subject ml-exit-head-pullback-2h family ts_foundation_model run 2026-12-08",
+   "due_by": "2026-12-10"
+  },
+  {
+   "id": "P-7",
+   "track": "MODEL",
+   "what": "point this week ml_entry capacity at exit side + regime term (U1-U4), not further entry learner/feature variants",
+   "maps_to": "row ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 (manager, Thursday planning)",
+   "due_by": "2026-12-03"
+  },
+  {
+   "id": "P-8",
+   "track": "MODEL",
+   "what": "close DRIFT-REMEDIATE-btc-regime-15m-lgbm-fc-pcv-v2 and PI-20261111-TX7TX2ZN-0002",
+   "maps_to": "row DRIFT-REMEDIATE-btc-regime-15m-lgbm-fc-pcv-v2",
+   "due_by": "2026-12-04"
+  },
+  {
+   "id": "P-9",
+   "track": "MODEL",
+   "what": "vm-diag body parser skips footer lines; re-owner 5 unowned PI items",
+   "maps_to": "new row proposed VM-DIAG-BODY-FOOTER (L-OPS); WEEKLY-PLANNING re-route",
+   "due_by": "2026-12-05"
+  },
+  {
+   "id": "P-10",
+   "track": "MODEL",
+   "what": "fold or kill 114 UNPLANNED ML rows by one rule",
+   "maps_to": "row ML-PROGRAMME-CONSOLIDATION",
+   "due_by": "2026-12-09"
+  },
+  {
+   "id": "P-11",
+   "track": "MODEL",
+   "what": "instrument for weekly progress lines 1-2",
+   "maps_to": "row ML-WEEKLY-REVIEW-LINES",
+   "due_by": "2026-12-09"
+  }
+ ],
+ "next_by_value_per_cost": [
+  "P-1",
+  "P-4",
+  "P-2",
+  "P-3",
+  "P-6"
+ ],
+ "backlog_drain": [
+  {
+   "id": "BL-20260813-E1E2-LIVE-ARM-NO-MINIMUM-N",
+   "state_at_start": "routed",
+   "owner_row": "ML-EXITHEAD-VALUE",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-EXITHEAD-VALUE landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "BL-20260911-THE-DRIFT-GATE-READS-ONE-UNROTATED-FILE-SO-ITS-30-DAY-REFERENCE-WINDOW-COVERS-28-DAYS-AND-71-PERCENT-OF-THE-FLEET-IS-BLOCKED-ON-AN-UNTRUSTWORTHY-VERDICT",
+   "state_at_start": "routed",
+   "owner_row": "ML-DRIFT-COVERED-SPAN",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-DRIFT-COVERED-SPAN queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "MB-20260712-SHADOW-LOG-HISTORY",
+   "state_at_start": "routed",
+   "owner_row": "SA-DATA",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner SA-DATA landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "MB-20260719-PROMOREADY-OOSEDGE-OOM",
+   "state_at_start": "routed",
+   "owner_row": "WEEKLY-PLANNING",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner WEEKLY-PLANNING queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20260929-UAOAYGBB-0001",
+   "state_at_start": "routed",
+   "owner_row": "WEEKLY-PLANNING",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner WEEKLY-PLANNING queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261004-AHCVAAF5-0002",
+   "state_at_start": "routed",
+   "owner_row": "WEEKLY-PLANNING",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner WEEKLY-PLANNING queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261013-CAZHXZNE-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-DATA-OFF-TRAINER",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-DATA-OFF-TRAINER landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261015-SBAQDDVQ-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-DATA-OFF-TRAINER",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-DATA-OFF-TRAINER landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261028-GNVUF1ES-0001",
+   "state_at_start": "routed",
+   "owner_row": "WEEKLY-PLANNING",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner WEEKLY-PLANNING queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261028-GNVUF1ES-0002",
+   "state_at_start": "routed",
+   "owner_row": "ML-PROGRAMME-PLAN",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PROGRAMME-PLAN landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261029-MLP1-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-P1-COSTNET-REBUILD",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-P1-COSTNET-REBUILD landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261029-Q17QWHDZ-0002",
+   "state_at_start": "routed",
+   "owner_row": "ML-SERVE-SETUP-FEATURES",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-SERVE-SETUP-FEATURES landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261029-XME2GXW7-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-LINE-S6-CUSUM-RETRAIN",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-LINE-S6-CUSUM-RETRAIN queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261029-XME2GXW7-0003",
+   "state_at_start": "routed",
+   "owner_row": "ML-LINE-S3-GATE",
+   "owner_state": "in_flight",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-LINE-S3-GATE in_flight; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261030-0261030B-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-LINE-S3-GATE",
+   "owner_state": "in_flight",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-LINE-S3-GATE in_flight; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261031-TD4QC5GP-0005",
+   "state_at_start": "routed",
+   "owner_row": "ML-PROP-ITERATE",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PROP-ITERATE queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261102-LRP-A66D9AD4",
+   "state_at_start": "routed",
+   "owner_row": "ML-LIVE-PARITY-ML-LEGS",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-LIVE-PARITY-ML-LEGS queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261104-DGUBH8UA-0001",
+   "state_at_start": "routed",
+   "owner_row": "WEEKLY-PLANNING",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner WEEKLY-PLANNING queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261104-DGUBH8UA-0002",
+   "state_at_start": "routed",
+   "owner_row": "WEEKLY-PLANNING",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner WEEKLY-PLANNING queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261104-DGUBH8UA-0003",
+   "state_at_start": "routed",
+   "owner_row": "ML-PROGRAMME-PLAN",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PROGRAMME-PLAN landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261104-ELSFP54S-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-ENTRY-ALL-ACCOUNTS",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-ENTRY-ALL-ACCOUNTS landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261105-GEXSLEAK-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-DECISION-MODELS",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-DECISION-MODELS queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261105-WSKQN47K-0002",
+   "state_at_start": "routed",
+   "owner_row": "ML-ENTRY-ALPACA-BAR-PARITY",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-ENTRY-ALPACA-BAR-PARITY landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261106-5A1BGFHC-0005",
+   "state_at_start": "routed",
+   "owner_row": "ML-EQ-ENTRY-TIMING",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-EQ-ENTRY-TIMING landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261106-UE1PFQZX-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-TIMEFRAME",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-TIMEFRAME queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261109-LRP-A038E248",
+   "state_at_start": "routed",
+   "owner_row": "ML-LIVE-PARITY-ML-LEGS",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-LIVE-PARITY-ML-LEGS queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261110-LRP-A038E248",
+   "state_at_start": "routed",
+   "owner_row": "ML-LIVE-PARITY-ML-LEGS",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-LIVE-PARITY-ML-LEGS queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261111-LRP-A038E248",
+   "state_at_start": "routed",
+   "owner_row": "ML-LIVE-PARITY-ML-LEGS",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-LIVE-PARITY-ML-LEGS queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261111-TX7TX2ZN-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-ENTRY-EQ-STRUCT-LIVE",
+   "owner_state": "landed_unproven",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-ENTRY-EQ-STRUCT-LIVE landed_unproven; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261111-TX7TX2ZN-0002",
+   "state_at_start": "routed",
+   "owner_row": "DRIFT-REMEDIATE",
+   "owner_state": null,
+   "disposition": "kept_open_reroute",
+   "revalidation": "owner DRIFT-REMEDIATE is None; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261111-TX7TX2ZN-0003",
+   "state_at_start": "routed",
+   "owner_row": "PERF-API-SINCE-IGNORED",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner PERF-API-SINCE-IGNORED queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261111-TX7TX2ZN-0004",
+   "state_at_start": "routed",
+   "owner_row": "WEEKLY-PLANNING",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner WEEKLY-PLANNING queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261112-GERETIRE-0001",
+   "state_at_start": "routed",
+   "owner_row": "MLP-D2-COLLIE-5A",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner MLP-D2-COLLIE-5A queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261112-LRP-A038E248",
+   "state_at_start": "routed",
+   "owner_row": "ML-LIVE-PARITY-ML-LEGS",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-LIVE-PARITY-ML-LEGS queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261113-B38CQPVI-0003",
+   "state_at_start": "routed",
+   "owner_row": "ML-LIVE-PARITY-ML-LEGS",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-LIVE-PARITY-ML-LEGS queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261114-LRP-A038E248",
+   "state_at_start": "routed",
+   "owner_row": "ML-EQ-NOPKG-AUDIT",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-EQ-NOPKG-AUDIT queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261115-LRP-A038E248",
+   "state_at_start": "routed",
+   "owner_row": "ML-EQ-NOPKG-AUDIT",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-EQ-NOPKG-AUDIT queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261117-ZFRREVN5-0001",
+   "state_at_start": "routed",
+   "owner_row": "QUEUE-FILL-STANDING-W48",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner QUEUE-FILL-STANDING-W48 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261117-ZFRREVN5-0003",
+   "state_at_start": "routed",
+   "owner_row": "QUEUE-FILL-STANDING-W48",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner QUEUE-FILL-STANDING-W48 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261117-ZFRREVN5-0004",
+   "state_at_start": "routed",
+   "owner_row": "WEEKLY-PLANNING",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner WEEKLY-PLANNING queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261117-ZFRREVN5-0005",
+   "state_at_start": "routed",
+   "owner_row": "QUEUE-FILL-STANDING-W48",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner QUEUE-FILL-STANDING-W48 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261117-ZZUFKM1F-0002",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-6",
+   "owner_state": null,
+   "disposition": "kept_open_reroute",
+   "revalidation": "owner ML-PRIMARY-6 is None; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261118-EUWZZMDP-0001",
+   "state_at_start": "routed",
+   "owner_row": null,
+   "owner_state": null,
+   "disposition": "kept_open_reroute",
+   "revalidation": "no owner row named (routed_to empty or generic); re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261118-EUWZZMDP-0002",
+   "state_at_start": "routed",
+   "owner_row": null,
+   "owner_state": null,
+   "disposition": "kept_open_reroute",
+   "revalidation": "no owner row named (routed_to empty or generic); re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261118-EUWZZMDP-0003",
+   "state_at_start": "routed",
+   "owner_row": null,
+   "owner_state": null,
+   "disposition": "kept_open_reroute",
+   "revalidation": "no owner row named (routed_to empty or generic); re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261118-EUWZZMDP-0004",
+   "state_at_start": "routed",
+   "owner_row": null,
+   "owner_state": null,
+   "disposition": "kept_open_reroute",
+   "revalidation": "no owner row named (routed_to empty or generic); re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261121-MGR20A-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261121-RIMARY17-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261121-UGKSAUWU-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261121-VYDRSBNP-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261122-C8ZPUM9L-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261122-C8ZPUM9L-0002",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261122-CRWK64UZ-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261122-HOPS0847-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261122-HOPS1447-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261122-HOPS1447-0002",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261124-LDATAEND-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261124-MESVL20C-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261124-SKIPHRS-0001",
+   "state_at_start": "routed",
+   "owner_row": "ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PRIMARY-NEXT-UNIT-CANDIDATES-1129 queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261126-LRP-42C86BE0",
+   "state_at_start": "routed",
+   "owner_row": "ML-EQ-NOPKG-AUDIT",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-EQ-NOPKG-AUDIT queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261126-LRP-6053C3F7",
+   "state_at_start": "routed",
+   "owner_row": "ML-PARITY-COVERAGE",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-PARITY-COVERAGE queued; re-validated 2026-12-02"
+  },
+  {
+   "id": "PI-20261128-LRP-096F5A0F",
+   "state_at_start": "routed",
+   "owner_row": "ML-EQ-NOPKG-AUDIT",
+   "owner_state": "queued",
+   "disposition": "kept_open",
+   "revalidation": "owner ML-EQ-NOPKG-AUDIT queued; re-validated 2026-12-02"
+  }
+ ],
+ "backlog_coverage": {
+  "open_at_start": 62,
+  "triaged": 62,
+  "resolved": 0,
+  "fixed_now": 0,
+  "closed_stale": 0,
+  "kept_open": 56,
+  "owner_gone_reroute": 6,
+  "count_untriaged": 0,
+  "store_writes": 0
+ },
+ "anomalies": [
+  "Labrador-3 ADVISORY-SILENT since 11-30T22:00Z",
+  "vm-diag relay rejects batch bodies with appended footer",
+  "live API degraded ~18:15-19:00Z"
+ ],
+ "recommended_action": "U4 first (ML-PRIMARY authors), then regime gate via #30978; keep ml_entry live and iterating (operator 12-02)",
+ "operator_attention_required": false,
+ "claude_channel_ping": "/ml-review - ML changes 14/94 legs (real-money 4); chain: desk H1->H2; 11 proposals; calls hit/miss 2/4; trainer=ok (no served registry entries).",
+ "sources": [
+  "comms/ml-plan/20261202T1930Z-ML-FRONTIER-PREP.json",
+  "docs/reviews/2026-12-02-weekly-walkthrough.md",
+  "docs/research/frontier-scan-2026-12-02.md",
+  "docs/research/practice-review-2026-12-02.md",
+  "https://github.com/benbaichmankass/JTA-Trader/issues/30960"
+ ]
+}
