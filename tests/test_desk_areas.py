@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from src.runtime import desk_event_trigger as det
 from scripts.ops import desk_intake as di
+from src.runtime import desk_event_trigger as det
 
 cdr = di.cdr
 ROOT = Path(__file__).resolve().parents[1]
@@ -244,7 +244,8 @@ def test_a_firing_while_every_market_is_closed_waits_and_wakes_at_the_open(tmp_p
     t["management"] = {"watch_for": [{"signal": "daily close below 735", "check": {"kind": "close_below", "level": 735.0}}]}
     spy_brief["info_cutoff_at"] = "2026-12-03T13:00:00Z"
     bar = int(datetime(2026, 12, 3, 5, 0, tzinfo=timezone.utc).timestamp())  # closes 21:15Z Thursday
-    bars = lambda syms, tf, n: {s: ([_day(bar, 730.0)] if tf == "1d" else []) for s in syms}  # noqa: E731
+    def bars(syms, tf, n):
+        return {s: ([_day(bar, 730.0)] if tf == "1d" else []) for s in syms}
     only = {"macro_followthrough": copy.deepcopy(AREAS["macro_followthrough"])}
     after_close = datetime(2026, 12, 3, 21, 20, tzinfo=timezone.utc)
     res, calls, _, labels = _areas(tmp_path, after_close, briefs=[spy_brief], areas=only, bars=bars)
@@ -275,7 +276,7 @@ def test_an_area_detector_failure_is_named_and_one_area_never_stops_the_next(tmp
         raise RuntimeError("x")
     res = det.run_areas(areas={"macro_followthrough": copy.deepcopy(AREAS["macro_followthrough"]),
                                "us_etf": copy.deepcopy(AREAS["us_etf"])},
-                        now_fn=lambda: WED, logs=tmp_path, receipt=tmp_path / "r.json", events_fn=lambda: [],
+                        now_fn=lambda: WED, logs=tmp_path, receipt=tmp_path / "r.json", events_fn=list,
                         briefs_fn=boom, bars_fn=lambda s, tf, n: {x: [] for x in s}, auth_fn=lambda: None,
                         fetch=lambda u, a: (404, None), calendar_fn=None)
     assert "macro_briefs: RuntimeError" in res["areas"]["macro_followthrough"]["unread"]
@@ -311,8 +312,9 @@ def test_position_items_fire_only_on_an_open_symbol_and_an_unread_book_never_sil
     h = int(datetime(2026, 12, 2, 21, 0, tzinfo=timezone.utc).timestamp())
     intra = {"ETHUSDT": [{"time": h, "open": 1650, "high": 1655, "low": 1590.0, "close": 1610}]}
     now = datetime(2026, 12, 2, 22, 1, tzinfo=timezone.utc)
-    run = lambda book: det.detect_brief_conditions("macro_followthrough", _cfg("macro_followthrough"), now, [BRIEF],  # noqa: E731
-                                                   {"ETHUSDT": []}, intra, "1h", book)[0]
+    def run(book):
+        return det.detect_brief_conditions("macro_followthrough", _cfg("macro_followthrough"), now, [BRIEF],
+                                           {"ETHUSDT": []}, intra, "1h", book)[0]
     assert run(set()) == []                       # the book was read and nothing is open on ETH: a trail has nothing to act on
     assert len(run({"ETHUSDT"})) == 1             # open: the tighten_if fires
     assert len(run(None)) == 1                    # could not look: fire, never silence on doubt
