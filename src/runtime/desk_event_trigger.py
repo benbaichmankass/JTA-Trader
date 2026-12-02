@@ -27,6 +27,17 @@ One pass:
 6. RECEIPT: ``runtime_logs/desk_trigger_receipt.json`` (``/api/diag/log_file?name=desk_trigger_receipt``) with the
    cost line: wakes today x MEASURED $/wake, against the ``max_per_day`` ceiling.
 
+DESK AREAS (row DESK-EXPANSION-BUILD; operator 2026-12-02 decision doc Q2-Q5): after the crypto pass, in the same thread,
+``run_areas`` runs each area of ``config/desk_areas.yaml`` (macro_followthrough, us_etf, commodities_energy) through the
+same ``run_once`` with the area's cfg, its own state dir ``runtime_logs/desk/areas/<area>/`` and the shared label log
+(each line names its ``area``). Areas add three area-level detectors: ``schedule`` (a local-time wake such as 30 min after
+the US open, the EIA report, a dated OPEC meeting), ``calendar_class`` (an economic-calendar release of named classes,
+``offset_min`` after it) and ``brief_condition`` (the macro brief's machine-checkable if-then conditions). An area firing
+carries ``symbols`` (the packet is built on all of them) and the area's ``brief`` travels in ``meta.trigger.detail``; the
+marker is the same ``desk-trigger-wake`` with ``area``. ``max_per_day: null`` = no daily cap (Q5: ~25/day is a measuring
+stick, reported on ``runtime_logs/desk_area_trigger_receipt.json``). A firing whose every market is closed waits for the
+open; a rate-limited area firing is retried, not dropped.
+
 NO HALTING: every failure is a label disposition and a receipt state; the next pass retries.
 Live VM only: ``kick()`` is a no-op unless this process is ``python -m src.main``.
 """
@@ -44,6 +55,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
+from zoneinfo import ZoneInfo
 
 from src.runtime import desk_packet_wake as dpw
 from src.runtime import live_review_wake_post as ltr_post
@@ -53,12 +65,20 @@ logger = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "config" / "desk_triggers.yaml"
+#: Desk AREAS (row DESK-EXPANSION-BUILD; operator 2026-12-02 decision doc Q2-Q4): one desk, several areas, each a symbol set +
+#: a timeframe + detectors + rate limits + a short brief that travels inside the packet. Run after the crypto pass, same thread.
+AREAS_CONFIG = ROOT / "config" / "desk_areas.yaml"
+MACRO_BRIEFS = ROOT / "comms" / "desk" / "macro"
+#: Area-level detectors (they fire for an AREA or a brief's symbol, not on one symbol's bar shape).
+AREA_KINDS = ("brief_condition", "calendar_class", "schedule")
+#: plan() reasons that only RATE-limit a firing (it is still worth a wake later); an area firing limited for one is retried.
+RETRYABLE = ("not_strongest", "cooldown", "hour_cap", "day_cap")
 TRIGGER_POINTER = "comms/desk/latest_trigger.json"
 MARKER_KIND = "desk-trigger-wake"
 MIN_INTERVAL_S = 120
 TF_S = {"1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600}
 #: Strength order when several fire in one pass: the one woken is the first in this list.
-KINDS = ("atr_burst", "momentum_burst", "liquidity_sweep", "level_break", "near_signal", "calendar")
+KINDS = AREA_KINDS + ("atr_burst", "momentum_burst", "liquidity_sweep", "level_break", "near_signal", "calendar")
 
 #: Per-stage wall time of the LAST build_packet call (one pass runs at a time under _LOCK). Measured so the
 #: could_not_build receipt says WHICH stage was slow, not only that one timed out (DESK-TRIGGER-SCAN-TIMEOUT).
@@ -195,6 +215,227 @@ def detect_book(symbol: str, hourly_packet: Optional[dict], cfg: Dict[str, Any],
     return out
 
 
+# --------------------------------------------------------------------------- pure: desk AREA detectors (DESK-EXPANSION-BUILD)
+
+def _utc_iso(t: datetime) -> str:
+    return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+
+
+def area_label(area: str) -> str:
+    """The trigger's ``symbol`` for an AREA-wide firing (a session open, a release): the area name upper-cased, safe in a
+    packet id / file name. The packet itself carries every symbol of the area (``symbols``)."""
+    return str(area).upper()
+
+
+def _area_fire(area: str, cfg: Dict[str, Any], kind: str, ev: str, detail: Dict[str, Any],
+               symbols: Optional[List[str]] = None) -> Dict[str, Any]:
+    syms = [str(s) for s in (symbols if symbols is not None else cfg.get("symbols") or [])]
+    return {"kind": kind, "symbol": area_label(area), "symbols": syms, "bar": ev, "key": f"{area}|{kind}|{ev}",
+            "detail": dict(detail)}
+
+
+def _events_on_local_day(events: List[dict], loc: datetime, before: datetime) -> List[dict]:
+    """Calendar events on the same LOCAL day as ``loc`` that are already out at ``before`` (for a session-open wake:
+    what printed before the bell)."""
+    out = []
+    for ev in events or []:
+        at = _parse(ev.get("time"))
+        if at is None or at > before or at.astimezone(loc.tzinfo).date() != loc.date():
+            continue
+        out.append({"class": ev.get("class"), "time": ev.get("time"), "impact": ev.get("impact")})
+    return out
+
+
+def detect_schedule(area: str, cfg: Dict[str, Any], now: datetime, events: List[dict]) -> List[Dict[str, Any]]:
+    """``schedule`` detector. ``entries``: recurring local-time wakes {name, at "HH:MM", tz, weekdays [0=Mon..6],
+    window_min, note, list_today_events}; ``dated``: one-off wakes {name, time (UTC ISO), offset_min, window_min, note}
+    (an OPEC meeting, a scheduled speech). Fires once per occurrence (the key carries the UTC time), inside
+    [at, at + window_min]. Pure given ``events`` (the economic calendar's ``events`` list)."""
+    blk = (cfg.get("detectors") or {}).get("schedule")
+    if not isinstance(blk, dict):
+        return []
+    out: List[Dict[str, Any]] = []
+    for ent in blk.get("entries") or []:
+        try:
+            tz = ZoneInfo(str(ent.get("tz") or "America/New_York"))
+            hh, mm = (int(x) for x in str(ent["at"]).split(":"))
+        except Exception:  # noqa: BLE001 -- a malformed entry is skipped, never a stop of the pass
+            continue
+        loc = now.astimezone(tz)
+        if loc.weekday() not in [int(d) for d in (ent.get("weekdays") or [0, 1, 2, 3, 4])]:
+            continue
+        at = loc.replace(hour=hh, minute=mm, second=0, microsecond=0)
+        if not timedelta(0) <= loc - at <= timedelta(minutes=float(ent.get("window_min", 20))):
+            continue
+        detail: Dict[str, Any] = {"event": ent.get("name"), "at": _utc_iso(at)}
+        if ent.get("note"):
+            detail["note"] = ent["note"]
+        if ent.get("list_today_events"):
+            detail["today_events"] = _events_on_local_day(events, loc, now)
+        out.append(_area_fire(area, cfg, "schedule", f"{ent.get('name')}@{_utc_iso(at)}", detail))
+    for ent in blk.get("dated") or []:
+        t0 = _parse(ent.get("time"))
+        if t0 is None:
+            continue
+        at = t0 + timedelta(minutes=float(ent.get("offset_min", 0)))
+        if not timedelta(0) <= now - at <= timedelta(minutes=float(ent.get("window_min", 20))):
+            continue
+        detail = {"event": ent.get("name"), "event_time": _utc_iso(t0), "at": _utc_iso(at)}
+        if ent.get("note"):
+            detail["note"] = ent["note"]
+        out.append(_area_fire(area, cfg, "schedule", f"{ent.get('name')}@{_utc_iso(t0)}", detail))
+    return out
+
+
+def detect_calendar_class(area: str, cfg: Dict[str, Any], now: datetime, events: List[dict]) -> List[Dict[str, Any]]:
+    """``calendar_class`` detector: an economic-calendar release of one of ``classes`` (config/economic_calendar.yaml
+    ``events``, refreshed daily by econ-calendar-produce) fires the area ``offset_min`` after it (negative = before),
+    inside ``window_min``. Unlike the per-symbol ``calendar`` detector it does not need ``symbol_event_classes``. Pure."""
+    blk = (cfg.get("detectors") or {}).get("calendar_class")
+    if not isinstance(blk, dict):
+        return []
+    classes = {str(c).lower() for c in blk.get("classes") or []}
+    off, win = float(blk.get("offset_min", 5)), float(blk.get("window_min", 20))
+    min_impact = float(blk.get("min_impact", 0.0))
+    out: List[Dict[str, Any]] = []
+    for ev in events or []:
+        cls, t0 = str(ev.get("class", "")).lower(), _parse(ev.get("time"))
+        if cls not in classes or t0 is None or (_f(ev.get("impact")) or 0.0) < min_impact:
+            continue
+        at = t0 + timedelta(minutes=off)
+        if timedelta(0) <= now - at <= timedelta(minutes=win):
+            out.append(_area_fire(area, cfg, "calendar_class", f"{cls}@{_utc_iso(t0)}",
+                                  {"event": cls, "event_time": _utc_iso(t0), "impact": ev.get("impact"),
+                                   "offset_min": off}))
+    return out
+
+
+def load_briefs(d: Path = MACRO_BRIEFS) -> List[dict]:
+    """The macro desk's daily briefs (``desk_macro_brief/1``) on the VM's tree (git-sync pulls main every ~5 min); a brief
+    another brief supersedes is dropped (same rule as scripts/ops/desk_macro_outcomes.py::_briefs)."""
+    out = []
+    for p in sorted(d.glob("*.json")):
+        try:
+            b = json.loads(p.read_text())
+        except (OSError, ValueError):
+            continue
+        if isinstance(b, dict) and b.get("schema") == "desk_macro_brief/1":
+            out.append(b)
+    sup = {b.get("supersedes") for b in out if b.get("supersedes")}
+    return [b for b in out if b.get("brief_id") not in sup]
+
+
+#: brief check kind -> (bar field, above?, which bars: "daily" closes / "intraday" extremes)
+CHECK_KINDS = {"close_above": ("close", True, "daily"), "close_below": ("close", False, "daily"),
+               "high_above": ("high", True, "intraday"), "low_below": ("low", False, "intraday")}
+MANAGEMENT_GROUPS = ("watch_for", "tighten_if", "exit_early_if")
+
+
+def daily_close_ts(symbol: str, bar_time: float) -> float:
+    """When a DAILY bar's close is final. Crypto / CME bars are stamped 00:00Z and close 24 h later; a US-equity daily bar
+    is stamped at local midnight and its close is the cash-session close (src.runtime.market_hours's table) + 15 min."""
+    try:
+        from src.runtime.market_hours import _FULL_DST_MONTHS, asset_class_for_symbol
+        cls = asset_class_for_symbol(symbol)
+    except Exception:  # noqa: BLE001
+        cls, _FULL_DST_MONTHS = "crypto", set()
+    if cls != "us_equity":
+        return float(bar_time) + 86400.0
+    d = datetime.fromtimestamp(float(bar_time) + 12 * 3600, timezone.utc)
+    close_h = 20 if d.month in _FULL_DST_MONTHS else 21
+    return d.replace(hour=close_h, minute=15, second=0, microsecond=0).timestamp()
+
+
+def detect_brief_conditions(area: str, cfg: Dict[str, Any], now: datetime, briefs: List[dict],
+                            daily: Dict[str, Optional[List[dict]]], intraday: Dict[str, Optional[List[dict]]],
+                            tf: str) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """MACRO FOLLOW-THROUGH (operator 2026-12-02 Q2(a)): every machine-checkable ``check`` in a live brief's trade
+    ``management`` (watch_for / tighten_if / exit_early_if) is evaluated on bars AFTER the brief's ``info_cutoff_at``:
+    ``close_*`` on daily bars whose close is final, ``high_above`` / ``low_below`` on closed ``tf`` bars. A condition fires
+    once (key = symbol + kind + level, so the same level restated by a later brief does not wake twice) and only while it
+    is FRESH (its bar closed within ``max_fire_age_h``): a condition met before this watcher looked is not news.
+    ``skip_bracket_levels`` drops an item whose level IS the trade's own stop or TP: the venue bracket acts on those.
+    Returns (firings, unread). Pure given its inputs."""
+    blk = (cfg.get("detectors") or {}).get("brief_condition")
+    if not isinstance(blk, dict):
+        return [], []
+    max_age = timedelta(days=float(blk.get("max_brief_age_days", 10)))
+    fresh = {"daily": timedelta(hours=float(blk.get("max_fire_age_h", 26))),
+             "intraday": timedelta(hours=float(blk.get("max_fire_age_h_intraday", 2)))}
+    groups = [g for g in (blk.get("groups") or MANAGEMENT_GROUPS) if g in MANAGEMENT_GROUPS]
+    skip_bracket = blk.get("skip_bracket_levels", True) is not False
+    sec = TF_S.get(tf, 3600)
+    out: List[Dict[str, Any]] = []
+    unread: List[str] = []
+    for b in briefs:
+        cut = _parse(b.get("info_cutoff_at"))
+        if cut is None or now - cut > max_age or cut > now:
+            continue
+        for ti, t in enumerate(b.get("trades") or []):
+            p = (t or {}).get("proposal") or {}
+            m = (t or {}).get("management")
+            sym = p.get("symbol")
+            if not sym or not isinstance(m, dict):
+                continue
+            bracket = {_f((p.get("stop") or {}).get("level")), _f((p.get("tp") or {}).get("level"))} - {None}
+            for g in groups:
+                for j, it in enumerate(m.get(g) or []):
+                    ck = it.get("check") if isinstance(it, dict) else None
+                    if not isinstance(ck, dict) or ck.get("kind") not in CHECK_KINDS or _f(ck.get("level")) is None:
+                        continue
+                    lvl = float(ck["level"])
+                    if skip_bracket and lvl in bracket:
+                        continue
+                    field, above, which = CHECK_KINDS[ck["kind"]]
+                    src = (daily if which == "daily" else intraday).get(sym)
+                    if src is None:
+                        tag = f"{sym}:{'1d' if which == 'daily' else tf}"
+                        if tag not in unread:
+                            unread.append(tag)
+                        continue
+                    if which == "daily":
+                        win = [(x, daily_close_ts(sym, x["time"])) for x in src]
+                        win = [(x, c) for x, c in win if cut.timestamp() < c <= now.timestamp()]
+                    else:
+                        win = [(x, x["time"] + sec) for x in src if x["time"] >= cut.timestamp() and x["time"] + sec <= now.timestamp()]
+                    hit = next(((x, c) for x, c in sorted(win, key=lambda y: y[1])
+                                if (_f(x.get(field)) or 0.0) and (float(x[field]) > lvl if above else float(x[field]) < lvl)), None)
+                    if hit is None:
+                        continue
+                    closed_at = datetime.fromtimestamp(hit[1], timezone.utc)
+                    if now - closed_at > fresh[which]:
+                        continue
+                    key = f"{sym}|brief_condition|{ck['kind']}|{lvl:g}"
+                    out.append({"kind": "brief_condition", "symbol": sym, "bar": _utc_iso(closed_at), "key": key,
+                                "detail": {"brief_id": b.get("brief_id"), "trade_index": ti, "group": g, "item_index": j,
+                                           "signal": it.get("signal"), "check": {"kind": ck["kind"], "level": lvl},
+                                           "observed": {field: float(hit[0][field]),
+                                                        "bar_time": _utc_iso(datetime.fromtimestamp(hit[0]["time"], timezone.utc)),
+                                                        "closed_at": _utc_iso(closed_at),
+                                                        "timeframe": "1d" if which == "daily" else tf},
+                                           "trade": {"side": p.get("side"), "timeframe": p.get("timeframe"),
+                                                     "entry": p.get("entry"), "stop": (p.get("stop") or {}).get("level"),
+                                                     "tp": (p.get("tp") or {}).get("level"), "horizon_bars": p.get("horizon_bars")},
+                                           "expected_path": m.get("expected_path"),
+                                           "thesis_invalidated_by": m.get("thesis_invalidated_by"),
+                                           "brief_info_cutoff_at": b.get("info_cutoff_at")}})
+    return out, unread
+
+
+def market_closed(f: Dict[str, Any], now: datetime) -> bool:
+    """True when EVERY symbol the firing would put in the packet has its market closed at ``now`` (the desk cannot enter
+    any of them: desk_write refuses a closed-market proposal). Unknown asset classes read open (market_hours)."""
+    try:
+        from src.runtime.market_hours import asset_class_for_symbol, is_market_open
+    except Exception:  # noqa: BLE001 -- could not look: never withhold a wake on doubt
+        return False
+    syms = f.get("symbols") or [f.get("symbol")]
+    try:
+        return all(not is_market_open(asset_class_for_symbol(str(s)), now) for s in syms if s)
+    except Exception:  # noqa: BLE001
+        return False
+
+
 # --------------------------------------------------------------------------- pure: limits
 
 def plan(firings: List[Dict[str, Any]], state: Dict[str, Any], cfg: Dict[str, Any],
@@ -218,15 +459,23 @@ def plan(firings: List[Dict[str, Any]], state: Dict[str, Any], cfg: Dict[str, An
             limited.append((f, "deduped"))
         elif any(s == f["symbol"] and now - t < cool for t, s in stamps):
             limited.append((f, "cooldown"))
-        elif n_day >= int(cfg.get("max_per_day", 12)):
+        elif _cap(cfg, "max_per_day", 12) is not None and n_day >= _cap(cfg, "max_per_day", 12):
             limited.append((f, "day_cap"))
-        elif n_hour >= int(cfg.get("max_per_hour", 2)):
+        elif _cap(cfg, "max_per_hour", 2) is not None and n_hour >= _cap(cfg, "max_per_hour", 2):
             limited.append((f, "hour_cap"))
         elif chosen is not None:
             limited.append((f, "not_strongest"))
         else:
             chosen = f
     return chosen, limited
+
+
+def _cap(cfg: Dict[str, Any], key: str, default: int) -> Optional[int]:
+    """A rate limit from the config; an explicit ``null`` means NO limit of that kind (desk areas: operator 2026-12-02 Q5,
+    "This limit shouldn't cap event-induced desk wakes, just a measuring stick"). A missing key keeps the default."""
+    if key in cfg and cfg[key] is None:
+        return None
+    return int(cfg.get(key, default))
 
 
 def _wakes(kind: str, cfg: Dict[str, Any]) -> bool:
@@ -252,7 +501,8 @@ def cost_line(state: Dict[str, Any], cfg: Dict[str, Any], now: datetime) -> Dict
     n = sum(1 for w in state.get("wakes") or [] if (_parse(w.get("at")) or day0 - timedelta(1)) >= day0)
     per = float(cfg.get("cost_per_wake_usd", 0.43))
     return {"wakes_today": n, "usd_per_wake_measured": per, "usd_today_inferred": round(n * per, 2),
-            "usd_ceiling_per_day": round(int(cfg.get("max_per_day", 12)) * per, 2)}
+            "usd_ceiling_per_day": (None if _cap(cfg, "max_per_day", 12) is None
+                                    else round(_cap(cfg, "max_per_day", 12) * per, 2))}
 
 
 def join_labels(labels: List[dict], decisions: List[dict], outcomes: List[dict]) -> List[dict]:
@@ -360,13 +610,27 @@ def _run_isolated(job_id: str, job_dir: Path, stages: List[Tuple[str, List[str]]
     return None, f"desk-build unit: {res.get('error') or res.get('state')}"
 
 
+def trigger_record(f: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, Any]:
+    """The packet's ``meta.trigger`` (schema: kind, symbol, bar, detail). For a desk AREA the detail also carries the area
+    name, the symbols in the packet and the area's brief (what this area looks for), so the woken desk reads its brief
+    from the packet it judges (Q3: an area is a packet/prompt variant of the one desk)."""
+    detail = dict(f.get("detail") or {})
+    if cfg.get("area"):
+        detail["area"] = cfg["area"]
+        if f.get("symbols"):
+            detail["symbols"] = list(f["symbols"])
+        if cfg.get("brief"):
+            detail["area_brief"] = " ".join(str(cfg["brief"]).split())
+    return {"kind": f["kind"], "symbol": f["symbol"], "bar": f["bar"], "detail": detail}
+
+
 def build_packet(f: Dict[str, Any], cfg: Dict[str, Any], decisions_text: str) -> Tuple[Optional[Path], Optional[str]]:
     """The hourly builder + publisher, on ONE symbol at the trigger timeframe. (stage, None) | (None, why).
     Runs in its own systemd unit when it can (survives a trader restart), else in-process (DESK-TRIGGER-SCAN-TIMEOUT)."""
     global LAST_PATH
     try:
         _prune_jobs()
-        job_id = f"{int(time.time())}-{os.getpid()}"
+        job_id = f"{int(time.time())}-{os.getpid()}" + (f"-{cfg['area']}" if cfg.get("area") else "")
         tmp = _jobs_dir() / job_id
         tmp.mkdir(parents=True, exist_ok=True)
         dec = tmp / "decisions.jsonl"
@@ -374,9 +638,10 @@ def build_packet(f: Dict[str, Any], cfg: Dict[str, Any], decisions_text: str) ->
         base = os.environ.get("LIVE_REVIEW_PUBLIC_BASE", dpw.LOCAL_API)
         env = dict(os.environ, LIVE_REVIEW_PUBLIC_BASE=base)
         scan, stage = tmp / "scan.json", tmp / "stage"
-        trig = json.dumps({k: f[k] for k in ("kind", "symbol", "bar", "detail")}, separators=(",", ":"))
+        trig = json.dumps(trigger_record(f, cfg), separators=(",", ":"))
         tf, hz = str(cfg.get("timeframe", "5m")), ",".join(str(h) for h in cfg.get("horizons") or [3, 6, 12])
-        stages = [("builder", [sys.executable, str(dpw.BUILDER), "--timeframe", tf, "--horizons", hz, "--symbols", f["symbol"],
+        syms = ",".join(f.get("symbols") or [f["symbol"]])
+        stages = [("builder", [sys.executable, str(dpw.BUILDER), "--timeframe", tf, "--horizons", hz, "--symbols", syms,
                                "--decisions", str(dec), "--trigger-json", trig, "--out", str(scan)]),
                   ("publisher", [sys.executable, str(dpw.PUBLISHER), "publish", "--packet", str(scan), "--stage", str(stage),
                                  "--pointer", TRIGGER_POINTER])]
@@ -404,8 +669,9 @@ def build_packet(f: Dict[str, Any], cfg: Dict[str, Any], decisions_text: str) ->
 def render_marker(entry: Dict[str, Any], now: datetime) -> str:
     marker = dict(entry, kind=MARKER_KIND, posted_at=now.isoformat())
     t = entry["trigger"]
+    area = f" · area `{entry['area']}`" if entry.get("area") else ""
     return "\n".join([
-        f"**desk-trigger-wake: `{t['kind']}` on {t['symbol']}** (bar {t['bar']}) -- packet `{entry['packet_id']}` "
+        f"**desk-trigger-wake{area}: `{t['kind']}` on {t['symbol']}** (bar {t['bar']}) -- packet `{entry['packet_id']}` "
         f"(sha `{str(entry['packet_sha'])[:12]}`, commit `{str(entry['commit'])[:10]}`) landed on `desk/decisions`. "
         "Manager: `create_session` the desk wake as `.claude/skills/manager/SKILL.md` § \"Desk trigger wake\" "
         "specifies (the trading-desk WAKE PROMPT plus this packet id).",
@@ -422,11 +688,16 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
              build_fn: Callable[..., Tuple[Optional[Path], Optional[str]]] = build_packet,
              commit_fn: Optional[Callable[..., Tuple[Optional[str], Optional[int]]]] = None,
              calendar_fn: Optional[Callable[[str, datetime], Tuple[float, dict]]] = _calendar,
-             logs: Optional[Path] = None, receipt: Optional[Path] = None) -> Dict[str, Any]:
-    """One pass: look, detect, limit, wake at most once, label every firing, write the receipt."""
+             logs: Optional[Path] = None, receipt: Optional[Path] = None,
+             labels: Optional[Path] = None,
+             extra_fn: Optional[Callable[..., Tuple[List[Dict[str, Any]], List[str]]]] = None) -> Dict[str, Any]:
+    """One pass: look, detect, limit, wake at most once, label every firing, write the receipt.
+    A desk AREA pass (``run_areas``) passes the area's ``cfg`` (with ``area``), its own state dir ``logs``, the shared
+    ``labels`` file and ``extra_fn`` = its area-level detectors: (cfg, now, bars, bars_fn) -> (firings, unread)."""
     now = now_fn()
     d = logs or log_dir()
-    state_path, labels_path = d / "trigger_state.json", d / "trigger_labels.jsonl"
+    state_path, labels_path = d / "trigger_state.json", (labels or d / "trigger_labels.jsonl")
+    tag: Dict[str, Any] = {}  # {"area": name} on an area pass: every label line names its area
     rec: Dict[str, Any] = {"computed_at": now.isoformat(), "watcher": "vm"}
     state = _read_json(state_path) or {"seen_keys": [], "wakes": []}
     adopt: Optional[Tuple[Dict[str, Any], Path, str]] = None
@@ -444,7 +715,7 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
         # the successful-build distribution accrues (before this only could_not_build did; the receipt is overwritten
         # each pass). Labels written before a build (no credential) carry none.
         timing = {k: rec[k] for k in ("build_wall_s", "stages", "isolation") if k in rec}
-        _append(labels_path, {**{"at": now.isoformat(), "fired": chosen, "disposition": disp}, **timing, **kw})
+        _append(labels_path, {**{"at": now.isoformat(), "fired": chosen, "disposition": disp}, **tag, **timing, **kw})
         state["seen_keys"] = (state["seen_keys"] + [chosen["key"]])[-500:]
         _write_state(state_path, state)
 
@@ -467,6 +738,8 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
         entry = {"packet_id": ptr["packet_id"], "packet_sha": ptr["packet_sha"], "path": ptr["path"],
                  "built_at": ptr["built_at"], "commit": sha, "poster": "vm",
                  "trigger": {k: chosen[k] for k in ("kind", "symbol", "bar", "detail")}}
+        if tag.get("area"):  # the manager forwards area markers to DESK-OPS (Q4); the brief itself stays in the packet
+            entry.update(area=tag["area"], symbols=chosen.get("symbols") or [chosen["symbol"]])
         pcode, _ = http("POST", f"{dpw.API}/repos/{dpw.REPO}/issues/{pr}/comments",
                         json.dumps({"body": render_marker(entry, now)}).encode(), auth)
         if pcode != 201:
@@ -483,8 +756,10 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
     except Exception as exc:  # noqa: BLE001
         cfg = {}
         return done("could_not_look", reason=f"config/desk_triggers.yaml unreadable: {type(exc).__name__}")
+    if cfg.get("area"):
+        tag["area"] = str(cfg["area"])
     symbols = [str(s) for s in cfg.get("symbols") or []]
-    if not symbols:
+    if not symbols and extra_fn is None:
         return done("no_symbols")
     tf = str(cfg.get("timeframe", "5m"))
     auth = auth_fn()
@@ -500,8 +775,9 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
             label("could_not_commit", packet_id=None, reason="no_credential_in_git_extraheader", adopted_job=adopt_job)
             return done("could_not_commit", fired=chosen["key"])
         return land(adopt_stage, adopted_job=adopt_job)
-    bars = bars_fn(symbols, tf, int(cfg.get("candles", 120)))
-    hourly = fetch_hourly_packet(auth, fetch)
+    bars = bars_fn(symbols, tf, int(cfg.get("candles", 120))) if symbols else {}
+    book = (cfg.get("detectors") or {})
+    hourly = fetch_hourly_packet(auth, fetch) if ("near_signal" in book or not tag) else None
     firings: List[Dict[str, Any]] = []
     unread: List[str] = []
     for s in symbols:
@@ -511,15 +787,46 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
         else:
             firings += detect(s, closed_bars(b, tf, now), cfg)
         firings += detect_book(s, hourly, cfg, now, calendar_fn)
-    if hourly is None:
+    if hourly is None and "near_signal" in book:
         unread.append("hourly_packet (near_signal)")
+    if extra_fn is not None:
+        try:
+            ef, eu = extra_fn(cfg, now, bars, bars_fn)
+        except Exception as exc:  # noqa: BLE001 -- an area detector failure is could-not-look, never a quiet pass
+            ef, eu = [], [f"area_detectors: {type(exc).__name__}: {str(exc)[:80]}"]
+        firings += ef
+        unread += eu
+    if tag:
+        for f in firings:
+            f["detail"] = dict(f.get("detail") or {}, area=tag["area"])
     rec.update(firings=len(firings), unread=unread)
+    # A desk AREA does not spend a wake the desk cannot act on: a firing whose every symbol's market is closed is held
+    # (label `market_closed` once, NOT marked handled), so a still-true condition (a brief's daily close) wakes at the open.
+    deferred = set(state.get("deferred_keys") or [])
+    held: List[Dict[str, Any]] = []
+    if tag and cfg.get("defer_when_market_closed", True) is not False:
+        held = [f for f in firings if f["key"] not in set(state.get("seen_keys") or []) and market_closed(f, now)]
+        firings = [f for f in firings if f not in held]
+        for f in held:
+            if f["key"] not in deferred:
+                _append(labels_path, {"at": now.isoformat(), "fired": f, "disposition": "market_closed",
+                                      "packet_id": None, **tag})
+        state["deferred_keys"] = sorted({f["key"] for f in held})[-500:]
+        rec["held_market_closed"] = len(held)
     chosen, limited = plan(firings, state, cfg, now)
+    # An AREA-level firing (a brief condition, a release, a session open) has a key that does not move with the bar, so a
+    # firing only RATE-limited this pass (not_strongest / cooldown / hour_cap / day_cap) is retried on the next pass, not
+    # marked handled (crypto bar firings keep the old rule: the next bar is a new key). Labelled once while it waits.
+    retry_prev = set(state.get("retry_keys") or [])
+    retry = {f["key"] for f, why in limited if f["kind"] in AREA_KINDS and why in RETRYABLE}
     for f, why in limited:
-        if why != "deduped":  # a deduped firing was labelled on the pass that first saw it
-            _append(labels_path, {"at": now.isoformat(), "fired": f, "disposition": why, "packet_id": None})
-    seen = list(state.get("seen_keys") or []) + [f["key"] for f, why in limited if why != "deduped"]
+        if why == "deduped" or (f["key"] in retry and f["key"] in retry_prev):
+            continue  # a deduped / still-waiting firing was labelled on the pass that first saw it
+        _append(labels_path, {"at": now.isoformat(), "fired": f, "disposition": why, "packet_id": None, **tag})
+    seen = list(state.get("seen_keys") or []) + [f["key"] for f, why in limited if why != "deduped" and f["key"] not in retry]
     state["seen_keys"] = seen[-500:]
+    if retry or retry_prev:
+        state["retry_keys"] = sorted(retry)[-500:]
     if chosen is None:
         _write_state(state_path, state)
         return done("quiet" if not firings else "limited", limited=[w for _, w in limited])
@@ -546,6 +853,105 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
         label("could_not_build", packet_id=None, reason=why, build_wall_s=rec["build_wall_s"], stages=rec["stages"])
         return done("could_not_build", fired=chosen["key"], reason=why)
     return land(stage)
+
+
+# --------------------------------------------------------------------------- desk AREAS (DESK-EXPANSION-BUILD)
+
+#: Q5 (operator 2026-12-02): "Up to about 25 desk wakes a day across all areas" + "This limit shouldn't cap event-induced desk
+#: wakes, just a measuring stick". Reported on the area receipt beside the day's count, never enforced.
+WAKES_PER_DAY_MEASURING_STICK = 25
+
+
+def area_receipt_path() -> Path:
+    return ROOT / "runtime_logs" / "desk_area_trigger_receipt.json"
+
+
+def load_areas(path: Path = AREAS_CONFIG) -> Dict[str, Dict[str, Any]]:
+    import yaml
+    doc = yaml.safe_load(path.read_text()) or {}
+    areas = doc.get("areas") or {}
+    return {str(k): (v if isinstance(v, dict) else {}) for k, v in areas.items()}
+
+
+def _calendar_events() -> List[dict]:
+    from src.news.news_events import load_calendar
+    return list(load_calendar().get("events") or [])
+
+
+def area_firings(cfg: Dict[str, Any], now: datetime, bars: Dict[str, Any], bars_fn: Callable[..., Dict[str, Any]], *,
+                 events_fn: Callable[[], List[dict]] = _calendar_events,
+                 briefs_fn: Callable[[], List[dict]] = load_briefs) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """The area-level detectors of one area: schedule, calendar_class, brief_condition. (firings, unread)."""
+    area, det = str(cfg["area"]), (cfg.get("detectors") or {})
+    out: List[Dict[str, Any]] = []
+    unread: List[str] = []
+    if "schedule" in det or "calendar_class" in det:
+        try:
+            events = events_fn()
+        except Exception as exc:  # noqa: BLE001
+            events, _ = [], unread.append(f"economic_calendar: {type(exc).__name__}")
+        out += detect_schedule(area, cfg, now, events) + detect_calendar_class(area, cfg, now, events)
+    if "brief_condition" in det:
+        try:
+            briefs = briefs_fn()
+        except Exception as exc:  # noqa: BLE001
+            return out, unread + [f"macro_briefs: {type(exc).__name__}"]
+        tf = str(cfg.get("timeframe", "1h"))
+        max_age = timedelta(days=float((det.get("brief_condition") or {}).get("max_brief_age_days", 10)))
+        syms = sorted({str(((t or {}).get("proposal") or {}).get("symbol")) for b in briefs
+                       if (_parse(b.get("info_cutoff_at")) or now - max_age - timedelta(1)) >= now - max_age
+                       for t in b.get("trades") or [] if ((t or {}).get("proposal") or {}).get("symbol")})
+        daily = bars_fn(syms, "1d", 30) if syms else {}
+        intra = bars_fn(syms, tf, int(cfg.get("candles", 120))) if syms else {}
+        f, u = detect_brief_conditions(area, cfg, now, briefs, daily, intra, tf)
+        out += f
+        unread += u
+    return out, unread
+
+
+def run_areas(*, areas: Optional[Dict[str, Dict[str, Any]]] = None,
+              now_fn: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+              logs: Optional[Path] = None, receipt: Optional[Path] = None,
+              events_fn: Callable[[], List[dict]] = _calendar_events,
+              briefs_fn: Callable[[], List[dict]] = load_briefs, **run_kw: Any) -> Dict[str, Any]:
+    """Every enabled desk AREA in ``config/desk_areas.yaml``, one after another in the trigger thread (one build at a
+    time, the existing invariant): each is a ``run_once`` with the area's cfg, its own state dir
+    ``runtime_logs/desk/areas/<area>/`` and the shared label log. Writes ``runtime_logs/desk_area_trigger_receipt.json``
+    (``/api/diag/log_file?name=desk_area_trigger_receipt``): each area's state and the day's wake count across the areas
+    and the crypto triggers, beside the Q5 measuring stick (25/day; NOT a cap). No area config -> state ``no_areas``."""
+    now = now_fn()
+    root = logs or log_dir()
+    out: Dict[str, Any] = {"computed_at": now.isoformat(), "watcher": "vm", "areas": {},
+                           "measuring_stick_wakes_per_day": WAKES_PER_DAY_MEASURING_STICK}
+    try:
+        areas = areas if areas is not None else load_areas()
+    except Exception as exc:  # noqa: BLE001
+        out.update(state="could_not_look", reason=f"config/desk_areas.yaml unreadable: {type(exc).__name__}")
+        ltr_post.write_receipt(out, receipt or area_receipt_path())
+        return out
+    total = 0
+    for name, acfg in areas.items():
+        if acfg.get("enabled") is False:
+            out["areas"][name] = {"state": "disabled"}
+            continue
+        cfg = dict(acfg, area=name)
+        d = root / "areas" / name
+        try:
+            r = run_once(cfg=cfg, now_fn=now_fn, logs=d, receipt=d / "receipt.json",
+                         labels=root / "trigger_labels.jsonl",
+                         extra_fn=lambda c, n, b, bf: area_firings(c, n, b, bf, events_fn=events_fn, briefs_fn=briefs_fn),
+                         **run_kw)
+        except Exception as exc:  # noqa: BLE001 -- one area never stops the next
+            logger.warning("desk-area-trigger: area %s failed", name, exc_info=True)
+            r = {"state": "could_not_look", "reason": f"exception: {type(exc).__name__}"}
+        out["areas"][name] = {k: r.get(k) for k in ("state", "fired", "packet_id", "reason", "firings", "unread",
+                                                     "limited", "held_market_closed", "cost") if r.get(k) is not None}
+        total += int(((r.get("cost") or {}).get("wakes_today")) or 0)
+    crypto = _read_json(receipt_path()) or {}
+    out["wakes_today"] = {"areas": total, "crypto_triggers": (crypto.get("cost") or {}).get("wakes_today")}
+    out["state"] = "ok" if areas else "no_areas"
+    ltr_post.write_receipt(out, receipt or area_receipt_path())
+    return out
 
 
 #: A survivor's packet is adopted only while its bar is still current: at most this many bars after the bar closed.
@@ -620,11 +1026,18 @@ def _write_state(p: Path, state: Dict[str, Any]) -> None:
 
 def _run_locked() -> None:
     try:
-        run_once()
-    except Exception:  # noqa: BLE001 -- contained: never reaches the tick loop
-        logger.warning("desk-event-trigger: pass failed", exc_info=True)
-        ltr_post.write_receipt({"computed_at": datetime.now(timezone.utc).isoformat(), "watcher": "vm",
-                                "state": "could_not_look", "reason": "exception (see bot log)"}, receipt_path())
+        try:
+            run_once()
+        except Exception:  # noqa: BLE001 -- contained: never reaches the tick loop
+            logger.warning("desk-event-trigger: pass failed", exc_info=True)
+            ltr_post.write_receipt({"computed_at": datetime.now(timezone.utc).isoformat(), "watcher": "vm",
+                                    "state": "could_not_look", "reason": "exception (see bot log)"}, receipt_path())
+        try:  # the desk AREAS, after the crypto pass, in this same thread: one build at a time
+            run_areas()
+        except Exception:  # noqa: BLE001
+            logger.warning("desk-area-trigger: pass failed", exc_info=True)
+            ltr_post.write_receipt({"computed_at": datetime.now(timezone.utc).isoformat(), "watcher": "vm",
+                                    "state": "could_not_look", "reason": "exception (see bot log)"}, area_receipt_path())
     finally:
         _LOCK.release()
 
