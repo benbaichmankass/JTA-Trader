@@ -6739,6 +6739,22 @@ def _claude_desk_build(settings: dict, name: str, book: str) -> Dict[str, Any]:
         return _none("disabled")
     rows = [r for r in (_desk_tick_read(("queue", str(cd.queue_path())), cd.read_queue) or [])
             if isinstance(r, dict) and cd.queue_book(r) == book]
+    if name == cd.NAME and any(cd.is_macro_paper_row(r) for r in rows):
+        # DESK-SCAN-REAL-MONEY: a macro brief's automatic paper row trades on this leg only while every account
+        # rostering it is demo/paper (macro real money is per-trade operator approval, via claude_desk_macro).
+        # Fail closed: an unreadable accounts file skips them too. Skipped rows are recorded once, never placed.
+        try:
+            from src.config.accounts_loader import _resolve_path, load_accounts_dict
+            _acc = _desk_tick_read(("accounts", str(_resolve_path(None))), lambda: load_accounts_dict(None))
+        except Exception:  # noqa: BLE001  # allow-silent: unreadable => off the floor (fail closed), named below
+            _acc = None
+        _off = cd.off_floor_accounts(_acc) if _acc else None   # load_accounts_dict returns {} on a read failure
+        if _off is None or _off:
+            from datetime import datetime as _dt, timezone as _tz
+            _skip = [r for r in rows if cd.is_macro_paper_row(r)]
+            cd.record([(r, f"{cd.R_MACRO_PAPER_OFF_FLOOR}:{','.join(_off) if _off else 'accounts_unreadable'}")
+                       for r in _skip], now=_dt.now(_tz.utc))
+            rows = [r for r in rows if not cd.is_macro_paper_row(r)]
     if not rows:
         return _none("no_accepted_proposals")
     try:

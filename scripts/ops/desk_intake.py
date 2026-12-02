@@ -74,6 +74,7 @@ import check_desk_records as cdr  # noqa: E402
 
 from src.runtime import live_review_intent as lri  # noqa: E402
 from src.runtime import live_review_rows as rows_lib  # noqa: E402
+from src.units.strategies import claude_desk as cd_leg  # noqa: E402
 
 DECISIONS_PATH = "comms/desk/decisions.jsonl"
 PACKETS_PATH = "comms/desk/packets"
@@ -244,6 +245,20 @@ def _load_yaml(rel: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+def _load_accounts() -> Optional[Dict[str, Any]]:
+    """The accounts file the TRADER reads (``ACCOUNTS_YAML_PATH`` when set, else ``config/accounts.yaml``;
+    ``src.config.accounts_loader`` order). DESK-SCAN-REAL-MONEY 2026-12-02: the VM's live accounts are at
+    ``ACCOUNTS_YAML_PATH`` (set 12-01), so reading the repo copy judged the gate on a roster the trader no longer uses."""
+    env = os.environ.get("ACCOUNTS_YAML_PATH")
+    if not env:
+        return _load_yaml("config/accounts.yaml")
+    try:
+        import yaml
+        return yaml.safe_load(Path(env).read_text()) or {}
+    except Exception:  # noqa: BLE001 -- unreadable is its own state (fail closed for entries)
+        return None
+
+
 def _leg_symbols() -> Optional[List[str]]:
     """The desk leg's ``symbols:`` (what its builder evaluates); None when unreadable."""
     cfg = ((_load_yaml("config/strategies.yaml") or {}).get("strategies") or {}).get(DESK_LEG)
@@ -338,7 +353,7 @@ def run_pass(ref: str, *, apply: bool = True, git: Git = _git,
              now_fn: Callable[[], datetime] = _now, logs: Optional[Path] = None,
              mandates_fn: Callable[[], Optional[Dict[str, Any]]] = lambda: _load_yaml("config/mandates.yaml"),
              leg_fn: Callable[[], bool] = _leg_rostered, flag_fn: Callable[[str], None] = _flag,
-             accounts_fn: Callable[[], Any] = lambda: _load_yaml("config/accounts.yaml"),
+             accounts_fn: Callable[[], Any] = _load_accounts,
              symbols_fn: Callable[[], Optional[List[str]]] = _leg_symbols) -> Dict[str, Any]:
     """Every new decision row at ``ref`` -> one recorded disposition. Returns the status written."""
     d = logs or log_dir()
@@ -863,7 +878,7 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                    now_fn: Callable[[], datetime] = _now, logs: Optional[Path] = None,
                    mandates_fn: Callable[[], Optional[Dict[str, Any]]] = lambda: _load_yaml("config/mandates.yaml"),
                    leg_fn: Callable[[], bool] = _leg_rostered,
-                   accounts_fn: Callable[[], Any] = lambda: _load_yaml("config/accounts.yaml"),
+                   accounts_fn: Callable[[], Any] = _load_accounts,
                    symbols_fn: Callable[[], Optional[List[str]]] = _leg_symbols,
                    approvals_fn: Callable[[], Dict[Tuple[str, str], Dict[str, Any]]] = _all_approvals,
                    rm_symbols_fn: Callable[[], Optional[List[str]]] = _real_money_symbols,
@@ -892,6 +907,7 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
     status["new"] = len(new)
     accounts_doc = accounts_fn()
     gate = entry_gate(mandates_fn(), accounts_doc)
+    off_floor = cd_leg.off_floor_accounts(accounts_doc)
     leg, leg_syms = (leg_fn(), symbols_fn()) if new else (None, None)
     rm_syms = rm_symbols_fn()
     counts: Dict[str, int] = {}
@@ -902,6 +918,10 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
             verdict, detail = "refused", f"stale_decision: judged {b.get('judged_at')}, first seen {seen_at.isoformat()}"
         else:
             verdict, detail = macro_classify(trade, gate=gate, leg_rostered=bool(leg), leg_symbols=leg_syms)
+            if verdict == "accepted" and (off_floor is None or off_floor):
+                # DESK-SCAN-REAL-MONEY: the paper route is automatic, so it may feed the claude_desk leg only while every
+                # account rostering that leg is demo/paper; real money stays the per-trade approval below (unchanged).
+                verdict, detail = "refused", f"{cd_leg.R_MACRO_PAPER_OFF_FLOOR}:{','.join(off_floor or ['accounts_unreadable'])}"
         intent = f"MI-{b['brief_id']}-T{i + 1}"
         rec = {"decision_id": did, "source": MACRO_SOURCE, "role": "entry_generation", "action": "propose_entry",
                "order_package_id": None, "intent_id": intent, "ref": b.get("_path"), "judged_at": b.get("judged_at"),

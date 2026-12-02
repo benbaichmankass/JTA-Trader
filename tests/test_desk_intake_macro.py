@@ -223,3 +223,56 @@ def test_the_books_split_the_queue_between_the_two_legs():
     from src.units.strategies import claude_desk as cd
     assert cd.queue_book({"book": "real_money"}) == "real_money"
     assert cd.queue_book({}) == "paper" and cd.queue_book({"book": "bogus"}) == "paper"
+
+
+# --------------------------------------------------------------------------- DESK-SCAN-REAL-MONEY (2026-12-02)
+_REAL = {"accounts": {"bybit_2": {"account_class": "real_money", "strategies": ["claude_desk", "claude_desk_macro"]},
+                      "bybit_portfolio": {"account_class": "paper", "demo": True, "strategies": ["claude_desk"]},
+                      "bybit_1": {"account_class": "paper", "demo": True, "strategies": ["x"]}}}
+
+
+def test_off_floor_accounts_names_only_non_demo_carriers():
+    from src.units.strategies import claude_desk as cd
+    assert cd.off_floor_accounts(_REAL) == ["bybit_2"]
+    assert cd.off_floor_accounts(_REAL["accounts"]) == ["bybit_2"]               # bare mapping too
+    assert cd.off_floor_accounts({"accounts": {"bybit_1": {"account_class": "paper", "strategies": ["claude_desk"]}}}) == []
+    assert cd.off_floor_accounts(None) is None and cd.off_floor_accounts("x") is None   # unreadable => None
+    assert cd.is_macro_paper_row({"decision_id": "d", "source": "desk_macro"})
+    assert not cd.is_macro_paper_row({"decision_id": "d", "source": "desk_macro", "book": "real_money"})
+    assert not cd.is_macro_paper_row({"decision_id": "d"})                       # a scan-desk row
+
+
+def test_macro_paper_route_never_reaches_a_real_money_desk_leg_but_the_hold_still_asks(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs, accounts_fn=lambda: _REAL)
+    _brief(briefs, "DMB-RM", [_trade("SPY")])
+    st = _run(briefs, logs, accounts_fn=lambda: _REAL)
+    v = {r["decision_id"]: r for r in _log(logs)}
+    assert v["DMB-RM/T1"]["verdict"] == "refused"
+    assert v["DMB-RM/T1"]["detail"] == "macro_paper_row_off_demo_floor:bybit_2"
+    assert not (logs / "accepted_proposals.jsonl").exists()                     # nothing queued for claude_desk
+    rm = [r["verdict"] for r in _log(logs) if r["decision_id"] == "DMB-RM/T1#real_money"]
+    assert rm[0] == "held_for_operator"                                        # per-trade approval path unchanged
+    assert st["verdicts"].get("asked_operator") == 1
+
+
+def test_macro_paper_route_fails_closed_on_unreadable_accounts(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)
+    _brief(briefs, "DMB-UR", [_trade("SPY")])
+    _run(briefs, logs, accounts_fn=lambda: None)
+    v = {r["decision_id"]: r for r in _log(logs)}
+    assert v["DMB-UR/T1"]["verdict"] == "refused" and "accounts_unreadable" in v["DMB-UR/T1"]["detail"] \
+        or v["DMB-UR/T1"]["detail"].startswith("entry_generation_blocked_until")
+    assert not (logs / "accepted_proposals.jsonl").exists()
+
+
+def test_intake_reads_the_accounts_file_the_trader_reads(tmp_path, monkeypatch):
+    f = tmp_path / "accounts.yaml"
+    f.write_text("accounts:\n  bybit_2: {account_class: real_money, strategies: [claude_desk]}\n")
+    monkeypatch.setenv("ACCOUNTS_YAML_PATH", str(f))
+    assert di._load_accounts() == {"accounts": {"bybit_2": {"account_class": "real_money", "strategies": ["claude_desk"]}}}
+    monkeypatch.setenv("ACCOUNTS_YAML_PATH", str(tmp_path / "missing.yaml"))
+    assert di._load_accounts() is None

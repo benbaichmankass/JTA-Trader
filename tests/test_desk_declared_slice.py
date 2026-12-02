@@ -125,8 +125,12 @@ def test_non_demo_accounts_in_the_yaml_are_ignored(tmp_path, monkeypatch):
     monkeypatch.setattr(ae, "_ALLOC_CONFIG_PATH", f)
     cfg = ae.load_allocation_config(force=True)
     try:
-        # only the named any-account leg survives on a non-demo account; every other leg is dropped there
-        assert cfg["declared_slices"] == {"bybit_1": {"claude_desk": 0.5}, "bybit_2": {"claude_desk_macro": 1.0}}
+        # only the named any-account legs survive on a non-demo account; every other leg is dropped there.
+        # claude_desk joined them 2026-12-02 (DESK-SCAN-REAL-MONEY: the scan desk trades bybit_2 / bybit_portfolio).
+        assert cfg["declared_slices"] == {"bybit_1": {"claude_desk": 0.5},
+                                          "bybit_2": {"claude_desk": 0.5, "claude_desk_macro": 1.0},
+                                          "breakout_1": {"claude_desk": 0.5}}
+        assert ae.DECLARED_SLICE_ANY_ACCOUNT_LEGS == frozenset({"claude_desk", "claude_desk_macro"})
     finally:
         monkeypatch.undo()
         ae.load_allocation_config(force=True)
