@@ -40,8 +40,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 logger = logging.getLogger("config_overlay")
 
@@ -67,7 +68,7 @@ def _is_list_patch(v: Any) -> bool:
     return isinstance(v, dict) and bool(v) and all(k in LIST_OPS for k in v)
 
 
-def _patch_list(base: List[Any], patch: Dict[str, Any], path: str) -> List[Any]:
+def _patch_list(base: list[Any], patch: dict[str, Any], path: str) -> list[Any]:
     if "__set__" in patch:
         if len(patch) > 1 or not isinstance(patch["__set__"], list):
             raise OverlayError(f"{path}: __set__ must be the only op and a list")
@@ -113,14 +114,14 @@ def _strip_ops(v: Any) -> Any:
 # ----------------------------------------------------------------------------------------------------------------------
 # analysis (what is the overlay actually doing?)
 # ----------------------------------------------------------------------------------------------------------------------
-def analyse(base: Any, ov: Any, path: str = "") -> Dict[str, List[str]]:
+def analyse(base: Any, ov: Any, path: str = "") -> dict[str, list[str]]:
     """``{overrides, removable, new_keys}`` as lists of ``/key/path`` strings, leaf-level."""
-    res: Dict[str, List[str]] = {"overrides": [], "removable": [], "new_keys": []}
+    res: dict[str, list[str]] = {"overrides": [], "removable": [], "new_keys": []}
     _analyse(base, ov, path, res)
     return res
 
 
-def _analyse(base: Any, ov: Any, path: str, res: Dict[str, List[str]]) -> None:
+def _analyse(base: Any, ov: Any, path: str, res: dict[str, list[str]]) -> None:
     here = path or "/"
     if isinstance(ov, str) and ov == DELETE:
         (res["overrides"] if base is not _MISSING else res["removable"]).append(here)
@@ -168,7 +169,7 @@ def _reduce(base: Any, full: Any) -> Any:
     if full == base:
         return _SAME
     if isinstance(base, dict) and isinstance(full, dict):
-        out: Dict[str, Any] = {}
+        out: dict[str, Any] = {}
         for k, v in full.items():
             if k in base:
                 r = _reduce(base[k], v)
@@ -185,7 +186,7 @@ def _reduce(base: Any, full: Any) -> Any:
         extras = [x for x in full if x not in base]
         kept = [x for x in base if x in full]
         if full == kept + extras and (removed or extras):
-            patch: Dict[str, Any] = {}
+            patch: dict[str, Any] = {}
             if removed:
                 patch["__remove__"] = removed
             if extras:
@@ -206,22 +207,22 @@ def _dump(data: Any) -> str:
     y = _yaml()
 
     class _NoAlias(y.SafeDumper):
-        def ignore_aliases(self, data):  # noqa: ANN001
+        def ignore_aliases(self, data):
             return True
 
     return y.dump(data, Dumper=_NoAlias, sort_keys=False, default_flow_style=False, allow_unicode=True, width=10_000)
 
 
-def merge_texts(main_text: str, overlay_text: str, rel: str = "config/file.yaml") -> Tuple[str, Dict[str, Any]]:
+def merge_texts(main_text: str, overlay_text: str, rel: str = "config/file.yaml") -> tuple[str, dict[str, Any]]:
     """``(merged_text, report)``. Raises :class:`OverlayError` for anything unusable."""
     y = _yaml()
     try:
         main = y.safe_load(main_text)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise OverlayError(f"main's {rel} does not parse: {exc}") from exc
     try:
         ov = y.safe_load(overlay_text)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise OverlayError(f"overlay {rel} does not parse: {exc}") from exc
     if ov is None:
         raise OverlayError(f"overlay {rel} is empty (an empty overlay file is almost certainly a mistake: delete it to use main)")
@@ -234,22 +235,22 @@ def merge_texts(main_text: str, overlay_text: str, rel: str = "config/file.yaml"
     text = GENERATED_HEADER.format(rel=rel) + _dump(merged)
     try:
         round_trip = y.safe_load(text)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         raise OverlayError(f"merged {rel} does not re-parse: {exc}") from exc
     if round_trip != merged:
         raise OverlayError(f"merged {rel} does not round-trip to the same data")
     return text, {**rep, "effective": True}
 
 
-def _main_text(repo_dir: Path, rel: str, ref: str = "HEAD") -> Optional[str]:
+def _main_text(repo_dir: Path, rel: str, ref: str = "HEAD") -> str | None:
     """main's version: ``git show <ref>:<rel>`` (HEAD after the hard reset; ``origin/main`` before it), else the on-disk
     file, else None."""
     try:
-        out = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=str(repo_dir), capture_output=True, text=True, timeout=60)
+        out = subprocess.run(["git", "show", f"{ref}:{rel}"], cwd=str(repo_dir), capture_output=True, text=True, timeout=60, check=False)
         if out.returncode == 0:
             return out.stdout
-    except Exception:  # noqa: BLE001  # allow-silent: falls through to the on-disk read below
-        pass
+    except Exception as exc:  # noqa: BLE001  # falls through to the on-disk read below
+        logger.warning("[overlay] git show %s:%s failed (%s); reading the on-disk file", ref, rel, exc)
     p = repo_dir / rel
     return p.read_text(encoding="utf-8") if p.exists() else None
 
@@ -280,7 +281,7 @@ def _atomic_copy(src: Path, dst: Path) -> None:
             os.unlink(tmp)
 
 
-def _cap(report: Dict[str, Any]) -> Dict[str, Any]:
+def _cap(report: dict[str, Any]) -> dict[str, Any]:
     out = dict(report)
     for k in ("overrides", "removable", "new_keys"):
         if k in out:
@@ -293,11 +294,11 @@ def apply_overlay_dir(
     overlay_dir: Path,
     repo_dir: Path,
     *,
-    main_text_fn: Optional[Callable[[Path, str], Optional[str]]] = None,
-    alert_fn: Optional[Callable[[str, str, str], None]] = None,
-    report_path: Optional[Path] = None,
-    prepared: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    main_text_fn: Callable[[Path, str], str | None] | None = None,
+    alert_fn: Callable[[str, str, str], None] | None = None,
+    report_path: Path | None = None,
+    prepared: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Apply every file under ``<overlay_dir>/config``. Never raises. Returns the report (also written to disk).
 
     ``prepared`` (from :func:`prepare_overlay_dir`, computed BEFORE the hard reset) lets the post-reset step be a bare
@@ -305,18 +306,18 @@ def apply_overlay_dir(
     main_text_fn = main_text_fn or _main_text
     report_path = report_path or (overlay_dir.parent / REPORT_NAME)
     prev = _read_json(report_path)
-    files: Dict[str, Any] = {}
+    files: dict[str, Any] = {}
     root = overlay_dir / "config"
     sources = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
     for src in sources:
         rel = src.relative_to(overlay_dir).as_posix()
-        entry: Dict[str, Any] = {"sha256": _sha(src)}
+        entry: dict[str, Any] = {"sha256": _sha(src)}
         try:
             entry.update(_apply_one(src, repo_dir, rel, main_text_fn, (prepared or {}).get(rel)))
         except OverlayError as exc:
             entry.update({"status": "malformed", "error": str(exc)})
             logger.error("[overlay] %s MALFORMED, main's file stays: %s", rel, exc)
-        except Exception as exc:  # noqa: BLE001  # the deploy tick must never fail on an overlay; fall back to main
+        except Exception as exc:  # the deploy tick must never fail on an overlay; fall back to main
             entry.update({"status": "malformed", "error": f"{type(exc).__name__}: {exc}"})
             logger.exception("[overlay] %s failed, main's file stays", rel)
         files[rel] = entry
@@ -334,10 +335,10 @@ def _prep_key(overlay_text: str, main_text: str) -> str:
     return hashlib.sha256(overlay_text.encode()).hexdigest() + ":" + hashlib.sha256(main_text.encode()).hexdigest()
 
 
-def prepare_overlay_dir(overlay_dir: Path, repo_dir: Path, *, ref: str = "origin/main") -> Dict[str, Any]:
+def prepare_overlay_dir(overlay_dir: Path, repo_dir: Path, *, ref: str = "origin/main") -> dict[str, Any]:
     """Compute every YAML merge against ``ref`` WITHOUT touching the working tree (run before ``git reset --hard``).
     Never raises; an entry that cannot be prepared is simply absent and is computed at apply time."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     root = overlay_dir / "config"
     for src in sorted(p for p in root.rglob("*") if p.is_file() and p.suffix in YAML_SUFFIXES) if root.is_dir() else []:
         rel = src.relative_to(overlay_dir).as_posix()
@@ -348,12 +349,12 @@ def prepare_overlay_dir(overlay_dir: Path, repo_dir: Path, *, ref: str = "origin
             ov_text = src.read_text(encoding="utf-8")
             text, rep = merge_texts(main_text, ov_text, rel)
             out[rel] = {"key": _prep_key(ov_text, main_text), "text": text, "rep": rep}
-        except Exception:  # noqa: BLE001  # allow-silent: apply recomputes (and reports/alerts) this file itself
-            continue
+        except Exception as exc:  # noqa: BLE001  # apply recomputes (and reports/alerts) this file itself
+            logger.warning("[overlay] could not prepare %s (%s); apply will compute it", rel, exc)
     return out
 
 
-def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn, prep: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn, prep: dict[str, Any] | None = None) -> dict[str, Any]:
     dst = repo_dir / rel
     overlay_text = src.read_text(encoding="utf-8")
     main_text = main_text_fn(repo_dir, rel) if rel.endswith(YAML_SUFFIXES) else None
@@ -362,7 +363,7 @@ def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn, prep: Optional
         if rel.endswith(YAML_SUFFIXES):
             try:
                 _yaml().safe_load(overlay_text)
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 raise OverlayError(f"overlay {rel} does not parse: {exc}") from exc
         _atomic_copy(src, dst)
         logger.info("[overlay] copied whole %s (%s)", rel, "new file" if rel.endswith(YAML_SUFFIXES) else "not YAML")
@@ -380,7 +381,7 @@ def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn, prep: Optional
     return {"status": status, **_cap(rep)}
 
 
-def _maybe_alert(rel: str, entry: Dict[str, Any], prev: Optional[Dict[str, Any]], alert_fn) -> None:
+def _maybe_alert(rel: str, entry: dict[str, Any], prev: dict[str, Any] | None, alert_fn) -> None:
     """ONE alert per (file, overlay content) for a malformed overlay; none while unchanged and still malformed."""
     if entry.get("status") != "malformed":
         return
@@ -390,7 +391,7 @@ def _maybe_alert(rel: str, entry: Dict[str, Any], prev: Optional[Dict[str, Any]]
            f"{entry.get('error')}")
     try:
         (alert_fn or _default_alert)("config_overlay_malformed", rel, msg)
-    except Exception:  # noqa: BLE001  # allow-silent: the alert is best-effort; the ERROR log + report already carry it
+    except Exception:  # allow-silent: the alert is best-effort; the ERROR log + report already carry it
         logger.exception("[overlay] alert failed")
 
 
@@ -413,16 +414,16 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _read_json(p: Path) -> Dict[str, Any]:
+def _read_json(p: Path) -> dict[str, Any]:
     try:
         return json.loads(p.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001  # allow-silent: no prior report is the normal first run
         return {}
 
 
-def migrate_whole_file_overlays(overlay_dir: Path, repo_dir: Path, *, accounts_whole: Optional[Path] = None,
-                                apply: bool = False, main_text_fn: Optional[Callable[[Path, str], Optional[str]]] = None,
-                                stamp: Optional[str] = None) -> Dict[str, Any]:
+def migrate_whole_file_overlays(overlay_dir: Path, repo_dir: Path, *, accounts_whole: Path | None = None,
+                                apply: bool = False, main_text_fn: Callable[[Path, str], str | None] | None = None,
+                                stamp: str | None = None) -> dict[str, Any]:
     """Plan (``apply=False``, the default; writes nothing) or perform the rewrite of each whole-file overlay as its
     field-level reduction. Every reduction is verified: ``merge(main, reduced) == whole`` or the file is skipped.
     ``apply`` backs the original up under ``<overlay_dir>/../overlay-backup/<stamp>/`` first. The caller (the ops job)
@@ -430,13 +431,13 @@ def migrate_whole_file_overlays(overlay_dir: Path, repo_dir: Path, *, accounts_w
     y = _yaml()
     main_text_fn = main_text_fn or _main_text
     stamp = stamp or _now().replace(":", "")
-    jobs: List[Tuple[str, Path, Path]] = []   # (rel, whole file, overlay destination)
+    jobs: list[tuple[str, Path, Path]] = []   # (rel, whole file, overlay destination)
     root = overlay_dir / "config"
     for src in sorted(p for p in root.rglob("*") if p.is_file() and p.suffix in YAML_SUFFIXES) if root.is_dir() else []:
         jobs.append((src.relative_to(overlay_dir).as_posix(), src, src))
     if accounts_whole is not None:
         jobs.append(("config/accounts.yaml", accounts_whole, overlay_dir / "config" / "accounts.yaml"))
-    plan: Dict[str, Any] = {}
+    plan: dict[str, Any] = {}
     for rel, whole, dest in jobs:
         try:
             main_text = main_text_fn(repo_dir, rel)
@@ -473,7 +474,7 @@ def migrate_whole_file_overlays(overlay_dir: Path, repo_dir: Path, *, accounts_w
 # ----------------------------------------------------------------------------------------------------------------------
 # CLI:  python3 -m src.config.config_overlay apply|report|reduce ...
 # ----------------------------------------------------------------------------------------------------------------------
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(prog="config_overlay")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -531,8 +532,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 Path(args.out).write_text(text, encoding="utf-8")
             else:
                 sys.stdout.write(text)
-    except Exception as exc:  # noqa: BLE001  # the CLI must never fail a deploy tick; apply already contains its own faults
-        logger.exception("config_overlay %s failed: %s", args.cmd, exc)
+    except Exception:  # the CLI must never fail a deploy tick; apply already contains its own faults
+        logger.exception("config_overlay %s failed", args.cmd)
         return 0 if args.cmd in ("apply", "prepare") else 1
     return 0
 
