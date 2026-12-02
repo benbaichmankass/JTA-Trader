@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "why": "DESK-EXPANSION-BUILD (operator 2026-12-02 decision doc Q2-Q5): three desk AREAS of the one desk (macro follow-through on the macro brief's if-then conditions, US-session ETF, commodities + energy events) run by src/runtime/desk_event_trigger.py::run_areas in the trigger thread after the crypto pass; each firing lands a trigger packet with the area's brief inside and posts ONE desk-trigger-wake marker with `area` on the ops-flags PR for the manager to forward. New config/desk_areas.yaml (schema + default), a diag log_file name for the area receipt, docs. Adds no gate: the two execution gates, the crypto triggers, config/desk_triggers.yaml and the macro approval route are unchanged.",
+  "hold_text": "Tier-2: runtime change inside ict-trader-live.service (the desk trigger thread) and a diag route name in ict-web-api; both restart on deploy. Manager merges (operator approved the build 2026-12-02 Q2-Q4), the deploy restarts the services, then the post-merge checks in the PR body (area receipt present; a marker per area within a day). Revert: git revert, or `enabled: false` per area in the VM overlay of config/desk_areas.yaml."
+}

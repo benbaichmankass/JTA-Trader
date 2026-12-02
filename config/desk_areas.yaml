@@ -1,0 +1,127 @@
+# Desk AREAS (row DESK-EXPANSION-BUILD). Operator 2026-12-02, decision doc https://claude.ai/artifact/HPNwb8i3M8wTgxARRYoeFR
+# (answers verbatim on row DESK-EXPANSION-SCOPE):
+#   Q2 "All three now, adding a commodities and energy event desk"  -> macro_followthrough, us_etf, commodities_energy
+#   Q3 "One desk with several areas"     -> same brief, schema, writer (desk_write.py), mandate (MD-TRADE-DESK) and grading;
+#                                           an area is a packet/prompt variant, not a new desk system
+#   Q4 "Events first" + "I want it triggered by the manager, not a routine in Claude" -> the VM watches; each firing lands a
+#                                           packet and posts ONE `desk-trigger-wake` marker (with `area`) on the ops-flags PR;
+#                                           the manager forwards it to the desk-operations lane. No Claude routine, no sweep.
+#   Q5 "Up to about 25 desk wakes a day across all areas" + "This limit shouldn't cap event-induced desk wakes, just a
+#      measuring stick" -> no daily cap on area event wakes (max_per_day: null); the area receipt reports the day's count
+#      beside 25.
+#
+# Read by src/runtime/desk_event_trigger.py::run_areas on the live trader, every ~2 min, AFTER the crypto trigger pass and
+# in the same thread (one build at a time). This file gates nothing about trading (the two execution gates are untouched):
+# it only decides when a desk session is woken, and what the woken desk is told (`brief`, carried inside the packet as
+# meta.trigger.detail.area_brief). A proposal still trades only on a claude_desk symbol, on the accounts that leg is on.
+# Record of config = the VM overlay (manager SKILL "config change" recipe); this repo copy is the schema and the default.
+# REVERT one area: `enabled: false`. REVERT all: `areas: {}`.
+#
+# Per area:
+#   symbols / timeframe / horizons / candles   the packet's universe and base-rate horizons (desk_scan_packet.py --symbols)
+#   detectors                                  any of the crypto detectors (atr_burst, momentum_burst, level_break,
+#                                              near_signal, calendar; same keys as config/desk_triggers.yaml) plus the
+#                                              area detectors: schedule, calendar_class, brief_condition
+#   cooldown_min / max_per_hour / max_per_day  rate limits within the area (null = no limit of that kind)
+#   defer_when_market_closed                   a firing whose every symbol's market is closed waits for the open (default true)
+#   brief                                      what this area looks for (the desk reads it in the packet)
+
+areas:
+  # ---------------------------------------------------------------------------------------------------------------
+  # (a) MACRO FOLLOW-THROUGH: the daily macro brief already writes machine-checkable if-then conditions in each trade's
+  # `management` (watch_for / tighten_if / exit_early_if, each `check: {kind: close_above|close_below|high_above|low_below,
+  # level}`). The VM evaluates them on bars after the brief's info_cutoff_at; when one fires, the desk is woken on that
+  # symbol with the brief's view in the packet. Symbols come from the briefs (no list here).
+  macro_followthrough:
+    enabled: true
+    timeframe: 1h
+    horizons: [1, 4, 12, 48]
+    candles: 120
+    detectors:
+      brief_condition:
+        max_brief_age_days: 10        # briefs older than this (by info_cutoff_at) are not watched
+        max_fire_age_h: 26            # a daily-close condition wakes only while its bar is the newest close
+        max_fire_age_h_intraday: 2    # a high/low condition wakes only within 2 h of the bar that crossed
+        skip_bracket_levels: true     # an item whose level IS the trade's own stop/TP: the venue bracket acts on it
+        groups: [watch_for, tighten_if, exit_early_if]
+    cooldown_min: 60                  # per symbol
+    max_per_hour: null
+    max_per_day: null
+    brief: >-
+      MACRO FOLLOW-THROUGH. The macro desk's daily brief named a machine-checkable condition on this symbol and it has
+      just happened: detail.brief_id, detail.signal, detail.check and detail.observed say which, and detail.trade is the
+      brief's own trade on it (side, entry, stop, tp, horizon) with detail.expected_path. Judge it as the brief's author
+      asked: a watch_for that confirms the brief's direction is the moment to consider the entry the brief wanted (at
+      today's prices, priced on this packet's history rows, with your own stop and TP); one that contradicts it argues
+      no_trade or a watch_note. A tighten_if or exit_early_if is about a position the macro desk may hold: the in-trade
+      action belongs to the live trade review (say so in your rationale); your row is the entry view only. no_trade is a
+      real answer.
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # (b) US-SESSION ETF: core and sector ETFs during the US cash session: 30 minutes after the open (with the day's pre-open
+  # releases), 5 minutes after the in-session macro releases, and on 15m level breaks / momentum bursts.
+  us_etf:
+    enabled: true
+    symbols: [SPY, QQQ, IWM, GLD, TLT, SMH, XLK, XLF, XLE, XLV]
+    timeframe: 15m
+    horizons: [2, 4, 8, 26]           # 30 min, 1 h, 2 h, the session (26 x 15m = 6.5 h)
+    candles: 120
+    detectors:
+      schedule:
+        entries:
+          - {name: us_open_30m, at: "10:00", tz: America/New_York, weekdays: [0, 1, 2, 3, 4], window_min: 20,
+             list_today_events: true,
+             note: "30 minutes after the US cash open: the opening range is set; today_events lists what printed before"}
+      calendar_class:
+        classes: [ism, umich, fomc, jolts, fed_speak]   # releases INSIDE the cash session (8:30 ET prints ride the open wake)
+        offset_min: 5
+        window_min: 20
+        min_impact: 0.5
+      level_break:
+        lookback: 26                  # the prior session's range on 15m
+      momentum_burst:
+        bars: 2
+        move_atr: 2.5
+    cooldown_min: 45                  # per symbol (an area-wide firing's symbol is US_ETF)
+    max_per_hour: 2
+    max_per_day: null
+    brief: >-
+      US-SESSION ETF. This packet is the US core and sector ETFs on 15m bars during the cash session. detail says why you
+      were woken: the 30-minute opening-range check (detail.today_events lists the releases that printed before the
+      open), a release that just printed (detail.event), or a 15m level break / momentum burst on one ETF. Look for the
+      one ETF trade the strategies are not in, held for hours not days (price it on the 2/4/8/26-bar rows), entered only
+      while the market is open and not into the close. Relative moves matter: a sector breaking while SPY is flat, TLT
+      against QQQ after a rates print. no_trade is a real answer.
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # (c) COMMODITIES + ENERGY EVENTS: gold, copper, the S&P micro, oil and silver around the EIA petroleum report
+  # (Wednesdays 10:30 ET), OPEC meetings (dated list) and the CPI / NFP / PCE / PPI / FOMC prints.
+  commodities_energy:
+    enabled: true
+    symbols: [MGC, MHG, MES, USO, SLV]
+    timeframe: 15m
+    horizons: [2, 4, 8, 26]
+    candles: 120
+    detectors:
+      schedule:
+        entries:
+          - {name: eia_petroleum, at: "10:35", tz: America/New_York, weekdays: [2], window_min: 20,
+             note: "EIA Weekly Petroleum Status Report (Wednesdays 10:30 ET; a holiday week moves it, which this entry does not model)"}
+        dated: []                     # OPEC / OPEC+ meetings: {name: opec_plus, time: "<UTC ISO>", offset_min: 30, window_min: 30}
+      calendar_class:
+        classes: [cpi, nfp, pce, ppi, fomc]
+        offset_min: 5
+        window_min: 20
+        min_impact: 0.5
+      level_break:
+        lookback: 26
+    cooldown_min: 45
+    max_per_hour: 2
+    max_per_day: null
+    brief: >-
+      COMMODITIES AND ENERGY EVENTS. This packet is MGC (micro gold), MHG (micro copper), MES (micro S&P), USO (oil) and
+      SLV (silver) on 15m bars, woken by a scheduled event (detail.event: the EIA petroleum report, an OPEC meeting, or a
+      CPI / NFP / PCE / PPI / FOMC print, a few minutes after it) or a 15m level break. Judge the reaction: is the first
+      move continuing or fading, and is one instrument mispriced against the others (oil against the S&P, gold against
+      real-rate news, copper against growth news)? A CME micro is proposable while Globex is open; USO and SLV only in the
+      US cash session. no_trade is a real answer.
