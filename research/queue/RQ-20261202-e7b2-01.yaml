@@ -44,8 +44,8 @@ evidence_class:
   holdout: none
   claim: stage0_book_risk_budget
 ml_consumer:
-  consumer: src/runtime/risk_manager (a book-level open-risk refusal; not built)
-  decision: 'whether bybit_2 gets a book-level open-risk cap (total or one-direction) as a per-trade RiskManager refusal'
+  consumer: config/accounts.yaml
+  decision: 'whether bybit_2 gets a book-level open-risk cap (total or one-direction) under bybit_2.risk, enforced as a per-trade RiskManager refusal (not built)'
   legs: [trend_donchian_xrp_4h, ada_pullback_2h, trend_donchian_sol_prop, trend_donchian_eth_4h, ml_entry]
   book: money
 book:

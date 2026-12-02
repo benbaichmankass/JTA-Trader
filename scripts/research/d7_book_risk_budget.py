@@ -36,8 +36,9 @@ import argparse
 import json
 import random
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Dict, List, Sequence
+from typing import Any
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO), str(REPO / "scripts" / "research")]
@@ -54,10 +55,10 @@ RETURN_KEEP = 0.80
 MIN_TRADES = 100
 
 
-def apply_arm(trades: List[Dict[str, Any]], risk: float, kind: str, cap: float | None) -> List[Dict[str, Any]]:
+def apply_arm(trades: list[dict[str, Any]], risk: float, kind: str, cap: float | None) -> list[dict[str, Any]]:
     """Walk trades in entry order; return the taken ones, each with its charged ``risk``. Pure."""
-    taken: List[Dict[str, Any]] = []
-    open_: List[Dict[str, Any]] = []
+    taken: list[dict[str, Any]] = []
+    open_: list[dict[str, Any]] = []
     for t in sorted(trades, key=lambda x: (x["entry_ts"], x["exit_ts"])):
         open_ = [o for o in open_ if o["exit_ts"] > t["entry_ts"]]
         r = risk
@@ -77,7 +78,7 @@ def apply_arm(trades: List[Dict[str, Any]], risk: float, kind: str, cap: float |
     return taken
 
 
-def book_stats(taken: List[Dict[str, Any]], lo, hi) -> Dict[str, Any]:
+def book_stats(taken: list[dict[str, Any]], lo, hi) -> dict[str, Any]:
     """Return / max DD / MAR by exit time; time-weighted open-risk p90 and peak on an hourly grid (total and per side)."""
     import numpy as np
     import pandas as pd
@@ -104,7 +105,7 @@ def book_stats(taken: List[Dict[str, Any]], lo, hi) -> Dict[str, Any]:
             "one_dir_p90": round(float(np.percentile(one_dir, 90)), 3), "one_dir_peak": round(float(one_dir.max()), 3)}
 
 
-def matched_random(a0: List[Dict[str, Any]], n_keep: int, lo, hi, seed: int) -> List[float | None]:
+def matched_random(a0: list[dict[str, Any]], n_keep: int, lo, hi, seed: int) -> list[float | None]:
     rng = random.Random(seed)
     out = []
     for _ in range(N_RANDOM):
@@ -113,12 +114,12 @@ def matched_random(a0: List[Dict[str, Any]], n_keep: int, lo, hi, seed: int) -> 
     return out
 
 
-def arms() -> List[tuple]:
+def arms() -> list[tuple]:
     return ([("A0", "A0", None)] + [(f"CAP_T{k}", "CAP_T", k) for k in CAPS_TOTAL]
             + [(f"CAP_D{k}", "CAP_D", k) for k in CAPS_DIR] + [(f"SCALE_T{k}", "SCALE_T", k) for k in SCALE_TOTAL])
 
 
-def decide(cells: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+def decide(cells: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """RULE-RQ20261202-e7b2-01-BOOK-RISK-BUDGET (registered in the unit before any run). Pure."""
     if any("could_not_look" in c for c in cells.values()) or len(cells) < len(WINDOWS):
         return {"verdict": "indeterminate", "reason": "a window could not be measured", "winner": None}
@@ -127,17 +128,14 @@ def decide(cells: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     passers = []
     for name, _k, _c in arms()[1:]:
         ok = True
-        for w, c in cells.items():
+        for c in cells.values():
             a0, x = c["A0"], c[name]
-            if x["mar"] is None or a0["mar"] is None or x["mar"] <= a0["mar"]:
+            no_mar = x["mar"] is None or a0["mar"] is None
+            worse = no_mar or x["mar"] <= a0["mar"] or x["max_dd_pct"] > a0["max_dd_pct"]
+            gave_up = a0["return_pct"] > 0 and x["return_pct"] < RETURN_KEEP * a0["return_pct"]
+            random_ok = x.get("random_mar_p80") is None or (not no_mar and x["mar"] > x["random_mar_p80"])
+            if worse or gave_up or not random_ok:
                 ok = False
-            elif x["max_dd_pct"] > a0["max_dd_pct"]:
-                ok = False
-            elif a0["return_pct"] > 0 and x["return_pct"] < RETURN_KEEP * a0["return_pct"]:
-                ok = False
-            elif x.get("random_mar_p80") is not None and x["mar"] <= x["random_mar_p80"]:
-                ok = False
-            if not ok:
                 break
         if ok:
             passers.append((min(cells[w][name]["mar"] for w in cells), name))
@@ -157,12 +155,13 @@ def run(unit_path: Path, out: Path, cache: Path) -> int:
     try:
         import d5_concurrency_census as D5
         from same_symbol_head_to_head import _load_bs, fetch_5m
+
         from src.research.run_costs import resolve_run_costs
         bs = _load_bs()
         risk = float(book["risk_pct_per_trade"])
-        streams: Dict[str, List[Dict[str, Any]]] = {}
+        streams: dict[str, list[dict[str, Any]]] = {}
         not_covered = list(book.get("not_covered", []))
-        candles: Dict[str, Any] = {}
+        candles: dict[str, Any] = {}
         for leg, syms in book["legs"].items():
             if leg == "ml_entry":
                 ml = D5._ml_entry_trades(cache)
@@ -180,11 +179,11 @@ def run(unit_path: Path, out: Path, cache: Path) -> int:
                     not_covered.append(f"{leg}:{s} (no 5m candles)")
                     continue
                 streams[f"{leg}:{s}"] = D5._rule_leg_trades(bs, leg, s, candles[s], resolve_run_costs(s), risk)
-        cells: Dict[str, Dict[str, Any]] = {}
+        cells: dict[str, dict[str, Any]] = {}
         for wi, (wn, (lo, hi)) in enumerate(WINDOWS.items()):
             a, b = pd.Timestamp(lo, tz="UTC"), pd.Timestamp(hi, tz="UTC")
             merged = [dict(t, leg=k) for k, ts in streams.items() for t in ts if a <= t["entry_ts"] < b]
-            cell: Dict[str, Any] = {"per_leg_n": {k: sum(1 for t in ts if a <= t["entry_ts"] < b) for k, ts in streams.items()}}
+            cell: dict[str, Any] = {"per_leg_n": {k: sum(1 for t in ts if a <= t["entry_ts"] < b) for k, ts in streams.items()}}
             a0 = apply_arm(merged, risk, "A0", None)
             for name, kind, cap in arms():
                 taken = a0 if kind == "A0" else apply_arm(merged, risk, kind, cap)
@@ -215,8 +214,9 @@ def run(unit_path: Path, out: Path, cache: Path) -> int:
 
 def _self_test() -> None:
     import pandas as pd
-    T = lambda h0, h1, s, r: {"entry_ts": pd.Timestamp("2025-01-01", tz="UTC") + pd.Timedelta(hours=h0),
-                              "exit_ts": pd.Timestamp("2025-01-01", tz="UTC") + pd.Timedelta(hours=h1), "side": s, "net_r": r}
+    def T(h0, h1, s, r):
+        base = pd.Timestamp("2025-01-01", tz="UTC")
+        return {"entry_ts": base + pd.Timedelta(hours=h0), "exit_ts": base + pd.Timedelta(hours=h1), "side": s, "net_r": r}
     tr = [T(0, 10, 1, -1.0), T(1, 11, 1, -1.0), T(2, 12, 1, -1.0), T(3, 4, -1, 2.0), T(20, 22, 1, 1.0)]
     assert len(apply_arm(tr, 1.5, "A0", None)) == 5
     assert len(apply_arm(tr, 1.5, "CAP_T", 3.0)) == 3          # third long and the short (open 3.0) refused, last taken
