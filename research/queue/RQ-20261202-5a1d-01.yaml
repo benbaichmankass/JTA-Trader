@@ -56,6 +56,17 @@ run:
   workflow: research-script-run.yml
   inputs:
     research_unit: RQ-20261202-5a1d-01
+intervention_controls:
+  hold_to_bracket: true
+  matched_random:
+    draws: 2000
+    how: close at the student's own test-row rate at uniformly random test rows (B2 of the decision rule, 80th percentile gated)
+  best_static:
+    grid:
+    - close_at_every_review_row
+    excludes_test_folds: true
+    how: B3 of the decision rule; a parameter-free static rule, so nothing is fitted on the test window (reported, not gated)
+  bootstrap_group: package
 decision_rule:
   id: RULE-RQ20261202-5a1d-01-AM-STUDENT-V0
   registered_at: '2026-12-02'
