@@ -1,0 +1,113 @@
+# Hand-authored 2026-12-02 by lane ML-ENTRY-NT8-FUTURES (Tier 1), dispatched by Manager Session 2026-12-02a (session_01AFoLuN9qGryV1otxEjyEGH).
+# Registered BEFORE ANY RUN: the unit has never run; no confirming-window outcome has been read by any code path. Gates this adds or changes: none.
+id: RQ-20261202-8839-01
+title: 'ENTRY on NinjaTrader futures, POOLED: does a pooled both-side ML entry model (LightGBM net-R regressors, config/tau chosen by a registered dev walk-forward on
+  dates <= 2021-12-31), refit once and scored ONCE on 2022-02-01..last complete month, reach pooled mean net R per decision above the deflated bar with a month-clustered
+  lower bound > 0, over the registered NT8 micro-futures population, net of each contract''s own commission + exchange fees + tick slippage?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 1
+roadmap:
+- L-ML-LIVE
+kind: experiment
+practice_precedent: 'T1, M6, M13 (docs/reference/trading-and-model-practice-principles.md): unlimited iteration on the dev walk-forward (not claimed) then ONE claimed
+  confirming read on dates after the training end plus embargo, graded at the deflated holdout_lock bar; sibling of RQ-20261105-e9a1-02 (ml_entry_eq, equities) and
+  RQ-20261104-a41f-01 (pooled test, per-symbol results never gate).'
+question: 'Operator 2026-11-29 ~16:31Z, verbatim: "the next step is building a general ML entry for all the symbols on that account, like the other accounts, like
+  the other MLs that we have for the other accounts ... getting an ML entry variation for NinjaTrader"; 2026-12-01: "should be a top priority for after the reset".
+  ML-UNIVERSE-RULE (operator 2026-11-04, "Group-level"): one pooled test, net of each symbol''s own costs, filter fixed before the run, per-symbol results never gate.
+  POPULATION (filter fixed here, before the run): the 13 CME micro/equivalent contracts in scripts/research/ml_entry_futures.py::CONTRACTS (MES MNQ M2K MYM MGC SIL MHG
+  MCL M6E M6B M6A MBT MET, Yahoo continuous front-month daily bars) whose series has >= 750 daily bars at the run date; every contract NT8 lists, no per-symbol choice.
+  The account-fit rule (a 1-contract stop must fit the account, $100-200) is an EXECUTION/sizing constraint at serve time, not a population filter; the fit subset (1-contract
+  2-ATR stop <= $4) is REPORTED, never gating. MODEL: two LightGBM regressors (long net R, short net R), features = 14 own daily price/volume/volatility features + 6
+  cross-sectional features across the pool at the same date (config A) or own only (config B); no symbol, class or calendar feature. DECISION: every daily close, entry next
+  open, SL 2 ATR14 / TP 3 ATR14 / 10-bar time stop, first passage, side = the larger predicted net R when it exceeds tau, ONE position per symbol. COSTS per contract: NT8
+  commission $1.60 RT (MEASURED, Free plan; Lifetime/Monthly plans are lower) + exchange/NFA/clearing $0.62 RT (index micros) or $1.00 RT (other micros) (CLAIM, not read;
+  PROVISIONAL, fixed here) + 1 tick each way at the contract''s own tick value, converted to R by that contract''s own 1-contract risk (2 ATR x multiplier). ROLL GAPS: the
+  Yahoo series is unadjusted; a decision is dropped if an open-vs-prior-close gap > 4 ATR14 lies in its ATR window, entry bar or label window (symmetric; the dropped share is
+  reported). DEV: purged (20 d) expanding walk-forward, six yearly folds 2016..2021, 2 configs x 4 taus (0.05, 0.10, 0.15, 0.20) = 8 selection draws, selection = max pooled
+  dev OOF mean net R subject to n >= 300 and mean > 0; no selectable cell is a FAIL and the confirming window is NOT read. CONFIRM: refit the selected cell on rows <=
+  2021-12-31, score 2022-02-01..the last complete month once; the read is claimed in the holdout ledger (family ENTRY-FUT).'
+why_this_matters: 'Operator top priority after the 12-02 reset. NT8 has no passing futures leg (go-live list 2026-11-29: closest mgc_trend_1h fails the TP doctrine); a pooled ML
+  entry is the operator-chosen route, like ml_entry on bybit and ml_entry_eq on alpaca. A PASS is a Stage-0 evidence record for a Tier-3 roster/serve decision (separate); a
+  FAIL closes this configuration (daily bars, this recipe), not the family: the intraday variant needs a futures 1h source (IBKR pull) and is the named follow-up.'
+power:
+  expected_n: 600
+  min_detectable_effect: 0.12
+  effect_units: metric
+  sd: 1.0
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'INFERRED, not measured on this model: ~13 contracts x ~1000 confirming daily bars, a taus-gated take rate of ~5-10% after the one-position rule gives ~600-1000
+    decisions; sd ~1 R gives se ~0.04 and an MDE of ~0.12 R at 80% power. The month-clustered lower bound is the binding test and is wider than the iid se; the record states n and
+    both ses. N_FLOOR 100 is the rule.'
+  feasibility:
+    source: none
+    accrual_basis: Replays Yahoo continuous daily futures history 2000-01-01 .. last complete month; nothing accrues.
+decision_rule:
+  id: RULE-RQ20261202-8839-01-ENTRY-NT8-FUTURES-POOLED
+  registered_at: '2026-12-02'
+  registered_before_run: true
+  statistic: 'scripts/research/ml_entry_futures.py run: POOLED mean net R per taken decision (both sides) on the confirming window 2022-02-01..last complete month, n, n_symbols,
+    iid se, month-clustered se (se_month_clustered = sd of monthly R sums / n x sqrt(months)), net of each contract''s own cost stack. Reported, never gating: per-contract n and
+    mean, by class, by year, share long, gross vs cost R, the account-fit subset (1-contract 2-ATR stop <= $4), roll-gap dropped share.'
+  rule: 'INDETERMINATE IF confirm n < 100. FAIL IF no (config, tau) cell has dev OOF n >= 300 with mean net R > 0 (the confirming window is not read). Else PASS IF ALL of: (a) pooled
+    confirm mean net R >= holdout_lock deflated point bar for the family read count N (N = 1: mean >= 0) x iid se; (b) mean - 1.2816 x month-clustered se > 0; (c) the selected dev
+    OOF mean net R > 0. FAIL otherwise. A PASS writes nothing to any roster or population record by itself. Thresholds never change after any result.'
+  what_it_does_not_do: 'No sizing, no config change, no roster change, no order, no account change, no promotion. A PASS is a Stage-0 record; promotion and any comms/ml_universe write
+    are separate Tier-3 decisions. DECLARED: daily bars not the 1h of ml_entry/ml_entry_eq (Yahoo 1h reaches ~730 days); costs are provisional (exchange fees are CLAIM); continuous series
+    are unadjusted (roll-gap filter, not back-adjustment); both sides are traded (futures allow shorting; the equity book was long-only); the confirming window overlaps dates other
+    models have seen on these markets.'
+  min_n: 100 pooled decisions
+compute: cpu_long
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 60
+  confidence: 0.2
+  basis: 'stand-in: the operator top priority (an ML decision maker for the NT8 book); not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 30
+  why_runner: Keyless public Yahoo daily bars + 16 small LightGBM fits; 4 vCPU runner.
+  basis: INFERRED (13 downloads + ~100k rows x 16 fits); not yet measured.
+run:
+  workflow: research-script-run.yml
+  command:
+  - python3
+  - scripts/research/ml_entry_futures.py
+  - run
+  - --cache
+  - /tmp/ml_entry_futures
+  - --out
+  - '{out_dir}'
+  - --unit
+  - '{unit}'
+  - --where
+  - research-script-run
+  - --rule-id
+  - RULE-RQ20261202-8839-01-ENTRY-NT8-FUTURES-POOLED
+  - --registered-at
+  - '2026-12-02'
+  timeout_minutes: 120
+  inputs:
+    research_unit: RQ-20261202-8839-01
+ml_consumer:
+  consumer: ML-ENTRY-NT8-FUTURES
+  decision: whether a pooled futures ml_entry is proposed as a held Tier-3 roster/serve PR for the NT8 accounts (nt8_sim first), and whether the 1h intraday variant is built
+  legs:
+  - ml_entry
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- ML-ENTRY-NT8-FUTURES
+- ML-UNIVERSE-RULE
+- NT8-VM-BRIDGE-AND-GOLIVE-LIST
+- RQ-20261105-e9a1-02
+- RQ-20261104-a41f-01
+population: 'The 13 contracts of scripts/research/ml_entry_futures.py::CONTRACTS with >= 750 Yahoo daily bars at the run date, no other filter.'
