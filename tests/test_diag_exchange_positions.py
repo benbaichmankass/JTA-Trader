@@ -77,6 +77,10 @@ def test_distinguishes_live_flat_and_unreadable(client, monkeypatch):
     assert by_id["bybit_2"]["positions"] == [] and by_id["bybit_2"]["count"] == 0
     assert by_id["breakout_1"]["positions"] is None  # could-not-read, not flat
     assert by_id["breakout_1"]["count"] is None
+    # HEALTH-20261202-NT8-HEALTH-VISIBILITY (a): a null read is not "ok".
+    assert by_id["breakout_1"]["read_state"] == "could_not_look"
+    assert by_id["breakout_1"]["error"]
+    assert by_id["ib_paper"]["read_state"] == "ok" and by_id["bybit_2"]["read_state"] == "ok"
 
 
 def test_account_id_filter(client, monkeypatch):
