@@ -423,6 +423,7 @@ uniqueness-weighted**. That is stricter than the plain harnesses in §1.
 | Question | Tool |
 |---|---|
 | Cross-symbol allocator backtest | `scripts/research/allocator_multisymbol_backtest.py` |
+| Live execution / risk / sizing audit from the journal: per-account signal-time R, fee R and maker share, gross vs net, sizing efficiency (risk taken / risk intended), hourly open-risk % of equity and directional share, refusal tokens (EXECUTION-RISK-SIZING-AUDIT 2026-12-02; ratios only) | `scripts/research/execution_risk_audit.py` |
 | Per-candidate (features → forward net-R) dataset | `scripts/research/allocator_candidate_dataset.py` |
 | Walk-forward ranker quality | `scripts/research/allocator_ranker_eval.py` |
 | Within-leg confidence → full-cost R (M16 re-scope, RQ-20260930-601) | `scripts/research/m16_within_leg_confidence.py` |

@@ -1,0 +1,146 @@
+baseline:
+  definition: The registered recipe (20 FEATURES, LGB_PARAMS) refit per dev fold, better predicted side if > tau 0.10, one open position per symbol, SL 2 / TP 3 ATR14, 24 h
+    time stop, full cost stack (fee 11 bps rt + slip 3 + funding 1 bps/8h).
+  net_of_cost: true
+cadence: once
+compute: cpu_long
+decision_rule:
+  id: RULE-RQ20261202-W4-SIDE-TAU-SIDE_TAU_1P5
+  registered_at: '2026-12-02'
+  registered_before_run: true
+  baseline: the registered base book (frozen recipe, tau 0.10 both sides) on the same dev folds
+  statistic: delta(arm - base) mean net R per decision, week-clustered t, folds_better, years_positive from ml_entry_fix_arms.py --arm side_tau_1p5; matched-random long-mute
+    control (same share of long candidates muted, 100 draws) reported beside, not gating.
+  rule: PASS iff n >= 3000 AND delta >= +0.02 AND week-clustered t >= 2.24 (Bonferroni over 2) AND folds_better >= 6 of 8 AND years_positive >= 3 of 4. FAIL iff n >= 3000 AND
+    delta + 2 se < +0.0068. INDETERMINATE otherwise. Thresholds, folds, k, draws and seeds are not changed after any result.
+  what_it_does_not_do: Changes no model, roster or config; a PASS opens only an out-of-time read (W1 window family) before any Tier-3 proposal.
+  min_n: 3000
+evidence_class:
+  holdout: none
+  claim: edge
+grading:
+  attested: RULE-RQ-20261128-d3e1-01
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ-20261128-d3e1-01
+  evidence:
+  - research/results/RQ-20261128-d3e1-01/46139511947.jsonl
+  graded_at: '2026-11-28'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and NOT a kill'
+  reason: 2 row(s), all measured, all indeterminate
+  rows: 2
+  verdict: indeterminate
+id: RQ-20261202-d4a1-01
+intervention_controls:
+  best_static:
+    excludes_test_folds: true
+    grid:
+    - recipe (live)
+    - control (see matched_random)
+    note: nothing is tuned on a fold; the arm is one fixed definition, no grid
+  bootstrap_group: week
+  hold_to_bracket: true
+  hold_to_bracket_note: every arm holds the same 2/3 ATR bracket and 24 h stop; only which side may trade differs
+  matched_random:
+    draws: 100
+    note: 'COMPUTED: 100 seeded draws per fold muting each long candidate at random with probability = the fold''s measured share of long candidates inside the mute cell, pooled
+      into one control mean. AMENDED 2026-11-24 before merge, decision rule unchanged: the first runs (45484674095 / 45484678545) used 30 draws; research-queue-design-fields-guard
+      requires >= 100, so the unit is re-run at 100 and the 30-draw runs are superseded diagnostics'
+iteration:
+  attempt: 1
+  diagnosis: 'd3a1-01 gated BOTH sides on the 168 h trend and FAILED (+0.0119 R/decision, not significant), while the live long deficit is ~7 se on the graded window and live
+    SHAP shows the side set by market-wide inputs. The node P2-PR1125-D3 asks the narrower regime question d3a1-01 did not: gate LONGS only on the symbol''s own shorter (4h-scale)
+    trend, shorts untouched.'
+  due_by: '2026-12-15'
+  from_result: research/results/RQ-20261123-d3a1-01
+  levers:
+  - recipe
+  map_entries:
+  - research/levers/ml-entry.yaml
+  search: one arm (long_trend_gate) against both-sides and a matched random long-mute control, same recipe, folds and cost stack as f1a0
+  subject: ml-entry
+  subject_kind: ml_model
+  verdict_read: fail
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  book: money
+  consumer: ML-ENTRY-LIVE-ADAPTER
+  decision: ml_entry long tau (1.5 x) on the money legs
+  legs:
+  - ml_entry
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: the arm keeps most base decisions (long tau 1.5-2x removes the lowest-confidence longs); arms share most rows so se(delta) is expected 0.004-0.010 (e1a7-02
+    measured 0.016 for a subset arm); +0.02 at t >= 2.24 needs se <= 0.0089, so a delta near +0.02 is borderline and INDETERMINATE is a live outcome. P(PASS) ADVICE ONLY: the
+    gross edge ~ cost, so removing marginal longs is expected to move net R by +0.00-0.02; P(PASS at +0.02, t 2.24) about 0.15.'
+  design: paired
+  effect_units: R_per_decision
+  expected_n: 60000
+  feasibility:
+    accrual_basis: Replays public Binance Vision USD-M 1h klines; nothing accrues.
+    source: none
+  min_detectable_effect: 0.02
+  power: 0.8
+  sd: 1.1
+practice_precedent: one-factor arm vs the registered recipe with a matched control and week-clustered se (principles M6, M13); docs/research/ml-entry-review-2026-11-24.md.
+priority: 1
+programme: P2
+question: On the registered dev folds of ml_entry_fix_arms (expanding-window refit, 8 folds, 4 years), is mean net R per decision of the side_tau_1p5 book (a long is taken
+  only if its predicted net R > 0.15; a muted long falls back to the short iff it clears 0.10) minus the registered base book >= +0.02 R with week-clustered t >= 2.24 (Bonferroni
+  over the 2 side_tau arms), the arm better in >= 6 of 8 folds and positive in >= 3 of 4 years?
+related:
+- RQ-20261128-d3e1-01
+- RQ-20261202-e1a3-01
+roadmap:
+- L-ML-LIVE
+routing:
+  basis: 'ESTIMATE from RQ-20261124-e1a7-02 (MEASURED there: fetch + 8 base refits + 100 random draws completed inside one runner job).'
+  est_minutes: 45
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 10.0
+  why_runner: Keyless public Binance Vision data; LightGBM pair refits on CPU.
+run:
+  command:
+  - python3
+  - scripts/research/ml_entry_fix_arms.py
+  - --arm
+  - side_tau_1p5
+  - --fetch
+  - --run-date
+  - '2026-11-22'
+  - --cache
+  - /tmp/ml_entry_klines
+  - --unit
+  - '{unit}'
+  - --emit-series
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261202-d4a1-01
+status: queued
+theme: ml_health
+title: 'ml_entry WIN W4 (side_tau_1p5): does requiring a LONG to clear 1.5 x tau (predicted net R > 0.15; shorts keep 0.10) raise net R per decision over the registered base
+  on the dev folds (>= +0.02, t >= 2.24, folds >= 6/8, years >= 3/4)?'
+value:
+  basis: 'ESTIMATE: ml_entry real-money closes 11-16..11-24 on bybit_2 summed -5.8 R over 26 trades (journal, MEASURED in docs/research/ml-entry-review-2026-11-24.md); this
+    arm targets one named cause of that loss.'
+  bucket: ai_trader
+  confidence: 0.15
+  usd_at_stake_per_month: 300
+why_this_matters: 'Operator 12-02 (via Manager 12-02a): make ml_entry a winning ML, no demotion call. PROGRAMME-REVIEW-20261202 diagnosis: November long -0.462 R/dec (n 381)
+  vs short +0.211 (n 486); dev folds base ~+0.003 R/dec (gross ~0.07 ~= cost 0.066), longs under the gate +0.047. A higher long tau asks the cheapest side question: are the
+  weakest-confidence longs where the cost eats the edge? One fixed knob (long tau), no grid, no retrain; a PASS is a dev-fold discovery that still needs an out-of-time read
+  before any proposal.'
+population: 'ml_entry dev-fold decisions (60-perp universe, expanding-window refit): registered base vs side_tau_1p5.'
+levers:
+- name: ml_entry_long_tau
+  values:
+  - 0.10 (registered)
+  - '0.15'
+  hypothesised_effect: the lowest-confidence longs are where gross edge ~ cost, so dropping them raises net R per decision

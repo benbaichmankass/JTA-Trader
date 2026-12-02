@@ -1,0 +1,28 @@
+{
+  "kind": "allocation_weights",
+  "covers": [
+    {
+      "account": "ib_paper",
+      "symbol": "MGC"
+    }
+  ],
+  "legs": [
+    "ict_scalp_mgc_15m",
+    "mgc_pullback_1d",
+    "mgc_trend_1h"
+  ],
+  "weights": {
+    "ict_scalp_mgc_15m": 0.227149,
+    "mgc_pullback_1d": 0.447074,
+    "mgc_trend_1h": 0.325777
+  },
+  "inputs": [
+    "src/runtime/allocator_ev.py backtest_input (c_bt = 0.5 + expectancy_r_oos, comms/strategy_evidence/<leg>.json, coverage_state measured, clipped to [0,1]) -> compute_conviction -> allocation_weights (score_i / sum score)"
+  ],
+  "recorded_at": "2026-12-02",
+  "basis": "SAME-SYMBOL-GRANDFATHER-LAPSED-1130 (grandfather lapsed 2026-11-30, manager 12-02a): same method as slv-alpaca_paper.json / gdx-alpaca_paper.json (operator 2026-11-06, 'Shared ETFs + weights', 'Allocator score (Recommended)'): c_bt = 0.5 + expectancy_r_oos from each leg's committed comms/strategy_evidence record with coverage_state measured; weights = score / sum. c_bt: mgc_pullback_1d 0.9841 (expectancy_r_oos +0.4841, n 8), mgc_trend_1h 0.7171 (+0.2171, n 118). ict_scalp_mgc_15m: its evidence record has coverage_state harness_failed and no expectancy, so the allocator would DROP c_bt for it; with no offline factor at all, it is scored at the neutral prior 0.5 here ONLY so the record can carry a weight (the allocator's own rule says an absent record is not 0.5; this is a recorded placeholder, not an allocator output).",
+  "population": "Per leg: its own OOS record in comms/strategy_evidence (mgc_pullback_1d n 8, mgc_trend_1h n 118). ict_scalp_mgc_15m: none (harness_failed).",
+  "not_in_basis": "c_strat, c_setup, c_wr, c_reg are stamped per intent at runtime and c_live reads runtime trade_journal.db (VM only): not read, not invented. ict_scalp_mgc_15m has no measured evidence: its 0.5 is a placeholder. mgc_pullback_1d rests on n 8 trades. Paper only.",
+  "applies_to_runtime": "no. This is the record the guard reads. Live election in src/runtime/intents.py is unchanged; no config, roster or sizing change. Paper account only.",
+  "supersede_with": "slice support for ib_paper, or a refreshed record once ict_scalp_mgc_15m has a measured evidence record and c_live / c_strat are readable."
+}

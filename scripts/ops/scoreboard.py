@@ -144,7 +144,7 @@ def pct_for_window(rows: list[dict], idx: dict, start: datetime | None, until: d
     Each account's numerator only counts trades closed at/after ITS start snapshot, so numerator and denominator cover the
     same period (inception starts at an account's first snapshot, which can be later than its first trade)."""
     accts = sorted({str(r.get("account_id")) for r in rows})
-    net = eq = 0.0
+    net = eq = net_meas = 0.0
     used: list[str] = []
     missing: list[str] = []
     n_used = 0
@@ -156,6 +156,7 @@ def pct_for_window(rows: list[dict], idx: dict, start: datetime | None, until: d
         win_start = snap_ts if start is None else start
         sub = [r for r in rows if str(r.get("account_id")) == a and (_row_ts(r) or until) >= win_start]
         net += sum(float(r["pnl"]) for r in sub)
+        net_meas += sum(float(r["pnl"]) for r in sub if prov.classify_pnl(r)[0] == prov.MEASURED)
         n_used += len(sub)
         eq += e
         used.append(f"{a}@{snap_ts:%Y-%m-%d}")
@@ -164,7 +165,12 @@ def pct_for_window(rows: list[dict], idx: dict, start: datetime | None, until: d
     if not used:
         return {"pct": None, "pct_state": "no_start_equity",
                 "pct_basis": f"no readable broker equity at window start for {','.join(missing)}"}
-    return {"pct": round(100.0 * net / eq, 2), "pct_state": "partial" if missing else "read",
+    # DEEP-AUDIT-20261202 (AUD-20261202-SCOREBOARD-PCT-FOLDED): ``pct`` sums EVERY priced row, so after the $ headline
+    # moved to the measured part (AUD-20261125-SCOREBOARD-SIGN-ON-ESTIMATED) the % column still carried estimated P&L
+    # (measured 12-02: paper inception measured $ negative beside pct +0.29 %). ``pct_measured`` is the venue-measured
+    # numerator over the SAME equity denominator; renderers headline it, ``pct`` stays for API compatibility.
+    return {"pct": round(100.0 * net / eq, 2), "pct_measured": round(100.0 * net_meas / eq, 2),
+            "pct_state": "partial" if missing else "read",
             "pct_basis": (f"net of {n_used} trades / Σ broker equity at start ({','.join(used)}; "
                           "balance_snapshots, broker read, MEASURED)" + (f"; NO start equity for {','.join(missing)}" if missing else "")),
             "pct_start_equity_usd": round(eq, 2)}
@@ -535,14 +541,14 @@ def render_lines(sb: dict | None) -> list[str]:
         return L + [f"**Scoreboard {_DASH} we could not look** ({reason}). This is not zero.", ""]
     L += [f"_As of {sb['asOf']} · source `{sb['source']}` · {sb['rowsRead']} journal rows read. `—` = no number "
           "(unreadable / empty / no capital basis). Populations are in the JSON (`/api/bot/work/scoreboard`)._", "",
-          "| book | inception net (venue-measured) | inception % (all priced) | n | PF | trailing 30 d net (venue-measured) | 30 d % (all priced) | n | PF | pnl measured |",
+          "| book | inception net (venue-measured) | inception % (venue-measured) | n | PF | trailing 30 d net (venue-measured) | 30 d % (venue-measured) | n | PF | pnl measured |",
           "|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
     for b in BOOKS:
         bk = sb["books"][b]
         i, t = bk["inception"], bk["trailing_30d"]
         share = i.get("pnl_measured_share")
-        L.append(f"| {bk['label']} | {fmt_money(i.get('headline_usd', i['net_usd']))} | {fmt_pct(i.get('pct'))} | {i['n'] if i['n'] is not None else _DASH} "
-                 f"| {fmt_num(i['profit_factor'])} | {fmt_money(t.get('headline_usd', t['net_usd']))} | {fmt_pct(t.get('pct'))} "
+        L.append(f"| {bk['label']} | {fmt_money(i.get('headline_usd', i['net_usd']))} | {fmt_pct(i.get('pct_measured', i.get('pct')))} | {i['n'] if i['n'] is not None else _DASH} "
+                 f"| {fmt_num(i['profit_factor'])} | {fmt_money(t.get('headline_usd', t['net_usd']))} | {fmt_pct(t.get('pct_measured', t.get('pct')))} "
                  f"| {t['n'] if t['n'] is not None else _DASH} | {fmt_num(t['profit_factor'])} "
                  f"| {_DASH if share is None else f'{share * 100:.0f}%'} |")
     for b in BOOKS:  # operator 2026-11-25 (W48 Q6): the non-measured parts are labelled beside the measured headline, never folded in
