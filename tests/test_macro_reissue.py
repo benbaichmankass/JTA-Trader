@@ -81,7 +81,8 @@ def test_a_release_refused_everywhere_is_reissued_and_released_on_a_new_approval
     # the manager relays the operator's "Re-approve both" through the EXISTING macro-approval action
     clean, errs = ops.REGISTRY["macro-approval"].validate({"ask": f"{DID}#r2", "choice": "approve", "channel": "popup"})
     assert not errs
-    res = ops.run_macro_approval({"params": clean, "operator_quote": "Re-approve both"}, ta_root=tar)
+    res = ops.run_macro_approval({"params": clean, "operator_quote": "Re-approve both"}, ta_root=tar,
+                                  now=t1 + timedelta(minutes=1, seconds=30))  # the test clock, not the wall clock
     assert res["outcome"] == "approved" and res["trade"] == "DMB-20261129T2100Z/T1#r2"
     st = _run(briefs, logs, tar, now_fn=lambda: t1 + timedelta(minutes=2), packages_fn=lambda: pk)
     assert st["verdicts"] == {"accepted_real_money": 1} and st["held"] == 0
