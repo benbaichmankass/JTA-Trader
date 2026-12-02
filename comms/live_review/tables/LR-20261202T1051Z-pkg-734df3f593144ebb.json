@@ -1,0 +1,128 @@
+{
+  "biases": [
+    "stop fills at the stop price (a gap fills at the open): flatters every tighten, so the real cost of tightening is, if anything, larger",
+    "the original trail path is not recorded: on the recorded exit bar a touched tightened stop is taken as hit (SL-first)",
+    "live peak_r is a lower bound on true MFE",
+    "one leg, one window, i.i.d. trades; parameter selection on the window is not undone"
+  ],
+  "bounds_r": {
+    "auto_apply": 0.25,
+    "shadow": 0.5
+  },
+  "candles": "/home/ubuntu/ict-trading-bot/comms/research/RQ-20261017-005/39015652374/candles/AVAXUSDT_5m_388d.csv",
+  "corpus": "comms/strategy_evidence/runs/2026-10-28/ict_scalp_avax_5m__trades.jsonl",
+  "leg": "ict_scalp_avax_5m",
+  "n_floor": 20,
+  "options": [
+    {
+      "action": "hold",
+      "mean_r": -1.0922,
+      "n": 20,
+      "n_floor": 20,
+      "p05_r": -1.2326,
+      "p_giveback_gt_half": 1.0,
+      "sd_r": 0.2239,
+      "state": "measured",
+      "worst_r": -1.2793
+    },
+    {
+      "action": "tighten",
+      "ev_cost_r": null,
+      "ev_cost_se_r": null,
+      "mean_r": null,
+      "n": 20,
+      "p05_r": null,
+      "p_giveback_gt_half": null,
+      "reason": "stop_level_not_below_price",
+      "sd_r": null,
+      "spec": "atr:1.0",
+      "state": "invalid_level",
+      "stop_at_r_now": -0.1329,
+      "within_auto_bound": null,
+      "within_shadow_bound": null,
+      "worst_case_gain_r": null,
+      "worst_r": null
+    },
+    {
+      "action": "tighten",
+      "ev_cost_r": null,
+      "ev_cost_se_r": null,
+      "mean_r": null,
+      "n": 20,
+      "p05_r": null,
+      "p_giveback_gt_half": null,
+      "reason": "stop_level_not_below_price",
+      "sd_r": null,
+      "spec": "atr:1.5",
+      "state": "invalid_level",
+      "stop_at_r_now": -0.2096,
+      "within_auto_bound": null,
+      "within_shadow_bound": null,
+      "worst_case_gain_r": null,
+      "worst_r": null
+    },
+    {
+      "action": "tighten",
+      "ev_cost_r": null,
+      "ev_cost_se_r": null,
+      "mean_r": null,
+      "n": 20,
+      "p05_r": null,
+      "p_giveback_gt_half": null,
+      "reason": "stop_level_not_below_price",
+      "sd_r": null,
+      "spec": "atr:2.0",
+      "state": "invalid_level",
+      "stop_at_r_now": -0.2863,
+      "within_auto_bound": null,
+      "within_shadow_bound": null,
+      "worst_case_gain_r": null,
+      "worst_r": null
+    },
+    {
+      "action": "close",
+      "ev_cost_r": -0.2176,
+      "ev_cost_se_r": 0.0432,
+      "mean_r": -0.8747,
+      "n": 20,
+      "n_floor": 20,
+      "p05_r": -0.9718,
+      "p_giveback_gt_half": 1.0,
+      "sd_r": 0.0649,
+      "spec": "close",
+      "state": "measured",
+      "within_auto_bound": true,
+      "within_shadow_bound": true,
+      "worst_case_gain_r": 0.2615,
+      "worst_r": -1.0178
+    }
+  ],
+  "population": {
+    "beyond_bars_slack": 0,
+    "comparable": 20,
+    "corpus_trades": 186,
+    "mfe_replay_mismatch": 0,
+    "never_reached_peak": 5,
+    "no_candles": 2,
+    "no_pullback_after_peak": 69,
+    "side_excluded": 90,
+    "side_filter": "long",
+    "symbol_excluded": 0,
+    "symbol_filter": null,
+    "symbols": [
+      "AVAXUSDT"
+    ]
+  },
+  "read_state": "measured",
+  "state": {
+    "atr_stop_mult": 6.519324,
+    "bars_held": 34,
+    "condition": "pullback",
+    "condition_asked": "state",
+    "dist_to_stop_atr": null,
+    "dist_to_target_atr": null,
+    "open_r": -0.7393,
+    "peak_r": 0.0205,
+    "side": "long"
+  }
+}
