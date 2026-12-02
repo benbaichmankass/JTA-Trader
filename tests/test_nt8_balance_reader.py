@@ -120,3 +120,15 @@ def test_coordinator_refusal_carries_the_reader_reason():
     assert msg.startswith("balance() returned None for nt8_sim")
     assert msg.endswith("Balance reader said: NT8 equity for Sim101 is stale: 900s ago")
     assert "Balance reader said" not in balance_none_refusal_message("nt8_sim", "ninjatrader")
+
+
+def test_ninjatrader_venue_trades_futures_only():
+    """Manager 12-02 18:32Z: a claude_desk SMH package reached nt8_sim. NT8 is futures only (ML-UNIVERSE-RULE: an
+    account trades what its venue can trade), so the existing leg-account scope drops ETFs / crypto there."""
+    from src.config import venue_capability as vc
+    assert "ninjatrader" in vc.VENUE_ASSET_CLASSES
+    for s in ("MES", "MGC", "MHG"):
+        assert vc.venue_can_trade(s, "ninjatrader"), s
+    for s in ("SMH", "SPY", "BTCUSDT", "EURUSD"):
+        assert not vc.venue_can_trade(s, "ninjatrader"), s
+    assert vc.venue_symbols(["SMH", "MES", "SPY", "MGC"], "ninjatrader") == ["MES", "MGC"]
