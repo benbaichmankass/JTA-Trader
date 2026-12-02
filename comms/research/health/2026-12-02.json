@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "as_of": "2026-12-02T11:16:07Z",
+ "as_of": "2026-12-02T13:26:23Z",
  "producer": "scripts/research/research_slo.py",
  "config": "scripts/research/research_slo.yaml",
  "counts": {
-  "ok": 14,
-  "breach": 6,
+  "ok": 13,
+  "breach": 7,
   "could_not_look": 0
  },
  "latest": [
@@ -609,21 +609,21 @@
   {
    "slo": "dispatcher_age_h",
    "state": "ok",
-   "value": 0.5,
+   "value": 0.32,
    "op": "<=",
    "threshold": 3,
    "what": "hours since the newest dispatcher utilization record on main (one per dispatch cycle that ran; lands ~1 h late)",
    "diagnostic": true,
    "evidence": {
-    "newest": "2026-12-02T10:46:20.677382+00:00",
+    "newest": "2026-12-02T13:07:27.046444+00:00",
     "basis": "newest utilization record generated_at",
     "read_state": "measured"
    }
   },
   {
    "slo": "collector_age_h",
-   "state": "ok",
-   "value": 4.39,
+   "state": "breach",
+   "value": 6.57,
    "op": "<=",
    "threshold": 6,
    "what": "hours since the newest commit on main touching research/results/ (a result landed)",
@@ -637,7 +637,7 @@
   {
    "slo": "grader_age_h",
    "state": "ok",
-   "value": 3.58,
+   "value": 5.75,
    "op": "<=",
    "threshold": 14,
    "what": "hours since the last SUCCESSFUL research-queue-grade.yml run (GitHub; could_not_look without a token)",
@@ -651,7 +651,7 @@
   {
    "slo": "research_ops_age_h",
    "state": "breach",
-   "value": 116.1,
+   "value": 118.27,
    "op": "<=",
    "threshold": 26,
    "what": "hours since the newest research-ops pass record (comms/research/ops/*.json finished_at); the pass runs ONCE a day at 14:47Z",
@@ -806,6 +806,25 @@
     "undispositioned_24h",
     "theme_share_min_ratio",
     "blocked_over_age",
+    "research_ops_age_h"
+   ],
+   "alert": null,
+   "delivered": null
+  },
+  {
+   "at": "2026-12-02T13:26:23Z",
+   "counts": {
+    "ok": 13,
+    "breach": 7,
+    "could_not_look": 0
+   },
+   "not_ok": [
+    "runnable_floor",
+    "fires_24h",
+    "undispositioned_24h",
+    "theme_share_min_ratio",
+    "blocked_over_age",
+    "collector_age_h",
     "research_ops_age_h"
    ],
    "alert": null,
