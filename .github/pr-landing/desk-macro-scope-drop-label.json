@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier2_order_path",
+  "hold_text": "Order-path files (src/core/coordinator.py, src/runtime/pipeline.py), observability only: an account the per-account open-package (anti-stacking) gate narrowed out is now labelled `open_package_held: <pkg>` instead of the generic `outside_account_scope`. No dispatch, sizing or gate decision changes; tests pin that the same accounts dispatch. Revert: git revert.",
+  "why": "DESK-MACRO-DISPATCH-SCOPE-DROP: the generic label made by-design anti-stacking refusals of approved macro packages read as '16 of 16 accounts dropped' and was escalated as a live-money scope bug."
+}
