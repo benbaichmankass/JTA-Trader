@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "tier2_manager_merge: Tier-2 order/review path (live_review_apply package record write-back, packet close_verdict, dispatcher close scope, trade_approvals ping). Dispatched by Manager Session 2026-12-02a under the operator's 12-01 instruction (row LTR-STALE-RECORD-BLOCKS-APPLY); the manager merges and deploys. Revert: git revert.",
+  "why": "Incident 2026-12-01 ETH ml_entry CLOSE was neither applied nor pinged because a stale package TP record scored mechanics mismatch. Fixes: (a) move_tp/widen_sl write the package record back; (b) level-only differences are close_verdict match; (c) every operator_ask row pings, mismatch detail shown."
+}

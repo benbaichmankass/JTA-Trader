@@ -645,6 +645,10 @@ _SHORT_HOLD_WAKE_RECEIPT = Path(repo_root()) / "runtime_logs" / "short_hold_wake
 # firing and its disposition). Hold no credential. Same anchors as the writer (src.runtime.desk_event_trigger).
 _DESK_TRIGGER_RECEIPT = Path(repo_root()) / "runtime_logs" / "desk_trigger_receipt.json"
 _DESK_TRIGGER_LABELS = Path(repo_root()) / "runtime_logs" / "desk" / "trigger_labels.jsonl"
+# DESK-EXPANSION-BUILD (2026-12-02): the desk AREAS' receipt (each area's state, the day's wake count beside the Q5
+# measuring stick). Same anchor as the writer (src.runtime.desk_event_trigger.area_receipt_path). Area labels share
+# desk_trigger_labels (each line names its `area`).
+_DESK_AREA_TRIGGER_RECEIPT = Path(repo_root()) / "runtime_logs" / "desk_area_trigger_receipt.json"
 
 # LTR C1 (2026-10-26). The live trader's rows-branch watcher: one line per new
 # live-review/rows row (verdict, per-account venue_after, latencies) and the
@@ -734,6 +738,7 @@ _LOG_FILES: dict[str, Path] = {
     "short_hold_wake_receipt": _SHORT_HOLD_WAKE_RECEIPT,
     "desk_trigger_receipt": _DESK_TRIGGER_RECEIPT,
     "desk_trigger_labels": _DESK_TRIGGER_LABELS,
+    "desk_area_trigger_receipt": _DESK_AREA_TRIGGER_RECEIPT,
     # LTR C1: did the VM apply a rows-branch row, with what verdict and latency.
     "live_review_rows_watch": _LTR_ROWS_WATCH_LOG,
     "ltr_prescreen": _LTR_PRESCREEN_LOG,

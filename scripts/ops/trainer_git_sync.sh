@@ -42,6 +42,24 @@ if command -v flock >/dev/null 2>&1 && exec {SYNC_LOCK_FD}>>"${SYNC_LOCK_FILE}" 
 fi
 
 git fetch --quiet origin main 2>/dev/null || exit 0
+
+# VM-OVERLAY-FIELD-LEVEL: this checkout rewrites every overlaid config file with main's un-overlaid copy and, unlike
+# deploy_pull_restart.sh, used to leave it that way until the next git-sync tick (MEASURED 2026-12-02: git-sync waited for
+# this lock 08:01:17-08:01:34Z; the 08:01:44Z MES wrong-symbol packages read strategies.yaml in that window). So re-apply the
+# overlay right after, prepared first so it is one atomic rename. Only where an overlay exists (the trader VM); best effort.
+OVERLAY_DIR="${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}"
+OVERLAY_PREP_FILE="${OVERLAY_DIR}/../config-overlay-prepared.json"
+OVERLAY_LIVE=0
+if [ -d "${OVERLAY_DIR}/config" ] && [ -f "${REPO_ROOT}/src/config/config_overlay.py" ]; then
+    OVERLAY_LIVE=1
+    rm -f "${OVERLAY_PREP_FILE}" 2>/dev/null
+    /usr/bin/python3 -m src.config.config_overlay prepare --overlay-dir "${OVERLAY_DIR}" --repo-dir "${REPO_ROOT}" \
+        --ref origin/main --out "${OVERLAY_PREP_FILE}" >/dev/null 2>&1 || true
+fi
 git checkout --quiet --force -B main origin/main 2>/dev/null || exit 0
+if [ "${OVERLAY_LIVE}" = "1" ] && [ -f "${REPO_ROOT}/src/config/config_overlay.py" ]; then
+    /usr/bin/python3 -m src.config.config_overlay apply --overlay-dir "${OVERLAY_DIR}" --repo-dir "${REPO_ROOT}" \
+        --prepared "${OVERLAY_PREP_FILE}" >/dev/null 2>&1 || echo "trainer-git-sync: overlay re-apply failed; git-sync re-applies next tick"
+fi
 
 exit 0

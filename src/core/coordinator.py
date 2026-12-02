@@ -267,7 +267,12 @@ def _leg_account_scope(strategy: Optional[str]) -> Optional[Dict[str, List[str]]
 # belong on this account and is still not reaching it, so it logs at WARNING.
 # leg_account_scope (ML-UNIVERSE-RULE): a package is dropped on every rostering account whose venue cannot trade its
 # symbol (e.g. a desk SPY package on bybit_1) -- by design, so DEBUG like the other two.
-_DISPATCH_DROP_ROUTINE_REASONS = ("strategy_not_assigned", "outside_account_scope", "leg_account_scope")
+# open_package_held (DESK-MACRO-DISPATCH-SCOPE-DROP): the per-account anti-stacking gate narrowing an account
+# that already holds this strategy's open package on the symbol -- by design, and already audited as
+# ``open_package_scoped`` by the pipeline, so DEBUG too. It still appears in the empty-sizing refusal cause.
+_DISPATCH_DROP_ROUTINE_REASONS = (
+    "strategy_not_assigned", "outside_account_scope", "leg_account_scope", "open_package_held",
+)
 
 
 def _log_dispatch_drop(
@@ -1379,7 +1384,16 @@ class Coordinator:
             # when the round was scoped to other accounts
             # (PI-20260927-ECILBBVH-0005, ORDER-AUDIT-3).
             if account_scope is not None:
-                if str(getattr(account_obj, "name", "")) not in account_scope:
+                _scope_name = str(getattr(account_obj, "name", ""))
+                if _scope_name not in account_scope:
+                    # DESK-MACRO-DISPATCH-SCOPE-DROP: name the per-account
+                    # anti-stacking holder when the open-package gate is what
+                    # narrowed this account out (pipeline._open_package_round
+                    # stamps the map). Same decision, a truthful label.
+                    _held = ((pkg.meta or {}).get("open_package_held_by_account")
+                             or {})
+                    if isinstance(_held, dict) and _held.get(_scope_name):
+                        return f"open_package_held: {_held[_scope_name]}"
                     return "outside_account_scope"
             assigned = getattr(account_obj, "strategies", None)
             if assigned is None:

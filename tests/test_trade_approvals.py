@@ -45,7 +45,8 @@ def _offer(tmp_path, row=None, **kw):
     (_row(route="none"), "advice_only", False, "route_none"),
     (_row(action="hold", route="none"), "not_dispatchable", False, "action_hold"),
     (_row(action="flag_mechanics", mech="mismatch"), "not_dispatchable", False, "action_flag_mechanics"),
-    (_row(mech="mismatch"), "advice_only", False, "mechanics_mismatch"),
+    # LTR-STALE-RECORD-BLOCKS-APPLY (c), operator 2026-12-01 "I want pinged": a mismatch ask carries a button too
+    (_row(mech="mismatch"), "advice_only", True, "ok"),
     (_row(mech="could_not_look"), "advice_only", True, "ok"),
     (_row(action="change_size"), "advice_only", False, "no_direct_executor"),
     (_row(action="move_tp"), "advice_only", False, "level_missing"),

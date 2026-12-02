@@ -817,7 +817,21 @@ def _compare_levels(aid: str, symbol: str, exchange: str, sl: Optional[float], t
     * a Bybit position with no resting leg of that kind at all -> a mismatch (TP doctrine: a real TP rests).
     ``levels_compared`` = 0 tells the caller nothing was compared, so it can never read as ``match``.
     """
-    bad, ev, compared = 0, [], 0
+    bad, ev, compared, _level = _compare_levels_detail(aid, symbol, exchange, sl, tp, v)
+    return bad, ev, compared
+
+
+def _compare_levels_detail(aid: str, symbol: str, exchange: str, sl: Optional[float], tp: Optional[float],
+                           v: dict, direction: Optional[str] = None) -> Tuple[int, List[str], int, int]:
+    """:func:`_compare_levels` plus ``level_mismatches``: how many of the mismatches are ONLY a level -- this
+    package's own leg (matched by id) rests at the venue at a different price (LTR-STALE-RECORD-BLOCKS-APPLY (b)).
+    An absent leg (no resting leg at the package level, or no leg of that kind at all) is NOT a level difference:
+    the protective order is missing, and that stays a mismatch for every action. Nor is an INVERTED venue bracket
+    (with ``direction``: a long's venue SL at or above its venue TP, a short's at or below): a wrong-side order."""
+    bad, ev, compared, level = 0, [], 0, 0
+    vsl, vtp, d = _f(v.get("sl")), _f(v.get("tp")), str(direction or "").lower()
+    inverted = (vsl is not None and vtp is not None
+                and ((d == "long" and vsl >= vtp) or (d == "short" and vsl <= vtp)))
     for name, key, pkg in (("SL", "sl", sl), ("TP", "tp", tp)):
         if pkg is None:
             continue
@@ -826,7 +840,9 @@ def _compare_levels(aid: str, symbol: str, exchange: str, sl: Optional[float], t
             compared += 1
             if not _close(got, pkg):
                 bad += 1
-                ev.append(f"{aid}: venue {name} {got} != package {name} {pkg}")
+                level += 0 if inverted else 1
+                ev.append(f"{aid}: venue {name} {got} != package {name} {pkg}"
+                          + (f" (venue SL {vsl} / TP {vtp} inverted for a {d}: a wrong-side order)" if inverted else ""))
             continue
         lv = v.get(f"{key}_levels")
         if exchange != "bybit" or lv is None:
@@ -846,7 +862,7 @@ def _compare_levels(aid: str, symbol: str, exchange: str, sl: Optional[float], t
             compared += 1
             bad += 1
             ev.append(f"{aid}: {symbol} position at the venue with NO resting {name} leg (package {name} {pkg})")
-    return bad, ev, compared
+    return bad, ev, compared, level
 
 
 def _sl_only_leg(strategy: Optional[str]) -> bool:
@@ -953,6 +969,10 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
                         aid, symbol, direction, sl, tp, pos, ticket_tp=_f(tk.get("tp")),
                         tp_by_design=_sl_only_leg((p or {}).get("strategy_name") or tk.get("strategy")))
                     bad += bad_i
+                    # LTR-STALE-RECORD-BLOCKS-APPLY (b): every mismatch _compare_prop_levels counts is a bracket LEVEL
+                    # on the ONE attributed venue position row (a missing / netted row compares nothing), so a close
+                    # or reduce still reaches this account (velotrade_1 read level_only false on the 12-01 ETH close).
+                    level_bad += bad_i
                     ev.extend(ev_i)
                     if not compared:
                         looked_fail += 1
@@ -1045,9 +1065,10 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
                     acct_sl, floor_note = _leg_applied_sl(tr, direction, sl)
                     if floor_note:
                         ev.append(f"{aid}: {floor_note}")
-                    bad_i, ev_i, compared = _compare_levels(aid, symbol, ex or "", acct_sl, tp, v)
+                    bad_i, ev_i, compared, lvl_i = _compare_levels_detail(aid, symbol, ex or "", acct_sl, tp, v,
+                                                                           direction)
                     bad += bad_i
-                    level_bad += bad_i
+                    level_bad += lvl_i   # a missing protective leg is never "level only" (LTR-STALE-RECORD (b))
                     ev.extend(ev_i)
                     if not compared:
                         # no level of this package was compared on this account: that is NOT a match
@@ -1088,6 +1109,7 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
             # dispatcher does not skip such an account for those actions (mechanics_scope).
             "level_only": bool(bad > bad0 and level_bad == bad - bad0),
         }
+        per_account[aid]["close_verdict"] = close_verdict(per_account[aid])
         item["mechanics"] = per_account[aid]
         bounds.append(item)
     verdict = "mismatch" if bad else "match"
@@ -1100,7 +1122,30 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
         ev.append("no account carries this package in the reads (no trade / ticket row): nothing compared")
     if not ev:
         ev.append(f"package sl {sl} / tp {tp} agree with every readable account")
-    return {"verdict": verdict, "evidence": "; ".join(ev), "per_account": per_account}, bounds
+    return {"verdict": verdict, "evidence": "; ".join(ev), "per_account": per_account,
+            "close_verdict": package_close_verdict(per_account) if accts else "could_not_look"}, bounds
+
+
+def close_verdict(acct: dict) -> str:
+    """The mechanics verdict of ONE account for a close / partial_close (LTR-STALE-RECORD-BLOCKS-APPLY (b)).
+
+    A close does not depend on a bracket LEVEL: an account whose only mismatches are a venue SL/TP level differing
+    from the package record while the position rests at the venue (``level_only``) is ``match`` for a close. A missing
+    position, a missing protective leg or an orphan stays ``mismatch``; ``could_not_look`` stays itself. The strict
+    ``verdict`` is unchanged and still governs every level-dependent action (tighten, move_tp, widen)."""
+    v = acct.get("verdict")
+    if v == "mismatch" and acct.get("level_only") is True:
+        return "match"
+    return v if v in ("match", "mismatch", "could_not_look") else "could_not_look"
+
+
+def package_close_verdict(per_account: Dict[str, dict]) -> str:
+    """``match`` when at least one account can take a close (the dispatcher applies on those and skips the rest),
+    ``mismatch`` when one was compared and none can, else ``could_not_look``."""
+    vs = [a.get("close_verdict") or close_verdict(a) for a in (per_account or {}).values() if isinstance(a, dict)]
+    if "match" in vs:
+        return "match"
+    return "mismatch" if "mismatch" in vs else "could_not_look"
 
 
 def _calendar(symbol: str, cutoff: datetime) -> dict:

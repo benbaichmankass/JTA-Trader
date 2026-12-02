@@ -6,6 +6,23 @@ Machine tree: [`research/programmes/08-alpaca-live-book.yaml`](../../../research
 
 **Gates this adds or changes: none.** Nothing here changes what trades. Foxhound-4 stays live until a challenger clears § 5.
 
+## Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202) — MODEL / TRADING (real money)
+
+Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-12-02T18:12Z: 3,374 units read (0 unreadable), 1,115 result rows in the window, **540 units with rows** (163 pass / 209 fail / 96 indeterminate / 10 no-action / 62 no verdict yet). 132 carry a programme field (P1 15, P2 68, P3 33, P5 3, P6 10, P8 3); the 408 that do not are assigned by what they ask: symbol twins 123, walk-forward lever sweeps 94, holdout re-runs 20, exit re-runs 22, stage0 13 → P3; timeframe twins 44 → P7; ml_health 40 → P2; infra 12 → P6; new_strategy_prop 5 → P5; macro 2 → P4. **P8 in the window:** 3 programmed units (2 FAIL, 1 no verdict) plus the ENTRY-EQ structure-ensemble reads assigned here from ml_health.
+
+**What was learned.** The Foxhound-4 pool lever (per-family split or an affordable sub-pool, 6602-01) and the horizon lever (48/72-bar or daily, f7c1-04) both FAIL against the pooled 173-ETF recipe on the live book; the calendar family (6602-02) is in flight. The ENTRY-EQ frozen 5-seed ensemble PASSED two symbol-holdout reads on ETFs outside the training pool (7e69-05, c5a1-03) and is INDETERMINATE on its first out-of-time month (c5a1-02, 11-01..11-27). Belief: the pooled recipe is the right population (pool and horizon read), and the structure ensemble generalises across symbols; time is the untested axis.
+
+**Answered:** P8-Q6 pool (FAIL), P8-Q8 horizon (FAIL) — both nodes closed in the tree (they still read needs_authoring because the units lacked a node link). **Retired:** none.
+
+**Next 3–4 weeks**
+| # | Test / row | Decision it changes | PASS → | FAIL → | Cost | Pre-mortem |
+|---|---|---|---|---|---|---|
+| 1 | ENTRY-EQ out-of-time re-read when the post-window month count supports n (c5a1-02 follow-up) | whether the ensemble replaces the live recipe | data-backed Tier-3 | stays shadow | runner | one month cannot power it; name the accrual date |
+| 2 | P8-Q5 features: read 6602-02 (calendar); vol-regime and family-relative strength arms remain | entry features on the live book | candidate | family tested | ML-PRIMARY | noise-column control flags overfit |
+| 3 | Gold twin cluster (P3) → whether a gold leg belongs on the cash book | P8 roster candidate | — | — | P3 first | — |
+
+**Feeds:** P3 → P8: gold twin cluster. P8 → P2: the pooled-population result supports pooled heads (D3 label question).
+
 ## Programme review 2026-11-25 (lane PROGRAMME-REVIEW-20261125) — MODEL / TRADING (real money)
 
 Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-11-25T18:25Z: 2,906 units read (0 unreadable), 953 result rows in the window, **534 units with rows** (graded: 142 pass / 261 fail / 78 indeterminate / 2 no-action / 19 ungraded). 312 carry a programme field, 222 do not; this review assigns the unprogrammed clusters by what they ask: live_strategy 161 → P3, ml_health 35 + regime 10 → P2, infra 11 → P6, new_strategy_prop 3 → P5. **P8 in the window:** 10 units (2 pass, 6 fail, 1 ind, 1 ungraded).

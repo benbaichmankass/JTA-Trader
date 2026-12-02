@@ -983,6 +983,17 @@ def _open_package_round(
             })
         except Exception:  # noqa: BLE001
             logger.exception("strategy_monocle: open-package scope audit emit failed")
+        # DESK-MACRO-DISPATCH-SCOPE-DROP (2026-12-02): carry WHO holds each
+        # narrowed-out account onto the round's package, so the coordinator
+        # names the drop ``open_package_held: <pkg>`` instead of the generic
+        # ``outside_account_scope`` (which read as "dropped for no reason" in
+        # the empty-sizing refusal and sent a lane chasing a phantom scope
+        # bug). Observability only: the narrowed scope is unchanged. A new
+        # meta dict, so a meta shared with sibling rounds is never mutated.
+        signal["meta"] = {
+            **dict(signal.get("meta") or {}),
+            "open_package_held_by_account": dict(excluded),
+        }
         return None, verdict["scope"]
     read_error = verdict.get("read_error")
     if read_error:

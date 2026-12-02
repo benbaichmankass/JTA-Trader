@@ -4,6 +4,24 @@
 
 Machine tree: [`research/programmes/07-timeframes.yaml`](../../../research/programmes/07-timeframes.yaml). Units: `RQ-20261018-ef5d-01..09` (runnable), `blocked/RQ-20261018-ef5d-10/-11`. Instruments (this lane): `scripts/research/timeframe_breakeven.py`, `scripts/research/harness_stage0.py`. Numbers marked MEASURED were measured in this lane on 2026-10-18 from the file or command named beside them; re-run the command rather than quoting the figure.
 
+## Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202) — TRADING track
+
+Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-12-02T18:12Z: 3,374 units read (0 unreadable), 1,115 result rows in the window, **540 units with rows** (163 pass / 209 fail / 96 indeterminate / 10 no-action / 62 no verdict yet). 132 carry a programme field (P1 15, P2 68, P3 33, P5 3, P6 10, P8 3); the 408 that do not are assigned by what they ask: symbol twins 123, walk-forward lever sweeps 94, holdout re-runs 20, exit re-runs 22, stage0 13 → P3; timeframe twins 44 → P7; ml_health 40 → P2; infra 12 → P6; new_strategy_prop 5 → P5; macro 2 → P4. **P7 in the window:** no programmed units; timeframe twins 44 assigned here (21 pass / 12 fail / 11 indeterminate) and their holdouts (4 pass / 8 fail / 8 indeterminate, n 20).
+
+**What was learned.** Timeframe twins confirm less often than symbol twins (4 of 12 decided holdouts vs 14 of 30). The confirmed ones are all ETH: trend_donchian_eth at 2h and 4h (85c7-01, 4ef8-01), trend_donchian_eth_prop at 4h (0cf9-01), eth_pullback_2h at 4h (b5bc-01). Belief: ETH carries the timeframe effect the way it carries the D6 bracket effect (P2) — an ETH-specific trend property, not a timeframe law; the competing hypothesis is that ETH legs simply have the most trades and so the most power.
+
+**Failed tests — diagnosis.** *power* (8 indeterminate holdouts) and *symbol*. Variant: the same timeframe twins on a non-ETH symbol with comparable n (BTC) before any ETH timeframe declare.
+
+**Answered:** four ETH timeframe twins (PASS on holdout). **Retired:** none.
+
+**Next 3–4 weeks**
+| # | Test / row | Decision it changes | PASS → | FAIL → | Cost | Pre-mortem |
+|---|---|---|---|---|---|---|
+| 1 | Author: the four ETH timeframe passes read on BTC at the same timeframes (one unit) | whether the ETH timeframe passes are an ETH effect | timeframe is a family property → Tier-3 candidates | ETH-only → declare only on ETH legs, with the denominator | runner | BTC data window differs |
+| 2 | eth_pullback 4h → P5 prop EV | prop leg candidate | — | — | runner | — |
+
+**Feeds:** P7 → P5 (eth_pullback 4h), P7 → P2 (ETH concentration shared with D6).
+
 ## Programme review 2026-11-25 (lane PROGRAMME-REVIEW-20261125) — TRADING track
 
 Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-11-25T18:25Z: 2,906 units read (0 unreadable), 953 result rows in the window, **534 units with rows** (graded: 142 pass / 261 fail / 78 indeterminate / 2 no-action / 19 ungraded). 312 carry a programme field, 222 do not; this review assigns the unprogrammed clusters by what they ask: live_strategy 161 → P3, ml_health 35 + regime 10 → P2, infra 11 → P6, new_strategy_prop 3 → P5. **P7 in the window:** no unit carries programme P7. The timeframe question now lives in the iteration loop: **timeframe is the most common untested family across overdue testing legs (34 of 39)**, and the weekly generator cannot reach it (row RESEARCH-LEVER-FAMILY-REACH). That row is P7's driver build; until it lands, P7 has no runnable instrument for per-leg timeframe sweeps.

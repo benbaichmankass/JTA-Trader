@@ -5882,6 +5882,45 @@ nodes:
   authoring_closed: '2026-11-20 lane QUEUE-FILL-STANDING-W47b (manager GO 07:43Z): AUTHORED as RQ-20261120-b2f6-01, the IB-bars vs Dukascopy XAU_USD feed-adequacy measurement for ict_scalp_mgc_15m (PI-20261120-FILLW47B-0014), on the trainer route with a pre-registered adequacy rule.'
   authoring_closed_ask: 'After the verdict the result goes on PI-20261120-FILLW47B-0014. If PROXY_INADEQUATE or INDETERMINATE (the IB span is shorter than 39 trades), the 7-year Dukascopy read stays proxy-only and the next step is whether to replay the other mgc_15m arms on the IB span; if ADEQUATE, the weekly 031 read (Gate-2 demotion input, 2 of 2) can be read as an MGC record. No config change and no retirement proposal comes from this unit.'
 
+# ── Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202) ────────────────────────────────────────────────────────
+- id: P3-PR1202-gold-twin-cluster-predev
+  goal: G1
+  theme: live_strategy
+  roadmap:
+  - L-LADDER
+  value:
+    usd_at_stake_per_month: 150
+    confidence: 0.2
+  after: []
+  needs_authoring: >-
+    SIX config-exact symbol-twin HOLDOUT PASSES this week sit on two symbols: GDX and GLD twins of spy_pullback_1h (RQ-20261128-058c-01,
+    -0a44-01), qqq_pullback_1h (-7530-01, -f4f1-01) and tlt_pullback_1h (-eb63-01, -5a9a-01). Three different parent configs passing on the
+    same two gold symbols in the same 2025-26 holdout window reads as ONE effect (the gold trend), not six discoveries; the multiple-testing
+    denominator is the twin batch (41 twin holdouts this week: 14 pass / 16 fail / 11 indeterminate). Author ONE unit: the six twins read
+    on a PRE-DEVELOPMENT window (GDX hourly 2016-01..2024-11 now exists from Alpaca SIP, RQ-20261130-9d4c-01 PASS; GLD from the same
+    builder or yfinance daily-resampled only if the leg is 1d), the same registered twin rule, both populations named. PASS on >= 2 of 3
+    parents per symbol -> a P8 / Tier-3 candidate (a new gold leg is a population of its own; gld_pullback_1d and gdx_pullback_1d already
+    exist as legs and are OVERDUE in iteration_orphans, so first say which existing leg this would replace or join). FAIL -> the cluster
+    is recorded as a 2025-26 gold-regime artefact and fed to the regime programme (P2 REGIME-PROGRAM) as a labelled episode, not a leg.
+- id: P3-PR1202-ict-scalp-trade-less
+  goal: G1
+  theme: live_strategy
+  roadmap:
+  - L-PROGRAMMES
+  value:
+    usd_at_stake_per_month: 40
+    confidence: 0.3
+  after: []
+  needs_authoring: >-
+    The four ict_scalp "confirmed" entry-lever sweeps this week (RQ-20261129-10f6-01, -0eda-01, -0c84-01, -4b20-01) all chose
+    displacement_atr_mult_hi and all leave the leg net-negative (e.g. ict_scalp_5m A -145.2 R n 453 -> hi -65.8 R n 222). The response is
+    monotone in trade count: a tighter displacement filter halves the trades and roughly halves the loss, i.e. the leg has no gross edge at
+    the entry it can filter toward. Do NOT author another entry sweep. The 7e69-04 twin corpus (ADA, DOGE, BNB, LINK, LTC, DOT, never traded)
+    passed as a BUILD; author ONE read of the family's GROSS edge on it (fee 0) with the declared config: gross <= 0 on the disjoint symbols ->
+    the ict_scalp family goes to a family-review record (remaining families timeframe / regime_gating / symbol_set are moot without a gross
+    edge); gross > 0 -> the cost lever (maker entry, P2 D9 fill model) is the next family, not the entry filter. Template fix that stops
+    these reading as passes: row RESEARCH-TPL-LOSE-LESS-CLAUSE.
+
 # ── Two-week iteration plan (lane ITERATION-PLAN-2W-20261123, 2026-11-23) ─────────────────────────────
 two_week_plan:
   schema: iteration-plan-2w/v1
@@ -7845,3 +7884,42 @@ rollforward_2026_11_25:
       - direction
       - session
       - sizing_vs_cost
+rollforward_2026_12_02:
+  schema: iteration-plan-2w/v1-regroup
+  regrouped: '2026-12-02'
+  by: PROGRAMME-REVIEW-20261202
+  weeks: [w2026_12_08, w2026_12_15]
+  regroup_next: '2026-12-09 (Wednesday programme review)'
+  belief: 'Single-leg levers that are CONFIRMED on a disjoint window or symbol now exist and are not declared: cooldown_bars 16 on the 2h
+    crypto pullback family (xrp pre-dev PASS bd30-04, ada disjoint-symbol PASS bd30-06) and the long-only side filter on spy_pullback_1h
+    (0838-06 pre-dev PASS; qqq''s is declared). The research-to-config step, not research, is the bottleneck for these. Symbol and timeframe
+    twins confirm at roughly a third to a half of decided holdouts (twins 14 of 30 decided, timeframes 4 of 12) but cluster on a few symbols
+    (GDX / GLD, BTC / AVAX / ADA donchian), so the effective number of discoveries is much smaller than the pass count.'
+  survivors_for_tier3:
+  - {lever: cooldown_bars 16, legs: [xrp_pullback_2h, ada_pullback_2h], evidence: [RQ-20261124-bd30-04, RQ-20261128-bd30-06], row: THURSDAY-TIER3-SURVIVORS-W49}
+  - {lever: side_filter long, legs: [spy_pullback_1h], evidence: [RQ-20261125-0838-06], row: THURSDAY-TIER3-SURVIVORS-W49}
+  subjects:
+    xsec-crypto:
+      w49_outcome: 'f1a5-02 BTC-hedge short leg FAIL; ae71-01 daily horizon FAIL. Regime, residual, universe, rebalance, direction all read.'
+      w2026_12_08: 'Family-review record (FAMILY-REVIEW-C-W49); no further grid without a condition the record names.'
+      w2026_12_15: 'C -> close the subject in scripts/research/iteration_subjects.yaml (not rostered: no config change).'
+      owner: research-ops
+      driver_row: FAMILY-REVIEW-C-W49
+    movement-capture:
+      w49_outcome: 'f1a5-03 US-open drift FAIL; af11-01 60-perp drift FAIL. No gross edge at the touch in any window or universe.'
+      w2026_12_08: 'Family-review record (FAMILY-REVIEW-C-W49).'
+      w2026_12_15: 'As xsec-crypto.'
+      owner: research-ops
+      driver_row: FAMILY-REVIEW-C-W49
+    ict_scalp family:
+      w49_outcome: 'four entry sweeps confirmed on holdout but every best arm is still net-negative (trade-less response).'
+      w2026_12_08: 'P3-PR1202-ict-scalp-trade-less (gross-edge read on the 7e69-04 disjoint twin corpus).'
+      w2026_12_15: 'gross <= 0 -> family-review record; gross > 0 -> cost family.'
+      owner: research-ops
+      driver_row: RESEARCH-TPL-LOSE-LESS-CLAUSE
+    gold twin cluster:
+      w49_outcome: 'six GDX/GLD twin holdout passes across three parents.'
+      w2026_12_08: 'P3-PR1202-gold-twin-cluster-predev.'
+      w2026_12_15: 'Read; route to P8 or to the regime programme.'
+      owner: research-ops
+      driver_row: none

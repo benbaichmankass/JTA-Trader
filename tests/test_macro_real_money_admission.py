@@ -101,3 +101,19 @@ def test_approved_trade_is_admitted_at_full_size_beside_another_legs_open_slice(
     assert out["ok"], out
     assert out["qty"] == pytest.approx(0.001)
     assert out["detail"]["declared_slice"] is True
+
+
+def test_paper_twin_is_skipped_once_the_desk_leg_is_on_real_money(builders, monkeypatch, tmp_path):
+    # DESK-SCAN-REAL-MONEY (2026-12-02): claude_desk on a real-money account must not trade a macro paper row (macro real
+    # money is per-trade approval via claude_desk_macro); the approved real-money row still trades.
+    f = tmp_path / "accounts.yaml"
+    f.write_text("accounts:\n  bybit_2: {account_class: real_money, strategies: [claude_desk, claude_desk_macro]}\n")
+    monkeypatch.setenv("ACCOUNTS_YAML_PATH", str(f))
+    paper = builders.claude_desk_signal_builder({"SYMBOL": "BTCUSDT"})
+    assert paper["side"] == "none" and paper["meta"]["reason"] == "no_accepted_proposals"
+    led = [json.loads(x) for x in (tmp_path / "desk_leg.jsonl").read_text().splitlines()]
+    assert [(r["decision_id"], r["outcome"]) for r in led] == [("DMB-X/T3", "macro_paper_row_off_demo_floor:bybit_2")]
+    assert builders.claude_desk_macro_signal_builder({"SYMBOL": "BTCUSDT"})["side"] == "buy"
+    # unreadable accounts: fail closed
+    monkeypatch.setenv("ACCOUNTS_YAML_PATH", str(tmp_path / "missing.yaml"))
+    assert builders.claude_desk_signal_builder({"SYMBOL": "BTCUSDT"})["side"] == "none"
