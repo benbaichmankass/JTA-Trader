@@ -1,0 +1,26 @@
+{
+  "kind": "allocation_weights",
+  "covers": [
+    {
+      "account": "alpaca_options_paper",
+      "symbol": "SLV"
+    }
+  ],
+  "legs": [
+    "slv_pullback_1d",
+    "slv_trend_1h"
+  ],
+  "weights": {
+    "slv_pullback_1d": 0.444537,
+    "slv_trend_1h": 0.555463
+  },
+  "inputs": [
+    "src/runtime/allocator_ev.py backtest_input (c_bt = 0.5 + expectancy_r_oos, comms/strategy_evidence/<leg>.json, coverage_state measured) -> compute_conviction -> allocation_weights (score_i / sum score)"
+  ],
+  "recorded_at": "2026-12-02",
+  "basis": "SAME-SYMBOL-GRANDFATHER-LAPSED-1130 (grandfather lapsed 2026-11-30, manager 12-02a): same method as slv-alpaca_paper.json / gdx-alpaca_paper.json (operator 2026-11-06 popups, allocation 'Shared ETFs + weights', method 'Allocator score (Recommended)'): the allocator's score blend over the only factor available offline, c_bt = 0.5 + expectancy_r_oos from each leg's committed comms/strategy_evidence record with coverage_state measured; weights = score / sum. c_bt (allocator clips to [0,1]): slv_pullback_1d 0.8003 (expectancy_r_oos +0.3003, n 10), slv_trend_1h 1.0 (0.5 + 0.5927 = 1.0927 clipped). weights = score / sum.",
+  "population": "Per leg: its own OOS record in comms/strategy_evidence (see each leg's n). Not a pooled figure.",
+  "not_in_basis": "c_strat, c_setup, c_wr, c_reg are stamped per intent at runtime and c_live reads runtime trade_journal.db (VM only), so none was available here. Not read, not invented. slv_pullback_1d rests on n 10 trades.",
+  "applies_to_runtime": "no. This is the record the guard reads. Live election in src/runtime/intents.py is unchanged; no config, roster or sizing change. Paper account only.",
+  "supersede_with": "slice support for the account, or a refreshed record once c_live / c_strat are readable."
+}
