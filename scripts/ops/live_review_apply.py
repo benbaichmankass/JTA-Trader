@@ -1514,6 +1514,48 @@ def run(intent: lri.LiveReviewIntent, *, apply: bool = False, db=None,
             db.update_order_package(pkg["order_package_id"], pkg_write)
             out["package_sl_moved"] = True
 
+    # LTR-STALE-RECORD-BLOCKS-APPLY (a): a trade action that MOVES a bracket (move_tp / widen_sl) writes the package
+    # record back, so order_packages.sl / tp track the venue. MEASURED 2026-12-01: DA-20261201T040932Z-move_tp-d9b8e1
+    # moved pkg-dde2de36851040d4's TP 1764.85 -> 1741.0 on all three accounts and left the package TP at 1764.85; the
+    # next live review scored every account a mechanics mismatch, routed its CLOSE operator_ask, and the close never
+    # auto-applied. Same rule as the stop above: only when EVERY leg acted on applied the SAME level and the apply was
+    # package-wide (no target account, no auto/mechanics scope), else the legs keep their own records.
+    out["package_record_moved"] = None
+    bracket_key = {"move_tp": "tp", "widen_sl": "sl"}.get(intent.action) if trade_action else None
+    moved_levels = {a.get("level") for a in out["accounts"] if a.get("executed")}
+    if (bracket_key and apply and out["accounts"] and all(a.get("executed") for a in out["accounts"])
+            and len(moved_levels) == 1 and None not in moved_levels and not intent.target_account_id
+            and auto_accounts is None and intent.account_scope is None):
+        lvl = float(moved_levels.pop())
+        old = _f(pkg.get(bracket_key))
+        if old is None or abs(old - lvl) > max(abs(lvl) * 1e-9, 1e-12):
+            mover = f"{intent.review_id or intent.directed_by or '?'}:{intent.action}"
+            rec_write: Dict[str, Any] = {bracket_key: lvl}
+            try:
+                if bracket_key == "sl":
+                    from src.runtime import sl_mover
+                    rec_write["meta"] = sl_mover.stamp_sl_move(pkg.get("meta"), pkg.get("sl"), lvl,
+                                                               sl_mover.SRC_LIVE_REVIEW, mover)
+                else:
+                    meta = pkg.get("meta")
+                    if isinstance(meta, str):
+                        try:
+                            meta = json.loads(meta)
+                        except ValueError:
+                            meta = {}
+                    meta = dict(meta) if isinstance(meta, dict) else {}
+                    meta["last_tp_move"] = {"ts": datetime.now(timezone.utc).isoformat(), "from": old, "to": lvl,
+                                            "source": lri.PROVENANCE, "detail": mover}
+                    rec_write["meta"] = meta
+            except Exception:  # noqa: BLE001 -- attribution never blocks the record write-back
+                rec_write.pop("meta", None)
+            try:
+                db.update_order_package(pkg["order_package_id"], rec_write)
+                out["package_record_moved"] = {"field": bracket_key, "from": old, "to": lvl}
+            except Exception as exc:  # noqa: BLE001 -- the venue already moved; flag the stale record, never raise
+                out["flags"].append({"account_id": None, "kind": "package_record_write_failed",
+                                     "line": f"package {bracket_key} {old} not written back to {lvl}: {exc}"})
+
     applied_any = any(a.get("executed") for a in out["accounts"])
     deferred_any = any((a.get("executor") or {}).get("result") == X_DEFERRED for a in out["accounts"])
     if deferred_any and out["exit"] in (EXIT_OK, EXIT_REFUSED):
