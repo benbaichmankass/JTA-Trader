@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "as_of": "2026-12-02T07:31:07Z",
+ "as_of": "2026-12-02T09:15:00Z",
  "producer": "scripts/research/research_slo.py",
  "config": "scripts/research/research_slo.yaml",
  "counts": {
@@ -385,7 +385,7 @@
   {
    "slo": "lands_24h",
    "state": "ok",
-   "value": 26,
+   "value": 25,
    "op": ">=",
    "threshold": 12,
    "what": "result rows landed in the last 24 h whose read_state is a verdict (not producer_failed / no_data)",
@@ -408,7 +408,7 @@
    "diagnostic": false,
    "evidence": {
     "producer_failed_rows": 0,
-    "rows_24h": 26,
+    "rows_24h": 25,
     "basis": "producer_failed rows / all rows landed in 24 h",
     "read_state": "measured"
    }
@@ -424,8 +424,8 @@
    "evidence": {
     "p50": 0.0,
     "p90": 0.0,
-    "n": 513,
-    "ungraded_fresh": 41,
+    "n": 517,
+    "ungraded_fresh": 34,
     "basis": "whole days (graded_at is a date); units whose newest result landed in 7 d, newest result -> grading on or after it",
     "read_state": "measured"
    }
@@ -441,8 +441,8 @@
    "evidence": {
     "p50": 0.0,
     "p90": 0.0,
-    "n": 513,
-    "ungraded_fresh": 41,
+    "n": 517,
+    "ungraded_fresh": 34,
     "basis": "whole days (graded_at is a date); units whose newest result landed in 7 d, newest result -> grading on or after it",
     "read_state": "measured"
    }
@@ -490,7 +490,7 @@
    "diagnostic": true,
    "evidence": {
     "authored_7d": 339,
-    "consumed_7d": 288,
+    "consumed_7d": 287,
     "authored_since_yesterday": 1,
     "basis": "non-generated units: id date in 7 d / last_dispatched_at in 7 d",
     "read_state": "measured"
@@ -609,13 +609,13 @@
   {
    "slo": "dispatcher_age_h",
    "state": "ok",
-   "value": 0.3,
+   "value": 0.27,
    "op": "<=",
    "threshold": 3,
    "what": "hours since the newest dispatcher utilization record on main (one per dispatch cycle that ran; lands ~1 h late)",
    "diagnostic": true,
    "evidence": {
-    "newest": "2026-12-02T07:13:24.301590+00:00",
+    "newest": "2026-12-02T08:59:03.306372+00:00",
     "basis": "newest utilization record generated_at",
     "read_state": "measured"
    }
@@ -623,7 +623,7 @@
   {
    "slo": "collector_age_h",
    "state": "ok",
-   "value": 0.64,
+   "value": 2.38,
    "op": "<=",
    "threshold": 6,
    "what": "hours since the newest commit on main touching research/results/ (a result landed)",
@@ -637,13 +637,13 @@
   {
    "slo": "grader_age_h",
    "state": "ok",
-   "value": 3.84,
+   "value": 1.56,
    "op": "<=",
    "threshold": 14,
    "what": "hours since the last SUCCESSFUL research-queue-grade.yml run (GitHub; could_not_look without a token)",
    "diagnostic": true,
    "evidence": {
-    "newest": "2026-12-02T03:40:50+00:00",
+    "newest": "2026-12-02T07:41:12+00:00",
     "basis": "last successful research-queue-grade.yml run",
     "read_state": "measured"
    }
@@ -651,7 +651,7 @@
   {
    "slo": "research_ops_age_h",
    "state": "breach",
-   "value": 112.35,
+   "value": 114.08,
    "op": "<=",
    "threshold": 26,
    "what": "hours since the newest research-ops pass record (comms/research/ops/*.json finished_at); the pass runs ONCE a day at 14:47Z",
@@ -759,6 +759,24 @@
   },
   {
    "at": "2026-12-02T07:31:07Z",
+   "counts": {
+    "ok": 14,
+    "breach": 6,
+    "could_not_look": 0
+   },
+   "not_ok": [
+    "runnable_floor",
+    "fires_24h",
+    "undispositioned_24h",
+    "theme_share_min_ratio",
+    "blocked_over_age",
+    "research_ops_age_h"
+   ],
+   "alert": null,
+   "delivered": null
+  },
+  {
+   "at": "2026-12-02T09:15:00Z",
    "counts": {
     "ok": 14,
     "breach": 6,
