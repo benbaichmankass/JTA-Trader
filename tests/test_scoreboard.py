@@ -88,6 +88,16 @@ def test_pct_is_net_over_broker_equity_at_start():
     assert r["trailing_30d"]["pct"] == -2.22
 
 
+def test_pct_measured_uses_only_measured_pnl_over_the_same_equity():
+    """AUD-20261202-SCOREBOARD-PCT-FOLDED: the % column must not fold estimated pnl once the $ headline is measured."""
+    rows = [_t(1, "ib_paper", "paper", -10.0, notes='{"exit_price_source": "bybit_closed_pnl"}'),
+            _t(2, "ib_paper", "paper", 50.0, notes='{"exit_price_source": "recorded_exit_price"}')]
+    snaps = [_snap("ib_paper", 1000.0, "2026-07-01T00:00:00+00:00")]
+    i = sb.trade_books(rows, NOW, snaps)["paper"]["inception"]
+    assert i["pct"] == 4.0                     # positive control: the folded % is positive
+    assert i["pct_measured"] == -1.0           # the measured % carries the measured sign
+
+
 def test_failed_broker_read_is_a_gap_not_zero_equity():
     snaps = [_snap("bybit_2", None, "2026-07-01T00:00:00+00:00", ok=0), _snap("bybit_2", 0.0, "2026-07-02T00:00:00+00:00")]
     assert sb.trade_books(ROWS, NOW, snaps)["real_money"]["inception"]["pct_state"] == "no_start_equity"
