@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-02T15:55:00Z",
- "bar_close": "2026-12-02T16:00:00Z",
- "built_at": "2026-12-02T16:01:10Z",
+ "bar": "2026-12-02T16:00:00Z",
+ "bar_close": "2026-12-02T16:05:00Z",
+ "built_at": "2026-12-02T16:06:38Z",
  "closed": false,
  "order_package_id": "pkg-b7982f1774e945c2",
  "packet": {
@@ -94,17 +94,28 @@
    ],
    "direction": "long",
    "funding": null,
-   "news": null,
+   "news": {
+    "adjustment": 0.031267,
+    "decision": "neutral",
+    "ts": "2026-12-02T16:02:48.399430+00:00",
+    "veto": false
+   },
    "previous_review": null,
    "symbol": "SOLUSDT"
   },
   "context_v3": {
    "book": [
     [
+     "BTCUSDT",
+     "short",
+     "ml_entry",
+     0.0374
+    ],
+    [
      "TLT",
      "long",
      "tlt_pullback_1d",
-     -0.0216
+     -0.0528
     ],
     [
      "SOLUSDT",
@@ -122,13 +133,19 @@
      "SOLUSDT",
      "long",
      "trend_donchian_sol_prop",
-     -0.645
+     -0.688
+    ],
+    [
+     "QQQ",
+     "short",
+     "ml_entry",
+     -0.0224
     ],
     [
      "SOLUSDT",
      "long",
      "trend_donchian_sol",
-     -0.645
+     -0.688
     ],
     [
      null,
@@ -146,7 +163,7 @@
      "BTCUSDT",
      "long",
      "trend_donchian_1h",
-     -0.381
+     -0.429
     ],
     [
      "ETHUSDT",
@@ -158,25 +175,49 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.162
+     0.128
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.151
+     -0.149
+    ],
+    [
+     "ETHUSDT",
+     "short",
+     "ml_entry",
+     0.0078
     ],
     [
      "GDX",
      "long",
      "gdx_pullback_1d",
-     -0.108
+     -0.11
     ],
     [
      "USO",
      "long",
      "uso_trend_1h",
-     0.116
+     0.0425
+    ],
+    [
+     "SLV",
+     "short",
+     "ml_entry",
+     -0.101
+    ],
+    [
+     "IWM",
+     "short",
+     "ml_entry",
+     -0.0634
+    ],
+    [
+     "XRPUSDT",
+     "short",
+     "ml_entry",
+     0.0225
     ],
     [
      "BTCUSDT",
@@ -185,16 +226,22 @@
      null
     ],
     [
+     "TQQQ",
+     "short",
+     "ml_entry",
+     0.0553
+    ],
+    [
      "MGC",
      "long",
      "mgc_trend_1h",
-     -0.303
+     -0.314
     ],
     [
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     0.495
+     0.364
     ],
     [
      null,
@@ -212,7 +259,7 @@
      "ETHUSDT",
      "long",
      "trend_donchian_eth",
-     -0.422
+     -0.399
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -558,7 +605,7 @@
    "head": "adb4d4afed",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-02T16:01:24Z",
+  "info_cutoff_at": "2026-12-02T16:06:55Z",
   "leg": "claude_desk",
   "mechanics": {
    "evidence": "bybit_1: SOLUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-4fb85538f24b432c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
@@ -596,10 +643,6 @@
    {
     "field": "context.funding",
     "reason": "Bybit public funding API is geo-blocked from session networks and no read-only diag route carries funding_now; needs a diag route"
-   },
-   {
-    "field": "context.news",
-    "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
    },
    {
     "field": "context_v3.chart.since_entry",
@@ -640,25 +683,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261202T1601Z-pkg-b7982f1774e945c2",
+  "review_id": "LR-20261202T1606Z-pkg-b7982f1774e945c2",
   "short_hold": {
-   "atr": 0.2478571428571448,
-   "bar": "2026-12-02T15:55:00Z",
-   "bar_close": "2026-12-02T16:00:00Z",
+   "atr": 0.2292857142857169,
+   "bar": "2026-12-02T16:00:00Z",
+   "bar_close": "2026-12-02T16:05:00Z",
    "entry": 71.98,
-   "mark": 72.21,
-   "minutes_held": 746.0,
-   "open_r_at_mark": 0.0537,
+   "mark": 72.11,
+   "minutes_held": 751.5,
+   "open_r_at_mark": 0.0304,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 72.15,
-     "high": 72.23,
-     "low": 72.05,
-     "open": 72.23,
-     "t": "2026-12-02T15:00:00Z"
-    },
     {
      "close": 72.0,
      "high": 72.18,
@@ -735,6 +771,13 @@
      "low": 71.9,
      "open": 71.9,
      "t": "2026-12-02T15:55:00Z"
+    },
+    {
+     "close": 72.11,
+     "high": 72.23,
+     "low": 72.08,
+     "open": 72.21,
+     "t": "2026-12-02T16:00:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -760,25 +803,18 @@
    }
   ]
  },
- "packet_sha": "a573078d4c7b307907aa8d8cce4246ea065c2a1255433408b12bdd4ffb2c6a61",
+ "packet_sha": "593ee869306280dc68e50e757adb25253c9cb69a3c3657b4c4ef1f2216c2435e",
  "short_hold": {
-  "atr": 0.2478571428571448,
-  "bar": "2026-12-02T15:55:00Z",
-  "bar_close": "2026-12-02T16:00:00Z",
+  "atr": 0.2292857142857169,
+  "bar": "2026-12-02T16:00:00Z",
+  "bar_close": "2026-12-02T16:05:00Z",
   "entry": 71.98,
-  "mark": 72.21,
-  "minutes_held": 746.0,
-  "open_r_at_mark": 0.0537,
+  "mark": 72.11,
+  "minutes_held": 751.5,
+  "open_r_at_mark": 0.0304,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 72.15,
-    "high": 72.23,
-    "low": 72.05,
-    "open": 72.23,
-    "t": "2026-12-02T15:00:00Z"
-   },
    {
     "close": 72.0,
     "high": 72.18,
@@ -855,6 +891,13 @@
     "low": 71.9,
     "open": 71.9,
     "t": "2026-12-02T15:55:00Z"
+   },
+   {
+    "close": 72.11,
+    "high": 72.23,
+    "low": 72.08,
+    "open": 72.21,
+    "t": "2026-12-02T16:00:00Z"
    }
   ],
   "risk_per_unit": null,
