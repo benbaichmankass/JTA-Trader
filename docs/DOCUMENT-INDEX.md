@@ -1326,6 +1326,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/reviews/2026-11-18-weekly-audit.md` | evidence | unknown | — | 2026-11-18 | `name:audit-measures / not-assessed` | — |
 | `docs/reviews/2026-11-18-weekly-walkthrough.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/reviews/2026-11-25-health-review.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
+| `docs/reviews/2026-12-02-health-review.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/reviews/2026-11-25-weekly-audit.md` | evidence | unknown | — | 2026-11-25 | `name:audit-measures / not-assessed` | — |
 | `docs/reviews/2026-11-25-weekly-walkthrough.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
 | `docs/reviews/2026-11-26-weekly-planning-preread.md` | unknown | unknown | — | never | `not-assessed / not-assessed` | — |
