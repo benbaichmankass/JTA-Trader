@@ -95,3 +95,16 @@ Items 1–3 together ≈ 41 k of the ~58 k check-min. Row ids above are filed (o
 ## 7. What this audit did not do
 
 No full-population CI measurement (sample of 75 PRs, 3 per bucket); no queue-wait times; no consumer-by-consumer read-path proof (greps list candidate readers, not exhaustive); the data-branch approach assumes the automation token can push to an unprotected branch (the existing `live-review/rows` pattern is evidence, not proof for new branches).
+
+## 8. Scope extension (operator 12-02 ~18:35Z, relayed by Manager 12-02a): config is the VM's record, and everything must read it
+
+Operator direction (excerpts): PRs only for changing code; "it's just the configuration … That's still code on the VM, and you … need to make sure that the review session can see it as well … This information needs to be clear and apparent to you and the other sessions and to me."
+
+Findings carried in from the manager's brief (relayed, NOT re-verified by this lane): the deep audit found 5 accounts whose rosters on the VM differ from the repo (breakout_2, tradeify_1, velotrade_1, nt8_live, nt8_sim), and the TP-doctrine, prop-roster, mirror-equality and strategy_status guards read the repo copy of `config/accounts.yaml` / `config/strategies.yaml`, so they cannot see the live roster. Prop model to encode: only velotrade_1 is active and trades bybit_2's strategies (confidence-scoring threshold tests decide exclusions); breakout_2 and tradeify_1 are dry run.
+
+Required design (no new gate):
+1. **Record of config** = VM overlay `/home/ubuntu/ict-runtime-config/overlay/config/**` + the accounts override (`ACCOUNTS_YAML_PATH`); the repo copy is the schema and a default.
+2. **One live reader:** guards, review skills and sessions read `/api/bot/config` (or a synced read-only export on a data branch refreshed on each overlay change), never the repo YAML, for roster questions. CI guards that need rosters take the export as input and report "could not look" when it is absent (never pass silently).
+3. **Change record + visibility:** every config exec job writes the VM change ledger entry (who, operator_quote, before/after hash); expose it at a read route and on the SPA/console so the operator and review sessions see current config and its history.
+
+Rows filed from this section: `NCPR-LIVE-CONFIG-READERS` (rank 2: repoint guards/skills to the live config; drift report for the 5 accounts), `NCPR-CONFIG-LEDGER-VISIBILITY` (rank 3: change ledger route + UI), `NCPR-PROP-MODEL-IN-CODE` (rank 4: encode the active/dry-run prop model).
