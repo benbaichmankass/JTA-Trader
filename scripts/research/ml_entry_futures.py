@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import shutil
 import sys
@@ -42,8 +43,8 @@ import pandas as pd
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO), str(REPO / "scripts" / "research")]
 
-import ml_decision_entry as E  # noqa: E402  bracket_outcome, features_symbol
-import holdout_lock as HL  # noqa: E402
+import holdout_lock as HL
+import ml_decision_entry as E
 
 SCHEMA = "ml_entry_futures/1"
 FAMILY = "ENTRY-FUT"
@@ -142,7 +143,7 @@ def symbol_rows(tk: str, df: pd.DataFrame) -> pd.DataFrame:
     out = {"i": cand, "ts": (df["ts"] + pd.Timedelta(days=1)).to_numpy()[cand], "symbol": tk, "root": root, "klass": klass,
            "risk_usd": risk_usd, "cost_r": cost_r, "clean": clean}
     for side, nm in ((1, "long"), (-1, "short")):
-        px, j, reason = E.bracket_outcome(o[win], h[win], lo[win], c[win], entry, a, side, SL_ATR, TP_ATR)
+        px, j, _reason = E.bracket_outcome(o[win], h[win], lo[win], c[win], entry, a, side, SL_ATR, TP_ATR)
         gross = side * (px - entry) / risk_px
         out[f"gross_{nm}"], out[f"net_{nm}"], out[f"bars_{nm}"] = gross, gross - cost_r, j
     rows = pd.DataFrame(out).join(f.drop(columns=["ts"]), on="i")
@@ -202,8 +203,8 @@ def stats(tk: pd.DataFrame) -> dict:
         return {"n": 0, "mean_net_r": None}
     m = tk.assign(m=tk.ts.dt.strftime("%Y-%m")).groupby("m").net_r.sum()
     cse = float(m.std(ddof=1) / len(tk) * np.sqrt(len(m))) if len(m) > 1 else None
-    return {"n": int(len(tk)), "mean_net_r": float(tk.net_r.mean()), "mean_gross_r": float(tk.gross_r.mean()),
-            "mean_cost_r": float(tk.cost_r.mean()), "n_symbols": int(tk.symbol.nunique()), "n_months": int(len(m)),
+    return {"n": len(tk), "mean_net_r": float(tk.net_r.mean()), "mean_gross_r": float(tk.gross_r.mean()),
+            "mean_cost_r": float(tk.cost_r.mean()), "n_symbols": int(tk.symbol.nunique()), "n_months": len(m),
             "se_iid": float(tk.net_r.std(ddof=1) / np.sqrt(len(tk))) if len(tk) > 1 else None, "se_month_clustered": cse,
             "share_long": float((tk.side == 1).mean())}
 
@@ -218,12 +219,13 @@ def dev_stage(tab: pd.DataFrame) -> dict:
     oof = {}
     for cfg, spec in CONFIGS.items():
         parts = []
-        for a, b in zip(bounds[:-1], bounds[1:]):
+        for a, b in itertools.pairwise(bounds):
             tr = purge(dev[dev.ts < a], a)
             te = dev[(dev.ts >= a) & (dev.ts < b)].dropna(subset=spec["features"] + ["net_long", "net_short"])
             if len(tr) < 2000 or te.empty:
                 continue
             ml_, ms_, _ = fit_pair(tr, spec["features"], spec["params"])
+            # provenance: predict -- the regressed net R (long / short) per decision, not a probability
             parts.append((te, ml_.predict(te[spec["features"]]), ms_.predict(te[spec["features"]])))
         oof[cfg] = parts
     grid, sel = {}, None
@@ -239,7 +241,7 @@ def dev_stage(tab: pd.DataFrame) -> dict:
     return {"grid": grid, "selected": sel, "n_selection_draws": len(grid), "selection_rule": REGISTERED_SELECTION}
 
 
-REGISTERED_SELECTION = ("max pooled dev out-of-fold mean net R over (config, tau) subject to >= %d OOF trades and mean > 0; none -> FAIL(no selectable cell)" % MIN_OOF_N)
+REGISTERED_SELECTION = (f"max pooled dev out-of-fold mean net R over (config, tau) subject to >= {MIN_OOF_N} OOF trades and mean > 0; none -> FAIL(no selectable cell)")
 
 
 def confirm_stage(tab: pd.DataFrame, sel: dict, unit: str, ledger_dir: Path, end_day: str, pool: list[str]) -> dict:
@@ -260,6 +262,7 @@ def confirm_stage(tab: pd.DataFrame, sel: dict, unit: str, ledger_dir: Path, end
     bar = rec["bar"]
     hs, he = pd.Timestamp(CONFIRM_START, tz="UTC"), pd.Timestamp(end_day, tz="UTC") + pd.Timedelta(days=1)
     te = tab[(tab.ts >= hs) & (tab.ts < he)].dropna(subset=spec["features"] + ["net_long", "net_short"])
+    # provenance: predict -- the regressed net R (long / short) per decision, not a probability
     tk = take(te, ml_.predict(te[spec["features"]]), ms_.predict(te[spec["features"]]), sel["tau"])
     st = stats(tk)
     n, mean, cse = st["n"], st.get("mean_net_r"), st.get("se_month_clustered")
@@ -280,7 +283,7 @@ def confirm_stage(tab: pd.DataFrame, sel: dict, unit: str, ledger_dir: Path, end
                                "n_fit_subset": int((tk.risk_usd <= 4.0).sum())}
     return {"verdict": v, "note": why, "stats": st, "bar": bar, "booster_sha256": sha, "train_rows": n_tr, "config": sel["config"], "tau": sel["tau"],
             "dev_oof_mean": sel["mean_net_r"], "by_symbol_reported_never_gating": by_sym, "by_class": by_cls, "by_year": by_year,
-            "account_fit_reported_never_gating": fit, "decision_rows": int(len(te)), "roll_gap_dropped_share": float(1 - te["clean"].mean()) if len(te) else None,
+            "account_fit_reported_never_gating": fit, "decision_rows": len(te), "roll_gap_dropped_share": float(1 - te["clean"].mean()) if len(te) else None,
             "window": {"train_end": TRAIN_END, "start": CONFIRM_START, "end": end_day, "embargo_days": EMBARGO_DAYS}}
 
 
@@ -301,7 +304,7 @@ def main_run(a) -> int:
     d.update({"pool": prep, "n_pool": len(pool), "cost_usd_rt_by_root": costs, "train_end": TRAIN_END})
     gen = pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ")
     if d["selected"] is None:
-        c = {"verdict": "fail", "note": "no (config, tau) cell reached dev OOF n >= %d with mean net R > 0; the confirming window was NOT read" % MIN_OOF_N,
+        c = {"verdict": "fail", "note": f"no (config, tau) cell reached dev OOF n >= {MIN_OOF_N} with mean net R > 0; the confirming window was NOT read",
              "stats": {"n": 0}}
     else:
         c = confirm_stage(tab, d["selected"], a.unit, out / "ledger", end_day, pool)
@@ -335,7 +338,7 @@ def self_test() -> int:
     bars = _synth()
     pool = list(bars)
     tab = build_table(bars, pool)
-    assert len(tab) > 5000 and set(["net_long", "net_short", "cost_r", "xs_rank_ret24", "clean"]) <= set(tab.columns)
+    assert len(tab) > 5000 and {"net_long", "net_short", "cost_r", "xs_rank_ret24", "clean"} <= set(tab.columns)
     assert (tab.cost_r > 0).all(), "own-cost stack must charge every row"
     # cost is per-contract own: the same price move costs more R on the contract with the smaller dollar risk
     assert abs(cost_usd_rt(0.25, 5.0, 0.62) - (1.6 + 0.62 + 2 * 0.25 * 5.0)) < 1e-9
