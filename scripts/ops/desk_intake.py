@@ -246,17 +246,17 @@ def _load_yaml(rel: str) -> Optional[Dict[str, Any]]:
 
 
 def _load_accounts() -> Optional[Dict[str, Any]]:
-    """The accounts file the TRADER reads (``ACCOUNTS_YAML_PATH`` when set, else ``config/accounts.yaml``;
-    ``src.config.accounts_loader`` order). DESK-SCAN-REAL-MONEY 2026-12-02: the VM's live accounts are at
-    ``ACCOUNTS_YAML_PATH`` (set 12-01), so reading the repo copy judged the gate on a roster the trader no longer uses."""
-    env = os.environ.get("ACCOUNTS_YAML_PATH")
-    if not env:
-        return _load_yaml("config/accounts.yaml")
+    """The accounts file the TRADER reads, through the canonical loader (``ACCOUNTS_YAML_PATH`` when set, else
+    ``config/accounts.yaml``). DESK-SCAN-REAL-MONEY 2026-12-02: the VM's live accounts are at ``ACCOUNTS_YAML_PATH``
+    (set 12-01), so reading the repo copy judged the gate on a roster the trader no longer uses. A missing, empty or
+    unparseable file is None (fail closed for entries: the loader returns {} on any of them)."""
     try:
-        import yaml
-        return yaml.safe_load(Path(env).read_text()) or {}
+        from src.config.accounts_loader import load_accounts_dict
+        errors: List[Dict[str, Any]] = []
+        acc = load_accounts_dict(None, errors=errors)
     except Exception:  # noqa: BLE001 -- unreadable is its own state (fail closed for entries)
         return None
+    return {"accounts": acc} if acc and not errors else None
 
 
 def _leg_symbols() -> Optional[List[str]]:
