@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-02T23:20:00Z",
- "bar_close": "2026-12-02T23:25:00Z",
- "built_at": "2026-12-02T23:25:58Z",
+ "bar": "2026-12-02T23:25:00Z",
+ "bar_close": "2026-12-02T23:30:00Z",
+ "built_at": "2026-12-02T23:31:51Z",
  "closed": false,
  "order_package_id": "pkg-b7982f1774e945c2",
  "packet": {
@@ -19,6 +19,7 @@
     "evidence": "bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
     "mechanics": {
      "by_design": null,
+     "close_verdict": "match",
      "evidence": "bybit_1: no mismatch found; basis: journal trade 8834 status open; bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
      "verdict": "match"
@@ -165,7 +166,7 @@
      "BTCUSDT",
      "short",
      "ml_entry",
-     0.748
+     0.753
     ],
     [
      "BTCUSDT",
@@ -183,7 +184,7 @@
      "MGC",
      "long",
      "mgc_trend_1h",
-     -0.0563
+     -0.106
     ],
     [
      "SLV",
@@ -195,7 +196,7 @@
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     1.11
+     1.09
     ],
     [
      "GLD",
@@ -544,16 +545,18 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "177e28de9c",
+   "head": "011b5fc90d",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-02T23:26:09Z",
+  "info_cutoff_at": "2026-12-02T23:31:58Z",
   "leg": "claude_desk",
   "mechanics": {
+   "close_verdict": "match",
    "evidence": "package sl 67.7 / tp 78.8 agree with every readable account",
    "per_account": {
     "bybit_1": {
      "by_design": null,
+     "close_verdict": "match",
      "evidence": "bybit_1: no mismatch found; basis: journal trade 8834 status open; bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
      "verdict": "match"
@@ -625,25 +628,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261202T2325Z-pkg-b7982f1774e945c2",
+  "review_id": "LR-20261202T2331Z-pkg-b7982f1774e945c2",
   "short_hold": {
-   "atr": 0.21285714285714313,
-   "bar": "2026-12-02T23:20:00Z",
-   "bar_close": "2026-12-02T23:25:00Z",
+   "atr": 0.21714285714285758,
+   "bar": "2026-12-02T23:25:00Z",
+   "bar_close": "2026-12-02T23:30:00Z",
    "entry": 71.98,
-   "mark": 70.72,
-   "minutes_held": 1190.8,
-   "open_r_at_mark": -0.2944,
+   "mark": 70.6,
+   "minutes_held": 1196.7,
+   "open_r_at_mark": -0.3224,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 71.51,
-     "high": 71.68,
-     "low": 71.47,
-     "open": 71.58,
-     "t": "2026-12-02T22:25:00Z"
-    },
     {
      "close": 71.57,
      "high": 71.64,
@@ -720,6 +716,13 @@
      "low": 70.33,
      "open": 71.03,
      "t": "2026-12-02T23:20:00Z"
+    },
+    {
+     "close": 70.6,
+     "high": 70.74,
+     "low": 70.57,
+     "open": 70.72,
+     "t": "2026-12-02T23:25:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -745,25 +748,18 @@
    }
   ]
  },
- "packet_sha": "f5ad7b54169a8180bd9256cc762176099a6b787e174d7d7283668b75e732140d",
+ "packet_sha": "9f0034b4bb11c5c3b0f75d9f72533f4873d3db910f98a2c4fe46fcb9bccb3d7f",
  "short_hold": {
-  "atr": 0.21285714285714313,
-  "bar": "2026-12-02T23:20:00Z",
-  "bar_close": "2026-12-02T23:25:00Z",
+  "atr": 0.21714285714285758,
+  "bar": "2026-12-02T23:25:00Z",
+  "bar_close": "2026-12-02T23:30:00Z",
   "entry": 71.98,
-  "mark": 70.72,
-  "minutes_held": 1190.8,
-  "open_r_at_mark": -0.2944,
+  "mark": 70.6,
+  "minutes_held": 1196.7,
+  "open_r_at_mark": -0.3224,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 71.51,
-    "high": 71.68,
-    "low": 71.47,
-    "open": 71.58,
-    "t": "2026-12-02T22:25:00Z"
-   },
    {
     "close": 71.57,
     "high": 71.64,
@@ -840,6 +836,13 @@
     "low": 70.33,
     "open": 71.03,
     "t": "2026-12-02T23:20:00Z"
+   },
+   {
+    "close": 70.6,
+    "high": 70.74,
+    "low": 70.57,
+    "open": 70.72,
+    "t": "2026-12-02T23:25:00Z"
    }
   ],
   "risk_per_unit": null,
