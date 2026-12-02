@@ -1135,7 +1135,7 @@ def run_live_review_row(job: Dict[str, Any], *, direct_root: Optional[Path] = No
             "receipt": f"/api/bot/live-review/rows/{rid}"}
 
 
-def run_macro_approval(job: Dict[str, Any], *, ta_root: Optional[Path] = None) -> Dict[str, Any]:
+def run_macro_approval(job: Dict[str, Any], *, ta_root: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
     """Relay ONE operator answer into the macro ask's state machine (the SAME decide() as the Telegram button and the
     SPA page; whichever decides first wins). Runs in the runner, on the trader's tree, so the decision lands in the
     store desk_intake reads. The job's ``operator_quote`` (required: Tier 2) is recorded as the operator's words."""
@@ -1150,7 +1150,7 @@ def run_macro_approval(job: Dict[str, Any], *, ta_root: Optional[Path] = None) -
     if ask.get("kind") != ta.MACRO_KIND:
         return {"exit": 2, "detail": f"refused: ask {token} is a {ask.get('kind') or 'trade'} ask, not a macro_entry ask"}
     quote = f"[{p['channel']}] {job.get('operator_quote') or ''}".strip()
-    res = ta.decide(token, p["choice"], authorised=True, source="manager", quote=quote, root=ta_root)
+    res = ta.decide(token, p["choice"], authorised=True, source="manager", quote=quote, root=ta_root, now=now)
     ok = res.get("outcome") in ("approved", "rejected")
     return {"exit": 0 if ok else 2, "outcome": res.get("outcome"), "token": token,
             "trade": f"{ask.get('brief_id')}/{ask.get('trade')}", "detail": res.get("reply")}

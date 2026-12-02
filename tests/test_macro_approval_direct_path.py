@@ -273,20 +273,21 @@ def test_run_macro_approval_reaches_decide_as_manager(tmp_path):
     res, _ = _offer(tmp_path, brief=_brief(trades=[_trade("USO", "etf"), _trade("BTCUSDT")]), i=1)
     job = {"job_id": "OPS-x", "params": {"ask": "DMB-20261129T2100Z/T2", "choice": "approve", "channel": "email"},
            "operator_quote": "Approve T2 please"}
-    out = ops.run_macro_approval(job, ta_root=tmp_path)
+    clk = NOW + timedelta(minutes=1)   # the fixture clock: the ask window is fixed in 2026-11/12, not relative to today
+    out = ops.run_macro_approval(job, ta_root=tmp_path, now=clk)
     assert out["exit"] == 0 and out["outcome"] == "approved" and out["token"] == res["token"]
     r = ta.macro_decisions(tmp_path)[("DMB-20261129T2100Z", "T2")]
     assert r["source"] == "manager" and r["quote"] == "[email] Approve T2 please"
-    assert ops.run_macro_approval(job, ta_root=tmp_path)["outcome"] == "already_approved"
+    assert ops.run_macro_approval(job, ta_root=tmp_path, now=clk)["outcome"] == "already_approved"
     missing = dict(job, params=dict(job["params"], ask="DMB-20261129T2100Z/T7"))
-    assert ops.run_macro_approval(missing, ta_root=tmp_path)["exit"] == 2
+    assert ops.run_macro_approval(missing, ta_root=tmp_path, now=clk)["exit"] == 2
 
 
 def test_run_macro_approval_refuses_a_trade_ask(tmp_path):
     from tests.test_trade_approvals import _row
     r = ta.offer(_row(), send=lambda *_: True, fallback=lambda _t: False, now=NOW, root=tmp_path)
     job = {"job_id": "OPS-x", "params": {"ask": r["token"], "choice": "approve", "channel": "chat"}, "operator_quote": "q"}
-    out = ops.run_macro_approval(job, ta_root=tmp_path)
+    out = ops.run_macro_approval(job, ta_root=tmp_path, now=NOW + timedelta(minutes=1))
     assert out["exit"] == 2 and "not a macro_entry ask" in out["detail"]
 
 

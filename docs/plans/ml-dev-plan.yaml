@@ -44,7 +44,7 @@ schema: 1
 updated: '2026-11-15'
 as_of_main: 5a0bd82b9
 review_days: 7
-weeks: {W47: '2026-11-16', W48: '2026-11-23', W49: '2026-11-30', W50: '2026-12-07'}
+weeks: {W47: '2026-11-16', W48: '2026-11-23', W49: '2026-11-30', W50: '2026-12-07', W51: '2026-12-14'}
 sources:
   - docs/research/ml-deep-audit-2026-11-12.md
   - docs/plans/ML-CONSOLIDATION-2026-11-11.md
@@ -126,7 +126,7 @@ lines:
       baseline: the 3 BTC legs ungated, net of cost
       pass: cells stay; the head behind them keeps its consumer
       fail: Tier-3 proposal to drop the cells; Collie-5a loses its only consumer (MLP-D2-COLLIE-5A)
-  next_weeks: {W47: 'dispatch bcd2-01 + 78fc-08 on the trainer (one job); grade', W48: 'act on the verdicts above', W49: 'size D2 authoring from the verdicts', W50: review}
+  next_weeks: {"W47": "dispatch bcd2-01 + 78fc-08 on the trainer (one job); grade", "W48": "act on the verdicts above", "W49": "size D2 authoring from the verdicts", "W50": "rebuild read (lane ML-2-W49 plan, 12-02): three D2 money levers are graded FAIL: the regime gate on the TD family (bcd2-01, 11-15), the live regime_hard_gate drops replayed (RQ-20261126-c4f2-01) and vol-target SIZING (8ef8-01..03, 7d49-03/-04, confirm c3a7-01 FAIL). Write the exhaustion clause for gate + sizing and name the one untested consumer: regime as an input to the BOOK risk budget (MLP-D1-BOOK-RISK-BUDGET)", "W51": "only if RQ-20261202-e7b2-01 passes: author a regime-conditioned cap arm (the winning cap, tightened in the vol-head high cell) vs the unconditioned winner and a matched-random cell, two windows, net of cost (owner: unit). If e7b2-01 fails: D2 has no money consumer left; record it and keep the heads as features only"}
   exhaustion: >-
     bcd2-01 and 78fc-08 both FAIL and no leg family remains where a cell could gate >= one real-money or prop leg: the slot then
     runs no new head work until a new information class (MLP-N-*) or a new leg family arrives.
@@ -696,7 +696,7 @@ lines:
       pass: the weekly iteration read becomes computable (an alarm seeds a challenger)
       fail: a defect row
       graded: "BUILT (#25549, scripts/ops/overlay_cusum_join.py, weekly /ml-review check C11). FIRST READ 2026-11-15 (comms/ml-review/c11/c11-2026-11-15.json): 116 shadow rows x 501 closed trades, 23 joined, 0 ambiguous; n_reduced 1 on each real-money account (bybit_portfolio, bybit_2), S 0.0 vs H 2.0, state ok, no alarm. n=1 is no evidence; the demotion read is now computable and recurs weekly."
-  next_weeks: {W47: 'nested repro graded (7e18-03 not reproduced; shipped stays)', W48: 'weekly C11 CUSUM read', W49: CUSUM join, W50: 'first decision-level observation'}
+  next_weeks: {"W47": "nested repro graded (7e18-03 not reproduced; shipped stays)", "W48": "weekly C11 CUSUM read", "W49": "CUSUM join", "W50": "grade RQ-20261116-cc86-02 (EV challenger forward read on live disagreement packages) once its expected_n 60 accrues; the monotone LightGBM blind holdout RQ-20261122-b18a-02 read INDETERMINATE at n 95 < 100: re-read on the same rule when the holdout reaches 100 (no new window, no new arm)", "W51": "if either challenger passes: Tier-3 artifact-swap proposal on its committed record; if neither: v1 stays and the line records the clause (CUSUM C11 read weekly)"}
   exhaustion: 'none while live (operator 2026-11-16, drift-remediation § "A live model is the baseline"): Beagle-1 is the LIVE BASELINE and trades until a challenger beats it on a registered paired test. A CUSUM alarm or a holdout FAIL is an iteration input that seeds the next challenger, never a demotion.'
   owner: AM-ML
   plan_items: [ML-M4]
@@ -727,7 +727,7 @@ lines:
       baseline: take-all on the same legs, and same-rate random skip, net of cost
       pass: a reduce/annotate proposal for the legs in its population (Tier 3)
       fail: a family-review record (retirement only via family_retirement_policy.yaml)
-  next_weeks: {W47: 'name the blocker owner on ML-KEEP-ITERATION-COVERAGE', W48: '2780-04 PASS recorded; confirmation 2cb9-01 waits on accrual (~2027-01-15); owner ML-PRIMARY', W49: 'accrual count check', W50: 'accrual count check'}
+  next_weeks: {"W47": "name the blocker owner on ML-KEEP-ITERATION-COVERAGE", "W48": "2780-04 PASS recorded; confirmation 2cb9-01 waits on accrual (~2027-01-15); owner ML-PRIMARY", "W49": "accrual count check", "W50": "accrual count for 2cb9-01 (>= 600 eval rows after 2026-11-20 in a setup_candidates build); owner ML-PRIMARY, unchanged", "W51": "unblock and run 2cb9-01 only when the count reads >= 600; else re-date the count (no new arm meanwhile)"}
   exhaustion: 78fc-02 FAIL on a powered population, or the population cannot reach the registered n because the legs lack declared initial risk (then a data row, not more arms).
   owner: ML-PRIMARY
   plan_items: [ML-M5]
@@ -881,7 +881,7 @@ lines:
       baseline: the leg's fixed bracket
       pass: as above
       fail: as above
-  next_weeks: {W47: 'a474-01 FAIL (11-15) and RQ-20261009-900 FAIL (11-13): Pointer v0 and the move-extent head are both closed; exhaustion clause MET for those two levers', W48: 'rebuild read (lane): write down why Pointer v0 and the move-extent head failed (a474-01, 900) so the ML-FS-BRACKETS-HOLD design starts from the diagnosis, not a repeat', W49: 'design (lane): ML-FS-BRACKETS-HOLD is the only D6 lever left; scope its question, baseline (fixed ATR bracket plus structure_exit) and power so it can be authored at its 11-30 rank', W50: 'ML-FS-BRACKETS-HOLD (ranked LATER @11-30) is the only D6 lever left'}
+  next_weeks: {"W47": "a474-01 FAIL (11-15) and RQ-20261009-900 FAIL (11-13): Pointer v0 and the move-extent head are both closed; exhaustion clause MET for those two levers", "W48": "rebuild read (lane): write down why Pointer v0 and the move-extent head failed (a474-01, 900) so the ML-FS-BRACKETS-HOLD design starts from the diagnosis, not a repeat", "W49": "design (lane): ML-FS-BRACKETS-HOLD is the only D6 lever left; scope its question, baseline (fixed ATR bracket plus structure_exit) and power so it can be authored at its 11-30 rank", "W50": "record the D6 exhaustion read (ML-2-W49 plan): the static-bracket CEILING passed only on trend_donchian_eth_4h (11d7-17, cf48-01, d6c2-01) and failed on its symbol twins BTC/SOL (1e75-02/-03) and on both 2h pullbacks (b18a-03/-04, cf48-02, 11d7-18, d6c2-02); the state-dependent bracket question 089f-03 FAILED. A learned entry bracket has no generalising ceiling on the money legs today", "W51": "one re-entry candidate, authored only if the D8 exit-now head is exported (c9b2-01): Pointer v1 = entry TP set from the exit-now head hazard at bar 0, vs the declared static bracket and a matched-random TP, pooled population, net of cost (owner: unit); otherwise none"}
   exhaustion: Pointer v0 and the predict head FAIL on their registered reads.
   owner: ML-PRIMARY
   plan_items: [ML-X1, ML-X2]
@@ -917,7 +917,7 @@ lines:
       baseline: tp-revision-v1 on the same check-ins
       pass: candidate artifact (Tier 3)
       fail: closes
-  next_weeks: {W47: add the ledger claim to ml_entry_tp_revision.py, W48: deflated re-read, W49: signature unit, W50: grade}
+  next_weeks: {"W47": "add the ledger claim to ml_entry_tp_revision.py", "W48": "deflated re-read", "W49": "signature unit", "W50": "deflated re-read through the holdout ledger if not landed by 12-07; ml_entry TP moves are ML-PRIMARY territory (W1-W4/U4), so this line only grades", "W51": "grade; on FAIL a Tier-3 proposal to stop the TP move on ml_entry is ML-PRIMARYs call"}
   exhaustion: the deflated re-read FAILs and the signature/feature levers FAIL.
   owner: AM-ML
   plan_items: [ML-F4]
@@ -961,7 +961,7 @@ lines:
       baseline: as above
       pass: as above
       fail: arm closes (row offered as a kill candidate with data)
-  next_weeks: {W47: 'TMBENCH-V2-TRAIN-INPUT build (dispatch fresh)', W48: 3144-02 runs, W49: grade, W50: 'feature-block unit if FAIL'}
+  next_weeks: {"W47": "TMBENCH-V2-TRAIN-INPUT build (dispatch fresh)", "W48": "3144-02 runs", "W49": "grade", "W50": "no new arm: ~30 action-value / AM-v2 units since 11-16 graded FAIL across horizon, feature block (path_state, signature), population width, check-in cadence, learner class, action set, fitted-Q, head-driven and model-free tighten. Grade the queued c7e3-05, c7e3-08, c7e5-01, c7e5-02 and 04a5-07 only. The untested lever left is the LABEL SOURCE (learn from the desk / live-review decisions): moved to MLP-D7-AM-STUDENT", "W51": "if any queued unit passes, a confirm on a disjoint population; else record the exhaustion clause for the synthetic action-value labels"}
   exhaustion: >-
     a feature block that is not R1-derived (order flow / path signature / desk labels) also fails Stage A on corpus v2 -- no state
     representation then predicts action value out of fold.
@@ -1004,7 +1004,7 @@ lines:
       pass: as above
       fail: as above
       parked: "PARKED ON POWER, not authored (ML-PRIMARY-3, 2026-11-15). Population MEASURED from comms/research/desk_lifecycle/full-c4e: 12,500 check-in labels on 507 pairs / 1,040 entries (520 claude-judged, 520 random), 6 symbols, 32 weeks; folds 1/2/3/4 = 320/632/70/18 entries, so at most 720 OOS trades walk-forward. Per-trade hold-vs-close delta sd ~0.85 R (backed out of 1ae8-01: CI95 half-width ~0.015 at n 13,243). SE ~0.032, MDE ~0.08 R at 80 percent power, against every exit-head effect seen so far within +/-0.06 R (a474-03, 1ae8-01, 0bc8-02, 78fc-03): INDETERMINATE by construction. Growing n needs more LLM-judged walks (plan capacity per label). RE-ENTRY TEST: desk labels on >= ~5,000 OOS trades (MDE <= 0.03 R), or a cheap mechanical label source of that size."
-  next_weeks: {W47: '1ae8-01 INDETERMINATE (no gain); a474-03 pooled donchian-4h head FAIL (11-15, B selected, AUC 0.613 but no arm beats B net of cost); desk-label variant PARKED on power (n <= 720 OOS trades, MDE ~0.08 R)', W48: 're-entry test on the desk-label lever: power check at design time (n <= 720 OOS trades, MDE ~0.08 R); author only if powered, else name the data that would power it (owner: lane)', W49: 'waits on W48 power check: if powered, run the desk-label variant; if not, the family moves to the next untested feature block (MLP-D7-ACTION-VALUE feature-block unit) (owner: unit)', W50: none}
+  next_weeks: {"W47": "1ae8-01 INDETERMINATE (no gain); a474-03 pooled donchian-4h head FAIL (11-15, B selected, AUC 0.613 but no arm beats B net of cost); desk-label variant PARKED on power (n <= 720 OOS trades, MDE ~0.08 R)", "W48": "re-entry test on the desk-label lever: power check at design time (n <= 720 OOS trades, MDE ~0.08 R); author only if powered, else name the data that would power it (owner: lane)", "W49": "waits on W48 power check: if powered, run the desk-label variant; if not, the family moves to the next untested feature block (MLP-D7-ACTION-VALUE feature-block unit) (owner: unit)", "W50": "lever tweaking RETIRED (operator D5, 2026-12-02; b0a1-01 horizon lever read, every lever read). The exit decision step continues as MLP-D8-EXIT-REDESIGN", "W51": "none (line closes into MLP-D8-EXIT-REDESIGN)"}
   exhaustion: 'the eth_4h variant and the desk-label variant FAIL; with today''s FAILs the head''s feature set then has no lever left. 2026-11-15: eth_4h variant FAILED (a474-03); desk-label variant parked on power, so the line waits on that re-entry test (and on MLP-D7-ACTION-VALUE for the D8 question).'
   owner: AM-ML
   plan_items: [ML-X3, ML-X4, ML-N4]
@@ -1029,9 +1029,88 @@ lines:
       baseline: hold to bracket
       pass: see MLP-D7-ACTION-VALUE
       fail: see MLP-D7-ACTION-VALUE
-  next_weeks: {W47: none, W48: 'rebuild design (lane): entry-signal-reversal rule exhaustion clause is MET; the next D8 family is the learned exit-now head on the pooled donchian-4h population, rebuilt from the Labrador-2 diagnosis (AUC above 0.6 with no arm beating B net of cost)', W49: 'waits on W48 design: author one unit with the net-of-cost registered rule and a matched-random-exit control, only if powered (owner: unit)', W50: none}
+  next_weeks: {"W47": "none", "W48": "rebuild design (lane): entry-signal-reversal rule exhaustion clause is MET; the next D8 family is the learned exit-now head on the pooled donchian-4h population, rebuilt from the Labrador-2 diagnosis (AUC above 0.6 with no arm beating B net of cost)", "W49": "waits on W48 design: author one unit with the net-of-cost registered rule and a matched-random-exit control, only if powered (owner: unit)", "W50": "none: superseded by MLP-D8-EXIT-REDESIGN (operator D5)", "W51": "none"}
   exhaustion: MET for the entry-signal reversal rule (0be0-01 FAIL at n 10,641); the D8 question continues only through MLP-D7-ACTION-VALUE and MLP-D8-LABRADOR-2.
   owner: AM-ML
+  plan_items: []
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Added 2026-12-02 by lane ML-2-W49 (operator WEEKLY-PLANNING decisions D3, D5, D7). Two-week plan W50/W51.
+# ---------------------------------------------------------------------------------------------------------------------
+- id: MLP-D1-BOOK-RISK-BUDGET
+  slot: D1
+  track: S
+  kind: idea
+  subject: 'a book-level open-risk cap on bybit_2 (total or one-direction), offline first (operator D7, 2026-12-02: "Offline test first (Recommended)")'
+  consumer: {class: none, note: 'would be a per-trade RiskManager refusal on bybit_2 + bybit_portfolio; nothing is built or live'}
+  stage: queued
+  row: ML-2-W49
+  state:
+    summary: 'The operator saw ~4.7% p90 and 7.4% peak open risk on bybit_2, all one direction (QUOTED from decision D7; the record behind those figures was not located by this lane). Each package risks 1.5% of equity and nothing caps the book.'
+    evidence:
+      - {record: config/accounts.yaml bybit_2.risk.risk_pct, value: '0.015 per trade, no book cap', provenance: MEASURED}
+      - {record: research/queue/RQ-20261114-82fd-02.yaml, value: 'D5 census PASS: concurrency on the real-money pairs is material', provenance: QUOTED}
+  levers_tried: []
+  levers_ahead:
+    - lever: 'open-risk caps CAP_T3.0/4.5/6.0, CAP_D3.0/4.5, SCALE_T4.5 on the merged Stage-0 streams of the bybit_2 roster'
+      ref: RQ-20261202-e7b2-01 (RULE-RQ20261202-e7b2-01-BOOK-RISK-BUDGET; scripts/research/d7_book_risk_budget.py)
+      baseline: 'A0 no cap AND 200 matched-random skip draws of the same count, both windows, net of the full cost stack'
+      pass: 'Tier-3 proposal for the winning arm as a per-trade RiskManager refusal (never a mode flip), then a confirm on the prop streams'
+      fail: 'no book cap; re-run when the bybit_2 roster changes'
+  next_weeks: {W49: 'unit authored and registered (RQ-20261202-e7b2-01)', W50: 'dispatch on research-script-run.yml (runner, ~200 min); grade', W51: 'pass: the Tier-3 proposal + a regime-conditioned arm (MLP-D2-SLOT-MONEY-READ W51); fail: record the clause'}
+  exhaustion: 'MET when every cap family (total, one-direction, scale-down, regime-conditioned) has a graded FAIL on the current roster; re-opens when the roster changes.'
+  owner: ML-2-W49
+  plan_items: []
+
+- id: MLP-D7-AM-STUDENT
+  slot: D7
+  track: S
+  kind: idea
+  subject: 'our own active-management model for the in-trade decision the live review / desk makes today (operator D3, 2026-12-02: live-review TP moves count as the revision rule now; END GOAL our own active-management ML; below current ML priorities)'
+  consumer: {class: none, note: 'the live review (MD-TRADE-DESK in-trade function) decides today; a student would first run shadow beside it'}
+  stage: idea
+  row: ML-2-W49
+  state:
+    summary: 'The synthetic-label action-value line is out of levers (MLP-D7-ACTION-VALUE W50). The untested label source is the desk itself. MEASURED 2026-12-02 over comms/live_review/reviews.jsonl (872 rows, 2026-10..12-02): hold 620, flag_mechanics 74, no_recommendation 72, close 67, tighten_sl 36, partial_close 2, move_tp 1. Graded vs hold (comms/desk/am_judgement_grade.json, 486 rows from 10-31): close n 36 mean +0.40 R, tighten n 5 +0.54 R; forecasts n 470 scored, Brier 0.214 vs 0.25 constant.'
+    evidence:
+      - {record: comms/live_review/reviews.jsonl, n: 872, value: 'move_tp 1 row; close 67; tighten 36', provenance: MEASURED}
+      - {record: comms/desk/am_judgement_grade.json, n: 486, value: 'close d_hold +0.3977 R (n 36); forecast Brier 0.214 (n 470)', provenance: MEASURED}
+  levers_tried: []
+  levers_ahead:
+    - lever: 'student v0: imitate the reviewer close/hold call and its p_target forecast from features_at_review (one pooled model), graded on the OUTCOME, not on agreement'
+      ref: needs_authoring (W51, only if powered)
+      baseline: 'hold to bracket; the reviewer actual call; a matched-random close at the same rate; net of the full cost stack, packages disjoint in time'
+      pass: 'shadow beside the live review (advice-only rows), then the live-performance path'
+      fail: 'keep accruing; re-check power monthly'
+  next_weeks: {W50: 'census + power (lane): per action class, n graded vs hold by month, features_at_review coverage, packages vs rows; the TP-move class has n 1 so a TP-move student is not trainable now; state the accrual date at which close/hold reaches n >= 150 graded packages', W51: 'author student v0 only if the W50 census clears the power floor it registers; else re-date with the accrual estimate (owner: unit)'}
+  exhaustion: 'MET when the label source (desk decisions) has been tested at the registered power on close, tighten and TP-move classes; never on an attempt count.'
+  owner: ML-2-W49
+  plan_items: []
+
+- id: MLP-D8-EXIT-REDESIGN
+  slot: D8
+  track: S
+  kind: idea
+  subject: 'the exit decision step redesigned from scratch under the live-ML mandate (operator D5, 2026-12-02): one pooled exit-now family, not per-leg lever tweaks'
+  consumer: {class: none, note: 'no exit-now head serves today; c9b2-01 is the serving prerequisite'}
+  stage: testing_offline
+  row: ML-2-W49
+  state:
+    summary: 'Labrador-2 lever tweaking is retired (b0a1-01 read every lever). The redesign starts from what passed: the holding_pays_neg25 exit-now head passed on a THIRD disjoint universe net of cost (RQ-20261128-f4d8-01) and the CLOSE action passed on 2h pullback twins and its confirmation (RQ-20261129-a4b1-01, a4c1-01); PARTIAL50 (a4b1-02) and BE_TIGHTEN (a4b1-03, 7d3a-02) failed. The pullback head export RQ-20261129-c9b2-01 is queued.'
+    evidence:
+      - {record: research/queue/RQ-20261128-f4d8-01.yaml, value: 'pass (third disjoint universe, net of cost)', provenance: QUOTED}
+      - {record: research/queue/RQ-20261129-a4c1-01.yaml, value: 'pass (confirmation of a4b1-01 CLOSE)', provenance: QUOTED}
+  levers_tried:
+    - {lever: 'Labrador-2 per-leg levers (horizon, features, desk label)', ref: 'RQ-20261202-b0a1-01, 1ae8-01, a474-03', verdict: fail}
+  levers_ahead:
+    - lever: 'one pooled exit-now head (holding_pays_neg25, CLOSE only) over every roster leg with a Stage-0 stream, scored at each check-in'
+      ref: 'needs_authoring after c9b2-01 exports (W50); the clean unseen-symbol check on ETH''s live close runs first (operator D5), after the candle build'
+      baseline: 'hold to the declared bracket AND a matched-random close at the same rate, pooled population, two time-disjoint windows, net of the full cost stack'
+      pass: 'shadow beside the live review, then the live-performance path'
+      fail: 'the line names the next untested block (label horizon per leg family) from the diagnosis'
+  next_weeks: {W50: 'c9b2-01 export graded; the clean unseen-symbol check on ETH''s live close is THIS line''s (ML-PRIMARY confirmed 12-02 it does not hold it) and needs the 12-symbol trainer candle build first (row ML-EXIT-HEAD-12-SYMBOL-CANDLES-AND-WIDEN-PASS; b1e1-01''s added symbols had 0 candle rows; b1e2-01 holding_pays vs HOLD +0.0598 R n 2415 is unregistered context only); write the pooled-population registration (rule, power, matched-random control) before any run', W51: 'run the pooled exit-now unit if powered; grade'}
+  exhaustion: 'MET when the pooled exit-now family has a graded FAIL at the registered power on two disjoint windows; never on an attempt count.'
+  owner: ML-2-W49
   plan_items: []
 
 # =====================================================================================================================
