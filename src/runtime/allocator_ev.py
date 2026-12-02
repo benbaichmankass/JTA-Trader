@@ -187,7 +187,11 @@ DECLARED_SLICE_ACCOUNTS = frozenset({"bybit_1", "alpaca_paper", "ib_paper"})
 #: the pooled one-trade budget and the approved trade is refused `slice_budget_exhausted`. MEASURED 2026-11-30 14:54Z and
 #: 14:55Z: both approved BTC longs were refused on bybit_2 against an ml_entry short slice. It may hold a declared slice
 #: on ANY slice account. Every other leg stays limited to the demo allowlist above.
-DECLARED_SLICE_ANY_ACCOUNT_LEGS = frozenset({"claude_desk_macro"})
+#: DESK-SCAN-REAL-MONEY (operator 2026-12-02 ~20:23Z, verbatim "Okay, so I'm gonna get the scan desk running live on real
+#: money now"): the scan desk's leg claude_desk moved to bybit_2 / bybit_portfolio. Without its own declared slice there, any
+#: other leg's open slice on the symbol spends the pooled one-trade budget and the desk entry is refused
+#: `slice_budget_exhausted` (the 2026-11-30 failure above). The budget itself is config (slice_allocation.yaml).
+DECLARED_SLICE_ANY_ACCOUNT_LEGS = frozenset({"claude_desk_macro", "claude_desk"})
 _TTL_S = 300.0
 _CFG_CACHE: Optional[tuple] = None
 _LIVE_CACHE: Optional[tuple] = None
