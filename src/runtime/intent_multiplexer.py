@@ -491,33 +491,57 @@ def _strategies_from_registry() -> List[str]:
         return ["turtle_soup", "vwap"]
 
 
-def _strategy_symbol_scope() -> Dict[str, set]:
-    """``{strategy_name: {declared symbols}}`` from config/strategies.yaml.
+def _strategy_symbol_scope() -> Optional[Dict[str, set]]:
+    """``{strategy_name: {declared symbols}}`` from config/strategies.yaml, or
+    ``None`` when the file could not be read COMPLETELY.
 
     Per-strategy symbol scope (2026-06-02, WS-A metals sleeve). A strategy
     only trades the symbols its ``symbols:`` list declares. Strategies with
     no ``symbols`` are OMITTED here so the call site treats them permissively
     (single-symbol / legacy / test setups dispatch exactly as before).
-    Permissive on a config-load failure (returns ``{}`` → every strategy
-    falls through). Symbols are normalised (upper, ``/`` stripped) to match
+    Symbols are normalised (upper, ``/`` stripped) to match
     ``intents.SUPPORTED_SYMBOLS``.
+
+    FAIL-CLOSED ON AN UNREADABLE FILE (row DAILY-PULLBACK-WRONG-SYMBOL-1202,
+    2026-12-02). This used to return ``{}`` on a load failure AND, silently, on
+    an empty parse, and ``{}`` reads as "no leg declares anything" -> every leg
+    runs on every tick symbol. At 17:52:08Z an ``ict-git-sync`` reset + overlay
+    rewrote the file mid-read and eight daily legs emitted ADAUSDT shorts. The
+    read now goes through ``leg_symbol_universe.read_strategies_stable`` (refuses
+    a torn read, retries, then ``None``), and the call site skips the scoped
+    legs for that pass instead of running them on the wrong symbol.
     """
+    from src.runtime.leg_symbol_universe import declared_scope, read_strategies_stable
     try:
-        from src.units.strategies import load_strategy_config
-        cfg = load_strategy_config() or {}
+        return declared_scope(read_strategies_stable())
     except Exception as exc:  # noqa: BLE001
-        logger.warning(
-            "intent_multiplexer: strategy-symbol scope unavailable (%s) — "
-            "per-strategy symbol gate disabled this tick (permissive)",
-            exc,
-        )
-        return {}
-    scope: Dict[str, set] = {}
-    for name, c in (cfg.items() if isinstance(cfg, dict) else []):
-        syms = (c or {}).get("symbols")
-        if syms:
-            scope[name] = {str(s).upper().replace("/", "") for s in syms}
-    return scope
+        logger.warning("intent_multiplexer: strategy-symbol scope read failed (%s)", exc)
+        return None
+
+
+def _report_scope_unreadable(tick_symbol: str, strategies: List[str]) -> None:
+    """One WARNING + audit row + outcome when a pass is skipped because the
+    symbol scope could not be read. Per pass, never a halt: the next pass and
+    the next tick re-read. Never raises."""
+    logger.warning(
+        "intent_multiplexer: config/strategies.yaml UNREADABLE (torn/empty read) "
+        "— skipping all %d strategies for symbol=%s this pass rather than "
+        "evaluating them on a symbol their scope cannot be checked against",
+        len(strategies), tick_symbol or "?",
+    )
+    try:
+        from src.utils.signal_audit_logger import log_signal
+        log_signal({"event": "symbol_scope_unreadable", "symbol": tick_symbol,
+                    "strategies_skipped": len(strategies)})
+    except Exception:  # noqa: BLE001
+        logger.debug("symbol_scope_unreadable: audit emit failed", exc_info=False)
+    try:
+        from src.runtime.outcomes import Level, report
+        report("strategy_symbol_scope", "unreadable", level=Level.WARN,
+               reason="config/strategies.yaml torn or empty read; pass skipped",
+               symbol=tick_symbol)
+    except Exception:  # noqa: BLE001
+        logger.debug("symbol_scope_unreadable: outcome report failed", exc_info=False)
 
 
 def _strategy_cfgs() -> Dict[str, dict]:
@@ -733,6 +757,9 @@ def _collect_intents(
         settings.get("SYMBOL") or settings.get("symbol") or ""
     ).upper().replace("/", "")
     symbol_scope = _strategy_symbol_scope()
+    if symbol_scope is None:
+        _report_scope_unreadable(tick_symbol, strategies)
+        return intents
     leg_cfgs = _strategy_cfgs()
     forming_seen: Dict[str, dict] = {}
     for name in strategies:

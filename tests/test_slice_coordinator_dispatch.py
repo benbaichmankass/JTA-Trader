@@ -50,7 +50,11 @@ def trade_db(tmp_path, monkeypatch):
 
 
 @pytest.fixture()
-def coord(tmp_path):
+def coord(tmp_path, monkeypatch):
+    # These packages pair real leg names with BTCUSDT to exercise slice sizing; the leg-symbol-universe
+    # refusal (row DAILY-PULLBACK-WRONG-SYMBOL-1202) is not under test here and is pinned in
+    # tests/test_leg_symbol_universe.py.
+    monkeypatch.setattr(Coordinator, "_refuse_symbol_outside_leg_universe", lambda self, pkg: False)
     units_path = tmp_path / "units.yaml"
     units_path.write_text("units: {}\n")
     return Coordinator(units_path=str(units_path))

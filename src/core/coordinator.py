@@ -1089,6 +1089,19 @@ class Coordinator:
             )
             return []
 
+        # LEG SYMBOL UNIVERSE (row DAILY-PULLBACK-WRONG-SYMBOL-1202, 2026-12-02).
+        # Gates this adds or changes: none (refuses an impossible state). A
+        # strategy defines its own symbol; a package whose symbol is outside its
+        # leg's own universe (symbols: + passed ML populations, the set the
+        # builder evaluates) can only come from a defect upstream — on 12-02
+        # 17:52Z a torn strategies.yaml read put eight daily legs on ADAUSDT.
+        # Refused for every account, with a critical alert. Refuses ONLY on a
+        # positive mismatch; an unreadable config or a leg absent from it is
+        # logged and passes (the multiplexer already fails closed on the
+        # unreadable case), so a config-read hiccup never narrows trading.
+        if self._refuse_symbol_outside_leg_universe(pkg):
+            return []
+
         path = accounts_path or _default_accounts_path()
         try:
             accounts = load_accounts(path)
@@ -3950,6 +3963,49 @@ class Coordinator:
             strategy_rows=strategy_rows,
             exchange_clients=exchange_clients,
         )
+
+    def _refuse_symbol_outside_leg_universe(self, pkg: OrderPackage) -> bool:
+        """True (refuse the package for every account) when *pkg*'s symbol is
+        outside its strategy's own universe. Row DAILY-PULLBACK-WRONG-SYMBOL-1202.
+        Gates this adds or changes: none (refuses an impossible state). Never
+        raises; any error in the check itself passes the package (logged)."""
+        strategy = getattr(pkg, "strategy", None)
+        symbol = getattr(pkg, "symbol", None)
+        try:
+            from src.runtime import leg_symbol_universe as lsu
+            verdict, universe = lsu.check_symbol(strategy, symbol)
+        except Exception:  # noqa: BLE001
+            logger.exception("leg_symbol_universe: check failed for %s %s — passing", strategy, symbol)
+            return False
+        if verdict == lsu.UNREADABLE:
+            logger.warning(
+                "leg_symbol_universe: strategies.yaml unreadable — cannot check %s %s; passing",
+                strategy, symbol,
+            )
+            return False
+        if verdict != lsu.MISMATCH:
+            return False
+        shown = sorted(universe or [])
+        detail = (
+            f"REFUSED impossible package: strategy={strategy} symbol={symbol} is not in the "
+            f"leg's own symbol universe {shown[:12]}{' …' if len(shown) > 12 else ''} — not sent "
+            "to any account (a strategy defines its own symbol; this is an upstream defect, "
+            "row DAILY-PULLBACK-WRONG-SYMBOL-1202)"
+        )
+        logger.error("multi_account_execute: %s pkg=%s", detail, getattr(pkg, "package_id", None) or (pkg.meta or {}).get("package_id"))
+        try:
+            self.push_alert(detail, source="leg_symbol_universe", level="critical",
+                            strategy=str(strategy), symbol=str(symbol))
+        except Exception:  # noqa: BLE001
+            logger.exception("leg_symbol_universe: alert push failed")
+        try:
+            from src.utils.signal_audit_logger import log_signal
+            log_signal({"event": "symbol_outside_leg_universe", "strategy": strategy,
+                        "symbol": symbol, "direction": getattr(pkg, "direction", None),
+                        "universe_size": len(shown)})
+        except Exception:  # noqa: BLE001
+            logger.debug("leg_symbol_universe: audit emit failed", exc_info=False)
+        return True
 
     # --- Alerts helpers (Dashboards subunit) ---------------------------------
 

@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Order-path fix for row DAILY-PULLBACK-WRONG-SYMBOL-1202 (lane dispatched by Manager Session 2026-12-02a). Touches src/runtime/intent_multiplexer.py, src/core/coordinator.py (multi_account_execute) and scripts/deploy_pull_restart.sh (VM overlay copy) -- Tier 2 by path; the manager merges after CI is green. Gates this adds or changes: none (refuses an impossible state). Revert: git revert of the squash commit.",
+  "why": "A torn read of config/strategies.yaml (ict-git-sync reset + VM overlay rewrite, 2026-12-02 17:52:08Z; a second git writer at 08:01:28Z) made the multiplexer's per-leg symbol scope silently empty, so the *_pullback_1d / *_trend_long_1d legs evaluated and emitted on ADAUSDT / MES. Fix: stable read + fail closed per pass, refuse a package whose symbol is outside its leg's own universe (critical alert), atomic overlay copy."
+}

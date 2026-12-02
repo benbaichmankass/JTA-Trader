@@ -392,8 +392,12 @@ class TestDispatchRoutingSafety:
         assert "interactive_brokers" not in exchanges
         assert "bybit" in exchanges
 
-    def test_mes_never_reaches_bybit(self, tmp_path):
+    def test_mes_never_reaches_bybit(self, tmp_path, monkeypatch):
         coord, yaml_path = self._coord_and_yaml(tmp_path)
+        # The fixture roster is vwap-only, so this is a vwap package on MES -- refused before routing by
+        # the leg-symbol-universe check (row DAILY-PULLBACK-WRONG-SYMBOL-1202, pinned in
+        # tests/test_leg_symbol_universe.py). Routing is what is under test here.
+        monkeypatch.setattr(coord, "_refuse_symbol_outside_leg_universe", lambda pkg: False)
         results = coord.multi_account_execute(
             self._pkg("MES", 5800.0, 5750.0, 5900.0),
             accounts_path=yaml_path, dry_run=True,

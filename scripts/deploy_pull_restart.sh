@@ -277,10 +277,16 @@ OVERLAY_DIR="${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}"
 if [ -d "${OVERLAY_DIR}/config" ]; then
     find "${OVERLAY_DIR}/config" -type f | while read -r _ov_src; do
         _ov_rel="${_ov_src#"${OVERLAY_DIR}"/}"
-        mkdir -p "$(dirname "${REPO_DIR}/${_ov_rel}")" \
-            && cp -p "${_ov_src}" "${REPO_DIR}/${_ov_rel}" \
+        # ATOMIC (row DAILY-PULLBACK-WRONG-SYMBOL-1202, 2026-12-02): copy to a temp file in the SAME directory, then
+        # rename over the target. A plain `cp` truncates and rewrites in place, so a trader pass reading
+        # config/strategies.yaml mid-copy saw an empty / partial file; at 17:52:08Z that put eight daily legs on ADAUSDT.
+        _ov_dst="${REPO_DIR}/${_ov_rel}"
+        _ov_tmp="$(dirname "${_ov_dst}")/.$(basename "${_ov_dst}").overlay.$$"
+        mkdir -p "$(dirname "${_ov_dst}")" \
+            && cp -p "${_ov_src}" "${_ov_tmp}" \
+            && mv -f "${_ov_tmp}" "${_ov_dst}" \
             && echo ">>> [overlay] applied ${_ov_rel}" \
-            || echo ">>> WARNING: [overlay] could not apply ${_ov_rel} — the repo copy stays this tick."
+            || { rm -f "${_ov_tmp}" 2>/dev/null; echo ">>> WARNING: [overlay] could not apply ${_ov_rel} — the repo copy stays this tick."; }
     done
 fi
 # <<< VM-CONFIG-OVERLAY end
