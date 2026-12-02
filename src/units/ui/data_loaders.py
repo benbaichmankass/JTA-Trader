@@ -273,6 +273,11 @@ def _load_yaml_accounts() -> List[Dict[str, Any]]:
             # 401s ("request is not authorized") and the dashboard/app show
             # no balance. BL-20260628-ALPACA-LIVE-HOST.
             "alpaca_env", "base_url", "oanda_env",
+            # NinjaTrader: the NT8 account name the laptop reports equity
+            # under (nt8_bridge.db::nt8_equity.account). Without it the
+            # ninjatrader balance branch has nothing to look up
+            # (NT8-VM-BALANCE-READER).
+            "nt8_account",
         ):
             v = item.get(k)
             if v is not None:
@@ -762,6 +767,57 @@ def _ib_balance_diagnostic(account: Dict[str, Any], aid: str) -> Dict[str, Any]:
     return {"status": "ok", "total_usdt": total, "raw": bal, "error": None}
 
 
+#: A laptop equity report older than this is not a sizing basis (NT8-VM-BALANCE-READER). The bridge sends equity
+#: about once a minute on its poll heartbeat (deploy/laptop/nt8/ninja/nt8-bridge.ps1), so ten minutes is ten missed
+#: reports: the laptop, NT8 or its equity read is down, and the account is refused per trade, never sized off a guess.
+NT8_EQUITY_MAX_AGE_S = 600.0
+
+
+def _nt8_balance_diagnostic(account: Dict[str, Any], aid: str) -> Dict[str, Any]:
+    """Balance diagnostic for a NinjaTrader 8 account (exchange ``ninjatrader``), NT8-VM-BALANCE-READER.
+
+    NT8 runs on the operator's laptop and is never dialled from the VM: the laptop's bridge poll reports the
+    account's cash / net liquidation / buying power, stored in ``nt8_bridge.db::nt8_equity``
+    (``BridgeStore.record_equity``). This reads the freshest row for the account's ``nt8_account`` name.
+
+    Same ``{status, total_usdt, raw, error}`` shape as the other branches, plus ``read_state``:
+
+    * ``ok`` / ``read``: a report within ``NT8_EQUITY_MAX_AGE_S`` carrying net liquidation (preferred, the
+      account's equity, like IB's ``net_liquidation``) or else cash.
+    * ``api_error`` / ``could_not_look``: no report ever, a stale report, a report with neither value, or the
+      store could not be read. ``total_usdt`` is ``None`` (never 0) so the coordinator refuses the trade, and
+      ``error`` says which of those it was and how old the report is.
+    """
+    nt8_name = str(account.get("nt8_account") or "").strip()
+    if not nt8_name:
+        return {"status": "api_error", "total_usdt": None, "raw": None, "read_state": "could_not_look",
+                "error": f"{aid}: no nt8_account configured, so there is no NT8 account to read equity for"}
+    try:
+        from src.units.accounts.nt8.bridge_store import BridgeStore
+        row = BridgeStore().latest_equity(nt8_name)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("account_balance(%s): nt8_equity read failed: %s", aid, exc)
+        return {"status": "api_error", "total_usdt": None, "raw": None, "read_state": "could_not_look",
+                "error": f"nt8_equity read failed: {type(exc).__name__}: {exc}"}
+    if row is None:
+        return {"status": "api_error", "total_usdt": None, "raw": None, "read_state": "could_not_look",
+                "error": (f"no equity ever reported by the NT8 laptop for account {nt8_name} "
+                          "(the bridge poll carries no cash / net_liq / buying_power)")}
+    age = row.get("age_s")
+    if age is None or age > NT8_EQUITY_MAX_AGE_S:
+        return {"status": "api_error", "total_usdt": None, "raw": row, "read_state": "could_not_look",
+                "error": (f"NT8 equity for {nt8_name} is stale: last reported {row.get('reported_at')} "
+                          f"({age}s ago, bound {int(NT8_EQUITY_MAX_AGE_S)}s, host {row.get('host')})")}
+    for field in ("net_liq", "cash"):
+        val = row.get(field)
+        if val is not None:
+            return {"status": "ok", "total_usdt": float(val), "raw": dict(row, basis=field),
+                    "read_state": "read", "error": None}
+    return {"status": "api_error", "total_usdt": None, "raw": row, "read_state": "could_not_look",
+            "error": (f"NT8 equity report for {nt8_name} ({age}s old) has neither net_liq nor cash "
+                      "(only buying_power), so there is no equity to size from")}
+
+
 def account_balance_with_diagnostic(
     account: Dict[str, Any],
 ) -> Dict[str, Any]:
@@ -804,6 +860,12 @@ def account_balance_with_diagnostic(
     # every gold/ETF signal with gate_balance=0.00 (trade #2536).
     if ex in ("oanda", "alpaca"):
         return _m15_client_balance_diagnostic(ex, str(aid), account)
+
+    # NinjaTrader 8 has no API keys and no socket from the VM: its balance is the laptop's self-report
+    # (NT8-VM-BALANCE-READER). Before this branch it fell through to "unsupported" and every NT8 trade was
+    # refused balance_unreadable (alert 2026-12-02 18:07Z, nt8_sim / mgc_pullback_1d).
+    if ex == "ninjatrader":
+        return _nt8_balance_diagnostic(account, str(aid))
 
     # Step 1: cred presence check (no API call yet).
     cred_err = credentials_check(account)

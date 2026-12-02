@@ -50,6 +50,13 @@ foreach ($n in @($m.created)) {
   Remove-Item -LiteralPath $t -Force; Did "deleted $n (did not exist before the install)"
 }
 
+if ($m.addon -and $m.addon.path) {
+  $ap = [string]$m.addon.path
+  if ($DryRun) { Write-Host "  would $(if ($m.addon.existed) { 'restore' } else { 'delete' }) $ap" }
+  elseif ($m.addon.existed) { Copy-Item -LiteralPath (Join-Path $BackupDir 'files\JtaEquityWriter.cs.addon') -Destination $ap -Force; Did "restored $ap" }
+  elseif (Test-Path -LiteralPath $ap) { Remove-Item -LiteralPath $ap -Force; Did "deleted $ap (NT8 drops the AddOn on its next compile)" }
+}
+
 # 3. tasks
 foreach ($n in @($m.tasks_existed)) {
   if ($DryRun) { Write-Host "  would re-register $n from the backup"; continue }

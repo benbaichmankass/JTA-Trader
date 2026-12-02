@@ -57,7 +57,26 @@ if ($DryRun) { Say '  DRY RUN: nothing will be changed' }
 if (-not (Test-Path -LiteralPath $src)) { throw "package folder 'ninja' not found next to install.ps1" }
 
 # ---- 1. backup ------------------------------------------------------------------------------------------------------
-$manifest = [ordered]@{ created = @(); overwritten = @(); tasks_existed = @(); tasks_new = @(); power = @(); broker_root = $BrokerRoot; stamp = $stamp }
+$manifest = [ordered]@{ created = @(); overwritten = @(); tasks_existed = @(); tasks_new = @(); power = @(); broker_root = $BrokerRoot; stamp = $stamp; addon = $null }
+# NinjaScript AddOn (NT8-VM-BALANCE-READER): JtaEquityWriter.cs -> <NT8 user dir>\bin\Custom\AddOns\ (NT8 compiles it).
+# Same NT8 user-folder lookup as nt8-common.ps1 Get-NT8DocsDir (not dot-sourced: it loads UI Automation at import).
+function Get-NT8DocsDir {
+  $cands = @()
+  if (Test-Path -LiteralPath "$env:USERPROFILE\OneDrive") {
+    $cands += @(Get-ChildItem -LiteralPath "$env:USERPROFILE\OneDrive" -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'NinjaTrader 8' })
+    $cands += "$env:USERPROFILE\OneDrive\NinjaTrader 8"
+  }
+  $cands += (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'NinjaTrader 8')
+  $cands += "$env:USERPROFILE\Documents\NinjaTrader 8"
+  foreach ($c in $cands) { if ($c -and (Test-Path -LiteralPath (Join-Path $c 'incoming'))) { return $c } }
+  return $null
+}
+$addonSrc = Join-Path $pkg 'addon\JtaEquityWriter.cs'
+$ntDocs = Get-NT8DocsDir
+$addonDst = if ($ntDocs) { Join-Path $ntDocs 'bin\Custom\AddOns\JtaEquityWriter.cs' } else { $null }
+if ($addonDst -and (Test-Path -LiteralPath $addonSrc)) {
+  $manifest.addon = [ordered]@{ path = $addonDst; existed = [bool](Test-Path -LiteralPath $addonDst) }
+}
 $files = @(Get-ChildItem -LiteralPath $src -File)
 if (-not $DryRun) { New-Item -ItemType Directory -Force (Join-Path $bk 'files'), (Join-Path $bk 'tasks'), $dst | Out-Null }
 foreach ($f in $files) {
@@ -78,6 +97,7 @@ foreach ($n in $TaskNames) {
 if (-not $SkipPower) {
   foreach ($s in $PowerSettings) { $manifest.power += [ordered]@{ sub = $s.sub; set = $s.set; name = $s.name; ac = (Get-PowerAc $s) } }
 }
+if ($manifest.addon -and $manifest.addon.existed -and -not $DryRun) { Copy-Item -LiteralPath $addonDst -Destination (Join-Path $bk 'files\JtaEquityWriter.cs.addon') -Force }
 if (-not $DryRun) { ($manifest | ConvertTo-Json -Depth 5) | Set-Content -LiteralPath (Join-Path $bk 'manifest.json') }
 Say "Backed up: $($manifest.overwritten.Count) script(s), $($manifest.tasks_existed.Count) task(s), $($manifest.power.Count) power value(s)"
 
@@ -97,6 +117,19 @@ foreach ($f in $files) {
   if ($f.Name -eq 'nt8-accounts.json' -and (Test-Path -LiteralPath $t) -and -not $ForceConfig) { Say "  = kept existing $($f.Name) (use -ForceConfig to replace)"; continue }
   if ($DryRun) { Say "  would copy $($f.Name)"; continue }
   Copy-Item -LiteralPath $f.FullName -Destination $t -Force; Did "copied $($f.Name)"
+}
+
+# ---- 3a. NinjaScript AddOn: equity writer (read only; NT8 compiles it on NinjaScript Editor F5 or its next start) -----
+if (-not $addonDst) { Bad 'NT8 user folder (Documents\NinjaTrader 8) not found: JtaEquityWriter AddOn not installed, so the VM gets no equity (NT8 accounts cannot size)' }
+elseif ($DryRun) { Say "  would copy addon\JtaEquityWriter.cs -> $addonDst" }
+else {
+  $same = (Test-Path -LiteralPath $addonDst) -and ((Get-FileHash -LiteralPath $addonDst).Hash -eq (Get-FileHash -LiteralPath $addonSrc).Hash)
+  if ($same) { Say '  = JtaEquityWriter AddOn already current' }
+  else {
+    New-Item -ItemType Directory -Force (Split-Path -Parent $addonDst) | Out-Null
+    Copy-Item -LiteralPath $addonSrc -Destination $addonDst -Force
+    Did "copied JtaEquityWriter AddOn -> $addonDst (NT8 must compile it: NinjaScript Editor, F5, or restart NT8; then <NT8 user dir>\jta-equity\ fills every 30 s)"
+  }
 }
 
 # ---- 3b. carry open orders over: seed open-orders.json from recent SENT lines with no terminal state ---------------
