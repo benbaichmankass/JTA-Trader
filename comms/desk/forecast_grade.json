@@ -79,15 +79,15 @@
      "n": 165
     },
     "invalidation_first": {
-     "brier": 0.1515,
-     "n": 168
+     "brier": 0.1527,
+     "n": 169
     },
     "target_first": {
      "brier": 0.3312,
      "n": 173
     }
    },
-   "brier_overall": 0.2145,
+   "brier_overall": 0.2147,
    "brier_ref_constant_0_5": 0.25,
    "calibration_bins": [
     {
@@ -112,11 +112,11 @@
      "target_first_rate": 0.3828
     },
     {
-     "mean_p": 0.6036,
-     "n": 14,
+     "mean_p": 0.6033,
+     "n": 15,
      "p_hi": 0.8,
      "p_lo": 0.6,
-     "target_first_rate": 0.7143
+     "target_first_rate": 0.6667
     },
     {
      "mean_p": null,
@@ -128,33 +128,33 @@
    ],
    "classes": {
     "expired": 165,
-    "invalidation_first": 168,
+    "invalidation_first": 169,
     "no_data": 14,
-    "pending": 3,
+    "pending": 4,
     "target_first": 173,
     "tie_unresolved": 0
    },
    "direction_hit_rate": {
-    "n": 490,
-    "rate": 0.4898
+    "n": 491,
+    "rate": 0.4888
    },
-   "n": 523,
-   "n_graded": 506,
-   "n_packages": 198,
-   "n_scored_with_p": 506,
+   "n": 525,
+   "n_graded": 507,
+   "n_packages": 200,
+   "n_scored_with_p": 507,
    "unresolved_ties": 0
   }
  },
- "computed_at": "2026-12-02T18:51:33Z",
+ "computed_at": "2026-12-02T21:40:49Z",
  "inventory": {
   "desk_entry": {
-   "no_trade_without_forecast": 222,
-   "records": 254,
+   "no_trade_without_forecast": 224,
+   "records": 256,
    "with_forecast": 32
   },
   "live_review": {
-   "records": 921,
-   "with_forecast": 523
+   "records": 923,
+   "with_forecast": 525
   },
   "ml_prediction_logs": "none found carrying target/invalidation/horizon (grep invalidation_px|target_px over *.py, *.jsonl, *.yaml outside docs/tests: only the review, desk and ML-family readers)"
  },
@@ -164,21 +164,28 @@
    "horizon_end": "2026-12-03T04:06:00Z",
    "source": "live_review",
    "symbol": "BTCUSDT",
-   "time_remaining_s": 33266
+   "time_remaining_s": 23110
   },
   {
    "fid": "LR-20261202T1802Z-pkg-0419a0059e1148ea",
    "horizon_end": "2026-12-03T18:23:00Z",
    "source": "live_review",
    "symbol": "BTCUSDT",
-   "time_remaining_s": 84686
+   "time_remaining_s": 74530
   },
   {
    "fid": "LR-20261202T1823Z-pkg-e9983a4846504cb6",
    "horizon_end": "2026-12-06T18:23:54Z",
    "source": "live_review",
    "symbol": "BTCUSDT",
-   "time_remaining_s": 343940
+   "time_remaining_s": 333784
+  },
+  {
+   "fid": "LR-20261202T2003Z-pkg-6b02de96a80d4c4c",
+   "horizon_end": "2026-12-03T08:24:00Z",
+   "source": "live_review",
+   "symbol": "ETHUSDT",
+   "time_remaining_s": 38590
   }
  ],
  "pooled": {
@@ -188,15 +195,15 @@
     "n": 180
    },
    "invalidation_first": {
-    "brier": 0.1509,
-    "n": 174
+    "brier": 0.1521,
+    "n": 175
    },
    "target_first": {
     "brier": 0.3326,
     "n": 184
    }
   },
-  "brier_overall": 0.2141,
+  "brier_overall": 0.2143,
   "brier_ref_constant_0_5": 0.25,
   "calibration_bins": [
    {
@@ -221,11 +228,11 @@
     "target_first_rate": 0.3824
    },
    {
-    "mean_p": 0.6036,
-    "n": 14,
+    "mean_p": 0.6033,
+    "n": 15,
     "p_hi": 0.8,
     "p_lo": 0.6,
-    "target_first_rate": 0.7143
+    "target_first_rate": 0.6667
    },
    {
     "mean_p": null,
@@ -237,35 +244,35 @@
   ],
   "classes": {
    "expired": 180,
-   "invalidation_first": 174,
+   "invalidation_first": 175,
    "no_data": 14,
-   "pending": 3,
+   "pending": 4,
    "target_first": 184,
    "tie_unresolved": 0
   },
   "direction_hit_rate": {
-   "n": 520,
-   "rate": 0.4962
+   "n": 521,
+   "rate": 0.4952
   },
-  "n": 555,
-  "n_graded": 538,
-  "n_packages": 198,
-  "n_scored_with_p": 538,
+  "n": 557,
+  "n_graded": 539,
+  "n_packages": 200,
+  "n_scored_with_p": 539,
   "unresolved_ties": 0
  },
- "population": "555 forecasts: live_review=523, desk_entry=32 (every record carrying target+invalidation+horizon+probability)",
+ "population": "557 forecasts: live_review=525, desk_entry=32 (every record carrying target+invalidation+horizon+probability)",
  "read_state": {
   "candles": "live /api/bot/candles (tf + 1m)",
   "desk": {
-   "branch": 254,
-   "main_decisions": 254,
-   "union": 254
+   "branch": 256,
+   "main_decisions": 255,
+   "union": 256
   },
   "ledger": "comms/desk/forecast_ledger.jsonl",
   "live_review": {
-   "main_reviews": 871,
-   "rows_branch": 579,
-   "union": 921
+   "main_reviews": 874,
+   "rows_branch": 581,
+   "union": 923
   },
   "null_means": "could-not-look (no_data / tie_unresolved), never 0",
   "packages_read": 1000
