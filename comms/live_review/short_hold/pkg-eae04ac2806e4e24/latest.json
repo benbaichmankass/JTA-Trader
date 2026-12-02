@@ -1,7 +1,7 @@
 {
  "bar": "2026-12-01T20:55:00Z",
  "bar_close": "2026-12-01T21:00:00Z",
- "built_at": "2026-12-02T06:01:40Z",
+ "built_at": "2026-12-02T06:07:13Z",
  "closed": false,
  "order_package_id": "pkg-eae04ac2806e4e24",
  "packet": {
@@ -29,15 +29,13 @@
    {
     "account_class": "paper",
     "account_id": "ib_paper",
-    "apply_paths": [],
-    "evidence": "ib_orders: SL None / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+    "evidence": "ib_paper ib_orders read_state=could_not_look",
     "mechanics": {
      "by_design": null,
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL None / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_paper ib_orders read_state=could_not_look",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     },
-    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
     "read_if_amend": "unknown"
@@ -137,13 +135,13 @@
      "SOLUSDT",
      "long",
      "trend_donchian_sol_prop",
-     -0.565
+     -0.584
     ],
     [
      "SOLUSDT",
      "long",
      "trend_donchian_sol",
-     -0.565
+     -0.584
     ],
     [
      "SPY",
@@ -161,7 +159,7 @@
      "BTCUSDT",
      "long",
      "trend_donchian_1h",
-     -0.264
+     -0.25
     ],
     [
      "ETHUSDT",
@@ -173,7 +171,7 @@
      "MGC",
      "short",
      "mgc_trend_1h",
-     -0.369
+     -0.293
     ],
     [
      "TLT",
@@ -185,7 +183,7 @@
      "ETHUSDT",
      "short",
      "ml_entry",
-     -0.119
+     -0.177
     ],
     [
      "GDX",
@@ -227,13 +225,13 @@
      "ETHUSDT",
      "long",
      "trend_donchian_eth",
-     -0.365
+     -0.32
     ],
     [
      "ADAUSDT",
      "short",
      "e4_oi_shock_1h",
-     -0.0371
+     -0.0742
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -582,13 +580,13 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "42cb7d5a99",
+   "head": "36126f059a",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-02T06:01:46Z",
+  "info_cutoff_at": "2026-12-02T06:07:32Z",
   "leg": "claude_desk",
   "mechanics": {
-   "evidence": "package sl 326.0 / tp 345.0 agree with every readable account",
+   "evidence": "1 account(s) could not be read",
    "per_account": {
     "alpaca_paper": {
      "by_design": null,
@@ -598,9 +596,9 @@
     },
     "ib_paper": {
      "by_design": null,
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL None / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_paper ib_orders read_state=could_not_look",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     }
    },
    "verdict": "match"
@@ -646,6 +644,12 @@
     },
     {
      "count": 1,
+     "denominator": 2,
+     "field": "mechanics",
+     "reason": "venue_read_unreachable"
+    },
+    {
+     "count": 1,
      "denominator": 1,
      "field": "state.open_r",
      "reason": "context_null:state.open_r"
@@ -665,14 +669,14 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261202T0601Z-pkg-eae04ac2806e4e24",
+  "review_id": "LR-20261202T0607Z-pkg-eae04ac2806e4e24",
   "short_hold": {
    "atr": 0.27857142857143913,
    "bar": "2026-12-01T20:55:00Z",
    "bar_close": "2026-12-01T21:00:00Z",
    "entry": 331.48,
    "mark": 330.69,
-   "minutes_held": 2370.4,
+   "minutes_held": 2375.9,
    "open_r_at_mark": -0.1442,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
@@ -790,14 +794,14 @@
    }
   ]
  },
- "packet_sha": "671adc9086787f3536fee955c1a591617e9fef543eba14688fe2cf9238532692",
+ "packet_sha": "18a0ad8989145f758e34053c34146a2e8a5655493e8754b15bfe60040b5bb8ef",
  "short_hold": {
   "atr": 0.27857142857143913,
   "bar": "2026-12-01T20:55:00Z",
   "bar_close": "2026-12-01T21:00:00Z",
   "entry": 331.48,
   "mark": 330.69,
-  "minutes_held": 2370.4,
+  "minutes_held": 2375.9,
   "open_r_at_mark": -0.1442,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
