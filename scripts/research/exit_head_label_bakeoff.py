@@ -53,6 +53,13 @@ TARGETS = {
     # RQ-20261117-aadc-10: the margin lever continued past 0 (holding pays unless the trail will cost > 0.25 R)
     "holding_pays_neg25": ("future_r_delta", lambda v: 1 if float(v) >= -0.25 else 0),
 }
+# HORIZON family (lane ML-PRIMARY, 2026-12-02; research/levers/ml-exit-head-donchian-1h.yaml `horizon: untested`): the champion's
+# holding_pays asks "does holding to the END of the trade pay >= +0.25 R"; these ask "does holding H more bars pay >= +0.25 R"
+# (value at bar age+H, else the trade's final R when it ends first). Derived from the rows already built (per-bar open_r and the
+# constant per-trade final_r), so NO rows rebuild: `--derive-horizon 12,24` stamps holding_pays_h<H> in place (derive_horizon_labels).
+HORIZONS = (12, 24)
+TARGETS_HORIZON = {f"hor_h{h}": (f"holding_pays_h{h}", lambda v: int(v)) for h in HORIZONS}
+TARGETS.update(TARGETS_HORIZON)
 DEFAULT_ARMS = ("holding_pays_0", "more_mfe")   # aadc-04's registered arms
 # THRESHOLD family (lane ML-PRIMARY, 2026-11-28; research/levers/ml-exit-head-donchian-1h.yaml `threshold: untested`; orphan drain):
 # the champion TARGET and FEATURES, a different firing threshold `tau` on the live below_half_r policy (live tau 0.10). One knob.
@@ -194,6 +201,38 @@ def derive_peak_is_in(rows: List[dict]) -> Dict[str, Any]:
         r["peak_is_in"] = 1 if fmd <= PEAK_EPS_R else 0
         derived += 1
     return {"rows": len(rows), "already_labelled": had, "derived": derived, "not_derivable": missing, "trades": len(final)}
+
+
+def derive_horizon_labels(rows: List[dict], horizons=HORIZONS) -> Dict[str, Any]:
+    """Stamp holding_pays_h<H> (and future_r_delta_h<H>) IN PLACE: per trade (trade_key), v = open_r at age_bars + H when that bar exists,
+    else the trade's final_r (the trade ended inside the horizon, exactly the champion's label there); label = 1 iff v - open_r(t) >=
+    +0.25 R (build_exit_head_dataset.HOLDING_PAYS_R). Rows lacking trade_key, age_bars, open_r or final_r are left without the label
+    (could_not_look, never imputed); rows already carrying the column are untouched. Returns counts for the result."""
+    path: Dict[str, Dict[int, float]] = {}
+    for r in rows:
+        k, a, m = r.get("trade_key"), r.get("age_bars"), r.get("open_r")
+        if k is None or a is None or m is None:
+            continue
+        path.setdefault(k, {})[int(a)] = float(m)
+    out: Dict[str, Any] = {"rows": len(rows), "trades": len(path), "horizons": {}}
+    for h in horizons:
+        col, dcol = f"holding_pays_h{h}", f"future_r_delta_h{h}"
+        had = derived = missing = 0
+        for r in rows:
+            if r.get(col) is not None:
+                had += 1
+                continue
+            k, a, m, fr = r.get("trade_key"), r.get("age_bars"), r.get("open_r"), r.get("final_r")
+            if k is None or a is None or m is None or fr is None or k not in path:
+                missing += 1
+                continue
+            v = path[k].get(int(a) + h, float(fr))
+            delta = v - float(m)
+            r[dcol] = round(delta, 4)
+            r[col] = 1 if delta >= PEAK_EPS_R else 0
+            derived += 1
+        out["horizons"][str(h)] = {"already_labelled": had, "derived": derived, "not_derivable": missing}
+    return out
 
 
 PEAK_MIN_DERIVABLE = 0.90   # a10d-06: below this share of rows labelled, more_mfe is could_not_look (INDETERMINATE)
@@ -626,6 +665,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="drop rows.jsonl rows of this symbol from every fold's training (a held-out-symbol read); repeatable")
     ap.add_argument("--z", type=float, default=Z_DEFLATED, help="CI z for the judge (default the aadc-04 deflated 2.241)")
     ap.add_argument("--pass-dr", type=float, default=PASS_DR, help="pass bar in R/trade (default +0.01)")
+    ap.add_argument("--derive-horizon", dest="derive_horizon", default="",
+                    help="stamp holding_pays_h<H> from trade_key + age_bars + open_r + final_r for each H in this CSV (e.g. 12,24); needed by the hor_h<H> label arms")
     ap.add_argument("--derive-peak-is-in", action="store_true",
                     help="RQ-20261119-a10d-06: stamp peak_is_in from trade_key + mfe_r on rows that predate the builder's pass")
     ap.add_argument("--rule-id", default=RULE_ID)
@@ -681,6 +722,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     rows_path = Path(a.rows) if os.path.isabs(a.rows) else Path(_REPO_ROOT) / a.rows
     rows = teh.load_rows(rows_path)
     peak_source = derive_peak_is_in(rows) if a.derive_peak_is_in else None
+    horizon_source = derive_horizon_labels(rows, tuple(int(x) for x in a.derive_horizon.split(",") if x)) if a.derive_horizon else None
     from collections import Counter
     rows_by_symbol = dict(Counter(str(r.get("symbol") or "unknown") for r in rows))
     excl = set(a.exclude_train_symbol)
@@ -722,7 +764,7 @@ def main(argv: Optional[List[str]] = None) -> int:
            "decision_rule": {"id": a.rule_id, "registered_at": a.registered_at, "registered_before_run": True},
            "measurement": {"judge": j, "arm_dr_vs_hold_context": context, "fired": fired, "target_coverage": coverage,
                            "arm_features": arm_feature_lists,
-                           "peak_is_in_source": peak_source,
+                           "peak_is_in_source": peak_source, "horizon_label_source": horizon_source,
                            "cost_basis": cost, "lookback": a.lookback,
                            "rows_by_symbol": rows_by_symbol, "excluded_train_symbols": sorted(excl),
                            "train_rows_after_exclusion": len(rows), "z": a.z, "pass_dr": a.pass_dr,
