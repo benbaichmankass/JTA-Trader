@@ -132,3 +132,33 @@ def test_ninjatrader_venue_trades_futures_only():
     for s in ("SMH", "SPY", "BTCUSDT", "EURUSD"):
         assert not vc.venue_can_trade(s, "ninjatrader"), s
     assert vc.venue_symbols(["SMH", "MES", "SPY", "MGC"], "ninjatrader") == ["MES", "MGC"]
+
+
+def test_order_monitor_and_dispatch_read_the_same_accounts_file(tmp_path, monkeypatch):
+    """Manager 12-02 deploy-order constraint: dispatch honours ACCOUNTS_YAML_PATH (coordinator._default_accounts_path),
+    but the no-argument load_accounts() used by order_monitor read config/accounts.yaml regardless. With an override
+    saying nt8_live is live, the monitor would resolve it dry_run and short-circuit close / modify / SL-amend on the
+    first NT8 fill. Both must resolve the same file and the same mode."""
+    yml = tmp_path / "accounts.yaml"
+    yml.write_text(
+        "accounts:\n"
+        "  nt8_live:\n"
+        "    type: regular\n"
+        "    exchange: ninjatrader\n"
+        "    account_class: real_money\n"
+        "    mode: live\n"
+        "    market_type: futures\n"
+        "    nt8_account: '1753042'\n"
+        "    strategies: [claude_desk_macro]\n"
+        "    risk: {risk_pct: 0.01}\n"
+    )
+    monkeypatch.setenv("ACCOUNTS_YAML_PATH", str(yml))
+    from src.core.coordinator import _default_accounts_path
+    from src.runtime import order_monitor as om
+    from src.units.accounts import load_accounts
+
+    assert _default_accounts_path() == str(yml)
+    (acc,) = [a for a in load_accounts() if a.name == "nt8_live"]          # the no-argument (monitor) call
+    assert acc.dry_run is False and om._account_mode(acc) == "live"
+    (disp,) = [a for a in load_accounts(_default_accounts_path()) if a.name == "nt8_live"]   # the dispatch call
+    assert om._account_mode(disp) == om._account_mode(acc) == "live"
