@@ -4,6 +4,24 @@
 
 **Standing (operator):** the news layer and WEPE are **not retired** (NEWS-ALPHA-PROGRAM directive 2026-10-12; WEPE-BUILDOUT 2026-10-08). The research queue is fed only from programme plans; this is P4's.
 
+## Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202) — TRADING track
+
+Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-12-02T18:12Z: 3,374 units read (0 unreadable), 1,115 result rows in the window, **540 units with rows** (163 pass / 209 fail / 96 indeterminate / 10 no-action / 62 no verdict yet). 132 carry a programme field (P1 15, P2 68, P3 33, P5 3, P6 10, P8 3); the 408 that do not are assigned by what they ask: symbol twins 123, walk-forward lever sweeps 94, holdout re-runs 20, exit re-runs 22, stage0 13 → P3; timeframe twins 44 → P7; ml_health 40 → P2; infra 12 → P6; new_strategy_prop 5 → P5; macro 2 → P4. **P4 in the window:** no programmed units; macro 2 assigned here, both FAIL: the GDX post-CPI follow (e44a-04, the one lead from the 11-13 PPI read) and NEWS-ALPHA U05 wave-2 backward out-of-time confirmation (7e69-06).
+
+**What was learned.** Both macro leads that reached a disjoint read failed it. Belief: event-direction leads found on one release type do not transfer to another (PPI → CPI), and the U05 news leads were in-window artefacts. Noise is the leading competing hypothesis for both (one lead each, best-of selection).
+
+**Failed tests — diagnosis.** *window / selection* (each lead was the best of a scan). Variant: none on these leads; the sleeve's next question is coverage of scheduled-event *risk* (DESK-MACRO-DAILY 3a d3a5-01 indeterminate) rather than direction.
+
+**Answered:** GDX post-CPI (FAIL), U05 OOT (FAIL). **Retired:** none.
+
+**Next 3–4 weeks**
+| # | Test / row | Decision it changes | PASS → | FAIL → | Cost | Pre-mortem |
+|---|---|---|---|---|---|---|
+| 1 | DESK-MACRO-DAILY 3a re-read at power (d3a5-01 indeterminate) | whether event-window entries get a desk overlay | desk annotation proposal | no overlay | runner | n of event-window trades too small per leg |
+| 2 | P4-Q4-g2-rerun (listed in the authoring queue; a unit already cites it — check before authoring) | as the node states | — | — | — | duplicate of an existing unit |
+
+**Feeds:** P4 → P2: event-class weights stay a D3 feature candidate (handoff 11-25); no new feed.
+
 ## Programme review 2026-11-25 (lane PROGRAMME-REVIEW-20261125) — TRADING track
 
 Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-11-25T18:25Z: 2,906 units read (0 unreadable), 953 result rows in the window, **534 units with rows** (graded: 142 pass / 261 fail / 78 indeterminate / 2 no-action / 19 ungraded). 312 carry a programme field, 222 do not; this review assigns the unprogrammed clusters by what they ask: live_strategy 161 → P3, ml_health 35 + regime 10 → P2, infra 11 → P6, new_strategy_prop 3 → P5. **P4 in the window:** 5 units (2 pass, 3 fail).

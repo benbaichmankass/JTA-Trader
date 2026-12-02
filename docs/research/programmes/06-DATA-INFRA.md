@@ -6,6 +6,24 @@
 
 ---
 
+## Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202) — INFRA / MODEL plumbing
+
+Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-12-02T18:12Z: 3,374 units read (0 unreadable), 1,115 result rows in the window, **540 units with rows** (163 pass / 209 fail / 96 indeterminate / 10 no-action / 62 no verdict yet). 132 carry a programme field (P1 15, P2 68, P3 33, P5 3, P6 10, P8 3); the 408 that do not are assigned by what they ask: symbol twins 123, walk-forward lever sweeps 94, holdout re-runs 20, exit re-runs 22, stage0 13 → P3; timeframe twins 44 → P7; ml_health 40 → P2; infra 12 → P6; new_strategy_prop 5 → P5; macro 2 → P4. **P6 in the window:** 10 programmed units (5 pass, 5 fail; four of the fails are xsec-crypto and movement-capture iterations, f1a5-02, ae71-01, f1a5-03, af11-01, filed under P6 and read in P3) plus infra 12 assigned here (8 pass, 4 fail).
+
+**What was learned.** The research machinery's self-checks pass on integrity (queue integrity, command resolvability, result readability, rule hygiene, roadmap refs) and fail on *throughput and disposition*: disposition census (ae17-43; 92 needs_review, 28 unowned), blocked backlog over SLO (3a84-12), theme supply (3a84-13), value coverage (0142-18), related paths (RQ-20261025-007). New this week: **the authoring queue lists nodes that already have units** — 9 of the 13 ready needs_authoring nodes are cited by a unit that lacks the programme_node link, and three Tier-3 declare nodes topped the queue for two weeks (row **AUTHORING-QUEUE-CITATION-LINK**; this review closed five by hand). Data builds that landed: GDX hourly 2016-2025 from Alpaca SIP with parity (9d4b-02, 9d4c-01 PASS), Alpaca SIP free-plan entitlement confirmed (bf90-01), the donchian 1h exit-head corpus widened to 20 symbols (b1e1-01), covariate TSFM forecast table (c2f1-01).
+
+**Answered:** SIP entitlement (PASS), GDX history (PASS). **Retired:** none.
+
+**Next 3–4 weeks**
+| # | Test / row | Decision it changes | PASS → | FAIL → | Cost | Pre-mortem |
+|---|---|---|---|---|---|---|
+| 1 | AUTHORING-QUEUE-CITATION-LINK | whether research-ops authors from a true queue | — | — | build | other link fields (related:) also name nodes loosely |
+| 2 | LTR-REALTP-CORPUS-WIDEN | whether P1 can read live-review classes at power | — | — | build | harnesses for many entry-TP legs do not emit trades |
+| 3 | RESEARCH-TPL-LOSE-LESS-CLAUSE | grading semantics of the weekly sweeps | — | — | build | — |
+| 4 | Disposition: 28 unowned needs_review | whether results are read | — | — | research-ops | — |
+
+**Feeds:** P6 → P3 (GDX history → gold pre-dev read), P6 → P1 (wide real-TP corpus), P6 → P2 (20-symbol exit-head corpus).
+
 ## Programme review 2026-11-25 (lane PROGRAMME-REVIEW-20261125) — INFRA / MODEL plumbing
 
 Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-11-25T18:25Z: 2,906 units read (0 unreadable), 953 result rows in the window, **534 units with rows** (graded: 142 pass / 261 fail / 78 indeterminate / 2 no-action / 19 ungraded). 312 carry a programme field, 222 do not; this review assigns the unprogrammed clusters by what they ask: live_strategy 161 → P3, ml_health 35 + regime 10 → P2, infra 11 → P6, new_strategy_prop 3 → P5. **P6 in the window:** 6 programmed units (6 pass) + 11 unprogrammed infra units (8 pass, 3 fail) assigned here.

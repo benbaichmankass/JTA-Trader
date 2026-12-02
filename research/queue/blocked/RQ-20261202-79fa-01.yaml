@@ -1,0 +1,158 @@
+# Authored 2026-12-02 by lane PROGRAMME-REVIEW-20261202 (session_01AFoLuN6Lvnccm8QMYBgykU), the weekly programme review's iteration-orphan
+# audit: ltr-tp-pull-in had no live iteration unit (iteration_orphans 2026-12-02). Blocked on a corpus build (row LTR-REALTP-CORPUS-WIDEN).
+# Gates this adds or changes: none (an offline screen on committed corpora; no config, roster, mandate or order path).
+id: RQ-20261202-79fa-01
+title: 'ITERATION 5 of ltr-tp-pull-in (POPULATION): on a real-TP corpus WIDENED from 4 legs to every leg whose entry TP passes the TP doctrine,
+  does tp_pull_in (tp_keep 0.5) at the new_peak or age trigger clear RULE-AM-RISK-ADJUSTED-V1 vs hold and vs a random-time pull-in?'
+status: blocked
+cadence: once
+roadmap:
+- L-AM-STANDARD
+theme: live_strategy
+priority: 2
+programme: P1
+kind: experiment
+question: 'On ltr_corpus_realtp_wide (every leg whose declared entry TP passes scripts/ci/check_tp_doctrine.py entry_tp, priced by
+  build_ltr_corpus.py in harness mode with the full cost stack), does tp_pull_in at tp_keep 0.5 fired at new_peak or at age clear
+  RULE-AM-RISK-ADJUSTED-V1 (R1-R4, L1, n_floor 39)?'
+why_this_matters: 'Decision it changes: whether ltr-tp-pull-in goes to a family-review C record (no in-trade TP pull-in pays on real
+  take-profits) or keeps a lead for BOOK-SIM-REAL-S0 graduation. Every read so far on REAL take-profits used the same 4 legs (scha_trend_long_1d,
+  slv_trend_1h, tlt_pullback_1d, tqqq_trend_long_1d; n 346, 275 weeks): RQ-20261119-020 holdout FAIL, ad11-01 timing (age fails R3 2/6 folds,
+  vol_expansion never fired), ae21-01 action bound FAIL. The only PASS (43b6-04 @new_peak, 5/6 folds) came from the fictional-TP corpus where
+  a pull-in creates a real target, which the TP doctrine already does at entry. Four legs cannot separate "no edge" from "one leg carries it"
+  (ad11-01 L1 fails: slv_trend_1h holds +8.46 of the age arm''s by-leg sum). PASS -> a lead on a population ~5x larger, then ONE out-of-time
+  confirmation. FAIL -> every family (trigger, timing, action_bounds) is FAILED on a powered real-TP population: the C record is written.'
+iteration:
+  subject: ltr-tp-pull-in
+  subject_kind: ltr_class
+  from_result: research/results/RQ-20261130-ae21-01
+  verdict_read: fail
+  attempt: 5
+  due_by: '2026-12-16'
+  diagnosis: 'Population / power, not trigger or bound. All three lever families (trigger, timing, action_bounds) were read on the SAME four
+    real-TP legs (n 346). The one arm with a risk cut (ad11-01 tp_pull_in@age: dd_cut 18.9%, R1 and R2 true) failed R3 and R4, and its L1
+    drop-best-leg check fails (slv_trend_1h). vol_expansion never fired on those 1d/1h legs. The TP doctrine has since given real entry TPs to many
+    more legs (check_tp_doctrine 2026-12-02: 94 routings, 59 pass entry_tp), so the untested factor is the POPULATION the class is read on.'
+  hypothesis: 'if a pull-in at a fresh peak or once the trade has aged pays on real take-profits, it shows on a population that is not carried by
+    one leg; if it was a 4-leg artefact, the wide corpus reads FAIL with L1 holding'
+  search: 'two timing arms (new_peak, age) at the incumbent bound tp_keep 0.5; one change vs ad11-01 / RQ-20261119-020: the corpus (4 legs ->
+    every entry-TP-compliant leg with a buildable harness corpus)'
+  levers:
+  - timing
+  map_entries:
+  - research/levers/ltr-tp-pull-in.yaml
+baseline:
+  arm: hold
+  definition: 'each corpus row''s recorded net_r: the leg''s declared exit, untouched, net of the full cost stack recorded per row by the corpus
+    harness'
+  source: comms/strategy_evidence/ltr_corpus_realtp_wide (built by row LTR-REALTP-CORPUS-WIDEN)
+power:
+  expected_n: 1500
+  min_detectable_effect: 0.08
+  effect_units: r_multiple
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE, not a measurement: the 4-leg corpus is 346 trades; the widened corpus is expected at >= 1,500 (the corpus build reports the
+    real n and the unit is re-read against it before dispatch). MDE at n 1,500, per-trade sd 1.0 R ASSUMED, Bonferroni z ~2.84 over 11: (2.84 +
+    0.84) x 1.0 / sqrt(1500) = 0.095 R; declared 0.08 as the planning bar. If the built corpus has n < 700, the unit is re-scoped before dispatch
+    (a note on the row, rule unchanged), never run underpowered.'
+  feasibility:
+    source: none
+    accrual_basis: Replays a committed corpus; nothing accrues.
+decision_rule:
+  id: RULE-RQ20261202-79FA-01-REALTP-WIDE
+  registered_at: '2026-12-02'
+  registered_before_run: true
+  statistic: scripts/research/ltr_action_trigger_s0.py on comms/strategy_evidence/ltr_corpus_realtp_wide, per-trade R books net of the full cost
+    stack the corpus carries; R1-R4 and L1 computed by the harness.
+  rule: 'RULE-AM-RISK-ADJUSTED-V1 (am_risk_adjusted.grade_risk_adjusted): R1 r_cost <= 0.05 R per baseline trade; R2 maxDD cut >= 15% OR weekly-CVaR5
+    cut >= 15%; R3 >= 4 of 6 calendar folds hold; R4 beats >= 0.99545 of 200 matched random-time books (Bonferroni over n_comparisons 11: the 9 reads
+    this class already carries plus the 2 here, cumulative and disclosed); L1 r_cost <= 0.05 R/trade after dropping the leg with the largest
+    favourable contribution; n_floor 39. PASS iff either arm''s label is risk_adjusted_pass (a discovery: one out-of-time confirmation follows
+    before any proposal). FAIL iff both arms carry a fails_* label. INDETERMINATE iff lever_never_fired or n below the floor on both. Thresholds
+    are not changed after any result.'
+  what_it_does_not_do: Changes no config, no live-review policy and no order; places nothing. A SCREEN under per-trade R books
+    (graduation_eligible false until BOOK-SIM-REAL-S0). A PASS is a lead, never an apply.
+compute: cpu_light
+value:
+  bucket: structural
+  usd_at_stake_per_month: 200
+  confidence: 0.15
+  basis: same planning weight as ae21-01 (a lever read on the live-review class that acts on real-money packages); an estimate, not a measurement
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 30
+  basis: ltr_action_trigger_s0.py runs of the 43b6 / abab / ae2x batches finished in 3-60 min; a ~5x corpus is estimated at <= 30 min.
+  why_runner: Reads committed corpora in the checkout only; CPU only.
+run:
+  command:
+  - python3
+  - scripts/research/ltr_action_trigger_s0.py
+  - --corpus-dir
+  - comms/strategy_evidence/ltr_corpus_realtp_wide
+  - --action
+  - tp_pull_in
+  - --tp-keep
+  - '0.5'
+  - --max-real-tp-r
+  - '10.0'
+  - --triggers
+  - new_peak,age
+  - --draws
+  - '200'
+  - --min-control-beat-frac
+  - '0.99545'
+  - --n-comparisons
+  - '11'
+  - --out
+  - '{out_dir}'
+  timeout_minutes: 120
+  inputs:
+    research_unit: RQ-20261202-79fa-01
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+blocked_on:
+- kind: data
+  ref: comms/strategy_evidence/ltr_corpus_realtp_wide
+  owner: row LTR-REALTP-CORPUS-WIDEN (research-ops P1)
+  what: 'a per-trade corpus dir built by scripts/research/build_ltr_corpus.py (mode harness, full cost stack) for every rostered leg whose declared
+    entry TP passes check_tp_doctrine.py entry_tp and whose harness can emit trades, one <leg>__corpus.json + <leg>__trades.jsonl each, with the
+    leg list and total n in a README'
+  clears_when: 'the corpus dir is on main with >= 10 legs and total n reported; then git-mv this file to research/queue/ with status queued, rule
+    unchanged (if n < 700 the row says so and the unit is re-scoped first)'
+ml_consumer:
+  not_applicable: 'Not an ML unit: an in-trade action screen on committed per-trade corpora.'
+intervention_controls:
+  hold_to_bracket: true
+  matched_random:
+    draws: 200
+    same_cell: true
+  best_static:
+    grid:
+    - hold
+    - tp_pull_in@new_peak
+    - tp_pull_in@age
+    excludes_test_folds: true
+    note: the harness's fold-chosen best static policy (chosen on train folds only) is reported beside the two arms, as in ad11-01
+  bootstrap_group: trade
+what_it_does_not_do: Changes no config, no live-review policy and no order; places nothing. A SCREEN under per-trade R books (graduation_eligible
+  false until BOOK-SIM-REAL-S0). A PASS is a lead for the iteration pass, never an apply.
+practice_precedent: M4, M5, M13 (docs/reference/trading-and-model-practice-principles.md); RULE-AM-RISK-ADJUSTED-V1 with matched random-time
+  controls; every arm counted in the cumulative Bonferroni family.
+related:
+- research/queue/RQ-20261130-ae21-01.yaml
+- research/queue/RQ-20261130-ad11-01.yaml
+- research/queue/RQ-20261119-020.yaml
+- research/levers/ltr-tp-pull-in.yaml
+- scripts/research/build_ltr_corpus.py
+design: single_config
+programme_node:
+  programme: P1
+  node: P1-PR1202-ltr-tp-pull-in-wide-realtp
+  goal: G1
+  after: []

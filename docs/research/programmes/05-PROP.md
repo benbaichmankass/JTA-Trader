@@ -2,6 +2,24 @@
 
 > **Doc status:** `unknown` · category `evidence` · last verified `2026-10-16` · registered in [`../../DOCUMENT-INDEX.md`](../../DOCUMENT-INDEX.md) · lane `P5-PROP-PROGRAMME` (manager dispatch, weekly planning 2026-10-14) · map: [`RESEARCH-MAP.md`](RESEARCH-MAP.md) · roadmap `L-PROP` · **Tier-1 document: it proposes tests; every roster, sizing or switch change it leads to is Tier-3 with an evidence record.**
 
+## Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202) — TRADING track
+
+Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-12-02T18:12Z: 3,374 units read (0 unreadable), 1,115 result rows in the window, **540 units with rows** (163 pass / 209 fail / 96 indeterminate / 10 no-action / 62 no verdict yet). 132 carry a programme field (P1 15, P2 68, P3 33, P5 3, P6 10, P8 3); the 408 that do not are assigned by what they ask: symbol twins 123, walk-forward lever sweeps 94, holdout re-runs 20, exit re-runs 22, stage0 13 → P3; timeframe twins 44 → P7; ml_health 40 → P2; infra 12 → P6; new_strategy_prop 5 → P5; macro 2 → P4. **P5 in the window:** 3 programmed units (1 pass, 2 fail) plus new_strategy_prop 5 assigned here (all FAIL).
+
+**What was learned.** trend_donchian_eth_prop held net-positive on its latest-25% holdout (11d7-03 PASS). The eth/sol pullback 2h cost-share levers (a 4h bar, a wider 3.0 ATR stop: 0838-02/-03) FAILED to bring cost below its share of gross, although the eth_pullback 4h timeframe twin is net-positive on its own holdout (P7 b5bc-01) — the two rules ask different things (cost share vs net sign). The Tradeify commodity re-runs on current data (a7f1-04/-05/-06) and the covariate TSFM prop entries (c2f2-01, c2f3-01) all FAIL. Belief: the prop book's only evidenced leg is the donchian ETH prop; the commodity ideas do not survive fresh data.
+
+**Failed tests — diagnosis.** Tradeify re-runs: *window* (the original passes were on samples ending mid-2026) and *idea*. TSFM prop: *idea* for this family on prop horizons.
+
+**Answered:** eth_prop holdout (PASS); pullback cost-share (FAIL); Tradeify commodity re-runs (FAIL). **Retired:** none.
+
+**Next 3–4 weeks**
+| # | Test / row | Decision it changes | PASS → | FAIL → | Cost | Pre-mortem |
+|---|---|---|---|---|---|---|
+| 1 | P5-Q2-SIZING-BRK-pass / P5-MLV-GATE-* (authoring queue; two are already cited by units — check first) | prop sizing and the ML gate | per node | per node | runner | duplicates (AUTHORING-QUEUE-CITATION-LINK) |
+| 2 | eth_pullback 4h as a prop candidate: prop EV/survival on the b5bc-01 trades | whether the 4h twin is a prop leg | prop_survival record | stays research | runner | the twin's n on the prop window is too small |
+
+**Feeds:** P7 → P5: eth_pullback 4h twin holdout PASS.
+
 ## Programme review 2026-11-25 (lane PROGRAMME-REVIEW-20261125) — TRADING track
 
 Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-11-25T18:25Z: 2,906 units read (0 unreadable), 953 result rows in the window, **534 units with rows** (graded: 142 pass / 261 fail / 78 indeterminate / 2 no-action / 19 ungraded). 312 carry a programme field, 222 do not; this review assigns the unprogrammed clusters by what they ask: live_strategy 161 → P3, ml_health 35 + regime 10 → P2, infra 11 → P6, new_strategy_prop 3 → P5. **P5 in the window:** 8 programmed units (7 fail, 1 indeterminate) + 3 unprogrammed new_strategy_prop units assigned here.

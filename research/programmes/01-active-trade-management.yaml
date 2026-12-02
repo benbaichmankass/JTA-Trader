@@ -2635,7 +2635,8 @@ nodes:
   - node: P1-Q4-eth4h-momentum-confirm
     verdict: pass
   authoring_route: '2026-11-17 lane ML-ITERATION-REFILL-20261117 (docs/research/authoring-queue-triage-2026-11-17.md): Tier-3 action -- RQ-20261016-005 confirmed; not checked whether it was already applied'
-  needs_authoring: 'CONFIRMED 2026-10-18 (RQ-20261016-005, run 39103761258): M1 trail_adx_below 20 / trail_adx_tight_mult 2.5
+  authoring_closed: '2026-12-02 lane PROGRAMME-REVIEW-20261202: closed to the manager, not research-ops -- a Tier-3 declare is the manager''s act and this node sat at the top of the authoring queue since 11-17 (authoring_route said so but the replenisher does not read it). Row THURSDAY-TIER3-SURVIVORS-W49 item 3: MOMENTUM-LEVERS-LIVE is done; the October confirmation ran against an incumbent that has since changed, so the proposal is a re-confirmation vs the current declared leg net of the full cost stack before any declare.'
+  authoring_closed_ask: 'CONFIRMED 2026-10-18 (RQ-20261016-005, run 39103761258): M1 trail_adx_below 20 / trail_adx_tight_mult 2.5
     111.37 vs 88.27 R, n 270 vs 262, 5 of 6 folds, maxDD 16.12 vs 18.06, vs the NEW incumbent (atr 1.5 / trail 6.0).
     The live-monitor check was DONE the same day: NO producer -- trend_donchian.monitor() reads only trail_decay_*;
     the ADX/momentum levers live in src/research/trail_levers.py and are harness-only. Build row MOMENTUM-LEVERS-LIVE
@@ -3361,7 +3362,8 @@ nodes:
   - node: P1-Q3-eth4h-measured-move-w05-confirm
     verdict: pass
   authoring_route: '2026-11-17 lane ML-ITERATION-REFILL-20261117 (docs/research/authoring-queue-triage-2026-11-17.md): Tier-3 action -- confirm PASS: doctrine read, then a declaration'
-  needs_authoring: 'Width 0.5 measured-move CONFIRMED on trend_donchian_eth_4h. FIRST the doctrine read from the record:
+  authoring_closed: '2026-12-02 lane PROGRAMME-REVIEW-20261202: closed to the manager (Tier-3 declare + doctrine read of clamped_share are the manager''s acts; this node has topped the authoring queue for weeks with no research-ops author possible). Row THURSDAY-TIER3-SURVIVORS-W49 item 3; the measured-move confirmation predates the current eth_4h incumbent, so re-confirm vs the current declared leg before any declare.'
+  authoring_closed_ask: 'Width 0.5 measured-move CONFIRMED on trend_donchian_eth_4h. FIRST the doctrine read from the record:
     clamped_share (tp_revisions_clamped / applied) and net_r_per_capital_day(MM05) vs (A). clamped_share >= 0.5 or a
     worse capital-day figure = forward to the manager as "P&L at the cap", no declare, route Q8. Otherwise register
     Q6: live parity of the B1 producer''s tp verdict vs the harness''s on 1-2 trades (position_path_history, live and
@@ -3393,7 +3395,8 @@ nodes:
   - node: P1-Q4-slv1d-ms-confirm
     verdict: pass
   authoring_route: '2026-11-17 lane ML-ITERATION-REFILL-20261117 (docs/research/authoring-queue-triage-2026-11-17.md): Tier-3 action -- RQ-20261016-016 confirmed; not checked whether it was already applied'
-  needs_authoring: 'CONFIRMED 2026-10-18 (RQ-20261016-016, run 39103752013): momentum_stale_bars 8 / momentum_stale_adx_below 20
+  authoring_closed: '2026-12-02 lane PROGRAMME-REVIEW-20261202: closed to the manager, not research-ops -- a Tier-3 declare is the manager''s act and this node sat at the top of the authoring queue since 11-17 (authoring_route said so but the replenisher does not read it). Row THURSDAY-TIER3-SURVIVORS-W49 item 3: MOMENTUM-LEVERS-LIVE is done; the October confirmation ran against an incumbent that has since changed, so the proposal is a re-confirmation vs the current declared leg net of the full cost stack before any declare.'
+  authoring_closed_ask: 'CONFIRMED 2026-10-18 (RQ-20261016-016, run 39103752013): momentum_stale_bars 8 / momentum_stale_adx_below 20
     on slv_pullback_1d 20.73 vs 12.82 R, n 89 vs 69, 3 of 4 folds (all four positive), DD 6.36 vs 7.02, 2018-03..2026-10
     dukascopy. The pullback monitor has no momentum-stale producer (src/research/trail_levers.py is harness-only):
     waits on build row MOMENTUM-LEVERS-LIVE (Tier-2). Then Q6 parity on 1-2 trades (position_path_history), then the
@@ -18048,6 +18051,24 @@ nodes:
   authoring_closed: '2026-11-20 lane QUEUE-FILL-STANDING-W47b (manager GO 06:06Z): AUTHORED as RQ-20261120-b7e1-02, the one confirmation RQ-20261120-75e6-09 (trail-decay removal PASS on avax_pullback_2h, 4 of 4 folds, +20.67 R over 2020-09..2026-10) asks for before any Tier-3 proposal; run on the trainer''s Bybit-native 2h corpus (bybit_native_csv.py), Binance as robustness only.'
   authoring_closed_ask: 'No time-disjoint window exists (the discovery used the whole evidence feed), so the confirmation changes the corpus, not the dates: a PASS says the effect is not a Binance-feed artefact, nothing more. After the verdict: if PASS, the manager decides whether a forward not_before unit is worth the wait; if FAIL, the 75e6-09 discovery rests on the span the Bybit files do not cover.'
 
+# ── Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202): iteration-orphan audit ──────────────────────────────
+- id: P1-PR1202-ltr-tp-pull-in-wide-realtp
+  goal: G1
+  theme: live_strategy
+  roadmap:
+  - L-AM-STANDARD
+  value:
+    usd_at_stake_per_month: 200
+    confidence: 0.15
+  after:
+  - unit: RQ-20261130-ae21-01
+    verdict: any
+  authoring_closed: '2026-12-02 lane PROGRAMME-REVIEW-20261202: AUTHORED as hand unit research/queue/blocked/RQ-20261202-79fa-01 (blocked
+    on row LTR-REALTP-CORPUS-WIDEN); this node follows its verdict.'
+  authoring_closed_ask: 'ltr-tp-pull-in ITERATION 5 (population): every real-TP read so far used the same 4 legs (n 346); timing and
+    action_bounds both FAILED there and the age arm''s L1 drop-best-leg check failed (slv_trend_1h). Re-read new_peak and age at tp_keep
+    0.5 on every entry-TP-compliant leg. PASS -> one out-of-time confirmation; FAIL -> family-review C record (FAMILY-REVIEW-C-W49 adds it).'
+
 # ── Two-week iteration plan (lane ITERATION-PLAN-2W-20261123, 2026-11-23) ─────────────────────────────
 two_week_plan:
   schema: iteration-plan-2w/v1
@@ -18254,3 +18275,52 @@ rollforward_2026_11_25:
       w2026_12_08: 'Timing variant from the diagnosis (pull-in after N bars past new_peak) on the real-TP corpus; never a re-run of the failed cell.'
       owner: research-ops (P1)
       driver_row: none
+rollforward_2026_12_02:
+  schema: iteration-plan-2w/v1-regroup
+  regrouped: '2026-12-02'
+  by: PROGRAMME-REVIEW-20261202
+  weeks: [w2026_12_08, w2026_12_15]
+  regroup_next: '2026-12-09 (Wednesday programme review)'
+  belief: 'The live-review action classes are not short of tests, they are short of a population and an edge. Since 11-22 eleven graded
+    reads on three classes (tighten-sl 6, partial-close 3, tp-pull-in 2) all FAILED or were flat, including the conditions the 11-28
+    verdict-A review said were untested (age, vol regime) and a learned per-bar policy that removes the price-event selection flaw by
+    construction. Every class read on real take-profits used the same four legs. Belief: a static in-trade tighten / partial bank adds
+    nothing net of cost on these books (high confidence); tp-pull-in on real TPs is unread at power (low confidence either way).'
+  subjects:
+    ltr-tighten-sl:
+      w49_outcome: 'f1a5-01 (age / vol_expansion, verdict-A conditions) FAIL; e8b1-01 all-bars learned policy FAIL; e8b1-02 loser-side FAIL;
+        ae23-01 behind-price ATR grid FAIL; e8b3-01 gbdt twin flat (descriptive). Every family incl. learner read.'
+      w2026_12_08: 'Family-review C record (row FAMILY-REVIEW-C-W49): the class stays advice-only, no further iteration unit unless the
+        record names an untested condition.'
+      w2026_12_15: 'If the record is A: its one named unit. If C: nothing; the D7 learned in-trade policy (P2) is the only remaining tighten path.'
+      owner: research-ops (P1)
+      driver_row: FAMILY-REVIEW-C-W49
+    ltr-partial-close:
+      w49_outcome: 'ad12-01 (orphan iteration 3) FAIL; ae22-01 frac 0.25 at age / vol_expansion FAIL; e7a0-01 frac 0.75 FAIL. Trigger, timing,
+        action_bounds all read.'
+      w2026_12_08: 'Family-review C record (FAMILY-REVIEW-C-W49). Stays the static baseline for P2-PR1125-D7-stageB-v2-policy either way.'
+      w2026_12_15: 'As tighten-sl.'
+      owner: research-ops (P1)
+      driver_row: FAMILY-REVIEW-C-W49
+    ltr-tp-pull-in:
+      w49_outcome: 'ad11-01 holdout INDETERMINATE (age fails R3 2/6, vol_expansion never fired); ae21-01 tp_keep 0.75 FAIL. Same 4 legs, n 346.'
+      w2026_12_08: 'Build the wide real-TP corpus (LTR-REALTP-CORPUS-WIDEN), then dispatch RQ-20261202-79fa-01.'
+      w2026_12_15: 'Read 79fa-01: PASS -> one out-of-time confirmation; FAIL -> add to the C batch.'
+      owner: research-ops (P1)
+      driver_row: LTR-REALTP-CORPUS-WIDEN
+    ltr-close:
+      w49_outcome: 'covered by RQ-20261112-c1a5-01 (queued 20 d, stale).'
+      w2026_12_08: 'Dispatch or re-scope c1a5-01; the wide real-TP corpus is also its confirmation population.'
+      w2026_12_15: 'Read.'
+      owner: research-ops (P1)
+      driver_row: LTR-GRADER-COVERAGE
+    ltr-widen-sl / ltr-tp-extend:
+      w49_outcome: 'ed2b-02 / ed2b-04 still blocked on the continuation replay (overdue since 11-20); no owner moved it this week.'
+      w2026_12_08: 'Owner named on the record handoff; no unit until the replay lands.'
+      w2026_12_15: 'Run ed2b-02/-04 on the replay.'
+      owner: P1 lane (harness)
+      driver_row: 'blocked_on of RQ-20261113-ed2b-02 / -04'
+  declares_closed_to_manager:
+  - P1-Q6-eth4h-stop-declare
+  - P1-Q6-slv1d-declare
+  - P1-Q6-eth4h-measured-move-w05-declare
