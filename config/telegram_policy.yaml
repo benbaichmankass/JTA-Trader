@@ -95,3 +95,36 @@ prop:
 #    in runtime_logs/operator_alerts.jsonl only (route: ledger_only).
 rejections:
   testing_paper: ledger_only
+
+# F. LEDGER-ONLY BY MESSAGE SHAPE (checklist row ALERT-ROUTING-TRIAGE; Tier 2, notification routing only; changes no
+#    trading behaviour; read by src/runtime/telegram_policy.py::ledger_only_reason, applied in notify.send_telegram_direct).
+#    Most operator-facing noise arrives as kind "unclassified", so it is matched by SHAPE. A match is RECORDED in the alert
+#    ledger (suppressed_by_policy, reason ledger_only:<name>; GET /api/bot/alerts) and not sent to Telegram. Fail-open:
+#    an unreadable policy or a bad rule sends. Alerts / decisions / system actions are never matched unless a rule names
+#    the kind (`kinds:`). AUDIT (diag /api/diag/alerts, 2026-11-18..12-02, 1,052 messages actually sent): see the row note.
+#
+# OPERATOR, 2026-11-30 ~20:00Z, verbatim: "when the Trader VM restarts, if it restarts and everything's fine, then that's
+#   also like a ping I don't need to get. I only need to get a ping if there's an error."
+# OPERATOR, 2026-12-02 ~20:10Z, verbatim: "making sure that like I am not getting alerts for things that are not really bugs
+#   or bugs that are small but then you can solve and do not need me in the loop."
+# OPERATOR, popup 2026-12-02 ~20:15Z, verbatim choice "Real money only (Recommended)" (relayed by Manager 12-02b): 'trade
+#   updated' and losing-streak alerts stay on Telegram ONLY for real-money and prop accounts; paper / mirror versions and the
+#   Alpaca paper 'trail stop NOT confirmed' alert go record-only.
+# ROLLBACK: delete a rule (or the whole `ledger_only:` list) and push; no restart (read at call time).
+ledger_only:
+  # The hourly digest: its sections for the MANAGER (blocker-watch, expected-signal-missing, cleared) are not operator
+  # asks; a digest that carries a ❓ line (a row waiting on the operator) still sends.
+  - {name: digest_no_operator_ask, contains: "new since last check", unless_contains: "❓"}
+  # NOT ruled here (audit 2026-12-02): "🔔 #N (title) merged with no recorded approval: tier 2/3 PR declared landing: hold"
+  # is the pr-landing-hold-merge-alarm, a governance alarm, not noise. Its false pages come from the sparse-checkout resolver
+  # bug (row PR-ALARM-SPARSE-RESOLVER); fix the resolver, do not silence the alarm.
+  # Ops-channel receipts that succeeded; a FAILED receipt does not match and still sends.
+  - {name: ops_ok_receipt, regex: '^(ℹ️ |· )?⚙️ OPS [\w-]+ · ok'}
+  # research-ops' job, not the operator's.
+  - {name: research_queue_health, startswith: "🔔 research-queue health:"}
+  # A clean trader restart; "❌ Trader restarted — N problem(s) need attention" still sends.
+  - {name: clean_restart, kinds: [restart], startswith: "✅ Trader restarted"}
+  # Real money only (operator popup 2026-12-02): send when the message names a real-money or prop account (or none).
+  - {name: paper_trade_updated, contains: "TRADE UPDATED", real_money_only: true}
+  - {name: paper_losing_streak, regex: '(has lost money on \d+ consecutive trading days|is no longer on a losing streak)', real_money_only: true}
+  - {name: paper_trail_stop_unconfirmed, contains: "Alpaca trail stop NOT confirmed", real_money_only: true}
