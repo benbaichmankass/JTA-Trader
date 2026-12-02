@@ -10,7 +10,7 @@
 # Other lanes (e.g. ML-ROADMAP-LOOP) add their milestones as new list items under their own goal;
 # never reword another lane's entry in the same PR.
 version: 1
-reviewed: 2026-11-05          # date of the last full weekly pass (2026-11-04 re-baseline applied by planning: docs/reviews/2026-11-04-roadmap-rebaseline.md § 3)
+reviewed: 2026-12-02          # 2026-12-02 monthly re-baseline (lane ROADMAP-REBASELINE-20261202; proposals HELD for operator agreement). Previous: 2026-11-05, last full weekly pass (2026-11-04 re-baseline applied by planning: docs/reviews/2026-11-04-roadmap-rebaseline.md § 3)
 review_cadence_days: 8        # report flags a milestone whose `reviewed` is older than this
 enforce_from_seq: 400         # checklist rows with _seq >= this must carry `roadmap` (+ `writeback` when closed) -- only when the diff touches them
 row_fallback: docs/roadmap/backfill-2026-10-11.json  # rows without their own `roadmap` field resolve here (explicit field wins); `--backfill` materialises it
@@ -88,7 +88,7 @@ milestones:
   # ── G1 ──────────────────────────────────────────────────────────────────
   - id: L-AM-STANDARD
     goal: G1
-    name: "WEEK PRIORITY 3 -- active management on every real-money strategy, as a standard (target 2026-11-04)"
+    name: "WEEK PRIORITY 3 -- active management on every real-money strategy, as a standard (target 2026-12-16)"
     status: active
     week_priority: 3
     target: 2026-12-16
@@ -108,6 +108,17 @@ milestones:
       record due 2026-10-29 05:30Z from lane ACTIVE-MGMT-REAL-MONEY-PLAN.
       2026-11-04 DISPOSITION (weekly planning close; re-baseline docs/reviews/2026-11-04-roadmap-rebaseline.md): target reached, done-condition NOT shown met. MEASURED over comms/live_review/reviews.jsonl since 2026-10-28 (292 records): reviews exist for bybit_2 (35), bybit_portfolio (34), alpaca_portfolio (10); alpaca_live 0 records (denominator unread: not established whether alpaca_live held an open package); applied = 0 of 292. 28 live rows now exist. Re-targeted +1 week to 2026-11-11 (operator, "Record outcome, re-target +1 week (Recommended)").
       2026-11-25 RE-TARGET (operator, W48 planning decision doc Q10, verbatim: "Target 12-16: decide on c7e3-08/09; if none passes, re-scope to one action family on one leg (Recommended)"). CONDITIONAL RE-SCOPE: by 2026-12-16 the action classes tested by c7e3-08/09 are decided on their own pre-registered, cost-net results (R4 control voided, pre-read P-8); if none passes, this milestone is re-scoped to ONE action family on ONE leg, not all real-money legs. Second carry-over: AM v2 Stage B is all FAIL.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 15 live rows (11 queued, 3 landed_unproven, 1 blocked; 0 in flight), 5 open
+      units. The 11-25 conditional re-scope has its data: RQ-20261125-c7e3-08 and -09 both graded FAIL
+      (research/results/RQ-20261125-c7e3-0{8,9}/*.jsonl, verdict fail); the c7e3-08 queue file still reads status queued
+      beside its fail result (inconsistent, not re-run here). Live reviews: comms/live_review/reviews.jsonl records dated >=
+      2026-11-25, n=37 (account reads: bybit_2 23, bybit_portfolio 23, velotrade_1 10, tradeify_1 8, alpaca_paper 6, bybit_1
+      4, alpaca_live 1, alpaca_portfolio 1, ib_paper 1); applied count not re-measured. Operator 2026-12-02 (week-49 D3,
+      verbatim on the decision page): live-review TP moves count now; 'the end goal is our own mls that do this' -- own
+      active-management ML under the live-ML-for-every-decision-step mandate, in an ML lane, not ahead of current ML
+      priorities. D5: exit-head lever tweaking retired; the exit decision step continues as a REDESIGN under the live-ML
+      mandate.
     next: >-
       Done-condition (by 2026-11-04): every real-money leg (re-parse config/accounts.yaml for the roster, never quote it)
       runs the active-management mechanics in production -- live review on its bar, a recommendation over the full action
@@ -115,9 +126,13 @@ milestones:
       class advice-only unless its own registered net-of-cost test passed. Infra maturity: triggers, reviews and updates
       run without a halt and are observed on at least one live package per real-money account. Measure: the live-review
       records (comms/live_review/) re-read per leg, never quoted.
+      2026-12-02 PROPOSED: apply the 11-25 conditional now (both c7e3 iterations FAIL): re-scope the done-condition to ONE
+      action family on ONE real-money leg, named at planning, by 2026-12-16; the all-legs standard moves to the end goal (own
+      active-management ML, L-ML-MECE slot D6/D8). RISK-OBJECTIVE-AUDIT (2nd pass without progress) dispatch-or-kill is on the
+      12-03 planning list.
     architecture: ["Active management", "TP doctrine"]
     owner: manager
-    reviewed: 2026-11-04
+    reviewed: 2026-12-02
   - id: L-ATM
     goal: G1
     name: Active trade management -- brackets as predictions (merges M20 + M31)
@@ -133,6 +148,14 @@ milestones:
       trailing exit does not exempt a leg. Measure: the check_tp_doctrine.py compliant count plus giveback (peak R vs
       realised R, from position_telemetry), both re-run in the Wednesday review prep, never quoted.
       2026-11-04: check_tp_doctrine.py: 3 of 75 routings compliant (real_money 1/7); TP-REACH-FLOOR 7 below / 6 reachable / 34 unmeasured (re-run, never quote).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 79 live rows (41 queued, 37 landed_unproven, 1 blocked), 39 open units.
+      check_tp_doctrine.py re-run 2026-12-02 over 94 routings / 63 legs (every account in config/accounts.yaml): 13 compliant
+      (real_money 2/13, prop 4/6, mirror 2/13, paper 5/62); TP-REACH-FLOOR over 63 declared-target routings: 4 below floor, 9
+      reachable, 50 unmeasured; baselined debt 81 routings. Operator 2026-12-02 D5: the exit-head lever line is RETIRED; exit
+      work continues as a redesign session under the live-ML mandate (the unseen-symbol check on ETH's live close stays). The
+      closed M20 id still carries 3 live rows and 44 queued units (generated 'E35 bracket-geometry' / 'M20 exit-lever'
+      sweeps).
     next: >-
       BRACKETS-AS-PREDICTIONS (real-money legs first, Tier-3 data-backed through the exit-refinement skill); TP-REACH-FLOOR
       (a declared TP reached by < 10% of harness trades grades non-compliant); the 01 Active-trade-management programme plan
@@ -171,9 +194,12 @@ milestones:
       exit beat structure on 9 (OFF proposed, Tier-3 PR #23485, held for the operator); structure kept on 6 FAIL + 2 INDETERMINATE;
       mhg, ml_entry, ml_entry_v2 unmeasured here (ml_entry kept by the operator on 5e04-01).
       This week's production standard is L-AM-STANDARD.
+      2026-12-02 PROPOSED: replace the lever-sweep line with one EXIT-DECISION-REDESIGN session under L-ML-MECE (D5); decide
+      at planning whether the 44 generated M20/E35 sweep units are retired under D5 or kept as the redesign's baseline arms;
+      keep TP-doctrine compliance (13/94 today) as this milestone's measure, re-run, never quoted.
     architecture: ["TP doctrine", "Active management"]
     owner: manager
-    reviewed: 2026-10-14
+    reviewed: 2026-12-02
   - id: L-LADDER
     goal: G1
     name: The promotion ladder, mechanical (operating plan phases A-E)
@@ -184,14 +210,22 @@ milestones:
       clause-(b) evidence yet (B5 note, PI-20261011-MJ5KSFIO-0002). Slippage for Alpaca equities/IBKR futures is still a
       provisional 5.0 bps (E62).
       2026-10-22 weekly pass (re-read this session from the checklist store, config/mandates.yaml, config/accounts.yaml; population = rows whose roadmap ref or fallback resolves to L-LADDER): 78 rows = 42 landed_unproven, 15 done, 18 queued, 1 in_flight, 2 blocked. SOAK-REDEFINE closed done 2026-10-21. config/mandates.yaml now lists 16 granted entries. B3, B5, MANDATE-ARM, E30, E62 are still landed_unproven (last row updates 2026-10-09..10-15; no closing observation in their notes). alpaca_live is 2 legs now (ief_pullback_1d moved to paper, #19403) vs 3 above. The provisional 5 bps (E62) was not re-measured.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 56 live rows (35 queued, 20 landed_unproven, 1 blocked), 128 open units (119
+      queued, 9 blocked). config/mandates.yaml: 23 granted, 1 proposed. Soak step retired 2026-11-12 (MD-PROMOTE-S1-S2
+      soak_step: retired); the live-bar promotion path has fired at least once (ict_scalp_sol_15m to bybit_2 + bybit_portfolio
+      2026-11-29, comms/mandate_firings/20261129T2223Z-ict_scalp_sol_15m-promote.json). Three strategy statuses adopted
+      2026-10-28 (OPERATING-PLAN § 2). E62 provisional 5 bps not re-measured.
     next: >-
       Close B5/MANDATE-ARM on the first recorded promotion or decline; replace the provisional 5 bps with a measured value (E62);
       act on every passed / mechanical_fail soak (SOAK-REDEFINE: the soak is mechanical, 1-2 clean trades); keep the 'Walk-forward re-run' units flowing.
       2026-10-28 ~21:05Z: the operator adopted a strategy status model -- in testing / in production / inactive. Lane
       STRATEGY-STATUS-MODEL owns the operating-plan § 2 amendment; this milestone reads that section once it lands.
+      2026-12-02: the 10-28 next (strategy status model) has landed; drop it. Week 49: apply the three D4 strategy
+      improvements (cooldown 16 on xrp/ada pullback 2h, spy long-only) each only after its record clears the full cost stack.
     architecture: ["Promotion ladder, mandates and the roadmap loop"]
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: M20
     goal: G1
     name: Active trade management (exits, geometry, TP doctrine) -- MERGED INTO L-ATM 2026-10-14
@@ -202,11 +236,15 @@ milestones:
       and 'E35 bracket-geometry' sweeps generated per leg; TP doctrine B1 merged, no leg declaring a revision;
       check_tp_doctrine.py 0 of 50 routings compliant, 4 of 7 real-money routings failing entry_tp.
       2026-11-04: open work routed to L-ATM (queue_rules M20 -> L-ATM).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): still resolves 3 live rows (ETH-EXIT-TRAIL-GIVEBACK, COVERAGE-MATRIX-REFRESH
+      queued; EXIT-PATH-EMIT-OFFLINE landed_unproven) and 44 queued units carrying an explicit roadmap: M20. PROPOSED:
+      re-point them to L-ATM (or retire the sweep units under D5, see L-ATM).
     next: >-
       Nothing new under this id: open M20 rows and units run to completion as L-ATM history; new work is filed under L-ATM.
     architecture: ["TP doctrine"]
     owner: manager
-    reviewed: 2026-10-14
+    reviewed: 2026-12-02
   - id: M21
     goal: G1
     name: Entry refinement
@@ -215,6 +253,9 @@ milestones:
       DORMANT since 2026-07-14 (E-3 closed an honest negative; E53 sweep 2026-09-24 found no entry-refinement commits since 2026-08-31).
       Re-test of the three levers that failed the effective walk-forward is queued as M21-REGRADE-RETEST.
       2026-11-04: dormant sweep, 2nd pass with no fresh reason -> closed; its 2 open rows re-pointed to L-ATM (entry exits).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 1 live row (P3-STRATEGY-PROGRAMME, multi-tagged) + 1 queued unit; no change
+      proposed.
     next: >-
       Run M21-REGRADE-RETEST with more folds. MEASURED 2026-10-16 (programme-03 audit): all four single-window best-of-3
       entry PASSes (f0e2-05, f0e2-10, 470a-05, 470a-09) FAILED their fresh-window confirmation (470a-01/-10, 4941-01/-02), and
@@ -222,21 +263,31 @@ milestones:
       years, 7-of-8): RQ-20261016-c56e-05..09 on the real-money legs (tree research/programmes/03-strategy-improvement.yaml).
       Reopen only on a lever that clears such a rule.
     owner: manager
-    reviewed: 2026-10-16
+    reviewed: 2026-12-02
   - id: M22
     goal: G1
-    name: Small-timeframe edge and the pairs sleeve
-    status: active
+    name: "Small-timeframe edge and the pairs sleeve -- PROPOSED CLOSED 2026-12-02"
+    status: closed
     where: >-
       Small-TF question dormant since 2026-07-16 (E53). The four Bybit pairs are SHADOW since 2026-10-17 (operator "Fix +
       shadow", #18756; observed shadow soak rows 12:03Z): on the honest fixed-beta R scale (PAIRS-R-SCALE fix #18648, beta
       frozen at entry, deployed) all four are net-negative (-0.112..-0.526 R/trade, n 254-271). GLD/GDX (alpaca_paper,
       hedge_beta one) stays live on its Stage-1 paper soak. It is single-account by construction (E36).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): PROPOSED CLOSE. The pairs sleeve was retired by the operator 2026-11-11 ('Retire
+      it', record #24991); config/pairs.yaml re-read 2026-12-02 reads pairs: [] (GLD/GDX included). RQ-20261014-470a-12 graded
+      FAIL (net -119.06 R, n=273, research/results/RQ-20261014-470a-12); RQ-20261017-9582-01 retired 2026-11-13 without a run.
+      The small-timeframe half is L-TIMEFRAMES (the TF-* rows already carry both refs). 5 live rows: TF-ORB-COST-STACK,
+      TF-IGNITION-HARNESS, IR-INTRADAY-SEASONALITY-HARNESS (to L-TIMEFRAMES); PAIRS-ALPACA-BUILD landed_unproven waits on a
+      GLD/GDX decision tick that cannot occur with pairs: [] -> propose dropped.
     next: >-
       Add a --entry-trigger fixed_beta arm to backtest_pairs.py, then run RQ-20261017-9582-01 (fixed-beta ENTRY-trigger test,
       pre-registered) and RQ-20261014-470a-12; a Bybit pair returns to live only on a PASS, and a FAIL is a retire proposal.
+      Nothing under this id once agreed; small-timeframe work under L-TIMEFRAMES; pairs re-entry only through
+      FRONTIER-STATIC-MARKETS.
     owner: manager
-    reviewed: 2026-10-17
+    no_rows_reason: "proposed closed 2026-12-02: pairs sleeve retired 2026-11-11 (pairs: []), small-TF half lives in L-TIMEFRAMES"
+    reviewed: 2026-12-02
   - id: M27
     goal: G1
     name: Scalp expansion (ict_scalp family)
@@ -246,12 +297,21 @@ milestones:
       (ib_paper) remains on a roster (config/accounts.yaml, checked 2026-10-16). Two integrity defects open: 7 ict_scalp
       variants never fetch HTF candles (ICT-SCALP-HTF) and evidence contains a tiny-stop outlier (ICT-SCALP-EVIDENCE).
       2026-11-04 re-baseline: 0 open rows / 0 open units; its 2 landed_unproven rows need a named closing observation, or the milestone goes dormant with a reason (open at 2026-11-11 pass).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): The 10-16 field is stale: ict_scalp_sol_15m was PROMOTED to real money 2026-11-29
+      on the live-bar path (bybit_2 + bybit_portfolio; live n 56, sum R +12.39, lcb80 +0.038 per the firing record), and
+      bybit_1 carries 6 ict_scalp legs (eth_15m, xrp_15m, 5m, avax_5m, sol_5m, xrp_5m; config/accounts.yaml re-read
+      2026-12-02). Only 2 live rows resolve here (P3-STRATEGY-PROGRAMME, SMALL-TF-ML-RESEARCH), neither about the promoted
+      leg; 0 open units.
     next: >-
       ICT-SCALP-HTF is landed_unproven; RQ-20260928-001 (HTF bias) has never been dispatched and is a retirement candidate
       (row P3-QUEUE-HYGIENE: 6 of 7 legs on no roster). Clean the evidence outlier (ICT-SCALP-EVIDENCE) before any further
       scalp promotion; otherwise M27 goes dormant with that number.
+      2026-12-02 PROPOSED: keep active; file the promoted leg's own follow-through (mirror equality, TP-doctrine status,
+      active-management coverage, live-vs-backtest monitoring) as a row under this id; ICT-SCALP-HTF / ICT-SCALP-EVIDENCE
+      status not re-read this pass.
     owner: manager
-    reviewed: 2026-10-16
+    reviewed: 2026-12-02
   - id: M18
     goal: G1
     name: Portfolio allocator and arbitration
@@ -261,9 +321,13 @@ milestones:
       fan-out allowlist subtraction (E33) and a silent soak (E50) are all landed_unproven.
       2026-10-22 weekly pass (population = 5 rows resolving to M18): E33 done; E35, E50, SAME-SYMBOL-ALLOCATION, NETTED-SLICES landed_unproven (latest row update 2026-10-18; NETTED-SLICES first multi-slice tick moved to the post-reset agenda). The arbitration_fanout_soak output was not re-read live this pass (not re-measured).
       2026-11-04: the next M18 question is the position aggregator: see L-ML-AGGREGATOR.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 5 live rows (4 landed_unproven: NETTED-SLICES, SAME-SYMBOL-ALLOCATION,
+      SHARED-BRACKET-FIX, E35/E50 thread; 1 queued: M18-ALLOCATOR-REEVALUATE, filed 2026-12-02 for keep / re-scope / retire).
+      arbitration_fanout_soak output not re-read (not re-measured: needs a VM diag read).
     next: Observe arbitration_fanout_soak writing again (E50); only then reopen the allocator proposal.
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: M24
     goal: G1
     name: Net-R and cost-aware modelling -- RETIRED 2026-10-22
@@ -274,11 +338,13 @@ milestones:
       is carried by L-LADDER (E62). 0 rows and 0 queue units resolved here on the 2026-10-22 pass. Its one live idea, a contrastive
       net-R ranker, moved into the ML plan as item ML-N6 (parked, gated on re-measuring whether the cost labels are trustworthy; last
       measured E53 sweep 2026-09-24). The id stays for history.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): retired; 0 rows, 0 units; no change.
     next: >-
       Nothing under this id. The net-R ranker is ML-N6 in docs/plans/ml-plan-items.yaml (gate: cost-label trust re-measured).
     no_rows_reason: retired 2026-10-22; cost-stack work lives under L-LADDER and the ranker idea under ML-N6
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: M16
     goal: G1
     name: Unified confidence risk architecture
@@ -290,11 +356,15 @@ milestones:
       The reductive conviction-sizing arm on bybit_1 (demo only) rests on the same within-leg assumption.
       2026-10-22 weekly pass: one queued row (IR-VOL-TARGET-SIZING-STAGE0, 2026-10-16, a vol-target sizing grader) resolves here; whether RQ-20260930-602's >= 500 eval-trade data condition is met was not re-measured.
       2026-11-04: closed, folded into L-ML-AGGREGATOR (unified confidence -> one net position); its row/unit re-pointed there.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): closed; 1 landed_unproven row (IR-VOL-TARGET-SIZING-STAGE0) + RQ-20260930-602
+      still queued (data condition >= 500 more eval trades not re-measured). Operator 2026-12-02 D2 puts confidence-score
+      thresholds into prop sizing (L-PROP); that is a sizing rule, not a re-opening of this within-leg ranking question.
     next: >-
       Wait for RQ-20260930-602's data condition; until then no widening of conviction sizing beyond the demo account (Tier-3 either way).
       Decide at that read whether M16 closes negative.
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: M15
     goal: G1
     name: Market and platform migration (Alpaca, OANDA, IBKR) -- RETIRED 2026-10-22
@@ -303,10 +373,12 @@ milestones:
       RETIRED 2026-10-22 (operator, popup "Apply all (Recommended)", lane ROADMAP-DORMANT-1022). The Alpaca arm shipped (alpaca_live is a
       live real-money book). oanda_practice and ib_live exist as accounts with 0 strategies (config/accounts.yaml read 2026-10-22) and
       no operator request is open. The id stays for history.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): retired; 0 rows, 0 units; no change.
     next: Nothing under this id; a new venue enters through a Stage-0 question on L-LADDER, not a migration build.
     no_rows_reason: retired 2026-10-22; Alpaca arm complete, OANDA/IBKR-live carry no roster and no open request
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: L-TIMEFRAMES
     goal: G1
     name: Horizon frontier -- longer (daily/weekly, weeks-long holds) and shorter (sub-hour breakout families) time frames, net of cost
@@ -321,6 +393,10 @@ milestones:
       weekly-bar records at all (row IR-CRYPTO-DAILY-TREND). Programme 07 (docs/research/programmes/07-TIMEFRAMES.md)
       opens both arms with a cost-aware break-even study (RQ-20261018-ef5d-01/-02) that decides which horizons can pay
       before any strategy is tried on them. Theme `timeframes` (weight 1, the floor) in research/THEMES.yaml.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 3 queued rows (TF-ORB-COST-STACK, TF-IGNITION-HARNESS, TF-EQUITY-INTRADAY-BARS),
+      0 open units, 2 closed; no Stage-0 unit has been authored in the 6 weeks since creation. Proposed home of M22's
+      small-timeframe half.
     next: >-
       Land the break-even frontier per (venue/symbol, bar, hold); run the long-arm Stage-0 units (daily crypto Donchian /
       pullback pooled across the six perps, weekly ETF/futures trend, regime-filtered position trading) and the short-arm
@@ -329,7 +405,7 @@ milestones:
       TF-IGNITION-HARNESS) and the equity intraday candle lane (TF-EQUITY-INTRADAY-BARS). A PASS here is a lead for a
       same-symbol overlap read against the live 1h/2h/4h legs and then a re-entry case under MD-PROMOTE-S0-S1; never a roster act.
     owner: manager (programme 07, weekly research programme review)
-    reviewed: 2026-10-18
+    reviewed: 2026-12-02
   # ── G2 ──────────────────────────────────────────────────────────────────
   - id: L-PROP
     goal: G2
@@ -340,13 +416,21 @@ milestones:
       ~30 'Stage-0 breadth for the prop book' units are queued. Open: per-leg sizing (PROP-PER-LEG-SIZING, PROP-PER-LEG-EV-GRID), the exit-price gap on
       venue SL/TP closes (PROP-EXIT-READ), ticket supersede/reissue (in flight), Tradeify other platforms. Tradeify non-crypto on tradeify_1 (SILVER, XYZ100, SP500, USOIL; on the watchlist since 2026-10-15): quoted spread 0.1-1.7 bps, margin 5:1 (SILVER, USOIL) / 2:1 (indices) inferred, 24x7 schedule MEASURED (docs/research/tradeify-platforms-2026-10-15.md 2c); swap and commission stay firm-declared and unconfirmed; Stage-0 units RQ-20261015-24ca-01..05 + ca42-01, 24ca-01 graded FAIL.
       2026-10-22 weekly pass (config/accounts.yaml and the checklist store re-read; population = rows resolving to L-PROP): breakout_2, tradeify_1 and velotrade_1 are each live with 2 legs (unchanged); 80 rows = 30 landed_unproven, 25 done, 23 queued, 1 dropped, 1 blocked (PHONE-EXEC-OBSERVABLE-1018). Newest: BRK2-RISK-035 and BREAKOUT-POS-UNPARSED landed_unproven 2026-10-21; queued prop items from 2026-10-18 include PROP-GATE-ADA-XRP, SOL-PROP-GATE-FIX, TP-ETHPROP-2P5, VELO-NET-PNL-CASHTX. Prop survival-gate and EV results were not re-read this pass.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 31 live rows (22 queued, 6 landed_unproven, 3 blocked), 7 open units. Roster
+      re-parsed 2026-12-02 (config/accounts.yaml): velotrade_1 live 3 legs; tradeify_1 dry_run 3 legs; breakout_2 live 0 legs;
+      breakout_1 dry_run 0 legs -- one prop account executing, not three. Operator 2026-12-02 D2 (verbatim on the week-49
+      page): drop the prop survival check; replace it with confidence-score thresholds plus daily-headroom sizing.
     next: >-
       Programme 05 (docs/research/programmes/05-PROP.md, 2026-10-14) is the plan: per-account EV baselines as configured (RQ-20261014-f516-01..03),
       then sizing / per-leg / daily-DD-switch / breadth challengers against them (f516-04..10); live-vs-sim fidelity waits on gradable
       closes (PROP-EXIT-READ, blocked/f516-11). Keep the EV question (B6) ahead of drawdown avoidance.
+      2026-12-02 PROPOSED: replace the survival-gate line with the D2 design (confidence thresholds + daily-headroom sizing)
+      as this milestone's next build; the doctrine that still names a prop EV/survival gate (CLAUDE.md 'Prop legs clear a
+      SUPERSET', OPERATING-PLAN, prop-roster-gate-guard, comms/prop_survival/) needs its own amendment row -- not edited here.
     architecture: ["Prop ticket flow"]
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   # ── G3 ──────────────────────────────────────────────────────────────────
   - id: M39
     goal: G3
@@ -356,10 +440,13 @@ milestones:
       The audit findings (FIX-CA-*, FIX-SA-*, PROTECTION-HARDENING, RECON*, GATE-SCOPE, RESTART-SAFE, LIVE-PARITY) are mostly merged and
       waiting on observation (landed_unproven). E53 had already noted this work lands as rows that never name M39.
       2026-10-22 weekly pass (population = 44 rows resolving to M39): 29 landed_unproven, 8 done, 7 queued. New since 2026-10-11: MIRROR-QTY-DIVERGE (bybit_2 vs bybit_portfolio quantity divergence, landed_unproven 2026-10-21) and queued IR-LVB-FULL-HISTORY-REF. WEEKLY-AUDIT-2026-10-19 closed done 2026-10-21 (filed under L-OPS). No landed_unproven row was observed closed this pass.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 5 live rows (4 queued, 1 landed_unproven), 18 closed; the 10-22 '29
+      landed_unproven' backlog has drained to 1.
     next: Drive each landed_unproven row to its named observation or close it; do not add new guards without a measured failure.
     architecture: ["Prime Directive"]
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: M31
     goal: G3
     name: Position telemetry (peak-R between entry and exit) -- MERGED INTO L-ATM 2026-10-14
@@ -369,10 +456,12 @@ milestones:
       observed: hook working on the live fleet 2026-09-07, peak_r sentinel data clean 2026-09-12, offline MFE distribution at
       stated n 2026-09-18 (E53). Its output (peak R vs realised R = giveback) is now half of L-ATM's measure.
       2026-11-04: open unit re-pointed to L-ATM.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 0 live rows, 1 queued unit; no change.
     next: Consumed by L-ATM (giveback measure, TP-reach floor, bracket predictions); no separate build.
     no_rows_reason: merged into L-ATM; telemetry shipped and observed, consumers are L-ATM rows
     owner: manager
-    reviewed: 2026-10-14
+    reviewed: 2026-12-02
   # ── G4 ──────────────────────────────────────────────────────────────────
   - id: L-ML-LIVE
     goal: G4
@@ -389,10 +478,15 @@ milestones:
       plan by lane STRATEGY-STATUS-MODEL. Plan of record due 2026-10-29 05:30Z from lane ML-LIVE-PROMOTION-PLAN.
       2026-11-04 DISPOSITION (weekly planning close): target 2026-11-01 passed with no outcome recorded; done-condition (a handful of ML models change a live order decision, each on its own evidence record) NOT shown met by the re-baseline, which counted rows (49 live) not decisions. ML-UNIVERSE-RULE (in_flight, PR #22928; Tier-3 HOLD on #22900) and ML-ROADMAP-MECE carry it forward. Re-targeted +1 week to 2026-11-11 (operator, "Record outcome, re-target +1 week (Recommended)").
       2026-11-25 CLOSED, folded into L-ML-MECE (operator, W48 planning decision doc Q8, verbatim: "Close it and fold it into L-ML-MECE"; note: "But that is the planning priority this week"). Writeback: the done-condition (a handful of ML models change a live order decision, each on its own evidence record) was not met by the target; ml_entry is live but is the losing real-money leg (planning pre-read 2026-11-26 section 1) and no served order-changing model is in the trainer registry (ML-REGISTRY-SERVED-MODELS-NO-STAGE). The remaining work (serving inventory, per-slot harness, promotion on disjoint data) is L-ML-MECE's, whose done-condition now carries it; open rows keep their ids and re-point there.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): closed 2026-11-25 'its open rows re-point there [L-ML-MECE]' -- NOT DONE: 124
+      live rows carry an explicit roadmap: L-ML-LIVE (93 queued, 28 landed_unproven, 2 in flight, 1 blocked) plus 67 open
+      units, and rows were still being filed against it on 2026-12-02. PROPOSED: one batch re-point to L-ML-MECE via
+      checklist.py once agreed.
     next: Consumed by L-ML-MECE; no separate build.
     no_rows_reason: closed 2026-11-25 and folded into L-ML-MECE (operator Q8); its open rows re-point there
     owner: manager
-    reviewed: 2026-11-25
+    reviewed: 2026-12-02
   - id: L-DESK-V1
     goal: G4
     name: "WEEK PRIORITY 2 -- desk capacity + DESK-MACRO-DAILY in production end to end (target 2026-12-09)"
@@ -407,14 +501,24 @@ milestones:
       DESK-V1-PRODUCTION-PLAN.
       2026-11-04 DISPOSITION (weekly planning close): target reached; V1 production-ready not shown met (1 live row, 1 open; re-baseline docs/reviews/2026-11-04-roadmap-rebaseline.md). Re-targeted +1 week to 2026-11-11 (operator, "Record outcome, re-target +1 week (Recommended)"); fold-into-L-DESK stays a choice for the 11-11 pass.
       2026-11-25 RE-SCOPE (operator, W48 planning decision doc Q9, verbatim: "Re-scope to desk capacity + DESK-MACRO-DAILY in production end to end, target 12-09 (Recommended)"). Second carry-over (target 11-04 then 11-11): DESK-14 and DESK-18G are landed_unproven and DESK-19..26 blocked "later phase" (pre-read 2026-11-26 section 4). The V1 scope below is replaced by the narrower one; the rest of the original V1 stays under L-DESK.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 5 live rows, all queued, 0 in flight, 7 days before target. The done-condition's
+      subject, row DESK-MACRO-DAILY (in_flight), and the D1 desk-expansion row DESK-EXPANSION-SCOPE (in_flight) both carry
+      roadmap: unmapped, so neither counts here. MEASURED: daily macro briefs exist for every date 2026-11-26..12-02
+      (comms/desk/macro/*.json, 7 dates); claude_desk_macro is on the bybit_2 and alpaca_live rosters (config/accounts.yaml);
+      comms/desk/consumed.jsonl has 0 lines and comms/desk/decisions.jsonl 0 lines mentioning macro -> 'consumed by a desk
+      wake, recorded in comms/desk/' is NOT shown. Operator 2026-12-02 D1: the second ML lane starts with desk work
+      (DESK-EXPANSION-SCOPE) then D-slot ML plans.
     next: >-
       Done-condition (target 2026-12-09, re-scoped 2026-11-25): desk capacity exists (desk wakes run beyond real-money reviews; paper desk accounts no longer idle) and DESK-MACRO-DAILY runs in production end to end, observed (brief produced on schedule, consumed by a desk wake, recorded in comms/desk/), re-read from the records, never quoted. Original V1 done-condition kept for history (by 2026-11-04): the desk V1 runs in production on its rostered books without operator relay --
       scheduled wakes, records, grading and the per-account apply path observed end to end -- with its scope and
       acceptance checks stated in the DESK-V1-PRODUCTION-PLAN plan. Measure: desk decision and outcome records
       (comms/desk/), re-read, never quoted.
+      2026-12-02 PROPOSED: re-tag DESK-MACRO-DAILY and DESK-EXPANSION-SCOPE to L-DESK-V1; the one open observation for 12-09
+      is a desk wake consuming a macro brief, written to comms/desk/consumed.jsonl.
     architecture: ["Active management"]
     owner: manager
-    reviewed: 2026-11-25
+    reviewed: 2026-12-02
   - id: L-REGIME
     goal: G4
     name: Regime program -- know when each strategy is primed
@@ -424,11 +528,15 @@ milestones:
       2026-10-16 (lane P2-AI-REGIME-BACKLOG-1016, held for merge): deliverable 5 landed as 8 runnable theme-regime units RQ-20261016-65ff-01..08
       (4 fresh-window confirmations, 1 prop transfer, 3 pullback vol axes; 11 donchian SKIP units dropped pre-merge per IDEA-REVIEW-1016 -> vol-target SIZING row IR-VOL-TARGET-SIZING-STAGE0), 2 blocked with named levers
       (65ff-28 classifier comparison, 65ff-29 equity legs), 7 blocked units retagged regime with owner rows; tree research/programmes/02-ai-trader.yaml (regime section).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 13 live rows (11 queued, mostly MLP-D2-* ML-plan rows filed 2026-12-02; 2
+      landed_unproven), 2 open units. Queue theme census 2026-12-02 (research/queue status fields): regime 3 queued + 3
+      blocked vs THEMES weight 5 -- the 11-04 gap (7 queued) has narrowed in the wrong direction.
     next: >-
       Merge, observe the first regime-themed fire, read the confirmations first; build REGIME-VOL-LABELS-EXPORT for the classifier comparison.
       2026-11-04 (weekly planning, operator "Author regime units this week (Recommended)"): row REGIME-UNITS-W45 (due 2026-11-09) has the research-author lane author regime units; regime theme weight 5 vs 7 queued units is the gap.
     owner: ML-ROADMAP-LOOP lane / manager
-    reviewed: 2026-11-04
+    reviewed: 2026-12-02
   - id: M25
     goal: G4
     name: ML promotion and consolidation
@@ -439,9 +547,12 @@ milestones:
       2026-10-26 CJ-3 (#20390): blind-then-reveal Claude grade built; 50-trade pilot measured $0.0158/trade (Sonnet, comms/claude_judgments/pilot/cj3-pilot-r1/); backfill cap with the operator; CJ-4 validation waits on n >= 150.
       2026-10-26 CJ-7 tier A backfill (#20434): 567 more blind + 496 revealed Sonnet grades ($12.37 of the $15 cap; 71 reveals blocked by an API safeguard error); stores now 617/546. CJ-4 must pre-register a net-R label rule first: 148 of 617 packages have a stop under 1 ATR and an unreliable net R (comms/claude_judgments/backfill/tier-a/REPORT.md).
       2026-10-22 weekly pass (population = 44 rows resolving to M25): 17 queued, 13 done, 13 landed_unproven, 1 blocked (ML-RQ-RUNNER). Closed since 2026-10-11: ML-PARITY-HARNESS (10-18), ML-TABPFN-AND-STAGE-TRACE and TRAINER-DRIFT-NEXT (10-21), ML-PROMOREADY-OOSEDGE-MEASURE (10-22); ML-TABPFN-LICENCE and ML-UNBLOCK-1018 are landed_unproven. The 'four open ML rows' figure above is superseded by these counts; model-registry stage counts were not re-measured.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 35 live rows (18 landed_unproven, 16 queued, 1 blocked), 9 open units. Overlaps
+      L-ML-MECE (every ML row should name a slot); no status change proposed.
     next: Producers for the four demoted heads; apply the stage decisions; the ML lane owns the rest of this slice.
     owner: ML-ROADMAP-LOOP lane
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: M26
     goal: G4
     name: Regime-transition and directional-conflict intelligence -- RETIRED 2026-10-22
@@ -450,10 +561,12 @@ milestones:
       RETIRED 2026-10-22 (operator, popup "Apply all (Recommended)", lane ROADMAP-DORMANT-1022). Idle since 2026-08-12 when the
       flip-confidence override was disarmed on the walk-forward result (E53 sweep 2026-09-24); 0 rows and 0 units on the 2026-10-22 pass.
       The successor question (good-vs-bad trade conditions) lives in the regime programme, L-REGIME deliverable 3. The id stays for history.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): retired; 0 rows, 0 units; no change.
     next: Nothing under this id; reopen only from an L-REGIME result.
     no_rows_reason: retired 2026-10-22; disarmed on evidence 2026-08-12, successor question lives in L-REGIME
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: M23
     goal: G4
     name: Meta-labeling plus the signals catalog
@@ -466,13 +579,15 @@ milestones:
       RESEARCH-PROGRAMME-PLANS). Meta-labeling history: P1 pipeline done with an honest thin-signal result 2026-07-17, idle
       since 2026-07-19; the label wall (about 78 real decision rows per cell) is not yet broken, which is why outcomes must
       feed the catalog.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 7 live rows (4 landed_unproven, 3 queued), 2 open units; no change proposed.
     next: >-
       Land the 02 AI-trader programme plan with the signals catalog as its first deliverable; derive pre-registered
       meta-labeling units from it (fed by trade outcomes and test results); keep L-REGIME's good-vs-bad trade study as the
       regime-level twin of the same question.
     architecture: ["AI-traders training workflow (separate from live trading)"]
     owner: ML-ROADMAP-LOOP lane / manager
-    reviewed: 2026-10-14
+    reviewed: 2026-12-02
   - id: M14
     goal: G4
     name: ML optimization program (validation discipline, features, MLOps)
@@ -481,10 +596,14 @@ milestones:
       Idle as M14 since 2026-06-04 (E53); ML work since ran under M19 (manifests retired 2026-08-06) and M25.
       2026-10-22 weekly pass: 5 rows resolve here (3 landed_unproven, 1 done, 1 queued): COMPUTE-GPU-WIRE, ML-DATA-OFF-TRAINER, ML-SHARD-TRUNCATED (2026-10-18), ML-DATA-RUNNER-FETCH done, ML-RUNPOD-RESULT-LANDING queued. They are ML compute/data plumbing filed against this id; the milestone stays dormant as a work item.
       2026-11-04: closed, folded into L-ML-MECE (validation discipline = the per-slot harness spec); its open rows re-pointed there.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): closed 2026-11-04 'open rows re-pointed there' -- NOT DONE: 7 live rows still
+      resolve here (4 landed_unproven, 2 queued, 1 blocked), incl. MARKET-DATA-LAKE and HF-LAKE-FROZEN-DELETE updated
+      2026-12-02. PROPOSED: re-point to L-DATA (data plumbing) once agreed.
     next: Subsumed by M25 and the ML-ROADMAP-LOOP plan.
     no_rows_reason: superseded by M25 and the ML roadmap loop
     owner: ML-ROADMAP-LOOP lane
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: M9
     goal: G4
     name: AI traders and the HF/data pipeline (M9 WS1-WS10 with M10)
@@ -493,6 +612,8 @@ milestones:
       WS1-WS5 shipped and WS7-WS10 recorded in progress (ROADMAP section 'M9 / M10'); E53 found 0 commits since 2026-08-31 naming M9/M10 or touching ml/data. Active ML work now runs under M25 and the ML-ROADMAP-LOOP plan.
       2026-10-22 weekly pass: 2 queued rows resolve here (COMPUTE-HF-SOURCING 2026-10-13, IR-DIRECTION-LABEL-V2 2026-10-16); no change in disposition.
       2026-11-04: closed, dormant sweep: >= 2 passes, 0 rows, 0 units.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): retired; 0 rows, 0 units; no change.
     next: >-
       Subsumed by the ML-ROADMAP-LOOP plan; this entry exists so the historical M9/M10 rows have a disposition.
       2026-10-14 (DATA-INFRA-PROGRAMME, operator directive): the HF/data-pipeline half is SUPERSEDED by L-DATA -- not revived,
@@ -500,7 +621,7 @@ milestones:
       New data work is filed under L-DATA; rows still naming M9 (COMPUTE-HF-SOURCING, DATA-INFRA-PROGRAMME) keep resolving here.
     no_rows_reason: superseded by M25 and the ML roadmap loop (AI-trader half) and by L-DATA (data half, 2026-10-14)
     owner: ML-ROADMAP-LOOP lane
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: L-DATA
     goal: G4
     name: "Data infrastructure: ingest, process, label, learn"
@@ -515,19 +636,26 @@ milestones:
       2026-10-15 (DATA-STORE-PARQUET-GC, #18169 merged + deployed, #18177): 16 unreferenced dataset versions deleted under operator OK, 513 MB freed
       (incl. market_raw/MES/1m/v001 -- so the only 1m store left is BTC v001); market_features now writes data.parquet beside data.jsonl
       (MEASURED parity, 391 MB -> 20 MB on BTC 15m v513) -- the disk saving needs DATA-STORE-JSONL-RETIRE; first nightly sidecars not yet observed.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 15 live rows (12 queued, 2 landed_unproven, 1 blocked), 0 open units, 14 closed.
+      The 10-14 MEASURED field (grains, shard cuts, disk) was NOT re-measured: it needs the trainer-vm-diag relay, outside
+      this lane's scope.
     next: >-
       W1 read RQ-20261014-da7a-01 (is the SL-first tie a material label error?) and land DATA-CATALOG + DATA-KLINE-ARCHIVE;
       W2 DATA-DERIV-ARCHIVE and DATA-LABEL-TIES; W3 DATA-INTRADE-LABEL-STORE under the exit lane's EXIT-PATH-EMIT-OFFLINE.
     architecture: ["AI-traders training workflow (separate from live trading)"]
     owner: DATA-INFRA-PROGRAMME lane / manager
-    reviewed: 2026-10-14
+    reviewed: 2026-12-02
   - id: M41
     goal: G4
     name: Production-ready local LLM
-    status: backlog
+    status: closed
     where: >-
       Opened 2026-09-04 on the operator's directive, not started; nothing on main matches it since 2026-08-31 (E53).
       2026-10-22 weekly pass: no row, unit or commit naming M41 found (checklist store grep and git log since 2026-10-11). Unchanged, still awaiting an owner decision.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): PROPOSED CLOSE: the 11-11 frontier scan answered 'kill as scoped' (fails compute
+      on both VMs; no consumer needs per-call LLM inference); 0 rows, 0 units. Re-entry test unchanged (see next).
     next: >-
       Decided on evidence (operator, 2026-10-22, popup "Apply all"): no build. A cheap scoping item rides Sunday's frontier scan
       (pipeline PI-20261022-J9X7ACR3-0001, due 2026-10-26): what a local LLM would do for us, what it costs, can it run on our VMs.
@@ -537,7 +665,7 @@ milestones:
       cannot carry, plus a host with >= 16 GB RAM. Pipeline item closed killed.
     no_rows_reason: scoping answered 2026-11-11 (kill as scoped; re-entry test in next) -- no build row
     owner: ML-ROADMAP-LOOP lane
-    reviewed: 2026-11-11
+    reviewed: 2026-12-02
   - id: L-DESK
     goal: G4
     name: Claude trading desk -- desk-manager session over specialist lanes, package intents through per-account risk
@@ -592,6 +720,11 @@ milestones:
       base-rate rule, R2 0.90-1.00); fade FAIL; 1m short holds no gross timing (S1 < 0 everywhere); new public
       information best gross excess +0.072 R; Bybit fills all taker at 11 bps (stack about 1.8 bps high). Next:
       stop public-data timing research on these perps; structural levers next.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 62 live rows (30 landed_unproven, 25 queued, 7 blocked), 7 open units.
+      claude_desk_macro now sits on two real-money rosters (bybit_2, alpaca_live); whether a desk intent has been applied on
+      real money under a granted mandate with per-account readback (the done-condition's second half) was not re-read this
+      pass.
     next: >-
       Critical path (design v1 § 10.1): manager installs the DESK-6 spawner routine (hourly; SKILL.md § 6b) and
       proposals start accruing labels (proposals/day still UNMEASURED) -> DESK-18 D-S0 entry-generation replay on masked historical scan packets; DESK-4a intake -> DESK-17
@@ -600,7 +733,7 @@ milestones:
       least one role and a desk intent applied on real money under a granted mandate with per-account verdicts
       and readback recorded.
     owner: manager
-    reviewed: 2026-10-26
+    reviewed: 2026-12-02
   - id: L-ML-MECE
     goal: G4
     name: Every trade-lifecycle decision has one owning model family with a registered question, baseline, label and harness
@@ -616,30 +749,38 @@ milestones:
       parked with its re-entry test (plan section 8), no row. Form corrected from the plan's section 7 per
       docs/reviews/2026-11-04-roadmap-rebaseline.md section 3 (status must be active|dormant|backlog|closed; no_rows_reason).
       2026-11-25 (operator, W48 planning decision doc Q8 note, verbatim: "But that is the planning priority this week"): THE WEEK'S TOP PLANNING PRIORITY (W48). It absorbs L-ML-LIVE (closed, folded in): one ML model on real money must clear the promotion rule on disjoint data.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 38 live rows (35 queued, 3 landed_unproven), 3 open units; would hold 162 live
+      rows after the L-ML-LIVE re-point. Lane ML-2-W49 carried a dangling ref 'ML-MECE' (fixed to L-ML-MECE in this PR).
+      Operator 2026-12-02: D3 own active-management ML and D5 exit-decision redesign both run under the
+      live-ML-for-every-decision-step mandate; D7 portfolio risk-budget test runs offline in an ML lane first.
     next: >-
       Done when (a) one serving inventory lists every order-changing model with its slot and books (P1), and (b) the
       weekly /ml-review prints a slot report where every open ML row/unit names a slot and every slot names its next unit (P3).
+      2026-12-02 PROPOSED addition: the D5 exit-decision redesign and the D3 active-management ML are slot work under this
+      milestone (not new milestones); done-condition unchanged.
     owner: manager
-    reviewed: 2026-11-25
+    reviewed: 2026-12-02
   - id: L-ML-AGGREGATOR
     goal: G4
     name: Position aggregator (Mastiff) -- offline research only
-    status: backlog
+    status: dormant
     where: >-
       Adopted 2026-11-04 ~21:33Z, operator (popup, verbatim): "Adopt both"; scope, operator netting answer the same minute
       (verbatim): "Research offline only (Recommended)". RESEARCH OFFLINE ONLY: any live use (allocation, netting or sizing
       on any book) is a separate Tier-3 decision. Operator candidate 2026-11-04 ~10:15Z; baseline slices
       (src/runtime/allocator_ev.py + config/slice_allocation.yaml); M18 prior: single-symbol EV ranking ~= priority
       (96-97% agreement).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): DORMANT SWEEP: second pass with no work. The VOI census (TODO 1 of
+      PI-20261104-BCZDXJNR-0002) never ran; the item is still state routed with due_date re-dated 2026-11-06 -> 2026-12-02.
+      PROPOSED: dormant with that reason; close at the next pass unless planning assigns the census.
     next: >-
       VOI census first (P2 = TODO 1 of pipeline item PI-20261104-BCZDXJNR-0002, due 2026-11-06; no new unit); harness and rule arms A0-A4 only if concurrent episodes are material;
       learned arm last. All offline; live use is a separate Tier-3 decision.
-    no_rows_reason: >-
-      adopted 2026-11-04 ~21:33Z as offline research only ("Research offline only (Recommended)"); the VOI census (TODO 1 of
-      pipeline item PI-20261104-BCZDXJNR-0002, not a unit) is due 2026-11-06; no build or live row exists or is authorized -- any live
-      use is a separate Tier-3 decision
+    no_rows_reason: "dormant 2026-12-02: offline research only (operator 2026-11-04); VOI census (PI-20261104-BCZDXJNR-0002) unrun after 4 weeks; close at next pass unless assigned"
     owner: manager
-    reviewed: 2026-11-04
+    reviewed: 2026-12-02
   # ── G5 ──────────────────────────────────────────────────────────────────
   - id: L-PROGRAMMES
     goal: G5
@@ -652,12 +793,16 @@ milestones:
       which replaces the Monday research-planning session). Field 2026-10-14: the directory does not exist on main yet; the map
       + 01 and the 02 plan + signals catalog are in flight in two Fable lanes (row RESEARCH-PROGRAMME-PLANS); 03-05 are
       dispatched after the 2026-10-14 reset.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 41 live rows (29 queued, 12 landed_unproven), 4 blocked units, 0 queued units.
+      The 10-14 field ('directory does not exist') is stale: docs/research/programmes/ holds the map plus 8 plans (01-08) with
+      8 matching research/programmes/*.yaml trees.
     next: >-
       Land the map and 01/02 (in flight), then 03/04/05; the first Tuesday review (2026-10-20) updates each plan (learned,
       answered/unlocked/retired questions, next 3-4 weeks of pre-registered units, cross-programme feeds) and lands one PR.
     architecture: ["Research and Validation Pipeline"]
     owner: manager
-    reviewed: 2026-10-14
+    reviewed: 2026-12-02
   - id: M40
     goal: G5
     name: Research and testing workflow (landing, grading, throughput)
@@ -666,10 +811,13 @@ milestones:
       The queue runs end to end (dispatcher, runner, collector) but it is lopsided: the open queue is dominated by generated monthly M20/E35 sweeps and
       prop breadth units; 17 hand-written units ran and sit without a verdict (RESEARCH-GRADE-PILE); blocked units lacking an owning row are tracked in BLOCKED-UNIT-ORPHANS.
       2026-10-22 weekly pass (population = 32 rows resolving to M40): 11 queued, 11 done, 9 landed_unproven, 1 blocked (IDEA-REVIEW-1016). Whole queue, counted from research/queue/*.yaml status fields this session: 996 units = 826 done, 122 queued, 48 retired, plus 73 files in research/queue/blocked/ (475 units on 2026-10-11 counted a different set; do not compare). RESEARCH-TOOLING-GAPS and RESEARCH-CAPS-RAISE are still queued; whether the 17-unit ungraded pile was cleared was not re-measured.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 4 live rows. Whole queue re-counted from research/queue/*.yaml + blocked/ status
+      fields: 3,376 units = 2,805 done, 275 queued, 63 blocked, 233 retired.
     next: Grade the pile; fix the tooling gaps that stop auto-grading (RESEARCH-TOOLING-GAPS); make queue themes follow THEMES.yaml weights (see L-REGIME).
     architecture: ["Promotion ladder, mandates and the roadmap loop"]
     owner: manager (research-ops lane 4x/day)
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   - id: L-ALERT-INTEGRATION
     goal: G3
     name: Every alert and venue state reaches Claude without the operator relaying it
@@ -678,12 +826,15 @@ milestones:
       2026-11-04 (PR #22905): 0 of 30 VM operator alerts reached /work/report or /work/brief (F1); 37 of 82 Telegram
       senders have no durable sink (F2); prop executor status omits positions (F5); trader tick 115 s mean (F8);
       21 restarts 00:00-18:18Z (F9). Design pending (SYSTEM-AUDIT-INTEGRATION, after DEEP-AUDIT-20261104).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 3 live rows (ALERT-LEDGER-TO-MANAGER and TICK-DURATION-115S landed_unproven,
+      WORK-GAP-ALERTS queued); no change proposed.
     next: >-
       Rows ALERT-LEDGER-TO-MANAGER, TICK-DURATION-115S, AUD-PROP-VENUE-POSITIONS-TRADEIFY-VELOTRADE and SYSTEM-AUDIT-INTEGRATION were
       re-pointed here from L-OPS by the manager on 2026-11-05 (after #22996). ALERT-LEDGER-TO-MANAGER: #23033 merged + deployed 00:53Z.
     architecture: ["Prop ticket flow"]
     owner: manager
-    reviewed: 2026-11-04
+    reviewed: 2026-12-02
   - id: L-OPS
     goal: G5
     name: Manager loop, work system, cost discipline
@@ -696,9 +847,15 @@ milestones:
       uses a computed floor and names idle backends.
       2026-10-22 weekly pass (population = 98 rows resolving to L-OPS): 42 queued, 32 landed_unproven, 13 done, 5 in_flight, 5 dropped, 1 blocked. Whole checklist store this session: 727 rows = 316 done, 197 landed_unproven, 168 queued, 27 dropped, 11 blocked, 7 in_flight (415 rows on 2026-10-11 was a different cut). WEEKLY-AUDIT-2026-10-19 closed done 2026-10-21; PACE-W40 in_flight; RQ-DISPATCH-CHAIN and RESEARCH-BLOCKED-AUDIT landed_unproven 2026-10-21. TP doctrine guard (check_tp_doctrine.py) read this session: compliant = 0 on the mirror and paper groups shown, baselined debt 52 routings.
       2026-11-04: REGISTER-CONSOLIDATION (operator 'One register', design-only, blocked until approved) is the lever for the 549/617 undated open rows and the 577-due/166-unrouted pipeline (PR #22902). Daily review is ONCE a day at 05:52Z (operator 2026-11-04).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 232 live rows (146 queued, 84 landed_unproven, 2 in flight), 17 open units -- 31%
+      of all live rows sit here; it is the default bucket, not a milestone with a done-condition. Checklist 2,367 rows = 1,002
+      done, 685 queued, 364 landed_unproven, 277 dropped, 23 blocked, 16 in flight. Operator 2026-12-02 D6: records/messages
+      leave the PR queue (VM work store + console) with an off-VM backup (Drive or a non-code GitHub location), scope on
+      NONCODE-PR-AUDIT (done 2026-12-02).
     next: Run the weekly roadmap pass; keep landed_unproven rows moving to done or killed.
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   # ── G6 ──────────────────────────────────────────────────────────────────
   - id: M28
     goal: G6
@@ -709,19 +866,34 @@ milestones:
       (zero-cost calibration_rank -0.0037, edge_vs_baseline -0.0047, n=1,104); the event join has no caller live or in the offline replay (RQ-20260928-009).
       Release-surprise drift: 1 of 13 kinds PASS (ppi_mom -> ES=F, n=139, h3 t_eff -3.43), confirmation set RQ-20261014-4a4c-01..06 queued; PM-surprise
       (WEPE G2) FAIL at paired n=68; WEPE G3 ledger PASS as an instrument; news layer and WEPE not retired (NEWS-ALPHA-PROGRAM readout due 2026-11-09).
-    next: Grade the PPI confirmation set (4a4c-01..06) and the family units (-07/-08); build MACRO-BACKFILL-E5 to run the realistic-cost rescore (RQ-20260928-010); run the event-axis unit (4a4c-09) only if the confirmation clause holds.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): The PPI confirmation set is graded (research/results): 4a4c-01 PASS (ES=F 2021+,
+      n=68), -02 PASS (pre-2021, n=71), -04 PASS (NQ=F, n=139), -03 placebo FAIL (clean), -05 FAIL (ZN=F), -06 FAIL (tradeable
+      sign book +0.0022/trade, t 1.53 < 2.0, n=118, MES 12.5 bps, below the all-long floor). PPI drift is real in rank but not
+      tradeable net of cost; 4a4c-09 retired by its own clause 2026-10-16. 10 live rows, 9 queued units.
+    next: >-
+      Grade the PPI confirmation set (4a4c-01..06) and the family units (-07/-08); build MACRO-BACKFILL-E5 to run the
+      realistic-cost rescore (RQ-20260928-010); run the event-axis unit (4a4c-09) only if the confirmation clause holds.
+      2026-12-02 PROPOSED: drop 'grade the PPI confirmation set' (done: rank PASS, trade FAIL); next = NEWS-ALPHA-PROGRAM and
+      MACRO-EVENT-AXIS-HARNESS readouts.
     architecture: ["Research and Validation Pipeline"]
     owner: manager
-    reviewed: 2026-10-14
+    reviewed: 2026-12-02
   - id: M29
     goal: G6
     name: System-dynamics modelling
-    status: dormant
-    where: "Dormant since 2026-07-25 after P1c calibration and the mispricing snapshot signal (E53); stays dormant until an M28 conviction axis reads out (04-MACRO-SLEEVE.md Q6)."
+    status: closed
+    where: >-
+      Dormant since 2026-07-25 after P1c calibration and the mispricing snapshot signal (E53); stays dormant until an M28
+      conviction axis reads out (04-MACRO-SLEEVE.md Q6).
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): PROPOSED CLOSE (dormant sweep): its wake gate RQ-20261014-4a4c-09 was retired
+      2026-10-16 by its own clause after 4a4c-06 FAILED -- the FAIL branch of this milestone's next. 1 live row
+      (P4-MACRO-PROGRAMME, multi-tagged). Re-entry: an M28 conviction axis that passes net of cost.
     next: Wake read on RQ-20261014-4a4c-09's record (event-scored axis); PASS -> one NG system-dynamics axis scoping unit, FAIL -> stays dormant with that record as the reason.
-    no_rows_reason: gated on the M28 event-axis read-out (04-MACRO-SLEEVE.md Q6, 2026-10-14)
+    no_rows_reason: "proposed closed 2026-12-02: wake gate 4a4c-09 retired on 4a4c-06 FAIL (2026-10-16)"
     owner: manager
-    reviewed: 2026-10-14
+    reviewed: 2026-12-02
   - id: M36
     goal: G6
     name: Consolidation and integration umbrella -- RETIRED 2026-10-22
@@ -730,10 +902,12 @@ milestones:
       RETIRED 2026-10-22 (operator, popup "Apply all (Recommended)", lane ROADMAP-DORMANT-1022). An umbrella by design, idle since
       2026-07-27; its tracks continue as rows under M26/M27/M28/M29 (E53). Its one queued docs row, P4-DOCS-SYNC, was re-pointed to
       M28 and M29, the milestones its text concerns. The id stays for history.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): retired; 0 rows, 0 units; no change.
     next: Nothing under this id.
     no_rows_reason: retired 2026-10-22; umbrella by design, its one row re-homed to M28/M29
     owner: manager
-    reviewed: 2026-10-22
+    reviewed: 2026-12-02
   # ── G7 ──────────────────────────────────────────────────────────────────
   - id: M6
     goal: G7
@@ -742,9 +916,11 @@ milestones:
     where: >-
       SPA is the only consumer; Workflow page serves the checklist and daily brief; overview shows prop equity and open trades.
       Telegram runs as three channels (trades / system / manager) with one routing table, one split helper and one settings store (ARCHITECTURE-CANONICAL § Telegram channels); UI-UPGRADE-1 queued.
+      2026-12-02 REBASELINE (lane ROADMAP-REBASELINE-20261202; row/unit counts = roadmap_map.py build over the checklist store
+      + research/queue, re-read 2026-12-02): 25 live rows (13 landed_unproven, 12 queued); no change proposed.
     next: Observe one /settings change taking effect (TELEGRAM-CHANNELS); fast overview, work-queue snapshot, prop uPnL, nav order (UI-UPGRADE-1).
     owner: manager
-    reviewed: 2026-10-15
+    reviewed: 2026-12-02
 
 # First match wins. Units that carry an explicit `roadmap:` key never reach these rules.
 queue_rules:
