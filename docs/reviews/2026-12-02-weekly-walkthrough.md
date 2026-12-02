@@ -6,7 +6,7 @@
 > **PRACTICE REFRESH**. A section another lane has not landed yet is simply absent. On a collision, the later lane merges `main` first.
 
 <!-- PERF-REVIEW-PREP:START -->
-# PERFORMANCE — /performance-review 2026-12-02: real money lost 15.6 R this week with no take-profit hit in 42 closes. `ml_entry` is now below its own backtest band, and the live-review closes that offset its losses last month stopped doing so. `tlt_pullback_1h` has run out of cost levers and is proposed for demotion
+# PERFORMANCE — /performance-review 2026-12-02: real money lost 15.6 R this week with no take-profit hit in 42 closes. `ml_entry` is now below its own backtest band, and the live-review closes that offset its losses last month stopped doing so. `tlt_pullback_1h` loses to its measured cost and needs its next cost lever this week
 
 > Skill: `.claude/skills/performance-review/SKILL.md`. This run covers the scoreboard, Layer 0, CHECKS C1–C14, ANALYSIS and decisions.
 > **C12 (backlog drain) was only partly done. C8, C9-cohort and C11 were not run.** See §4. **`/perf-followup` was not run.** It takes §3 as input.
@@ -71,7 +71,7 @@ Two legs joined since last week: `ict_scalp_sol_15m` (live-bar path, #30385, 11-
 | # | call (p) | check re-run now | result | did the action happen? |
 |---|---|---|---|---|
 | D1 | `ml_entry` has no working demotion trigger (0.85) | the trigger is recorded; the per-bar live bar is re-run | **hit.** Operator 11-27: *"Don't grant, stop asking, get it working"*. Rule refused; the fix goes to ML-PRIMARY / drift remediation. Live bar (decisions) FAIL n120 −18.54 R | yes (decision recorded; PI-…-0003 closed by the operator) |
-| D2 | `tlt_pullback_1h` fails at S26 on the 8-year window (0.6) | look for the e11f-02 S26/S53 re-run under `research/results/` | **unresolved.** It did not run. Nearby evidence: RQ-20261126-11d7-16 (limit entry at S26) **FAIL** | **No.** Re-noted on PI-20261125-PREP1125-0002. The demotion proposal is now filed separately (§3 D2) |
+| D2 | `tlt_pullback_1h` fails at S26 on the 8-year window (0.6) | look for the e11f-02 S26/S53 re-run under `research/results/` | **unresolved.** It did not run. Nearby evidence: RQ-20261126-11d7-16 (limit entry at S26) **FAIL** | **No.** Re-noted on PI-20261125-PREP1125-0002. Its next levers are now filed as iteration units (§3 D2) |
 | D3 | the live bar counts accounts and fragments as decisions (0.9) | `live_bar.py --json` | **hit.** It prints `n` (decisions) beside `n_rows`. `slv_trend_1h` FAIL n24 ≤ 25 | yes (LIVE-BAR-KEY-BY-CONFIG). PI-20261125-PREP1125-0001 **closed done** this run |
 | D4 | the `ml_entry` silence since 11-24 has a nameable cause (0.7) | a decision-log read naming the cause | **void.** The item was dropped on "resumed" (rows again from 11-26). The decision log was never read, so the cause stays unnamed | partly (dropped on resume, not on explanation) |
 | D5 | `/performance` and C2 sum repeated-entry fragments (0.95) | route 30d mirror; C2 `slv_trend_1h` | **hit.** It still does: mirror `slv_trend_1h` 10 rows, +43.23 R, $ +3,018. C2 ABOVE_BACKTEST pct 100 from the same rows | **No.** PI-20261125-PREP1125-0005 re-noted |
@@ -197,7 +197,7 @@ is `ESTIMATED_LOW_FIDELITY`, so **no counterfactual arm is read as a result.** F
 
 ### Q1 — Is `ml_entry` now outside what its backtest allows, and why did live review stop rescuing it? *(real money; −9.27 R of the book's −15.63 R this week)*
 
-The operator closed the demotion question on 11-27: no demotion rule, fix it under drift remediation. So this question asks only what the fix needs to know.
+The operator closed the demotion question on 11-27 and again on 12-02 (relayed by Manager 12-02a, verbatim: *"don't bother coming to me with a demotion call for ML entry. We just need to figure out what we're doing this week to make it a winning ML instead of a losing one"*). So this question asks only what the fix needs to know this week.
 
 - **H-noise.** The model has a thin edge (+0.037 R/trade) and this is a bad draw. *Predicts:* live R stays inside the clustered band, and the side and
   close-type mix looks like the record. *Test:* C2 block band → **pct 8.3, CONSISTENT**. The i.i.d. band says pct 1.9, but the i.i.d. band is too narrow for a
@@ -217,7 +217,14 @@ real-money loss since 11-15 is below the block band's p5. **Money at stake:** ab
 same R on the mirror. **Decision:** no new row. The fix path is the operator's chosen one (ML-ENTRY-REDESIGN, in flight, due 12-03). The facts above are
 noted on it and on ML-ENTRY-DYNAMIC-SL. Count of comparisons: 4 hypotheses on one leg; the side split is one of 2 splits looked at.
 
-### Q2 — Has `tlt_pullback_1h` run out of levers? *(real money; DSR 0.005)*
+**Levers for this week, ranked by what the evidence above points at** (each is an iteration target, not a verdict):
+1. **Exit geometry** (ML-ENTRY-DYNAMIC-SL): 0 of 35 trades reached the 1.5 R TP and peak R p50 is 0.34, so the TP sits beyond where trades peak. A nearer TP or
+   a break-even / trailing step is the most direct lever. The C14 lead (alt_sl0.75x_tp6R, +0.17 R, best of 27, low fidelity) needs a pre-registered test.
+2. **Side / regime conditioning**: last month the shorts made +14.4 R and this week they lost −6.8 R. Test whether a regime input (the trend/vol cell) separates
+   the two periods on the Stage-0 record (ML-ENTRY-REDESIGN, side-neutral design).
+3. **Per-bar cap** (G1, f7c1-08): it reads at ≥ 30 forward bars. Clustering is low this week (33 bars, 35 trades), so this lever matters less now.
+
+### Q2 — What is `tlt_pullback_1h`'s next lever? *(real money; DSR 0.005; an iteration target per the operator's 12-02 direction)*
 
 - **H-cost.** The edge is smaller than the measured 26 bps round trip. *Evidence:* S26 reprice net −26.24 R, 0/4 folds (f2a4). The cost lever (post-only
   limit entry, rest 1–3 bars; RQ-20261126-11d7-16) **FAILS**. **Survives.**
@@ -229,11 +236,12 @@ noted on it and on ML-ENTRY-DYNAMIC-SL. Count of comparisons: 4 hypotheses on on
 
 **Diagnosis block** (skill § Underperformance → diagnose, don't demote): cause = **cost** (measured, S26) plus **overnight stop overshoot** (one observation).
 Levers tried: limit entry (FAIL). One lever is not tried: the 8-year S26/S53 re-run (PI-20261125-PREP1125-0002; it can only *confirm* the failure, since the
-recent window already fails). **Proposal (Tier 3, operator decides):** move `tlt_pullback_1h` from `alpaca_live` + `alpaca_portfolio` to the `alpaca_paper` demo
-floor, where it keeps generating data while it iterates (OPERATING-PLAN § 2, "demotion stops at the floor"). **p = 0.75** that the 8-year re-run also fails S26.
-**Premortem:** if bond volatility rises, a pullback leg can earn more than 26 bps per trade, and demoting it misses that. The demo floor keeps its live record
-running, so the live-bar path can bring it back. **Money:** at its record's 0/4 folds, staying on real money is an expected loss of the cost per trade, which is
-small in $ at this account size but negative by construction.
+recent window already fails). **No demotion is proposed** (operator 12-02: underperformers are iteration targets). **Next levers, in order:** (a) cut the cost
+per unit of edge: trade fewer, larger-edge signals (a stricter pullback depth or a higher-timeframe filter) so the 26 bps is a smaller share of each trade;
+(b) stop the overnight overshoot: flatten before the close or hold only in RTH, once PI-20261202-PREP1202-0002 names the stop mechanism; (c) the 8-year
+S26/S53 re-run, to know whether the edge was ever larger than the cost. **p = 0.75** that the 8-year re-run also fails S26. **Premortem:** if the levers are
+authored but none passes, the leg keeps losing about one cost per trade on real money. That is small in $ at this account size, and it is visible every week
+in C2 and the live bar. **Money:** negative by construction at 0/4 folds until a lever passes.
 
 ### Q3 — Does `ict_scalp_sol_15m` deserve its new real-money slot? *(promoted 11-29 on the live-bar path)*
 
@@ -276,7 +284,7 @@ row. The numbers are noted on ML-ENTRY-DYNAMIC-SL.
 | # | call (p) | decision · tier | pre-registered check | ending · due_by |
 |---|---|---|---|---|
 | **D1** | the real-money `ml_entry` loss since 11-15 falls below the block band's p5 by next review (0.6) | no new row. Inputs noted on the operator's fix path · T1 | `live_vs_backtest.py --leg ml_entry --since ml_entry=2026-11-15T13:21:00Z --block-by-entry-bar`: hit iff real-money verdict BELOW_BACKTEST | **ML-ENTRY-REDESIGN** (in flight) · due **2026-12-03** · L-ML-LIVE |
-| **D2** | `tlt_pullback_1h` has no remaining cost lever; the 8-year S26 re-run also fails (0.75) | **Tier-3 proposal**: demote to the `alpaca_paper` demo floor (diagnosis block in §2 Q2). The operator decides; nothing is enacted here | the 8-year S26/S53 unit: PASS iff S26 net R > 0 and ≥ 3/4 folds, n ≥ 39; and the operator's decision is recorded | **PI-20261202-PREP1202-0001** (ask_operator) · due **2026-12-03** · L-LADDER; unit **PI-20261125-PREP1125-0002** · due 2026-12-09 |
+| **D2** | none of `tlt_pullback_1h`'s tried cost levers passes; the 8-year S26 re-run also fails (0.75) | **iteration**: author the next cost / overnight levers (§2 Q2) as pre-registered units; no demotion · T1 | each unit: PASS iff S26 net R > 0 and ≥ 3/4 folds, n ≥ 39 | **PI-20261202-PREP1202-0001** (iteration units) · due **2026-12-09** · L-LADDER; unit **PI-20261125-PREP1125-0002** · due 2026-12-09 |
 | **D3** | an equity leg held overnight can exit far past its stop (one observation: 3.4× risk) (0.6) | health read of the stop mechanism · T1 read | the stop mechanism is named (venue resting RTH-only vs software cross), and Stage 0 either models it or it is prevented | **PI-20261202-PREP1202-0002** → health-review · due **2026-12-09** · L-LADDER |
 | **D4** | the giveback census understates the magnitude of real-money R/capital-day (0.7) | tooling fix · T1 · adds no gate | census realised R mean within 0.05 R of the route's expR on the same closed set, or it prints why not | **PI-20261202-PREP1202-0004** · due **2026-12-09** · L-LADDER |
 | **D5** | two real-money legs cannot be read by C2 / C13 for lack of an evidence record (0.95) | write the record or a recorded by-design exemption; register a live unit · T1 | C2 verdict ≠ NO_BACKTEST for `index_capitulation_1x`; C13 lists a unit or exemption for both | **PI-20261202-PREP1202-0003** · due **2026-12-09** · L-LADDER |
@@ -284,8 +292,7 @@ row. The numbers are noted on ML-ENTRY-DYNAMIC-SL.
 | **D7** | the route and C2 still sum fragments (carried D5) | no new call. Still open | as filed | **PI-20261125-PREP1125-0005** · re-noted |
 | — | real-money TP reach (Q4) | no action, because it is one mechanism already owned | — | TP-PREDICT-HEAD, ML-ENTRY-DYNAMIC-SL (noted) |
 
-**No Tier-3 change is enacted.** D2 is a proposal for the operator. **Premortem on D2:** see §2 Q2. The demo floor keeps the leg's record running, so it can come
-back on the live-bar path. **Premortem on D4:** if the fix switched the census to declared R where declared R itself is contaminated (4 rows this week), the
+**No Tier-3 change is enacted or proposed.** **Premortem on D2:** see §2 Q2. **Premortem on D4:** if the fix switched the census to declared R where declared R itself is contaminated (4 rows this week), the
 headline would get worse, not better. That is why the check also asks the census to print its provenance split.
 
 `/perf-followup` hand-off: D2's unit (PREP1125-0002) is a Track 1 input. Q1's open hypothesis (regime vs decay on the short side) is a Track 1 / ml-review input.
@@ -295,7 +302,7 @@ Q4 is a Track 2 lesson (targets sit beyond where trades peak).
 
 | proposal | row / unit / decision | due_by |
 |---|---|---|
-| demote `tlt_pullback_1h` to the demo floor (Tier 3) | PI-20261202-PREP1202-0001 (operator decision via the manager) | 2026-12-03 |
+| `tlt_pullback_1h` next cost / overnight levers as units | PI-20261202-PREP1202-0001 → perf-followup Track 1 | 2026-12-09 |
 | `tlt_pullback_1h` 8-year S26/S53 re-run | PI-20261125-PREP1125-0002 → perf-followup unit | 2026-12-09 |
 | `ml_entry` block-band check feeds the redesign | ML-ENTRY-REDESIGN (note) | 2026-12-03 |
 | overnight stop overshoot on alpaca equity legs | PI-20261202-PREP1202-0002 (health-review) | 2026-12-09 |
@@ -312,6 +319,8 @@ Q4 is a Track 2 lesson (targets sit beyond where trades peak).
   Q1–Q4 and C14.
 - **C1** p10/p25 and max DD in R per leg were not computed. **90 d R** comes only from the journal's stored stop (ESTIMATED).
 - **C6b**: the `ltr_grade` probe line did not appear in `attention_watch.py`'s output. Recorded as could_not_look.
+- Prop trade quality not run. Scope note from the manager (12-02): prop is now only `velotrade_1`, which trades the `bybit_2` roster; `breakout_2` and
+  `tradeify_1` are dry run.
 - No blind-then-reveal grades, no M13 insights cross-check, no Claude-channel ping. The manager is the reporting path.
 - The machine record is `comms/reviews/performance-review-20261202-190000.json` (calls and scorecard only, so the next Layer 0 can grade them).
 <!-- PERF-REVIEW-PREP:END -->

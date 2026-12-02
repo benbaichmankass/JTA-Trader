@@ -5,7 +5,7 @@
  "window_start": "2026-11-25T18:12:15Z",
  "window_end": "2026-12-02T18:12:15Z",
  "_scope_note": "Calls and scorecard record only; the full review is docs/reviews/2026-12-02-weekly-walkthrough.md PERFORMANCE section.",
- "overall_assessment": "Real money -15.63 R / 42 closes this week (route 7d), 0 TP. ml_entry -9.27 R, BELOW_BACKTEST on the i.i.d. band (pct 1.9), CONSISTENT on the block band (pct 8.3). tlt_pullback_1h proposed for demotion (Tier 3, operator decides).",
+ "overall_assessment": "Real money -15.63 R / 42 closes this week (route 7d), 0 TP. ml_entry -9.27 R, BELOW_BACKTEST on the i.i.d. band (pct 1.9), CONSISTENT on the block band (pct 8.3). tlt_pullback_1h framed as an iteration target (next cost and overnight levers); no demotion proposed per operator direction 2026-12-02.",
  "prior_calls_scorecard": {
   "source": "docs/reviews/2026-11-25-weekly-walkthrough.md section 3 (no 11-25 JSON)",
   "n_calls": 5,
@@ -125,17 +125,17 @@
   },
   {
    "id": "D2",
-   "claim": "tlt_pullback_1h has no remaining cost lever; the 8-year S26 re-run also fails",
+   "claim": "none of tlt_pullback_1h's tried cost levers passes; the 8-year S26 re-run also fails",
    "p": 0.75,
    "money_at_stake": "cost per trade on real money at 0/4 folds (S26 net -26.24 R on the record)",
-   "decision": "Tier-3 proposal: demote to the alpaca_paper demo floor; operator decides",
-   "tier": 3,
+   "decision": "iteration: author next cost / overnight levers as pre-registered units; no demotion (operator 2026-12-02)",
+   "tier": 1,
    "check": {
     "command": "the 8-year S26/S53 re-run of e11f-02's arm (PI-20261125-PREP1125-0002); work.py get PI-20261202-PREP1202-0001",
-    "rule": "PASS iff S26 net R > 0 and >= 3/4 folds, n >= 39; and the operator decision is recorded",
+    "rule": "each unit PASS iff S26 net R > 0 and >= 3/4 folds, n >= 39",
     "resolves_when": "unit graded and decision recorded"
    },
-   "ending": "PI-20261202-PREP1202-0001; PI-20261125-PREP1125-0002"
+   "ending": "PI-20261202-PREP1202-0001 (iteration units); PI-20261125-PREP1125-0002"
   },
   {
    "id": "D3",
@@ -194,15 +194,8 @@
    "ending": "no action; TP sentinel on PI-20261130-CSINTAKE-0002"
   }
  ],
- "proposed_tweaks": [
-  {
-   "leg": "tlt_pullback_1h",
-   "change": "demote alpaca_live + alpaca_portfolio -> alpaca_paper demo floor",
-   "tier": 3,
-   "ending": "PI-20261202-PREP1202-0001"
-  }
- ],
- "recommended_action": "operator decision on PI-20261202-PREP1202-0001 at Thursday planning",
- "operator_attention_required": true,
+ "proposed_tweaks": [],
+ "recommended_action": "author tlt_pullback_1h cost/overnight lever units (PI-20261202-PREP1202-0001); ml_entry exit-geometry lever (ML-ENTRY-DYNAMIC-SL)",
+ "operator_attention_required": false,
  "claude_channel_ping": null
 }
