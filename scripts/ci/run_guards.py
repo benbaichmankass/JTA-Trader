@@ -2346,6 +2346,14 @@ GUARDS: List[Dict[str, Any]] = [
     },
     {
         "name": "prop-roster-gate-guard",
+        # SUSPENDED (report-only) 2026-12-01, operator in chat to Manager Session 2026-12-01a (~08:45-08:50Z):
+        # "Basically everything that's trading on by bit 2 needs to be trading on the prop accounts ... In the
+        # meantime, I'm willing to take the risk of having it trade just whatever it gets." Popup ~08:50Z:
+        # "We're just [suspending this rule]. Definitely it's going to be replaced with the thresholds. It's not
+        # going to be based on the per strategies passing specific [tests] it's completely independently".
+        # Replaced after the 12-02 reset by prop RR/confidence thresholds (WEEKLY-PLANNING PROP-CONFIG-REDESIGN).
+        # Made by the manager with the operator taking it out of auto mode for this edit (~09:05Z).
+        "mode": "report",
         # Operator 2026-10-15 ("Yes, 1, 2 and 3a"; "the prop accounts should have a higher bar to clear
         # because of the DD limits"): a leg added to an `account_class: prop` roster needs a Stage-1 soak
         # (bybit_1/alpaca_paper roster or a SOAK-stage1 contract) AND a comms/prop_survival/<leg>.json

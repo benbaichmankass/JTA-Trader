@@ -611,6 +611,11 @@ designs is the remaining build (row `RESEARCH-TEMPLATES-STRUCTURED`).
 
 ### Prop legs clear a SUPERSET of the ladder (operator, 2026-10-15, binding)
 
+> **SUSPENDED 2026-12-01** (operator, chat to the manager, ~08:45-08:50Z): prop accounts trade the same strategies
+> as bybit_2 (*"I'm willing to take the risk of having it trade just whatever it gets"*); the per-strategy survival
+> gate is to be *"replaced with the thresholds"* (prop RR / confidence thresholds, designed after the 12-02 reset,
+> row WEEKLY-PLANNING PROP-CONFIG-REDESIGN). `prop-roster-gate-guard` runs report-only until then.
+
 A leg that reaches a **prop** roster (`account_class: prop`: breakout_2 · tradeify_1 · velotrade_1)
 must clear **everything a real-money leg must clear, PLUS prop DD survival**: Stage 0 net of the full
 cost stack · a PASSED mechanical Stage-1 soak (on `bybit_1` / `alpaca_paper`, or from the leg's live prop

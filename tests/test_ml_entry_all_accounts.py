@@ -73,7 +73,8 @@ def test_live_config_declares_no_profile_for_the_bybit_symbols():
                 p["side_filter"]) == ("bybit", None, None, None, None, "both")
         # 2026-11-08 ML-ENTRY-PROP-BASELINE: the prop books run the ETH+SOL slice (same defaults, same implementation).
         # breakout_2 dropped 2026-11-12 (account on ice, #25306; the per-account map itself was retired 2026-11-26).
-        prop = {"tradeify_1", "velotrade_1"} if s in ("ETHUSDT", "SOLUSDT") else set()
+        # PROP-SAME-AS-BYBIT2 2026-12-01 (operator ~08:45-08:50Z: "Basically everything that's trading on by bit 2 needs to be trading on the prop accounts."): breakout_2 re-rostered; ml_entry stays its ETH+SOL prop slice.
+        prop = {"tradeify_1", "velotrade_1", "breakout_2"} if s in ("ETHUSDT", "SOLUSDT") else set()  # ml_entry prop slice = ETH+SOL (record)
         assert set(p["accounts"]) == {"bybit_2", "bybit_portfolio"} | prop
 
 

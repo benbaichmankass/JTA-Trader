@@ -282,7 +282,6 @@ def system_catalog(repo: Path, signals_limit: int = 400, mechanics: bool = False
                 "leg": leg, "status": row["status"], "books": books,
                 "venues": sorted({str((accounts.get(b) or {}).get("exchange")) for b in books
                                   if (accounts.get(b) or {}).get("exchange")}),
-                "book_classes": {b: (accounts.get(b) or {}).get("account_class") for b in books},
                 "symbols": [str(s) for s in (cfg.get("symbols") or [])],
                 "timeframe": cfg.get("timeframe"), "execution": cfg.get("execution"),
                 # present only for a leg that declares a model; absent = none declared (61 of 65 legs are null, ~900 B
@@ -292,7 +291,11 @@ def system_catalog(repo: Path, signals_limit: int = 400, mechanics: bool = False
         counts: dict[str, int] = {}
         for r in legs:
             counts[r["status"]] = counts.get(r["status"], 0) + 1
+        # book_classes once per section, not per leg (2026-12-01 PROP-SAME-AS-BYBIT2: the prop books joined every bybit_2
+        # leg and the per-leg copies pushed the reply past REPLY_BUDGET, 40,402 B measured; no repo reader takes the per-leg form)
+        all_books = sorted({b for r in legs for b in r["books"]})
         sections["legs"] = {"read_state": "read", "population": {"legs": len(legs), "by_status": counts},
+                            "book_classes": {b: (accounts.get(b) or {}).get("account_class") for b in all_books},
                             "items": legs}
         if mechanics:
             mech = _mechanics_for_legs()

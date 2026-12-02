@@ -50,6 +50,17 @@ built here."
    entry_conditions[] (the conditions that justify the entry, each {signal, source_ids?, check?}; the live reviewer re-checks
    them on the review baseline), expected_bars {lo, hi} from your analysis (hi <= good_till_bars + horizon_bars), and
    baseline_timeframe only to make it COARSER than the class default (tactical 1-3 bars: 4h; swing 4-10: 1d; position 11+: 1d).
+5b. CHECK EACH TRADE AGAINST WHAT EVERY ACCOUNT CAN TRADE (operator 2026-12-01: "the macro desk is trading on all the
+   accounts, on all the symbols that we have available trading ... it can look for the trades that it thinks are good and then
+   check them against the list to see if they exist and what we can trade, and if not, then what we might have instead").
+   Ideas first, then the check, per trade: (a) list every account whose config/accounts.yaml `strategies:` carries
+   claude_desk_macro or claude_desk (all live books, prop included); (b) for each, is the symbol tradable there? crypto
+   perps: bybit_* = the packet's tradability row; PROP accounts (exchange breakout) only fill what their venue maps --
+   config/prop_rulesets/<routing>.yaml `symbols:` AND config/prop_platforms.yaml `enabled_venue_symbols` (dxtrade accounts) or
+   `phone_accounts.<acct>.instruments` (breakout_2); ETFs/equities = alpaca/ib tradability row; (c) where it is NOT
+   tradable, name the closest tradable proxy on that account (e.g. IAUM for GLD on a small Alpaca book, ETHUSDT for a BTC
+   view on a prop book only if the thesis holds for it) or say "skip <account>". State per trade, in its notes, which
+   accounts will carry it and which skip and why. Never invent a mapping the config does not carry.
 6. Set packet_path, packet_sha, fetch_paths and analysis_paths in the brief. Then run: python3 scripts/ops/desk_macro_write.py validate BRIEF.json, then
    write BRIEF.json (stamp judged_at from `date -u`: the writer refuses a judged_at more than 120 s ahead of the clock). Commit the packet,
    every fetch and analysis file, the brief JSON and its .md render together (Tier 1). A lane cannot push to main (branch protection:

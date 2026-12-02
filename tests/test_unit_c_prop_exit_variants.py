@@ -197,9 +197,9 @@ def test_routed_to_breakout_2_and_breakout_1_retired():
     a = _accounts()["breakout_2"]
     # 2026-10-29 (Tier-3, operator): sol_prop pulled from breakout_2 (V2 prop gate); the variant stays defined.
     # 2026-11-05 (Tier-3, operator 'Pull from prop (Recommended)', row PROP-PULL-ETHPROP): trend_donchian_eth_prop pulled (RQ-20261031-422a-01 FAIL); roster is an explicit []. REVERT: re-add eth_prop here.
-    assert a["strategies"] == []  # 2026-11-12 ON ICE (operator: "Breakout is breached - we're going to keep it on ice for now"), roster emptied #25306. Was ["trend_donchian_eth_4h", "trend_donchian_sol_4h", "ml_entry"]; REVERT on reactivation.
+    assert a["strategies"] == ["trend_donchian_xrp_4h", "ada_pullback_2h", "trend_donchian_sol_prop", "ml_entry", "trend_donchian_eth_4h", "claude_desk_macro", "ict_scalp_sol_15m"]  # PROP-SAME-AS-BYBIT2 2026-12-01 (operator: "Basically everything that's trading on by bit 2 needs to be trading on the prop accounts."): breakout_2 = bybit_2 roster (ON ICE [] ended).
+    # was: [] 2026-11-12 ON ICE (operator: "Breakout is breached - we're going to keep it on ice for now"), roster emptied #25306. Was ["trend_donchian_eth_4h", "trend_donchian_sol_4h", "ml_entry"]; REVERT on reactivation.
     assert "trend_donchian_eth_prop" not in a["strategies"]
-    assert "trend_donchian_sol_prop" not in a["strategies"]
 
 
 def test_descriptions_and_changelog_present():
