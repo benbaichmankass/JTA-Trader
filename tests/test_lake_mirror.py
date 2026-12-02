@@ -197,9 +197,8 @@ def test_yearly_partitions_are_listed_and_read(tmp_path, monkeypatch):
     df = lake.load("crypto", "um_perp", "1h", ["YYYUSDT"], start="2024-01-01", end="2024-01-02")
     assert len(df) == 24 and df["complete"].all()
     assert df.attrs["lake_read"]["from_kaggle_mirror"] == 1 and df.attrs["lake_read"]["partitions_selected"] == 1
-    # end pinned to the month after the fixture's last partition (2026-09): frozen_end() follows the clock, and from 2026-12 it
-    # selects 2026-10, which this mirror-only fixture does not list -> LakeReadError (an unlisted month is unknown, not absent).
-    m = lake.load("crypto", "um_perp", "1m", ["YYYUSDT"], start="2026-09-01", end="2026-10-01")
+    # the fixture was written when 2026-09 was the last mirrored month: pin "now" so the frozen end does not move with the calendar
+    m = lake.load("crypto", "um_perp", "1m", ["YYYUSDT"], start="2026-09-01", end=lake.frozen_end(pd.Timestamp("2026-11-12", tz="UTC")))
     assert len(m) == 2 * 24 * 60 and (m["open"] == 3.0).all()
 
 

@@ -15,7 +15,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 from datetime import date
-from typing import Dict, List, Sequence, Tuple, Optional
+from typing import Dict, List, Optional, Sequence, Tuple
 
 # (months_back_inclusive_lower, months_back_exclusive_upper, weight)
 WEIGHT_BANDS: List[Tuple[int, int, float]] = [
@@ -89,13 +89,10 @@ def stratified_folds(
 
 def fold_summary(folds: Sequence[Sequence[MonthBucket]], ref_date: Optional[date] = None) -> List[Dict[str, int]]:
     """Diagnostic — count buckets per fold per recency band. Used by the
-    sampler tests to verify the stratification is balanced.
-
-    ``ref_date`` must be the date the folds were built from (the bands are
-    relative to it); it defaults to today only for ad-hoc use. Measuring from
-    today while the folds were built from a fixed date made the test fail once
-    the calendar moved more than a few months past that date (2026-12)."""
+    sampler tests to verify the stratification is balanced."""
     out: List[Dict[str, int]] = []
+    # Bands are measured from the SAME reference date the folds were built with (enumerate_buckets(ref_date));
+    # measuring from the wall clock made the summary drift away from the buckets as the calendar moved (12-02: 'recent': 0).
     today = ref_date or date.today()
     for fold in folds:
         counts = {"recent": 0, "mid": 0, "old": 0}

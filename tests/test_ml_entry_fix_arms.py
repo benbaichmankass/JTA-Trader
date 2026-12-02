@@ -284,3 +284,25 @@ def test_holdout_meta_refuses_to_claim_on_an_empty_test_window(tmp_path):
     assert res["verdict"] == "indeterminate" and res["read_state"] == "no_data" and res["n"] == 0
     assert res["holdout_claim"]["claimed"] is False and res["holdout_claim"]["refused"] == "empty_holdout_scope"
     assert not ledger.exists() and HL.empty_scope_refusal(1, "x") is None and HL.empty_scope_refusal(0, "x")["claimed"] is False
+
+
+def test_w4_side_tau_arms_are_registered_and_use_the_long_only_tau():
+    """W4 (programme node P2-PR1202-mlentry-W4): a long needs predicted net R > k x TAU (k 1.5 / 2.0), shorts keep TAU; random-mute control."""
+    import ml_entry_fix_arms as A
+    assert {"side_tau_1p5", "side_tau_2"} <= set(A.ARMS) and A.SIDE_TAU_ARMS == {"side_tau_1p5": 1.5, "side_tau_2": 2.0}
+    src = (REPO / "scripts/research/ml_entry_fix_arms.py").read_text()
+    body = src[src.index("elif arm in SIDE_TAU_ARMS"):src.index('elif arm == "regime_heads"')]
+    assert "SIDE_TAU_ARMS[arm] * TAU" in body and 'tk["control"]' in body and "seq.run(np.where(mute, -np.inf, pl), ps)" in body
+
+
+def test_w_verdict_is_the_registered_w4_rule():
+    """PASS iff n>=3000 AND delta>=+0.02 AND t>=2.24 AND folds>=6 AND years>=3; FAIL iff delta+2se < +0.0068; else INDETERMINATE."""
+    import ml_entry_fix_arms as A
+    d = lambda n, dl, t, se: {"vs_base": {"n_a": n, "delta": dl, "t": t, "se_week_clustered": se}}   # noqa: E731
+    assert A.w_verdict(d(5000, 0.025, 2.5, 0.01), 6, 3)[0] == "pass"
+    assert A.w_verdict(d(5000, 0.025, 2.2, 0.0115), 6, 3)[0] == "indeterminate"        # t below the Bonferroni 2.24 bar
+    assert A.w_verdict(d(5000, 0.025, 2.5, 0.01), 5, 3)[0] == "indeterminate"          # folds
+    assert A.w_verdict(d(5000, 0.025, 2.5, 0.01), 6, 2)[0] == "indeterminate"          # years
+    assert A.w_verdict(d(5000, -0.010, -1.0, 0.004), 1, 1)[0] == "fail"                # -0.010 + 0.008 < +0.0068
+    assert A.w_verdict(d(5000, 0.010, 1.0, 0.010), 6, 3)[0] == "indeterminate"         # 0.010 + 0.020 >= 0.0068
+    assert A.w_verdict(d(2999, 0.050, 9.0, 0.005), 8, 4)[0] == "indeterminate"         # n floor
