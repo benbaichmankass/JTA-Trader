@@ -610,11 +610,24 @@ def load_live_sources(reviews: List[dict]) -> Tuple[Dict[str, dict], Dict[int, d
         if need <= set(packages) or len(pk) < 150:
             break
     trades: Dict[int, dict] = {}
-    for off in (0, 1000, 2000):
+    # ML-2B-W49 2026-12-02 (PI-20261202-ML2W49-0005): the join is ``review.trade_id`` ELSE the package's ``linked_trade_id``
+    # (price_review), and 25 of 36 tighten reviews carry only the latter. Stopping on the review ids alone left the older
+    # trades unfetched (no_trade_row on 25/36 tighten and ~100 close-variant rows), so cover BOTH.
+    def _need() -> set:
+        ids = set()
+        for r in reviews:
+            tid = r.get("trade_id")
+            if tid is None:
+                tid = (packages.get(r.get("order_package_id")) or {}).get("linked_trade_id")
+            if tid is not None:
+                ids.add(int(tid))
+        return ids
+    need_ids = _need()
+    for off in range(0, 6000, 1000):
         page = fetch_diag(f"journal?table=trades&limit=1000&offset={off}")
         page = page.get("rows", page) if isinstance(page, dict) else page
         trades.update({int(t["id"]): t for t in page})
-        if len(page) < 1000 or {int(r["trade_id"]) for r in reviews if r.get("trade_id") is not None} <= set(trades):
+        if len(page) < 1000 or need_ids <= set(trades):
             break
     return packages, trades
 
