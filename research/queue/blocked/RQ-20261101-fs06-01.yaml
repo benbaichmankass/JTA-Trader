@@ -6,7 +6,7 @@ cadence: once
 theme: ml_health
 priority: 1
 roadmap:
-- L-ML-LIVE
+- L-ML-MECE
 kind: experiment
 practice_precedent: 'T1, M6 (docs/reference/trading-and-model-practice-principles.md): purged + embargoed walk-forward; shadow-feature (Boruta-style) controls so a model that cannot reject noise columns is not trusted to admit real ones.'
 question: 'Dev folds swing from -0.10 to +0.06 net R per decision across half-year periods for the same model, so the target carries a market-regime component the 20 features cannot explain. Arms (features fixed at the 20 baseline, recipe fixed at the baseline LightGBM parameters, same labels and cost stack; only the TRAINING TARGET changes, scoring is always raw net R): T0 raw net R per side; T1 net R minus the cross-sectional mean of net R over the 60 symbols at the same decision timestamp (market-neutral alpha); T2 per-timestamp cross-sectional rank of net R scaled to [-1, 1]; T3 net R clipped to [-3, +3] ATR-risk units; T4 first-passage 3-class classifier per side (target-first / stop-first / timeout) with score = sum of P(class) x class mean net R (the contract of DESIGN.md section 1b, ties SL-first until DATA-LABEL-TIES lands). Each arm also runs S1 = 20 columns plus 9 noise columns as the noise control and three seeds (7, 11, 13). No sealed window is read.'
