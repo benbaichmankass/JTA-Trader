@@ -1,6 +1,6 @@
 # Non-code changes riding PR merges — audit (lane NONCODE-PR-AUDIT, 2026-12-02)
 
-> **Doc status:** `live` · category `review` · last verified `2026-12-02` · Tier 1 audit · **Gates this adds or changes: none** (every proposal removes friction).
+> **Doc status:** `unknown` · category `evidence` · last verified `2026-12-02` · Tier 1 audit · **Gates this adds or changes: none** (every proposal removes friction).
 > Operator directives: 11-29 (*"PR merges are for code changes … if it's just filing documents … it definitely doesn't need to be going through all of the CI"*) and 12-01 (*"PRs are for code changes, they're not for configuration changes, they're not for communications"*).
 
 ## 1. Population and read-state (RULE ONE)
