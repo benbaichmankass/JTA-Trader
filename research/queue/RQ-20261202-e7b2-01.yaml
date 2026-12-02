@@ -1,0 +1,123 @@
+# Hand-authored 2026-12-02 by lane ML-2-W49 (session_01AFoLuM4w4qMpeq5ogzMcki), plan line MLP-D1-BOOK-RISK-BUDGET.
+# Operator decision D7 (2026-12-02, row WEEKLY-PLANNING): "Offline test first (Recommended)". Decision rule registered
+# BEFORE any run; no smoke on real data was run (self-test only). Gates this adds or changes: none.
+id: RQ-20261202-e7b2-01
+title: 'bybit_2 book-level risk budget: on the merged Stage-0 streams of the bybit_2 roster, does a cap on total or one-direction
+  open risk raise return per unit of drawdown, net of the full cost stack, versus no cap AND versus skipping the same number
+  of trades at random, in both the record year and the year before?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 2
+roadmap:
+- L-ML-LIVE
+kind: experiment
+question: 'The operator saw bybit_2 hold about 4.7% of equity at risk at p90 and 7.4% at peak, all in one direction (operator
+  decision D7, 2026-12-02; this lane did not find the record behind those two figures, so they are QUOTED, not re-measured).
+  Each package is sized at accounts.yaml bybit_2.risk.risk_pct = 1.5% of equity, and nothing caps the BOOK. Replay every
+  rostered leg that has a Stage-0 stream ALONE over two windows (rule legs: backtest_system solo arm at the full cost stack;
+  ml_entry: its served-policy replay at the fixed 2/3 ATR bracket on its own cost stack, the d5_concurrency_census streams),
+  merge them into one book, and apply each budget arm in entry order: A0 no cap; CAP_T3.0 / CAP_T4.5 / CAP_T6.0 (skip an
+  entry that would take total open risk above k%); CAP_D3.0 / CAP_D4.5 (the same on the entry''s own side); SCALE_T4.5 (size
+  down to the room left, skip below 0.25%). Each trade is charged its initial 1.5% risk (never a trailed stop); P&L is
+  risk x net R, simple, not compounded.'
+why_this_matters: 'If a cap raises return per unit of drawdown without giving up most of the return, it is the first
+  evidence-backed book-level risk rule for the real-money crypto book (a Tier-3 proposal: a RiskManager per-trade refusal,
+  never a mode flip). If none does, the stacking the operator saw is not costing money on this book''s own history, and
+  the slot stays without a book cap until a new roster changes the concurrency.'
+power:
+  expected_n: 1500
+  min_detectable_effect: 0.2
+  effect_units: mar_ratio
+  sd: 1.0
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE: the D5 census (RQ-20261114-82fd-02, pass) counted ~100-500 trades per pair-year on four pairs plus ml_entry,
+    so ~1,000-2,000 merged trades per window. The comparison is paired (the same trade stream under each arm) and is
+    controlled by 200 matched-random skip draws per arm, so the bar is the arm beating the 80th percentile of its own
+    random control, not a parametric test.'
+  feasibility:
+    source: none
+    accrual_basis: 'Replays public Binance Vision 5m / 1h history through 2026-09-30; nothing accrues.'
+evidence_class:
+  holdout: none
+  claim: stage0_book_risk_budget
+ml_consumer:
+  consumer: config/accounts.yaml
+  decision: 'whether bybit_2 gets a book-level open-risk cap (total or one-direction) under bybit_2.risk, enforced as a per-trade RiskManager refusal (not built)'
+  legs: [trend_donchian_xrp_4h, ada_pullback_2h, trend_donchian_sol_prop, trend_donchian_eth_4h, ml_entry]
+  book: money
+book:
+  account: bybit_2
+  risk_pct_per_trade: 1.5
+  legs:
+    trend_donchian_xrp_4h: [XRPUSDT]
+    ada_pullback_2h: [ADAUSDT]
+    trend_donchian_sol_prop: [SOLUSDT]
+    trend_donchian_eth_4h: [ETHUSDT]
+    ml_entry: [BTCUSDT, ETHUSDT, XRPUSDT, ADAUSDT, SOLUSDT]
+  not_covered:
+  - 'claude_desk_macro (no Stage-0 stream: discretionary, per-trade operator approval)'
+  - 'ict_scalp_sol_15m (not in backtest_system ROSTER at authoring; the harness reports it, never counts it as zero)'
+  roster_source: 'config/accounts.yaml bybit_2.strategies re-parsed 2026-12-02 (7 legs); ml_entry symbols = its strategies.yaml
+    list intersected with bybit_2.symbols (BTC, ETH, XRP, ADA, SOL).'
+run:
+  command:
+  - python3
+  - scripts/research/d7_book_risk_budget.py
+  - --unit
+  - '{unit}'
+  - --out
+  - '{out_dir}'
+  - --cache
+  - /tmp/ml_decision_klines
+  timeout_minutes: 330
+  workflow: research-script-run.yml
+  inputs:
+    research_unit: RQ-20261202-e7b2-01
+decision_rule:
+  id: RULE-RQ20261202-e7b2-01-BOOK-RISK-BUDGET
+  registered_at: '2026-12-02'
+  registered_before_run: true
+  statistic: 'Per window (PRIOR 2024-10-01..2025-09-30, RECORD 2025-10-01..2026-09-30, by entry time) and arm: return % of
+    equity (sum of risk x net R), max drawdown % on the cumulative curve by exit time, MAR = return / maxDD; for CAP arms
+    the 80th percentile MAR of 200 draws that keep the same number of A0 trades uniformly at random. Rule legs at the full
+    cost stack (resolve_run_costs, require_full_costs); ml_entry net R on its own cost stack. Reported, not gated: p90 and
+    peak open risk (total and one-direction) on an hourly grid, per-leg n.'
+  rule: 'An arm PASSES iff in BOTH windows: MAR(arm) > MAR(A0) AND maxDD(arm) <= maxDD(A0) AND (A0 return <= 0 OR return(arm)
+    >= 0.80 x return(A0)) AND, for CAP arms, MAR(arm) > its matched-random 80th percentile. PASS iff at least one arm passes
+    (the winner is the passer with the highest smaller-window MAR). FAIL iff both windows are measured with A0 >= 100 trades
+    each and no arm passes. INDETERMINATE iff a window could not be measured or A0 has < 100 trades in a window. Thresholds
+    and arms fixed now, not changed after any result.'
+  proposal_mapping: 'pass -> a Tier-3 proposal for the winning arm on bybit_2 (and bybit_portfolio, Stage 2 is one stage) as
+    a per-trade RiskManager refusal, never a mode flip; data-backed per canonical Data-backed Tier-2/3 decisions, then a
+    held-out confirm on the prop books'' streams. fail -> no book cap; the line records the clause and re-runs when the bybit_2
+    roster adds or drops a leg. indeterminate -> register the unmeasured leg or window in the harness and re-run.'
+  what_it_does_not_do: 'Changes no config, places no order, sets no cap live. Solo streams overstate the live book''s
+    concurrency (slices and election refuse some packages), so A0 is an upper bound on today''s stacking. claude_desk_macro
+    and ict_scalp_sol_15m are outside the streams.'
+  min_n: 100 A0 trades per window
+compute: cpu_long
+practice_precedent: 'T-principles (book-level risk budgeting, docs/reference/trading-and-model-practice-principles.md);
+  RQ-20261114-82fd-02 (the same solo streams, D5 census, pass); RQ-20261118-a5b3-01 (book-level macro-event exposure, fail).'
+follow_up: 'Lane ML-2-W49 (or the manager''s next ML lane) grades on landing, updates MLP-D1-BOOK-RISK-BUDGET in
+  docs/plans/ml-dev-plan.yaml, and reports to the manager.'
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 250
+  confidence: 0.3
+smoke_disclosure: 'No real-data smoke was run before commit. The harness self-test (synthetic trades, every arm and decide())
+  passed. The stream functions are reused unchanged from d5_concurrency_census.py, which landed a measured result on the
+  same runner (RQ-20261114-82fd-02).'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 8.0
+  est_minutes: 200
+  why_runner: Keyless public Binance Vision archives; GBDT on CPU (GitHub runner).
+  basis: 'INFERRED from RQ-20261114-82fd-02 (same streams, ~180 min est.) plus 200 random draws x 5 cap arms x 2 windows (seconds each).'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
