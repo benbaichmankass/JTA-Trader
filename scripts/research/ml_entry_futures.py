@@ -43,8 +43,8 @@ import pandas as pd
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO), str(REPO / "scripts" / "research")]
 
-import holdout_lock as HL
-import ml_decision_entry as E
+import holdout_lock as HL  # noqa: E402
+import ml_decision_entry as E  # noqa: E402
 
 SCHEMA = "ml_entry_futures/1"
 FAMILY = "ENTRY-FUT"
@@ -351,7 +351,8 @@ def self_test() -> int:
     t2 = symbol_rows(k0, b2[k0])
     assert (~t2["clean"]).sum() >= 10 and (~t2.loc[t2.i < 780, "clean"]).sum() == 0
     # one position per symbol, no overlap
-    pl = np.full(len(tab), 1.0); ps = np.zeros(len(tab))
+    pl = np.full(len(tab), 1.0)
+    ps = np.zeros(len(tab))
     tk = take(tab, pl, ps, 0.1)
     for _, g in tk.groupby("symbol"):
         ts = g.ts.sort_values().to_numpy()
