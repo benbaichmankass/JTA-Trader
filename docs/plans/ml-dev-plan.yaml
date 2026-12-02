@@ -1072,6 +1072,13 @@ lines:
   row: ML-2-W49
   state:
     summary: 'The synthetic-label action-value line is out of levers (MLP-D7-ACTION-VALUE W50). The untested label source is the desk itself. MEASURED 2026-12-02 over comms/live_review/reviews.jsonl (872 rows, 2026-10..12-02): hold 620, flag_mechanics 74, no_recommendation 72, close 67, tighten_sl 36, partial_close 2, move_tp 1. Graded vs hold (comms/desk/am_judgement_grade.json, 486 rows from 10-31): close n 36 mean +0.40 R, tighten n 5 +0.54 R; forecasts n 470 scored, Brier 0.214 vs 0.25 constant.'
+    census_20261202:
+      population: 'comms/live_review/reviews.jsonl on main, 874 rows, 2026-10-25T16:30..2026-12-02T20:24Z; comms/desk/am_judgement_grade.json (RULE-DESK-AM-JUDGEMENT-V1, 487 rows / 184 packages from 10-31, computed 2026-12-02T20:31Z); /api/bot/trades/closed include_paper since 10-26 (687 trades)'
+      by_class_rows_packages: {hold: [620, 176], flag_mechanics: [74, 19], no_recommendation: [72, 32], close: [69, 50], tighten_sl: [36, 21], partial_close: [2, 2], move_tp: [1, 1]}
+      priced_vs_hold: {close: 'n 36 (34 packages), mean +0.398 R, sd 0.451, se 0.075', tighten_sl: 'n 5 of 25 graded rows priced (20 could_not_price), mean +0.540 R', move_tp: 'n 0 priced (1 could_not_price)', aggregate: 'mean d_hold +0.0715 R CI95 [+0.036, +0.109] over 168 packages: RULE-DESK-AM-JUDGEMENT-V1 PASS'}
+      journal_live_review_closes: {paper: 52, real_money: 42}
+      power: 'close-vs-hold at sd 0.45: ~40 packages for a 0.20 R MDE, ~160 for 0.10 R (alpha 0.05, power 0.8). Priced closes accrue ~1.1/day, so 160 is ~mid-Feb on the current label; pricing every hold review as close-now gives ~480 rows / ~180 packages a month, so it is the label build, not time, that powers the student.'
+      field_note: 'reviews.jsonl applied is false on all 874 rows: it does not record what the VM watcher applied; the journal close reasons do (94 live_review_close trades since 10-26).'
     evidence:
       - {record: comms/live_review/reviews.jsonl, n: 872, value: 'move_tp 1 row; close 67; tighten 36', provenance: MEASURED}
       - {record: comms/desk/am_judgement_grade.json, n: 486, value: 'close d_hold +0.3977 R (n 36); forecast Brier 0.214 (n 470)', provenance: MEASURED}
@@ -1082,7 +1089,7 @@ lines:
       baseline: 'hold to bracket; the reviewer actual call; a matched-random close at the same rate; net of the full cost stack, packages disjoint in time'
       pass: 'shadow beside the live review (advice-only rows), then the live-performance path'
       fail: 'keep accruing; re-check power monthly'
-  next_weeks: {W50: 'census + power (lane): per action class, n graded vs hold by month, features_at_review coverage, packages vs rows; the TP-move class has n 1 so a TP-move student is not trainable now; state the accrual date at which close/hold reaches n >= 150 graded packages', W51: 'author student v0 only if the W50 census clears the power floor it registers; else re-date with the accrual estimate (owner: unit)'}
+  next_weeks: {W49: 'census DONE 12-02 (state above): close is powerable, TP-move is not; hold rows carry no counterfactual label', W50: 'build (lane): price every hold review as close-now from the real path (d_close at each check-in, same cost stack as RULE-DESK-AM-JUDGEMENT-V1) and fix tighten pricing (20 of 25 could_not_price); then register student v0 (close-vs-hold) with its power from this census', W51: 'run student v0 if the counterfactual hold labels landed (expected n ~480 rows / ~180 packages per month); else re-date on the build'}
   exhaustion: 'MET when the label source (desk decisions) has been tested at the registered power on close, tighten and TP-move classes; never on an attempt count.'
   owner: ML-2-W49
   plan_items: []
