@@ -1,0 +1,194 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261202T2003Z-pkg-6b02de96a80d4c4c",
+ "reviewed_at": "2026-12-02T20:24:00Z",
+ "order_package_id": "pkg-6b02de96a80d4c4c",
+ "trade_id": 8862,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "breakout_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-02T20:00:00+00:00",
+  "l0_snapshot_at": "2026-12-02T20:00:16.205511+00:00"
+ },
+ "info_cutoff_at": "2026-12-02T20:03:14Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 4,
+  "giveback_r": 0.5772,
+  "open_r": -0.374,
+  "peak_provenance": "estimated",
+  "peak_r": 0.2032,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1695.6028571428571,
+  "tp": 1624.2707142857141
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 3,
+  "giveback_r": 0.5772,
+  "open_r": -0.374,
+  "peak_r": 0.2032,
+  "r_to_stop": 0.626,
+  "r_to_target": 1.8908
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-54fac67f69904951); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; breakout_2: no filled prop ticket for this package (ticket expired); venue positions 0 ETHUSDT: nothing compared; bybit_portfolio: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-54fac67f69904951); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; 1 account(s) could not be read",
+  "per_account": {
+   "breakout_2": {
+    "by_design": null,
+    "evidence": "breakout_2: no filled prop ticket for this package (ticket expired); venue positions 0 ETHUSDT: nothing compared",
+    "level_only": false,
+    "verdict": "could_not_look"
+   },
+   "bybit_2": {
+    "by_design": null,
+    "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-54fac67f69904951); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "evidence": "bybit_portfolio: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-54fac67f69904951); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-74483c55f917 status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 236,
+   "mean_r": -0.78,
+   "sd_r": 0.7183,
+   "worst_r": -1.2043,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 236,
+   "mean_r": -0.4621,
+   "sd_r": 0.033,
+   "worst_r": -0.5781,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261202T2003Z-pkg-6b02de96a80d4c4c.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.3179,
+  "worst_case_delta_r": 0.6262,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": null,
+  "reason": "Table-backed close. Pullback cell n=236 of the leg's own Stage-0 corpus (907 decisions, net of cost): close -0.4621R (sd 0.033, worst -0.5781) vs hold -0.78R (sd 0.7183, worst -1.2043); delta +0.318R, tool SE 0.047 (6.8 SE); 93% of comparable holds gave back more than half their peak. Live ml_entry is BELOW_BACKTEST (realMoney 95 closed, -19.01R, 1.9th percentile). Previous 18:18Z forecast (with_trade, target 1624.27, invalidation 1686.8, p 0.30): the 1686.8 invalidation was not touched (since-entry high 1678.96), but the 20:00Z 1h bar rallied 1663.95 to 1677.42 and closed near its high, open R went +0.05 to -0.37, and 4h is chop (ADX 14.6). I revise against the trade: price retests 1683.65/1686.8 before 1624. The desk ETH short (pkg-54fac67f69904951) stays on the same account, so the daily-downtrend ETH view is kept and only the weaker ml_entry duplicate is closed.",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry_measured: 3 bars after the fill; no action here rests on giveback or peak (peak provenance estimated, lower bound)",
+  "judgement: table n=236 >= n_floor 20 for hold and close (measured); atr:1.0 tighten invalid_level (stop not below price); atr:1.5 -0.7355 / atr:2.0 -0.7282 both worse than close",
+  "tighten_bias: stop-at-price fills flatter every tighten",
+  "live_vs_backtest: BELOW_BACKTEST realMoney 95 closed -19.01R (p5 -14.48), mirror 95 closed -18.43R",
+  "mechanics_unread: breakout_2: no filled prop ticket (ticket expired); venue positions 0 ETHUSDT: nothing compared (could_not_look); the VM skips that account and applies on every account whose per_account verdict is match",
+  "mechanics_note: ETHUSDT is netted across 2 packages on bybit_2 and bybit_portfolio (this + pkg-54fac67f69904951); close is qty-scoped to this package",
+  "regime: 1h trend_now chop adx 14.6; 4h chop adx 14.5; atr_now_over_entry null",
+  "book: mixed \u2014 related shorts in line (ADA, BTC, XRP ml_entry; QQQ, TQQQ), 5 measured median -0.37R; crypto longs oppose (SOL trend -0.45R, BTC trend -0.31R, ETH trend -0.13R); same-account desk ETH short pkg-54fac67f69904951 +0.14R by hand",
+  "book_flag: pkg-1c7b54b764794c49 \u2014 ADA ml_entry short, same leg/entry bar as this and the XRP close; R null in book read",
+  "packet_defect: mechanics venue_read_unreachable 1/4",
+  "missing_input: context.funding null, regime.cell null; ETH calendar read, no event in 24h; news neutral"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1695.6 / TP 1624.27, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "breakout_2",
+   "account_class": "prop",
+   "read": "unknown",
+   "evidence": "apply paths close, move_tp, reduce, tighten, widen_sl (live_review_apply.py); positions read: 0 open"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "unknown",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1695.6 / TP 1624.27, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane)",
+ "session": "session_01AFoLuMpnYFy68cCyNrehAQ",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "field": "mechanics",
+   "reason": "venue_read_unreachable",
+   "count": 1,
+   "denominator": 4
+  }
+ ],
+ "packet_sha": "ef75881271576ed403fbe36ab5fa6352386948a96359e32a21bab361c231345c",
+ "forecast": {
+  "thesis": "The 20:00Z bounce to 1677.4 sits under the 1683.65/1686.8 swing highs with 4h in chop; the comparable-state cell says holds average -0.78R, so a retest of the 1695.6 stop is more likely than 1624. I exit at about -0.3R and keep the desk ETH short for the daily view.",
+  "direction": "against_trade",
+  "target_px": 1695.6029,
+  "p_target": 0.6,
+  "invalidation_px": 1655.01,
+  "horizon_bars": 12,
+  "timeframe": "1h",
+  "evidence": [
+   "priced_options.options: close -0.4621 vs hold -0.78 n=236",
+   "chart.swings: highs 1683.65/1686.8/1697.79, low 1655.01",
+   "chart.since_entry: 3 bars high 1678.96 low 1661.5",
+   "live_vs_backtest: BELOW_BACKTEST",
+   "context.previous_review: forecast revised"
+  ]
+ }
+}
