@@ -1,0 +1,552 @@
+{
+  "leg": "tlt_pullback_1d",
+  "label": "insufficient_discovery",
+  "grade": {
+    "verdict": "indeterminate",
+    "label": "insufficient_discovery",
+    "selected": null,
+    "selected_from": 2,
+    "discovery_grade": {
+      "verdict": "indeterminate",
+      "label": "underpowered",
+      "baseline": "A",
+      "candidates": {},
+      "delta_r_bar": 4.0,
+      "fold_majority": 3,
+      "n_floor": 39,
+      "control": null,
+      "why": "baseline n=19 < n_floor 39"
+    },
+    "plan": {
+      "boundary": "2024-11-16 09:36:00+00:00",
+      "share": 0.4,
+      "baseline_n_holdout": 11,
+      "grown": true,
+      "short_at_cap": true,
+      "discovery_fold_edges": [
+        "2021-11-15 00:00:00+00:00",
+        "2022-08-16 08:24:00+00:00",
+        "2023-05-17 16:48:00+00:00",
+        "2024-02-16 01:12:00+00:00",
+        "2024-11-16 09:36:00+00:00"
+      ],
+      "straddling_excluded": {
+        "A": 1,
+        "side_long": 0,
+        "side_short": 1
+      }
+    },
+    "holdout_min_trades": 25,
+    "discovery_n_floor": 39,
+    "evaluations_on_holdout": 0,
+    "holdout": null,
+    "holdout_baseline": null,
+    "why": "discovery: baseline n=19 < n_floor 39"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 31,
+      "net_r": 2.3758,
+      "net_r_fee_only": 2.8961,
+      "max_drawdown_r": 6.0182,
+      "by_outcome": {
+        "stop": 14,
+        "take_profit": 7,
+        "trail_stop": 9,
+        "timeout": 1
+      },
+      "mean_bars_held": 27.194,
+      "net_r_per_capital_day": 0.0028,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "trend_lookback": 40,
+        "pullback_lookback": 10,
+        "pullback_frac": 0.618,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0
+      },
+      "data_start": "2021-11-15 00:00:00+00:00",
+      "data_end": "2026-11-18 00:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-15 00:00:00+00:00",
+          "end": "2023-02-15 06:00:00+00:00",
+          "trades": 8,
+          "net_r": 2.0269
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-15 06:00:00+00:00",
+          "end": "2024-05-17 12:00:00+00:00",
+          "trades": 8,
+          "net_r": 2.4834
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-17 12:00:00+00:00",
+          "end": "2025-08-17 18:00:00+00:00",
+          "trades": 6,
+          "net_r": -0.1128
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-17 18:00:00+00:00",
+          "end": "2026-11-18 00:00:00+00:00",
+          "trades": 9,
+          "net_r": -2.0216
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "TLT",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5"
+      ]
+    },
+    "side_long": {
+      "reach_ge_6r": 0.0,
+      "n": 16,
+      "net_r": -6.6939,
+      "net_r_fee_only": -6.3863,
+      "max_drawdown_r": 7.023,
+      "by_outcome": {
+        "trail_stop": 6,
+        "stop": 8,
+        "take_profit": 1,
+        "timeout": 1
+      },
+      "mean_bars_held": 22.938,
+      "net_r_per_capital_day": -0.0182,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "trend_lookback": 40,
+        "pullback_lookback": 10,
+        "pullback_frac": 0.618,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0
+      },
+      "data_start": "2021-11-15 00:00:00+00:00",
+      "data_end": "2026-11-18 00:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-15 00:00:00+00:00",
+          "end": "2023-02-15 06:00:00+00:00",
+          "trades": 2,
+          "net_r": -1.8625
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-15 06:00:00+00:00",
+          "end": "2024-05-17 12:00:00+00:00",
+          "trades": 3,
+          "net_r": -3.0816
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-17 12:00:00+00:00",
+          "end": "2025-08-17 18:00:00+00:00",
+          "trades": 7,
+          "net_r": 0.2661
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-17 18:00:00+00:00",
+          "end": "2026-11-18 00:00:00+00:00",
+          "trades": 4,
+          "net_r": -2.0157
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "TLT",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/side_long__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/side_long__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5",
+        "--side-filter",
+        "long"
+      ]
+    },
+    "side_short": {
+      "reach_ge_6r": 0.0,
+      "n": 18,
+      "net_r": 10.4912,
+      "net_r_fee_only": 10.7635,
+      "max_drawdown_r": 3.0351,
+      "by_outcome": {
+        "stop": 6,
+        "take_profit": 6,
+        "trail_stop": 6
+      },
+      "mean_bars_held": 36.167,
+      "net_r_per_capital_day": 0.0161,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "trend_lookback": 40,
+        "pullback_lookback": 10,
+        "pullback_frac": 0.618,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.0
+      },
+      "data_start": "2021-11-15 00:00:00+00:00",
+      "data_end": "2026-11-18 00:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-15 00:00:00+00:00",
+          "end": "2023-02-15 06:00:00+00:00",
+          "trades": 6,
+          "net_r": 3.9906
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-15 06:00:00+00:00",
+          "end": "2024-05-17 12:00:00+00:00",
+          "trades": 6,
+          "net_r": 3.7929
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-17 12:00:00+00:00",
+          "end": "2025-08-17 18:00:00+00:00",
+          "trades": 2,
+          "net_r": -0.0231
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-17 18:00:00+00:00",
+          "end": "2026-11-18 00:00:00+00:00",
+          "trades": 4,
+          "net_r": 2.7308
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "TLT",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/side_short__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/side_short__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5",
+        "--side-filter",
+        "short"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "yahoo",
+      "ticker": "TLT",
+      "interval": "1d",
+      "resample": "1d"
+    },
+    "fold_edges": [
+      "2021-11-15 00:00:00+00:00",
+      "2023-02-15 06:00:00+00:00",
+      "2024-05-17 12:00:00+00:00",
+      "2025-08-17 18:00:00+00:00",
+      "2026-11-18 00:00:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "TLT",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/A__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [
+        "decision_bar"
+      ],
+      "routed_cfg_keys": []
+    },
+    "side_long": {
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "TLT",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/side_long__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/side_long__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5",
+        "--side-filter",
+        "long"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [
+        "--side-filter",
+        "long"
+      ],
+      "omitted_levers_per_builder": [
+        "decision_bar"
+      ],
+      "routed_cfg_keys": []
+    },
+    "side_short": {
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_pullback.py",
+        "--trend-lookback",
+        "40",
+        "--pullback-lookback",
+        "10",
+        "--pullback-frac",
+        "0.618",
+        "--data",
+        "<data>",
+        "--symbol",
+        "TLT",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/side_short__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261203-1e52-01/47158258044/arms/side_short__bt.json",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.5",
+        "--side-filter",
+        "short"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [
+        "--side-filter",
+        "short"
+      ],
+      "omitted_levers_per_builder": [
+        "decision_bar"
+      ],
+      "routed_cfg_keys": []
+    }
+  },
+  "holdout_confirmation": {
+    "verdict": "insufficient_discovery",
+    "research_unit": "RQ-20261203-1e52-01",
+    "decision_rule": {
+      "id": "RULE-RQ-20261203-1e52-01",
+      "registered_before_run": true
+    },
+    "selected_label": null,
+    "selected_config_fingerprint": null,
+    "selected_from": 2,
+    "evaluations_on_holdout": 0,
+    "discovery": {
+      "start": "2021-11-15 00:00:00+00:00",
+      "end": "2024-11-16 09:35:59+00:00"
+    },
+    "holdout": {
+      "start": "2024-11-16 09:36:00+00:00",
+      "end": "2026-11-18 00:00:00+00:00",
+      "share": 0.4,
+      "short_at_cap": true
+    },
+    "n_holdout": null,
+    "net_r_holdout": null,
+    "expectancy_r_holdout": null,
+    "cost_stack": {
+      "fees": 0.0,
+      "slippage": 5.0,
+      "funding": 0.0,
+      "unit": "bps_roundtrip (funding: bps per funding window)"
+    },
+    "source_run": null
+  },
+  "read_ledger": {
+    "subject": "tlt_pullback_1d",
+    "window": [
+      "2021-11-15",
+      "2026-11-18"
+    ],
+    "window_basis": "measurement.window.fold_edges",
+    "decisive": false,
+    "read_state": "measured",
+    "prior_reads": 6,
+    "prior_units": [
+      "RQ-20261101-78fc-15",
+      "RQ-20261106-015",
+      "RQ-20261126-067",
+      "RQ-20261126-068",
+      "RQ-20261126-173",
+      "RQ-20261128-e606-01"
+    ],
+    "bar": {
+      "n_tries": 7,
+      "alpha_one_sided": 0.00361,
+      "ci_level": 0.992779,
+      "ci_z": 2.6865,
+      "ci_lo_percentile": 0.361,
+      "point_t_min": 1.3868,
+      "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+    }
+  }
+}
