@@ -52,15 +52,15 @@
   },
   "population": {
    "by_outcome_kind": {
-    "not_computable": 233,
+    "not_computable": 235,
     "replayed": 26
    },
    "by_role_action": {
-    "entry_generation/no_trade": 227,
+    "entry_generation/no_trade": 229,
     "entry_generation/propose_entry": 32
    },
-   "n_decisions": 259,
-   "n_no_trade": 227,
+   "n_decisions": 261,
+   "n_no_trade": 229,
    "n_pre_cutoff_or_gate_ineligible": 3,
    "n_priced_gradeable": 26,
    "n_proposals": 32,
@@ -70,7 +70,7 @@
    "not_computable_reasons": {
     "forward candles missing past the horizon + 2 days": 3,
     "mechanics probe: excluded from edge replay": 3,
-    "no_trade/watch_note label is the best baseline bracket from the same packet (design \u00a7 8.1); priced by DESK-20 on the DESK-7 harness, not built yet": 227
+    "no_trade/watch_note label is the best baseline bracket from the same packet (design \u00a7 8.1); priced by DESK-20 on the DESK-7 harness, not built yet": 229
    }
   },
   "vs_random": {
@@ -87,7 +87,7 @@
    "worst": -3.3
   }
  },
- "generated_at": "2026-12-03T01:34:06Z",
+ "generated_at": "2026-12-03T03:16:27Z",
  "live_review_calibration": {
   "close/all": {
    "brier": 0.1655,
@@ -435,12 +435,12 @@
  "no_trade": {
   "abstain_value_all_overlapping": {
    "ci95": [
-    -1.2416,
-    -0.4248
+    -1.2193,
+    -0.4094
    ],
-   "hit_rate": 0.377,
-   "mean": -0.8332,
-   "n": 151,
+   "hit_rate": 0.379,
+   "mean": -0.8144,
+   "n": 153,
    "worst": -12.6677
   },
   "abstain_value_independent": {
@@ -453,7 +453,7 @@
    "n": 33,
    "worst": -4.2712
   },
-  "abstain_vs_random_mean": 0.1793,
+  "abstain_vs_random_mean": 0.1853,
   "awaiting_ready_at": [
    "2026-12-03T08:10:00+00:00",
    "2026-12-03T10:03:00+00:00",
@@ -462,17 +462,17 @@
   "could_not_look_reasons": {
    "0 of 1 symbols had 12 forward bars": 72
   },
-  "hindsight_best_cell_mean": 8.0372,
+  "hindsight_best_cell_mean": 7.9468,
   "horizon_bars": 12,
   "limits": "overlapping hourly windows (verdict uses the independent subset); cell-average baseline, not the best trade; hindsight_best_cell is an upper bound, never graded; abstain vs random is ~ the round-trip cost by symmetry (context only)",
   "n_awaiting": 3,
   "n_could_not_look": 72,
   "n_independent": 33,
   "n_independent_recorded": 36,
-  "n_priced": 152,
+  "n_priced": 154,
   "n_priced_without_listed_alternative": 1,
-  "n_recorded": 227,
-  "n_without_near_signals": 137,
+  "n_recorded": 229,
+  "n_without_near_signals": 139,
   "near_signal_mean_r_independent": {
    "ci95": [
     -0.7588,
@@ -512,13 +512,13 @@
    "eta_note": "already at n_needed",
    "n_graded": 33,
    "n_needed": 20,
-   "n_not_yet_graded": 194,
-   "n_priced_overlapping": 152,
-   "n_recorded": 227,
+   "n_not_yet_graded": 196,
+   "n_priced_overlapping": 154,
+   "n_recorded": 229,
    "not_yet_graded_breakdown": {
     "0 of 1 symbols had 12 forward bars": 72,
     "awaiting_horizon": 3,
-    "priced_but_overlapping_not_independent": 119
+    "priced_but_overlapping_not_independent": 121
    },
    "recorded_per_day_7d": 2.0,
    "role": "entry_generation",
@@ -532,7 +532,7 @@
    ],
    "class": "tighten_sl",
    "eta_earliest": "2026-11-21",
-   "eta_note": "-16 more call(s) at 1.276/day + 1.0d to price; earliest, assumes each prices",
+   "eta_note": "-16 more call(s) at 1.248/day + 1.0d to price; earliest, assumes each prices",
    "mean_delta_r": 0.4604,
    "n_applied": 0,
    "n_graded": 8,
@@ -548,7 +548,7 @@
     "replay_mismatch": 17,
     "trade_open": 2
    },
-   "recorded_per_day_7d": 1.276,
+   "recorded_per_day_7d": 1.248,
    "role": "in_trade (live review)",
    "state": "insufficient_n",
    "verdict": "HOLD_SCOPE (INDETERMINATE: n_packages=4 < 20; 8 priced calls)"
@@ -619,7 +619,7 @@
     "replay_mismatch": 17,
     "trade_open": 2
    },
-   "recorded_per_day_7d": 2.976,
+   "recorded_per_day_7d": 2.943,
    "role": "in_trade (live review)",
    "state": "graded",
    "verdict": "PROPOSE_WIDEN"
@@ -627,8 +627,8 @@
   {
    "ci95_delta_r": null,
    "class": "move_tp",
-   "eta_earliest": "2027-01-07",
-   "eta_note": "19 more call(s) at 0.557/day + 1.0d to price; earliest, assumes each prices",
+   "eta_earliest": "2027-01-08",
+   "eta_note": "19 more call(s) at 0.536/day + 1.0d to price; earliest, assumes each prices",
    "mean_delta_r": null,
    "n_applied": 0,
    "n_graded": 0,
@@ -644,7 +644,7 @@
     "replay_mismatch": 17,
     "trade_open": 2
    },
-   "recorded_per_day_7d": 0.557,
+   "recorded_per_day_7d": 0.536,
    "role": "in_trade (live review)",
    "state": "insufficient_n",
    "verdict": "HOLD_SCOPE (INDETERMINATE: n_packages=0 < 20)"
@@ -716,7 +716,7 @@
    "not_yet_graded_breakdown": {
     "trade_still_open_or_not_joined": 104
    },
-   "recorded_per_day_7d": 1.649,
+   "recorded_per_day_7d": 1.63,
    "role": "in_trade (live review)",
    "state": "graded",
    "verdict": null
