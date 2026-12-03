@@ -279,13 +279,15 @@ def freshness_line(f: Mapping[str, Any]) -> str:
 
 
 def _read_rows(db_path: str) -> List[Dict[str, Any]]:
+    """All columns (``SELECT *``): ``net_r_for_trade`` reads ``pnl_basis`` (a venue-NET ``pnl`` must not have its fees and funding subtracted a
+    second time) and ``_is_entry`` reads ``setup_type``; a fixed column list omitted both (2026-12-03: bybit_portfolio all-trade mean -0.409 vs -0.301
+    correct, 94 of 101 closes are venue_net). ``pnl_basis`` is a migrated column, so a fixed list would also crash on an unmigrated DB."""
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
         conn.row_factory = sqlite3.Row
         return [dict(r) for r in conn.execute(
             """
-            SELECT id, account_id, strategy_name, exit_reason, entry_price, stop_loss, position_size, pnl,
-                   fee_taker_usd, fee_maker_usd, funding_paid_usd, cost_source
+            SELECT *
               FROM trades
              WHERE is_backtest = 0 AND status = 'closed' AND strategy_name = ?
             """, (STRATEGY_NAME,)).fetchall()]

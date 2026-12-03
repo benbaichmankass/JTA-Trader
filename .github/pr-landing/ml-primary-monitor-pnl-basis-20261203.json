@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "why": "ML ENTRY live monitor (report-only) read a fixed column list that omitted pnl_basis and setup_type, so net_r_for_trade subtracted fees and funding a second time on venue-NET pnl rows (94 of 101 bybit_portfolio ml_entry closes): all-trade mean -0.409 vs -0.301 correct; and partial_close child rows were not dropped. Fix: SELECT * in _read_rows (also safe on a journal without the migrated pnl_basis column) plus two tests. No order is placed, moved or cancelled; no rule, threshold or flag definition changes; the monitor stays report-only.",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "src/** is a Tier-2 path; the manager merges on its own (operator-delegated) authority after reviewing the report-only read fix."
+}
