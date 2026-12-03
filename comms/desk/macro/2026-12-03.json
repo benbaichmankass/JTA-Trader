@@ -1,0 +1,360 @@
+{
+ "schema": "desk_macro_brief/1",
+ "brief_id": "DMB-20261203T1258Z",
+ "judged_at": "2026-12-03T12:58:38Z",
+ "info_cutoff_at": "2026-12-03T12:58:00Z",
+ "model": "opus-tier",
+ "skill_sha": "trading-desk-7b",
+ "supersedes": null,
+ "packet_path": "comms/desk/macro/packets/20261203T1253Z.json",
+ "packet_sha": "449fd22db5f4ae698809253020951c75d0447c9afeed89a47af91f120350183b",
+ "fetch_paths": [],
+ "analysis_paths": [
+  "comms/desk/macro/packets/analysis-20261203T125629Z.json",
+  "comms/desk/macro/packets/analysis-20261203T125816Z.json"
+ ],
+ "sources": [
+  {
+   "source_id": "S1",
+   "kind": "packet",
+   "ref": "comms/desk/macro/packets/20261203T1253Z.json",
+   "retrieved_at": "2026-12-03T12:53:00Z",
+   "content_sha256": "449fd22db5f4ae698809253020951c75d0447c9afeed89a47af91f120350183b",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S2",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261203T125629Z.json",
+   "retrieved_at": "2026-12-03T12:56:29Z",
+   "content_sha256": "aaf2b8166c688b26ab88494152f930810ad3bbe46401392a6565ba3742a4c0db",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S3",
+   "kind": "news_crypto_quantum_selloff",
+   "ref": "https://bitbo.io/news/bitcoin-sinks-nsa-quantum-warning",
+   "retrieved_at": "2026-12-03T12:55:00Z",
+   "content_sha256": "286b7ed3361d0fd163a7ff5cfe8592225980c274b7238bcd19bba5e5b03d1b71",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S4",
+   "kind": "market_data_okx",
+   "ref": "https://www.okx.com/api/v5/market/candles?instId=BTC-USDT-SWAP&bar=1H",
+   "retrieved_at": "2026-12-03T12:55:00Z",
+   "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S5",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261203T125816Z.json",
+   "retrieved_at": "2026-12-03T12:58:16Z",
+   "content_sha256": "8e7dd451050d5db100059f48a4b278255575637213bd3d2b42df8975be62d351",
+   "influence": "decisive"
+  }
+ ],
+ "regime": {
+  "call": "risk_off",
+  "axes": {
+   "growth": 0,
+   "inflation": 1,
+   "liquidity": -1,
+   "vol": 1
+  },
+  "confidence": 0.45,
+  "basis": "S3,S4: crypto crash on Dec 3: BTC -15% to ~51.2K (lowest since 2024), ETH ~1,505, more than $2B of mostly long liquidations, triggered by an NSA post-quantum-cryptography warning on top of ETF outflows. S1: US equities calm (SPY +2.8% over 5 days, near SMA20); bonds heavy (TLT -2.1% over 5 days) into a fully priced Dec 9 hike; gold and silver bounced +3% / +9% over 5 days inside a falling 20-day trend."
+ },
+ "tilts": [
+  {
+   "asset": "BTCUSDT",
+   "tilt": 1,
+   "horizon_days": 5,
+   "confidence": 0.25,
+   "source_ids": [
+    "S5",
+    "S4"
+   ],
+   "basis": "capitulation flush of about 3 ATR; same-geometry long on own history n=16, p_tp 0.625, +0.67R gross (conditional n=5, 0.40, +0.07R): a thin, small-n edge"
+  },
+  {
+   "asset": "TLT",
+   "tilt": -1,
+   "horizon_days": 5,
+   "confidence": 0.15,
+   "source_ids": [
+    "S2"
+   ],
+   "basis": "carry-over from Dec 2; conditional mean +0.02R gross: no trade"
+  }
+ ],
+ "calendar": [
+  {
+   "event_key": "US_ISM_SERVICES_2026-12-03",
+   "at": "2026-12-03T15:00:00Z",
+   "class": "scheduled.macro.pmi",
+   "source_ids": [
+    "S1"
+   ]
+  },
+  {
+   "event_key": "US_NFP_2026-12-04",
+   "at": "2026-12-04T13:30:00Z",
+   "class": "scheduled.macro.nfp",
+   "source_ids": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "event_key": "US_FOMC_2026-12-09",
+   "at": "2026-12-09T19:00:00Z",
+   "class": "scheduled.macro.rate_decision",
+   "source_ids": [
+    "S1"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "event_id": "EV-20261203-QUANTUM",
+   "published_at": "2026-12-03T09:00:00Z",
+   "class": "unscheduled.crypto.regulatory",
+   "source_ids": [
+    "S3",
+    "S4"
+   ],
+   "direction": -1,
+   "magnitude": "high",
+   "horizon_days": 5,
+   "confidence": 0.5,
+   "affected": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT"
+   ],
+   "summary": "The NSA urged national security systems to speed up their move to post-quantum cryptography, reviving fears that bitcoin's signatures are exposed. Dormant-wallet and whale selling followed, BTC fell about 15% to ~51K, and more than $1.4-2B of longs were liquidated (totals vary by source). Analysts watch 52K; a break targets 38K. The narrative is structural; the liquidation flush is mechanical and has historically mean-reverted."
+  }
+ ],
+ "forecasts": [
+  {
+   "forecast_id": "F-nfp",
+   "target": {
+    "kind": "release",
+    "key": "evt-nfp-2026-12-04-us",
+    "resolves_at": "2026-12-04T13:30:00Z",
+    "series": "PAYEMS",
+    "transform": "diff",
+    "period": "2026-11-01",
+    "naive_point": 165.0,
+    "unit": "thousands, m/m change"
+   },
+   "own_point": 138.718948,
+   "interval": {
+    "lo": -11.702296,
+    "hi": 289.140193,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED PAYEMS (diff), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261203T125629Z"
+   },
+   "consensus": 90.0,
+   "own_minus_consensus": 48.718948,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": 0.415089,
+   "consensus_note": "consensus from the packet calendar; not re-sourced in-run (Bigdata.com credits exhausted)"
+  },
+  {
+   "forecast_id": "F-BTC-long-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "BTCUSDT_long_50500",
+    "resolves_at": "2026-12-10T00:00:00Z"
+   },
+   "own_point": 0.5,
+   "interval": {
+    "lo": 0.3,
+    "hi": 0.68,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors), conditional shrunk toward unconditional",
+   "inputs": {
+    "analysis_ref": "DMA-20261203T125816Z",
+    "source_ids": [
+     "S5"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability; benchmark = own unconditional rate 0.625 (n=16); conditional 0.40 (n=5)"
+  }
+ ],
+ "informs": [
+  {
+   "leg": "trend_donchian_eth_4h",
+   "basis": "held real-money short is +2R in a liquidation flush; bounce risk is elevated (the desk's own long prior above). Bank: keep the stop ratcheted.",
+   "source_ids": [
+    "S2",
+    "S4"
+   ],
+   "action": "note",
+   "until": "2026-12-08T00:00:00Z"
+  },
+  {
+   "leg": "trend_donchian_xrp_4h",
+   "basis": "same as ETH: +2R short into a flush; keep the stop ratcheted.",
+   "source_ids": [
+    "S2",
+    "S4"
+   ],
+   "action": "note",
+   "until": "2026-12-08T00:00:00Z"
+  }
+ ],
+ "no_trade_reason": null,
+ "notes": {
+  "parts_not_measured": {
+   "prices": "partial: SIX has 17 closed daily bars (could_not_look); crypto daily bars are the Dec 2 close, so today's crash is not in the packet stats; live marks from OKX (S4)"
+  },
+  "data_gaps": [
+   "Bigdata.com credits exhausted on the first call; open-web search used instead (S3); ISM services consensus not sourced",
+   "S4 content_sha256 is a placeholder: a live API read, not a stored document"
+  ],
+  "candidates_rejected": "BTC short on a retest of 56K: n=312, p_tp 0.07, -0.51R (conditional -0.74R). ETH long: -0.14R uncond. ETH short at 1620: +0.05/+0.10R, thin and offset-confounded by today's move. GLD long: conditional n=22, +0.04R. IWM / QQQ / SPY longs: conditional mean negative. TLT short: conditional +0.02R. None listed.",
+  "approvals": "AUTO-RELEASE since 2026-12-03 08:26Z (MD-MACRO-BRIEF-ENTRY): trades on claude_desk_macro's symbol list go to real money without a per-trade approval; info ping per release."
+ },
+ "training": {
+  "train_eligible": true,
+  "gate_eligible": false,
+  "label_clean_from": "2026-06-30"
+ },
+ "trades": [
+  {
+   "proposal": {
+    "symbol": "BTCUSDT",
+    "venue_class": "perp",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 50500,
+     "good_till_bars": 2
+    },
+    "stop": {
+     "level": 47700,
+     "basis": "1.0 ATR below entry (daily ATR 2,785)"
+    },
+    "tp": {
+     "level": 55200,
+     "basis": "1.7 ATR above entry (9.3%, inside the 9.9% venue cap), under the broken 56-57K shelf",
+     "p_hit": 0.5
+    },
+    "expected_r_net": 0.2,
+    "thesis": "Liquidation-flush mean reversion. BTC fell about 3 ATR in a day (59K to ~51K) on the NSA post-quantum warning, with more than $1.4-2B of longs liquidated (S3). The same geometry on BTC's own daily history (limit about 3 ATR under the prior close, 1 ATR stop, 1.7 ATR TP, 5 bars) hit TP first 62.5% of the time, n=16, +0.67R gross; conditional on today's state n=5, 40%, +0.07R (S5). Shrunk to p 0.50 for small n; net of about 0.05R cost, about +0.2R. Against: the quantum narrative is structural, not mechanical; analysts cite 38K if 52K breaks; n is small. It partly hedges the desk's real-money ETH/XRP trend shorts, which bank their locked R if a bounce comes.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.5,
+   "catalyst": "unscheduled.regulatory.security: quantum-warning liquidation flush; NFP Dec 4 and FOMC Dec 9 next",
+   "invalidation": "daily close below 47,700, or a second leg of forced selling (new low under 48K with rising open interest)",
+   "forecast_ids": [
+    "F-BTC-long-ptp"
+   ],
+   "source_ids": [
+    "S3",
+    "S4",
+    "S5"
+   ],
+   "management": {
+    "design": "Long limit at 50,500, inside the day's flush range; stop 1 ATR lower at 47,700; TP 55,200 under the broken 56-57K shelf. A 5-day mean-reversion trade: most such trades either bounce within 2-3 sessions or stop.",
+    "expected_path": "Forced selling exhausts; BTC reclaims 53-54K within 1-3 sessions and tests 55K by day 5.",
+    "watch_for": [
+     {
+      "signal": "daily close below 47,700 (stop)",
+      "source_ids": [
+       "S4"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 47700
+      }
+     },
+     {
+      "signal": "daily high above 55,200 (TP)",
+      "source_ids": [
+       "S4"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 55200
+      }
+     },
+     {
+      "signal": "further quantum/security headlines or exchange outflows",
+      "source_ids": [
+       "S3"
+      ]
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-03T15:00:00Z ISM services",
+     "2026-12-04T13:30:00Z NFP",
+     "2026-12-09T19:00:00Z FOMC"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close above 54,000: move the stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 54000
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close below 49,000 after a fill",
+      "check": {
+       "kind": "close_below",
+       "level": 49000
+      }
+     }
+    ],
+    "do_not": [
+     "do not chase above 52,000 if the limit misses",
+     "do not add on a second leg down"
+    ],
+    "thesis_invalidated_by": "a further official security warning naming bitcoin, or a new low under 48K on rising open interest"
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "BTC above 47,700",
+      "source_ids": [
+       "S4"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 47700
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 1,
+     "hi": 5
+    }
+   }
+  }
+ ]
+}
