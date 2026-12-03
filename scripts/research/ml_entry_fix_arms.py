@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "side_tau_1p5", "side_tau_2", "combo_w49", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair", "resid_pair_q95"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "side_tau_1p5", "side_tau_2", "combo_w49", "combo_w49_btc", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair", "resid_pair_q95"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -147,6 +147,7 @@ RSZ_RULE = {"id": "RULE-ML-ENTRY-FIX-ARMS-20261124", "noninferiority_margin_r": 
             "max_dd_ratio": 0.85, "min_folds_sharpe_better": 5}
 #: W4 (programme node P2-PR1202-mlentry-W4, registered 2026-12-02 before any run): a LONG needs predicted net R > SIDE_TAU_K x TAU, shorts keep TAU.
 #: A muted long scores -inf so the symbol falls back to its short iff that clears TAU (as long_trend_gate). Rule = LEVER at +0.02, Bonferroni t over 2 arms.
+COMBO_ARMS = ("combo_w49", "combo_w49_btc")      # W2 and its W3-style variant (gate on BTC ret_168 instead of the symbol's own ret_72)
 SIDE_TAU_ARMS = {"side_tau_1p5": 1.5, "side_tau_2": 2.0}
 W_RULE = {"id": "RULE-RQ20261202-W4-SIDE-TAU", "min_n": 3000, "min_delta_r": 0.02, "min_t": 2.24, "min_folds_better": 6, "min_years_same_sign": 3,
           "fail_delta_r": 0.0068, "fail_k_se": 2.0}
@@ -159,6 +160,13 @@ W_RULE = {"id": "RULE-RQ20261202-W4-SIDE-TAU", "min_n": 3000, "min_delta_r": 0.0
 #: book, the gate-only and the rsw-only books are emitted under the same policy for the marginals.
 W2_RULE = {"id": "RULE-RQ20261202-W2-COMBO-W49", "min_n": 3000, "min_delta_r": 0.03, "min_t": 2.0, "min_folds_better": 6, "min_years_same_sign": 3,
            "fail_delta_r": 0.0068, "fail_k_se": 2.0}
+
+
+#: W2B (registered 2026-12-03 before any run, ML-PRIMARY, replacement path for the served ml-decision-entry-v1 after ENTRY_LIVE_NEGATIVE):
+#: combo_w49_btc = the W2 combo with the long mute keyed on BTC ret_168 > 0 (the W3 market-wide trend) instead of the symbol's own ret_72.
+#: Same bar as W2 but t >= 2.24 (Sidak k = 2 gate variants against the same base), thresholds fixed before the run.
+W2B_RULE = {"id": "RULE-RQ20261203-W2B-COMBO-BTC", "min_n": 3000, "min_delta_r": 0.03, "min_t": 2.24, "min_folds_better": 6, "min_years_same_sign": 3,
+            "fail_delta_r": 0.0068, "fail_k_se": 2.0}
 
 
 def w_verdict(diffs: dict, folds_better: int, years_same: int, rule: dict = W_RULE) -> tuple[str, str]:
@@ -1187,7 +1195,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
             filled = tk["arm"][tk["arm"].reason != -1]
             info |= {"fill_rate": fill, "filled_mean_net_r": float(filled.net_r.mean()) if len(filled) else None,
                      "filled_mean_cost_r": float(filled.cost_r.mean()) if len(filled) else None}
-        elif arm == "combo_w49":
+        elif arm in COMBO_ARMS:
             lab = [c for c in alt.columns if c.split("_")[0] in ("net", "gross", "cost", "reason", "bars")]
             tr_alt = train.assign(**{c: alt.loc[train.index, c] for c in lab})
             seq_alt = Seq(test, alt.loc[test.index])
@@ -1196,7 +1204,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
             wl, ws = fit_predict_w(tr_alt, test, w, n_jobs)
             pw, _ = regime_weights(tr_alt, a, placebo_seed=SEED + fi)
             ql, qs = fit_predict_w(tr_alt, test, pw, n_jobs)
-            mute = ~(test.ret_72.to_numpy() > 0)                      # the d3e1-01 gate: a long is muted unless ret_72 > 0; shorts unchanged
+            mute = ~((test.btc_ret168 if arm == "combo_w49_btc" else test.ret_72).to_numpy() > 0)   # d3e1-01 gate (own ret_72) or the W3 market gate (btc_ret168); a long is muted unless > 0; shorts unchanged
             gate = lambda pl_: np.where(mute, -np.inf, pl_)           # noqa: E731
             tk["uniform_xwide_h48"] = seq_alt.run(ul, us)             # marginal 0: the bracket/horizon change alone
             tk["rsw_only"] = seq_alt.run(wl, ws)                      # marginal 1: + regime weights
@@ -1285,11 +1293,12 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
     fb, yearly, ys = years_and_folds(cat, folds, "arm", ref)
     ctl_gates = arm not in ("sl_wide", "sl_wide_retrain", "sl_xwide_retrain", "sl_xwide_h48_retrain", "volsl_retrain", "lim_fallback", "h8_retrain")
     rule = MLP_RULE if arm in MLP_ARMS else (RESID_RULE if arm == "resid_pair" else RESID_RULE_D) if arm in RESID_ARMS else ABSTAIN_RULE if arm in ABSTAIN_ARMS else META_RULE if arm in META_ARMS + XS_ARMS else LEVER
-    if arm == "combo_w49":
+    if arm in COMBO_ARMS:
         diffs["marginals_vs_base"] = {k: M.arm_diff(cat[k], cat["base"]) for k in ("uniform_xwide_h48", "rsw_only", "gate_only")}
         diffs["arm_vs_uniform_xwide_h48"] = M.arm_diff(cat["arm"], cat["uniform_xwide_h48"])
-        ctl_gates, rule = False, W2_RULE
-        v, why = w_verdict(diffs, fb, ys, W2_RULE)
+        rule = W2B_RULE if arm == "combo_w49_btc" else W2_RULE
+        ctl_gates = False
+        v, why = w_verdict(diffs, fb, ys, rule)
     elif arm in SIDE_TAU_ARMS:
         ctl_gates, rule = False, W_RULE
         v, why = w_verdict(diffs, fb, ys)
@@ -1343,7 +1352,7 @@ def build(cache: Path, arm: str) -> tuple[pd.DataFrame, pd.DataFrame | None]:
         lim = lim_labels(cache, syms, tab, fallback=arm == "lim_fallback")
         ok = (fixed["net_long"].notna() & fixed["net_short"].notna() & lim["net_long"].notna() & lim["net_short"].notna()).to_numpy()
         return tab[ok], (fixed[ok], lim[ok])
-    if arm in ("rsw_xwide_h48", "combo_w49"):
+    if arm in ("rsw_xwide_h48",) + COMBO_ARMS:
         tab = pd.concat([tab.reset_index(drop=True), M.regime_columns(cache, syms, tab)[M.REGIME_FEATURES]], axis=1)
         tab = tab.dropna(subset=RSW_STATE).reset_index(drop=True)
     if arm in RESID_ARMS:
@@ -1351,11 +1360,11 @@ def build(cache: Path, arm: str) -> tuple[pd.DataFrame, pd.DataFrame | None]:
         alt = pair_labels(cache, [x for x in syms if x not in RESID_DROP], tab)
         ok = alt["net_long"].notna() & alt["net_short"].notna() & alt["resid_gross_long"].notna()
         return tab[ok.to_numpy()], alt[ok]
-    if arm in ("sl_wide", "sl_wide_retrain", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "combo_w49", "h8_retrain"):
+    if arm in ("sl_wide", "sl_wide_retrain", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "h8_retrain") + COMBO_ARMS:
         tab = tab.reset_index(drop=True)
-        sl_tp = ((SL_XWIDE, TP_XWIDE) if arm in ("sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "combo_w49")
+        sl_tp = ((SL_XWIDE, TP_XWIDE) if arm in ("sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48") + COMBO_ARMS
                  else (M.SL_ATR, M.TP_ATR) if arm == "h8_retrain" else (SL_WIDE, TP_WIDE))
-        hz = H48 if arm in ("sl_xwide_h48_retrain", "rsw_xwide_h48", "combo_w49") else H8 if arm == "h8_retrain" else None
+        hz = H48 if arm in ("sl_xwide_h48_retrain", "rsw_xwide_h48") + COMBO_ARMS else H8 if arm == "h8_retrain" else None
         alt = alt_labels(cache, syms, tab, *sl_tp, horizon=hz)
         ok = alt["net_long"].notna() & alt["net_short"].notna()
         tab, alt = tab[ok.to_numpy()], alt[ok]
