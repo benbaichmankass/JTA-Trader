@@ -166,4 +166,47 @@ jobs:
             Data-only; read by research-ops and the weekly planning pass.
           branch-prefix: automation/research-watchdog-ledger
 
+  # OPS-FLAGS ROLLOVER (2026-12-03): the standing ops-flags PR is the wake channel every poster comments on, and GitHub refuses new
+  # comments past 2,500 ("Commenting is disabled on issues with more than 2500 comments"); #17895 hit that and every wake went
+  # silent. This job warns at 2,000 and, at 2,300, creates the successor PR, retitles the old one and lands the one-line
+  # ops_flags.pr_number change. It only alerts and switches; it blocks nothing. Logic + tests: scripts/research/ops_flags_rollover.py.
+  # Normal runs end in seconds; only a switch run waits in commit-to-main verify-merged.
+  rollover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110   # commit-to-main verify-merged waits up to 80 min (tests/test_commit_to_main_callers.py)
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.BRANCH_PROTECTION_TOKEN }}
+      - run: pip install --quiet pyyaml
+      - name: Check the ops-flags comment count; switch when due
+        id: ro
+        env:
+          GH_TOKEN: ${{ secrets.BRANCH_PROTECTION_TOKEN }}
+        run: |
+          set -uo pipefail
+          python3 scripts/research/ops_flags_rollover.py --repo "$GITHUB_REPOSITORY" --date "$(date -u +%Y%m%d)" | tee /tmp/ro.json
+          rc=${PIPESTATUS[0]}
+          echo "changed=$(python3 -c 'import json;print(str(json.load(open("/tmp/ro.json"))["changed"]).lower())')" >> "$GITHUB_OUTPUT"
+          { echo '### ops-flags rollover'; echo '```'; cat /tmp/ro.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+      - name: Land the new ops_flags.pr_number
+        if: steps.ro.outputs.changed == 'true'
+        uses: ./.github/actions/commit-to-main
+        with:
+          verify-merged: "true"
+          token: ${{ secrets.BRANCH_PROTECTION_TOKEN }}
+          paths: scripts/research/research_watchdog.yaml
+          message: "chore(ops-flags): switch the standing PR (rollover, run ${{ github.run_id }})"
+          pr-title: "chore(ops-flags): switch the standing PR (auto)"
+          pr-body: >-
+            One-line ops_flags.pr_number change from scripts/research/ops_flags_rollover.py: the old standing PR neared GitHub's
+            2,500-comment limit. Config only; every poster reads this value.
+          branch-prefix: automation/ops-flags-rollover
+
 # no-durable-result: minutes-long artifact hand-off between two jobs of one run (watch -> land); the durable landing is the commit-to-main step above
