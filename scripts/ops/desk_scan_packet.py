@@ -80,6 +80,10 @@ SWING_BARS = 20
 # 1 bar of 1h = 60 min = the claude_desk hold cap (DESK-1H-HORIZON-MISMATCH): without it no 1h row prices a live hold
 DEFAULT_HORIZONS = (1, 4, 12, 48)
 DEFAULT_LOOKBACK = 3000       # bars of history behind the base rates
+# DESK-MULTI-TIMEFRAME-ROWS (merged-desk item 1): base-rate rows ALSO on 4h and 1d bars, so a hold of hours to ~5 days has
+# a row it can be priced on (cost falls from ~0.2 R at 1h to ~0.01-0.04 R). Horizons are in bars of THAT timeframe:
+# 4h x 3/6/12/30 = 12 h / 1 d / 2 d / 5 d; 1d x 1/2/5 = 1 / 2 / 5 days. Context, not a signal (d35c-01).
+EXTRA_TIMEFRAMES: Dict[str, Tuple[int, ...]] = {"4h": (3, 6, 12, 30), "1d": (1, 2, 5)}
 N_FLOOR = 100                 # stated on the packet; below it a row is thin, not hidden
 MASK_ANCHOR = datetime(2000, 1, 1, tzinfo=timezone.utc)
 SIDES = (("long", 1.0), ("short", -1.0))
@@ -402,7 +406,9 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
                       desk_book: Optional[List[dict]] = None, light: Optional[List[dict]] = None,
                       extras: Optional[Dict[str, dict]] = None, built_at: Optional[datetime] = None,
                       mode: str = "live", unread_why: Optional[Dict[str, str]] = None,
-                      near_signals_why: Optional[str] = None, near_signals_scope: Optional[dict] = None) -> dict:
+                      near_signals_why: Optional[str] = None, near_signals_scope: Optional[dict] = None,
+                      extra_candles: Optional[Dict[str, Dict[str, Optional[List[Bar]]]]] = None,
+                      extra_horizons: Optional[Dict[str, Sequence[int]]] = None) -> dict:
     """Pure: everything is injected. `candles[symbol]` = bars of `tf` (any extent; bars at or after the
     cutoff are dropped here) or None when the read failed. `system_book` / `near_signals` /
     `desk_book` / `light` = None means could-not-look, [] means read-and-empty. `near_signals` comes from
@@ -424,6 +430,22 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
         rows.append(universe_row(sym, u["venue"], u["classes"], tf, bars, cutoff, missing, **extras.get(sym, {})))
         if bars:
             hist += base_rates(sym, tf, bars, horizons, lookback)
+    extra_tfs: List[str] = []
+    for xtf, by_sym in (extra_candles or {}).items():
+        if xtf == tf or xtf not in TF_SECONDS:
+            continue
+        xh = (extra_horizons or EXTRA_TIMEFRAMES).get(xtf, ())
+        got = 0
+        for u in universe:
+            xraw = (by_sym or {}).get(u["symbol"])
+            xbars = closed_before(xraw, xtf, cutoff) if xraw else None
+            if xbars:
+                hist += base_rates(u["symbol"], xtf, xbars, xh, lookback)
+                got += 1
+            else:
+                _missing_block(missing, f"history.{xtf}.{u['symbol']}", f"no {xtf} candles for base rates")
+        if got:
+            extra_tfs.append(xtf)
     if light is None:
         _missing_block(missing, "universe.light_tier", "no venue-listing read: venue-listed symbols outside the pull lists are not shown")
     else:
@@ -451,7 +473,8 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
         db = {"read_state": "read", "items": desk_book}
     _missing_block(missing, "ml", "served heads are not read by the scan builder yet")
     hist_block = {"source": GENERATOR, "read_state": "read" if hist else "could_not_look",
-                  "population": (f"per symbol: up to {lookback} closed {tf} bars before info_cutoff_at; "
+                  "population": (f"per symbol: up to {lookback} closed {tf} bars before info_cutoff_at "
+                                 f"(timeframes {[tf] + extra_tfs}, each row names its own; the candle read returns <= 1000); "
                                  f"pairs whose forward close is also before the cutoff") if hist else None,
                   "n_floor": N_FLOOR, "net_of_full_cost_stack": True if hist else None,
                   "cost_policy": ("execution_costs.resolve_cost_policy(symbol) slippage+funding, "
@@ -610,6 +633,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--timeframe", default="1h")
     ap.add_argument("--horizons", default=",".join(map(str, DEFAULT_HORIZONS)))
+    ap.add_argument("--extra-timeframes", default=";".join(f"{k}:{','.join(map(str, v))}" for k, v in EXTRA_TIMEFRAMES.items()),
+                    help="extra base-rate timeframes as tf:h1,h2;tf:h1 (default 4h and 1d); 'none' disables")
     ap.add_argument("--lookback", type=int, default=DEFAULT_LOOKBACK)
     ap.add_argument("--candles-dir", type=Path)
     ap.add_argument("--as-of", help="historical mode (always masked): ISO cutoff")
@@ -645,6 +670,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         uni += requested_outside_pull_lists(uni, [x for x in a.symbols.split(",") if x])
     syms = [u["symbol"] for u in uni]
     candles = candles_from_dir(a.candles_dir, syms, tf) if a.candles_dir else candles_from_api(syms, tf)
+    xh = {} if a.extra_timeframes == "none" else {
+        k: tuple(int(x) for x in v.split(",") if x) for k, v in (it.split(":") for it in a.extra_timeframes.split(";") if it)}
+    xh = {k: v for k, v in xh.items() if k != tf}
+    xc_candles = {k: (candles_from_dir(a.candles_dir, syms, k) if a.candles_dir else candles_from_api(syms, k)) for k in xh}
     sb, ns, ns_why, sb_why, ns_scope = None, None, None, None, None
     if not historical and not a.no_system_book:
         try:
@@ -670,7 +699,8 @@ def main(argv: Optional[List[str]] = None) -> int:
               else {"system_book": sb_why} if sb_why else None)
     p = build_scan_packet(cutoff=cutoff, tf=tf, universe=uni, candles=candles, horizons=horizons,
                           lookback=a.lookback, system_book=sb, near_signals=ns, desk_book=db, unread_why=unread,
-                          near_signals_why=ns_why, near_signals_scope=ns_scope)
+                          near_signals_why=ns_why, near_signals_scope=ns_scope,
+                          extra_candles=xc_candles, extra_horizons=xh)
     if a.trigger_json:
         trig = json.loads(a.trigger_json)
         p["meta"]["trigger"] = trig
