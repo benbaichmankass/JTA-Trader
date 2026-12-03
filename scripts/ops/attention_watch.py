@@ -1325,7 +1325,17 @@ def run(dry_run: bool = False, digest_now: bool = False) -> int:
 # _cadence_gate. Reads the alert ledger (src/runtime/alerts_ledger.py) and posts ONE compact comment
 # (<= ALERT_COMMENT_MAX chars) per burst on the ops-flags PR the manager subscribes to. It then compacts old,
 # oversized LTR wake comments. Never a gate: every failure is a receipt state and the digest still runs.
-ALERT_PR = 17895
+WATCHDOG_CFG = REPO_ROOT / "scripts" / "research" / "research_watchdog.yaml"
+
+
+def _alert_pr() -> int:
+    """The ops-flags PR number, read from its ONE recorded place at call time (research_watchdog.yaml
+    ``ops_flags.pr_number``), never copied here: #17895 hit GitHub's 2500-comment cap on 2026-12-03 and every poster that held a
+    literal went blind. A replacement PR is a one-line change in that file."""
+    import yaml
+    return int(((yaml.safe_load(WATCHDOG_CFG.read_text()) or {}).get("ops_flags") or {})["pr_number"])
+
+
 ALERT_COMMENT_MAX = 1500
 ALERT_KIND_COOLDOWN_MIN = 30     # at most one comment per kind per 30 min (a held kind keeps its rows and rides the next one)
 ALERT_FIRST_LOOKBACK_MIN = 15    # first run ever: look back this far, never replay the ledger's whole history
@@ -1442,7 +1452,7 @@ def compact_ltr_comments(auth: str, http: Any, api: str, now: datetime) -> dict:
     """PATCH old oversized LTR wake comments to the compact form (bounded per pass). Never raises."""
     out = {"scanned": 0, "compacted": 0, "failed": 0}
     since = _iso(now - timedelta(days=3))
-    code, data = http("GET", f"{api}/repos/{RAW_REPO}/issues/{ALERT_PR}/comments?per_page=100&since={since}", None, auth)
+    code, data = http("GET", f"{api}/repos/{RAW_REPO}/issues/{_alert_pr()}/comments?per_page=100&since={since}", None, auth)
     if code != 200 or not isinstance(data, list):
         return {**out, "read_state": "could_not_look", "http_code": code}
     for c in data:
@@ -1496,7 +1506,7 @@ def alert_watch(now: datetime | None = None, *, dry_run: bool = False, rows_over
                 elif not auth:
                     rec.update(state="no_credential", reason="no GitHub extraheader on this host — comment not posted; rows stay pending")
                 else:
-                    code, _ = http("POST", f"{api}/repos/{RAW_REPO}/issues/{ALERT_PR}/comments",
+                    code, _ = http("POST", f"{api}/repos/{RAW_REPO}/issues/{_alert_pr()}/comments",
                                    json.dumps({"body": body}).encode(), auth)
                     if code == 201:
                         _write_json(ALERT_STATE, new_state)    # cursor advances ONLY after a confirmed post
