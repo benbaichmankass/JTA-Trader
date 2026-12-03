@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "DESK-AREA-COMMODITIES-BUILD-FAILING real root cause (manager 12-03b, DESK-OPS read OPS-20261203T153819Z). scripts/ops/desk_build_job.py main() refused any job id that is not alphanumeric after stripping '-', so every area build (job ids containing '_': commodities_energy, us_etf, macro_followthrough) exited 2 in under 1 s with a usage line and wrote no result.json; the trigger thread then timed out and labelled the build interrupted. Now the id must fullmatch [A-Za-z0-9_-]+ (still no path separator, dot or space). Read-path build runner only, no order path, no gate. RuntimeMaxSec being ignored on the Type=oneshot unit is recorded on the row, not changed here.",
+  "why": "MEASURED: systemd shows every ict-desk-build@ area instance exit 2 INVALIDARGUMENT in under 1 s since at least 15:05Z (DESK-OPS exec read); tests/test_desk_build_job_id.py (2) pass: area-style ids valid, '../x' 'a/b' 'a.b' rejected, and main() runs an underscore job and writes result.json. ruff F/E9 clean."
+}
