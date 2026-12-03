@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "VM-OVERLAY-RESET-WINDOW (manager 12-03a). Tier 2: scripts/deploy_pull_restart.sh (live deploy path) + src/config/config_overlay.py. The reset runs against a synthetic commit = origin/main minus the overlaid paths, after those paths are dropped from the INDEX only (prepared merges written atomically first), so `git reset --hard` never touches them; `reset --mixed origin/main` then restores HEAD + index. skip-worktree was tried first and fails under sparse checkout (git clears it). Best effort: no commit or any failure = today's plain reset. Held for the manager's merge.",
+  "why": "Measured 12-03 10:20:05Z-10:25:35Z: 5.5 min with every overlay value at main's. tests/test_config_overlay_reset_window.py (5, incl. sparse-checkout with the real deploy/vm-sparse-checkout patterns, and the real shell block run end to end with no git identity) pass; tests/test_vm_sparse_checkout.py and test_deploy_pull_restart_runtime_gate.py pass (92 total)."
+}
