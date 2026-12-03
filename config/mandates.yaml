@@ -149,6 +149,7 @@ mandates:
     fires_when:
       - a NEW trade of a head macro brief, first seen within MACRO_STALE_S of its judged_at (a stale trade is refused)
       - the trade carries BOTH brackets (desk_intake.brackets_problem is None)
+      - its expected_r_net (the brief's expected R after the full cost stack) is a finite number > 0 (operator 2026-12-03 ~13:23Z, threshold answer "Positive EV net of costs", row MACRO-RELEASE-EV-THRESHOLD); anything else is logged not_released with the reason, kept for grading, never placed; a missing value never releases
       - its symbol is on claude_desk_macro's config/strategies.yaml symbol list
       - the leg holds no open package on the symbol and no earlier release on it is pending in its entry window (MACRO-ONE-POSITION-PER-SYMBOL); an unreadable journal releases nothing that pass
       - of several trades on one symbol waiting at once, only the best by the brief's own ranking (judge_prior, then expected_r_net) is released; the others are logged not_released with the reason

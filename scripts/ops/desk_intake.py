@@ -651,13 +651,37 @@ def symbol_occupancy(packages: Optional[Dict[str, List[Dict[str, Any]]]], releas
     return occ
 
 
+#: MACRO-RELEASE-EV-THRESHOLD (operator 2026-12-03 ~13:23Z, popups, verbatim: "Okay, so I should change the structure here that it's not a
+#: limited number? It's just a confidence score threshold that the macro desk gives us", threshold answer "Positive EV net of costs
+#: (Recommended)"). The brief lists EVERY idea it scores (no fixed count); the auto-release sends to real money ONLY a trade whose
+#: ``proposal.expected_r_net`` (the expected R after the full cost stack the brief already computes) is > 0. A value that is
+#: missing, not a finite number or <= 0 is ``not_released`` with the reason, kept for grading and never placed; a missing value
+#: never releases. An operator's own Approve still wins (their answer, not the mandate's). One bad entry never stops the others.
+EV_RELEASE_FLOOR = 0.0
+
+
+def ev_release_check(brief: Dict[str, Any], i: int) -> Tuple[bool, str]:
+    """(releasable, reason) for trade ``i`` of ``brief`` under the EV threshold. Pure; unreadable = not releasable."""
+    try:
+        t = (brief.get("trades") or [])[i]
+        er = _num(((t.get("proposal") if isinstance(t, dict) else None) or {}).get("expected_r_net"))
+    except (AttributeError, IndexError, TypeError):
+        er = None
+    if er is None:
+        return False, "ev_threshold: expected_r_net missing or not a finite number (a missing value never releases)"
+    if er <= EV_RELEASE_FLOOR:
+        return False, f"ev_threshold: expected_r_net {er} <= {EV_RELEASE_FLOOR} net of the full cost stack"
+    return True, ""
+
+
 def auto_release_plan(held: Dict[str, Any], by_id: Dict[str, Tuple[Dict[str, Any], int]],
                       approvals: Dict[Tuple[str, str], Dict[str, Any]], symbols: Optional[List[str]], now: datetime,
                       occupancy: Optional[Dict[str, str]]) -> Dict[str, Tuple[str, str]]:
     """hold key -> (``release`` | ``not_released`` | ``wait``, detail) for every hold the mandate may release: no
-    operator answer, brief still on disk, symbol on the leg list, both brackets, entry window open. Per symbol only the
-    best-ranked hold may release; a held symbol releases nothing; an unreadable journal waits. Pure."""
+    operator answer, brief still on disk, symbol on the leg list, both brackets, entry window open, and
+    ``expected_r_net`` > 0 (ev_release_check; any other is ``not_released``). Per symbol only the best-ranked hold may release; a held symbol releases nothing; an unreadable journal waits. Pure."""
     cands: Dict[str, List[Tuple[Tuple[float, float], str]]] = {}
+    out_ev: Dict[str, Tuple[str, str]] = {}
     for key in sorted(held):
         did, attempt = split_hold_key(key)
         bt = by_id.get(did)
@@ -672,8 +696,12 @@ def auto_release_plan(held: Dict[str, Any], by_id: Dict[str, Tuple[Dict[str, Any
         exp = _ts(held[key].get("expires_at"))
         if symbols is None or sym not in symbols or brackets_problem(prop) or (exp is not None and now >= exp):
             continue                                  # the normal path drops / expires it
+        ev_ok, ev_why = ev_release_check(b, i)
+        if not ev_ok:
+            out_ev[key] = ("not_released", ev_why)    # recorded and kept for grading; never placed, never competes
+            continue
         cands.setdefault(cd_leg.norm_symbol(sym), []).append((_rank(b, i), key))
-    out: Dict[str, Tuple[str, str]] = {}
+    out: Dict[str, Tuple[str, str]] = dict(out_ev)
     for sym, lst in cands.items():
         lst.sort(key=lambda x: (-x[0][0], -x[0][1], x[1]))
         best_rank, best = lst[0]

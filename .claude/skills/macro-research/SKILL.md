@@ -144,6 +144,7 @@ Mirror the existing producers; don't invent a new shape.
    shape, then one mapper produces the store schema (e.g. `econ_calendar_data.
    to_event_rows` maps FXStreet/FMP/Bigdata captures alike into `macro_events`
    PIT rows).
+   Consensus fallback (operator 2026-12-03): when Bigdata.com is unavailable or out of credits the consensus is sourced from free official/public calendars, then open web search, never from a top-up; the point-in-time rule is unchanged (source URL + `retrieved_at` <= the release, a later value is not a consensus). Chain: `docs/research/desk-macro-samples/ROUTINE-PROMPT-1300Z.md` step 4.
 2. **Point-in-time store.** Append-only JSONL under `comms/macro/` (e.g.
    `econ_calendar_snapshots.jsonl`, `valuation_snapshots.jsonl`,
    `cot_snapshots.jsonl`), every row `observed_at`-stamped. A full-regen from
