@@ -916,6 +916,8 @@ to executed is still Tier-3 / mandate work on a committed evidence record. This 
 the graduation rule; it does not license an action class. The live in-trade procedure is `.claude/skills/live-trade-review/SKILL.md`,
 and exit design is `.claude/skills/exit-refinement/SKILL.md`.
 
+**No tighten floor (operator 2026-12-03 ~10:12Z, verbatim: *"there definitely shouldn't be any restrictions on how much tightening a review lane can do if it thinks that that's the right call to make. Ultimately, once we're in a trade, what mostly matters is making sure we're not losing money"* and *"I'm always more in favor of banking."*).** The live-review `min_buffer_atr` noise floor (a review stop sat at least 1 x ATR beyond the mark) is OFF: the VM config overlay holds `1e-06`, and `min_buffer_atr: 0` now reads as "no floor" in code (`live_review_intent.min_buffer_atr_from`; it used to read as the 1.0 default; row `LTR-MIN-BUFFER-ZERO-MEANS-NONE`). Tighten-only, both brackets always, and an account's own `risk.live_review_min_buffer_atr` still apply. Gates this adds or changes: none (one removed).
+
 ## Prop ticket flow — one state machine per executor type (operator directive 2026-10-07, binding)
 
 The operator's words (2026-10-07, verbatim):
