@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "MACRO-RELEASE-EV-THRESHOLD (manager 12-03a; operator ~13:23Z popups: 'it's not a limited number ... just a confidence score threshold that the macro desk gives us', threshold 'Positive EV net of costs'). Tier 2 because it changes WHAT reaches real money: desk_intake.auto_release_plan sends to the real-money leg ONLY a trade whose proposal.expected_r_net is a finite number > 0; <= 0 / missing / unparseable is logged not_released with the reason (kept for grading, never placed; one bad entry never stops the others). The mandate MD-MACRO-BRIEF-ENTRY fires_when text, the 13:00Z routine prompt and the desk_macro_decisions plan + email template are updated to match. One release filter, operator-requested; no halting. Held for the manager's merge.",
+  "why": "The release filter is requested by the operator in chat; it can only REMOVE releases (it never adds one). Tests: tests/test_macro_release_ev.py (new, 14) + tests/test_desk_intake_macro.py + the desk_macro_decisions self-test; 319 desk/mandate tests pass. mandates.yaml: fires_when text only, no grant, id or field change."
+}

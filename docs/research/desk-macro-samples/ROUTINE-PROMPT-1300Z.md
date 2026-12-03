@@ -31,10 +31,13 @@ built here."
    has the data to support it"). For any symbol outside the panel you want to propose, run
    python3 scripts/ops/desk_macro_packet.py fetch --packet <packet> SYM [SYM ...] and list the file in fetch_paths. The writer
    refuses a symbol with no measured bars or no tradability answer for its venue_class.
-5. Draft trades, always: rank candidates across every symbol you hold data for by expected net R, using the packet's ATR levels and the
-   searched catalysts. List the best 3-5, each with entry/stop/TP (a real predictive TP inside the venue cap, no size),
-   tp.p_hit, judge_prior, catalyst, invalidation and cited sources. On a thesis-free day, still list them; a low judge_prior is
-   the honest record. The writer refuses trades == [] unless the packet's prices part is could_not_look.
+5. Score EVERY candidate, with NO fixed count (operator 2026-12-03 ~13:23Z: "it's not a limited number ... just a confidence score
+   threshold that the macro desk gives us"; threshold "Positive EV net of costs"): score every symbol you hold data for by expected
+   net R, using the packet's ATR levels and the searched catalysts, and list EVERY idea you scored, each with entry/stop/TP (a real
+   predictive TP inside the venue cap, no size), tp.p_hit, proposal.expected_r_net (the expected R AFTER the full cost stack),
+   judge_prior, catalyst, invalidation and cited sources. RELEASE RULE: a trade goes to real money only if expected_r_net > 0;
+   one that is <= 0 or missing is recorded as not_released and kept for grading, never placed, so list it honestly rather than
+   dropping it. On a thesis-free day, still list what you scored; a low judge_prior is the honest record. The writer refuses trades == [] unless the packet's prices part is could_not_look.
    Every trade carries a `management` block for the live-trade-review sessions (operator 2026-11-26): design, expected_path,
    watch_for[] ({signal, source_ids, check?}), catalyst_timing[], tighten_if[], exit_early_if[], do_not[],
    thesis_invalidated_by. Give an item a machine check {kind: close_above|close_below|high_above|low_below, level} wherever

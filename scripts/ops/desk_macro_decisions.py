@@ -164,6 +164,12 @@ def competition_groups(trades: list[dict]) -> list[list[int]]:
     return sorted([g for g in groups.values() if len(g) >= 2])
 
 
+def _ev_ok(t: dict) -> bool:
+    """The release's EV threshold (MACRO-RELEASE-EV-THRESHOLD, operator 2026-12-03): expected_r_net must be a finite number > 0."""
+    er = (t.get("proposal") or {}).get("expected_r_net") if isinstance(t, dict) else None
+    return isinstance(er, (int, float)) and not isinstance(er, bool) and er == er and er not in (float("inf"), float("-inf")) and er > 0
+
+
 def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols: set | None = None,
          rm_symbols: set | None = None) -> dict:
     cal = cal if cal is not None else calibration()
@@ -179,6 +185,8 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
     best_on: dict = {}
     for i in elig:
         t = trades[i]
+        if not _ev_ok(t):
+            continue                      # an EV <= 0 / missing trade is not_released and never competes (MACRO-RELEASE-EV-THRESHOLD)
         r = (t.get("judge_prior") if t.get("judge_prior") is not None else float("-inf"),
              (t.get("proposal") or {}).get("expected_r_net") if (t.get("proposal") or {}).get("expected_r_net") is not None
              else float("-inf"))
@@ -211,11 +219,15 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
         if sym not in rm_symbols:
             rm = {"decision": "paper_only", "why": reasons,
                   "execution": "on the operator's approve: desk_intake queues it for claude_desk_macro"}
+        elif granted and not _ev_ok(t):
+            rm = {"decision": "not_released",
+                  "why": [f"ev_threshold: expected_r_net {er} is missing, not a number or <= 0 net of costs: recorded for grading, never placed"],
+                  "execution": "none: desk_intake logs it not_released (an operator Approve would still release it)"}
         elif granted:
             lost = best_on.get(sym, (None, i))[1] != i
             rm = {"decision": "not_released" if lost else "auto",
                   "why": [f"a better-ranked trade on {sym} ({tid(best_on[sym][1])}) is released instead"] if lost
-                  else [f"{MANDATE_ID} granted 2026-12-03: released without a per-trade approval"],
+                  else [f"{MANDATE_ID} granted 2026-12-03: released without a per-trade approval (expected_r_net {er} > 0)"],
                   "execution": "automatic: desk_intake releases it to claude_desk_macro (one info ping); one position per "
                                "symbol and each account's RiskManager still apply"}
         else:
@@ -291,10 +303,14 @@ def email(b: dict, pl: dict, brief_path: str, decisions_url: str | None = None) 
     cal = pl["calibration"]
     L += ["", "WHY THESE ROUTES", "",
           "- Paper (demo floor): every routable trade goes automatically through the existing desk path. No answer needed.",
-          (f"- Real money: the route is live ({REAL_MONEY_LEG} on bybit_2 / alpaca_live, per-trade operator approval). Approving a "
-           "trade queues it for execution; rejecting drops it. Trades marked paper_only are not on the real-money symbol list and "
-           f"get no question. Auto-approval ({MANDATE_ID}) is {'granted' if pl['mandate']['granted'] else 'not granted'}, so every "
-           "eligible trade waits for your answer. For information, not a blocker: the desk's record is "
+          (f"- Real money: the route is live ({REAL_MONEY_LEG} on bybit_2 / alpaca_live). "
+           + ((f"Auto-release ({MANDATE_ID}) is granted: no per-trade approval is asked. Every idea the brief scores is listed; a trade is "
+               "released to real money only if its expected R net of costs (expected_r_net) is above 0, and the best one per symbol; "
+               "the rest are recorded as not_released with the reason and kept for grading. ")
+              if pl['mandate']['granted'] else
+              (f"Auto-release ({MANDATE_ID}) is not granted, so every eligible trade waits for your answer: approving a trade queues it "
+               "for execution; rejecting drops it. ")) +
+           "Trades marked paper_only are not on the real-money symbol list and get no question. For information, not a blocker: the desk's record is "
            f"{'calibrated' if cal.get('calibrated') else 'not calibrated yet: ' + str(cal.get('reason'))}."), "",
           f"Full brief: {link}", "Data gaps and notes are in the brief's notes field."]
     return {"subject": subj, "body": "\n".join(L) + "\n", "questions": qs}
