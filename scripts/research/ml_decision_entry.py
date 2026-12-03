@@ -2185,9 +2185,101 @@ def live_gap_cmd(args) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ live-gap-regime (ML-ENTRY-WIN-W49 root-cause test, 2026-12-03)
+#: REGISTERED 2026-12-03 BEFORE ANY RUN (ML-PRIMARY; manager 12-03a approved the holdout read, operator 10:27Z: fix the regime
+#: classification at the root). Question: do the FROZEN served v1's LONGS lose in a slow-bear BTC regime and not outside it, on data
+#: AFTER its training cut and BEFORE the live window (so disjoint from the population that raised ENTRY_LIVE_NEGATIVE)?
+#: bear = btc_ret720 < 0 AND btc_dist_sma1200 < 0 at the decision bar (point-in-time; same two features as the rsw regime state).
+#: PASS ("a slow-regime state is the root lever"): n_long_bear >= 1500 AND n_long_nonbear >= 1500 AND mean_long_bear + 2 se_wk < 0 AND
+#:   gap = mean_long_nonbear - mean_long_bear >= +0.15 R AND gap / se_gap >= 2.0.
+#: FAIL ("killed: the slow regime is not what separates v1's bad longs"): both n floors met AND (gap + 2 se_gap < +0.05 OR mean_long_bear >= 0).
+#: INDETERMINATE otherwise. se_wk = week-clustered; se_gap = sqrt(se_bear^2 + se_nonbear^2) (cells independent: conservative-ish).
+#: Reported, never gating: shorts by cell, all-side cells, per-year gap. The live window (>= 2026-11-09) is NEVER inside this read.
+REGIME_GAP_RULE = {"id": "RULE-RQ20261203-LIVEGAP-REGIME-V1", "min_cell_n": 1500, "pass_gap_r": 0.15, "pass_t": 2.0, "fail_gap_r": 0.05, "fail_k_se": 2.0}
+
+
+def _wk_se(r: np.ndarray, wk: np.ndarray) -> float | None:
+    n = len(r)
+    if n < 2:
+        return None
+    d = r - r.mean()
+    g = pd.Series(d).groupby(wk).sum()
+    return float(np.sqrt((g ** 2).sum()) / n)
+
+
+def regime_gap_verdict(bear: dict, nonbear: dict, rule: dict = REGIME_GAP_RULE) -> tuple[str, str, dict]:
+    """``bear`` / ``nonbear``: {"n", "mean", "se_wk"} for the LONG decisions in each slow-regime cell."""
+    if min(bear.get("n", 0), nonbear.get("n", 0)) < rule["min_cell_n"] or bear.get("se_wk") is None or nonbear.get("se_wk") is None:
+        return "indeterminate", f"a long cell has n < {rule['min_cell_n']} (bear {bear.get('n')}, nonbear {nonbear.get('n')})", {}
+    gap = nonbear["mean"] - bear["mean"]
+    se_gap = float(np.hypot(bear["se_wk"], nonbear["se_wk"]))
+    t = gap / se_gap if se_gap > 0 else None
+    st = {"gap": gap, "se_gap": se_gap, "t": t}
+    if (bear["mean"] + 2 * bear["se_wk"] < 0 and gap >= rule["pass_gap_r"] and t is not None and t >= rule["pass_t"]):
+        return "pass", f"bear long {bear['mean']:+.4f} (n {bear['n']}), non-bear long {nonbear['mean']:+.4f}; gap {gap:+.4f} t {t:.2f}", st
+    if gap + rule["fail_k_se"] * se_gap < rule["fail_gap_r"] or bear["mean"] >= 0:
+        return "fail", f"gap {gap:+.4f} se {se_gap:.4f}; bear long mean {bear['mean']:+.4f}", st
+    return "indeterminate", f"gap {gap:+.4f} t {t if t is None else round(t, 2)}; bear long mean {bear['mean']:+.4f}", st
+
+
+def live_gap_regime_cmd(args) -> int:
+    """The registered REGIME_GAP_RULE read of the frozen served v1 on ``--fwd-start..--fwd-end`` (post-cut, before the live window).
+    The holdout read is claimed BEFORE any outcome is touched (holdout_lock deflation applies)."""
+    from datetime import date
+
+    import holdout_lock
+    import ml_entry_retrain as R
+    cache, out = Path(args.cache), Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    if pd.Timestamp(args.fwd_end) >= pd.Timestamp("2026-11-09"):
+        raise SystemExit("live-gap-regime: --fwd-end must be < 2026-11-09 (the live window is never inside this read)")
+    meta, models = _frozen_models(Path(args.served))
+    feats = meta["features"]
+    feats = feats if isinstance(feats, list) else json.loads(feats.replace("'", '"'))
+    tau = float(meta["tau"])
+    claim = holdout_lock.claim_read(args.model_id, args.fwd_start, args.fwd_end, args.unit or "live-gap-regime", args.reader,
+                                    Path(args.ledger) if args.ledger else holdout_lock.LEDGER,
+                                    train_end=str(pd.Timestamp(meta["train_end_exclusive"]).date()))
+    if args.fetch:
+        R.fetch_through(cache, universe(), R.plan(date.fromisoformat(args.run_date)))
+    syms = universe()
+    tab = build_table(cache, syms).reset_index(drop=True)
+    tab = pd.concat([tab, regime_columns(cache, syms, tab)[REGIME_FEATURES]], axis=1)
+    a, b = pd.Timestamp(args.fwd_start, tz="UTC"), pd.Timestamp(args.fwd_end, tz="UTC") + pd.Timedelta(days=1)
+    win = tab[(tab.ts >= a) & (tab.ts < b)].reset_index(drop=True)
+    pl, ps = models["long"].predict(win[feats]), models["short"].predict(win[feats])
+    taken = policy(win, pl, ps, tau)
+    st = win.drop_duplicates("ts").set_index("ts")[["btc_ret720", "btc_dist_sma1200"]]
+    s = st.reindex(pd.to_datetime(taken.ts, utc=True))
+    bear = ((s.btc_ret720.to_numpy() < 0) & (s.btc_dist_sma1200.to_numpy() < 0))
+    ok = s.btc_ret720.notna().to_numpy() & s.btc_dist_sma1200.notna().to_numpy()
+    taken = taken.assign(cell=np.where(bear, "bear", "nonbear"), wk=pd.to_datetime(taken.ts, utc=True).dt.strftime("%G-W%V"),
+                         yr=pd.to_datetime(taken.ts, utc=True).dt.year)[ok]
+
+    def cell(df):
+        r = df.net_r.to_numpy()
+        return {"n": int(len(r)), "mean": float(r.mean()) if len(r) else None, "se_wk": _wk_se(r, df.wk.to_numpy())}
+    cells = {sd: {c: cell(taken[(taken.side == sd) & (taken.cell == c)]) for c in ("bear", "nonbear")} for sd in ("long", "short")}
+    v, why, stats = regime_gap_verdict(cells["long"]["bear"], cells["long"]["nonbear"])
+    per_year = {str(y): {c: cell(taken[(taken.side == "long") & (taken.cell == c) & (taken.yr == y)]) for c in ("bear", "nonbear")}
+                for y in sorted(taken.yr.unique())}
+    meas = {"schema": "ml_decision_entry_live_gap_regime/1", "served": str(args.served), "model_id": meta.get("model_id"), "tau": tau,
+            "window": [args.fwd_start, args.fwd_end], "rule": REGIME_GAP_RULE, "holdout_claim": claim, "cells": cells, "gap_stats": stats,
+            "per_year_long": per_year, "rows_without_regime_state": int((~ok).sum()), "all": summarize(taken),
+            "git_sha": _git_sha(), "elapsed_s": round(time.time() - t0)}
+    (out / "summary.json").write_text(json.dumps(meas, indent=1, default=str) + "\n")
+    vj = {"verdict": v, "read_state": "measured", "n": int(len(taken)), "measurement": meas,
+          "note": f"{why}; decision_rule {REGIME_GAP_RULE['id']}",
+          "population": f"served {meta.get('model_id')} (tau {tau}) taken decisions {args.fwd_start}..{args.fwd_end}, 60-perp universe, BTC slow-regime cells"}
+    (out / "verdict.json").write_text(json.dumps(vj, indent=1, default=str) + "\n")
+    print(vj["note"], flush=True)
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", nargs="?", default="run", choices=["run", "universe-arms", "traded-subset", "universe-costed", "side-by-fold", "lever-arms", "live-gap"])
+    ap.add_argument("cmd", nargs="?", default="run", choices=["run", "universe-arms", "traded-subset", "universe-costed", "side-by-fold", "lever-arms", "live-gap", "live-gap-regime"])
     ap.add_argument("--cache", default="/tmp/ml_decision_klines")
     ap.add_argument("--out", default="/tmp/ml_decision_entry_out")
     ap.add_argument("--unit", default="")
@@ -2232,6 +2324,8 @@ def main(argv=None) -> int:
         return lever_arms_cmd(a)
     if a.cmd == "live-gap":
         return live_gap_cmd(a)
+    if a.cmd == "live-gap-regime":
+        return live_gap_regime_cmd(a)
     return universe_arms(a) if a.cmd == "universe-arms" else run(a)
 
 
