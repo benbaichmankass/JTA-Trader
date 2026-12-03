@@ -1,0 +1,113 @@
+cadence: once
+compute: cpu_long
+decision_rule:
+  baseline: none (a decomposition)
+  id: RULE-RQ20261203-DEV-MARGIN-DIST-DESCRIPTIVE
+  min_n: 1500
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  rule: 'DESCRIPTIVE: no PASS or FAIL (the record verdict is indeterminate by construction). CANDIDATE LEVER iff, in pooled_all, long_mean_net_r(tercile 2) - long_mean_net_r(tercile
+    0) >= +0.10 R with both long cells n >= 1500 AND the same difference for shorts is < half of the long difference (the effect is long-specific). A candidate lever
+    becomes ONE margin-gate unit with its own rule registered before its run, graded on disjoint data. Otherwise the side-selection hypothesis is dropped for the
+    recipe and the long-specific cause is searched in the live window/selection.'
+  statistic: 'verdict.json measurement.margin_dist: margin_edges_terciles, margin_quantiles, and for pooled_all / live5_bear / bear_all / nonbear_all each margin
+    tercile (0 small .. 2 large): n, n_long, long_share, long_mean_net_r, short_mean_net_r, long_se_wk, short_se_wk (week-clustered), net of the harness cost stack;
+    the margin = pred - pred_other of Seq.run.'
+  what_it_does_not_do: Grades no edge; changes no model, roster, config, side filter or monitor rule; spends no holdout read.
+evidence_class:
+  claim: measurement
+  holdout: none
+id: RQ-20261203-d1f1-01
+iteration:
+  attempt: 6
+  diagnosis: 'c9e1-01: the live long loss is outside the dev window distribution (1.2%), the whole-book loss is not; b8d2-01: live long share 53% vs dev 38.6%. This
+    reads whether small-margin longs carry the dev loss.'
+  due_by: '2026-12-17'
+  from_result: research/results/RQ-20261203-c9e1-01
+  levers:
+  - recipe
+  map_entries:
+  - research/levers/ml-entry.yaml
+  search: one descriptive measurement; the arm is the registered base
+  subject: ml-entry
+  subject_kind: ml_model
+  verdict_read: indeterminate
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+levers:
+- hypothesised_effect: longs chosen at small side-score margins carry a larger loss than longs chosen at large margins, and more than shorts at the same margin
+  name: ml_entry_side_margin
+  values:
+  - registered base (no lever)
+ml_consumer:
+  consumer: src/units/strategies/ml_entry.py
+  decision: whether to design a slow-regime arm for the ml_entry root-cause fix (operator 2026-12-03, row ML-ENTRY-WIN-W49); changes nothing by itself, never a side-cut
+  legs:
+  - ml_entry
+population: 'registered base book on the dev folds: taken decisions cut by side-score margin tercile, pooled and live-5 slow-bear'
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: d5c1-01 base book n 73,132 over the dev folds (25,106 longs); per tercile about 8,400 longs, week-clustered cell se about 0.05, so a 0.10 R tercile
+    difference is about 1.4 se: a candidate-lever read, not a graded edge. Descriptive.'
+  design: one_sample
+  effect_units: R
+  expected_n: 73000
+  feasibility:
+    accrual_basis: Replays public Binance Vision history through 2025-09-30; nothing accrues.
+    source: none
+  min_detectable_effect: 0.1
+  power: 0.8
+  sd: 1.2
+practice_precedent: one-factor arm vs the registered recipe with a matched control and week-clustered se (principles M6, M13); docs/research/ml-entry-review-2026-11-24.md.
+priority: 1
+programme: P2
+question: 'On the dev walk-forward folds, for the taken decisions of the registered base book (better-scoring side, traded iff its predicted net R > tau 0.10), cut
+  by terciles of margin = chosen-side score minus other-side score: what are the long share, long mean net R and short mean net R per tercile, pooled and for the
+  5 live symbols in slow-bear hours (btc_ret720 < 0 AND price below its 1200h SMA)?'
+related:
+- RQ-20261203-c9e1-01
+- RQ-20261203-b8d2-01
+roadmap:
+- L-ML-LIVE
+routing:
+  basis: 'ESTIMATE from d5c1-01 (combo: 3 refits per fold, 90 min est): this arm refits once per fold, so about a third.'
+  est_minutes: 45
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 10.0
+  why_runner: Keyless public Binance Vision data; the registered base recipe refit per fold only (one fit pair per fold, no arm).
+run:
+  command:
+  - python3
+  - scripts/research/ml_entry_fix_arms.py
+  - --arm
+  - base_margin
+  - --fetch
+  - --run-date
+  - '2026-11-22'
+  - --cache
+  - /tmp/ml_entry_klines
+  - --unit
+  - '{unit}'
+  - --emit-series
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261203-d1f1-01
+  timeout_minutes: 180
+status: queued
+theme: ml_health
+title: 'ml_entry side-selection (dev, descriptive): does a LONG picked at a small score margin (chosen side score minus the other side score) lose more than a long
+  picked at a large margin, and more than a short at the same margin?'
+value:
+  basis: ml_entry trades real money on bybit_2 + bybit_portfolio and prop accounts; ENTRY_LIVE_NEGATIVE 2026-12-03 (bybit_portfolio n 100, mean -0.409 R).
+  bucket: ai_trader
+  confidence: 0.35
+  usd_at_stake_per_month: 300
+why_this_matters: 'Manager 12-03b: pre-register the side-selection read. c9e1-01: the live all-side read is ordinary window variation for the dev base book, but the
+  live long read (-0.70, n 53) is outside it (1.2% of windows); b8d2-01: live long share 53% vs dev 38.6% in bear. The model picks the better side by a two-regressor
+  score; if longs chosen at small margins carry the loss, a margin-aware pick is the lever; if not, the long-specific cause is elsewhere (window/selection). No holdout
+  read; nothing changed.'
