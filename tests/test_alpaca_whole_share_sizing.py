@@ -80,13 +80,18 @@ class TestWholeShareSizing:
         rm = RiskManager(dict(_ALPACA_LIKE))
         assert rm.position_size(_pkg(), 100_000, whole_units=True) == pytest.approx(60.0)
 
-    def test_sub_one_share_is_refused_not_bumped(self):
-        """A computed size below 1 share returns 0.0 when rounding up would
-        breach the round-up overshoot cap (1.5x the per-trade budget).
-        balance 1k, risk 1% = $10 budget; risk/share 16.48 → ideal 0.6. One
-        share risks $16.48 = 1.65x the budget > 1.5x ($15), so the round-up
-        is declined and the trade is refused (never silently >1.5x the cap)."""
+    def test_sub_one_share_trades_one_when_affordable(self):
+        """MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02): balance 1k, risk 1% = $10 budget; risk/share 16.48 → ideal 0.6.
+        One share risks 1.65x the budget; with no fractional fallback it now
+        trades ONE share (affordability is the only cap)."""
         rm = RiskManager(dict(_ALPACA_LIKE))
+        assert rm.position_size(_pkg(), 1_000, whole_units=True) == 1.0
+
+    def test_sub_one_share_refused_past_1_5x_when_min_one_is_off(self):
+        """With the min-one-unit rule off (PropRiskManager; the whole-share leg
+        of a fractional-capable long) the old 1.5x round-up cap still refuses."""
+        rm = RiskManager(dict(_ALPACA_LIKE))
+        rm.MIN_ONE_UNIT = False
         assert rm.position_size(_pkg(), 1_000, whole_units=True) == 0.0
 
     def test_explicit_fractional_precision_is_overridden(self):
@@ -214,9 +219,14 @@ class TestRoundUpToOneShare:
 
     def test_refuses_above_budget_multiple(self):
         """$150 acct @ 1%. A $3.00 stop → 1 share risks $3.00 = 2x budget >
-        1.5x → refused (never silently risk >1.5x the cap)."""
+        1.5x → refused where the 1.5x cap still binds (min-one-unit off);
+        MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02): trades 1 share by default (affordable)."""
         rm = RiskManager({"risk_pct": 0.01, "min_balance_usd": 100,
                           "daily_usd": 100_000, "pos_size": 100_000})
+        q = rm.position_size(self._pkg300(3.0), 150.0, market_type="spot",
+                             available_usd=10_000.0, whole_units=True)
+        assert q == 1.0
+        rm.MIN_ONE_UNIT = False
         q = rm.position_size(self._pkg300(3.0), 150.0, market_type="spot",
                              available_usd=10_000.0, whole_units=True)
         assert q == 0.0
@@ -250,8 +260,10 @@ class TestRoundUpToOneShare:
                            entry=5800.0, sl=5750.0, tp=5900.0,
                            meta={"strategy_name": "x", "strategy_risk_pct": 1.0})
         # MES risk/contract = 50pts*$5 = $250; 1% of $10k = $100 → 0.4 contract.
-        # Even though $250 < 1.5*$100=$150? no — $250 > $150 anyway; but the
-        # point is futures never enter the round-up branch regardless.
+        # Futures never enter the 1.5x round-up branch: with min-one-unit off
+        # they refuse; MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02) they trade one contract.
+        assert rm.position_size(pkg, 10_000, market_type="futures") == 1.0
+        rm.MIN_ONE_UNIT = False
         assert rm.position_size(pkg, 10_000, market_type="futures") == 0.0
 
 
@@ -348,13 +360,14 @@ class TestWholeShareDirectionAgnostic:
         and the LONG the same way — it is affordability, not side."""
         rm = RiskManager({"risk_pct": 0.02, "min_balance_usd": 100,
                           "daily_usd": 100_000, "pos_size": 100_000})
-        # $149 acct @ 2% = $2.98 budget; a $5 stop → 1 share risks $5 = 1.68x
-        # budget > 1.5x → refused. Both sides refuse to 0.
+        # $149 acct @ 2% = $2.98 budget; a $5 stop → ideal 0.6 share. Since
+        # MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02) the only cap is affordability: $50 buying power < one $90 share
+        # → refused. Both sides refuse to 0.
         lng, sht = self._long_short(entry=90.0, stop_dist=5.0)
         ql = rm.position_size(lng, 149.0, market_type="spot",
-                              available_usd=10_000.0, whole_units=True)
+                              available_usd=50.0, whole_units=True)
         qs = rm.position_size(sht, 149.0, market_type="spot",
-                              available_usd=10_000.0, whole_units=True)
+                              available_usd=50.0, whole_units=True)
         assert ql == qs == 0.0
 
 

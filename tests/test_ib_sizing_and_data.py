@@ -162,12 +162,16 @@ class TestIbEquitySizingResolution:
         qty = rm.position_size(pkg, 10_000, market_type=market_type, whole_units=whole_units)
         assert qty == pytest.approx(1.0)
 
-    def test_mgc_still_refuses_sub_one_contract(self):
-        # Same tiny-risk shape, but MGC keeps the strict futures refusal
-        # (not rounded up) — the equity relaxation must not leak onto futures.
+    def test_mgc_sub_one_contract_trades_one(self):
+        # Same tiny-risk shape on MGC: MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02) a sub-1 futures
+        # ideal trades ONE contract (no risk cap); with the rule off (prop) it
+        # keeps the strict futures refusal.
         rm = RiskManager({"risk_pct": 0.001, "daily_usd": 100000, "min_qty": 1, "qty_precision": 0})
         pkg = _pkg("MGC", 2000.0, 1990.0, 2020.0)
         market_type, whole_units = self._effective_call_kwargs("MGC")
+        qty = rm.position_size(pkg, 10_000, market_type=market_type, whole_units=whole_units)
+        assert qty == 1.0
+        rm.MIN_ONE_UNIT = False
         qty = rm.position_size(pkg, 10_000, market_type=market_type, whole_units=whole_units)
         assert qty == 0.0
 
@@ -205,13 +209,15 @@ class TestFuturesWholeContractEnforcement:
                 f"fractional futures qty {qty} at balance={balance}"
             )
 
-    def test_futures_sub_one_contract_is_refused_not_bumped(self):
-        """A computed size below 1 contract returns 0.0 (per-trade refusal)
-        — it must NOT be bumped up to min_qty (the crypto bump-up semantics)
-        nor to a whole contract (which would exceed the risk cap)."""
+    def test_futures_sub_one_contract_trades_one_contract(self):
+        """MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02): a computed size below 1 contract trades ONE whole contract
+        (never a fractional one, never min_qty 0.001); with the rule off
+        (PropRiskManager) it is still a per-trade refusal."""
         rm = RiskManager(dict(self._IB_PAPER_LIKE))
         # MES: risk/contract = 50 pts * $5 = $250; 1% of $10k = $100 → 0.4.
         pkg = _pkg("MES", 5800.0, 5750.0, 5900.0)
+        assert rm.position_size(pkg, 10_000, market_type="futures") == 1.0
+        rm.MIN_ONE_UNIT = False
         assert rm.position_size(pkg, 10_000, market_type="futures") == 0.0
 
     def test_futures_explicit_fractional_precision_is_overridden(self):

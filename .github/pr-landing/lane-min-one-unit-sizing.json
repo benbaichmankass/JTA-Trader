@@ -1,0 +1,7 @@
+{
+  "tier": 3,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Risk sizing on the real-money path (src/units/accounts/risk.py RiskManager.position_size): a sub-1 whole-unit ideal with no fractional path (futures; Alpaca shorts) now trades ONE unit with no per-trade risk cap, affordability-capped only (margin/buying-power + exposure-headroom clamps; futures margin venue-arbitrated). PropRiskManager opts out; fractional-capable longs and crypto unchanged. Needs explicit operator approval of the three interpretations in the PR body before merge; deploy after #30977. Revert: git revert.",
+  "why": "Row MIN-ONE-UNIT-WHOLE-UNIT-SIZING, operator-approved 2026-12-02 (popup \"No cap: any affordable 1 lot\" for nt8_live; verbatim \"The only things that should not be trading on real money are things that we really cannot afford even one share of\")."
+}
