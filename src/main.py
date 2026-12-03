@@ -1,7 +1,12 @@
 from __future__ import annotations
 
+import logging
+import math
 import os
 import sys
+import threading
+import time
+from typing import Optional
 
 
 def _boot_mark(label: str) -> None:
@@ -21,16 +26,10 @@ def _boot_mark(label: str) -> None:
         sys.stderr.write(f"boot-phase: {label} +{since:.1f}s since process start\n")
         sys.stderr.flush()
     except Exception:  # noqa: BLE001 - a timing line must never break startup
-        pass
+        return
 
 
 _boot_mark("src.main module entered (interpreter + -m startup done)")
-
-import logging  # noqa: E402
-import math  # noqa: E402
-import threading  # noqa: E402
-import time  # noqa: E402
-from typing import Optional
 
 from dotenv import load_dotenv  # noqa: E402
 
@@ -43,8 +42,8 @@ from src.config.symbol_sets import (  # noqa: E402
 _boot_mark("imported src.config.symbol_sets")
 from src.exchange.bybit_connector import BybitConnector  # noqa: E402
 _boot_mark("imported bybit_connector")
-from src.runtime.heartbeat import write_heartbeat
-from src.runtime.outcomes import Level, report
+from src.runtime.heartbeat import write_heartbeat  # noqa: E402
+from src.runtime.outcomes import Level, report  # noqa: E402
 from src.runtime.pipeline import run_pipeline  # noqa: E402
 _boot_mark("imported src.runtime.pipeline")
 from src.runtime.validation import build_settings_from_env, validate_startup  # noqa: E402
