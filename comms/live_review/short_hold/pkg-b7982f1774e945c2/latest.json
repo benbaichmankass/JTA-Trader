@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-03T05:50:00Z",
- "bar_close": "2026-12-03T05:55:00Z",
- "built_at": "2026-12-03T05:55:57Z",
+ "bar": "2026-12-03T05:55:00Z",
+ "bar_close": "2026-12-03T06:00:00Z",
+ "built_at": "2026-12-03T06:01:20Z",
  "closed": false,
  "order_package_id": "pkg-b7982f1774e945c2",
  "packet": {
@@ -16,18 +16,18 @@
      "tighten",
      "widen_sl"
     ],
-    "evidence": "bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "evidence": "bybit_orders: SL None / TP None, position False, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
     "mechanics": {
      "by_design": null,
      "close_verdict": "match",
-     "evidence": "bybit_1: no mismatch found; basis: journal trade 8834 status open; bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "evidence": "bybit_1: this package's own SL leg 38331f8c-6e98-4358-995a-33331c688447 FILLED at the venue at 2026-12-03T06:00:17Z (trigger 67.7, avg 67.7); its TP leg Deactivated (CancelByTpSlTsClear); the bracket closed the package at the venue, the journal close lags this read",
      "level_only": false,
      "verdict": "match"
     },
-    "own_position": true,
+    "own_position": false,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "would_apply"
+    "read_if_amend": "unknown"
    }
   ],
   "assembled_by": "generator scripts/ops/live_review_packet.py",
@@ -80,7 +80,12 @@
    ],
    "direction": "long",
    "funding": null,
-   "news": null,
+   "news": {
+    "adjustment": -0.033942,
+    "decision": "neutral",
+    "ts": "2026-12-03T06:01:16.772230+00:00",
+    "veto": false
+   },
    "previous_review": null,
    "symbol": "SOLUSDT"
   },
@@ -91,6 +96,12 @@
      "long",
      "tlt_pullback_1d",
      -0.0768
+    ],
+    [
+     "BTCUSDT",
+     "short",
+     "e4_oi_shock_1h",
+     null
     ],
     [
      "SOLUSDT",
@@ -111,6 +122,12 @@
      0.115
     ],
     [
+     "ETHUSDT",
+     "short",
+     "e4_oi_shock_1h",
+     0.0454
+    ],
+    [
      "SPY",
      "long",
      "claude_desk",
@@ -127,6 +144,12 @@
      "short",
      "claude_desk_macro",
      null
+    ],
+    [
+     "ETHUSDT",
+     "short",
+     "trend_donchian_eth_prop",
+     0.0272
     ],
     [
      "TLT",
@@ -150,7 +173,7 @@
      "ETHUSDT",
      "short",
      "trend_donchian_eth",
-     0.716
+     0.899
     ],
     [
      "USO",
@@ -162,7 +185,7 @@
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     1.67
+     1.93
     ],
     [
      "TQQQ",
@@ -174,7 +197,7 @@
      "MGC",
      "long",
      "mgc_trend_1h",
-     -0.197
+     -0.152
     ],
     [
      "SLV",
@@ -532,16 +555,16 @@
    "head": "0d8a8a71c1",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T05:56:06Z",
+  "info_cutoff_at": "2026-12-03T06:01:27Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
-   "evidence": "package sl 67.7 / tp 78.8 agree with every readable account",
+   "evidence": "bybit_1: this package's own SL leg 38331f8c-6e98-4358-995a-33331c688447 FILLED at the venue at 2026-12-03T06:00:17Z (trigger 67.7, avg 67.7); its TP leg Deactivated (CancelByTpSlTsClear); the bracket closed the package at the venue, the journal close lags this read",
    "per_account": {
     "bybit_1": {
      "by_design": null,
      "close_verdict": "match",
-     "evidence": "bybit_1: no mismatch found; basis: journal trade 8834 status open; bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "evidence": "bybit_1: this package's own SL leg 38331f8c-6e98-4358-995a-33331c688447 FILLED at the venue at 2026-12-03T06:00:17Z (trigger 67.7, avg 67.7); its TP leg Deactivated (CancelByTpSlTsClear); the bracket closed the package at the venue, the journal close lags this read",
      "level_only": false,
      "verdict": "match"
     }
@@ -572,10 +595,6 @@
    {
     "field": "context.funding",
     "reason": "Bybit public funding API is geo-blocked from session networks and no read-only diag route carries funding_now; needs a diag route"
-   },
-   {
-    "field": "context.news",
-    "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
    },
    {
     "field": "context_v3.chart.since_entry",
@@ -616,25 +635,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T0555Z-pkg-b7982f1774e945c2",
+  "review_id": "LR-20261203T0601Z-pkg-b7982f1774e945c2",
   "short_hold": {
-   "atr": 0.44571428571428434,
-   "bar": "2026-12-03T05:50:00Z",
-   "bar_close": "2026-12-03T05:55:00Z",
+   "atr": 0.44499999999999723,
+   "bar": "2026-12-03T05:55:00Z",
+   "bar_close": "2026-12-03T06:00:00Z",
    "entry": 71.98,
-   "mark": 68.1,
-   "minutes_held": 1580.8,
-   "open_r_at_mark": -0.9065,
+   "mark": 67.79,
+   "minutes_held": 1586.2,
+   "open_r_at_mark": -0.979,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 70.59,
-     "high": 70.75,
-     "low": 70.51,
-     "open": 70.75,
-     "t": "2026-12-03T04:55:00Z"
-    },
     {
      "close": 70.27,
      "high": 70.59,
@@ -711,6 +723,13 @@
      "low": 67.89,
      "open": 68.36,
      "t": "2026-12-03T05:50:00Z"
+    },
+    {
+     "close": 67.79,
+     "high": 68.1,
+     "low": 67.73,
+     "open": 68.1,
+     "t": "2026-12-03T05:55:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -736,25 +755,18 @@
    }
   ]
  },
- "packet_sha": "e1b89c7eb40e806be0a1e02b8157340709fc29511c77b83b6779b8d0511327cd",
+ "packet_sha": "f5f42c6283e7c7fd1438a1b0b0604b1b45614176c8a0fcb0a486dafd5bcc1360",
  "short_hold": {
-  "atr": 0.44571428571428434,
-  "bar": "2026-12-03T05:50:00Z",
-  "bar_close": "2026-12-03T05:55:00Z",
+  "atr": 0.44499999999999723,
+  "bar": "2026-12-03T05:55:00Z",
+  "bar_close": "2026-12-03T06:00:00Z",
   "entry": 71.98,
-  "mark": 68.1,
-  "minutes_held": 1580.8,
-  "open_r_at_mark": -0.9065,
+  "mark": 67.79,
+  "minutes_held": 1586.2,
+  "open_r_at_mark": -0.979,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 70.59,
-    "high": 70.75,
-    "low": 70.51,
-    "open": 70.75,
-    "t": "2026-12-03T04:55:00Z"
-   },
    {
     "close": 70.27,
     "high": 70.59,
@@ -831,6 +843,13 @@
     "low": 67.89,
     "open": 68.36,
     "t": "2026-12-03T05:50:00Z"
+   },
+   {
+    "close": 67.79,
+    "high": 68.1,
+    "low": 67.73,
+    "open": 68.1,
+    "t": "2026-12-03T05:55:00Z"
    }
   ],
   "risk_per_unit": null,
