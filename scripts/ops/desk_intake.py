@@ -571,8 +571,20 @@ def macro_classify(trade: Dict[str, Any], *, gate: Optional[str], leg_rostered: 
 #: an APPROVE (comms/desk/macro/approvals.jsonl, written by scripts/ops/desk_macro_decisions.py answer with the operator's
 #: verbatim quote) releases it into the SAME queue as a `real_money` row, which only the alias leg claude_desk_macro trades
 #: (rostered on the real-money accounts + mirrors); a REJECT drops it; no answer before the entry window ends expires it.
-#: There is NO automatic path to real money: until mandate MD-MACRO-BRIEF-ENTRY is granted (after >= 30 graded brief trades),
-#: an approval is the only release. The paper row is unchanged (operator Q1: "Keep paper fully automatic").
+#: The paper row is unchanged (operator Q1: "Keep paper fully automatic").
+#: AUTO-RELEASE (row MACRO-DESK-AUTO-RELEASE; operator 2026-12-03 ~06:10Z, chat to Manager Session 2026-12-02c, verbatim:
+#: "I want to set all of the desk decisions to automate it ... I should get pinged like for all other trading decisions,
+#: but we're ready to let that go fully live, and those don't need my approval anymore before being sent to the broker").
+#: While mandate MD-MACRO-BRIEF-ENTRY is GRANTED in config/mandates.yaml (``mandates:``, granted_by + granted_at, no
+#: expired_at), a hold with no operator answer is RELEASED on the same pass into the same ``real_money`` row an approval
+#: writes, with NO Approve / Reject ask; ONE info ping per release ("MACRO DESK -- auto-released to real money: ...").
+#: Every other rule is unchanged: both brackets, not stale, symbol on the claude_desk_macro list, each account's
+#: RiskManager. Two rules are added for the release: ONE POSITION PER SYMBOL (row MACRO-ONE-POSITION-PER-SYMBOL, operator
+#: popup 2026-11-30 "Same trade, manage it (Recommended)": no release while the leg holds an open package on the symbol or
+#: an earlier release on it is still pending in its entry window; an unreadable journal releases nothing that pass) and
+#: BEST OF COMPETING (several holds on one symbol at once: only the best by the brief's own ranking, judge_prior then
+#: expected_r_net, is released; the others are logged ``not_released`` with the reason). An operator answer that exists
+#: still wins (approve releases, reject drops). With the mandate absent every line below behaves exactly as before.
 #: MACRO-APPROVAL-DIRECT-PATH (operator 2026-11-29 ~21:41Z, verbatim: "We cannot be merging a PR for every one of those
 #: trade decisions. We need to use the other sanction paths that we already designed"): each new hold gets ONE
 #: Approve / Reject ask on the existing trade-approval path (src/runtime/trade_approvals.py ``macro_entry``: Telegram
@@ -595,6 +607,108 @@ APPROVALS_PATH = MACRO_DIR / "approvals.jsonl"
 #: re-issued.
 REISSUE_SEP = "#r"
 MAX_ATTEMPTS = 3
+AUTO_MANDATE_ID = "MD-MACRO-BRIEF-ENTRY"
+
+
+def auto_release_mandate(mandates_doc: Any) -> Optional[Dict[str, Any]]:
+    """The GRANTED MD-MACRO-BRIEF-ENTRY entry (under ``mandates:``, with granted_by and granted_at, no expired_at), else
+    None. Anything unreadable grants nothing. Pure."""
+    if not isinstance(mandates_doc, dict):
+        return None
+    for m in mandates_doc.get("mandates") or []:
+        if (isinstance(m, dict) and m.get("id") == AUTO_MANDATE_ID and m.get("granted_by") and m.get("granted_at")
+                and not m.get("expired_at")):
+            return m
+    return None
+
+
+def _rank(brief: Dict[str, Any], i: int) -> Tuple[float, float]:
+    """The brief's own ranking of trade ``i``: (judge_prior, expected_r_net); a missing number ranks last. Pure."""
+    t = (brief.get("trades") or [])[i] if isinstance(brief, dict) else {}
+    t = t if isinstance(t, dict) else {}
+    jp, er = _num(t.get("judge_prior")), _num((t.get("proposal") or {}).get("expected_r_net"))
+    return (jp if jp is not None else -math.inf, er if er is not None else -math.inf)
+
+
+def symbol_occupancy(packages: Optional[Dict[str, List[Dict[str, Any]]]], released: Dict[str, Any],
+                     now: datetime) -> Optional[Dict[str, str]]:
+    """symbol -> why the claude_desk_macro leg already holds it (MACRO-ONE-POSITION-PER-SYMBOL): an OPEN package, or an
+    earlier auto-release still inside its entry window with no package yet (waiting for its entry to touch). A release
+    whose packages were all refused or have closed frees the symbol. None when the journal could not be read. Pure."""
+    if packages is None:
+        return None
+    occ: Dict[str, str] = {}
+    for did, pkgs in packages.items():
+        for p in pkgs:
+            if str(p.get("status") or "") == "open" and p.get("symbol"):
+                occ.setdefault(cd_leg.norm_symbol(p["symbol"]), f"open package for {did}")
+    for rid, r in (released or {}).items():
+        exp = _ts((r or {}).get("expires_at"))
+        if exp is None or now >= exp or packages.get(rid):
+            continue
+        occ.setdefault(cd_leg.norm_symbol((r or {}).get("symbol")),
+                       f"release {rid} pending its entry until {r.get('expires_at')}")
+    return occ
+
+
+def auto_release_plan(held: Dict[str, Any], by_id: Dict[str, Tuple[Dict[str, Any], int]],
+                      approvals: Dict[Tuple[str, str], Dict[str, Any]], symbols: Optional[List[str]], now: datetime,
+                      occupancy: Optional[Dict[str, str]]) -> Dict[str, Tuple[str, str]]:
+    """hold key -> (``release`` | ``not_released`` | ``wait``, detail) for every hold the mandate may release: no
+    operator answer, brief still on disk, symbol on the leg list, both brackets, entry window open. Per symbol only the
+    best-ranked hold may release; a held symbol releases nothing; an unreadable journal waits. Pure."""
+    cands: Dict[str, List[Tuple[Tuple[float, float], str]]] = {}
+    for key in sorted(held):
+        did, attempt = split_hold_key(key)
+        bt = by_id.get(did)
+        if bt is None:
+            continue
+        b, i = bt
+        if approvals.get((str(b["brief_id"]), answer_trade(i, attempt))):
+            continue                                  # an operator answer wins: the normal path resolves it
+        trade = (b.get("trades") or [])[i]
+        prop = trade.get("proposal") if isinstance(trade, dict) else None
+        sym = str((prop or {}).get("symbol") or "")
+        exp = _ts(held[key].get("expires_at"))
+        if symbols is None or sym not in symbols or brackets_problem(prop) or (exp is not None and now >= exp):
+            continue                                  # the normal path drops / expires it
+        cands.setdefault(cd_leg.norm_symbol(sym), []).append((_rank(b, i), key))
+    out: Dict[str, Tuple[str, str]] = {}
+    for sym, lst in cands.items():
+        lst.sort(key=lambda x: (-x[0][0], -x[0][1], x[1]))
+        best_rank, best = lst[0]
+        if occupancy is None:
+            for _, k in lst:
+                out[k] = ("wait", "journal unreadable: could not look at the leg's open packages; retried next pass")
+            continue
+        held_by = occupancy.get(sym)
+        for r, k in lst:
+            if held_by:
+                out[k] = ("not_released", f"one_position_per_symbol: {sym} already held ({held_by}); a repeat idea is "
+                                          "managed on the open trade, never a second entry")
+            elif k == best:
+                out[k] = ("release", f"{AUTO_MANDATE_ID}: auto-released to {REAL_MONEY_LEG} (judge_prior {r[0]}, "
+                                     f"expected_r_net {r[1]})")
+            else:
+                out[k] = ("not_released", f"competing_trade_ranked_lower: {best} released on {sym} (judge_prior "
+                                          f"{best_rank[0]} / expected_r_net {best_rank[1]} vs {r[0]} / {r[1]})")
+    return out
+
+
+def _ping_auto_release(brief: Dict[str, Any], i: int, accounts: List[str]) -> None:
+    """ONE info ping per auto-released real-money trade (TRADES channel, like every other trade update). Never raises."""
+    try:
+        from src.runtime.execution_diagnostics import enqueue_trade_update
+        trade = (brief.get("trades") or [])[i]
+        p = trade.get("proposal") or {}
+        e = p.get("entry") or {}
+        line = (f"MACRO DESK — auto-released to real money: {p.get('symbol')} {p.get('side')} entry "
+                f"{e.get('type')} {e.get('level')} / SL {(p.get('stop') or {}).get('level')} / TP "
+                f"{(p.get('tp') or {}).get('level')}, brief {brief.get('brief_id')} T{i + 1} ({AUTO_MANDATE_ID})")
+        enqueue_trade_update(symbol=str(p.get("symbol") or "?"), account=", ".join(accounts) or None,
+                             strategy=REAL_MONEY_LEG, changes=[line], source="desk")
+    except Exception as exc:  # noqa: BLE001 -- observability never blocks the release
+        print(f">>> desk-intake: auto-release ping failed: {exc}")
 
 
 def hold_key(did: str, attempt: int) -> str:
@@ -642,7 +756,7 @@ def rm_packages() -> Optional[Dict[str, List[Dict[str, Any]]]]:
         if not isinstance(meta, dict) or not meta.get("decision_id"):
             continue
         out.setdefault(str(meta["decision_id"]), []).append({
-            "status": p.get("status"), "linked_trade_id": p.get("linked_trade_id"),
+            "status": p.get("status"), "linked_trade_id": p.get("linked_trade_id"), "symbol": p.get("symbol"),
             "close_reason": p.get("close_reason"), "accepted_at": meta.get("accepted_at")})
     return out
 
@@ -662,7 +776,7 @@ def _entry_window_end(brief: Dict[str, Any], trade: Dict[str, Any]) -> Optional[
 
 def run_reissues(briefs: List[Dict[str, Any]], state: Dict[str, Any], *, now: datetime, apply: bool, log_path: Path,
                  packages: Optional[Dict[str, List[Dict[str, Any]]]], symbols: Optional[List[str]],
-                 approvals: Dict[Tuple[str, str], Dict[str, Any]]) -> Dict[str, int]:
+                 approvals: Dict[Tuple[str, str], Dict[str, Any]], auto: bool = False) -> Dict[str, int]:
     """Hold again every released real-money trade whose latest release every account refused before placement (see
     REISSUE_SEP). Also writes state["watch"]: the trades approved and still inside their entry window, so the VM's
     rows-watch keeps re-running the intake while a refusal could still arrive. Mutates state["held"]/["reissued"]."""
@@ -691,7 +805,8 @@ def run_reissues(briefs: List[Dict[str, Any]], state: Dict[str, Any], *, now: da
                 continue
             nk = k + 1
             reasons = sorted({str(p.get("close_reason") or "?")[:60] for p in last})
-            counts["held_for_operator"] = counts.get("held_for_operator", 0) + 1
+            hv = "held_for_auto_release" if auto else "held_for_operator"
+            counts[hv] = counts.get(hv, 0) + 1
             if apply:
                 accepted_at = next((p.get("accepted_at") for p in last if p.get("accepted_at")), None)
                 held[hold_key(did, nk)] = {"held_at": now.isoformat(), "brief_id": b.get("brief_id"),
@@ -700,10 +815,12 @@ def run_reissues(briefs: List[Dict[str, Any]], state: Dict[str, Any], *, now: da
                 reissued[did] = nk
                 _append(log_path, {"decision_id": rm_decision_id(did, nk), "source": MACRO_SOURCE,
                                    "book": REAL_MONEY_BOOK, "role": "entry_generation", "action": "propose_entry",
-                                   "seen_at": now.isoformat(), "verdict": "held_for_operator",
+                                   "seen_at": now.isoformat(), "verdict": hv,
                                    "detail": f"re-issue r{nk}: every account refused {rm_decision_id(did, k)} before "
-                                             f"placement ({', '.join(reasons)}); needs the operator's approval again "
-                                             f"(entry window ends {end.isoformat()})"})
+                                             f"placement ({', '.join(reasons)}); "
+                                             + (f"{AUTO_MANDATE_ID} releases it again" if auto
+                                                else "needs the operator's approval again")
+                                             + f" (entry window ends {end.isoformat()})"})
     state["watch"] = sorted(watch)
     return counts
 
@@ -789,12 +906,22 @@ def _real_money_symbols() -> Optional[List[str]]:
 def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *, now: datetime, apply: bool,
                          log_path: Path, accepted_path: Path, approvals: Dict[Tuple[str, str], Dict[str, Any]],
                          symbols: Optional[List[str]], offer_fn: Optional[Callable[..., Dict[str, Any]]] = None,
-                         accounts_doc: Any = None) -> Dict[str, int]:
+                         accounts_doc: Any = None, auto: Optional[Dict[str, Any]] = None,
+                         packages: Optional[Dict[str, List[Dict[str, Any]]]] = None,
+                         ping_fn: Optional[Callable[..., None]] = None) -> Dict[str, int]:
     """Resolve every held real-money macro trade against the operator's answers, then make sure every hold still
-    standing has its ONE trade-approval ask (``offer_fn``; idempotent per brief/trade). Mutates state["held"]."""
+    standing has its ONE trade-approval ask (``offer_fn``; idempotent per brief/trade). Mutates state["held"].
+    ``auto`` (the granted MD-MACRO-BRIEF-ENTRY entry): an unanswered hold is released by :func:`auto_release_plan`
+    instead, with one ``ping_fn`` info ping per release and NO ask; releases are remembered in state["released"]."""
     by_id = {macro_decision_id(str(b["brief_id"]), i): (b, i) for b in briefs for i, _ in enumerate(b.get("trades") or [])}
     held: Dict[str, Any] = dict(state.get("held") or {})
     counts: Dict[str, int] = {}
+    released: Dict[str, Any] = {}
+    auto_pick: Dict[str, Tuple[str, str]] = {}
+    if auto:
+        released = {k: v for k, v in (state.get("released") or {}).items()
+                    if (_ts((v or {}).get("expires_at")) or now) > now}
+        auto_pick = auto_release_plan(held, by_id, approvals, symbols, now, symbol_occupancy(packages, released, now))
     for key in sorted(held):
         h = held[key]
         did, attempt = split_hold_key(key)
@@ -824,21 +951,25 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
                 else:
                     verdict, detail = "accepted_real_money", f"queued for {REAL_MONEY_LEG} on operator approval"
                     if apply:
-                        _append(accepted_path, {
-                            # a re-issue keeps the ORIGINAL acceptance time, so the leg's entry window is the original
-                            "at": (h.get("window_at") if attempt > 1 and h.get("window_at") else now.isoformat()),
-                            "decision_id": rm_decision_id(did, attempt),
-                            "intent_id": f"MI-{b['brief_id']}-T{i + 1}-RM" + (str(attempt) if attempt > 1 else ""),
-                            "book": REAL_MONEY_BOOK,
-                            **({"reissue_of": h.get("reissue_of"), "released_at": now.isoformat()}
-                               if attempt > 1 else {}),
-                            "packet_id": b.get("packet_path"), "packet_sha": b.get("packet_sha"), "ref": b.get("_path"),
-                            "source": MACRO_SOURCE, "brief_id": b.get("brief_id"), "proposal": macro_proposal(prop),
-                            "management": trade.get("management"),
-                            "approval": {k: ans.get(k) for k in ("at", "by", "channel", "source", "quote", "decision",
-                                                                 "token")}})
+                        _append(accepted_path, _release_row(b, i, trade, prop, h, did, attempt, now, {
+                            k: ans.get(k) for k in ("at", "by", "channel", "source", "quote", "decision", "token")}))
+                        if auto:
+                            released[rm_decision_id(did, attempt)] = {"symbol": sym, "expires_at": h.get("expires_at")}
             elif exp is not None and now >= exp:
                 verdict, detail = "expired_awaiting_operator", f"no answer before {h.get('expires_at')}"
+            elif key in auto_pick:
+                act, detail = auto_pick[key]
+                if act == "wait":
+                    counts["auto_release_waiting"] = counts.get("auto_release_waiting", 0) + 1
+                    continue
+                verdict = "auto_released_real_money" if act == "release" else "not_released"
+                if apply and act == "release":
+                    _append(accepted_path, _release_row(b, i, trade, prop, h, did, attempt, now, {
+                        "at": now.isoformat(), "by": "mandate", "source": "mandate", "mandate": AUTO_MANDATE_ID,
+                        "decision": "approve", "quote": str(auto.get("source") or "")[:400] if auto else ""}))
+                    released[rm_decision_id(did, attempt)] = {"symbol": sym, "expires_at": h.get("expires_at"),
+                                                              "released_at": now.isoformat()}
+                    (ping_fn or _ping_auto_release)(b, i, real_money_accounts(accounts_doc, (prop or {}).get("venue_class")))
         if verdict is None:
             continue
         counts[verdict] = counts.get(verdict, 0) + 1
@@ -848,7 +979,9 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
                                "role": "entry_generation", "action": "propose_entry", "seen_at": now.isoformat(),
                                "verdict": verdict, "detail": detail})
             held.pop(key, None)
-    if apply and offer_fn is not None:
+    if auto and apply:
+        state["released"] = released
+    if apply and offer_fn is not None and not auto:      # under the mandate nothing is asked
         for key in sorted(held):
             did, attempt = split_hold_key(key)
             h, bt = held[key], by_id.get(did)
@@ -874,6 +1007,23 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
     return counts
 
 
+def _release_row(b: Dict[str, Any], i: int, trade: Dict[str, Any], prop: Optional[Dict[str, Any]], h: Dict[str, Any],
+                 did: str, attempt: int, now: datetime, approval: Dict[str, Any]) -> Dict[str, Any]:
+    """The ``real_money`` queue row of a released hold (operator approval or the mandate). Pure."""
+    return {
+        # a re-issue keeps the ORIGINAL acceptance time, so the leg's entry window is the original
+        "at": (h.get("window_at") if attempt > 1 and h.get("window_at") else now.isoformat()),
+        "decision_id": rm_decision_id(did, attempt),
+        "intent_id": f"MI-{b['brief_id']}-T{i + 1}-RM" + (str(attempt) if attempt > 1 else ""),
+        "book": REAL_MONEY_BOOK,
+        **({"reissue_of": h.get("reissue_of"), "released_at": now.isoformat()}
+           if attempt > 1 else {}),
+        "packet_id": b.get("packet_path"), "packet_sha": b.get("packet_sha"), "ref": b.get("_path"),
+        "source": MACRO_SOURCE, "brief_id": b.get("brief_id"), "proposal": macro_proposal(prop),
+        "management": trade.get("management"),
+        "approval": approval}
+
+
 def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                    now_fn: Callable[[], datetime] = _now, logs: Optional[Path] = None,
                    mandates_fn: Callable[[], Optional[Dict[str, Any]]] = lambda: _load_yaml("config/mandates.yaml"),
@@ -883,7 +1033,8 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                    approvals_fn: Callable[[], Dict[Tuple[str, str], Dict[str, Any]]] = _all_approvals,
                    rm_symbols_fn: Callable[[], Optional[List[str]]] = _real_money_symbols,
                    offer_fn: Optional[Callable[..., Dict[str, Any]]] = _offer_macro,
-                   packages_fn: Callable[[], Optional[Dict[str, List[Dict[str, Any]]]]] = rm_packages) -> Dict[str, Any]:
+                   packages_fn: Callable[[], Optional[Dict[str, List[Dict[str, Any]]]]] = rm_packages,
+                   ping_fn: Optional[Callable[..., None]] = None) -> Dict[str, Any]:
     """Every new trade of every head macro brief -> one recorded disposition in intake.jsonl (source desk_macro).
     First start SEEDS every trade already on disk as seen, so no old brief ever trades. Returns the status written."""
     d = logs or log_dir()
@@ -906,7 +1057,9 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
     new = [t for t in ids if t[2] not in seen]
     status["new"] = len(new)
     accounts_doc = accounts_fn()
-    gate = entry_gate(mandates_fn(), accounts_doc)
+    mandates_doc = mandates_fn()
+    gate = entry_gate(mandates_doc, accounts_doc)
+    auto = auto_release_mandate(mandates_doc)        # MACRO-DESK-AUTO-RELEASE: None = per-trade approval (unchanged)
     off_floor = cd_leg.off_floor_accounts(accounts_doc)
     leg, leg_syms = (leg_fn(), symbols_fn()) if new else (None, None)
     rm_syms = rm_symbols_fn()
@@ -947,23 +1100,31 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                 held_now = state.setdefault("held", {})
                 held_now[did] = {"held_at": seen_at.isoformat(), "brief_id": b.get("brief_id"),
                                  "expires_at": exp.isoformat()}
+                hv = "held_for_auto_release" if auto else "held_for_operator"
                 _append(log_path, {"decision_id": f"{did}#{REAL_MONEY_BOOK}", "source": MACRO_SOURCE,
                                    "book": REAL_MONEY_BOOK, "role": "entry_generation", "action": "propose_entry",
-                                   "seen_at": seen_at.isoformat(), "verdict": "held_for_operator",
-                                   "detail": f"real money needs the operator's per-trade approval (expires {held_now[did]['expires_at']})"})
-                counts["held_for_operator"] = counts.get("held_for_operator", 0) + 1
+                                   "seen_at": seen_at.isoformat(), "verdict": hv,
+                                   "detail": (f"{AUTO_MANDATE_ID} granted: released below unless one position per symbol "
+                                              f"or a better-ranked trade on the symbol stops it (expires "
+                                              f"{held_now[did]['expires_at']})") if auto else
+                                   f"real money needs the operator's per-trade approval (expires {held_now[did]['expires_at']})"})
+                counts[hv] = counts.get(hv, 0) + 1
     approvals = approvals_fn()
-    reiss = run_reissues(briefs, state, now=seen_at, apply=apply, log_path=log_path, packages=packages_fn(),
-                      symbols=rm_syms, approvals=approvals)
+    packages = packages_fn()
+    reiss = run_reissues(briefs, state, now=seen_at, apply=apply, log_path=log_path, packages=packages,
+                         symbols=rm_syms, approvals=approvals, auto=bool(auto))
     rm = run_real_money_holds(briefs, state, now=seen_at, apply=apply, log_path=log_path, accepted_path=accepted_path,
                               approvals=approvals if state.get("held") else {},
                               symbols=rm_syms,
-                              offer_fn=offer_fn, accounts_doc=accounts_doc)
+                              offer_fn=offer_fn, accounts_doc=accounts_doc, auto=auto, packages=packages,
+                              ping_fn=ping_fn)
     for k, v in list(reiss.items()) + list(rm.items()):
         counts[k] = counts.get(k, 0) + v
     if apply:
         _write_json(state_path, dict(state, seen=sorted(seen)))
     status.update(verdicts=counts, held=len(state.get("held") or {}), watch=len(state.get("watch") or []), exit=0)
+    if auto:
+        status["auto_release"] = AUTO_MANDATE_ID
     _write_json(status_path, status)
     return status
 

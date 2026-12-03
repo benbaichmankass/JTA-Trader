@@ -276,3 +276,144 @@ def test_intake_reads_the_accounts_file_the_trader_reads(tmp_path, monkeypatch):
     assert di._load_accounts() == {"accounts": {"bybit_2": {"account_class": "real_money", "strategies": ["claude_desk"]}}}
     monkeypatch.setenv("ACCOUNTS_YAML_PATH", str(tmp_path / "missing.yaml"))
     assert di._load_accounts() is None
+
+
+# --------------------------------------------------------------------------- MACRO-DESK-AUTO-RELEASE (2026-12-03)
+_GRANT = {"id": "MD-MACRO-BRIEF-ENTRY", "granted_by": "operator (Ben)", "granted_at": "2026-12-03",
+          "source": "operator 2026-12-03 ~06:10Z: \"those don't need my approval anymore before being sent to the broker\""}
+_MANDATES_AUTO = {"mandates": [{"id": "MD-TRADE-DESK", "functions": {"entry_generation": {}}}, _GRANT]}
+
+
+def _auto(tmp, logs, pings=None, **kw):
+    pings = [] if pings is None else pings
+    asks = []
+    base = dict(mandates_fn=lambda: _MANDATES_AUTO, packages_fn=lambda: {},
+                ping_fn=lambda b, i, accts: pings.append((b["brief_id"], i)),
+                offer_fn=lambda b, i, **k: asks.append(i) or {"state": "offered", "token": "t"})
+    base.update(kw)
+    st = _run(tmp, logs, **base)
+    st["_asks"] = asks
+    return st
+
+
+def _ranked(sym, jp, er, stop=650.0, tp=720.0):
+    t = _trade(sym, stop, tp)
+    t["judge_prior"] = jp
+    t["proposal"]["expected_r_net"] = er
+    return t
+
+
+def test_the_grant_is_read_only_from_a_granted_entry():
+    assert di.auto_release_mandate(_MANDATES_AUTO) is _GRANT
+    assert di.auto_release_mandate({"mandates": [dict(_GRANT, granted_by=None)]}) is None
+    assert di.auto_release_mandate({"mandates": [dict(_GRANT, expired_at="2026-12-04")]}) is None
+    assert di.auto_release_mandate({"proposed": [_GRANT]}) is None                     # proposed never grants
+    assert di.auto_release_mandate(None) is None and di.auto_release_mandate("x") is None
+
+
+def test_mandate_granted_releases_with_no_hold_and_no_ask(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    pings = []
+    _auto(briefs, logs, pings)
+    _brief(briefs, "DMB-4", [_ranked("SPY", 0.4, 0.2)])
+    st = _auto(briefs, logs, pings)
+    rows = _rm_rows(logs)
+    assert len(rows) == 1 and rows[0]["decision_id"] == "DMB-4/T1#real_money" and rows[0]["intent_id"] == "MI-DMB-4-T1-RM"
+    assert rows[0]["approval"]["by"] == "mandate" and rows[0]["approval"]["mandate"] == "MD-MACRO-BRIEF-ENTRY"
+    assert st["held"] == 0 and st["_asks"] == [] and "asked_operator" not in st["verdicts"]
+    assert st["verdicts"]["auto_released_real_money"] == 1 and st["auto_release"] == "MD-MACRO-BRIEF-ENTRY"
+    assert pings == [("DMB-4", 0)]
+    assert not any(r["verdict"] == "held_for_operator" for r in _log(logs))
+    st2 = _auto(briefs, logs, pings)                                                  # once
+    assert len(_rm_rows(logs)) == 1 and pings == [("DMB-4", 0)] and st2["verdicts"] == {}
+
+
+def test_mandate_absent_is_unchanged(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    pings = []
+    _run(briefs, logs)
+    _brief(briefs, "DMB-4", [_ranked("SPY", 0.4, 0.2)])
+    st = _run(briefs, logs, ping_fn=lambda *a: pings.append(a))
+    assert st["held"] == 1 and _rm_rows(logs) == [] and pings == [] and "auto_release" not in st
+    assert st["verdicts"] == {"accepted": 1, "held_for_operator": 1, "asked_operator": 1}
+
+
+def test_missing_brackets_stale_and_off_list_are_still_refused(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _auto(briefs, logs)
+    _brief(briefs, "DMB-B", [_ranked("SPY", 0.6, 0.3, stop=None), _ranked("USO", 0.6, 0.3)])
+    _brief(briefs, "DMB-S", [_ranked("GLD", 0.6, 0.3)], judged=NOW - timedelta(hours=7))
+    st = _auto(briefs, logs)
+    assert _rm_rows(logs) == [] and st["held"] == 0 and "auto_released_real_money" not in st["verdicts"]
+    v = {r["decision_id"]: r for r in _log(logs)}
+    assert v["DMB-B/T1"]["detail"].startswith("both_brackets_required")
+    assert v["DMB-S/T1"]["detail"].startswith("stale_decision")
+
+
+def test_competing_trades_on_one_symbol_release_only_the_best(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    pings = []
+    _auto(briefs, logs, pings)
+    _brief(briefs, "DMB-C", [_ranked("SPY", 0.30, 0.5), _ranked("SPY", 0.45, 0.1), _ranked("GLD", 0.2, 0.1)])
+    st = _auto(briefs, logs, pings)
+    rel = sorted(r["decision_id"] for r in _rm_rows(logs))
+    assert rel == ["DMB-C/T2#real_money", "DMB-C/T3#real_money"]                       # best SPY + the lone GLD
+    nr = [r for r in _log(logs) if r["verdict"] == "not_released"]
+    assert [r["decision_id"] for r in nr] == ["DMB-C/T1#real_money"]
+    assert nr[0]["detail"].startswith("competing_trade_ranked_lower: DMB-C/T2")
+    assert st["verdicts"]["not_released"] == 1 and st["verdicts"]["auto_released_real_money"] == 2 and len(pings) == 2
+
+
+def test_one_position_per_symbol_blocks_a_second_release(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _auto(briefs, logs)
+    _brief(briefs, "DMB-1", [_ranked("SPY", 0.4, 0.2)])
+    _auto(briefs, logs)                                                                # released, pending its touch
+    _brief(briefs, "DMB-2", [_ranked("SPY", 0.9, 0.9)])
+    st = _auto(briefs, logs)
+    assert [r["decision_id"] for r in _rm_rows(logs)] == ["DMB-1/T1#real_money"]
+    assert st["verdicts"]["not_released"] == 1
+    assert any(r["verdict"] == "not_released" and "pending its entry" in r["detail"] for r in _log(logs))
+    # an OPEN package on the symbol blocks too; an unreadable journal waits (never read as flat)
+    _brief(briefs, "DMB-3", [_ranked("GLD", 0.4, 0.2)])
+    st = _auto(briefs, logs, packages_fn=lambda: {"X": [{"status": "open", "symbol": "GLD", "linked_trade_id": 1}]})
+    assert st["verdicts"]["not_released"] == 1
+    _brief(briefs, "DMB-5", [_ranked("QQQ", 0.4, 0.2)])
+    st = _auto(briefs, logs, rm_symbols_fn=lambda: ["SPY", "GLD", "QQQ"], symbols_fn=lambda: ["SPY", "GLD", "QQQ"],
+               packages_fn=lambda: None)
+    assert st["verdicts"]["auto_release_waiting"] == 1 and st["held"] == 1 and st["_asks"] == []
+    st = _auto(briefs, logs, rm_symbols_fn=lambda: ["SPY", "GLD", "QQQ"], symbols_fn=lambda: ["SPY", "GLD", "QQQ"])
+    assert st["verdicts"] == {"auto_released_real_money": 1} and st["held"] == 0
+
+
+def test_an_operator_answer_still_wins_under_the_mandate(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _auto(briefs, logs)
+    _brief(briefs, "DMB-4", [_ranked("SPY", 0.4, 0.2)])
+    st = _auto(briefs, logs, approvals_fn=lambda: _ans("reject", quote="no"))
+    assert st["verdicts"].get("declined_by_operator") == 1 and _rm_rows(logs) == []
+
+
+def test_reissue_is_unaffected_and_re_releases_under_the_mandate(tmp_path):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    pings = []
+    _auto(briefs, logs, pings)
+    t = _ranked("SPY", 0.4, 0.2)
+    t["proposal"]["entry"]["good_till_bars"] = 5
+    t["proposal"]["venue_class"] = "etf"
+    _brief(briefs, "DMB-4", [t])
+    _auto(briefs, logs, pings)
+    refused = {"DMB-4/T1#real_money": [{"status": "rejected", "linked_trade_id": None, "symbol": "SPY",
+                                         "close_reason": "slice_budget_exhausted", "accepted_at": NOW.isoformat()}]}
+    st = _auto(briefs, logs, pings, packages_fn=lambda: refused)
+    ids = [r["decision_id"] for r in _rm_rows(logs)]
+    assert ids == ["DMB-4/T1#real_money", "DMB-4/T1#real_money#r2"]
+    assert st["verdicts"]["held_for_auto_release"] == 1 and st["verdicts"]["auto_released_real_money"] == 1
+    assert _rm_rows(logs)[1]["at"] == NOW.isoformat() and len(pings) == 2               # original entry window kept

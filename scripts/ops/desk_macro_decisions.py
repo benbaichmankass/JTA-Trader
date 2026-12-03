@@ -18,6 +18,11 @@ Tier 1. Nothing here places, sizes or amends an order, and nothing writes config
               answer is recorded on the VM (never git; approvals.jsonl is read only for answers merged before 2026-11-30), and the
               VM's desk_intake then queues the trade for the real-money alias leg claude_desk_macro (bybit_2 / alpaca_live). Only
               symbols on that leg's config/strategies.yaml list are offered real money; any other trade is "paper_only" (no question).
+              GRANTED 2026-12-03 (row MACRO-DESK-AUTO-RELEASE; operator, verbatim: "those don't need my approval anymore before
+              being sent to the broker"): once MD-MACRO-BRIEF-ENTRY is under `mandates:` every real-money-eligible trade is
+              "auto" -- no calibration or confidence precondition -- except a lower-ranked trade on a symbol another trade of
+              the brief also proposes ("not_released"; desk_intake releases only the best by judge_prior, then
+              expected_r_net). No question is asked; the operator gets one info ping per released trade.
 
 Competition group (a capital-allocation decision): trades that share a forecast_id, share a catalyst, or sit in the same
 asset group (every crypto perp is one group, whatever the side). Two or more trades in a group compete for one risk budget.
@@ -56,7 +61,7 @@ OUTCOMES = MACRO_DIR / "outcomes.jsonl"
 APPROVALS = MACRO_DIR / "approvals.jsonl"
 MANDATES = REPO / "config" / "mandates.yaml"
 STRATEGIES = REPO / "config" / "strategies.yaml"
-MANDATE_ID = "MD-MACRO-BRIEF-ENTRY"     # PROPOSED in the design doc; only the operator grants it
+MANDATE_ID = "MD-MACRO-BRIEF-ENTRY"     # only the operator grants it (granted 2026-12-03, row MACRO-DESK-AUTO-RELEASE)
 DESK_LEG = "claude_desk"
 REAL_MONEY_LEG = "claude_desk_macro"   # its config/strategies.yaml symbols are the only symbols offered real money
 CONSOLE_URL = "https://claude.ai/artifact/YU4ZwddDFB1AD2xWV2oE3g"
@@ -107,7 +112,8 @@ def mandate_granted(path: Path = MANDATES) -> bool:
         doc = yaml.safe_load(path.read_text()) or {}
     except (OSError, yaml.YAMLError):  # allow-silent: an unreadable file grants nothing
         return False
-    return any(isinstance(m, dict) and m.get("id") == MANDATE_ID and m.get("granted_by") for m in doc.get("mandates") or [])
+    return any(isinstance(m, dict) and m.get("id") == MANDATE_ID and m.get("granted_by") and m.get("granted_at")
+               and not m.get("expired_at") for m in doc.get("mandates") or [])
 
 
 def desk_symbols(path: Path = STRATEGIES) -> set:
@@ -169,6 +175,16 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
     elig = [i for i, t in enumerate(trades) if (t.get("proposal") or {}).get("symbol") in rm_symbols]
     groups = [[elig[j] for j in g] for g in competition_groups([trades[i] for i in elig])]
     gid = {i: f"G{n + 1}" for n, g in enumerate(groups) for i in g}
+    # Under the grant, desk_intake releases only the best-ranked trade per symbol (judge_prior, then expected_r_net).
+    best_on: dict = {}
+    for i in elig:
+        t = trades[i]
+        r = (t.get("judge_prior") if t.get("judge_prior") is not None else float("-inf"),
+             (t.get("proposal") or {}).get("expected_r_net") if (t.get("proposal") or {}).get("expected_r_net") is not None
+             else float("-inf"))
+        sym = (t.get("proposal") or {}).get("symbol")
+        if sym not in best_on or r > best_on[sym][0]:
+            best_on[sym] = (r, i)
     rows = []
     for i, t in enumerate(trades):
         p = t.get("proposal") or {}
@@ -192,12 +208,22 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
             reasons.append(f"not high confidence (judge_prior {jp} < {HC_PRIOR} or expected_r_net {er} < {HC_ER})")
         if i in gid:
             reasons.append(f"competes for capital in {gid[i]}")
+        if sym not in rm_symbols:
+            rm = {"decision": "paper_only", "why": reasons,
+                  "execution": "on the operator's approve: desk_intake queues it for claude_desk_macro"}
+        elif granted:
+            lost = best_on.get(sym, (None, i))[1] != i
+            rm = {"decision": "not_released" if lost else "auto",
+                  "why": [f"a better-ranked trade on {sym} ({tid(best_on[sym][1])}) is released instead"] if lost
+                  else [f"{MANDATE_ID} granted 2026-12-03: released without a per-trade approval"],
+                  "execution": "automatic: desk_intake releases it to claude_desk_macro (one info ping); one position per "
+                               "symbol and each account's RiskManager still apply"}
+        else:
+            rm = {"decision": "operator" if reasons else "auto", "why": reasons or ["all auto conditions met"],
+                  "execution": "on the operator's approve: desk_intake queues it for claude_desk_macro"}
         rows.append({"trade": tid(i), "symbol": sym, "side": p.get("side"), "venue_class": vc, "judge_prior": jp,
                      "expected_r_net": er, "taxonomy": taxonomy(t), "group": gid.get(i), "high_confidence": hc,
-                     "paper": paper,
-                     "real_money": {"decision": "paper_only" if sym not in rm_symbols else ("operator" if reasons else "auto"),
-                                    "why": reasons or ["all auto conditions met"],
-                                    "execution": "on the operator's approve: desk_intake queues it for claude_desk_macro"}})
+                     "paper": paper, "real_money": rm})
     return {"schema": "desk_macro_decisions/1", "brief_id": b.get("brief_id"), "judged_at": b.get("judged_at"),
             "calibration": cal, "mandate": {"id": MANDATE_ID, "granted": granted},
             "groups": [{"group": f"G{n + 1}", "trades": [tid(i) for i in g]} for n, g in enumerate(groups)], "trades": rows}
@@ -209,6 +235,8 @@ def questions(pl: dict) -> list[dict]:
     for g in pl["groups"]:
         ts = [r for r in pl["trades"] if r["trade"] in g["trades"]]
         grouped |= set(g["trades"])
+        if not any(r["real_money"]["decision"] == "operator" for r in ts):
+            continue                                  # under the grant nothing in the group waits on the operator
         out.append({"id": g["group"], "kind": "choose",
                     "ask": f"These trades compete for the same risk budget: {', '.join(r['trade'] + ' ' + r['symbol'] + ' ' + r['side'] for r in ts)}. "
                            "Which should get real-money capital? (the route is live; your answer executes)",
@@ -357,13 +385,21 @@ def self_test() -> int:
     check("paper is auto for a routable symbol", pl0["trades"][0]["paper"]["route"] == "auto")
     check("futures_nt8 is not routable on paper (read-only)", pl0["trades"][3]["paper"]["route"] == "not_routable")
     pl1 = plan(b, cal=cal_yes, granted=True, symbols=syms, rm_symbols=rm)
-    check("granted + calibrated + high confidence + alone => auto", pl1["trades"][3]["real_money"]["decision"] == "auto")
-    check("paper_only stays paper_only even when granted and calibrated", pl1["trades"][0]["real_money"]["decision"] == "paper_only")
-    check("a trade competing for capital still goes to the operator", pl1["trades"][1]["real_money"]["decision"] == "operator")
+    check("granted => every real-money-eligible trade is auto", [r["real_money"]["decision"] for r in pl1["trades"]][1:] == ["auto"] * 3)
+    check("paper_only stays paper_only even when granted", pl1["trades"][0]["real_money"]["decision"] == "paper_only")
+    check("granted => no questions for the operator", questions(pl1) == [])
+    check("granted, uncalibrated => still auto (the 2026-12-03 grant has no calibration precondition)",
+          plan(b, cal={"calibrated": False, "reason": "n 0"}, granted=True, symbols=syms, rm_symbols=rm)["trades"][1]["real_money"]["decision"] == "auto")
     b2 = _brief()
     b2["trades"][0]["judge_prior"] = 0.4
     b2["trades"][3]["judge_prior"] = 0.4
-    check("low judge_prior => operator", plan(b2, cal=cal_yes, granted=True, symbols=syms, rm_symbols=rm)["trades"][3]["real_money"]["decision"] == "operator")
+    check("not granted, low judge_prior => operator", plan(b2, cal=cal_yes, granted=False, symbols=syms, rm_symbols=rm)["trades"][3]["real_money"]["decision"] == "operator")
+    b4 = _brief()
+    b4["trades"][2]["proposal"]["symbol"] = "BTCUSDT"
+    b4["trades"][1]["judge_prior"], b4["trades"][2]["judge_prior"] = 0.3, 0.5
+    pl4 = plan(b4, cal=cal_yes, granted=True, symbols=syms, rm_symbols=rm)
+    check("granted, two trades on one symbol => only the best is released",
+          [pl4["trades"][1]["real_money"]["decision"], pl4["trades"][2]["real_money"]["decision"]] == ["not_released", "auto"])
     b3 = _brief()
     b3["trades"][3]["forecast_ids"] = ["F2"]
     check("a shared forecast_id joins a group", any(g["trades"] == ["T2", "T3", "T4"] for g in plan(b3, cal=cal_yes, granted=True, symbols=syms, rm_symbols=rm)["groups"]))
@@ -405,7 +441,16 @@ def self_test() -> int:
         except ValueError:
             check(f"refused: {bad_kw}", True)
     check("the real calibration reads without raising", "calibrated" in calibration())
-    check("the proposed mandate is not granted today", mandate_granted() is False)
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        mp = Path(td) / "m.yaml"
+        mp.write_text(yaml.safe_dump({"mandates": [{"id": MANDATE_ID, "granted_by": "operator", "granted_at": "2026-12-03"}],
+                                      "proposed": []}))
+        g1 = mandate_granted(mp)
+        mp.write_text(yaml.safe_dump({"mandates": [], "proposed": [{"id": MANDATE_ID, "granted_by": "operator"}]}))
+        g2 = mandate_granted(mp)
+    check("a granted entry under mandates: grants; one under proposed: never does", g1 is True and g2 is False)
+    check("the real mandates file reads without raising", mandate_granted() in (True, False))
     rms = real_money_symbols()
     check("the real-money list is read from config and matches the leg (USO off, GLD on)", "GLD" in rms and "BTCUSDT" in rms and "USO" not in rms)
     print("SELF-TEST " + ("PASS" if ok else "FAIL"))
