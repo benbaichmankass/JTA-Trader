@@ -1214,7 +1214,7 @@ class RiskManager:
         available_basis_kind: Optional[str] = None,
         margin_basis_out: Optional[dict] = None,
         fractional_fallback: bool = False,
-        _min_one_unit: Optional[bool] = None,
+        _min_one_unit: bool | None = None,
     ) -> float:
         """Return the qty to trade for *package* given *balance_usd*.
 
