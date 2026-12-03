@@ -1,0 +1,120 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T1505Z-pkg-2cf4f31b929a4f2a",
+ "reviewed_at": "2026-12-03T15:10:36Z",
+ "order_package_id": "pkg-2cf4f31b929a4f2a",
+ "trade_id": 8872,
+ "leg": "ml_entry",
+ "accounts": [
+  "alpaca_paper"
+ ],
+ "trigger": {
+  "event": "stall",
+  "level": 8,
+  "l0_snapshot_at": "2026-12-03T15:04:07.631540+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T15:05:23Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 8,
+  "giveback_r": 0.8152,
+  "open_r": -0.3936,
+  "peak_provenance": "estimated",
+  "peak_r": 0.4216,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 671.87741071,
+  "tp": 655.0910714285715
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 1,
+  "giveback_r": 0.8152,
+  "open_r": -0.3936,
+  "peak_r": 0.4216,
+  "r_to_stop": 0.4997,
+  "r_to_target": 1.8516
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 671.87741071 / tp 655.0910714285715 agree with every readable account",
+  "per_account": {
+   "alpaca_paper": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8872 status open; alpaca_orders: SL 671.87 / TP 655.09, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "QQQ ~667.8 = -0.29R on entry 665.62 / R 6.26 after an 8-bar stall (peak 0.42R). The stop 671.88 is already 1.35 1h-ATR away and the cash session just opened; tightening now would sit inside opening noise. Hold; re-check at the next cadence.",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "operator: banking preference; no tightening floor",
+  "judgement: priced",
+  "batch: Manager 12-03b forward, groups 1-2 of ops-flags #31148 comment 7382622818"
+ ],
+ "account_reads": [
+  {
+   "account_id": "alpaca_paper",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "alpaca_orders: SL 671.87 / TP 655.09, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "0dd7dd0149b5cfea3b1f131a248564aa12cdee179bb4b69555d65ba15613cb7c",
+ "forecast": {
+  "thesis": "QQQ chops 662-670 through the session",
+  "direction": "flat",
+  "target_px": 662.5,
+  "p_target": 0.4,
+  "invalidation_px": 671.88,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "since-entry range 662.49-669.22",
+   "alpaca_paper mark 667.79"
+  ]
+ }
+}
