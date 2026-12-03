@@ -1,7 +1,7 @@
 {
  "bar": "2026-12-02T20:55:00Z",
  "bar_close": "2026-12-02T21:00:00Z",
- "built_at": "2026-12-03T08:23:05Z",
+ "built_at": "2026-12-03T08:29:14Z",
  "closed": false,
  "order_package_id": "pkg-eae04ac2806e4e24",
  "packet": {
@@ -9,17 +9,23 @@
    {
     "account_class": "paper",
     "account_id": "alpaca_paper",
-    "evidence": "alpaca_orders read failed: diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
+    "apply_paths": [
+     "close",
+     "move_tp",
+     "tighten"
+    ],
+    "evidence": "alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
     "mechanics": {
      "by_design": null,
-     "close_verdict": "could_not_look",
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders read failed: diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
+     "close_verdict": "match",
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
-     "verdict": "could_not_look"
+     "verdict": "match"
     },
+    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "unknown"
+    "read_if_amend": "would_apply"
    },
    {
     "account_class": "paper",
@@ -102,7 +108,7 @@
      "BTCUSDT",
      "short",
      "e4_oi_shock_1h",
-     0.43
+     0.568
     ],
     [
      "SMH",
@@ -120,13 +126,13 @@
      "ETHUSDT",
      "short",
      "e4_oi_shock_1h",
-     -0.0831
+     0.111
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     -0.0225
+     -0.03
     ],
     [
      "SPY",
@@ -150,7 +156,7 @@
      "ETHUSDT",
      "short",
      "trend_donchian_eth_prop",
-     -0.0577
+     0.063
     ],
     [
      "TLT",
@@ -174,13 +180,13 @@
      "ETHUSDT",
      "short",
      "trend_donchian_eth",
-     0.883
+     1.02
     ],
     [
      "XRPUSDT",
      "short",
      "trend_donchian_xrp_4h",
-     -0.145
+     -0.163
     ],
     [
      "USO",
@@ -192,19 +198,19 @@
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     2.39
+     2.51
     ],
     [
      "ETHUSDT",
      "short",
      "trend_donchian_eth_4h",
-     -0.141
+     0.024
     ],
     [
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     -0.158
+     -0.117
     ],
     [
      "TQQQ",
@@ -216,7 +222,7 @@
      "MGC",
      "long",
      "mgc_trend_1h",
-     -0.0516
+     -0.155
     ],
     [
      "ADAUSDT",
@@ -526,7 +532,31 @@
     "timeframe": "1w",
     "trend_now": "transitional"
    },
-   "live_vs_backtest": null
+   "live_vs_backtest": {
+    "read_state": "read",
+    "rows": [
+     {
+      "backtest_expectancy_r": null,
+      "backtest_n": 0,
+      "book": "realMoney",
+      "closed": 0,
+      "live_r": null,
+      "r_trades": 0,
+      "verdict": "NO_BACKTEST",
+      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
+     },
+     {
+      "backtest_expectancy_r": null,
+      "backtest_n": 0,
+      "book": "mirror",
+      "closed": 0,
+      "live_r": null,
+      "r_trades": 0,
+      "verdict": "NO_BACKTEST",
+      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
+     }
+    ]
+   }
   },
   "cost": {
    "basis": null
@@ -553,21 +583,21 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "238b766a5e",
+   "head": "544f135563",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T08:24:11Z",
+  "info_cutoff_at": "2026-12-03T08:29:31Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
-   "evidence": "1 account(s) could not be read",
+   "evidence": "package sl 326.0 / tp 345.0 agree with every readable account",
    "per_account": {
     "alpaca_paper": {
      "by_design": null,
-     "close_verdict": "could_not_look",
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders read failed: diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
+     "close_verdict": "match",
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
      "level_only": false,
-     "verdict": "could_not_look"
+     "verdict": "match"
     },
     "ib_paper": {
      "by_design": null,
@@ -580,14 +610,6 @@
    "verdict": "match"
   },
   "missing_inputs": [
-   {
-    "field": "read:alpaca_orders",
-    "reason": "diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP"
-   },
-   {
-    "field": "read:perf_recent",
-    "reason": "timed out"
-   },
    {
     "field": "regime.atr_now_over_entry",
     "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
@@ -613,14 +635,6 @@
     "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
    },
    {
-    "field": "context_v3.live_vs_backtest",
-    "reason": "api/bot/performance/recent not read"
-   },
-   {
-    "field": "context.live_vs_backtest",
-    "reason": "per-leg live-vs-backtest read failed (api/bot/performance/recent); see context_v3"
-   },
-   {
     "field": "desk_handoff",
     "reason": "opening desk row 'DMB-20261129T2100Z/T4' not found"
    }
@@ -633,18 +647,6 @@
      "denominator": 1,
      "field": "priced_options",
      "reason": "could_not_price"
-    },
-    {
-     "count": 1,
-     "denominator": 2,
-     "field": "mechanics",
-     "reason": "venue_read_unreachable"
-    },
-    {
-     "count": 1,
-     "denominator": 1,
-     "field": "context_v3.live_vs_backtest",
-     "reason": "context_null:live_vs_backtest"
     },
     {
      "count": 1,
@@ -667,14 +669,14 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T0823Z-pkg-eae04ac2806e4e24",
+  "review_id": "LR-20261203T0829Z-pkg-eae04ac2806e4e24",
   "short_hold": {
    "atr": 0.18607142857142986,
    "bar": "2026-12-02T20:55:00Z",
    "bar_close": "2026-12-02T21:00:00Z",
    "entry": 331.48,
    "mark": 335.4,
-   "minutes_held": 3951.8,
+   "minutes_held": 3957.9,
    "open_r_at_mark": 0.7153,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
@@ -792,14 +794,14 @@
    }
   ]
  },
- "packet_sha": "87d3d4a7e83584b99d7ba2b702948dad720faa440349c3026e13b8b328698fb4",
+ "packet_sha": "e6f2590e91368d509ff9be2dd935d96ddd5778e2cc42ed76a132edb76c5a329f",
  "short_hold": {
   "atr": 0.18607142857142986,
   "bar": "2026-12-02T20:55:00Z",
   "bar_close": "2026-12-02T21:00:00Z",
   "entry": 331.48,
   "mark": 335.4,
-  "minutes_held": 3951.8,
+  "minutes_held": 3957.9,
   "open_r_at_mark": 0.7153,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
