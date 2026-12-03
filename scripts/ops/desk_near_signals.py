@@ -37,6 +37,8 @@ import argparse
 import importlib
 import json
 import sys
+import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -202,21 +204,71 @@ def near_signals(rows: Sequence[dict], candles: Dict[Tuple[str, str], Optional[S
 
 # ----------------------------------------------------------------------------- IO (CLI)
 
-def collect(rows: Sequence[dict], candles_dir: Optional[Path] = None) -> Dict[Tuple[str, str], Optional[list]]:
-    """One candle read per (symbol, timeframe) the rostered legs need."""
+#: DESK-AREA-COMMODITIES-BUILD-FAILING (2026-12-03): the candle reads below ran ONE AT A TIME, one per (symbol, timeframe) of the whole
+#: roster, with a 60 s socket timeout each. In a trigger/area build (no local candle dir) that took > 280 s (MEASURED locally:
+#: 2 s CPU, the rest network wait; stack in urllib recv_into), so every commodities-area build outlived its 900 s unit and was
+#: killed (41 of 41 futures builds 2026-12-02 23:31Z .. 2026-12-03 13:24Z). Now the reads run in parallel (daemon threads) under ONE
+#: wall-clock budget; a pair not read in time is ``None`` and the leg is named ``unlooked`` (could_not_look, never "not near").
+READ_WORKERS = 8
+READ_BUDGET_S = 90.0
+
+
+def _read_pair(s: str, tf: str) -> Optional[list]:
+    got = dsp.candles_from_api([s], tf, limit=1000).get(s)
+    if not got:  # the route serves some futures daily series only at a smaller limit (MGC 1d: 200 yes, 300 and 1000 no_data)
+        got = dsp.candles_from_api([s], tf, limit=200).get(s)
+    return got
+
+
+def collect(rows: Sequence[dict], candles_dir: Optional[Path] = None, *, budget_s: float = READ_BUDGET_S,
+            workers: int = READ_WORKERS, reader: Optional[Callable[[str, str], Optional[list]]] = None,
+            log: Callable[[str], None] = lambda m: print(m, file=sys.stderr)) -> Dict[Tuple[str, str], Optional[list]]:
+    """One candle read per (symbol, timeframe) the rostered legs need. From the API the reads are parallel and share ONE wall-clock
+    ``budget_s``: a read that has not finished by then is None (the leg is reported unlooked, by name)."""
     need: Dict[str, List[str]] = {}
     for r in rows:
         need.setdefault(r["timeframe"], [])
         if r["symbol"] not in need[r["timeframe"]]:
             need[r["timeframe"]].append(r["symbol"])
     out: Dict[Tuple[str, str], Optional[list]] = {}
-    for tf, syms in need.items():
-        got = dsp.candles_from_dir(candles_dir, syms, tf) if candles_dir else dsp.candles_from_api(syms, tf, limit=1000)
-        if not candles_dir:  # the route serves some futures daily series only at a smaller limit (MGC 1d: 200 yes, 300 and 1000 no_data)
-            for s in [s for s in syms if not got.get(s)]:
-                got.update(dsp.candles_from_api([s], tf, limit=200))
-        out.update({(s, tf): got.get(s) for s in syms})
-    return out
+    if candles_dir:
+        for tf, syms in need.items():
+            got = dsp.candles_from_dir(candles_dir, syms, tf)
+            out.update({(s, tf): got.get(s) for s in syms})
+        return out
+    pairs = [(s, tf) for tf, syms in need.items() for s in syms]
+    read = reader or _read_pair
+    results: Dict[Tuple[str, str], Optional[list]] = {}
+    lock = threading.Lock()
+    todo = list(pairs)
+
+    def work() -> None:
+        while True:
+            with lock:
+                if not todo:
+                    return
+                pair = todo.pop(0)
+            try:
+                got = read(pair[0], pair[1])
+            except Exception as exc:  # noqa: BLE001  # allow-silent: the pair stays unread and the leg is named unlooked
+                log(f"desk_near_signals: candle read {pair[0]} {pair[1]} failed: {type(exc).__name__}: {str(exc)[:80]}")
+                got = None
+            with lock:
+                results[pair] = got
+
+    threads = [threading.Thread(target=work, daemon=True) for _ in range(max(1, min(workers, len(pairs) or 1)))]
+    deadline = time.monotonic() + budget_s
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(max(0.0, deadline - time.monotonic()))
+    with lock:
+        done = dict(results)
+    missing = [p for p in pairs if p not in done]
+    if missing:
+        log(f"desk_near_signals: candle read budget {budget_s:.0f} s exceeded; {len(missing)} of {len(pairs)} (symbol, timeframe) "
+            f"reads not finished, those legs are reported unlooked: {missing[:6]}")
+    return {p: done.get(p) for p in pairs}
 
 
 def live_near_signals(cutoff: datetime, candles_dir: Optional[Path] = None, legs: Optional[Sequence[str]] = None) -> dict:
