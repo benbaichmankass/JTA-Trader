@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "HARNESS-PULLBACK-GAPFILL producer defects (manager 12-03c). (1) gld_pullback_1h is enabled: false in config/strategies.yaml (retired by record); build_strategy_evidence correctly refuses a disabled leg and forming_evidence_regen mislabelled that producer_failed: it now skips it as 'retired by record'. (2) xrp_pullback_2h has a CLOSED decision bar, which forming_evidence_regen correctly refuses; scripts/research/pullback_gapfill_rerun.py now runs the A/B (env JTA_PULLBACK_GAP_FILL 0 vs default) through build_strategy_evidence on the committed window, and new unit RQ-20261203-b493-05 carries the pre-registered rule. Research tooling and one new queue unit; no config, roster or order change. Tests: tests/test_pullback_gapfill_rerun.py."
+}
