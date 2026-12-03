@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-03T14:30:00Z",
- "bar_close": "2026-12-03T14:35:00Z",
- "built_at": "2026-12-03T14:35:35Z",
+ "bar": "2026-12-03T14:35:00Z",
+ "bar_close": "2026-12-03T14:40:00Z",
+ "built_at": "2026-12-03T14:40:28Z",
  "closed": false,
  "order_package_id": "pkg-eae04ac2806e4e24",
  "packet": {
@@ -14,32 +14,32 @@
      "move_tp",
      "tighten"
     ],
-    "evidence": "alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "evidence": "alpaca_orders: SL None / TP None, position False, matched by symbol; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
     "mechanics": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "close_verdict": "mismatch",
+     "evidence": "alpaca_paper: journal open but no GLD position/protection at the venue",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "mismatch"
     },
-    "own_position": true,
+    "own_position": false,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "would_apply"
+    "read_if_amend": "unknown"
    },
    {
     "account_class": "paper",
     "account_id": "ib_paper",
     "apply_paths": [],
-    "evidence": "ib_orders: SL 326.0 / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+    "evidence": "ib_orders: SL None / TP None, position False, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
     "mechanics": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL 326.0 / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+     "close_verdict": "mismatch",
+     "evidence": "ib_paper: journal open but no GLD position/protection at the venue",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "mismatch"
     },
-    "own_position": true,
+    "own_position": false,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
     "read_if_amend": "unknown"
@@ -87,13 +87,13 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.0384
+     -0.0072
     ],
     [
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     -0.725
+     -0.675
     ],
     [
      "SMH",
@@ -105,13 +105,13 @@
      "QQQ",
      "short",
      "ml_entry",
-     0.251
+     -0.163
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     0.0412
+     0.015
     ],
     [
      null,
@@ -129,61 +129,49 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.229
+     0.178
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.5
-    ],
-    [
-     "ADAUSDT",
-     "short",
-     "trend_donchian_ada_4h",
-     -0.897
+     -0.553
     ],
     [
      "QLD",
      "short",
      "ml_entry",
-     0.797
+     0.432
     ],
     [
      "XRPUSDT",
      "short",
      "trend_donchian_xrp_adx25",
-     -0.637
+     -0.582
     ],
     [
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     -0.342
+     -0.536
     ],
     [
      "TQQQ",
      "short",
      "ml_entry",
-     0.155
+     -0.127
     ],
     [
      "MGC",
      "long",
      "mgc_trend_1h",
-     1.86
-    ],
-    [
-     "SLV",
-     "short",
-     "ml_entry",
-     -1.65
+     1.98
     ],
     [
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     -0.266
+     -0.385
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -532,31 +520,31 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "1e368bb66d",
+   "head": "061830784f",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T14:35:48Z",
+  "info_cutoff_at": "2026-12-03T14:40:36Z",
   "leg": "claude_desk",
   "mechanics": {
-   "close_verdict": "match",
-   "evidence": "package sl 326.0 / tp 345.0 agree with every readable account",
+   "close_verdict": "mismatch",
+   "evidence": "alpaca_paper: journal open but no GLD position/protection at the venue; ib_paper: journal open but no GLD position/protection at the venue",
    "per_account": {
     "alpaca_paper": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8758 status open; alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "close_verdict": "mismatch",
+     "evidence": "alpaca_paper: journal open but no GLD position/protection at the venue",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "mismatch"
     },
     "ib_paper": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL 326.0 / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+     "close_verdict": "mismatch",
+     "evidence": "ib_paper: journal open but no GLD position/protection at the venue",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "mismatch"
     }
    },
-   "verdict": "match"
+   "verdict": "mismatch"
   },
   "missing_inputs": [
    {
@@ -618,25 +606,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T1435Z-pkg-eae04ac2806e4e24",
+  "review_id": "LR-20261203T1440Z-pkg-eae04ac2806e4e24",
   "short_hold": {
-   "atr": 1.033928571428573,
-   "bar": "2026-12-03T14:30:00Z",
-   "bar_close": "2026-12-03T14:35:00Z",
+   "atr": 1.105714285714291,
+   "bar": "2026-12-03T14:35:00Z",
+   "bar_close": "2026-12-03T14:40:00Z",
    "entry": 331.48,
-   "mark": 344.47,
-   "minutes_held": 4324.3,
-   "open_r_at_mark": 2.3704,
+   "mark": 345.09,
+   "minutes_held": 4329.2,
+   "open_r_at_mark": 2.4836,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 335.79,
-     "high": 335.91,
-     "low": 335.73,
-     "open": 335.73,
-     "t": "2026-12-02T20:10:00Z"
-    },
     {
      "close": 335.66,
      "high": 335.79,
@@ -713,6 +694,13 @@
      "low": 343.37,
      "open": 343.62,
      "t": "2026-12-03T14:30:00Z"
+    },
+    {
+     "close": 345.09,
+     "high": 345.1,
+     "low": 343.905,
+     "open": 344.365,
+     "t": "2026-12-03T14:35:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -743,25 +731,18 @@
    }
   ]
  },
- "packet_sha": "80ee5184389716743252ad1ef64501ad3bdf1a321a2d2941494c4febfc3a2218",
+ "packet_sha": "38ab56773b7201bf8730a44ef7394517a5370cf039fc9d1068dd5acc0d4dca8b",
  "short_hold": {
-  "atr": 1.033928571428573,
-  "bar": "2026-12-03T14:30:00Z",
-  "bar_close": "2026-12-03T14:35:00Z",
+  "atr": 1.105714285714291,
+  "bar": "2026-12-03T14:35:00Z",
+  "bar_close": "2026-12-03T14:40:00Z",
   "entry": 331.48,
-  "mark": 344.47,
-  "minutes_held": 4324.3,
-  "open_r_at_mark": 2.3704,
+  "mark": 345.09,
+  "minutes_held": 4329.2,
+  "open_r_at_mark": 2.4836,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 335.79,
-    "high": 335.91,
-    "low": 335.73,
-    "open": 335.73,
-    "t": "2026-12-02T20:10:00Z"
-   },
    {
     "close": 335.66,
     "high": 335.79,
@@ -838,6 +819,13 @@
     "low": 343.37,
     "open": 343.62,
     "t": "2026-12-03T14:30:00Z"
+   },
+   {
+    "close": 345.09,
+    "high": 345.1,
+    "low": 343.905,
+    "open": 344.365,
+    "t": "2026-12-03T14:35:00Z"
    }
   ],
   "risk_per_unit": null,
