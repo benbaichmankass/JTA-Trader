@@ -17,13 +17,17 @@ enqueue_change. If the move is not confirmed within 10 s the position is flatten
 from __future__ import annotations
 
 import json
-import math
 import sys
 import time
 import urllib.request
 from datetime import datetime, timezone
 
-ACCOUNT = "1753042"
+import os as _os
+
+#: NT8 account. Default the real-money account; set NT8_E2E_ACCOUNT=Sim101 for the paper dry run first.
+ACCOUNT = _os.environ.get("NT8_E2E_ACCOUNT", "1753042").strip() or "1753042"
+if ACCOUNT not in ("1753042", "Sim101"):
+    raise SystemExit(f"NT8_E2E_ACCOUNT must be 1753042 or Sim101, got {ACCOUNT!r}")
 SYMBOL = "MES"
 TICK = 0.25
 SL_PTS = 4.0
@@ -31,11 +35,13 @@ TP_PTS = 4.0
 WIDE_PTS = 10.0                 # initial protective bracket around a delayed price
 MAX_PRICE_AGE_S = 25 * 60       # 5m bar OPEN time; the feed is ~15 min delayed
 ENTRY_FILL_TIMEOUT_S = 60
-LEGS_WORKING_TIMEOUT_S = 10
-CHANGE_TIMEOUT_S = 10
+LEGS_WORKING_TIMEOUT_S = 15
+CHANGE_TIMEOUT_S = 30         # attempt 2 (08:28Z): NT8 applied the change in 3 s; the read-back round trip
+                               # (bridge poll -> exec -> next bridge POST) can exceed 10 s
 HOLD_S = 300
 FLAT_TIMEOUT_S = 90
-POLL_S = 5
+POLL_S = 1                     # short phases: read every second
+HOLD_POLL_S = 5
 FRESH_S = 120
 LEG_LIVE = ("ACCEPTED", "WORKING")
 CANDLES_URL = "http://127.0.0.1:8001/api/bot/candles?symbol=MES&interval=5m&limit=3"
@@ -130,7 +136,7 @@ def run(store, contract: str, price_fn=http_last_price, clock=time.time, sleep=t
         return 2, out
     out["ref_price"] = {"close": last, "bar_open_utc": datetime.fromtimestamp(bar_t, timezone.utc).isoformat(),
                         "bar_age_s": round(clock() - bar_t)}
-    base = f"NTLIVE1-{now_dt().strftime('%H%M')}"
+    base = f"{'NTLIVE1' if ACCOUNT == '1753042' else 'NTSIM1'}-{now_dt().strftime('%H%M')}"
     ids = {"entry": f"{base}-E", "sl": f"{base}-SL", "tp": f"{base}-TP"}
     out.update(base_id=base, ids=ids)
 
@@ -147,7 +153,7 @@ def run(store, contract: str, price_fn=http_last_price, clock=time.time, sleep=t
         # ---- entry fill (60 s) ----
         fill = None
         deadline = clock() + ENTRY_FILL_TIMEOUT_S
-        while clock() < deadline:
+        while True:  # read first; the read at/after the deadline is never skipped
             r = rb(ids["entry"])
             if r.get("state") == "FILLED":
                 fill = r
@@ -156,12 +162,14 @@ def run(store, contract: str, price_fn=http_last_price, clock=time.time, sleep=t
                 ev("entry_not_filled", readback=r)
                 out.update(result="aborted_entry_" + str(r.get("state") or r.get("request_status")).lower())
                 return 3, out
+            if clock() >= deadline:
+                break
             sleep(POLL_S)
         if fill is None:
             store.enqueue_cancel(account=ACCOUNT, orderid=ids["entry"])
             ev("entry_cancel_sent", reason=f"not FILLED within {ENTRY_FILL_TIMEOUT_S}s")
             deadline = clock() + FLAT_TIMEOUT_S
-            while clock() < deadline:
+            while True:  # read first; the read at/after the deadline is never skipped
                 r = rb(ids["entry"])
                 if r.get("state") == "FILLED":       # filled during the cancel race: it is a position now
                     fill = r
@@ -171,6 +179,8 @@ def run(store, contract: str, price_fn=http_last_price, clock=time.time, sleep=t
                     ev("entry_cancelled", readback=r)
                     out.update(result="aborted_no_fill")
                     return 3, out
+                if clock() >= deadline:
+                    break
                 sleep(POLL_S)
             if fill is None:
                 out.update(result="entry_state_unknown_after_cancel")
@@ -186,13 +196,15 @@ def run(store, contract: str, price_fn=http_last_price, clock=time.time, sleep=t
         # ---- exit legs live (10 s) ----
         deadline = clock() + LEGS_WORKING_TIMEOUT_S
         legs = {}
-        while clock() < deadline:
+        while True:  # read first; the read at/after the deadline is never skipped
             legs = {k: rb(ids[k]) for k in ("sl", "tp")}
             if any(v.get("state") == "FILLED" for v in legs.values()):
                 break
             if all(v.get("state") in LEG_LIVE for v in legs.values()):
                 break
             if any(v.get("state") == "REJECTED" for v in legs.values()):
+                break
+            if clock() >= deadline:
                 break
             sleep(POLL_S)
         if not all(v.get("state") in LEG_LIVE + ("FILLED",) for v in legs.values()):
@@ -211,13 +223,15 @@ def run(store, contract: str, price_fn=http_last_price, clock=time.time, sleep=t
             ev("bracket_change_sent", sl=sl_px, tp=tp_px, change_ids=cids)
             deadline = clock() + CHANGE_TIMEOUT_S
             ok = False
-            while clock() < deadline:
+            while True:  # read first; the read at/after the deadline is never skipped
                 cr = [rb(c) for c in cids]
                 if all(x.get("state") in LEG_LIVE or x.get("request_status") == "terminal" and
                        str(x.get("terminal_reason") or "").startswith("change_") for x in cr):
                     ok = True
                     break
                 if any(x.get("state") == "REJECTED" for x in cr):
+                    break
+                if clock() >= deadline:
                     break
                 sleep(POLL_S)
             if not ok:
@@ -227,7 +241,7 @@ def run(store, contract: str, price_fn=http_last_price, clock=time.time, sleep=t
 
         # ---- hold (<= 300 s from the fill, or until a leg fills) ----
         deadline = fill_clock + HOLD_S
-        while clock() < deadline:
+        while True:  # read first; the read at/after the deadline is never skipped
             legs = {k: rb(ids[k]) for k in ("sl", "tp")}
             hit = [k for k, v in legs.items() if v.get("state") == "FILLED"]
             if hit:
@@ -240,7 +254,9 @@ def run(store, contract: str, price_fn=http_last_price, clock=time.time, sleep=t
                 return 0, out
             if any(v.get("state") == "REJECTED" for v in legs.values()):
                 raise _Flatten("an exit leg was REJECTED during the hold")
-            sleep(POLL_S)
+            if clock() >= deadline:
+                break
+            sleep(HOLD_POLL_S)
         raise _Flatten("hold time 300 s elapsed", reason="time")
     except _Flatten as fl:
         ev("flatten", why=str(fl))
@@ -273,11 +289,13 @@ class _Flatten(Exception):
 
 def _wait_sibling_cancelled(store, oid, clock, sleep, ev) -> None:
     deadline = clock() + 30
-    while clock() < deadline:
+    while True:  # read first; the read at/after the deadline is never skipped
         r = store.read_back(oid)
         if r.get("state") in ("CANCELLED", "FILLED") or r.get("request_status") in ("terminal", "expired"):
             ev("sibling_terminal", id=oid, state=r.get("state"))
             return
+        if clock() >= deadline:
+            break
         sleep(POLL_S)
     ev("sibling_not_confirmed_cancelled", id=oid)
 
@@ -294,7 +312,7 @@ def _flatten(store, base, contract, ids, clock, sleep, ev, out, reason) -> int:
         out.update(result="FLATTEN_FAILED_ACT_NOW")
         return 4
     deadline = clock() + FLAT_TIMEOUT_S
-    while clock() < deadline:
+    while True:  # read first; the read at/after the deadline is never skipped
         legs = {k: store.read_back(ids[k]) for k in ("sl", "tp")}
         m = store.read_back(mx)
         if m.get("state") == "FILLED":
@@ -313,6 +331,8 @@ def _flatten(store, base, contract, ids, clock, sleep, ev, out, reason) -> int:
             ev("close_rejected", readback=m)
             out.update(result="CLOSE_REJECTED_ACT_NOW", legs_final=legs)
             return 4
+        if clock() >= deadline:
+            break
         sleep(POLL_S)
     out.update(result="FLAT_NOT_CONFIRMED_ACT_NOW",
                legs_final={k: store.read_back(ids[k]) for k in ("sl", "tp")}, close=store.read_back(mx))

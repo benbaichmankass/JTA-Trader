@@ -7,7 +7,7 @@ store's own code, not a hand fake.
 from __future__ import annotations
 
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -22,11 +22,13 @@ FILL = 7411.25
 
 class World:
     def __init__(self, tmp_path, *, fill=True, legs=True, change=True, tp_hit_after=None, connected=True,
-                 now=T0, break_change=False):
+                 now=T0, break_change=False, change_latency=0.0):
         self.t = now.timestamp()
         self.store = BridgeStore(str(tmp_path / "nt8.db"), clock=self.clock)
         self.fill, self.legs, self.change, self.tp_hit_after = fill, legs, change, tp_hit_after
         self.break_change = break_change
+        self.change_latency = change_latency
+        self.delayed: list[tuple[float, dict]] = []      # (post_at, result) -- a slow laptop round trip
         self.sent: list[dict] = []
         self.fill_t = None
         self.store.record_host_state("SHAY", "connected" if connected else "needs_code")
@@ -71,12 +73,18 @@ class World:
                     out.append(self.res(rid, "WORKING"))
             elif act == "CHANGE":
                 if self.change:
-                    out.append(self.res(rid, "WORKING"))
+                    if self.change_latency:
+                        self.delayed.append((self.t + self.change_latency, self.res(rid, "WORKING")))
+                    else:
+                        out.append(self.res(rid, "WORKING"))
             elif act == "CANCEL":
                 out.append(self.res(rid, "CANCELLED"))
                 out.append(self.res(rq["orderid"], "CANCELLED"))
             elif act == "PLACE" and rid.endswith("-MX"):
                 out.append(self.res(rid, "FILLED", FILL + 0.5))
+        due = [r for (at, r) in self.delayed if at <= self.t]
+        self.delayed = [(at, r) for (at, r) in self.delayed if at > self.t]
+        out.extend(due)
         if self.tp_hit_after and self.fill_t and self.t - self.fill_t >= self.tp_hit_after:
             base = next(x["id"][:-2] for x in self.sent if x["id"].endswith("-E"))
             if not any(x.get("_tp_done") for x in self.sent):
@@ -217,3 +225,43 @@ def test_sl_hit_completes(tmp_path):
     code, out = w.run()
     assert code == 0 and out["result"] == "completed_sl" and out["exit"]["price"] == FILL - 4, out
     assert not any(x["id"].endswith("-MX") for x in w.sent)
+
+
+
+def test_attempt2_slow_change_readback_is_confirmed_not_flattened(tmp_path):
+    """Attempt 2 (2026-12-03 08:28Z): NT8 applied the CHANGE in 3 s but the read-back reached the VM later than the
+    old 10 s window (which, polling every 5 s, also never read at the deadline). A 12 s round trip must confirm."""
+    w = World(tmp_path, change_latency=12)
+    code, out = w.run()
+    assert "bracket_confirmed" in kinds(out) and "bracket_change_unconfirmed" not in kinds(out), out
+    assert code == 0 and out["result"] == "flattened_time"
+
+
+def test_change_readback_beyond_the_timeout_still_flattens(tmp_path):
+    w = World(tmp_path, change_latency=rt.CHANGE_TIMEOUT_S + 5)
+    code, out = w.run()
+    assert "bracket_change_unconfirmed" in kinds(out) and out["result"] == "flattened_deviation" and code == 3
+
+
+def test_every_deadline_loop_reads_at_the_deadline():
+    """The old loops were `while clock() < deadline: read; sleep(5)` -- the read at the deadline was skipped."""
+    import inspect
+    src = inspect.getsource(rt)
+    assert "while clock() < deadline" not in src
+    assert src.count("while True:  # read first") == src.count("if clock() >= deadline:")
+
+
+def test_sim101_override(tmp_path, monkeypatch):
+    import importlib
+    monkeypatch.setenv("NT8_E2E_ACCOUNT", "Sim101")
+    m = importlib.reload(rt)
+    try:
+        assert m.ACCOUNT == "Sim101"
+        st = BridgeStore(str(tmp_path / "s.db"))
+        st.record_host_state("SHAY", "connected")
+        st.record_equity("SHAY", "Sim101", net_liq="100000")
+        st.pending_requests("Sim101", "SHAY")
+        assert m.preflight(st, 0) == []
+    finally:
+        monkeypatch.delenv("NT8_E2E_ACCOUNT")
+        importlib.reload(rt)
