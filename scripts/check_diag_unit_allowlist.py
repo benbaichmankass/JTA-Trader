@@ -55,8 +55,6 @@ EXEMPT: dict[str, str] = {
     "ict-heartbeat.timer": "retired 2026-07-08 — see ict-heartbeat.service",
     "ict-ib-gateway-reset.service": "gateway-VM unit (role-gated by /etc/ict-vm-role) — not installed on the live trader, so the live diag would perpetually report not-found",
     "ict-ib-gateway-reset.timer": "gateway-VM unit — see ict-ib-gateway-reset.service",
-    "ict-trainer-git-sync.service": "trainer-VM unit — the live diag surface cannot see the trainer; trainer state rides the mirror + trainer-vm-diag relay",
-    "ict-trainer-git-sync.timer": "trainer-VM unit — see ict-trainer-git-sync.service",
     "ict-env-check.service": "one-shot deploy-time env validation, not a recurring monitored unit (no timer)",
     "ict-notify-failure@.service": "systemd TEMPLATE (FIX-SA-08) fired only via OnFailure= as ict-notify-failure@<unit>.service; it has no bare instance to report state for, and its output is the pushed ping + runtime_logs/unit_failures.jsonl",
     "ict-prop-feed@.service": "systemd TEMPLATE (TRADEIFY-WIRE 2026-09-30) with no bare instance; its INSTANCES (ict-prop-feed@tradeify_1.service/.timer) are in _CANONICAL_UNITS so the per-account feed stays visible to /api/diag/services",

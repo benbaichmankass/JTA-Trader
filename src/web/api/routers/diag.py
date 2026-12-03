@@ -198,6 +198,12 @@ _CANONICAL_UNITS: tuple[str, ...] = (
     # it were a monitored one. Superseded by ict-hourly-snapshot (below). Do not re-add.
     "ict-git-sync.service",
     "ict-git-sync.timer",
+    # VM-OVERLAY-RESET-WINDOW (2026-12-03): ict-trainer-git-sync is installed on the LIVE VM too (not only the trainer, as
+    # its old allowlist exemption claimed). Its 15-min `git checkout --force` rewrote the overlaid config files at
+    # 18:45:27Z, and nobody could see it because its journal was not queryable here. On this VM it is now a no-op
+    # ("VM config overlay present ... no fetch, no checkout"); queryable so that stays verifiable.
+    "ict-trainer-git-sync.service",
+    "ict-trainer-git-sync.timer",
     # 2026-05-11 — external liveness watchdog (PR #950). Both the
     # oneshot service and its driving timer need to be queryable so
     # the operator (and Claude sessions) can verify the dead-man
