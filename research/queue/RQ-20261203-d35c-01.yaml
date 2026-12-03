@@ -1,0 +1,67 @@
+# Hand-authored 2026-12-03 by lane DESK-SCAN-ZERO-PROPOSALS-DIAG (session_01AFoLuMRT6g7jzETxJqmpgK), Tier 1 research, dispatched by
+# Manager Session 2026-12-03c (session_01AFoLuHy8yWN6wCuHqYwLb4) on the operator's 2026-12-03 ~18:10Z ask ("make sure that it's optimized
+# and can actually trade well"). Diagnosis: records@376405c0fa docs/research/desk-scan-zero-proposals-2026-12-03.md section 2 C1.
+# Rule registered BEFORE any harness or run exists. HELD (status blocked) until the harness lands (work row DESK-SCAN-REDESIGN-HARNESSES).
+# Gates this adds or changes: none.
+id: RQ-20261203-d35c-01
+title: 'DESK DRIFT PERSISTENCE: does the scan packet''s own positive trailing base-rate row (the row the desk calls "drift, not timing") predict the next 12 / 48 1h bars net of the full cost stack on disjoint data, alone (A1) and with the desk''s location filter (A2)?'
+status: blocked
+cadence: once
+theme: live_strategy
+priority: 1
+roadmap:
+- L-DESK
+kind: experiment
+question: 'On closed 1h bars of BTC/ETH/SOL/XRP/ADA/AVAX USDT perps (Binance Vision), at every 4-hourly cutoff (00/04/08/12/16/20Z) in DEV 2021-07-01..2026-09-15, compute each symbol''s base-rate rows exactly as scripts/ops/desk_scan_packet.py::base_rates does (trailing 3000 closed bars before the cutoff, R = 1 x ATR14 at entry, net of the same cost policy, horizons 12 and 48). Arm A1: take the side whose h-bar row has mean_r > 0 and n >= 100 (both sides positive: the larger mean_r; neither: no decision). Arm A2: A1 AND the cutoff close is within 0.6 ATR of the swing extreme on the entry side (short: the swing high; long: the swing low, the packet''s swing block) AND at least 1.5 ATR from the opposite extreme. Outcome per decision: the realised forward h-bar close-to-close net R in the row''s own R unit (the quantity the row averages). Does the arm''s absolute mean net R clear the bar with a Holm-adjusted weekly-cluster lower bound > 0, and does an out-of-time read confirm it?'
+why_this_matters: 'Every non-probe desk proposal (29 of 29) traded WITH a positive base-rate row, and from 2026-11-20 every scan wake (0 of 25) declined the same kind of row as drift. The packet carries no evidence to settle that call, so the desk flips with its reading (diagnosis C1). PASS -> the row (or row + location) becomes admissible evidence: a packet field history.persistence and a brief edit, both Tier-3 proposals to the manager, not this unit. FAIL -> the brief stops presenting positive drift rows as candidates (a Tier-1 brief clarification), and the desk stops spending wakes arguing it. Either answer ends the coin flip.'
+power:
+  expected_n: 600
+  min_detectable_effect: 0.10
+  effect_units: R per decision (h = 12)
+  sd: 2.5
+  design: one_sample
+  alpha: 0.0125
+  power: 0.8
+  basis: 'ESTIMATE, not a measurement: sd 2.5 R is the 12-bar sd_r the live packets print for crypto rows (2.3-3.3 R, packets 2026-11-30). Decisions overlap (4-hourly cutoffs, 12- or 48-bar horizons) and crypto co-moves, so the effective n is the WEEKLY cluster count (DEV ~271 weeks); the harness computes the cluster MDE from the MEASURED weekly sd and returns INDETERMINATE when +0.10 R (h=12) / +0.20 R (h=48) is undetectable at 80% power. expected_n is non-overlapping decisions per cell, a stand-in.'
+  feasibility:
+    source: none
+    accrual_basis: 'Replays public Binance Vision 1h history (2021-03 onward for the 3000-bar warm-up); nothing accrues.'
+evidence_class:
+  holdout: out_of_time
+  claim: edge
+decision_rule:
+  id: RULE-RQ20261203d35c01-DESK-DRIFT-PERSISTENCE
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  baseline: 'B0 (decisive) = no trade = 0 R: the desk''s alternative to a proposal is no_trade, so the bar is on ABSOLUTE net R. Companion (reported, not decisive): random side at the same cutoffs (the mean of long and short net R, about minus the cost).'
+  statistic: 'Per cell (arm x horizon): mean over decisions of realised forward net R; weekly-cluster bootstrap (10,000 draws, ISO weeks of the cutoff, all symbols in a week together). Cost: the base_rates cost policy (venue fee + execution_costs.resolve_cost_policy slippage + funding over the hold), identical for the row and the outcome.'
+  rule: 'Four registered cells: A1-h12, A1-h48, A2-h12, A2-h48. A cell PASSES on DEV iff n >= 100 non-overlapping decisions (decisions h bars apart per symbol, counted by the harness) AND mean >= +0.10 R (h=12) or >= +0.20 R (h=48) AND the weekly-cluster one-sided lower bound at level 0.05/4 (Holm step 1; the full step-down over the 4 cells may upgrade a cell) > 0 AND the controls hold: (i) planted ORACLE (the realised forward sign) clears; (ii) ANTI-ORACLE reads mean < 0; (iii) TIME-SHUFFLED rows (each cutoff takes the side chosen at a random other cutoff of the same symbol, 200 draws) do not clear; (iv) the base-rate rows recomputed on a history truncated at the cutoff are identical (no lookahead) and match desk_scan_packet.base_rates on three spot cutoffs. INDETERMINATE iff n < 100, the cluster MDE exceeds the bar, or a control fails. A DEV PASS is CONFIRMED only by ONE out-of-time read of the same cell on 2026-09-16..2026-10-25 (claimed through holdout_lock.claim_read before any outcome is read) with mean > 0; a non-positive OOT mean is FAIL. The desk''s own window 2026-10-26..2026-12-03, which suggested the hypothesis, is excluded from every read. Thresholds, windows, filters and horizons are fixed now and not changed after any result.'
+  pass_action: 'A confirmed cell goes to the manager as a Tier-3 proposal: a packet field history.persistence per symbol x side x horizon (the cell''s DEV+OOT statistics) and a DESK-BRIEF section 3 live-lane line admitting that row as evidence for that cell''s arm only (A2: only at the filtered location).'
+  fail_action: 'Tier-1 brief clarification proposed to the manager: positive base-rate rows are labelled "not a timing signal (RQ-20261203-d35c-01 FAIL)" in the packet/brief and are not to be argued as a candidate; no re-run in this configuration.'
+  what_it_does_not_do: 'Changes no live leg, no packet, no brief, no config; places no order; adds no gate. Not a promotion case. Brackets are not simulated (close-to-close in the row''s own unit, the same quantity the desk is shown); a bracketed follow-up is a separate unit if a cell passes.'
+  min_n: 100 non-overlapping decisions per cell on DEV
+compute: cpu_light
+value:
+  usd_at_stake_per_month: 400
+  confidence: 0.25
+  bucket: ai_trader
+  basis: 'planning stand-in, not a measurement: the scan desk trades real money on bybit_2 at 3% risk; prior P(confirmed pass) about 25% (time-series momentum at a ~4-month lookback is a known, weak, regime-dependent effect).'
+practice_precedent: 'desk_trigger_replay.py / desk_gen_replay_driver.py (weekly-cluster bootstrap, planted oracle controls, holdout_lock); docs/research/desk-18c-edge-optimization-2026-10-27.md (the judged-1 replay that read "drift, not timing").'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 40
+  basis: 'ESTIMATE: six symbols x ~48k 1h bars, ~11k cutoffs per symbol, a rolling 3000-bar base rate per cutoff (vectorised cumulative sums), 200 shuffle draws.'
+  why_runner: 'public Binance Vision fetch and CPU only; no trainer-resident data.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- DESK-SCAN-ZERO-PROPOSALS-DIAG
+- DESK-SCAN-REDESIGN-HARNESSES
+- scripts/ops/desk_scan_packet.py
+- .claude/skills/trading-desk/DESK-BRIEF.md
+population: 'closed 1h bars, BTC/ETH/SOL/XRP/ADA/AVAX USDT perps; DEV cutoffs 2021-07-01..2026-09-15 every 4 h; OOT cutoffs 2026-09-16..2026-10-25; 2026-10-26..2026-12-03 excluded.'
+blocked_reason: 'BLOCKED until the harness scripts/research/desk_drift_persistence.py lands (work row DESK-SCAN-REDESIGN-HARNESSES, Tier 1). Unblock = that harness merged with a passing --self-test that reproduces desk_scan_packet.base_rates on three spot cutoffs; then the harness lane adds the run block (python3 scripts/research/desk_drift_persistence.py run --fetch --root {out_dir}/cache --out {out_dir}; workflow research-script-run.yml) and sets status -> queued; the decision_rule does not change.'
