@@ -11,7 +11,7 @@
   "MAKE REPORT-ONLY"
  ],
  "sort": "real_money desc, no_operator_authorization desc, category",
- "count": 299,
+ "count": 300,
  "gates": [
   {
    "id": "GATE-BAR-DEBOUNCE",
@@ -8650,6 +8650,32 @@
    "authorization": "OPERATOR",
    "no_operator_authorization": false,
    "question": "Keep this warning? It is warn-only by the operator's choice.",
+   "options": [
+    "KEEP",
+    "REMOVE",
+    "MAKE REPORT-ONLY"
+   ]
+  },
+  {
+   "id": "CI-path-length",
+   "category": "ci-guard",
+   "where": "scripts/ci/run_guards.py (GUARDS name=path-length)",
+   "where_more": [
+    "scripts/ci/check_path_length.py"
+   ],
+   "blocks": "Fails the required `guards` check, so blocks a PR merge to main, when any tracked path is longer than 200 characters (self-test plants one over-length and one in-limit path). Blocks no trade and no deploy.",
+   "scope": "every PR (when: None)",
+   "added": "2026-11-28 (path-length guard; export slug cap in scripts/ops/work.py `_export_slug`)",
+   "auth": "Operator grant, 2026-11-28 ~18:43Z (relayed by Manager Session 2026-11-28e), verbatim: \"Yeah, let's do that as well. And figure out how to get this pushed through.\"",
+   "real_money": false,
+   "rec": "KEEP",
+   "rec_why": "Two export paths reached 260 chars and Windows refused the checkout; this stops any writer re-creating it. Measured 0 of 124253 tracked paths over the limit when added.",
+   "effect": "MERGE-TIME",
+   "effect_why": "Blocks a PR merge only when a path exceeds 200 chars; never touches the trade path.",
+   "trigger_case": false,
+   "authorization": "OPERATOR",
+   "no_operator_authorization": false,
+   "question": "Keep the 200-char tracked-path limit?",
    "options": [
     "KEEP",
     "REMOVE",
