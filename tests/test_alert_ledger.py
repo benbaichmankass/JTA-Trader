@@ -193,6 +193,13 @@ def test_first_run_does_not_replay_history():
     assert aw.plan_alert_comment([_row(minutes_ago=120)], {}, NOW)[0] is None
 
 
+def _ops_flags_pr() -> int:
+    """The ONE source of the ops-flags PR number (research_watchdog.yaml ops_flags.pr_number); #31149 repointed it from 17895."""
+    import yaml
+
+    return int(yaml.safe_load((Path(__file__).resolve().parents[1] / "scripts/research/research_watchdog.yaml").read_text())["ops_flags"]["pr_number"])
+
+
 def test_alert_watch_posts_once_and_advances_cursor_only_on_201(monkeypatch, tmp_path):
     monkeypatch.setattr(aw, "ALERT_STATE", tmp_path / "s.json")
     monkeypatch.setattr(aw, "ALERT_RECEIPT", tmp_path / "r.json")
@@ -205,7 +212,7 @@ def test_alert_watch_posts_once_and_advances_cursor_only_on_201(monkeypatch, tmp
     r1 = aw.alert_watch(NOW, rows_override=led, github=("Basic x", http, "https://api.github.com"))
     assert r1["state"] == "could_not_post" and not (tmp_path / "s.json").exists()   # not advanced: retried next pass
     r2 = aw.alert_watch(NOW, rows_override=led, github=("Basic x", http, "https://api.github.com"))
-    assert r2["state"] == "posted" and any("issues/17895/comments" in u for _, u in calls)
+    assert r2["state"] == "posted" and any(f"issues/{_ops_flags_pr()}/comments" in u for _, u in calls)
     assert aw.alert_watch(NOW + timedelta(minutes=5), rows_override=led,
                           github=("Basic x", http, "https://api.github.com"))["state"] == "nothing_new"
 
