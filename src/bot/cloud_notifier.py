@@ -197,6 +197,10 @@ async def _drain_one_ping_dir(context, chat_id: str, pings_dir: str,
         return
 
     now = time.time()
+    # TELEGRAM-BATCH-DIGEST: on the trader's OWN inbox only (never the contended Claude inbox, never the legacy twin) a batch of trade
+    # pings inside the coalescing window is sent as ONE digest; urgent / non-trade pings are never held (src/runtime/ping_batch.py).
+    if deliver_only_older_than_s is None and discard_older_than_s is None:
+        names = await _coalesce_trade_pings(context, chat_id, pings_dir, names, bot, now)
     for name in names:
         path = os.path.join(pings_dir, name)
 
@@ -311,6 +315,68 @@ async def _drain_one_ping_dir(context, chat_id: str, pings_dir: str,
             pass
 
 
+def _ledger_batched(members: list, key: str, channel: str) -> None:
+    """Ledger every ORIGINAL ping of a delivered digest as ``batched`` (best-effort), so each change stays visible and countable."""
+    try:
+        from src.runtime import alerts_ledger
+
+        for m in members:
+            p = m.get("payload") or {}
+            alerts_ledger.append(str(p.get("kind") or "unclassified"), channel, str(p.get("body") or ""), priority=p.get("priority"),
+                                 delivered="batched", extra={"batched_into": key, "digest_line": str(p.get("digest") or "")[:200]})
+    except Exception as exc:  # noqa: BLE001  # allow-silent: the ledger is a best-effort side-write; the digest is already sent
+        logger.warning("ping inbox: batched ledger rows not written (digest sent): %s", exc)
+
+
+async def _coalesce_trade_pings(context, chat_id: str, pings_dir: str, names: list, bot, now: float) -> list:
+    """Hold / batch the batchable trade pings of this tick; return the names the normal per-file loop still delivers.
+
+    A batch is delivered through the same two routes a single ping uses (the TRADES channel bot, else this drainer's own bot); its member files
+    are deleted ONLY after a confirmed send, so a failed digest loses nothing and is retried on the next tick. Never raises."""
+    try:
+        from src.runtime import ping_batch
+
+        entries = []
+        for name in names:
+            path = os.path.join(pings_dir, name)
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    payload = json.load(fh)
+                entries.append({"name": name, "payload": payload, "mtime": os.path.getmtime(path)})
+            except (OSError, json.JSONDecodeError):
+                entries.append({"name": name, "payload": None, "mtime": None})   # unreadable: the normal loop handles it (.broken)
+        plan = ping_batch.plan(entries, now)
+        by_name = {e["name"]: e for e in entries}
+        for b in plan["batches"]:
+            digest = b["payload"]
+            parse_mode = digest.get("parse_mode") or None
+            sent = await _deliver_via_channel(digest, digest["body"], parse_mode, b["key"])
+            if not sent:
+                from src.runtime import telegram_split
+
+                sender = bot or context.bot
+                try:
+                    for part in telegram_split.split_message(digest["body"], parse_mode):
+                        await sender.send_message(chat_id=chat_id, text=part, parse_mode=parse_mode, disable_web_page_preview=True)
+                    sent = True
+                except Exception as exc:  # noqa: BLE001  # allow-silent: the files stay and the digest is retried next tick
+                    logger.warning("ping inbox: digest %s not sent (%s: %s) - %d ping file(s) kept for the next tick",
+                                   b["key"], type(exc).__name__, str(exc)[:100], len(b["names"]))
+            if not sent:
+                continue
+            members = [by_name[n] for n in b["names"]]
+            for n in b["names"]:
+                try:
+                    os.unlink(os.path.join(pings_dir, n))
+                except OSError:
+                    pass
+            _ledger_batched(members, b["key"], "trades")
+        return list(plan["send_now"])
+    except Exception as exc:  # noqa: BLE001  # allow-silent: a coalescer fault must never hold or lose a ping: fall back to the old behaviour
+        logger.warning("ping inbox: coalescer failed (%s: %s) - delivering every ping as before", type(exc).__name__, str(exc)[:100])
+        return list(names)
+
+
 async def _deliver_via_channel(payload: dict, text: str, parse_mode, name: str) -> bool:
     """Deliver a ping stamped with a non-SYSTEM ``channel`` via that channel's
     own bot. Returns True only on a CONFIRMED send; False means "not mine to
@@ -340,7 +406,9 @@ async def _deliver_via_channel(payload: dict, text: str, parse_mode, name: str) 
         for part in split_message(text, parse_mode):
             if not await asyncio.to_thread(
                     send_telegram_direct, part, parse_mode=parse_mode, mirror_to_fcm=False,
-                    bot_token=route.token, chat_id=route.chat_id):
+                    bot_token=route.token, chat_id=route.chat_id,
+                    # TELEGRAM-BATCH-DIGEST side finding: these sends were ledgered kind 'unclassified'; the ping's own labels now ride along
+                    kind=kind or None, channel=channel, priority=str(payload.get("priority") or "") or None):
                 return False
         return True
     except Exception as exc:  # noqa: BLE001

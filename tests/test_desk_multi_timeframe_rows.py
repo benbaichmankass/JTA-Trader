@@ -69,3 +69,29 @@ def test_a_partial_near_signal_read_carries_the_found_items_and_names_the_gap():
     bad = dsp.build_scan_packet(**kw, near_signals_state="partial", near_signals_why="x")
     bad["meta"]["missing_inputs"] = [m for m in bad["meta"]["missing_inputs"] if not m.startswith("system_book.near_signals")]
     assert any("near_signals" in x for x in dsp.validate(bad))
+
+
+def test_geometry_prior_is_context_only_and_labelled_with_the_walk_forward_result():
+    t0 = int(datetime(2025, 1, 1, tzinfo=timezone.utc).timestamp())
+    cutoff = datetime.fromtimestamp(t0 + 86400 * 400, tz=timezone.utc)
+    uni = [{"symbol": "ETHUSDT", "venue": "bybit", "classes": ["paper"]}, {"symbol": "NODATA", "venue": "bybit", "classes": ["paper"]}]
+    p = dsp.build_scan_packet(
+        cutoff=cutoff, tf="1h", universe=uni, candles={"ETHUSDT": _bars("1h", 3000, t0), "NODATA": None}, horizons=(1,),
+        lookback=300, extra_candles={"4h": {}, "1d": {"ETHUSDT": _bars("1d", 400, t0)}})
+    g = p["history"]["geometry_prior"]
+    assert g["use"] == "context_only" and g["trade_gate"] == "closed"
+    assert g["walk_forward"]["verdict"] == "INDETERMINATE" and g["walk_forward"]["unit"] == "RQ-20261203-d35c-03"
+    assert g["read_state"] == "partial" and "NODATA" in g["unread"]  # a missing symbol is named, never dropped
+    assert {r["side"] for r in g["rows"]} == {"long", "short"}
+    r = g["rows"][0]
+    assert r["n_used"] > 0 and r["state_used"] in ("conditional", "all_sample")
+    assert abs(r["shrunk_net_r"]) <= abs(r["mean_r_gross"] - r["mean_cost_r"]) + 1e-6  # shrinkage never inflates
+    assert dsp.validate(p) == []
+
+
+def test_no_daily_candles_no_block():
+    t0 = int(datetime(2025, 1, 1, tzinfo=timezone.utc).timestamp())
+    cutoff = datetime.fromtimestamp(t0 + 86400 * 300, tz=timezone.utc)
+    p = dsp.build_scan_packet(cutoff=cutoff, tf="1h", universe=[{"symbol": "ETHUSDT", "venue": "bybit", "classes": ["paper"]}],
+                              candles={"ETHUSDT": _bars("1h", 3000, t0)}, horizons=(1,), lookback=300)
+    assert "geometry_prior" not in p["history"]

@@ -266,6 +266,62 @@ def base_rates(symbol: str, tf: str, bars: Sequence[Bar], horizons: Iterable[int
     return rows
 
 
+# ----------------------------------------------------------------------------- geometry prior (CONTEXT ONLY)
+
+GEO_STOP_ATR, GEO_TP_ATR, GEO_HORIZON_D, GEO_GOOD_TILL, GEO_MIN_COND, GEO_SHRINK_K = 1.5, 2.0, 5, 1, 30, 30
+GEO_WALK_FORWARD = {
+    "unit": "RQ-20261203-d35c-03", "run": 47207099985, "verdict": "INDETERMINATE",
+    "finding": ("walked forward (daily, 18 symbols, weekly cutoffs 2021-07..2026-09-15) the prior's +EV picks realised "
+                "-0.036 R (h5) / -0.056 R (h10) per decision, below the random side, and the calibration slope of realised "
+                "on predicted EV is NEGATIVE (-0.28 / -0.17): anti-calibrated"),
+}
+
+
+def geometry_prior_block(universe: List[dict], daily: Optional[Dict[str, Optional[List[Bar]]]], cutoff: datetime) -> dict:
+    """The state-conditioned geometry prior per symbol x side (desk_macro_analysis.geometry_prior; stop 1.5 / TP 2.0 ATR,
+    5-day horizon, market entry), net of an estimated round-trip cost, shrunk n/(n+30). CONTEXT ONLY and labelled so:
+    d35c-03 walked it forward INDETERMINATE and anti-calibrated, so `use` is context_only and `trade_gate` closed -- no
+    consumer may read `shrunk_net_r` as an EV that prices a hold. Per-symbol failures are named, never dropped."""
+    label = {"use": "context_only", "trade_gate": "closed", "walk_forward": GEO_WALK_FORWARD, "provenance": "ESTIMATED",
+             "geometry": {"stop_atr": GEO_STOP_ATR, "tp_atr": GEO_TP_ATR, "horizon_days": GEO_HORIZON_D, "entry": "market",
+                          "state": "sign(ret_5d) and |dist_sma20_atr diff| <= 1 (conditional when n >= 30, else all-sample)",
+                          "shrink": f"n/(n+{GEO_SHRINK_K})", "cost": "one estimated round trip at the last close over the horizon"}}
+    if daily is None:
+        return {"read_state": "could_not_look", "rows": [], **label}
+    import desk_macro_analysis as dma
+
+    rows, unread = [], []
+    for u in universe:
+        sym = u["symbol"]
+        bars = closed_before(daily.get(sym), "1d", cutoff) if daily.get(sym) else None
+        if not bars or len(bars) < 80:
+            unread.append(sym)
+            continue
+        try:
+            atr = atr_series(bars)[-1]
+            c = [b["close"] for b in bars]
+            state = {"ret_5d_pct": c[-1] / c[-6] - 1, "dist_sma20_atr": (c[-1] - sum(c[-20:]) / 20) / atr}
+            fee, slip, fund = cost_policy(sym)
+            cost_r = xc.roundtrip_cost_r(entry=c[-1], exit_price=c[-1], risk=GEO_STOP_ATR * atr,
+                                         hold_hours=GEO_HORIZON_D * 24.0, fee_bps_roundtrip=fee,
+                                         slippage_bps_roundtrip=slip, funding_bps_per_window=fund)["total_cost_r"]
+            for side, _ in SIDES:
+                g = dma.geometry_prior(bars, side, 0.0, GEO_STOP_ATR, GEO_TP_ATR, GEO_HORIZON_D, GEO_GOOD_TILL, state)
+                use = g["conditional"] if g["conditional"]["n"] >= GEO_MIN_COND else g["all"]
+                if not use["n"]:
+                    unread.append(f"{sym}.{side}")
+                    continue
+                rows.append({"symbol": sym, "side": side,
+                             "state_used": "conditional" if use is g["conditional"] else "all_sample",
+                             "n_all": g["all"]["n"], "n_cond": g["conditional"]["n"], "n_used": use["n"],
+                             "p_tp": use["p_tp"], "mean_r_gross": use["mean_r_gross"], "mean_cost_r": _r6(cost_r),
+                             "shrunk_net_r": _r6(use["n"] / (use["n"] + GEO_SHRINK_K) * (use["mean_r_gross"] - cost_r))})
+        except Exception as exc:  # allow-silent: named in `unread`, the block stays partial
+            unread.append(f"{sym} ({type(exc).__name__})")
+    rs = "could_not_look" if not rows else ("partial" if unread else "read")
+    return {"read_state": rs, "rows": rows, "unread": unread, **label}
+
+
 # ----------------------------------------------------------------------------- books
 
 def system_book_from_snapshot(s: Any) -> List[dict]:
@@ -483,6 +539,8 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
                   "cost_policy": ("execution_costs.resolve_cost_policy(symbol) slippage+funding, "
                                   "profile_loader.roundtrip_fee_bps_for fee (None -> DEFAULT_FEE_BPS_ROUNDTRIP)") if hist else None,
                   "r_unit": "atr_stop_1x", "rows": hist}
+    if "1d" in (extra_candles or {}) and tf != "1d":
+        hist_block["geometry_prior"] = geometry_prior_block(universe, extra_candles["1d"], cutoff)
     if not hist:
         _missing_block(missing, "history", "no symbol had candles for base rates")
     stamp = cutoff.strftime("%Y%m%dT%H%MZ")
