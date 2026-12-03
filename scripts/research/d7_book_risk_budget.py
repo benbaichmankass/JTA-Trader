@@ -240,6 +240,18 @@ def _self_test() -> None:
     print("self-test ok")
 
 
+def resolve_unit(unit: str) -> Path:
+    """research-script-run passes the unit ID for {unit}; accept that or a path (as d5_concurrency_census does)."""
+    p = Path(unit)
+    if p.exists():
+        return p
+    for d in ("", "blocked/"):
+        q = REPO / "research" / "queue" / f"{d}{unit}.yaml"
+        if q.exists():
+            return q
+    return p
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--unit")
@@ -252,7 +264,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if not (a.unit and a.out):
         ap.error("--unit and --out are required (or --self-test)")
-    return run(Path(a.unit), Path(a.out), Path(a.cache))
+    return run(resolve_unit(a.unit), Path(a.out), Path(a.cache))
 
 
 if __name__ == "__main__":

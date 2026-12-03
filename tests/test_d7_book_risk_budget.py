@@ -19,3 +19,9 @@ def test_self_test():
 def test_arms_cover_registered_rule():
     names = [a[0] for a in _mod().arms()]
     assert names == ["A0", "CAP_T3.0", "CAP_T4.5", "CAP_T6.0", "CAP_D3.0", "CAP_D4.5", "SCALE_T4.5"]
+
+
+def test_unit_id_resolves_to_queue_file():
+    m = _mod()
+    p = m.resolve_unit("RQ-20261202-e7b2-01")
+    assert p.name == "RQ-20261202-e7b2-01.yaml" and p.exists()

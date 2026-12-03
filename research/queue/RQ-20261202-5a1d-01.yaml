@@ -5,7 +5,7 @@
 id: RQ-20261202-5a1d-01
 title: 'Active-management student v0: trained on earlier live-review decision points, does a fixed ridge close-vs-hold policy beat
   holding, the reviewer''s own calls and a matched-random close on later packages, net of the full cost stack?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 3
@@ -107,3 +107,16 @@ lands:
   assert_field: read_state
   min_rows: 1
 last_dispatched_at: '2026-12-03T00:42:20+00:00'
+grading:
+  attested: RULE-RQ20261202-5a1d-01-AM-STUDENT-V0
+  auto: true
+  decision_rule_id: RULE-RQ20261202-5a1d-01-AM-STUDENT-V0
+  evidence:
+  - research/results/RQ-20261202-5a1d-01/47003474180.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

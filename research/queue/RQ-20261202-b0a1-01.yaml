@@ -1,7 +1,7 @@
 id: RQ-20261202-b0a1-01
 title: 'EXPLORATORY: ml-exit-head-donchian-1h HORIZON lever (hor_h12, hor_h24: does holding H more bars pay, instead of holding to the end) vs the shipped holding_pays head
   on the 8-symbol corpus'
-status: queued
+status: done
 cadence: once
 roadmap:
 - L-ML-MECE
@@ -153,16 +153,19 @@ levers:
   - 12 bars
   - 24 bars
   hypothesised_effect: a head asked about a bounded horizon predicts the near-term path better than one asked about the end of the trade
-grading:
-  attested: RULE-RQ20261130-b1e3-01-EXITHEAD-FEATURES-COV
-  auto: true
-  decision_rule_id: RULE-RQ20261130-b1e3-01-EXITHEAD-FEATURES-COV
-  evidence:
-  - research/results/RQ-20261130-b1e3-01/46428076343.jsonl
-  graded_at: '2026-11-30'
-  grader: scripts/research/queue_grade.py
-  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template confirmatory re-run)'
-  reason: 1 row(s), all measured, all fail
-  rows: 1
-  verdict: fail
 last_dispatched_at: '2026-12-02T18:57:06+00:00'
+grading:
+  attested: RULE-RQ20261202-b0a1-01-EXITHEAD-HORIZON
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261202-b0a1-01-EXITHEAD-HORIZON
+  evidence:
+  - research/results/RQ-20261202-b0a1-01/46944610975.jsonl
+  - research/results/RQ-20261202-b0a1-01/46945629006.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 4 row(s), all measured, all indeterminate
+  rows: 4
+  verdict: indeterminate

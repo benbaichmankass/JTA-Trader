@@ -66,16 +66,26 @@ generated:
 last_dispatched_at: '2026-12-02T22:13:11+00:00'
 grading:
   auto: true
+  confirmation: not_replicated
   decision_rule_id: RULE-EXIT-REFINEMENT-P2-GATE
+  discovery: not_replicated
   evidence:
-  - research/results/RQ-20261003-004/37148336607.jsonl
-  - research/results/RQ-20261003-004/41514310733.jsonl
-  graded_at: '2026-11-12'
+  - research/results/RQ-20261003-004/46982717468.jsonl
+  graded_at: '2026-12-03'
   grader: scripts/research/queue_grade.py
-  needs_review: true
-  owner: PI-20261105-WDWYHZCN-0002
-  owner_reason: 'mixed verdicts across two runs (old no_action_warranted, newest PASS under RULE-EXIT-REFINEMENT-P2-GATE);
-    a PASS is a discovery and the leg is an iteration orphan: its confirmation unit is named in PI-20261105-WDWYHZCN-0002'
-  reason: 'verdicts not unanimous-mechanical: [''no_action_warranted'', ''pass'']'
-  rows: 2
-  verdict: null
+  holdout:
+    base_trades: 30
+    boundary: '2021-09-21'
+    confirmation: not_replicated
+    confirmed_cells: []
+    selected_from: 24
+    share_used: 0.2562
+    state: ok
+  latest: true
+  needs_review: false
+  note: 'discovery on the span before 2021-09-21, confirmation on the held-back span in the SAME run:
+    not_replicated. Only `confirmed` may feed a Tier-3 proposal.'
+  reason: 1 row(s), all measured, all pass
+  rows: 1
+  selected_from_cells: 24
+  verdict: pass
