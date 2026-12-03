@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-03T16:10:00Z",
- "bar_close": "2026-12-03T16:15:00Z",
- "built_at": "2026-12-03T16:15:39Z",
+ "bar": "2026-12-03T16:15:00Z",
+ "bar_close": "2026-12-03T16:20:00Z",
+ "built_at": "2026-12-03T16:20:31Z",
  "closed": false,
  "order_package_id": "pkg-2b1aab9145b44015",
  "packet": {
@@ -120,19 +120,19 @@
      "ETHUSDT",
      "long",
      "ml_entry_v2",
-     -0.0978
+     -0.0364
     ],
     [
      "TLT",
      "long",
      "tlt_pullback_1d",
-     -0.0912
+     -0.0936
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     -0.592
+     -0.697
     ],
     [
      null,
@@ -144,67 +144,67 @@
      "SOLUSDT",
      "long",
      "ml_entry_v2",
-     -0.112
+     -0.0102
     ],
     [
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.0851
+     0.0824
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.505
+     -0.511
     ],
     [
      "QLD",
      "long",
      "ml_entry",
-     0.138
+     0.0126
     ],
     [
      "TQQQ",
      "long",
      "ml_entry",
-     0.201
+     0.0264
     ],
     [
      "MGC",
      "long",
      "mgc_trend_1h",
-     2.37
+     2.35
     ],
     [
      "ADAUSDT",
      "long",
      "ml_entry",
-     -0.189
+     -0.252
     ],
     [
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     -0.721
+     -0.779
     ],
     [
      "ADAUSDT",
      "long",
      "ml_entry_v2",
-     -0.168
+     -0.233
     ],
     [
      "SLV",
      "long",
      "ml_entry",
-     0.208
+     0.162
     ],
     [
      "ETHUSDT",
      "long",
      "ml_entry",
-     -0.0955
+     -0.034
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -496,31 +496,7 @@
     "timeframe": "1w",
     "trend_now": "trending"
    },
-   "live_vs_backtest": {
-    "read_state": "read",
-    "rows": [
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "realMoney",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     },
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "mirror",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     }
-    ]
-   }
+   "live_vs_backtest": null
   },
   "cost": {
    "basis": null
@@ -566,7 +542,7 @@
    "head": "6ba23241b6",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T16:15:47Z",
+  "info_cutoff_at": "2026-12-03T16:21:50Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
@@ -583,6 +559,10 @@
    "verdict": "match"
   },
   "missing_inputs": [
+   {
+    "field": "read:perf_recent",
+    "reason": "timed out"
+   },
    {
     "field": "regime.atr_now_over_entry",
     "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
@@ -612,6 +592,14 @@
     "reason": "no bar has opened since the fill yet: no in-trade excursion is measurable (REVIEWER-BRIEF step 0)"
    },
    {
+    "field": "context_v3.live_vs_backtest",
+    "reason": "api/bot/performance/recent not read"
+   },
+   {
+    "field": "context.live_vs_backtest",
+    "reason": "per-leg live-vs-backtest read failed (api/bot/performance/recent); see context_v3"
+   },
+   {
     "field": "desk_handoff",
     "reason": "opening desk row 'DMB-20261202T1817Z/T2' not found"
    }
@@ -624,6 +612,12 @@
      "denominator": 1,
      "field": "priced_options",
      "reason": "could_not_price"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
+     "field": "context_v3.live_vs_backtest",
+     "reason": "context_null:live_vs_backtest"
     },
     {
      "count": 1,
@@ -646,25 +640,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T1615Z-pkg-2b1aab9145b44015",
+  "review_id": "LR-20261203T1620Z-pkg-2b1aab9145b44015",
   "short_hold": {
-   "atr": 2.686071428571426,
-   "bar": "2026-12-03T16:10:00Z",
-   "bar_close": "2026-12-03T16:15:00Z",
+   "atr": 2.773214285714281,
+   "bar": "2026-12-03T16:15:00Z",
+   "bar_close": "2026-12-03T16:20:00Z",
    "entry": 458.72,
-   "mark": 469.46,
-   "minutes_held": 1303.1,
-   "open_r_at_mark": 0.4528,
+   "mark": 468.7,
+   "minutes_held": 1308.0,
+   "open_r_at_mark": 0.4207,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 464.405,
-     "high": 465.07,
-     "low": 461.76,
-     "open": 462.09,
-     "t": "2026-12-03T15:15:00Z"
-    },
     {
      "close": 462.0,
      "high": 464.06,
@@ -741,6 +728,13 @@
      "low": 469.36,
      "open": 472.575,
      "t": "2026-12-03T16:10:00Z"
+    },
+    {
+     "close": 468.7,
+     "high": 470.58,
+     "low": 467.96,
+     "open": 469.35,
+     "t": "2026-12-03T16:15:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -771,25 +765,18 @@
    }
   ]
  },
- "packet_sha": "c8b90149bc07f7aaccc21cb217df4fbcea4ae2bdd7fdb0f47aa0cd5ca50c095f",
+ "packet_sha": "843cf07aa24e6b90fe21ae77e59ef2da4100d114c7d42c37a8ac58694c320d74",
  "short_hold": {
-  "atr": 2.686071428571426,
-  "bar": "2026-12-03T16:10:00Z",
-  "bar_close": "2026-12-03T16:15:00Z",
+  "atr": 2.773214285714281,
+  "bar": "2026-12-03T16:15:00Z",
+  "bar_close": "2026-12-03T16:20:00Z",
   "entry": 458.72,
-  "mark": 469.46,
-  "minutes_held": 1303.1,
-  "open_r_at_mark": 0.4528,
+  "mark": 468.7,
+  "minutes_held": 1308.0,
+  "open_r_at_mark": 0.4207,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 464.405,
-    "high": 465.07,
-    "low": 461.76,
-    "open": 462.09,
-    "t": "2026-12-03T15:15:00Z"
-   },
    {
     "close": 462.0,
     "high": 464.06,
@@ -866,6 +853,13 @@
     "low": 469.36,
     "open": 472.575,
     "t": "2026-12-03T16:10:00Z"
+   },
+   {
+    "close": 468.7,
+    "high": 470.58,
+    "low": 467.96,
+    "open": 469.35,
+    "t": "2026-12-03T16:15:00Z"
    }
   ],
   "risk_per_unit": null,
