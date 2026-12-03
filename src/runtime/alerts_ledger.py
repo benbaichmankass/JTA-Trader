@@ -54,7 +54,9 @@ DELIVERED_VALUES = ("telegram_ok", "skipped_no_creds", "raised", "unknown",
                     # TELEGRAM-TRIM (operator 2026-11-04): kept OFF Telegram by
                     # config/telegram_policy.yaml — recorded here so the UI and the
                     # manager still see it. Wakes the manager only for a high flag or non-routine system kind (wakes_manager).
-                    "suppressed_by_policy")
+                    "suppressed_by_policy",
+                    # TELEGRAM-BATCH-DIGEST: the original ping was delivered inside a digest (``batched_into`` names it).
+                    "batched")
 #: Kinds that are replies inside a conversation, not alerts: never ledgered.
 SKIP_KINDS = frozenset({"reply", "command_reply"})
 #: Kinds a human reads as ``high`` priority. Everything else is ``normal``.
