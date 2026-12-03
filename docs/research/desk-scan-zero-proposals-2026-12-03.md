@@ -162,3 +162,19 @@ The registered verdict is INDETERMINATE: the cluster MDE clause trips, because c
 - The 11 scan bars with no marker (11-27..11-29): poster down or `skipped_nothing_new`.
 - Why crypto detectors marked `wake: false` on `main` woke on 12-02/03.
 - The § 2 C1 counterfactual is close-to-close with no brackets: ESTIMATED, grading window only.
+
+## 6. Graded results of the three registered units (runner runs, 2026-12-03)
+
+All three were run by `research-script-run.yml` on `main` after the harnesses merged (#31311 3b9630b1e9, #31337 6a807a7ea6). MEASURED. No OOT window was read, because no cell passed DEV.
+
+| unit | run | verdict | what it measured (DEV) |
+|---|---|---|---|
+| **d35c-01** drift persistence (1h, 6 perps, 2021-07..2026-09-15) | 47197550430 | **INDETERMINATE** (registered cluster-MDE clause) | every cell negative: A1-h12 −0.137 R (se 0.039, n 41,792), A1-h48 −0.270, A2 −0.173 / −0.409; random side −0.15 / −0.22; all controls held |
+| **d35c-02** 5m level-break, cost-aware geometry (DEV 2024-11..2025-10) | 47197554666 | **FAIL** (NOT_CLEARED / INDETERMINATE per cell, no pass) | all 12 cells negative in absolute net R, **−0.13 to −0.20 R** per firing (n 38,024-40,378), even with median cost cut to 0.12-0.16 R; S3 ≤ +0.026 R vs the +0.05 bar (the d7c3 relative edge of +0.06..+0.09 R does not survive longer holds); controls held, no lookahead |
+| **d35c-03** macro geometry-prior walk-forward (daily, 18 symbols, weekly cutoffs 2021-07..2026-09-15) | 47207099985 | **INDETERMINATE** (control failed: calibration slope) | the prior's +EV picks lost **−0.036 R** (h5, se 0.018, n 3,197) and **−0.056 R** (h10, se 0.023, n 3,219) per decision, both one-sided significantly below 0 (p 0.98 / 0.99) and below the random side (−0.023 / −0.034); the **calibration slope of realised on predicted EV is NEGATIVE** (−0.28 / −0.17): the higher the prior rates a trade, the worse it does. By symbol (h5): GLD +0.12, USO +0.06 … SLV −0.11, SPY −0.10, ADA −0.13 (each n 124-230, noise-level) |
+
+**What this settles.**
+1. None of the three candidate evidence sources for the scan desk is a tradable signal on disjoint data: the unconditional 1h row (d35c-01), 5m event triggers at any tested geometry (d35c-02), and the macro desk's in-sample geometry prior (d35c-03).
+2. **d35c-03 matters beyond the scan desk.** The macro desk's live release rule (expected net R > 0, #31216, mandate MD-MACRO-BRIEF-ENTRY) rests on this kind of prior plus a judgement overlay. Walked forward, the prior's EV is **anti-calibrated**. ARM A's real-money releases today (SLV/GLD/XLU, PR #31333) were priced on it: SLV −0.11 / −0.18 R and XLU −0.02 / −0.06 R per decision, GLD +0.12 / +0.10 R (noise-level). This is a flag for the manager and the operator (Tier 3, not this lane's call). The macro desk's **judgement** (catalysts, consensus gaps, the overlay) is not what was tested. Only the numeric prior was, and that prior should not be read as an EV estimate.
+3. **Merged-desk build (DESK-MERGED-SETUP-BUILD, operator "Merge + prove (Recommended)").** The "prove" half came back negative for the prior. Under the unit's fail_action, the merged desk does not price real-money multi-day holds on the geometry prior. The build can still deliver the plumbing (multi-timeframe rows, ML and near-signals in the packet, today-so-far, cadence). What it can trade on now has to come from evidence that has passed: the served ML heads, which carry their own Stage-0 evidence (live ml_entry v1 is n 103, −0.31 R), or the strategies' near-signals.
+4. **Plain answer to the operator's question.** The scan desk found nothing because, on everything tested, there was nothing in its evidence to find. The desk's restraint was correct. Making it "trade well" requires new conditional evidence that passes a pre-registered test, not loosening its bar.
