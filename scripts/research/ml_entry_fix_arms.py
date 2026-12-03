@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "side_tau_1p5", "side_tau_2", "combo_w49", "combo_w49_btc", "base_regime_cells", "base_window_dist", "base_margin", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair", "resid_pair_q95"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "side_tau_1p5", "side_tau_2", "combo_w49", "combo_w49_btc", "base_regime_cells", "base_window_dist", "base_margin", "ev_lcb", "cost_sym", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair", "resid_pair_q95"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -258,6 +258,133 @@ def window_distribution(b: pd.DataFrame) -> dict:
             "quantiles_all": {str(p): q(va, p) for p in (0.05, 0.25, 0.5, 0.75, 0.95)},
             "quantiles_long": {str(p): q(vl, p) for p in (0.05, 0.25, 0.5, 0.75, 0.95)},
             "min_all": min(va) if va else None, "min_long": min(vl) if vl else None, "rows": rows}
+
+
+#: REDESIGN U1 `ev_lcb` + U2 `cost_sym` (registered 2026-12-03 BEFORE ANY RUN, ML-PRIMARY; Manager 12-03b GO). Operator direction: decide like the review desk,
+#: an explicit EV per option net of cost with uncertainty, act only when it clearly beats the alternative. Dev folds only, NO holdout read.
+#: Shared bar (Sidak k = 2 graded arms): PASS iff n >= 3000 AND delta vs the registered recipe >= +0.010 R/decision AND week-clustered t >= 2.24 AND
+#:   folds_better >= 6 of 8 AND years_positive >= 3 of 4 [AND, for ev_lcb only, delta vs its matched-random thinning control >= +0.010 AND the CALIBRATION
+#:   clause below]. FAIL iff n >= 3000 AND delta + 2.24 se < +0.010. INDETERMINATE otherwise.
+#: ev_lcb: per side, K_SEEDS = 5 LightGBM refits (random_state SEED + 0..4; seed 0 is the base fit) -> mu_ens (mean) and sigma_ens (sd across seeds); the
+#:   cross-fitted time-block isotonic map (the ev_calib machinery) gives the calibrated EV iso(mu); the week-clustered se of the out-of-fold realised net R
+#:   inside each OOF score decile is the CALIBRATION-DRIFT uncertainty. LCB = iso(mu_ens) - LCB_Z x sqrt(se_decile^2 + sigma_cal^2), sigma_cal = (iso(mu+sigma)
+#:   - iso(mu-sigma))/2; the better side by LCB is traded iff LCB > 0 (EV_TAU, net of the full cost stack). LCB_Z = 1.645 fixed now. Marginals reported:
+#:   `calib_k0` (the same calibrated EV with z = 0, i.e. ev_calib on the ensemble mean) and `ens_mean` (the raw ensemble mean under the recipe's tau).
+#: CALIBRATION CLAUSE (on the arm's own taken decisions, 10 deciles of `pred` = LCB): Spearman(decile index, decile mean realised net R) >= 0.6 AND the
+#:   top decile's mean realised net R > 0. Calibration is part of the grade: a PASS without it is INDETERMINATE.
+#: cost_sym: labels re-costed per symbol-month (spread + sqrt-impact, `recost`, Bybit snapshot 2026-11-01 specs) on the symbols that have a cost table; BOTH books
+#:   are graded on the per-symbol net R of those rows; base = the recipe trained on the FLAT-cost labels (netf_*), arm = the recipe trained on per-symbol labels.
+LCB_Z, K_SEEDS = 1.645, 5
+EV_LCB_RULE = {"id": "RULE-RQ20261203-REDESIGN-U1-EV-LCB", "min_n": 3000, "min_delta_r": 0.010, "min_t": 2.24, "min_folds_better": 6,
+               "min_years_same_sign": 3, "min_vs_control_r": 0.010, "fail_delta_r": 0.010, "fail_k_se": 2.24, "calib_spearman_min": 0.6}
+COST_SYM_RULE = {"id": "RULE-RQ20261203-REDESIGN-U2-COST-SYM", "min_n": 3000, "min_delta_r": 0.010, "min_t": 2.24, "min_folds_better": 6,
+                 "min_years_same_sign": 3, "fail_delta_r": 0.010, "fail_k_se": 2.24}
+COST_SYM_SPECS = "comms/research/ML-ENTRY-UNIVERSE/local-20261101T1830Z/bybit_specs_20261101.json"
+COST_SYM_SNAPSHOT_DAY = "2026-11-01"
+
+
+def calibration_clause(taken: pd.DataFrame, rule: dict = EV_LCB_RULE) -> dict:
+    """Decile reliability of the arm's own taken decisions: ``pred`` (the LCB) deciles vs the mean realised net R."""
+    if len(taken) < 100:
+        return {"ok": False, "n": int(len(taken)), "why": "fewer than 100 taken decisions"}
+    from scipy.stats import spearmanr
+    q = pd.qcut(taken.pred.rank(method="first"), 10, labels=False)
+    dec = taken.assign(d=q).groupby("d").net_r.agg(["mean", "count"])
+    rho = float(spearmanr(dec.index.to_numpy(float), dec["mean"].to_numpy(float))[0])
+    top = float(dec["mean"].iloc[-1])
+    return {"ok": bool(rho >= rule["calib_spearman_min"] and top > 0), "n": int(len(taken)), "spearman": rho, "top_decile_mean_net_r": top,
+            "decile_mean_net_r": [float(v) for v in dec["mean"]], "decile_n": [int(v) for v in dec["count"]]}
+
+
+def lcb_verdict(diffs: dict, folds_better: int, years_same: int, calib: dict, rule: dict = EV_LCB_RULE) -> tuple[str, str]:
+    d, c = diffs["vs_base"], diffs.get("vs_control") or {}
+    if d.get("delta") is None or d["n_a"] < rule["min_n"]:
+        return "indeterminate", f"arm n={d.get('n_a')} < {rule['min_n']} or no delta"
+    vs_ctl_ok = c.get("delta") is not None and c["delta"] >= rule["min_vs_control_r"]
+    if (d["delta"] >= rule["min_delta_r"] and d["t"] is not None and d["t"] >= rule["min_t"] and folds_better >= rule["min_folds_better"]
+            and years_same >= rule["min_years_same_sign"] and vs_ctl_ok and calib.get("ok")):
+        return "pass", (f"delta {d['delta']:+.4f} t {d['t']:.2f}; folds {folds_better}; years {years_same}; vs control {c['delta']:+.4f}; "
+                        f"calibration spearman {calib['spearman']:.2f}, top decile {calib['top_decile_mean_net_r']:+.4f}")
+    if d["delta"] + rule["fail_k_se"] * d["se_week_clustered"] < rule["fail_delta_r"]:
+        return "fail", f"delta {d['delta']:+.4f} + {rule['fail_k_se']} se {d['se_week_clustered']:.4f} < {rule['fail_delta_r']}"
+    return "indeterminate", (f"delta {d['delta']:+.4f}, t {d['t']}; folds {folds_better}; years {years_same}; vs control "
+                             f"{c.get('delta')}; calibration ok {calib.get('ok')} (spearman {calib.get('spearman')}, top {calib.get('top_decile_mean_net_r')})")
+
+
+def fit_seed_ensemble(train: pd.DataFrame, test: pd.DataFrame, pl0: np.ndarray, ps0: np.ndarray, n_jobs: int | None = None,
+                      k: int = K_SEEDS) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """(mu_l, sd_l, mu_s, sd_s) over ``k`` seeds; seed 0 is the supplied base fit (random_state SEED), seeds 1..k-1 refit the same recipe."""
+    import lightgbm as lgb
+    preds = {"long": [pl0], "short": [ps0]}
+    for sd in range(1, k):
+        params = {**M.LGB_PARAMS, "random_state": SEED + sd, **({"n_jobs": n_jobs} if n_jobs is not None else {})}
+        for side in ("long", "short"):
+            m = lgb.LGBMRegressor(**params)
+            m.fit(train[M.FEATURES], train[f"net_{side}"])
+            # provenance: predict -- LGBMRegressor.predict is the regressed net R of that side (seed ensemble member), not a probability
+            preds[side].append(m.predict(test[M.FEATURES]))
+    a, b = np.vstack(preds["long"]), np.vstack(preds["short"])
+    return a.mean(0), a.std(0, ddof=1), b.mean(0), b.std(0, ddof=1)
+
+
+def lcb_predict(train: pd.DataFrame, mu: dict, sd: dict, n_jobs: int | None = None, blocks: int = CALIB_BLOCKS, z: float = LCB_Z) -> tuple[dict, dict]:
+    """Calibrated EV and its lower bound per side. Reuses the ev_calib cross-fit (OOF single-seed predictions -> isotonic map); the per-decile
+    week-clustered se of the OOF realised net R is the calibration-drift term."""
+    from sklearn.isotonic import IsotonicRegression
+    tr = train.sort_values("ts")
+    edges = np.array_split(np.arange(len(tr)), blocks)
+    hz = pd.Timedelta(hours=M.HORIZON_H + 1)
+    oof = {"long": np.full(len(tr), np.nan), "short": np.full(len(tr), np.nan)}
+    for idx in edges:
+        if len(idx) == 0:
+            continue
+        t0, t1 = tr.ts.iloc[idx[0]], tr.ts.iloc[idx[-1]]
+        a, b = M.fit_predict(tr[(tr.ts < t0 - hz) | (tr.ts > t1 + hz)], tr.iloc[idx], None, n_jobs)
+        oof["long"][idx], oof["short"][idx] = a, b
+    wk = pd.to_datetime(tr.ts, utc=True).dt.strftime("%G-W%V").to_numpy()
+    cal, lcb, info = {}, {}, {}
+    for side in ("long", "short"):
+        y, o = tr[f"net_{side}"].to_numpy(), oof[side]
+        ok = np.isfinite(o)
+        iso = IsotonicRegression(increasing=True, out_of_bounds="clip").fit(o[ok], y[ok])
+        qs = np.quantile(o[ok], np.linspace(0, 1, 11))
+        bins = np.clip(np.searchsorted(qs[1:-1], o[ok], side="right"), 0, 9)
+        se_bin = np.array([M._wk_se(y[ok][bins == k], wk[ok][bins == k]) or 0.0 for k in range(10)])
+        m_, s_ = mu[side], sd[side]
+        mu_cal = iso.predict(m_)                                                   # provenance: predict -- isotonic map to calibrated expected net R (R units)
+        sig_cal = (iso.predict(m_ + s_) - iso.predict(m_ - s_)) / 2.0              # provenance: predict -- the same map on mu +- sigma_ens (R units)
+        se_t = se_bin[np.clip(np.searchsorted(qs[1:-1], m_, side="right"), 0, 9)]
+        cal[side] = mu_cal
+        lcb[side] = mu_cal - z * np.sqrt(se_t ** 2 + sig_cal ** 2)
+        info[side] = {"oof_n": int(ok.sum()), "se_decile": [float(v) for v in se_bin], "mean_sigma_ens": float(np.mean(s_)),
+                      "mean_sigma_cal": float(np.mean(sig_cal)), "mean_se_decile_at_test": float(np.mean(se_t)),
+                      "share_test_lcb_pos": float(np.mean(lcb[side] > EV_TAU)), "share_test_calibrated_ev_pos": float(np.mean(mu_cal > EV_TAU))}
+    return cal, lcb | {"_info": info}
+
+
+def cost_sym_table(cache: Path, symbols: list[str]) -> tuple[pd.DataFrame, dict]:
+    """The dev table with per-symbol-month net R (netf_* keeps the flat-cost labels); only symbols with a cost table stay."""
+    import ml_decision_entry as _M
+    specs = json.loads(Path(COST_SYM_SPECS).read_text())
+    tab = M.build_table(cache, symbols, recost_inputs=True)
+    costs, dropped = {}, {}
+    for sym in symbols:
+        sp = specs.get(sym)
+        if not sp or sp.get("status") != "Trading" or sp.get("contractType") != "LinearPerpetual":
+            dropped[sym] = "not a Trading LinearPerpetual in the snapshot"
+            continue
+        qv = _M._binance_day_quote_volume(sym, COST_SYM_SNAPSHOT_DAY)
+        tv = float(sp.get("turnover24h") or 0)
+        if not qv or not tv or sp.get("spread_bps") is None:
+            dropped[sym] = "no turnover ratio or quoted spread"
+            continue
+        costs[sym] = _M.cost_table(pd.read_pickle(cache / f"{sym}.pkl"), float(sp["tickSize"]), tv / qv, quoted_spread_bps=sp["spread_bps"])
+    tab = tab[tab.symbol.isin(list(costs))].reset_index(drop=True)
+    for side in ("long", "short"):
+        tab[f"netf_{side}"] = tab[f"net_{side}"]
+    rc = _M.recost(tab, costs)
+    ok = rc.cost_ok.to_numpy()
+    return rc[ok].reset_index(drop=True), {"costed_symbols": sorted(costs), "dropped": dropped, "rows_without_cost": int((~ok).sum())}
 
 
 def w_verdict(diffs: dict, folds_better: int, years_same: int, rule: dict = W_RULE) -> tuple[str, str]:
@@ -1046,7 +1173,8 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         if test.empty:
             continue
         train = M.purge_train(dev, a)
-        pl, ps = M.fit_predict(train, test, None, n_jobs)
+        base_train = train.assign(net_long=train["netf_long"], net_short=train["netf_short"]) if arm == "cost_sym" else train
+        pl, ps = M.fit_predict(base_train, test, None, n_jobs)
         seq = Seq(test)
         tk = {"base": seq.run(pl, ps)}
         rng = np.random.default_rng(SEED + fi)
@@ -1341,6 +1469,22 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
                 tk["arm"] = M.policy_bar_topk(test, cl, cs, EV_TAU, CAP_K)
                 tk["control"] = pd.concat([M.policy_bar_topk(test, cl, cs, EV_TAU, CAP_K, rng=rng) for _ in range(DRAWS)], ignore_index=True)
                 tk["calib_uncapped"] = seq.run(cl, cs, tau=EV_TAU)
+        elif arm == "ev_lcb":
+            mu_l, sd_l, mu_s, sd_s = fit_seed_ensemble(train, test, pl, ps, n_jobs)
+            cal, lcb = lcb_predict(train, {"long": mu_l, "short": mu_s}, {"long": sd_l, "short": sd_s}, n_jobs)
+            info["lcb"] = lcb.pop("_info")
+            tk["arm"] = seq.run(lcb["long"], lcb["short"], tau=EV_TAU)
+            tk["calib_k0"] = seq.run(cal["long"], cal["short"], tau=EV_TAU)          # marginal: z = 0 (ev_calib on the ensemble mean)
+            tk["ens_mean"] = seq.run(mu_l, mu_s)                                      # marginal: the raw ensemble mean under the recipe's tau
+            nb, na = tk["base"].side.value_counts(), tk["arm"].side.value_counts()
+            rate = {sd: min(1.0, float(na.get(sd, 0)) / float(nb[sd])) if nb.get(sd, 0) else 0.0 for sd in ("long", "short")}
+            info["take_rate_vs_base"] = rate
+            tk["control"] = pd.concat([seq.run(np.where(rng.random(len(pl)) < rate["long"], pl, -np.inf),
+                                               np.where(rng.random(len(ps)) < rate["short"], ps, -np.inf)) for _ in range(DRAWS)], ignore_index=True)
+        elif arm == "cost_sym":
+            al, as_ = M.fit_predict(train, test, None, n_jobs)                       # trained on the per-symbol-cost labels (net_*)
+            tk["arm"] = seq.run(al, as_)
+            tk["control"] = tk["base"]
         elif arm in ("base_regime_cells", "base_window_dist", "base_margin"):
             tk["arm"] = tk["base"]
             tk["control"] = tk["base"]
@@ -1452,6 +1596,16 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         rule = W2B_RULE if arm == "combo_w49_btc" else W2_RULE
         ctl_gates = False
         v, why = w_verdict(diffs, fb, ys, rule)
+    elif arm == "ev_lcb":
+        for k in ("calib_k0", "ens_mean"):
+            diffs[f"{k}_vs_base"] = M.arm_diff(cat[k], cat["base"])
+        calib = calibration_clause(cat["arm"])
+        diffs["calibration_clause"] = calib
+        ctl_gates, rule = False, EV_LCB_RULE
+        v, why = lcb_verdict(diffs, fb, ys, calib)
+    elif arm == "cost_sym":
+        ctl_gates, rule = False, COST_SYM_RULE
+        v, why = w_verdict(diffs, fb, ys, COST_SYM_RULE)
     elif arm in SIDE_TAU_ARMS:
         ctl_gates, rule = False, W_RULE
         v, why = w_verdict(diffs, fb, ys)
@@ -1464,6 +1618,10 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
 
 def build(cache: Path, arm: str) -> tuple[pd.DataFrame, pd.DataFrame | None]:
     syms = M.universe()
+    if arm == "cost_sym":
+        ctab, cinfo = cost_sym_table(cache, syms)
+        print(json.dumps({"cost_sym": {k: (v if k != "dropped" else len(v)) for k, v in cinfo.items() if k != "costed_symbols"} | {"n_costed": len(cinfo["costed_symbols"])}}), flush=True)
+        return ctab, None
     tab = M.build_table(cache, syms)
     alt = None
     if arm in ("long_mute", "regime_heads", "abstain_state"):
