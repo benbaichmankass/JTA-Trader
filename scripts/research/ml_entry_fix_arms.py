@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "side_tau_1p5", "side_tau_2", "combo_w49", "combo_w49_btc", "base_regime_cells", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair", "resid_pair_q95"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "side_tau_1p5", "side_tau_2", "combo_w49", "combo_w49_btc", "base_regime_cells", "base_window_dist", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair", "resid_pair_q95"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -195,6 +195,45 @@ def regime_dev_verdict(bear: dict, nonbear: dict, folds_pos: int, years_pos: int
     if gap + rule["fail_k_se"] * se_gap < rule["fail_gap_r"] or bear["mean"] >= 0:
         return "fail", f"gap {gap:+.4f} se {se_gap:.4f}; bear long mean {bear['mean']:+.4f}", st
     return "indeterminate", f"gap {gap:+.4f} t {t if t is None else round(t, 2)}; folds {folds_pos}; years {years_pos}", st
+
+
+#: WINDOW DISTRIBUTION (registered 2026-12-03 BEFORE ANY RUN, ML-PRIMARY; Manager 12-03b GO): DESCRIPTIVE, no PASS/FAIL. How often does a rolling
+#: 24-day window of the dev base book, restricted to decisions on the 5 symbols the live ml_entry book trades taken in slow-bear hours
+#: (btc_ret720 < 0 AND btc_dist_sma1200 < 0), read a mean net R at or below -0.30 (all sides) / -0.70 (longs)? That is the base rate for the live
+#: window's reads (all-side -0.30, longs -0.70, n 100 / 53 over 24 days). Windows step 7 days over the dev folds; a window counts only with
+#: n_all >= 25 (n_long >= 12 for the long statistic).
+WINDOW_DAYS, WINDOW_STEP_DAYS, WINDOW_MIN_N, WINDOW_MIN_N_LONG = 24, 7, 25, 12
+WINDOW_LIVE5 = ("BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT")
+
+
+def window_distribution(b: pd.DataFrame) -> dict:
+    """``b``: taken decisions (ts, side, net_r, symbol, cell). Rolling-window means over the live-5 bear-hour decisions."""
+    x = b[b.symbol.isin(WINDOW_LIVE5) & (b.cell == "bear")].copy()
+    if x.empty:
+        return {"n_decisions": 0, "windows": 0}
+    ts = pd.to_datetime(x.ts, utc=True)
+    t0, t1 = ts.min().normalize(), ts.max()
+    rows = []
+    start = t0
+    while start + pd.Timedelta(days=WINDOW_DAYS) <= t1 + pd.Timedelta(days=1):
+        end = start + pd.Timedelta(days=WINDOW_DAYS)
+        w = x[(ts >= start) & (ts < end)]
+        lg = w[w.side == "long"]
+        rows.append({"start": str(start.date()), "n_all": int(len(w)), "mean_all": float(w.net_r.mean()) if len(w) else None,
+                     "n_long": int(len(lg)), "mean_long": float(lg.net_r.mean()) if len(lg) else None})
+        start += pd.Timedelta(days=WINDOW_STEP_DAYS)
+    ok_a = [r for r in rows if r["n_all"] >= WINDOW_MIN_N]
+    ok_l = [r for r in rows if r["n_long"] >= WINDOW_MIN_N_LONG]
+    q = lambda v, p: float(np.quantile(v, p)) if v else None   # noqa: E731
+    va, vl = [r["mean_all"] for r in ok_a], [r["mean_long"] for r in ok_l]
+    return {"n_decisions": int(len(x)), "windows": len(rows), "windows_all": len(ok_a), "windows_long": len(ok_l),
+            "share_all_le_m030": (sum(v <= -0.30 for v in va) / len(va)) if va else None,
+            "share_all_le_m070": (sum(v <= -0.70 for v in va) / len(va)) if va else None,
+            "share_long_le_m070": (sum(v <= -0.70 for v in vl) / len(vl)) if vl else None,
+            "share_long_le_m030": (sum(v <= -0.30 for v in vl) / len(vl)) if vl else None,
+            "quantiles_all": {str(p): q(va, p) for p in (0.05, 0.25, 0.5, 0.75, 0.95)},
+            "quantiles_long": {str(p): q(vl, p) for p in (0.05, 0.25, 0.5, 0.75, 0.95)},
+            "min_all": min(va) if va else None, "min_long": min(vl) if vl else None, "rows": rows}
 
 
 def w_verdict(diffs: dict, folds_better: int, years_same: int, rule: dict = W_RULE) -> tuple[str, str]:
@@ -1277,7 +1316,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
                 tk["arm"] = M.policy_bar_topk(test, cl, cs, EV_TAU, CAP_K)
                 tk["control"] = pd.concat([M.policy_bar_topk(test, cl, cs, EV_TAU, CAP_K, rng=rng) for _ in range(DRAWS)], ignore_index=True)
                 tk["calib_uncapped"] = seq.run(cl, cs, tau=EV_TAU)
-        elif arm == "base_regime_cells":
+        elif arm in ("base_regime_cells", "base_window_dist"):
             tk["arm"] = tk["base"]
             tk["control"] = tk["base"]
             info["fold_index"] = fi
@@ -1297,7 +1336,7 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
     cat = {k: pd.concat(v, ignore_index=True) for k, v in pooled.items()}
     res = {"arm": arm, "folds": folds, "pooled": {k: M.split_by_side(v) | {"bar_risk": M.bar_risk(v)} for k, v in cat.items()},
            "_series": weekly_series(cat)}
-    if arm == "base_regime_cells":
+    if arm in ("base_regime_cells", "base_window_dist"):
         st = dev.drop_duplicates("ts").set_index("ts")[["btc_ret720", "btc_dist_sma1200"]]
         b = cat["base"].copy()
         sx = st.reindex(pd.to_datetime(b.ts, utc=True))
@@ -1338,6 +1377,12 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         mix_live5, mix_all = mix(b[b.symbol.isin(live5)]), mix(b)
         v, why, gstats = regime_dev_verdict(cells["long"]["bear"], cells["long"]["nonbear"], sum(1 for x in fgap.values() if x > 0),
                                             sum(1 for x in ygap.values() if x > 0))
+        if arm == "base_window_dist":
+            wd = window_distribution(b)
+            res |= {"window_dist": wd, "verdict": "indeterminate", "why": "DESCRIPTIVE: grades nothing (RULE-RQ20261203-DEV-WINDOW-DIST-DESCRIPTIVE)",
+                    "n": wd.get("n_decisions", 0), "rule": {"id": "RULE-RQ20261203-DEV-WINDOW-DIST-DESCRIPTIVE"}, "control_gates": False, "diffs": {},
+                    "folds_better": 0, "n_folds": len(folds), "years_positive": 0, "cells": cells}
+            return res
         res |= {"cells": cells, "gap_stats": gstats, "mix_live5": mix_live5, "mix_all": mix_all, "mix_by_symbol": by_symbol, "fold_gap": fgap, "year_gap": ygap, "rows_without_regime_state": int((~ok).sum()),
                 "verdict": v, "why": why, "n": int((b.side == "long").sum()), "rule": REGIME_DEV_RULE, "control_gates": False,
                 "diffs": {}, "folds_better": sum(1 for x in fgap.values() if x > 0), "n_folds": len(folds), "years_positive": sum(1 for x in ygap.values() if x > 0)}
@@ -1429,7 +1474,7 @@ def build(cache: Path, arm: str) -> tuple[pd.DataFrame, pd.DataFrame | None]:
         lim = lim_labels(cache, syms, tab, fallback=arm == "lim_fallback")
         ok = (fixed["net_long"].notna() & fixed["net_short"].notna() & lim["net_long"].notna() & lim["net_short"].notna()).to_numpy()
         return tab[ok], (fixed[ok], lim[ok])
-    if arm in ("rsw_xwide_h48", "base_regime_cells") + COMBO_ARMS:
+    if arm in ("rsw_xwide_h48", "base_regime_cells", "base_window_dist") + COMBO_ARMS:
         tab = pd.concat([tab.reset_index(drop=True), M.regime_columns(cache, syms, tab)[M.REGIME_FEATURES]], axis=1)
         tab = tab.dropna(subset=RSW_STATE).reset_index(drop=True)
     if arm in RESID_ARMS:

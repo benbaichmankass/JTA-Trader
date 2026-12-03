@@ -381,3 +381,36 @@ def test_base_regime_cells_end_to_end_on_a_synthetic_dev_table(monkeypatch):
     assert res["rule"]["id"] == "RULE-RQ20261203-DEV-REGIME-CELLS-V1"
     assert set(res["mix_all"]) == {"bear", "nonbear"} and res["mix_all"]["bear"]["long_share"] is not None and "AAAUSDT" in res["mix_by_symbol"]
     assert sorted(res["fold_gap"]) == ["0", "1"], res["fold_gap"]          # rows must map to their own folds (b8d1-01 mapped all to fold 0)
+
+
+def test_window_distribution_counts_windows_and_shares_exactly():
+    import numpy as np
+    import pandas as pd
+    import ml_entry_fix_arms as A
+    ts = pd.date_range("2024-01-01", periods=360, freq="8h", tz="UTC")           # 3 decisions/day for 120 days, one symbol, all bear
+    r = np.where(np.arange(360) < 180, -1.0, 1.0)                                 # first half -1, second half +1
+    b = pd.DataFrame({"ts": ts, "symbol": "BTCUSDT", "cell": "bear", "side": "long", "net_r": r})
+    wd = A.window_distribution(b)
+    assert wd["n_decisions"] == 360 and wd["windows_all"] > 5
+    assert wd["share_all_le_m070"] is not None and 0 < wd["share_all_le_m070"] < 1     # early windows read -1, late +1
+    assert wd["min_all"] == -1.0 and wd["quantiles_all"]["0.5"] is not None
+    other = b.assign(symbol="DOGEUSDT")                                           # not a live symbol -> excluded
+    assert A.window_distribution(other)["windows"] == 0
+
+
+def test_base_window_dist_end_to_end_is_descriptive(monkeypatch):
+    import numpy as np
+    import pandas as pd
+    import ml_entry_fix_arms as A
+    n = 600
+    ts = pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC")
+    tab = pd.DataFrame({"symbol": "BTCUSDT", "ts": ts, "i": np.arange(n), "btc_ret720": -1.0, "btc_dist_sma1200": -1.0,
+                        "bars_long": 0, "bars_short": 0, "net_long": -0.5, "net_short": 0.1, "gross_long": -0.4, "gross_short": 0.2,
+                        "cost_long": 0.1, "cost_short": 0.1, "reason_long": 0, "reason_short": 0})
+    monkeypatch.setattr(A.M, "DEV_FOLDS", ["2024-01-01", "2024-01-13"])
+    monkeypatch.setattr(A.M, "HOLDOUT_START", "2024-01-26")
+    monkeypatch.setattr(A.M, "HORIZON_H", 1)
+    monkeypatch.setattr(A.M, "purge_train", lambda dev, a: dev[dev.ts < a])
+    monkeypatch.setattr(A.M, "fit_predict", lambda train, test, feats, nj: (np.full(len(test), 0.5), np.full(len(test), 0.3)))
+    res = A.run_arm(tab, "base_window_dist")
+    assert res["verdict"] == "indeterminate" and "DESCRIPTIVE" in res["why"] and res["window_dist"]["n_decisions"] > 0
