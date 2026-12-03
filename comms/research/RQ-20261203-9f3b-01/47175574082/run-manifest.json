@@ -1,0 +1,76 @@
+{
+  "unit": "RQ-20261203-9f3b-01",
+  "run_id": "47175574082",
+  "commit_sha": "242ac7c4a7ff4b12ee06cc088f3392c0e8eb5bc6",
+  "run_url": "https://github.com/benbaichmankass/JTA-Trader/actions/runs/47175574082",
+  "timeout_minutes": 180,
+  "runner": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "cpu_simd": [
+      "avx",
+      "avx2",
+      "fma",
+      "sse4_2"
+    ],
+    "cores_logical": 4,
+    "cores_usable": 4,
+    "machine": "x86_64",
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-1020-azure",
+    "image": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_OS": "Linux",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_ENVIRONMENT": "github-hosted"
+    },
+    "python": "3.11.18",
+    "libs": {
+      "lightgbm": "4.6.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.7.2"
+    },
+    "blas": "blas=scipy-openblas 0.3.31.188.0; lapack=scipy-openblas 0.3.31.188.0",
+    "unread": [],
+    "class_id": "0ab2cef361fd",
+    "read_state": "read"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "argv": [
+        "python3",
+        "scripts/research/ml_decision_entry.py",
+        "universe-costed",
+        "--spread-source",
+        "quoted",
+        "--force-c",
+        "inf",
+        "--arm-b-gating",
+        "no",
+        "--fwd-start",
+        "2026-11-01",
+        "--fwd-end",
+        "2026-11-30",
+        "--bybit-specs",
+        "comms/research/ML-ENTRY-UNIVERSE/local-20261101T1830Z/bybit_specs_20261101.json",
+        "--cache",
+        "/tmp/ml_decision_klines",
+        "--model-id",
+        "ENTRY-v1-pop-widen-20261203",
+        "--unit",
+        "RQ-20261203-9f3b-01",
+        "--out",
+        "comms/research/RQ-20261203-9f3b-01/47175574082"
+      ],
+      "log": "comms/research/RQ-20261203-9f3b-01/47175574082/logs/cmd-0.log",
+      "exit_code": 0,
+      "peak_rss_mb": 1901.8,
+      "seconds": 334.5
+    }
+  ],
+  "all_ok": true,
+  "holdout_claims": 1
+}

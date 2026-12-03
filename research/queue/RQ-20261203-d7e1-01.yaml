@@ -1,0 +1,145 @@
+# Hand-authored 2026-12-03 by lane RESEARCH-AUTHOR-20261203 (Tier 1 research) from programme node P3-PR1202-gold-twin-cluster-predev. Gates this adds or changes: none.
+# Uses the gap-fill pullback harness (HARNESS-PULLBACK-GAPFILL, #31261, merged f532a98d3); the rule names that fact. GDX only: GLD pre-development history waits on RQ-20261203-d9b1-01.
+id: RQ-20261203-d7e1-01
+title: Pre-development read of the GDX symbol twin of spy_pullback_1h (2016-01..2024-10, gold-cluster node)
+status: done
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 3
+compute: cpu_light
+roadmap:
+- L-LADDER
+practice_precedent: 'M4, R1 (docs/reference/trading-and-model-practice-principles.md): the same rule on a different instrument or horizon is the cheapest robustness read; every twin is counted'
+question: 'Does spy_pullback_1h (pullback harness, native SPY 1h) keep a net-of-cost Stage-0 edge when run config-exact on GDX over the PRE-DEVELOPMENT window 2016-01-01..2024-10-20 (before every window
+  the 2025-26 twin holdouts used): net R > 0, n >= 39 and >= 3 of 4 calendar folds net-positive, with the leg''s own cost policy?'
+why_this_matters: 'Six config-exact twin HOLDOUT passes this week (GDX and GLD twins of spy/qqq/tlt_pullback_1h) read as ONE effect, the 2025-26 gold trend, not six discoveries (multiple-testing denominator:
+  41 twin holdouts, 14 pass / 16 fail / 11 indeterminate). The GDX hourly history 2016-01..2025-03 now exists (RQ-20261130-9d4c-01 PASS, close match 1.0 on 755 overlap bars). A pass on an earlier gold regime
+  is evidence the setup, not the 2025-26 trend, carries the edge; a fail records the cluster as a gold-regime artefact. Programme node P3-PR1202-gold-twin-cluster-predev.'
+power:
+  expected_n: 50
+  min_detectable_effect: 0.45
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: d=0.45 -> 39 trades at alpha 0.05 / power 0.8 (the E35 floor). expected_n 50 is an ESTIMATE from comparable single-leg Stage-0 windows, not a measurement of this twin; below the 39 floor the unit
+    grades INDETERMINATE, never FAIL. Pre-development window is ~8.8 years of GDX hourly RTH bars (ESTIMATE; the build holds 16,260 rows 2016-01..2025-03, MEASURED in history_manifest.json), so n >= 39
+    is expected.
+  feasibility:
+    source: none
+    accrual_basis: Re-measurement on freshly fetched public candles over a pinned window; nothing accrues. Bybit-hosted symbols may land producer_failed on a GitHub runner (known geoblock), recorded honestly
+      rather than retried.
+decision_rule:
+  id: RULE-RQ20261203-GOLD-TWIN-PREDEV
+  statistic: 'exit_lever_ablation.py --leg spy_pullback_1h --arm A= --symbol GDX --data-csv comms/research/RQ-20261130-9d4c-01/46365482070/GDX_60.csv --start 2016-01-01 --end "2024-10-20 23:59" --grade
+    stage0 --baseline A, 4 calendar folds, net of the full cost stack (execution_costs.resolve_cost_policy, the leg''s own). HARNESS: scripts/backtest_pullback.py with HARNESS-PULLBACK-GAPFILL (#31261,
+    f532a98d3): a gapped stop or target fills at the bar OPEN, the default since that merge; this unit''s rule depends on it and a result produced by an older harness is invalid.'
+  rule: 'PASS IF net R > 0 AND n >= 39 AND >= 3 of 4 folds net-positive (the harness stage0 grade). FAIL IF n >= 39 and that does not hold. INDETERMINATE IF n < 39 or the producer failed. FAMILY RULE (registered
+    now, read once the three sibling units RQ-20261203-d7e1-01, -d7e2-01, -d7e3-01 are graded): the GDX cluster is a pre-development PASS iff >= 2 of the 3 parents PASS; 0 or 1 PASS -> the cluster is recorded
+    as a 2025-26 gold-regime artefact and fed to the regime programme (P2) as a labelled episode, not a leg. The denominator is these 3 units (arms_counted 3). A PASS is a lead for a P8 / Tier-3 candidate
+    only after saying which existing leg it would replace or join (gld_pullback_1d, gdx_pullback_1d exist); never a promotion here. Thresholds not changed after any result.'
+  what_it_does_not_do: Edits no config or roster and places no order. Per-symbol results never gate (operator 2026-11-04); a population claim needs its own pooled test.
+  registered_at: '2026-12-03'
+  registered_before_run: true
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 45
+  basis: one leg, one arm through the committed-record argv builder on a GitHub runner (comparable to the f2a4 cost-reprice units, ~15 min).
+run:
+  workflow: research-script-run.yml
+  timeout_minutes: 120
+  command:
+  - python3
+  - scripts/research/exit_lever_ablation.py
+  - --leg
+  - spy_pullback_1h
+  - --arm
+  - A=
+  - --symbol
+  - GDX
+  - --data-csv
+  - comms/research/RQ-20261130-9d4c-01/46365482070/GDX_60.csv
+  - --start
+  - '2016-01-01'
+  - --end
+  - 2024-10-20 23:59
+  - --days
+  - '3400'
+  - --grade
+  - stage0
+  - --baseline
+  - A
+  - --delta-r
+  - '0'
+  - --folds
+  - '4'
+  - --fold-majority
+  - '3'
+  - --n-floor
+  - '39'
+  - --out
+  - '{out_dir}'
+  - --research-unit
+  - RQ-20261203-d7e1-01
+  inputs:
+    research_unit: RQ-20261203-d7e1-01
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+design: single_config
+levers_declared:
+- symbol_set
+iteration:
+  subject: spy_pullback_1h
+  subject_kind: strategy_leg
+  from_result: comms/strategy_evidence/spy_pullback_1h.json
+  verdict_read: pass
+  diagnosis: 'spy_pullback_1h: its GDX twin passed the 2025-26 holdout together with the GDX and GLD twins of two other pullback_1h parents. Three different parent configs passing on the same two gold symbols
+    in the same window reads as one effect (the gold trend), not independent discoveries, so the open question for the symbol_set lever is whether the twin holds on a window that predates the 2025-26 gold
+    run. The 9d4c-01 build made that window readable on GDX (GLD pre-development history is not built yet: its twins wait on RQ-20261203-d9b1-01).'
+  hypothesis: 'the leg''s net-of-cost edge is a property of the setup, not of the 2025-26 gold trend: the GDX twin keeps net R > 0 with >= 3 of 4 folds positive on 2016-01..2024-10'
+  attempt: 2
+  due_by: '2026-12-17'
+  design:
+    control: 'none: the twin has a different trade set than the leg'
+    kind: config-exact symbol twin on a pre-development window, graded absolute (Stage-0 rule)
+    levers:
+      spy_pullback_1h: symbol_set
+  multiple_testing:
+    arms_counted: 3
+    variants_vs_control: 0
+    correction: 'family rule: >= 2 of 3 parents must pass; the 41-twin weekly batch is the outer denominator'
+    note: a twin result is a lever-map reading, never a promotion or a retirement; per-symbol results never gate
+  map_entries:
+  - research/levers/spy_pullback_1h.yaml#levers.universe.symbol
+related:
+- P3-PR1202-gold-twin-cluster-predev (research/programmes/03-strategy-improvement.yaml)
+- RQ-20261130-9d4c-01
+- RQ-20261128-058c-01
+- RQ-20261128-7530-01
+- RQ-20261128-eb63-01
+value:
+  usd_at_stake_per_month: 50
+  confidence: 0.2
+  bucket: structural
+  basis: 'node P3-PR1202-gold-twin-cluster-predev: usd_at_stake_per_month 150 at confidence 0.2, split across 3 units'
+intervention_controls:
+  not_applicable: a Stage-0 twin read of a rostered leg's setup; no intervention on any book
+last_dispatched_at: '2026-12-03T18:50:05+00:00'
+grading:
+  attested: RULE-RQ20261203-GOLD-TWIN-PREDEV
+  auto: true
+  decision_rule_id: RULE-RQ20261203-GOLD-TWIN-PREDEV
+  evidence:
+  - research/results/RQ-20261203-d7e1-01/47175579643.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

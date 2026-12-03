@@ -1,0 +1,109 @@
+# Hand-authored 2026-12-03 by lane RESEARCH-AUTHOR-20261203 (Tier 1 research) from programme node P3-PR1202-ict-scalp-trade-less. Gates this adds or changes: none.
+id: RQ-20261203-c4a1-01
+title: 'Gross edge of ict_scalp_5m on the six never-traded twin symbols (fee 0): is there anything for a cost lever or a filter to work on?'
+status: queued
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 3
+compute: cpu_light
+roadmap:
+- L-PROGRAMMES
+practice_precedent: 'M4, R1 (docs/reference/trading-and-model-practice-principles.md): the same rule on a different instrument or horizon is the cheapest robustness read; every twin is counted'
+question: On the committed disjoint twin corpus RQ-20261128-7e69-04 (ADA, DOGE, BNB, LINK, LTC, DOT; ict_scalp_5m config-exact, run 46161071877, n 3,535 trades), is the pooled mean GROSS R per trade (before
+  fee, slippage and funding) positive with a 95% month-block-bootstrap lower bound above 0, and positive on >= 4 of the 6 symbols?
+why_this_matters: 'The four ict_scalp "confirmed" entry sweeps (RQ-20261129-10f6-01, -0eda-01, -0c84-01, -4b20-01) all chose displacement_atr_mult_hi and all leave the leg net-negative (ict_scalp_5m A -145.2
+  R n 453 -> hi -65.8 R n 222): a tighter filter halves the trades and roughly halves the loss, so the response is monotone in trade count, which is what a leg with no gross edge looks like. Do NOT author
+  another entry sweep. This reads the gross number on a population the leg was never tuned on: gross <= 0 -> the ict_scalp family goes to a family-review record (timeframe / regime_gating / symbol_set are
+  moot without a gross edge); gross > 0 -> the cost lever (maker entry, D9 fill model) is the next family, not the entry filter. Programme node P3-PR1202-ict-scalp-trade-less. No result has been read by
+  the author: the committed rows carry gross_r, and the rule below was registered before any aggregation was run.'
+power:
+  expected_n: 3535
+  min_detectable_effect: 0.05
+  effect_units: R per trade
+  sd: 1.0
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'n 3,535 is MEASURED (7e69-04 population, per-symbol 496-678). With a per-trade sd of ~1 R (ESTIMATE: stop-out is -1 R, tp 2-3 R) the 80%-power MDE at n 3,535 is about 0.047 R, rounded to 0.05;
+    month blocks widen the CI, so a gross edge below ~0.06 R reads INDETERMINATE, never FAIL. For scale, the committed rows show a mean total cost of about 0.14 R per trade (ADA first row 0.143 R), so a
+    gross edge under that cannot pay even if it exists.'
+  feasibility:
+    source: none
+    accrual_basis: Re-aggregation of committed trade rows; nothing accrues.
+decision_rule:
+  id: RULE-RQ20261203-c4a1-01-ICT-SCALP-GROSS-EDGE
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  statistic: 'scripts/research/gross_edge_read.py over comms/research/RQ-20261128-7e69-04/46161071877/*/arms/A__trades.jsonl (run 46161071877 only; the earlier run 46147743122 is excluded so no trade is
+    counted twice): pooled and per-symbol mean gross_r, month-block bootstrap CI95 (4000 draws, seed 20261203, months resampled across symbols together).'
+  rule: 'PASS (a gross edge exists on the disjoint symbols; the cost lever is the next family) IF pooled n >= 1500 AND pooled mean gross_r CI95 lower bound > 0 AND mean gross_r > 0 on >= 4 of the symbols
+    with n >= 150. FAIL (no gross edge) IF pooled n >= 1500 AND the CI95 upper bound <= 0 -> the ict_scalp family goes to a family-review record (research/family_reviews/, policy v3: every lever family
+    still needs its counted test or an irrelevant_because). INDETERMINATE otherwise. Thresholds not changed after any result.'
+  baseline: 'zero: gross R per trade of 0; the declared comparator for "is there an edge to defend" before any cost. The net-of-cost stack is reported alongside (mean cost_total_r, mean net_r) so a PASS
+    is read against what it must cover; net R is the Stage-0 number (the leg''s 7e69-04 fold grades are net -39.6..-115.7 R per symbol, MEASURED in summary.json).'
+  what_it_does_not_do: Edits no config or roster and places no order. A FAIL is a lever-map reading toward a family-review record, not itself a retirement (family_retirement_guard). Per-symbol results never
+    gate (operator 2026-11-04); the pooled population is the claim.
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 1.0
+  est_minutes: 5
+  basis: stdlib aggregation of six committed jsonl files (3,535 rows) plus 4000 bootstrap draws
+run:
+  workflow: research-script-run.yml
+  timeout_minutes: 30
+  command:
+  - python3
+  - scripts/research/gross_edge_read.py
+  - --trades
+  - comms/research/RQ-20261128-7e69-04/46161071877/*/arms/A__trades.jsonl
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261203-c4a1-01
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+design: single_config
+levers_declared:
+- symbol_set
+iteration:
+  subject: ict_scalp_5m
+  subject_kind: strategy_leg
+  from_result: RQ-20261129-10f6-01
+  verdict_read: fail
+  diagnosis: 'ict_scalp_5m: four sweeps (RQ-20261129-10f6-01, -0eda-01, -0c84-01, -4b20-01) all selected displacement_atr_mult_hi and the leg stays net-negative (A -145.2 R on n 453 -> hi -65.8 R on n 222).
+    The response is monotone in trade count, i.e. the leg loses about the same per trade whichever filter is applied, so the loss is not an entry-filter problem and another entry sweep would only re-read
+    it. What is unread is the gross (pre-cost) mean on a population the leg was never tuned on; the 7e69-04 twin corpus on six unseen symbols (n 3,535, committed trade rows with gross_r) is exactly that.'
+  hypothesis: 'the leg has a positive gross edge that cost consumes: pooled mean gross_r CI95 lower bound > 0 on the disjoint twin symbols'
+  search: lever family symbol_set (disjoint twin population) read on GROSS R; chosen because the entry sweeps read monotone in trade count (no filter response left to find) and exit/regime/timeframe are moot without a gross
+    edge
+  attempt: 2
+  due_by: '2026-12-17'
+  design:
+    control: zero gross R (no edge)
+    kind: population read of committed rows
+    levers:
+      ict_scalp_5m: symbol_set
+  multiple_testing:
+    arms_counted: 1
+    variants_vs_control: 0
+    correction: 'none: one pre-registered read'
+    note: a lever-map reading toward a family-review record, never itself a retirement
+  map_entries:
+  - research/levers/ict_scalp_5m.yaml#levers.entry.displacement_atr_mult
+related:
+- P3-PR1202-ict-scalp-trade-less (research/programmes/03-strategy-improvement.yaml)
+- RQ-20261128-7e69-04
+- scripts/research/gross_edge_read.py
+- RESEARCH-TPL-LOSE-LESS-CLAUSE
+value:
+  usd_at_stake_per_month: 40
+  confidence: 0.3
+  bucket: own_losses
+  basis: node P3-PR1202-ict-scalp-trade-less value block
+intervention_controls:
+  not_applicable: a read of committed Stage-0 trade rows; no intervention on any book
+last_dispatched_at: '2026-12-03T18:50:12+00:00'

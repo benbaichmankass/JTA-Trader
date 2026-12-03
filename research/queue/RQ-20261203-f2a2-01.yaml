@@ -118,7 +118,7 @@ run:
   inputs:
     research_unit: RQ-20261203-f2a2-01
   timeout_minutes: 240
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry REDESIGN U2 (cost_sym): does training on per-symbol-month cost labels (spread + impact) raise net R per decision, graded on per-symbol net R, over
   the recipe trained on flat-cost labels?'
@@ -130,4 +130,18 @@ value:
 why_this_matters: 'Operator 2026-12-03: per-symbol cost in the label and at serve. The harness label uses a flat slippage (BTC 3 bps for every symbol, ml_decision_entry.py:182);
   the served recipe adjusts only the account cost basis at serve (ml_entry_profile). Real per-symbol cost varies by an order of magnitude, so a flat-cost label can
   make the model prefer symbols whose true cost eats the edge. This unit tests the label, graded on the per-symbol net R of the rows both books trade.'
-last_dispatched_at: '2026-12-03T17:32:00+00:00'
+last_dispatched_at: '2026-12-03T17:59:34+00:00'
+grading:
+  attested: RULE-RQ20261203-REDESIGN-U2-COST-SYM
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261203-REDESIGN-U2-COST-SYM
+  evidence:
+  - research/results/RQ-20261203-f2a2-01/47163512078.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate

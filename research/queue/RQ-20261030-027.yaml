@@ -67,16 +67,37 @@ generated:
     leg: mgc_trend_1h
     symbol: MGC
     timeframe: 1h
-last_dispatched_at: '2026-11-29T20:51:53+00:00'
+last_dispatched_at: '2026-12-03T18:42:34+00:00'
+amendments:
+- at: '2026-12-03'
+  before_any_run: false
+  by: lane BACKLOG-DRAIN-W49 (row M20-HOLDOUT-CLIP-FOLD-NONE, Manager 12-03b/c)
+  text:
+  - 'Re-arm after a defect fix. The 2026-11-29 runs of this unit (46308907599, 46308382634) died in scripts/research/m20_holdout.py clip_fold (fe None on the open-ended last fold -> TypeError) and never landed a result row; PR 56ca330e64 (2026-11-30, mgc_trend_1h crash) fixed it and tests/test_m20_holdout.py::test_clip_fold pins it. last_dispatched_at is set to null and rearmed_at set so the dispatcher runs the sweep again now instead of at the next monthly slot. The rule, the legs, the inputs and every threshold are NOT edited.'
+rearmed_at: '2026-12-03T17:50:00+00:00'
 grading:
   auto: true
+  confirmation: not_replicated
   decision_rule_id: RULE-EXIT-REFINEMENT-P2-GATE
+  discovery: not_replicated
   evidence:
-  - research/results/RQ-20261030-027/41123740626.jsonl
-  graded_at: '2026-11-12'
+  - research/results/RQ-20261030-027/47175564076.jsonl
+  - research/results/RQ-20261030-027/47176891328.jsonl
+  graded_at: '2026-12-03'
   grader: scripts/research/queue_grade.py
+  holdout:
+    base_trades: 69
+    boundary: '2026-04-13'
+    confirmation: not_replicated
+    confirmed_cells: []
+    selected_from: 25
+    share_used: 0.2518
+    state: ok
   latest: true
   needs_review: false
-  reason: 1 row(s), all measured, all no_action_warranted
-  rows: 1
-  verdict: no_action_warranted
+  note: 'discovery on the span before 2026-04-13, confirmation on the held-back span in the SAME run:
+    not_replicated. Only `confirmed` may feed a Tier-3 proposal.'
+  reason: 2 row(s), all measured, all pass
+  rows: 2
+  selected_from_cells: 25
+  verdict: pass

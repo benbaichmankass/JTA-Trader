@@ -21,8 +21,11 @@ HOW "WITHIN ONE BAR" IS DECIDED -- by the unit's own signal logic, not a re-impl
 COULD-NOT-LOOK IS NEVER "NOT NEAR". A leg is reported in ``unlooked`` BY NAME, with a reason, when its
 unit is unknown, its candles are missing/short, its signal needs an input the probe cannot supply (an
 HTF bias frame, a local regime off-cell gate), or the unit raised something other than a
-"non-actionable" ValueError. ``near_signals_read_state`` is ``read`` only when EVERY rostered leg x
+"non-actionable" ValueError. ``near_signals_read_state`` is ``read`` only when EVERY PROBEABLE leg x
 symbol was looked at (the schema has no partial state); the denominator is always stated.
+NOT PROBEABLE (2026-12-03, DESK-PACKET-NEARSIGNALS-ML-MISSING): a leg whose signal is not a pure function of a candle frame (served-model
+ML legs, OI-driven e4, the entry-session index_capitulation, an HTF-filtered or off-cell-gated leg) is a permanent fact, not a failed
+read: it is left out of the denominator and published, by leg and reason, in ``scope`` (-> packet system_book.near_signals_scope).
 
 NOT reproduced (the builders apply them AFTER the unit): the regime router, market-hours gates, the
 decision-bar ledger, and the ACCOUNT-level side_filter (accounts.yaml). A near-signal here is "the leg's signal logic fires", the pre-router fact.
@@ -55,7 +58,22 @@ import desk_scan_packet as dsp  # noqa: E402  (bars, closed_before, atr_series, 
 NEAR_ATR_MAX = 1.5                    # a next bar this many ATR from the last close counts as "within one bar"
 PROBE_ATR = (0.5, 1.0, 1.5)           # probed in order; the first that fires is the one reported
 MIN_BARS = 120                        # fewer closed bars than this and the leg is unlooked, not "quiet"
-UNIT_ORDER = (("ict_scalp", "ict_scalp"), ("pullback", "htf_pullback_trend_2h"), ("trend", "trend_donchian"))
+UNIT_ORDER = (("ict_scalp", "ict_scalp"), ("pullback", "htf_pullback_trend_2h"), ("trend", "trend_donchian"),
+              ("fade_breakout", "fade_breakout_4h"), ("fvg_range", "fvg_range_15m"), ("squeeze_breakout", "squeeze_breakout_4h"),
+              ("turtle_soup", "turtle_soup"))
+#: DESK-PACKET-NEARSIGNALS-ML-MISSING (2026-12-03): legs whose signal is NOT a pure function of a candle frame, so no candle probe can
+#: find it near or far. This is a permanent fact about the leg (named, counted, published), not a failed read: a leg listed here is
+#: ``not_probeable`` and does not make the read could_not_look. Anything else the probe cannot look at stays ``unlooked``.
+NOT_PROBEABLE = (("ml_entry", "its signal is a served-model score, carried in the packet's ml[] block, not a candle pattern"),
+                 ("e4_oi_shock", "its signal needs open-interest rows the probe does not read"),
+                 ("index_capitulation", "its signal is an entry-session forming-bar event the probe cannot reproduce"))
+
+
+def not_probeable_reason(leg: str) -> Optional[str]:
+    for key, why in NOT_PROBEABLE:
+        if leg.startswith(key):
+            return why
+    return None
 # `need at least N candles` / `candles_df is required` are ValueErrors that mean "could not evaluate",
 # not "no signal": they must not read as a quiet leg.
 _CANNOT_EVALUATE = ("need at least", "candles_df is required", "undefined on the latest bar")
@@ -133,13 +151,16 @@ def look_at_leg(row: dict, bars: Optional[Sequence[Bar]], cutoff: datetime,
     def unlooked(why: str) -> dict:
         return {"items": [], "unlooked": why, "probe": None}
 
+    np_why = not_probeable_reason(leg)
+    if np_why:
+        return {"items": [], "unlooked": None, "not_probeable": np_why, "probe": None}
     unit = unit_for(leg)
     if unit is None:
         return unlooked(f"no strategy unit known for leg {leg!r}")
     if ycfg.get("htf_trend_filter_enabled"):
-        return unlooked("its signal needs an HTF bias frame the probe does not fetch")
+        return {"items": [], "unlooked": None, "not_probeable": "its signal needs an HTF bias frame the probe does not fetch", "probe": None}
     if ycfg.get("off_cells") and ycfg.get("vol_spec"):
-        return unlooked("a local regime off-cell gate applies after the unit; not reproduced")
+        return {"items": [], "unlooked": None, "not_probeable": "a local regime off-cell gate applies after the unit; not reproduced", "probe": None}
     if tf not in dsp.TF_SECONDS:
         return unlooked(f"timeframe {tf!r} unsupported")
     closed = dsp.closed_before(bars, tf, cutoff) if bars else []
@@ -178,27 +199,41 @@ def look_at_leg(row: dict, bars: Optional[Sequence[Bar]], cutoff: datetime,
     return {"items": [item(side, 1) for side in sorted(found) if found[side] <= NEAR_ATR_MAX], "unlooked": None, "probe": probe}
 
 
+def near_signals_scope(looked: int, not_probeable: Sequence[dict]) -> dict:
+    """The published scope of a ``read``: how many pairs were looked at and which legs are not probeable, by leg and reason, so a
+    `read` is never read as 'every rostered leg x symbol'."""
+    by_leg: Dict[str, dict] = {}
+    for u in not_probeable:
+        e = by_leg.setdefault(u["leg"], {"leg": u["leg"], "reason": u["reason"], "n_symbols": 0})
+        e["n_symbols"] += 1
+    return {"n_looked": looked, "n_not_probeable": len(not_probeable), "not_probeable_legs": sorted(by_leg.values(), key=lambda e: e["leg"])}
+
+
 def near_signals(rows: Sequence[dict], candles: Dict[Tuple[str, str], Optional[Sequence[Bar]]], cutoff: datetime,
                  **kw: Any) -> dict:
     """{"items": [...], "unlooked": [{leg, symbol, reason}], "n_looked", "n_rostered", "read_state", "missing"}.
     `candles[(symbol, timeframe)]`. read_state is `read` only when every (leg, symbol) was looked at."""
-    items, unlooked, looked = [], [], 0
+    items, unlooked, looked, not_probeable = [], [], 0, []
     for r in rows:
         res = look_at_leg(r, candles.get((r["symbol"], r["timeframe"])), cutoff, **kw)
-        if res["unlooked"]:
+        if res.get("not_probeable"):
+            not_probeable.append({"leg": r["leg"], "symbol": r["symbol"], "reason": res["not_probeable"]})
+        elif res["unlooked"]:
             unlooked.append({"leg": r["leg"], "symbol": r["symbol"], "reason": res["unlooked"]})
         else:
             looked += 1
             items += res["items"]
-    n = len(rows)
+    n = len(rows) - len(not_probeable)
     state = "read" if n and not unlooked else "could_not_look"
-    why = (f"{looked} of {n} rostered leg x symbol looked; not looked: "
+    why = (f"{looked} of {n} probeable leg x symbol looked ({len(not_probeable)} more are not probeable by design); not looked: "
            + "; ".join(f"{u['leg']}/{u['symbol']} ({u['reason']})" for u in unlooked)) if unlooked else (
         "no rostered legs" if not n else None)
     return {"items": items if state == "read" else [], "found_but_withheld": 0 if state == "read" else len(items),
             "unlooked": unlooked, "n_looked": looked, "n_rostered": n, "read_state": state,
+            "not_probeable": not_probeable, "n_not_probeable": len(not_probeable),
+            "scope": near_signals_scope(looked, not_probeable),
             "missing": None if state == "read" else why,
-            "denominator": f"{looked} of {n} rostered leg x symbol looked (near = unit fires on the last closed bar, "
+            "denominator": f"{looked} of {n} probeable leg x symbol looked, {len(not_probeable)} not probeable by design (near = unit fires on the last closed bar, "
                            f"or on a next bar closing <= {NEAR_ATR_MAX} ATR away)"}
 
 
@@ -227,6 +262,8 @@ def collect(rows: Sequence[dict], candles_dir: Optional[Path] = None, *, budget_
     ``budget_s``: a read that has not finished by then is None (the leg is reported unlooked, by name)."""
     need: Dict[str, List[str]] = {}
     for r in rows:
+        if not_probeable_reason(r["leg"]):
+            continue                      # no candle read for a leg that is not probeable by design
         need.setdefault(r["timeframe"], [])
         if r["symbol"] not in need[r["timeframe"]]:
             need[r["timeframe"]].append(r["symbol"])
@@ -235,8 +272,13 @@ def collect(rows: Sequence[dict], candles_dir: Optional[Path] = None, *, budget_
         for tf, syms in need.items():
             got = dsp.candles_from_dir(candles_dir, syms, tf)
             out.update({(s, tf): got.get(s) for s in syms})
-        return out
-    pairs = [(s, tf) for tf, syms in need.items() for s in syms]
+        # the local dir holds the pull list's own series only (1h crypto): a pair it does not hold is read from the API like the
+        # no-dir path, never reported "no candles" while the route serves them (DESK-PACKET-NEARSIGNALS-ML-MISSING: 22 pairs).
+        pairs = [(s, tf) for tf, syms in need.items() for s in syms if not out.get((s, tf))]
+        if not pairs:
+            return out
+    else:
+        pairs = [(s, tf) for tf, syms in need.items() for s in syms]
     read = reader or _read_pair
     results: Dict[Tuple[str, str], Optional[list]] = {}
     lock = threading.Lock()
@@ -268,7 +310,7 @@ def collect(rows: Sequence[dict], candles_dir: Optional[Path] = None, *, budget_
     if missing:
         log(f"desk_near_signals: candle read budget {budget_s:.0f} s exceeded; {len(missing)} of {len(pairs)} (symbol, timeframe) "
             f"reads not finished, those legs are reported unlooked: {missing[:6]}")
-    return {p: done.get(p) for p in pairs}
+    return {**out, **{p: done.get(p) for p in pairs}}
 
 
 def live_near_signals(cutoff: datetime, candles_dir: Optional[Path] = None, legs: Optional[Sequence[str]] = None) -> dict:
@@ -347,9 +389,19 @@ def _self_test() -> int:
     expect("too few candles is UNLOOKED with a reason, not quiet", look_at_leg(row, flat[:50], cutoff)["unlooked"] is not None)
     expect("missing candles is UNLOOKED", look_at_leg(row, None, cutoff)["unlooked"] is not None)
     expect("an unknown unit is UNLOOKED by name", "no strategy unit" in look_at_leg(dict(row, leg="mystery_leg"), flat, cutoff)["unlooked"])
-    expect("an HTF-filtered ict_scalp leg is UNLOOKED",
-           look_at_leg({"leg": "ict_scalp_x", "symbol": "SYN", "timeframe": "1d", "cfg": dict(ycfg, htf_trend_filter_enabled=True)},
-                       flat, cutoff)["unlooked"] is not None)
+    htf = look_at_leg({"leg": "ict_scalp_x", "symbol": "SYN", "timeframe": "1d", "cfg": dict(ycfg, htf_trend_filter_enabled=True)}, flat, cutoff)
+    expect("an HTF-filtered ict_scalp leg is NOT PROBEABLE (named, not a failed read)", htf["unlooked"] is None and "HTF" in htf["not_probeable"])
+    ml = near_signals([{"leg": "ml_entry_v2", "symbol": "SYN", "timeframe": "1d", "cfg": ycfg}, row], {("SYN", "1d"): flat}, cutoff)
+    expect("a not-probeable leg is excluded from the denominator and published in the scope; the read is still `read`",
+           ml["read_state"] == "read" and ml["n_looked"] == 1 and ml["scope"]["n_not_probeable"] == 1
+           and ml["scope"]["not_probeable_legs"][0]["leg"] == "ml_entry_v2" and "1 more are not probeable" not in str(ml["missing"]))
+    mix = near_signals([{"leg": "ml_entry_v2", "symbol": "SYN", "timeframe": "1d", "cfg": ycfg}, row], {}, cutoff)
+    expect("a not-probeable leg never hides a real gap: a probeable leg with no candles still makes it could_not_look",
+           mix["read_state"] == "could_not_look" and mix["n_not_probeable"] == 1)
+    only = near_signals([{"leg": "ml_entry_v2", "symbol": "SYN", "timeframe": "1d", "cfg": ycfg}], {}, cutoff)
+    expect("a roster of only not-probeable legs is could_not_look (nothing was looked at)", only["read_state"] == "could_not_look")
+    got = collect([{"leg": "x_trend_1d", "symbol": "SYN", "timeframe": "1d", "cfg": ycfg}], REPO / "does-not-exist", reader=lambda s, tf: flat)
+    expect("a pair the local candle dir lacks is read from the API reader, not reported missing", got.get(("SYN", "1d")) == flat)
     # the forming bar never counts: a bar that has not closed by the cutoff is dropped
     forming = flat + [{"time": t0 + 200 * sec - 10, "open": 100, "high": 110, "low": 100, "close": 110, "volume": 1}]
     expect("the forming bar is dropped before the unit sees it", look_at_leg(row, forming, cutoff)["items"] == [])

@@ -101,7 +101,7 @@ run:
   inputs:
     research_unit: RQ-20261203-b8d2-01
   timeout_minutes: 180
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry ROOT CAUSE (regime + side mix, dev walk-forward re-run): base-book long net R by BTC slow-regime cell with VALID per-fold counts, and the long share
   of taken decisions by cell for the 5 live symbols vs all symbols'
@@ -114,3 +114,17 @@ why_this_matters: 'b8d1-01 was INDETERMINATE on t (1.56 < 1.645; gap +0.104 R, 4
   book was 53% long in an all-bear window while the dev base book is 36% long in bear (pooled over 60 perps): this run reads whether the 5 live symbols also sit near
   36% on dev, which separates "the recipe is long-biased on these symbols" from "the live window/selection is". Operator 2026-12-03: fix the root cause, no side filter.'
 last_dispatched_at: '2026-12-03T14:16:57+00:00'
+grading:
+  attested: RULE-RQ20261203-DEV-REGIME-CELLS-V1
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261203-DEV-REGIME-CELLS-V1
+  evidence:
+  - research/results/RQ-20261203-b8d2-01/47124920964.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate
