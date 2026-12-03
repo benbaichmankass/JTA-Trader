@@ -1,0 +1,162 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T1213Z-pkg-c6c44e8cbea24d99",
+ "reviewed_at": "2026-12-03T12:16:00Z",
+ "order_package_id": "pkg-c6c44e8cbea24d99",
+ "trade_id": null,
+ "leg": "trend_donchian_eth_4h",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "r_milestone",
+  "level": 2.0,
+  "l0_snapshot_at": "2026-12-03T12:12:53.242181+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T12:13:33Z",
+ "state": {
+  "atr_now_over_entry": 1.0534,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": 2.1907,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1556.0,
+  "tp": 1392.57
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0534,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 2.1907,
+  "peak_r": null,
+  "r_to_stop": 1.6184,
+  "r_to_target": 2.8952
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "velotrade_1: 0 venue ETHUSDT short position row(s); levels not attributable (levels not compared); 1 account(s) could not be read",
+  "per_account": {
+   "bybit_2": {
+    "verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 8967 status open; bybit_orders: SL 1556.0 / TP 1392.57, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null,
+    "level_only": false
+   },
+   "bybit_portfolio": {
+    "verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 8968 status open; bybit_orders: SL 1556.0 / TP 1392.57, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null,
+    "level_only": false
+   },
+   "velotrade_1": {
+    "verdict": "could_not_look",
+    "evidence": "velotrade_1: 0 venue ETHUSDT short position row(s); levels not attributable (levels not compared)",
+    "by_design": null,
+    "level_only": false
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "tighten_sl",
+  "level": 1525.0,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.7,
+  "reason": "Bank more of the +2.6R (ETH 1483 OKX 12:14Z, 24h low 1478): ratchet the stop 1556 -> 1525, just above the latest 1h lower high 1523.2 (lower highs 1545 / 1531.8 / 1523.2), locking +1.43R (entry 1576.72, R 36.21) with ~1.1 4h ATR of room; operator: always more in favour of banking. TP 1392.57 (not moved by me; exit_plan tp_now) kept.",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry_unmeasured: bars_held 0 on the packet; the lock is set from structure and MEASURED open R from the fill, not from a peak",
+  "operator: banking preference (10:12Z) and no tightening floor (min_buffer_atr 1e-06)",
+  "tp: venue TP moved 1486.43 -> 1392.57 before this review (not by this lane; exit_plan tp_now)",
+  "judgement: no priced table (priced_options could_not_price)",
+  "book: in_line \u2014 crypto shorts: XRP trend short (locked +0.21R); ml_entry XRP long closed 12:08Z",
+  "packet_defect: priced_options could_not_price 1/1",
+  "packet_defect: mechanics venue_read_unreachable 1/3"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1556.0 / TP 1392.57, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "unknown",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 0 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1556.0 / TP 1392.57, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-LIVE-TIGHTEN-SL",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "could_not_price"
+  },
+  {
+   "count": 1,
+   "denominator": 3,
+   "field": "mechanics",
+   "reason": "venue_read_unreachable"
+  }
+ ],
+ "packet_sha": "8f341bb525e8578ad3cf759394905a6a3deee83430a7cf64f41216f4bddef4d9",
+ "forecast": {
+  "thesis": "ETH is making lower 1h highs (1545, 1531.8, 1523.2) and broke 1503 to 1478; continuation toward 1450 is more likely than a reclaim of 1523",
+  "direction": "with_trade",
+  "target_px": 1450.0,
+  "p_target": 0.5,
+  "invalidation_px": 1523.2,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "OKX 1h highs 1545/1531.8/1523.2",
+   "OKX 24h low 1478",
+   "exit_plan tp_now 1392.57"
+  ]
+ }
+}
