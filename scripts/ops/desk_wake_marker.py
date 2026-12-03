@@ -221,8 +221,15 @@ def render_wake(entry: Dict[str, Any], now: datetime, run_url: str = "") -> str:
     info = (f"open positions {c['open_positions']}, open desk proposals {c['open_desk_proposals']}, "
             f"near signals {c['near_signals']}, calendar events {len(c['calendar_events'])}, "
             f"unread {c['unread'] or 'none'}")
-    marker = dict(entry, kind="desk-wake", posted_at=now.isoformat())
+    book_unreadable = "system_book" in (c.get("unread") or [])
+    marker = dict(entry, kind="desk-wake", posted_at=now.isoformat(), book_unreadable=book_unreadable)
+    warn = ([f"> ⚠️ **BOOK UNREADABLE for this bar.** The packet producer retried the open-positions read and could not look, so "
+             f"`open_positions` is UNKNOWN (not 0). This is a bug needing attention (row `DESK-PACKET-OPEN-POSITIONS-NULL`), "
+             f"not a gate: the desk may still decide, but treat the book as unknown, read `/api/bot/positions` and "
+             f"`/api/diag/exchange_positions` yourself before proposing any entry, and do not stack an entry on a symbol "
+             f"you cannot see the book for. DESK-OPS: look at the producer log for this bar.", ""] if book_unreadable else [])
     return "\n".join([
+        *warn,
         f"**desk-wake: packet `{entry['packet_id']}`** (bar {entry['bar']}, sha `{str(entry['packet_sha'])[:12]}`, "
         f"commit `{str(entry['commit'])[:10]}`) landed on `desk/decisions`. Manager: `create_session` the desk wake exactly "
         "as `.claude/skills/trading-desk/SKILL.md` § 6b specifies (outcome_branch/source_revision `desk/decisions`, "
@@ -379,6 +386,12 @@ def _self_test() -> int:
     ok = ok and plan_post(other, m) == "already_posted" and plan_post(dict(other, bar="2026-10-26T17:00:00Z"), m) == "post"
     f = parse_markers([{"body": render_fail("Build the scan packet", "2026-10-26T16:00:00Z", now)}])
     ok = ok and plan_fail("2026-10-26T16:00:00Z", f) == "already_posted" and plan_fail("2026-10-26T17:00:00Z", f) == "post"
+    # DESK-PACKET-OPEN-POSITIONS-NULL: an unread book shows a prominent warning and sets the marker flag; a read one does not
+    blind = packet_context(dict(pk, system_book={"read_state": "could_not_look", "near_signals_read_state": "could_not_look", "items": None}), now)
+    bb = render_wake(dict(e, context=blind), now)
+    bm = parse_markers([{"body": bb}])
+    ok = ok and blind["open_positions"] is None and "BOOK UNREADABLE" in bb and bm and bm[0].get("book_unreadable") is True
+    ok = ok and "BOOK UNREADABLE" not in body and parse_markers([{"body": body}])[0].get("book_unreadable") is False
     print("desk-wake-marker self-test:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
