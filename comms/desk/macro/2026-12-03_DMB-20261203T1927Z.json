@@ -1,0 +1,596 @@
+{
+ "schema": "desk_macro_brief/1",
+ "brief_id": "DMB-20261203T1927Z",
+ "judged_at": "2026-12-03T19:27:23Z",
+ "info_cutoff_at": "2026-12-03T19:15:00Z",
+ "model": "opus-tier",
+ "skill_sha": "trading-desk-7b",
+ "supersedes": "DMB-20261203T1258Z",
+ "packet_path": "comms/desk/macro/packets/20261203T1906Z.json",
+ "packet_sha": "6010a10adbf8f0d2448bbf42146d758fc7038a2fef2c59e9c1fe1b86d2213608",
+ "fetch_paths": [],
+ "analysis_paths": [
+  "comms/desk/macro/packets/analysis-20261203T191149Z.json",
+  "comms/desk/macro/packets/analysis-20261203T191441Z.json"
+ ],
+ "sources": [
+  {
+   "source_id": "S1",
+   "kind": "packet",
+   "ref": "comms/desk/macro/packets/20261203T1906Z.json",
+   "retrieved_at": "2026-12-03T19:11:00Z",
+   "content_sha256": "6010a10adbf8f0d2448bbf42146d758fc7038a2fef2c59e9c1fe1b86d2213608",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S2",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261203T191441Z.json",
+   "retrieved_at": "2026-12-03T19:14:41Z",
+   "content_sha256": "f01b161fe15a688c13cf415bcdbb6d3b1089d424e119757fc0bc99f1420b767f",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S3",
+   "kind": "record_arm_a",
+   "ref": "records@6f2ded142c:docs/research/desk-macro-vs-scan-2026-12-03/arm-A-trades.json",
+   "retrieved_at": "2026-12-03T19:22:04Z",
+   "content_sha256": "31b2c48071ae02995759182fb320c77542f614c5147abc6fa1d6a33adbc070a9",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S4",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261203T191149Z.json",
+   "retrieved_at": "2026-12-03T19:11:49Z",
+   "content_sha256": "1538cbac74759ceb2fe3ffd7fc239cd660efc7cf3e7ac41bbbe32c8d6d900398",
+   "influence": "supporting"
+  }
+ ],
+ "regime": {
+  "call": "risk_off",
+  "axes": {
+   "growth": 0,
+   "inflation": 1,
+   "liquidity": -1,
+   "vol": 1
+  },
+  "confidence": 0.45,
+  "basis": "S3: crypto crash on the NSA post-quantum warning then a rebound (BTC ~53K); US 10y ~5.05%, DXY at a 21-month high, ISM services 55.8 beat (arm A sources); gold/silver bid; defensives (XLU/XLV) led."
+ },
+ "tilts": [
+  {
+   "asset": "SLV",
+   "tilt": 1,
+   "horizon_days": 10,
+   "confidence": 0.3,
+   "source_ids": [
+    "S2",
+    "S3"
+   ],
+   "basis": "arm A C10 +0.21R net"
+  },
+  {
+   "asset": "GLD",
+   "tilt": 1,
+   "horizon_days": 10,
+   "confidence": 0.25,
+   "source_ids": [
+    "S2",
+    "S3"
+   ],
+   "basis": "arm A C08 +0.16R net"
+  }
+ ],
+ "calendar": [
+  {
+   "event_key": "US_ISM_SERVICES_2026-12-03",
+   "at": "2026-12-03T15:00:00Z",
+   "class": "scheduled.macro.pmi",
+   "source_ids": [
+    "S1"
+   ]
+  },
+  {
+   "event_key": "US_NFP_2026-12-04",
+   "at": "2026-12-04T13:30:00Z",
+   "class": "scheduled.macro.nfp",
+   "source_ids": [
+    "S1",
+    "S2"
+   ]
+  },
+  {
+   "event_key": "US_FOMC_2026-12-09",
+   "at": "2026-12-09T19:00:00Z",
+   "class": "scheduled.macro.rate_decision",
+   "source_ids": [
+    "S1"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "event_id": "EV-20261203-QUANTUM",
+   "published_at": "2026-12-03T09:00:00Z",
+   "class": "unscheduled.crypto.regulatory",
+   "source_ids": [
+    "S3",
+    "S4"
+   ],
+   "direction": -1,
+   "magnitude": "high",
+   "horizon_days": 5,
+   "confidence": 0.5,
+   "affected": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "AVAXUSDT",
+    "BNBUSDT"
+   ],
+   "summary": "The NSA urged national security systems to speed up their move to post-quantum cryptography, reviving fears that bitcoin's signatures are exposed. Dormant-wallet and whale selling followed, BTC fell about 15% to ~51K, and more than $1.4-2B of longs were liquidated (totals vary by source). Analysts watch 52K; a break targets 38K. The narrative is structural; the liquidation flush is mechanical and has historically mean-reverted."
+  }
+ ],
+ "forecasts": [
+  {
+   "forecast_id": "F-nfp",
+   "target": {
+    "kind": "release",
+    "key": "evt-nfp-2026-12-04-us",
+    "resolves_at": "2026-12-04T13:30:00Z",
+    "series": "PAYEMS",
+    "transform": "diff",
+    "period": "2026-11-01",
+    "naive_point": 165.0,
+    "unit": "thousands, m/m change"
+   },
+   "own_point": 138.718948,
+   "interval": {
+    "lo": -11.702296,
+    "hi": 289.140193,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED PAYEMS (diff), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261203T191149Z"
+   },
+   "consensus": 90.0,
+   "own_minus_consensus": 48.718948,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": 0.415089,
+   "consensus_note": "consensus from the packet calendar; not re-sourced in-run (Bigdata.com credits exhausted)"
+  },
+  {
+   "forecast_id": "F-SLV-long-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "SLV_long_41.8",
+    "resolves_at": "2026-12-17T21:00:00Z"
+   },
+   "own_point": 0.4516,
+   "interval": {
+    "lo": 0.302,
+    "hi": 0.602,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors)",
+   "inputs": {
+    "analysis_ref": "DMA-20261203T191441Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability"
+  },
+  {
+   "forecast_id": "F-GLD-long-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "GLD_long_344.0",
+    "resolves_at": "2026-12-17T21:00:00Z"
+   },
+   "own_point": 0.4412,
+   "interval": {
+    "lo": 0.291,
+    "hi": 0.591,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors)",
+   "inputs": {
+    "analysis_ref": "DMA-20261203T191441Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability"
+  },
+  {
+   "forecast_id": "F-XLU-long-ptp",
+   "target": {
+    "kind": "asset_p_tp",
+    "key": "XLU_long_44.68",
+    "resolves_at": "2026-12-17T21:00:00Z"
+   },
+   "own_point": 0.355,
+   "interval": {
+    "lo": 0.205,
+    "hi": 0.505,
+    "level": 0.8
+   },
+   "method": "empirical TP-before-SL rate of the identical ATR geometry on the symbol's own daily history (desk_macro_analysis priors)",
+   "inputs": {
+    "analysis_ref": "DMA-20261203T191441Z",
+    "source_ids": [
+     "S2"
+    ]
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "gap_z": null,
+   "consensus_reason": "no external consensus exists for a trade's TP-before-SL probability"
+  }
+ ],
+ "informs": [],
+ "no_trade_reason": null,
+ "notes": {
+  "operator_authorization": "Operator 2026-12-03 ~19:25Z (via Manager Session 2026-12-03c), verbatim: \"if any of those trades do look like ones that we should make now, then let's push them.\" (arm A of DESK-MACRO-VS-SCAN-TEST, records 6f2ded142c)",
+  "supersedes_effect": "Supersedes DMB-20261203T1258Z. Its only trade (T1 BTCUSDT long limit 50,500) was ALREADY accepted to the real_money queue at 13:59:45Z on the operator's approve and is leg-held; superseding does not touch accepted queue rows. BTC is deliberately NOT re-listed here (re-listing would mint a second BTC hold the auto-release memory does not know is occupied). T1's brief watch items are now managed by hand by DESK-OPS.",
+  "selection": "Pushed the 4 arm-A candidates with expected net R >= +0.10 that do not conflict with the open book: C10 SLV long, C08 GLD long, C16 XLU long. Not pushed: C03 ETH short and C07 SOL short (they bet against the crypto rebound the working BTC long bets on); C20 XLV (+0.05R), C14 SPY short (+0.03R), C12 TLT short (+0.02R; also opposes the TLT longs), C17 USO short (+0.01R): too thin against cost and model uncertainty; C02/C11/C18/C04/C13/C19/C15/C01/C06 have expected net R <= 0. C05 XRP long (+0.13R) DROPPED: its 0.94 TP is 11.2% from entry (over the 9.9% venue cap), and re-pricing it with TP 0.925 on the same packet gave p_tp 0.88 / +0.82R gross on n=34 vs arm A's 0.44 on nearly the same geometry, so the small-sample prior is unstable; not a trade to push on it.",
+  "live_check": "19:30Z marks: SLV ~41.90 (limit 41.8), GLD ~344.1 (344.0), XLU ~44.69 (44.68), XRP 0.840 (long limit 0.845, at/under the level).",
+  "data_gaps": [
+   "consensus and news from free sources only (Bigdata.com exhausted); arm A's open-web items are single-source, see arm-A-macro.md"
+  ],
+  "approvals": "AUTO-RELEASE (MD-MACRO-BRIEF-ENTRY) with the EV>0 release rule (#31216)."
+ },
+ "training": {
+  "train_eligible": true,
+  "gate_eligible": false,
+  "label_clean_from": "2026-06-30"
+ },
+ "trades": [
+  {
+   "proposal": {
+    "symbol": "SLV",
+    "venue_class": "etf",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 10,
+    "entry": {
+     "type": "limit",
+     "level": 41.8,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 39.2,
+     "basis": "1.51 ATR below entry"
+    },
+    "tp": {
+     "level": 45.6,
+     "basis": "2.2 ATR above entry",
+     "p_hit": 0.4516
+    },
+    "expected_r_net": 0.2133,
+    "thesis": "Long ~41.8, stop 39.2 (1.51 ATR), TP 45.6 (2.2 ATR). All-sample n=186 p_tp 0.45 mean +0.26R gross. Industrial-metal sensitivity to a hawkish Fed is the risk. Catalyst: Silver +3.8% today, +9.2% 5d; high-beta gold; own study after >=1 ATR SLV up days +0.50 ATR at 5d (n=118). Own-history geometry prior (all sample n=186, shrunk mean gross +0.221R, cost 0.008R) gives expected net +0.213R. From arm A of DESK-MACRO-VS-SCAN-TEST (cutoff 19:15Z), pushed under the operator's 19:25Z authorization.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.42,
+   "catalyst": "Silver +3.8% today, +9.2% 5d; high-beta gold; own study after >=1 ATR SLV up days +0.50 ATR at 5d (n=118).",
+   "invalidation": "Close below 39.2.",
+   "forecast_ids": [
+    "F-SLV-long-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "management": {
+    "design": "Limit long at 41.8, stop 39.2, TP 45.6; a swing of up to 10 daily bars.",
+    "expected_path": "Price holds above 39.2 and works toward 45.6 within the horizon.",
+    "watch_for": [
+     {
+      "signal": "daily close below 39.2 (stop)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 39.2
+      }
+     },
+     {
+      "signal": "daily high above 45.6 (TP)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 45.6
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-04T13:30:00Z NFP",
+     "2026-12-09T19:00:00Z FOMC"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close above 43.7: move the stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 43.7
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close below 39.2",
+      "check": {
+       "kind": "close_below",
+       "level": 39.2
+      }
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "Close below 39.2."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price above 39.2",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 39.2
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 1,
+     "hi": 10
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "GLD",
+    "venue_class": "etf",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 10,
+    "entry": {
+     "type": "limit",
+     "level": 344.0,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 333.5,
+     "basis": "1.37 ATR below entry"
+    },
+    "tp": {
+     "level": 359.0,
+     "basis": "1.96 ATR above entry",
+     "p_hit": 0.4412
+    },
+    "expected_r_net": 0.1648,
+    "thesis": "Long ~344, stop 333.5 (1.37 ATR), TP 359 (1.96 ATR; below 20d high 380 and SMA50). All-sample prior n=136 p_tp 0.44 mean +0.16R gross (conditional n=5 too thin). Headwind: 10y real yield 2.88% 'rich' for gold (99th pct). Net small positive. Catalyst: Gold +2.4% (GLD +2.6%, ~+1.1 ATR) on the crypto-quantum haven rotation despite a 21-month-high dollar and 5%+ 10y; COT spec positioning cheap (16th pct, 11-20); own study: after >=1 ATR GLD up days, +0.61 ATR at 5d, 61% up (n=128). Own-history geometry prior (all sample n=136, shrunk mean gross +0.131R, cost 0.016R) gives expected net +0.165R. From arm A of DESK-MACRO-VS-SCAN-TEST (cutoff 19:15Z), pushed under the operator's 19:25Z authorization.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.44,
+   "catalyst": "Gold +2.4% (GLD +2.6%, ~+1.1 ATR) on the crypto-quantum haven rotation despite a 21-month-high dollar and 5%+ 10y; COT spec positioning cheap (16th pct, 11-20); own study: after >=1 ATR GLD up days, +",
+   "invalidation": "Close below 333.5 (gives back the whole breakout leg, back under Dec-2 close minus 0.25 ATR); or NFP 12-04 strong with AHE >= 0.4% driving real yields up.",
+   "forecast_ids": [
+    "F-GLD-long-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "management": {
+    "design": "Limit long at 344.0, stop 333.5, TP 359.0; a swing of up to 10 daily bars.",
+    "expected_path": "Price holds above 333.5 and works toward 359.0 within the horizon.",
+    "watch_for": [
+     {
+      "signal": "daily close below 333.5 (stop)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 333.5
+      }
+     },
+     {
+      "signal": "daily high above 359.0 (TP)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 359.0
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-04T13:30:00Z NFP",
+     "2026-12-09T19:00:00Z FOMC"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close above 351.5: move the stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 351.5
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close below 333.5",
+      "check": {
+       "kind": "close_below",
+       "level": 333.5
+      }
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "Close below 333.5 (gives back the whole breakout leg, back under Dec-2 close minus 0.25 ATR); or NFP 12-04 strong with AHE >= 0.4% driving real yields up."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price above 333.5",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 333.5
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 1,
+     "hi": 10
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "XLU",
+    "venue_class": "etf",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 10,
+    "entry": {
+     "type": "limit",
+     "level": 44.68,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 43.8,
+     "basis": "1.51 ATR below entry"
+    },
+    "tp": {
+     "level": 45.9,
+     "basis": "2.09 ATR above entry",
+     "p_hit": 0.355
+    },
+    "expected_r_net": 0.1284,
+    "thesis": "Long ~44.68, stop 43.8 (1.51 ATR), TP 45.9 (2.09 ATR). Conditional n=169 p_tp 0.355, mean +0.22R gross: the best-measured edge in the list. -0.03 overlay: 5% 10y is a valuation headwind for bond proxies. Catalyst: Utilities at a 20d high (dS20 +1.54, dS50 +3.79 ATR), +1.4% on 12-02 and +0.8% today: defensive rotation as the tape de-rates high-multiple tech. Own-history geometry prior (conditional sample n=169, shrunk mean gross +0.184R, cost 0.025R) gives expected net +0.128R. From arm A of DESK-MACRO-VS-SCAN-TEST (cutoff 19:15Z), pushed under the operator's 19:25Z authorization.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.35,
+   "catalyst": "Utilities at a 20d high (dS20 +1.54, dS50 +3.79 ATR), +1.4% on 12-02 and +0.8% today: defensive rotation as the tape de-rates high-multiple tech.",
+   "invalidation": "Close below 43.8 (back under SMA20 area).",
+   "forecast_ids": [
+    "F-XLU-long-ptp"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "management": {
+    "design": "Limit long at 44.68, stop 43.8, TP 45.9; a swing of up to 10 daily bars.",
+    "expected_path": "Price holds above 43.8 and works toward 45.9 within the horizon.",
+    "watch_for": [
+     {
+      "signal": "daily close below 43.8 (stop)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 43.8
+      }
+     },
+     {
+      "signal": "daily high above 45.9 (TP)",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 45.9
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-04T13:30:00Z NFP",
+     "2026-12-09T19:00:00Z FOMC"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close above 45.29: move the stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 45.29
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "daily close below 43.8",
+      "check": {
+       "kind": "close_below",
+       "level": 43.8
+      }
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "Close below 43.8 (back under SMA20 area)."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price above 43.8",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 43.8
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 1,
+     "hi": 10
+    }
+   }
+  }
+ ]
+}
