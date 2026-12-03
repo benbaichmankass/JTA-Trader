@@ -3,11 +3,35 @@ from __future__ import annotations
 import logging
 import math
 import os
+import sys
 import threading
 import time
 from typing import Optional
 
-from dotenv import load_dotenv
+
+def _boot_mark(label: str) -> None:
+    """Print one 'boot-phase' line: seconds since THIS process started (Linux /proc).
+
+    OBSERVABILITY ONLY (RESTART-GAP-EXIT-FIRST, 2026-12-03): the restart gap is dominated by a
+    34-39 s silent stretch between 'Started ICT Trader Live' and the first log line, with
+    no log line to split it. Stdlib only, no logging (logging is configured after the heavy
+    imports below), never raises, changes no behaviour. Silent off Linux.
+    """
+    try:
+        with open("/proc/uptime") as f:
+            up = float(f.read().split()[0])
+        with open("/proc/self/stat") as f:
+            started_ticks = int(f.read().rsplit(")", 1)[1].split()[19])
+        since = up - started_ticks / os.sysconf("SC_CLK_TCK")
+        sys.stderr.write(f"boot-phase: {label} +{since:.1f}s since process start\n")
+        sys.stderr.flush()
+    except Exception:  # noqa: BLE001 - a timing line must never break startup
+        return
+
+
+_boot_mark("src.main module entered (interpreter + -m startup done)")
+
+from dotenv import load_dotenv  # noqa: E402
 
 from src.config.symbol_sets import (  # noqa: E402
     EXCHANGE_DEFAULT_SYMBOL,
@@ -15,11 +39,15 @@ from src.config.symbol_sets import (  # noqa: E402
     UNION,
     resolve_symbols,
 )
-from src.exchange.bybit_connector import BybitConnector
-from src.runtime.heartbeat import write_heartbeat
-from src.runtime.outcomes import Level, report
-from src.runtime.pipeline import run_pipeline
-from src.runtime.validation import build_settings_from_env, validate_startup
+_boot_mark("imported src.config.symbol_sets")
+from src.exchange.bybit_connector import BybitConnector  # noqa: E402
+_boot_mark("imported bybit_connector")
+from src.runtime.heartbeat import write_heartbeat  # noqa: E402
+from src.runtime.outcomes import Level, report  # noqa: E402
+from src.runtime.pipeline import run_pipeline  # noqa: E402
+_boot_mark("imported src.runtime.pipeline")
+from src.runtime.validation import build_settings_from_env, validate_startup  # noqa: E402
+_boot_mark("all module-level imports done")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -545,6 +573,8 @@ def _exit_loop(settings: dict) -> None:
     """
     from src.runtime.exit_loop_health import record_pass, write_state_file
     from src.runtime.order_monitor import run_exit_evaluation_tick
+    _boot_mark("exit loop: first pass starting")
+    _first_pass_marked = False
 
     while True:
         started = time.monotonic()
@@ -560,6 +590,9 @@ def _exit_loop(settings: dict) -> None:
         elapsed_ms = (time.monotonic() - started) * 1000.0
         record_pass(elapsed_ms, extra_fields=_ib_breaker_report(fetcher))
         write_state_file()
+        if not _first_pass_marked:
+            _first_pass_marked = True
+            _boot_mark("exit loop: first pass recorded")
         if _EXIT_LOOP_SHUTDOWN.is_set():
             # The pass that just finished is the FINAL one: SIGTERM arrived during
             # it or during the sleep below (which it cut short). Its soak row is
@@ -1207,10 +1240,13 @@ def _drain_critical_alerts(telegram_client) -> None:
 
 
 def main() -> None:
+    _boot_mark("main() entered")
     load_dotenv()
     settings = build_settings_from_env()
+    _boot_mark("settings built")
 
     validate_startup()
+    _boot_mark("startup validated")
 
     # D-3: enable WAL on the trade journal so the pipeline writer, order
     # monitor reader, dashboard API, and diag relay can run concurrently
@@ -1221,6 +1257,7 @@ def main() -> None:
         enable_wal_mode()
     except Exception as exc:  # noqa: BLE001
         logger.warning("WAL enable skipped: %s", exc)
+    _boot_mark("WAL step done")
 
     loop = str(os.environ.get("LOOP", "true")).strip().lower() not in {"false", "0", "no"}
     decoupled = not _truthy(os.environ.get("EXIT_LOOP_DECOUPLE_DISABLED"))  # allow-silent: moved line, unchanged 2026-08-12 operator-approved rollback kill-switch
@@ -1276,6 +1313,7 @@ def main() -> None:
     # gate in front of a required capability (Prime Directive).
     if loop and decoupled:
         _start_exit_loop(settings)
+        _boot_mark("exit-evaluation thread started")
         logger.info("exit-evaluation loop DECOUPLED onto its own thread "
                     "(started before boot init)")
         _install_final_pass_on_sigterm()
