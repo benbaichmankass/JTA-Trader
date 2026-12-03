@@ -1,0 +1,52 @@
+name: ml-entry-review-wake
+
+# ML-ENTRY-DESK-REVIEW-SHADOW (operator 2026-12-03 ~11:03Z: "Set up the shadow pilot"). SHADOW: this never delays, blocks or
+# changes an order. Every 5 min: read the ml_entry order packages (diag order_packages), and for each batch of NEW packages
+# (a decision bar's group, settled for 3 min) build one review packet per package (info cutoff = package creation), land the
+# packets + a receipt on branch `records` in one fast-forward commit, and post ONE hidden-marker comment on the standing
+# ops-flags PR. The manager forwards it to DESK-OPS, which appends allow|veto rows to comms/desk/ml_entry_shadow/<date>.jsonl on
+# `records`. Dedupe on (bar, batch) via the posted markers. A failure is named (could_not_look / could_not_build /
+# could_not_commit), one flag per 6 h, and the poller keeps running (no halting). Logic: scripts/ops/ml_entry_review_wake.py.
+# Token-free (no model is called). Tier 2 by path (workflow), Tier 1 in effect: reads + a data branch + a PR comment.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Land the packets and post the ops-flags comment (false = print only)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write  # packets land on `records` through the git data API
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ml-entry-review-wake
+  cancel-in-progress: false
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      DIAG_READ_TOKEN: ${{ secrets.DIAG_READ_TOKEN }}
+      DIAG_FETCH_MAX_TIME: "45"
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyyaml pandas  # live_review_packet (the open-book read) imports pandas via live_review_outcomes
+      - name: Wake
+        env:
+          # same token the live-review evidence uses: the job's GITHUB_TOKEN is refused on branch ref updates (VM-CONTROL-1127)
+          EVIDENCE_TOKEN: ${{ secrets.BRANCH_PROTECTION_TOKEN }}
+        run: |
+          set -o pipefail
+          LIVE=""
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.live }}" = "true" ]; then LIVE="--live"; fi
+          python3 scripts/ops/ml_entry_review_wake.py ${LIVE} | tee -a "$GITHUB_STEP_SUMMARY"

@@ -251,6 +251,12 @@ CADENCE_REGISTRY: dict[str, dict] = {
                "per 6 h), so a quiet wake leaves no receipt by design; a stopped or crashing wake is observed by "
                "claude-run-failure-alert and by the hourly live-review routine, which still runs as the backstop",
     },
+    "ml-entry-review-wake.yml": {
+        "receipt": None,
+        "why": "posts an ops-flags comment and lands packets on the records branch only when a batch of NEW ml_entry packages appeared "
+               "(or a could-not-* flag per 6 h), so a quiet wake leaves no receipt by design; a stopped or crashing wake is observed by "
+               "claude-run-failure-alert, and a batch's receipt is comms/desk/ml_entry_shadow/receipts/ on the records branch (shadow pilot)",
+    },
     "counterfactual-grade-closed.yml": {
         "receipt": None,
         "why": "writes main only when an order package closed since the last run (one record per package), so a quiet hour leaves no "
