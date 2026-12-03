@@ -8,7 +8,8 @@ isn't trading all symbols, they should be able to accept any symbols on the brok
   record, ``src/config/ml_universe.py``);
 * an account trades every symbol of each rostered leg that its VENUE can trade. That is a fact about the broker, not a
   configuration: a crypto perp venue trades crypto, Alpaca trades US equities/ETFs, IB trades futures and the US
-  equities/ETFs our IB connector resolves to a STK contract (src/units/accounts/ib_instruments.py);
+  equities/ETFs our IB connector resolves to a STK contract (src/units/accounts/ib_instruments.py), NinjaTrader trades
+  the futures our NT8 bridge resolves to a front contract (src/units/accounts/nt8/client.py);
 * a prop account additionally trades only the population its prop superset gate scored (``comms/prop_survival/<leg>.json
   ::symbols``; OPERATING-PLAN § 2, prop legs clear a superset), the existing gate, read as data.
 
@@ -35,6 +36,10 @@ VENUE_ASSET_CLASSES: Dict[str, frozenset] = {
     "alpaca": frozenset({"equity"}),
     "interactive_brokers": frozenset({"equity", "future"}),
     "oanda": frozenset({"fx"}),
+    # NinjaTrader 8 (nt8_sim / nt8_live, NT8-VM-BALANCE-READER 2026-12-02): futures only. Before this entry the venue was
+    # unmodelled, so leg_symbols kept every symbol and a desk ETF package (SMH, 18:32Z) reached nt8_sim and failed
+    # sizing; the NT8 client refuses any non-FUT symbol anyway (nt8/client.py::nt8_contract_name).
+    "ninjatrader": frozenset({"future"}),
 }
 
 
@@ -104,6 +109,13 @@ def venue_can_trade(symbol: str, venue: Optional[str], profiles: Optional[Mappin
             from src.units.accounts.ib_instruments import is_ib_equity_symbol
             return bool(is_ib_equity_symbol(symbol))
         except Exception:  # noqa: BLE001  # allow-silent: unresolvable on IB -> not tradable there (never a silent pass)
+            return False
+    if v == "ninjatrader":
+        # The NT8 bridge places only what nt8_contract_name resolves: an ib_instrument_spec with sec_type FUT.
+        try:
+            from src.units.accounts.ib_instruments import ib_instrument_spec
+            return ib_instrument_spec(str(symbol).upper()).sec_type == "FUT"
+        except Exception:  # noqa: BLE001  # allow-silent: no futures spec -> not tradable on NT8 (never a silent pass)
             return False
     return True
 

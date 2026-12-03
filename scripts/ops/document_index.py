@@ -369,6 +369,11 @@ STATUS_EXPLICIT: Dict[str, Tuple[str, str, str]] = {
         "read:PHONE-SELF-DIAGNOSE-lane-authored-it-2026-11-11-from-live-bot-reads",
         "Phone executor: action coverage (proof or blocker per venue action), lane diagnosis routes, one-APK bundle",
     ),
+    "docs/runbooks/nt8-e2e-live-roundtrip-2026-12-02.md": (
+        "live",
+        "read:NT8-VM-BALANCE-READER-lane-authored-it-2026-12-02-from-operator-instruction",
+        "NinjaTrader end-to-end test (T084 items 1-8) and the one real-money MES round-trip order spec",
+    ),
     "docs/runbooks/jta-trader-rename.md": (
         "live",
         "read:RENAME-lane-authored-it-2026-10-28-from-operator-decision",

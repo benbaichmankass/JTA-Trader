@@ -954,7 +954,8 @@ def _num(raw: Any) -> Optional[float]:
 def _derive_available_from_coin_block(usdt: dict) -> Tuple[Optional[float], Optional[str]]:
     """Available margin from the USDT coin block, or (None, why-not).
 
-    ``available = equity − totalPositionIM − totalOrderIM`` — Bybit's own
+    ``available = min(walletBalance, equity) − totalPositionIM − totalOrderIM``
+    (− locked − bonus) — Bybit's own isolated-margin
     definition of available margin, over three fields Bybit reports per-coin.
     Used when the ACCOUNT-level ``totalAvailableBalance`` is empty, which is
     the measured state of the real-money bybit_2 book: every account-level
@@ -969,8 +970,24 @@ def _derive_available_from_coin_block(usdt: dict) -> Tuple[Optional[float], Opti
     journal reconstruction from open legs to 0.05% ($226.69 vs $226.80), and
     the venue's own ``totalPositionIM`` sat 0.22% from the modelled
     notional/leverage. See BL-20260813-ICTSCALP-BTC-BYBIT2-BALANCE-REJECTS.
+
+    **Collateral base = min(walletBalance, equity)** (2026-12-03,
+    BYBIT2-MARGIN-PREFLIGHT-SAME-TICK). Every account-level aggregate being
+    ``''`` is Bybit's ISOLATED-margin shape ("All account wide fields are not
+    applicable to isolated margin", V5 get-wallet-balance), and Bybit's own
+    isolated-margin available is ``walletBalance - totalPositionIM -
+    totalOrderIM - locked - bonus``: unrealised PROFIT is not spendable on a
+    new order. ``equity`` (= wallet + unrealised P&L) overstated the venue's
+    figure by exactly the open profit, so an order sized at the 0.9 cap edge
+    was refused 110007 at the venue (bybit_2 2026-12-02 16:03Z ADA,
+    2026-12-03 00:02:56Z XRP and 00:03:26Z ADA, each sized at exactly
+    0.9 x 3 x the derived figure). ``min`` keeps today's figure whenever the
+    book is in loss, so this is never more permissive than before. An absent
+    ``walletBalance`` keeps the equity base (the pre-change behaviour);
+    ``locked`` / ``bonus`` are subtracted when Bybit reports them.
     """
     equity = _num(usdt.get("equity"))
+    wallet = _num(usdt.get("walletBalance"))
     pos_im = _num(usdt.get("totalPositionIM"))
     order_im = _num(usdt.get("totalOrderIM"))
     missing = [
@@ -980,7 +997,12 @@ def _derive_available_from_coin_block(usdt: dict) -> Tuple[Optional[float], Opti
     ]
     if missing:
         return None, f"coin block lacks a usable {'/'.join(missing)}"
-    available = equity - pos_im - order_im
+    base = min(equity, wallet) if wallet is not None else equity
+    reserved = sum(
+        v for v in (_num(usdt.get("locked")), _num(usdt.get("bonus")))
+        if v is not None and v > 0
+    )
+    available = base - pos_im - order_im - reserved
     if available < 0:
         # Pledged margin exceeding equity is a real state (an underwater book),
         # and the answer is "no room", not a negative ceiling. Floor at 0 so a
@@ -1168,7 +1190,7 @@ def read_linear_available_balance(client: Any) -> Tuple[Optional[float], str, Op
                     _derived,
                     AVAILABLE_STATE_COIN_DERIVED,
                     "totalAvailableBalance empty; derived from the USDT coin block "
-                    "(equity - totalPositionIM - totalOrderIM)"
+                    "(min(walletBalance, equity) - totalPositionIM - totalOrderIM)"
                     + (f" [{_coin_detail}]" if _coin_detail else ""),
                 )
         # Third: the deprecated per-coin availableToWithdraw (deprecated for UTA

@@ -119,6 +119,7 @@ def get_account_balances() -> List[Dict[str, Any]]:
             "total_usdt": diag.get("total_usdt"),
             "raw": diag.get("raw"),
             "error": diag.get("error"),
+            "read_state": diag.get("read_state"),
         })
     return out
 

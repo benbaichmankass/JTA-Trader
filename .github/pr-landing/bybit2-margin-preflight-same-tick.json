@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Order/risk path (bybit_2 margin pre-flight basis). Coin-derived available now uses min(walletBalance, equity) - totalPositionIM - totalOrderIM - locked - bonus (Bybit's isolated-margin available) instead of equity: unrealised profit no longer counts as free margin. Never more permissive than before (equal when open P&L <= 0). Manager merges and batches the deploy with the next planned restart. Revert: git revert.",
+  "why": "Stop bybit_2 same-tick ml_entry fan-out orders being refused at the venue with 110007; size them to fit or refuse in RiskManager."
+}
