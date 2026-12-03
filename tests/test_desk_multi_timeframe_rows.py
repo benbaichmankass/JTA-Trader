@@ -47,3 +47,25 @@ def test_sessions_stop_skips_weekends():
     assert dw.sessions_to_max_hold_min(fri, 1) == 3 * 1440  # Fri -> Mon
     assert dw.sessions_to_max_hold_min(fri, 5) == 7 * 1440
     assert dw.sessions_to_max_hold_min(datetime(2026, 12, 7, 15, tzinfo=timezone.utc), 2) == 2 * 1440
+
+
+def test_a_partial_near_signal_read_carries_the_found_items_and_names_the_gap():
+    from datetime import timedelta
+    t0 = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
+    cutoff = datetime.fromtimestamp(t0 + 500 * 3600, tz=timezone.utc)
+    uni = [{"symbol": "ETHUSDT", "venue": "bybit", "classes": ["paper"]}]
+    ns_item = {"order_package_id": None, "leg": "example_trend_1d", "symbol": "ETHUSDT", "side": "long", "timeframe": "1d",
+               "status": "near_signal", "bars_to_signal": 1, "entry": None, "sl": None, "tp": None}
+    kw = dict(cutoff=cutoff, tf="1h", universe=uni, candles={"ETHUSDT": _bars("1h", 600, t0)}, horizons=(4,), lookback=300,
+              system_book=[], desk_book=[], near_signals=[ns_item], built_at=cutoff + timedelta(seconds=30))
+    p = dsp.build_scan_packet(**kw, near_signals_state="partial", near_signals_why="1 of 2 probeable looked; not looked: x/NONE")
+    sb = p["system_book"]
+    assert sb["near_signals_read_state"] == "partial" and [i["symbol"] for i in sb["items"]] == ["ETHUSDT"]
+    assert any(m.startswith("system_book.near_signals") for m in p["meta"]["missing_inputs"])
+    assert dsp.validate(p) == []
+    assert dw.novelty_for(p, "ETHUSDT", "long") == "duplicates_near_signal"   # a found item is visible
+    assert dw.novelty_for(p, "ETHUSDT", "short") == "unverifiable"            # not found != new while the read is partial
+    # a partial read whose gap is not named is refused (could-not-look is never silent)
+    bad = dsp.build_scan_packet(**kw, near_signals_state="partial", near_signals_why="x")
+    bad["meta"]["missing_inputs"] = [m for m in bad["meta"]["missing_inputs"] if not m.startswith("system_book.near_signals")]
+    assert any("near_signals" in x for x in dsp.validate(bad))

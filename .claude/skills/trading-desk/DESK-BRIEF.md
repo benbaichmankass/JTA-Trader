@@ -48,8 +48,8 @@ You are a trader looking for **one** trade worth taking now that the system is n
    - `confidence`: `measured` (a history row with n ≥ `history.n_floor` supports it), `suggestive`, or `anecdote`.
 4. **Novelty** (the guard recomputes it from the packet; you must match it):
    - the strategies hold an open package on the same symbol AND side → `duplicates_system_package`;
-   - else a near-signal on the same symbol and side (only when `near_signals_read_state: read`) → `duplicates_near_signal`;
-   - else, if `near_signals_read_state` is `read` → `new`;
+   - else a near-signal on the same symbol and side (when `near_signals_read_state` is `read` or `partial`; a `partial` read looked at SOME probeable legs, carries what it found, and names the legs it did not look at in `meta.missing_inputs`) → `duplicates_near_signal`;
+   - else, if `near_signals_read_state` is `read` → `new` (a `partial` read finding nothing for your symbol and side is still `unverifiable`, never `new`);
    - else (near-signals not read) → `unverifiable`. **Read `near_signals_read_state` on every packet**: the producer (DESK-16B) marks it `read` only when every PROBEABLE leg was looked at (the legs it cannot probe are listed in `near_signals_scope`, outside that denominator), so the same symbol/side can be `new` one hour and `unverifiable` the next.
    Duplicating the system is allowed and graded as a duplicate; the point of the desk is `new`.
 5. **`watch_note`** is for "nothing now, but a named level/symbol to watch": no proposal, recorded like `no_trade`.

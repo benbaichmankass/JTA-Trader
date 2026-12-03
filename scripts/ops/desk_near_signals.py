@@ -224,11 +224,14 @@ def near_signals(rows: Sequence[dict], candles: Dict[Tuple[str, str], Optional[S
             looked += 1
             items += res["items"]
     n = len(rows) - len(not_probeable)
-    state = "read" if n and not unlooked else "could_not_look"
+    # DESK-MERGED-SETUP-BUILD item 3: a probe that looked at SOME legs carries what it FOUND (state `partial`, unlooked named);
+    # before, one unlooked pair withheld every found item and the desk saw `unverifiable` where the system was already firing.
+    state = "read" if n and not unlooked else ("partial" if looked and unlooked else "could_not_look")
     why = (f"{looked} of {n} probeable leg x symbol looked ({len(not_probeable)} more are not probeable by design); not looked: "
            + "; ".join(f"{u['leg']}/{u['symbol']} ({u['reason']})" for u in unlooked)) if unlooked else (
         "no rostered legs" if not n else None)
-    return {"items": items if state == "read" else [], "found_but_withheld": 0 if state == "read" else len(items),
+    return {"items": items if state != "could_not_look" else [],
+            "found_but_withheld": 0 if state != "could_not_look" else len(items),
             "unlooked": unlooked, "n_looked": looked, "n_rostered": n, "read_state": state,
             "not_probeable": not_probeable, "n_not_probeable": len(not_probeable),
             "scope": near_signals_scope(looked, not_probeable),
@@ -407,8 +410,8 @@ def _self_test() -> int:
     expect("the forming bar is dropped before the unit sees it", look_at_leg(row, forming, cutoff)["items"] == [])
     # the aggregate: read only when every leg x symbol was looked at; denominator stated
     r2 = near_signals([row, dict(row, leg="syn2_trend_1d", symbol="NONE")], {("SYN", "1d"): px}, cutoff)
-    expect("a partial look is could_not_look, withholds the found items, names the gap and the denominator",
-           r2["read_state"] == "could_not_look" and r2["items"] == [] and r2["found_but_withheld"] == 1
+    expect("a partial look is `partial`, CARRIES the found items, names the gap and the denominator",
+           r2["read_state"] == "partial" and len(r2["items"]) == 1 and r2["found_but_withheld"] == 0
            and r2["n_looked"] == 1 and r2["n_rostered"] == 2 and "syn2_trend_1d/NONE" in r2["missing"])
     r3 = near_signals([row], {("SYN", "1d"): px}, cutoff)
     expect("a complete look is read with the items and 'N of N'", r3["read_state"] == "read" and len(r3["items"]) == 1
