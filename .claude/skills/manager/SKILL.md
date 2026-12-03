@@ -34,7 +34,7 @@ register, never in a session's head or a trigger prompt: a new manager inherits 
 2. **CAPACITY.** Record the operator's latest Settings → Usage reading (`spend_meter.py --record`, reset time in `--note`), then
    `spend_meter.py --capacity`: the sustainable rate `(100 − weekly%) / days to reset`, converted to a lane count by measured cost per lane-hour.
    Choose 1–5 lanes by judgment. A missing or stale reading is the first thing to fix; until then run one lane. Fable has its own weekly bar and
-   is not free capacity. **The rate is net of the live-trade-review reserve** (`docs/plans/live-trade-review-DESIGN.md` § 6.4): pass
+   is not free capacity. **The rate is net of the DESK-OPS reserve (§ "Ranking the queue" rule 1) and of the live-trade-review reserve** (`docs/plans/live-trade-review-DESIGN.md` § 6.4): pass
    `--live-open N`; without it the state reads `exposure_unknown` and the reserve is sized at the roster bound, never 0. On `RESERVE BREACHED`
    start no new non-routine lanes and count the review routine as the always-one-lane (design § 6.6, operator Q5). Report gross, reserve and net in step 6.
 3. **DISPATCH.** While fewer lanes run than step 2 chose, take the top row of `checklist.py queue` (`queued`, nothing in `blocked_on`, lowest
@@ -61,7 +61,7 @@ register, never in a session's head or a trigger prompt: a new manager inherits 
 
 **Cadence.** The "Manager lane check-in" routine (`17 */3 * * *`) runs the loop every 3 h; a lane's wake runs it at once. State lives on disk (the checklist, `PIPELINE.jsonl`), never in a session's head. Guard: `manager-pacing-guard` (`scripts/ci/check_manager_pacing.py`).
 
-### Ranking the queue: ML first, never ML only (operator, 2026-11-28, binding) — gates this adds or changes: none
+### Ranking the queue: live money, then the desk, then ML, never ML only (operator, 2026-11-28 and 2026-12-02, binding) — gates this adds or changes: none
 
 Operator, 2026-11-28 ~10:10Z, verbatim: *"ML gets priority. Always. That's the most important thing, is figuring out how to trade better.
 Unless there's a live money bug, which obviously takes more priority. But there are other work items that need to be in the queue ... I
@@ -72,7 +72,13 @@ being at capacity ... that's your job as the manager ... keeping that work queue
 like explicitly clear in the manager skills, then you need to make sure that it is."*
 
 How the manager orders work, whatever the lane count:
-1. **A live-money bug pre-empts everything.** Next comes **ML research and testing**, which always gets the larger share of the lanes running.
+1. **A live-money bug pre-empts everything.** Next comes **DESK-OPS** (scan desk, macro desk, live-trade review, desk wakes), an
+   OPERATIONAL lane, not a build lane (operator, 2026-12-02 ~23:10Z, verbatim: *"the desk lane is an operational lane, not a build lane
+   ... it actually even takes priority over ML ... ML is build and this is operation. This is the money that we are trading right now."*).
+   Then **ML research and testing**, which gets the larger share of the BUILD lanes. Ranking: live-money bug > DESK-OPS > ML > rest.
+   - **Reserve first.** At every capacity read (loop step 2), set aside enough plan capacity for DESK-OPS plus its desk wakes to run until
+     the weekly reset BEFORE sizing any other lane; the lanes chosen are what is left.
+   - **The desk is cut last, after ML.** If DESK-OPS is dead (no live lane, wakes not firing), restore it before anything else.
 2. **ML first is not ML only.** Every lane has ONE ranked queue that mixes ML, infra, ops and backlog. A throttle ("one lane", "low usage")
    cuts how MUCH runs, never WHICH KINDS run: in a throttled week, infra and ops items still get slots between ML items. A day that ships
    only ML, or only infra, while the other class has runnable rows is a ranking failure.
@@ -89,7 +95,7 @@ How the manager orders work, whatever the lane count:
    we're not there yet, and we do need to still keep pushing the general work plan forward, not just the bare minimum of keeping things
    running until the reset."*
    - **Throttle** = the STEADY stage of rule 8: fewer lanes, but the FULL mixed plan advances by rank (rules 1-5).
-   - **Bare minimum** = the RESERVE stage of rule 8: the one ML lane keeps the research queue moving, plus live-money incidents and the
+   - **Bare minimum** = the RESERVE stage of rule 8: DESK-OPS stays available (rule 1), the one ML lane keeps the research queue moving, plus live-money incidents and the
      standing reviews. Nothing else runs.
    - The manager names the mode from the `spend_meter.py --capacity` reading, states it in the REPORT line, and never drops into bare
      minimum just because a lane count is low. If the operator's word is ambiguous, read it as throttle, not bare minimum.
@@ -115,7 +121,7 @@ How the manager orders work, whatever the lane count:
    |---|---|---|
    | **SURGE** | the weekly reset | kick off the work queue and the reviews, do the planning, get the big work items done; as wide as the work allows. Ends when that work is done or at **40% weekly at the latest**; shorter is better, so more lanes stay available afterwards |
    | **STEADY** (medium throttle) | the surge ends (done, or 40%) | **1-3 lanes**, sized by headroom per day, running the FULL mixed plan by rank (rules 1-5) |
-   | **RESERVE** (bare minimum) | headroom per day **below 5%**, whatever the date (near the end of the week this is usually 85-90%; the date never decides it) | keep things operational and keep the research queue flowing: one ML lane, live-money incidents, standing reviews; nothing else |
+   | **RESERVE** (bare minimum) | headroom per day **below 5%**, whatever the date (near the end of the week this is usually 85-90%; the date never decides it) | keep things operational and keep the research queue flowing: the DESK-OPS reserve, one ML lane, live-money incidents, standing reviews; nothing else |
 
    The aim is to finish the week at 99-100%, not to stop early: under-spending is a failure, as overshooting is.
 
@@ -254,6 +260,7 @@ fidelity/regime unit, CONSISTENT → keep accruing, NO_BACKTEST → backtest uni
 Operator, 2026-11-07 ~16:55Z, verbatim: *"We said there is always an ml lane running - why do I have to keep explaining that? It is non
 negotiable - the ml research pipeline is the absolute last thing to get turned off, and only when enough tests and training are qued up to keep
 the pipeline running autonomously until the reset."* (Restates 2026-11-06 ~22:44Z, *"And keep the ml lane running as always"*.)
+- **Order of cuts (operator, 2026-12-02): the DESK-OPS reserve is cut last, after ML** (§ "Ranking the queue" rule 1); this section ranks ML last among BUILD lanes.
 - **Every usage cut, throttle, "one line" or "real money only" mode keeps exactly one ML lane running.** Such a cut never implies the ML lane;
   only an explicit operator order naming the ML lane turns it off.
 - **The ML lane may stop only when** enough pre-registered ML training + test units (free GitHub / trainer compute) are queued in
