@@ -1,0 +1,116 @@
+id: RQ-20261203-b493-04
+title: 'HARNESS-PULLBACK-GAPFILL: A/B gap fill on/off for the US ETF pullback legs (qqq, spy, gld 1h; tlt, slv, gld, ief, gdx, iaum 1d) on the same forming-bar corpus'
+status: queued
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 1
+roadmap:
+- L-LADDER
+question: 'A/B of the pullback harness''s gapped-stop fill on the SAME forming-bar corpus per leg (arm off = old at-the-level fill, arm on = fill at the bar open, PR 31261), for qqq_pullback_1h,
+  spy_pullback_1h, gld_pullback_1h, tlt_pullback_1d, slv_pullback_1d, gld_pullback_1d, ief_pullback_1d, gdx_pullback_1d, iaum_pullback_1d: how much does net_r_oos move, and does any
+  leg''s RULE-D1 verdict (net_r_oos > 0 net of the full cost stack) flip?'
+why_this_matters: 'HARNESS-PULLBACK-GAPFILL (manager 12-03b/c): after tlt_pullback_1h (real money) failed once gaps were paid at the open, the remaining pullback legs'' Stage-0 evidence
+  is re-measured so every leg''s before/after is on record; all are paper legs (alpaca_paper / ib_paper / alpaca_options_paper), none real money; legs the regen refuses name their reason.
+  Changes no config, roster or order.'
+power:
+  expected_n: 30
+  min_detectable_effect: 0.33
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'MEASURED proxy: RQ-20261114-db1a-10 arm L35 (same config, same corpus) holds n 75, sd 1.31 R/trade. RULE-D1 is a sign test on the pooled net, not a significance test (t 0.72
+    on L35); the record carries no claim that the edge is distinguishable from zero. Said before any run.'
+  sd: 1.31
+  feasibility:
+    source: none
+    accrual_basis: Fixed in-hand window (the committed record's); nothing accrues; Alpaca iex 1Hour + 1Min cover it at run time.
+evidence_class:
+  holdout: in_sample
+  claim: edge
+run:
+  timeout_minutes: 170
+  workflow: research-script-run.yml
+  inputs:
+    research_unit: RQ-20261203-b493-04
+  commands:
+  - - python3
+    - scripts/research/pullback_gapfill_ab.py
+    - --out
+    - '{out_dir}'
+    - --end
+    - '2026-11-13'
+    - --n-floor
+    - '10'
+    - --leg
+    - qqq_pullback_1h
+    - --leg
+    - spy_pullback_1h
+    - --leg
+    - gld_pullback_1h
+    - --leg
+    - tlt_pullback_1d
+    - --leg
+    - slv_pullback_1d
+    - --leg
+    - gld_pullback_1d
+    - --leg
+    - ief_pullback_1d
+    - --leg
+    - gdx_pullback_1d
+    - --leg
+    - iaum_pullback_1d
+decision_rule:
+  id: RULE-B493-GAPFILL-AB-20261203
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  statistic: 'scripts/research/pullback_gapfill_ab.py: per leg, forming_evidence_regen twice on the same corpus (JTA_PULLBACK_GAP_FILL=0 vs default), net_r_oos and n_trades_oos per arm,
+    harness cost stack.'
+  rule: 'Per leg: INDETERMINATE if either arm is not measured/faithful or n_trades_oos < 10; else report delta = on - off and the RULE-D1 verdict of each arm (net_r_oos > 0); a leg whose
+    verdict flips pass -> fail is FLAGGED to the manager. No leg is graded pass/fail by the unit as a whole: this is a per-leg measurement. Fixed now, before any run.'
+  what_it_does_not_do: Changes no config, roster or order, writes no comms/strategy_evidence record.
+  baseline: 'The old at-the-level fill arm of the same run (not the committed record: the committed records predate the forming regen for some legs).'
+compute: cpu_light
+value:
+  bucket: own_losses
+  usd_at_stake_per_month: 150
+  confidence: 0.2
+  basis: 'stand-in: the evidence record a small real-money ETF leg needs; not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+ml_consumer:
+  not_applicable: 'Not an ML unit: an evidence-record regeneration for a rule-based leg.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+iteration:
+  subject: qqq_pullback_1h
+  subject_kind: strategy_leg
+  from_result: null
+  verdict_read: pass
+  diagnosis: Harness filled a gapped stop at the stop price; the fix fills at the open.
+  hypothesis: Legs with overnight/open gaps lose net edge after the fix; 24/7 crypto legs do not.
+  search: Fixed at the committed config; nothing searched.
+  attempt: 1
+  due_by: '2026-12-06'
+  levers:
+  - exit
+  lever_arms:
+  - family: exit
+    param: gap_fill_at_open
+    values:
+    - true
+    baseline_value: false
+  map_entries:
+  - research/levers/qqq_pullback_1h.yaml
+related:
+- HARNESS-PULLBACK-GAPFILL
+- RQ-20261203-b493-01
+- RQ-20261203-b493-02
+- scripts/research/pullback_gapfill_ab.py
+practice_precedent: 'M4, M5 (docs/reference/trading-and-model-practice-principles.md): rule registered before the run, graded once.'
+follow_up: Report per-leg before/after to the manager; a pass->fail flip on a rostered leg is flagged.

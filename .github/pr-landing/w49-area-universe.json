@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "DESK-AREA-COMMODITIES-BUILD-FAILING, third cause (found after #31255 deployed): the us_etf area builds now run but a trigger on XLV/XLK/SMH/XLF/XLE (5 of its 10 area symbols are in NO account's pull list) gave an EMPTY packet universe, so desk-records-guard refused it (16:10:46Z XLV could_not_build: 'universe is empty'). scripts/ops/desk_scan_packet.py now adds every symbol named by --symbols that no account pulls (venue from its instrument profile, no account class), so the scan covers what the area asked for. Read-path packet builder only, no order path, no gate; commodities_energy symbols are all already in the pull lists.",
+  "why": "MEASURED: desk_trigger_labels 16:10:46Z us_etf XLV could_not_build, reason 'universe is empty (a scan over nothing is not a scan)'; config/desk_areas.yaml us_etf lists 10 symbols and a live pull-list resolve shows SMH, XLK, XLF, XLE, XLV absent. tests/test_desk_scan_packet.py (6) pass incl. the new named-symbol test; ruff F/E9 clean."
+}

@@ -126,6 +126,24 @@ def pulled_universe(accounts_cfg: Dict[str, dict], strategies_cfg: Dict[str, Any
     return list(rows.values())
 
 
+def requested_outside_pull_lists(universe: List[dict], requested: List[str]) -> List[dict]:
+    """Rows for symbols the caller NAMED (--symbols) that no account pulls: an area trigger on XLV/XLK/SMH/XLF/XLE (config/desk_areas.yaml
+    us_etf) named a symbol outside every pull list, the universe came out empty and the guard refused the packet (DESK-AREA-COMMODITIES-BUILD-FAILING).
+    A named symbol is part of the scan; its venue is its instrument profile's exchange (``unknown`` when unprofiled) and it carries no account class."""
+    have = {u["symbol"] for u in universe}
+    try:
+        from src.core.profile_loader import load_instrument_profiles
+        profiled = {s: str(getattr(v, "exchange", "") or "").lower() for s, v in (load_instrument_profiles() or {}).items()}
+    except Exception:  # allow-silent: no profile -> venue 'unknown', the same fallback pulled_universe uses
+        profiled = {}
+    out: List[dict] = []
+    for sym in requested:
+        if sym not in have:
+            have.add(sym)
+            out.append({"symbol": sym, "venue": profiled.get(sym) or "unknown", "classes": []})
+    return out
+
+
 def venue_class(symbol: str, venue: str) -> str:
     return f"{venue}:{'perp' if xc.is_perp(symbol) else 'non_perp'}"
 
@@ -622,6 +640,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if a.symbols:
         keep = set(a.symbols.split(","))
         uni = [u for u in uni if u["symbol"] in keep]
+        uni += requested_outside_pull_lists(uni, [x for x in a.symbols.split(",") if x])
     syms = [u["symbol"] for u in uni]
     candles = candles_from_dir(a.candles_dir, syms, tf) if a.candles_dir else candles_from_api(syms, tf)
     sb, ns, ns_why, sb_why = None, None, None, None

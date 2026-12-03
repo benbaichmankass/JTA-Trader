@@ -1,0 +1,137 @@
+baseline:
+  definition: The registered recipe (20 FEATURES, LGB_PARAMS) refit per dev fold, better predicted side if > tau 0.10, one open position per symbol, SL 2 / TP 3 ATR14,
+    24 h time stop, full cost stack (fee 11 bps rt + slip 3 + funding 1 bps/8h).
+  net_of_cost: true
+cadence: once
+compute: cpu_long
+decision_rule:
+  baseline: the registered recipe (frozen features, LGB_PARAMS, SL2/TP3 market, tau 0.10) on the same dev folds
+  id: RULE-RQ20261203-REDESIGN-U1-EV-LCB
+  min_n: 3000
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  rule: 'PASS iff n >= 3000 AND delta >= +0.010 AND week-clustered t >= 2.24 (Sidak k=2) AND folds_better >= 6 of 8 AND years_positive >= 3 of 4 AND delta vs matched-random
+    >= +0.010 AND calibration clause (Spearman >= 0.6 AND top decile realised > 0). FAIL iff n >= 3000 AND delta + 2.24 se < +0.010. INDETERMINATE otherwise (a PASS
+    without the calibration clause is INDETERMINATE). LCB_Z 1.645, K_SEEDS 5, EV_TAU 0 fixed now. PASS = a dev-fold discovery that opens ONE out-of-time read before
+    any serving change (a per-decision SE at serve needs the 5-booster artifact format: Tier 3). Thresholds, folds and seeds are not changed after any result.'
+  statistic: 'delta(arm - base) mean net R per decision, week-clustered t, folds_better, years_positive from ml_entry_fix_arms.py --arm ev_lcb; vs_control = matched-random
+    thinning at the arm per-side take rate (100 draws); marginals calib_k0 (z = 0) and ens_mean vs base; calibration_clause on the arm taken decisions (10 deciles
+    of the LCB: Spearman of decile index vs decile mean realised net R, top decile mean realised net R)'
+  what_it_does_not_do: Changes no model, roster, config, side filter or monitor rule; spends no holdout read; no serve-side change.
+evidence_class:
+  claim: edge
+  holdout: none
+id: RQ-20261203-f2a1-01
+intervention_controls:
+  best_static:
+    excludes_test_folds: true
+    grid:
+    - recipe (live)
+    - control (see matched_random)
+    note: nothing is tuned on a fold; the arm is one fixed definition, no grid
+  bootstrap_group: week
+  hold_to_bracket: true
+  hold_to_bracket_note: every arm holds the same 2/3 ATR bracket and 24 h stop; only which side may trade differs
+  matched_random:
+    draws: 100
+    note: 'COMPUTED: 100 seeded draws per fold muting each long candidate at random with probability = the fold''s measured share of long candidates inside the mute
+      cell, pooled into one control mean. AMENDED 2026-11-24 before merge, decision rule unchanged: the first runs (45484674095 / 45484678545) used 30 draws; research-queue-design-fields-guard
+      requires >= 100, so the unit is re-run at 100 and the 30-draw runs are superseded diagnostics'
+iteration:
+  attempt: 1
+  diagnosis: f1a0-06 ev_calib (calibrated EV > 0, no uncertainty) was INDETERMINATE (-0.0099, t -1.01, control not ok); d1f1-01 showed the score is not monotone in
+    realised R. U1 adds the SE of the mean and a calibration clause.
+  due_by: '2026-12-17'
+  from_result: research/results/RQ-20261203-d1f1-01
+  levers:
+  - recipe
+  map_entries:
+  - research/levers/ml-entry.yaml
+  search: one arm against the registered recipe, same folds and bracket; marginals reported
+  subject: ml-entry
+  subject_kind: ml_model
+  verdict_read: indeterminate
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+levers:
+- hypothesised_effect: trading only when the calibrated EV is clearly positive removes the decisions whose edge is noise; the grade requires the score to be calibrated
+    on the taken decisions
+  name: ml_entry_ev_lcb
+  values:
+  - registered recipe
+  - ev_lcb (5-seed + calibrated + drift SE, LCB > 0)
+ml_consumer:
+  consumer: src/units/strategies/ml_entry.py
+  decision: 'ml_entry redesign (operator 2026-12-03: decide like the review desk, an explicit EV per option net of cost with uncertainty); changes nothing by itself'
+  legs:
+  - ml_entry
+population: ml_entry dev-fold decisions (60-perp universe, expanding-window refit), registered recipe vs ev_lcb
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: ev_calib (f1a0-06) took n 59,491 decisions over the same folds; the LCB trades fewer, so n stays >> 3000. se(delta) expected ~0.010-0.020 (arms
+    share rows); +0.010 at t >= 2.24 needs se <= 0.0045, so a PASS needs a delta well above the floor. P(PASS) ADVICE ONLY: about 0.10 (ev_calib was -0.0099 and the
+    LCB trims further).'
+  design: paired
+  effect_units: R_per_decision
+  expected_n: 60000
+  feasibility:
+    accrual_basis: Replays public Binance Vision USD-M 1h klines; nothing accrues.
+    source: none
+  min_detectable_effect: 0.01
+  power: 0.8
+  sd: 1.1
+practice_precedent: one-factor arm vs the registered recipe with a matched control and week-clustered se (principles M6, M13); docs/research/ml-entry-review-2026-11-24.md.
+priority: 1
+programme: P2
+question: On the registered dev folds, is mean net R per decision of ev_lcb (trade the better side by calibrated EV minus 1.645 x sqrt(ensemble sd^2 + week-clustered
+  decile se^2) iff that lower bound > 0) minus the registered recipe >= +0.010 R, week-clustered t >= 2.24, >= 6 of 8 folds, >= 3 of 4 years, >= +0.010 vs a matched-random
+  thinning at its take rate, with the arm taken-decision deciles passing the calibration clause (Spearman >= 0.6 and top decile realised > 0)?
+related:
+- RQ-20261203-d1f1-01
+- RQ-20261124-f1a0-06
+- RQ-20261129-e7a1-01
+roadmap:
+- L-ML-LIVE
+routing:
+  basis: ESTIMATE from d5c1-01 / f1a0-06 (60 min est for a recipe + 4 calibration refits per fold); 5 seed refits per fold on top; timeout 300.
+  est_minutes: 150
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 10.0
+  why_runner: Keyless public Binance Vision data; LightGBM pair refits on CPU.
+run:
+  command:
+  - python3
+  - scripts/research/ml_entry_fix_arms.py
+  - --arm
+  - ev_lcb
+  - --fetch
+  - --run-date
+  - '2026-11-22'
+  - --cache
+  - /tmp/ml_entry_klines
+  - --unit
+  - '{unit}'
+  - --emit-series
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261203-f2a1-01
+  timeout_minutes: 300
+status: queued
+theme: ml_health
+title: 'ml_entry REDESIGN U1 (ev_lcb): does trading only when the calibrated EV LOWER BOUND (5-seed ensemble spread + week-clustered calibration drift) is > 0 raise
+  net R per decision over the registered recipe, with a calibrated score?'
+value:
+  basis: ml_entry trades real money (bybit_2, bybit_portfolio, prop); ENTRY_LIVE_NEGATIVE 2026-12-03; operator redesign direction 2026-12-03.
+  bucket: ai_trader
+  confidence: 0.1
+  usd_at_stake_per_month: 300
+why_this_matters: 'Operator 2026-12-03 (via Manager 12-03b): every ML decides like the review desk, an explicit EV per option net of cost with uncertainty, acting
+  only when it clearly beats the alternative. Measured: ml_entry is EV-shaped (pred > tau 0.1) but has no per-decision uncertainty and its score is uncalibrated (d1f1-01:
+  realised R flat-to-down as the score margin rises; dev long top decile predicts +0.28R and realises -0.044R; ev_calib f1a0-06 INDETERMINATE -0.0099). The uncertainty
+  used is the SE of the MEAN (ensemble spread + week-clustered calibration drift), not the outcome spread (q10 of net R is almost always < 0). Calibration is part
+  of the grade (row ML-ENTRY-SCORE-CALIBRATION folded in).'
