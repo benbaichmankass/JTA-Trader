@@ -262,13 +262,18 @@ def compile_row(draft: dict, pointer: dict, packet: dict, schema: dict, *, now: 
     if bad:
         raise Refused([f"no-size rule: `{k}` -- size is each account's (RiskManager), never the desk's" for k in bad])
     allowed = {"action", "session", "confidence", "basis", "rationale", "judge_prior", "proposal", "weighed",
-               "external_context", "mechanics_probe"}
+               "external_context", "mechanics_probe", "auto_skip"}
     extra = sorted(set(draft) - allowed)
     if extra:
         raise Refused([f"draft has fields the script derives or does not accept: {extra} (allowed: {sorted(allowed)})"])
     action = draft.get("action")
     if action not in ACTIONS:
         raise Refused([f"action {action!r} is not one of {list(ACTIONS)}"])
+    auto = draft.get("auto_skip") is True      # DESK-WAKE-SKIP-ALL-NEGATIVE: written by the VM itself, no model judged it
+    if "auto_skip" in draft and not auto:
+        raise Refused(["`auto_skip` is `true` or absent"])
+    if auto and (action != "no_trade" or "proposal" in draft or draft.get("mechanics_probe") is True):
+        raise Refused(["an auto_skip row is a no_trade with no proposal and no probe"])
     probe = draft.get("mechanics_probe") is True
     if "mechanics_probe" in draft and not probe:
         raise Refused(["`mechanics_probe` is `true` or absent"])
@@ -355,7 +360,9 @@ def compile_row(draft: dict, pointer: dict, packet: dict, schema: dict, *, now: 
     ec_block, training = external_block(ec_items)
     if probe:  # never trains, never gates, never counted in an edge statistic
         training = {"train_eligible": False, "gate_eligible": False, "exclusion_reasons": [PROBE_REASON]}
-    live = is_live(action, (proposal or {}).get("symbol"), scope)
+    if auto:
+        training = {"train_eligible": False, "gate_eligible": False, "exclusion_reasons": ["auto_skip"]}
+    live = is_live(action, (proposal or {}).get("symbol"), scope) and not auto
     did = "DD-" + pid[3:] + "-1"
     rationale = str(draft.get("rationale") or "")
     built = _ts(meta["built_at"])
@@ -365,9 +372,9 @@ def compile_row(draft: dict, pointer: dict, packet: dict, schema: dict, *, now: 
         "schema_version": 2, "decision_id": did, "packet_id": pid, "packet_sha": pointer["packet_sha"],
         "packet_kind": "scan", "role": "entry_generation", "order_package_id": None,
         "judged_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "info_cutoff_at": meta["info_cutoff_at"],
-        "trigger_event": str((meta.get("trigger") or {}).get("kind") or "bar_close"), "model": "sonnet-tier", "session": str(draft.get("session") or "desk-wake"),
+        "trigger_event": str((meta.get("trigger") or {}).get("kind") or "bar_close"), "model": "auto" if auto else "sonnet-tier", "session": str(draft.get("session") or "desk-wake"),
         "prompt_sha": None, "skill_sha": skill_sha, "label_version": 1, "label_provenance": "judgment",
-        "label_source": "live" if live else "shadow", "pre_cutoff": False, "action": action,
+        "label_source": "auto" if auto else ("live" if live else "shadow"), "pre_cutoff": False, "action": action,
         "params": {"level": None, "level_atr": None, "frac": None, "bars": None}, "proposal": proposal,
         "alternatives": alts, "judge_prior": draft.get("judge_prior") if action == "propose_entry" else None,
         "confidence": draft.get("confidence"), "basis": draft.get("basis"), "rationale": rationale,
@@ -474,6 +481,7 @@ def row_problems(row: dict, packet: dict, schema: dict) -> list[str]:
     if meta.get("packet_kind") != "scan" or meta.get("mode") != "live":
         out.append("the cited packet must be a live scan packet")
     want = ({"train_eligible": False, "gate_eligible": False, "exclusion_reasons": [PROBE_REASON]} if is_probe(row)
+            else {"train_eligible": False, "gate_eligible": False, "exclusion_reasons": ["auto_skip"]} if row.get("label_source") == "auto"
             else external_block(row["external_context"].get("items") or [])[1])
     if row["training"] != want:
         out.append("training marker disagrees with its derivation")
