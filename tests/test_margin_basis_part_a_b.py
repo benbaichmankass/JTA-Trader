@@ -40,7 +40,12 @@ from src.units.accounts.execute import (
 BYBIT2_EQUITY = 280.82858992
 BYBIT2_POS_IM = 53.93341186
 BYBIT2_ORDER_IM = 0.0
-BYBIT2_AVAILABLE = BYBIT2_EQUITY - BYBIT2_POS_IM - BYBIT2_ORDER_IM  # 226.895...
+BYBIT2_WALLET = 269.58618992
+# 2026-12-03 (BYBIT2-MARGIN-PREFLIGHT-SAME-TICK): the collateral base is
+# min(walletBalance, equity) -- Bybit's isolated-margin available excludes
+# unrealised PROFIT. This fixture carries +11.24 uPnL, so the figure drops from
+# the equity-based 226.895 to the wallet-based 215.653.
+BYBIT2_AVAILABLE = min(BYBIT2_WALLET, BYBIT2_EQUITY) - BYBIT2_POS_IM - BYBIT2_ORDER_IM  # 215.653...
 
 BYBIT2_ACCOUNT = {
     # Every account-level aggregate empty — this is the shape, verbatim.
@@ -84,7 +89,7 @@ def test_the_measured_bybit2_shape_now_resolves_to_coin_derived():
     value, state, detail = read_linear_available_balance(_Client(BYBIT2_ACCOUNT))
     assert state == AVAILABLE_STATE_COIN_DERIVED
     assert value == pytest.approx(BYBIT2_AVAILABLE)
-    assert value == pytest.approx(226.895178, abs=1e-5)
+    assert value == pytest.approx(215.652778, abs=1e-5)
     assert "coin block" in detail
 
 

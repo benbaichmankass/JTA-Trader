@@ -1145,7 +1145,7 @@ CONTRACTS: List[Dict[str, object]] = [
                    "unavailable"],
         "why": (
             "venue_available = the account-level totalAvailableBalance, the "
-            "only broker-labelled one; coin_derived = equity - totalPositionIM "
+            "only broker-labelled one; coin_derived = min(walletBalance, equity) - totalPositionIM "
             "- totalOrderIM from the USDT coin block, which is where Bybit "
             "publishes margin for an account whose account-level aggregates "
             "come back empty (the measured bybit_2 state) — it is OUR "
