@@ -1,6 +1,5 @@
 {
   "tier": 1,
-  "landing": "hold",
-  "hold_reason": "tier_2_runtime",
-  "why": "scripts/ops/attention_watch.py is runtime-gated: merging restarts ict-web-api and would stall the NT8 laptop-bridge live re-test (OPS-20261203T084233Z-exec-d67279). Held until Manager 12-02c says the NT8 test is done; content is Tier-1 tooling (alert_watch reads the ops-flags PR from research_watchdog.yaml instead of a literal 17895)."
+  "landing": "self",
+  "why": "Tier 1 tooling: alert_watch reads the ops-flags PR from research_watchdog.yaml instead of a literal 17895. Released by Manager 12-02c 09:37Z after the NT8 live re-test passed (flat 09:35:10Z); the merge restarts ict-web-api, which is now safe."
 }
