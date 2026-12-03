@@ -219,6 +219,91 @@ def _coerce_float(value: Any) -> Optional[float]:
     return None if f != f else f
 
 
+# ---------------------------------------------------------------------------
+# Entry cooldown (STRAT-COOLDOWN16-LIVE-IMPL, operator D4 2026-12-02 "Apply
+# after cost check"; evidence RQ-20261124-bd30-04 xrp, RQ-20261128-bd30-06 ada).
+#
+# HARNESS-EQUAL: scripts/backtest_pullback.py sets ``next_idx = exit_idx + 1 +
+# cooldown_bars`` after every trade, so a bar ``i`` may enter only when
+# ``i - exit_idx >= cooldown_bars + 1``. Live, ``exit_idx`` is the bar whose
+# span holds the strategy's newest ``closed_at`` and ``i`` is the decision
+# frame's last bar, so ``i - exit_idx`` is the count of frame bars whose OPEN
+# is strictly after ``closed_at`` -- exactly ``pairs_venue.bars_after``. The
+# rule itself is ``pairs_venue.cooldown_state`` (ONE definition, already the
+# pairs sleeve's harness-equal cooldown); this module only adapts the frame's
+# timestamps and reads the strategy's newest close.
+#
+# ``cooldown_bars`` absent / 0 = OFF: the builder never reads the journal and
+# the decision is byte-identical to before. NOTE the harness's OWN default is 1
+# (``--cooldown-bars`` default), not 0 -- live had no cooldown before this, so
+# "absent" here means 0, which is the pre-existing live behaviour.
+# ---------------------------------------------------------------------------
+def resolve_cooldown_bars(cfg: Dict[str, Any]) -> int:
+    """The declared ``cooldown_bars`` as a non-negative int; 0 = off.
+
+    Fail-permissive like ``skip_hours``: a malformed value resolves to 0 (off)
+    rather than raising -- a YAML typo must never strand a live strategy."""
+    try:
+        return max(int(cfg.get("cooldown_bars") or 0), 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def last_strategy_close(strategy: str, db_path: str):
+    """Newest live ``closed_at`` of ``strategy`` across every account.
+
+    ``("found", dt)`` · ``("none", None)`` (never closed a trade) ·
+    ``("error", None)`` (we could not look). Read-only, never raises.
+
+    Across accounts, because the signal is one decision per strategy that every
+    rostered account receives (Stage 2: live and its mirror take the same
+    trades, so their closes coincide), and the harness models that one book."""
+    import os
+    import sqlite3
+
+    from src.units.strategies.pairs_venue import _parse_ts
+    try:
+        if not db_path or not os.path.exists(db_path):
+            return ("error", None)
+        with sqlite3.connect(f"file:{db_path}?mode=ro", uri=True) as conn:
+            row = conn.execute(
+                "SELECT MAX(closed_at) FROM trades WHERE strategy_name = ? "
+                "AND status = 'closed' AND COALESCE(is_backtest, 0) = 0",
+                (str(strategy),),
+            ).fetchone()
+        if not row or not row[0]:
+            return ("none", None)
+        dt = _parse_ts(row[0])
+        return ("found", dt) if dt is not None else ("error", None)
+    except Exception:  # noqa: BLE001 -- an unreadable journal is a state, not a crash
+        return ("error", None)
+
+
+def entry_cooldown_state(cooldown_bars: int, last_close, candles_df: pd.DataFrame) -> str:
+    """``clear`` / ``cooling`` / ``unreadable`` for an entry on the frame's last bar.
+
+    ``candles_df`` is the DECISION frame (its last row is the bar being
+    decided). Delegates the rule to ``pairs_venue.cooldown_state``; a frame
+    timestamp that cannot be read makes the count ``unreadable``."""
+    from datetime import datetime, timezone
+
+    from src.runtime.closed_bars import _epoch_seconds
+    from src.units.strategies.pairs_venue import cooldown_state
+
+    if int(cooldown_bars) <= 0:
+        return "clear"
+    stamps = []
+    try:
+        for raw in candles_df["timestamp"].tolist():
+            sec = _epoch_seconds(raw)
+            if sec is None:
+                return "unreadable"
+            stamps.append(datetime.fromtimestamp(sec, tz=timezone.utc))
+    except Exception:  # noqa: BLE001
+        return "unreadable"
+    return cooldown_state(int(cooldown_bars), last_close, stamps)
+
+
 def order_package(cfg: dict, candles_df: Optional[pd.DataFrame] = None) -> dict:
     """Build an htf_pullback_trend_2h OrderPackage dict. Raises ValueError on
     any non-actionable tick (no trend, no pullback, no confirmation, etc.)."""
