@@ -38,25 +38,17 @@ run:
     research_unit: RQ-20261203-b493-02
   commands:
   - - python3
-    - scripts/ops/build_strategy_evidence.py
-    - --strategy
+    - scripts/research/pullback_gapfill_rerun.py
+    - --leg
     - ada_pullback_2h
-    - --days
-    - '365'
-    - --folds
-    - '4'
-    - --window-start
-    - '2025-11-06 00:00:00+00:00'
-    - --window-end
-    - '2026-11-05 22:00:00+00:00'
     - --out
     - '{out_dir}'
 decision_rule:
   id: RULE-ADA2H-GAPFILL-20261203
   registered_at: '2026-12-03'
   registered_before_run: true
-  statistic: scripts/ops/build_strategy_evidence.py for ada_pullback_2h net_r_oos and n_trades_oos from the regenerated record (gap fill at the bar open, the pullback harness default
-    after PR 31261), harness cost stack as in the committed record, same window and corpus.
+  statistic: scripts/research/pullback_gapfill_rerun.py (wraps scripts/ops/build_strategy_evidence.py) for ada_pullback_2h net_r_oos and n_trades_oos from the regenerated record (gap
+    fill at the bar open, the pullback harness default after PR 31261), harness cost stack as in the committed record, same window and corpus.
   rule: INDETERMINATE iff the leg is not measured or the regenerated record is not faithful; INDETERMINATE-below-floor iff faithful with n_trades_oos < 10; else PASS iff net_r_oos >
     0 (RULE-D1), FAIL otherwise. The committed record's net_r_oos is reported beside the number as the BEFORE, never graded; a drop of net_r_oos is reported with its size either way.
     Fixed now, before any run.
