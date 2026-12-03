@@ -20,7 +20,7 @@ That feed measured ~15 min delayed on 2026-12-03, so the bracket is enqueued wid
 Attempt 2 (08:28Z, OPS-20261203T082753Z-exec-ee2cf2): entry, both legs WORKING (STOPMARKET fix confirmed live) and
 the flatten all PASSED; the bracket amend FAILED on the read-back only. NT8 applied the CHANGE in 3 s (broker watcher
 08:28:52Z), but the v1 script polled every 5 s with `while clock() < deadline`, so with a 10 s window it read only at
-+0 s and +5 s and never at the deadline. A read-back arriving at about +7-9 s (bridge poll, then exec, then the next
-bridge POST) was always missed. v2 reads every 1 s in the short phases (5 s in the hold), always does a final read
++0 s and +5 s and never at the deadline. A read-back arriving just after +5 s (bridge poll, then exec, then the next bridge POST; measured at
+<=5 s in attempt 3) was missed. v2 reads every 1 s in the short phases (5 s in the hold), always does a final read
 at/after each deadline, and allows 30 s for the change read-back. `NT8_E2E_ACCOUNT=Sim101` runs the same path on the
 paper account first (ids `NTSIM1-<HHMM>`). v1 (sha df9310...b3bf) fails the new regression test; v2 passes.

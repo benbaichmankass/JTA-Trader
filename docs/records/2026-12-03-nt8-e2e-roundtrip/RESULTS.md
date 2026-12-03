@@ -27,7 +27,7 @@ Account 1753042 is real money (NinjaTrader); Sim101 is paper. Instrument MES fro
 - **Exit legs:** both read back WORKING within 5 s (SL 7397.75 **STOPMARKET**, TP 7417.75). The STOPMARKET fix was confirmed live.
 - **Bracket move:** at 08:28:49Z, CHANGE to 7396.25 / 7404.25 was sent.
   - NT8 applied both by 08:28:52Z (broker watcher).
-  - The v1 script read only at +0 s and +5 s, never at its 10 s deadline, so it missed the ~7–9 s read-back and flattened.
+  - The v1 script read only at +0 s and +5 s, never at its 10 s deadline, so it missed the read-back and flattened. (The read-back latency was later measured at ≤5 s in attempt 3; an earlier ~7–9 s figure was an estimate, not a measurement.)
 - **Flatten:** both legs CANCELLED at 08:29:02Z; MX SELL filled 7401.25 at 08:29:07Z; flat, net about +1 pt.
 - **Cause:** a script bug, fixed in v2 (1 s polling, final read at every deadline, 30 s change window).
 
