@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-03T20:30:00Z",
- "bar_close": "2026-12-03T20:35:00Z",
- "built_at": "2026-12-03T20:35:46Z",
+ "bar": "2026-12-03T20:35:00Z",
+ "bar_close": "2026-12-03T20:40:00Z",
+ "built_at": "2026-12-03T20:40:41Z",
  "closed": false,
  "order_package_id": "pkg-2b1aab9145b44015",
  "packet": {
@@ -77,11 +77,6 @@
     },
     {
      "direction": "long",
-     "order_package_id": "pkg-95ab6761a9644689",
-     "symbol": "QLD"
-    },
-    {
-     "direction": "long",
      "order_package_id": "pkg-9bf9b83ceb5c4ea6",
      "symbol": "BTCUSDT"
     },
@@ -131,20 +126,21 @@
     "forecast": {
      "direction": "with_trade",
      "evidence": [
-      "chart.swings: lows 445.8, highs 479.9",
+      "context.previous_review.forecast",
+      "chart.swings: low 445.79 high 479.88",
       "exit_plan: SL 435 / TP 500",
-      "regime: 1d trending ADX 33"
+      "htf 1w trending ADX 29.7"
      ],
-     "horizon_bars": 5,
+     "horizon_bars": 4,
      "invalidation_px": 435.0,
-     "p_target": 0.4,
+     "p_target": 0.35,
      "target_px": 479.88,
-     "thesis": "Daily range hold above the 445.8 swing low; first test is the 479.9 swing high before the 500 TP",
+     "thesis": "Daily range still intact: holds above the 445.8 swing low and retests the 479.9 swing high before the 500 TP; below 435 the thesis is wrong.",
      "timeframe": "1d"
     },
-    "reason": "No previous review. Long from 458.72, price 455.0 (1d), inside the 445.8 low / 479.9 high range; SL 435 sits below the 445.8 swing low and TP 500 beyond 479.9 resistance, so the strategy's own bracket already expresses my view. Confirm desk thesis; no open R measured.",
-    "review_id": "LR-20261203T1504Z-pkg-2b1aab9145b44015",
-    "reviewed_at": "2026-12-03T15:16:13Z",
+    "reason": "Previous review (15:16Z) forecast target 479.88 / invalidation 435: neither touched (daily high since 462.27, low 449.55), horizon 5 1d still running, so I carry it forward. Long from 458.72, last close 455.04 (about -0.16R by price, open_r not measured), inside the 445.8 low / 479.9 high daily range; SL 435 under the 445.8 swing low and TP 500 beyond 479.9 already express the view. Nothing in th\u2026",
+    "review_id": "LR-20261203T2021Z-pkg-2b1aab9145b44015",
+    "reviewed_at": "2026-12-03T20:36:20Z",
     "route": null
    },
    "symbol": "SMH"
@@ -185,19 +181,19 @@
      "SOLUSDT",
      "long",
      "e4_oi_shock_1h",
-     -0.403
+     -0.383
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     -0.244
+     -0.225
     ],
     [
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     -0.217
+     -0.18
     ],
     [
      null,
@@ -233,13 +229,7 @@
      "ADAUSDT",
      "long",
      "ml_entry_v2",
-     0.201
-    ],
-    [
-     "QLD",
-     "long",
-     "ml_entry",
-     -0.0628
+     0.186
     ],
     [
      "BTCUSDT",
@@ -275,7 +265,7 @@
      "XRPUSDT",
      "short",
      "ict_scalp_xrp_15m",
-     -0.199
+     -0.183
     ],
     [
      "XRPUSDT",
@@ -299,7 +289,7 @@
      "SLV",
      "long",
      "ml_entry",
-     -0.18
+     -0.24
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -621,7 +611,7 @@
    "basis": null
   },
   "desk_handoff": {
-   "chain_length": 1,
+   "chain_length": 2,
    "chain_tail": [
     {
      "action": "hold",
@@ -637,6 +627,21 @@
      "review_id": "LR-20261203T1504Z-pkg-2b1aab9145b44015",
      "reviewed_at": "2026-12-03T15:16:13Z",
      "verdict": "confirm"
+    },
+    {
+     "action": "hold",
+     "forecast": {
+      "direction": "with_trade",
+      "horizon_bars": 4,
+      "invalidation_px": 435.0,
+      "p_target": 0.35,
+      "target_px": 479.88,
+      "timeframe": "1d"
+     },
+     "reason": "Previous review (15:16Z) forecast target 479.88 / invalidation 435: neither touched (daily high since 462.27, low 449.55), horizon 5 1d still running, so I carry it forward. Long from 458.72, last close 455.04 (about -0.16R by price, open_r not measured), inside the 445.8 low / 479.9 high daily range; SL 435 under the 445.8 swing low and TP 500 beyond 479.9 already express the view. Nothing in the packet beats the bracket.",
+     "review_id": "LR-20261203T2021Z-pkg-2b1aab9145b44015",
+     "reviewed_at": "2026-12-03T20:36:20Z",
+     "verdict": "confirm"
     }
    ],
    "instruction": "CONFIRM, REVISE (with a reason) or EXIT this position against the opening thesis and the newest view in the chain; copy prior_decision_id into handoff.prior_decision_id.",
@@ -644,7 +649,7 @@
     "opening desk row 'DMB-20261202T1817Z/T2' not found"
    ],
    "opening": null,
-   "prior_decision_id": "LR-20261203T1504Z-pkg-2b1aab9145b44015",
+   "prior_decision_id": "LR-20261203T2021Z-pkg-2b1aab9145b44015",
    "protocol": "DESK-HANDOFF-PROTOCOL",
    "read_state": "could_not_look"
   },
@@ -658,10 +663,10 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "eeed933140",
+   "head": "b8164f24b3",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T20:35:55Z",
+  "info_cutoff_at": "2026-12-03T20:40:49Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
@@ -741,25 +746,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T2035Z-pkg-2b1aab9145b44015",
+  "review_id": "LR-20261203T2040Z-pkg-2b1aab9145b44015",
   "short_hold": {
-   "atr": 1.1325000000000094,
-   "bar": "2026-12-03T20:30:00Z",
-   "bar_close": "2026-12-03T20:35:00Z",
+   "atr": 1.0135714285714366,
+   "bar": "2026-12-03T20:35:00Z",
+   "bar_close": "2026-12-03T20:40:00Z",
    "entry": 458.72,
-   "mark": 467.69,
-   "minutes_held": 1563.2,
-   "open_r_at_mark": 0.3782,
+   "mark": 467.36,
+   "minutes_held": 1568.2,
+   "open_r_at_mark": 0.3642,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 465.65,
-     "high": 465.835,
-     "low": 464.76,
-     "open": 464.76,
-     "t": "2026-12-03T19:35:00Z"
-    },
     {
      "close": 465.79,
      "high": 465.99,
@@ -836,6 +834,13 @@
      "low": 467.35,
      "open": 467.535,
      "t": "2026-12-03T20:30:00Z"
+    },
+    {
+     "close": 467.36,
+     "high": 467.8,
+     "low": 467.35,
+     "open": 467.68,
+     "t": "2026-12-03T20:35:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -866,25 +871,18 @@
    }
   ]
  },
- "packet_sha": "350eb8e4daf30ca27c1c32dd576b25ee56bcd5fb756a8bb5ef78a8c96384570c",
+ "packet_sha": "1285ff3ad12ef0757de7819361d526da3e875831aa098770ce9d08758fbc3430",
  "short_hold": {
-  "atr": 1.1325000000000094,
-  "bar": "2026-12-03T20:30:00Z",
-  "bar_close": "2026-12-03T20:35:00Z",
+  "atr": 1.0135714285714366,
+  "bar": "2026-12-03T20:35:00Z",
+  "bar_close": "2026-12-03T20:40:00Z",
   "entry": 458.72,
-  "mark": 467.69,
-  "minutes_held": 1563.2,
-  "open_r_at_mark": 0.3782,
+  "mark": 467.36,
+  "minutes_held": 1568.2,
+  "open_r_at_mark": 0.3642,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 465.65,
-    "high": 465.835,
-    "low": 464.76,
-    "open": 464.76,
-    "t": "2026-12-03T19:35:00Z"
-   },
    {
     "close": 465.79,
     "high": 465.99,
@@ -961,6 +959,13 @@
     "low": 467.35,
     "open": 467.535,
     "t": "2026-12-03T20:30:00Z"
+   },
+   {
+    "close": 467.36,
+    "high": 467.8,
+    "low": 467.35,
+    "open": 467.68,
+    "t": "2026-12-03T20:35:00Z"
    }
   ],
   "risk_per_unit": null,
