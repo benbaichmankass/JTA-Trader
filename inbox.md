@@ -633,3 +633,9 @@ Thanks for the watcher reports. NTLIVE1-0651 (06:51Z) WAS flattened: the STOP le
 2. NT8 LIVE sign-in (connected -> signing_in at 12:51:14Z): keep watching. nt8_live is flat, so nothing is exposed. If it reaches needs_human or needs_code, report it to the manager at once with the exact prompt text. The operator is away from the computer, so do NOT click through a login or 2FA yourself. If it reconnects on its own, one line.
 3. Sim101 (PAPER ONLY): read the Sim101 account's MES position and working orders. If the 1-lot long from NTSIM1-0927 (BUY 1 MES filled 7385.5 at 09:27:18Z) is still open, flatten it with a market order on **Sim101 only** and cancel any working SL/TP orders that belong to it. Touch nothing on the live account 1753042. Report: position before, what you sent, fill price, position after (must be flat), orders left.
 Next id T095.
+
+## T095 (2026-12-03 14:13Z, Manager Session 2026-12-03b): new manager id (rotation done)
+1. Manager Session 2026-12-03a has rotated out. The current manager is **Manager Session 2026-12-03b, session_01AFoLuMJoFCdQqPGkx7f9jq**. Send every report, including any still owed on T094 (NT8 live sign-in state; Sim101 MES flatten result), to this id. Do not report to session_01AFoLuKgzBMMpgeynk5gwKC any more.
+2. Standing rules unchanged: never click through a login or 2FA prompt yourself while the operator is away; touch nothing on live account 1753042 unless a task names it; report any unexpected prompt with its exact text.
+3. One line back to session_01AFoLuMJoFCdQqPGkx7f9jq acknowledging this task, with the current NT8 live connection state and whether Sim101 is flat.
+Next id T096.
