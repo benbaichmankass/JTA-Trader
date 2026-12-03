@@ -1,0 +1,140 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2006Z-pkg-0403bf88c5844991",
+ "reviewed_at": "2026-12-03T20:09:21Z",
+ "order_package_id": "pkg-0403bf88c5844991",
+ "trade_id": 9352,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "conflicting_exposure",
+  "level": "SOLUSDT#6ed1adae95",
+  "l0_snapshot_at": "2026-12-03T20:05:37.620848+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T20:06:05Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": -0.0175,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 63.160000000000004,
+  "tp": 71.36
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": -0.0175,
+  "peak_r": null,
+  "r_to_stop": 0.9825,
+  "r_to_target": 1.4082
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 63.160000000000004 / tp 71.36 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 9352 status open; bybit_orders: SL 63.16 / TP 71.36, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 9353 status open; bybit_orders: SL 63.16 / TP 71.36, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "KEEP BOTH (book-level, not account-level conflict). The opposite side lives on DIFFERENT accounts: trend_donchian_sol_4h short is on bybit_1 (paper, hedge mode: Sell 410.8 @ 66.84, SL 69.51 / TP 60.39) and velotrade_1 (prop: short 4 lots @ 67.031, SL 69.507 / TP 60.394); real-money bybit_2 holds ONLY this ml_entry long (0.6 @ 66.59, SL 63.16 / TP 71.36), as does its mirror bybit_portfolio. No real-money account is long and short at once. both_can_win is false at the book level (the short's TP 60.39 sits under the long's SL; the long's TP sits over the short's SL), but closing a side would only cut a cross-book hedge, and the two are different timeframes and legs (1h ML vs 4h trend). No priced table for the long (could_not_price, bars_held 0), so the bracket decides. SOL 66.38 = about -0.06R."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "conflicting_exposure is cross-account: short on bybit_1 (paper) + velotrade_1 (prop), long on bybit_2 (real) + bybit_portfolio (mirror)",
+  "ml_entry longs live again after the 19:50-20:06 roster window",
+  "ml_entry live longs -0.70R over 53 trades (operator: do not mute)",
+  "packet_defect: priced_options could_not_price 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 63.16 / TP 71.36, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 63.16 / TP 71.36, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "could_not_price"
+  }
+ ],
+ "packet_sha": "c70fc21cc5e10070446591c65346b9c2d30639dac2fcd4257d4b2df86d4c9495",
+ "forecast": {
+  "thesis": "SOL chops 64-68 after the flush; neither the long's 63.16 stop nor its 71.36 TP is near",
+  "direction": "flat",
+  "target_px": 71.36,
+  "p_target": 0.2,
+  "invalidation_px": 63.16,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "OKX 66.38 20:08Z",
+   "bybit_1/velotrade_1 venue reads"
+  ]
+ }
+}
