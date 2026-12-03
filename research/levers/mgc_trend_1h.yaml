@@ -149,6 +149,34 @@ levers:
         baseline_value: '20'
         arm: donchian_hi
         unit: RQ-20261106-004
+        window: 2024-07-21..2026-11-27
+        n: 221
+        net_r: -3.2192
+        baseline_n: 232
+        baseline_net_r: 15.3813
+        delta_net_r: -18.6005
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 26.6554
+        verdict: fail
+        joint_change: false
+      - value: '25'
+        baseline_value: '20'
+        arm: donchian_hi
+        unit: RQ-20261106-004
+        window: 2024-07-21..2026-11-27
+        n: 221
+        net_r: -3.2192
+        baseline_n: 232
+        baseline_net_r: 15.3813
+        delta_net_r: -18.6005
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 26.6554
+        verdict: fail
+        joint_change: false
+      - value: '25'
+        baseline_value: '20'
+        arm: donchian_hi
+        unit: RQ-20261106-004
         window: 2024-07-07..2026-11-13
         n: 221
         net_r: -6.1315
@@ -185,6 +213,34 @@ levers:
         delta_net_r: -19.6195
         folds_ge_baseline: 1/4
         max_drawdown_r: 26.6554
+        verdict: fail
+        joint_change: false
+      - value: '15'
+        baseline_value: '20'
+        arm: donchian_lo
+        unit: RQ-20261106-004
+        window: 2024-07-21..2026-11-27
+        n: 238
+        net_r: 18.4401
+        baseline_n: 232
+        baseline_net_r: 15.3813
+        delta_net_r: 3.0588
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 15.7908
+        verdict: fail
+        joint_change: false
+      - value: '15'
+        baseline_value: '20'
+        arm: donchian_lo
+        unit: RQ-20261106-004
+        window: 2024-07-21..2026-11-27
+        n: 238
+        net_r: 18.4401
+        baseline_n: 232
+        baseline_net_r: 15.3813
+        delta_net_r: 3.0588
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 15.7908
         verdict: fail
         joint_change: false
       - value: '15'
@@ -230,9 +286,9 @@ levers:
         verdict: fail
         joint_change: false
       shape: peaked
-      points: 6
+      points: 10
       best_delta_r_per_trade: 0.0203
-      fold_stability: 0.375
+      fold_stability: 0.425
       reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
   exit:
     stale_exit_bars:

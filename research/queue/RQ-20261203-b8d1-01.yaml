@@ -99,7 +99,7 @@ run:
   inputs:
     research_unit: RQ-20261203-b8d1-01
   timeout_minutes: 180
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry ROOT CAUSE (regime, dev walk-forward): is the registered base book LONG net R materially lower in BTC slow-bear hours than in non-bear hours over
   the 8 dev folds (gap >= +0.05 R)?'
@@ -113,3 +113,17 @@ why_this_matters: 'Operator 2026-12-03 10:27Z: fix the regime classification at 
   walk-forward (no holdout read spent). Materiality per D2b: dev base longs are -0.023 R and the best dev arms lifted longs +0.03..+0.05 R, so +0.05 R is the gap
   size that justifies building a slow-regime arm.'
 last_dispatched_at: '2026-12-03T13:19:43+00:00'
+grading:
+  attested: RULE-RQ20261203-DEV-REGIME-CELLS-V1
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261203-DEV-REGIME-CELLS-V1
+  evidence:
+  - research/results/RQ-20261203-b8d1-01/47111612034.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate
