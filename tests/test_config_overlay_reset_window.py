@@ -156,3 +156,40 @@ def test_the_deploy_script_block_end_to_end_with_no_git_identity(tmp_path):
     assert "protected overlaid paths from the reset" in r.stdout, r.stdout
     assert yaml.safe_load((vm / "config/s.yaml").read_text())["min_buffer_atr"] == 0.000001   # the reset never touched it
     assert _g(vm, "rev-parse", "HEAD") == _g(vm, "rev-parse", "origin/main")
+
+
+def test_a_tick_that_died_between_the_two_resets_is_repaired_and_the_synthetic_sha_is_never_deployed(tmp_path):
+    """HEAD left on the synthetic commit: the next tick's pre-sync repair moves it back to the real parent, and the post-reset
+    guards never let the synthetic commit stand as HEAD (so it can never be recorded as deployed_sha)."""
+    root = Path(__file__).resolve().parents[1]
+    sh = (root / "scripts/deploy_pull_restart.sh").read_text()
+    # the subject the shell checks is the subject the module writes
+    subj = sh.split('OVERLAY_PROTECT_SUBJECT="', 1)[1].split('"', 1)[0]
+    assert subj in (root / "src/config/config_overlay.py").read_text()
+    origin, vm, ov = _setup(tmp_path)
+    (vm / "config/s.yaml").write_text("a: 1\nb: 2\nmin_buffer_atr: 0.000001\n")
+    (origin / "config/s.yaml").write_text("a: 1\nb: 3\nmin_buffer_atr: 1.0\n")
+    _g(origin, "commit", "-qam", "c2")
+    _g(vm, "fetch", "-q", "origin")
+    res = co.protect_overlaid_paths(ov, vm, tmp_path / "st.json")
+    _g(vm, "reset", "--hard", res["commit"])                 # ...and the tick dies here, before `reset --mixed origin/main`
+    assert _g(vm, "log", "-1", "--format=%s", "HEAD").strip() == subj
+    real_parent = _g(vm, "rev-parse", "HEAD^").strip()
+    assert real_parent == _g(vm, "rev-parse", "origin/main").strip()
+    # the pre-sync repair block (exact text from the script)
+    i = sh.index('if [ "$(git log -1 --format=%s HEAD 2>/dev/null || true)" = "${OVERLAY_PROTECT_SUBJECT}" ]; then')
+    j = sh.index("PRE_SYNC_HEAD=$(git rev-parse HEAD")
+    r = subprocess.run(["bash", "-c", f'set -euo pipefail; OVERLAY_PROTECT_SUBJECT="{subj}"; ' + sh[i:j]], cwd=vm,
+                       capture_output=True, text=True, env={"PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(tmp_path),
+                                                            "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"})
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert _g(vm, "rev-parse", "HEAD").strip() == real_parent
+    assert _g(vm, "log", "-1", "--format=%s", "HEAD").strip() != subj
+    # the guards after the reset and at the post-sync check (exact text) turn a synthetic HEAD into origin/main
+    _g(vm, "reset", "--hard", res["commit"])
+    g = sh[sh.index('# the synthetic commit must never remain HEAD'):sh.index('echo ">>> [timing] hard-reset done"')]
+    r2 = subprocess.run(["bash", "-c", "set -euo pipefail; " + g], cwd=vm, capture_output=True, text=True,
+                        env={"PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(tmp_path),
+                             "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"})
+    assert r2.returncode == 0, r2.stdout + r2.stderr
+    assert _g(vm, "rev-parse", "HEAD").strip() == real_parent

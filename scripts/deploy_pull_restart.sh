@@ -102,6 +102,14 @@ fi
 # advances HEAD out of band) cannot leave the running Python processes pinned to
 # stale code (BL-20260714-DEPLOY-STALE-ON-OOB-SYNC).
 # ---------------------------------------------------------------------------
+# VM-OVERLAY-RESET-WINDOW: the overlay protect step (below) resets to a SYNTHETIC commit for a moment. A tick that died
+# between that reset and `reset --mixed origin/main` leaves HEAD on it; repair it first (HEAD -> its parent, the real
+# origin/main of that tick, index only) so PRE_SYNC_HEAD is a real commit and the synthetic sha is never compared or recorded.
+OVERLAY_PROTECT_SUBJECT="overlay-protect: origin/main minus overlaid paths"
+if [ "$(git log -1 --format=%s HEAD 2>/dev/null || true)" = "${OVERLAY_PROTECT_SUBJECT}" ]; then
+    echo ">>> WARNING: [overlay] HEAD is on a synthetic overlay-protect commit (a tick died mid-reset); moving HEAD back to its parent."
+    git reset -q --mixed "HEAD^" || git reset -q --mixed origin/main || true
+fi
 PRE_SYNC_HEAD=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
 echo ">>> Pre-sync HEAD: ${PRE_SYNC_HEAD}"
 
@@ -260,6 +268,11 @@ git reset --hard "${RESET_TARGET}"
 if [ "${RESET_TARGET}" != "origin/main" ]; then
     git reset -q --mixed origin/main || { echo ">>> WARNING: [overlay] reset --mixed origin/main failed — plain hard reset instead."; git reset --hard origin/main; }
 fi
+# the synthetic commit must never remain HEAD (it would be recorded as the deployed sha)
+if [ "$(git log -1 --format=%s HEAD 2>/dev/null || true)" = "${OVERLAY_PROTECT_SUBJECT:-overlay-protect: origin/main minus overlaid paths}" ]; then
+    echo ">>> WARNING: [overlay] HEAD is still on the synthetic commit — plain hard reset to origin/main."
+    git reset --hard origin/main
+fi
 echo ">>> [timing] hard-reset done"
 # reset --hard only re-evaluates entries it updates; re-apply the patterns to
 # the WHOLE index so files already on disk that now match an exclusion are
@@ -341,6 +354,10 @@ if [ -f "${REPO_DIR:-${PWD}}/src/config/config_overlay.py" ] && [ -f "${OVERLAY_
 fi
 # <<< VM-CONFIG-OVERLAY end
 
+if [ "$(git log -1 --format=%s HEAD 2>/dev/null || true)" = "${OVERLAY_PROTECT_SUBJECT:-overlay-protect: origin/main minus overlaid paths}" ]; then
+    echo ">>> WARNING: [overlay] HEAD is a synthetic overlay-protect commit at the post-sync check — resetting to origin/main so it is never recorded as deployed."
+    git reset --hard origin/main
+fi
 POST_SYNC_HEAD=$(git rev-parse HEAD 2>/dev/null || echo "unknown")
 echo ">>> Post-sync HEAD: ${POST_SYNC_HEAD}"
 
