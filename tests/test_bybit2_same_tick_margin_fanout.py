@@ -42,7 +42,7 @@ class _IsolatedVenue:
         self.refused: list[str] = []
         self.placed: list[tuple[str, float]] = []
 
-    def get_wallet_balance(self, accountType):  # noqa: N803 (venue spelling)
+    def get_wallet_balance(self, accountType):
         return {"retCode": 0, "result": {"list": [{
             "accountType": "UNIFIED",
             "totalEquity": str(self.wallet + self.upnl),
@@ -102,6 +102,7 @@ def _run(venue: _IsolatedVenue, *, basis_from_equity: bool) -> list[float]:
     rm, sized = _rm(), []
     for pkg in FANOUT:
         avail, state, _ = read_linear_available_balance(venue)
+        # collapsed-state: coin_derived — the isolated-margin fixture can only produce this state; asserted, not branched
         assert state == AVAILABLE_STATE_COIN_DERIVED
         if basis_from_equity:  # the pre-fix derivation, for the regression proof
             avail = (venue.wallet + venue.upnl) - venue.pos_im
