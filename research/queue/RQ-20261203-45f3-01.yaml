@@ -3,7 +3,7 @@
 id: RQ-20261203-45f3-01
 title: 'Holdout re-run of RQ-20261126-178: Walk-forward lever sweep of trend_donchian_eth: next lever
   direction (generated, weekly)'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -159,6 +159,19 @@ confirmation:
     passing not named. This re-run CONFIRMS only when a cell selected on the earlier span passes on the
     held-back span (measurement.holdout.confirmation == confirmed); not_replicated closes the configuration,
     never the family. Until then RQ-20261126-178 may not feed a Tier-3 proposal.
+last_dispatched_at: '2026-12-03T17:40:11+00:00'
 grading:
   auto: true
-last_dispatched_at: '2026-12-03T17:40:11+00:00'
+  confirmation: not_replicated
+  confirms: RQ-20261126-178
+  decision_rule_id: RULE-TPL-ROSTER-WALKFORWARD-LEVER-SWEEP
+  evidence:
+  - research/results/RQ-20261203-45f3-01/47158265001.jsonl
+  - research/results/RQ-20261203-45f3-01/47159456194.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'deterministic harness: FAIL closes this cell with no same-window replay; it does not retire the
+    family (family-retirement protocol, #18557)'
+  reason: 1 row(s), all measured, all fail (2 earlier producer_failed / re-graded wiring_only row(s) superseded)
+  rows: 1
+  verdict: fail
