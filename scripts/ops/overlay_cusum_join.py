@@ -242,6 +242,40 @@ def paired_challenger(rows: list[dict], challenger_file: str, reduce_legs: set[s
             "disagreement_packages": _stats(d_dis), "skipped": skipped}
 
 
+def overlay_vs_takeall(rows: list[dict], reduce_legs: set[str]) -> dict:
+    """SUPERIORITY read (RQ-20261203-3c7d-01): does the take/reduce overlay beat take-all, per ORDER PACKAGE (first joined row per
+    order_package_id; R is account-invariant)? With m_base the live artifact's would-be multiplier and m_applied = m_base on a leg in
+    `mode: reduce` (its realised net_R already carries the cut) else 1.0: take-all R = net_R / m_applied, overlay R = m_base x take-all R, so
+    d = (m_base - 1) x net_R / m_applied (positive iff the overlay's cut removed a LOSS). Statistic: mean d over the CUT packages (m_base < 1)
+    and over ALL packages, each with its one-sided 95% LB (normal). Rows without net_R are counted and left out, never zeroed."""
+    import math
+    seen, d_all, d_cut, skipped = set(), [], [], {"no_net_R": 0, "duplicate_package": 0}
+    for r in rows:
+        key = r.get("order_package_id") or ("trade", r.get("trade_id"))
+        if key in seen:
+            skipped["duplicate_package"] += 1
+            continue
+        if r.get("net_R") is None:
+            skipped["no_net_R"] += 1
+            continue
+        seen.add(key)
+        m = float(r["multiplier"])
+        applied = m if r.get("strategy") in reduce_legs else 1.0
+        x = (m - 1.0) * float(r["net_R"]) / (applied or 1.0)
+        d_all.append(x)
+        if m < 1.0:
+            d_cut.append(x)
+
+    def _stats(v: list[float]) -> dict:
+        if not v:
+            return {"n": 0, "mean_r": None, "lb95_one_sided_r": None}
+        mu = sum(v) / len(v)
+        sd = math.sqrt(sum((y - mu) ** 2 for y in v) / (len(v) - 1)) if len(v) > 1 else None
+        return {"n": len(v), "mean_r": round(mu, 4),
+                "lb95_one_sided_r": (round(mu - 1.645 * sd / math.sqrt(len(v)), 4) if sd is not None else None)}
+    return {"reduce_legs": sorted(reduce_legs), "all_packages": _stats(d_all), "cut_packages": _stats(d_cut), "skipped": skipped}
+
+
 def _dedupe(trades: list[dict]) -> list[dict]:
     """Pages can overlap when trades land between pulls; keep one row per trades.id (the last seen)."""
     return list({t.get("id", i): t for i, t in enumerate(trades)}.values())
@@ -298,6 +332,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--window-min", type=float, default=10.0)
     ap.add_argument("--out", default=None)
     ap.add_argument("--cusum", action="store_true", help="also run scripts/ops/overlay_cusum.py on the joined rows")
+    ap.add_argument("--vs-takeall", action="store_true",
+                    help="add the SUPERIORITY read: overlay (would-be multiplier) vs take-all, per order package (RQ-20261203-3c7d-01)")
     ap.add_argument("--paired-challenger", default=None,
                     help="challenger artifact file name (ml/overlay/challengers/): add the forward paired read")
     a = ap.parse_args(argv)
@@ -324,6 +360,13 @@ def main(argv: list[str] | None = None) -> int:
                        if isinstance(v, dict) and v.get("mode") == "reduce"}
         rows = j["rows"] if a.account == "all" else [r for r in j["rows"] if r.get("account") == a.account]
         out["paired_challenger"] = paired_challenger(rows, a.paired_challenger, reduce_legs)
+    if a.vs_takeall:
+        import yaml
+        pol = yaml.safe_load((Path(__file__).resolve().parents[2] / "config" / "overlay_policy.yaml").read_text())
+        reduce_legs = {k for k, v in ((pol or {}).get("strategies") or {}).items()
+                       if isinstance(v, dict) and v.get("mode") == "reduce"}
+        rows = j["rows"] if a.account == "all" else [r for r in j["rows"] if r.get("account") == a.account]
+        out["overlay_vs_takeall"] = overlay_vs_takeall(rows, reduce_legs)
     print(json.dumps(out, indent=1, default=str))
     if j["read_state"] == "incomplete_read":
         return 2  # could not look: never reported as clean

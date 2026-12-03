@@ -1,0 +1,101 @@
+# research/family_reviews/exit-head-donchian-1h.yaml -- retirement record for the LEVER-TUNING LINE of exit-head-donchian-1h-v1
+# (policy v3, scripts/research/family_retirement_policy.yaml). Drafted by lane RESEARCH-AUTHOR-20261203 on the operator's decision.
+#
+# SCOPE, stated so it is not over-read: this retires the line "tune levers (features, labels, threshold, recipe, calibration, horizon) of the
+# shipped donchian-1h exit head on the 8-symbol corpus". It does NOT retire the exit DECISION step: that continues as a REDESIGN under
+# the live-ML-for-every-decision-step mandate (row ML-EXITHEAD-VALUE; plan line MLP-D8-LABRADOR-2, docs/plans/ml-dev-plan.yaml).
+# Gates this adds or changes: none.
+#
+# OPERATOR, 2026-12-02 20:00Z (planning page comment on decision 5, verbatim, as recorded on row ML-EXITHEAD-VALUE): "This can also continue
+# under the ml mandate but we can go a redesign session instead of just tweaking levers". Decision 5 as recorded there: retire the
+# donchian-1h exit-head lever-tweaking line (b0a1-01 INDETERMINATE; all levers read).
+#
+# HONEST CAVEATS (RULE ONE) -- read before relying on this record:
+#  * recipe, calibration and horizon were read INDETERMINATE (not FAIL): CIs include the registered +0.03 bar. They are NOT counted tests under
+#    the guard; they are closed below by `irrelevant_because` on POWER and CONSUMER grounds, backed by the operator decision, not by a fail.
+#  * the champion's context read vs HOLD is POSITIVE (RQ-20261202-b0a1-01: holding_pays +0.05975 R/trade CI95 [+0.02257, +0.09694], n 2415;
+#    unregistered context per the plan line). This record does not claim the head has no value; it claims no lever of the shipped recipe has been
+#    shown to improve on it, and that more tuning at this power is not the best next spend.
+family: exit-head-donchian-1h
+decided_at: '2026-12-02'
+reviewed_by: lane RESEARCH-AUTHOR-20261203 (session_01AFoLuKtwGqh3SFm5v67sAd); decision by the operator via row ML-EXITHEAD-VALUE (decision 5, 2026-12-02)
+verdict: C
+subject_kind: ml_model
+supporting_population: >-
+  8 donchian 1h legs (ADA, AVAX, BNB, BTC, ETH, LINK, SOL, XRP USDT), aligned rows, 3 walk-forward folds, pooled n_oos 2,403 (7d49-02) / 2,415 per arm
+  (b1e3-01, d3a1-01, b0a1-01); cost stack fee 7.5 bps + slippage 3.0 bps round trip + funding 1.0 bps per 8h window (cost_basis in the result rows).
+lever_map:
+  features:
+    tested:
+    - {id: 'RQ-20261120-f1a9-04 / RQ-20261130-b1e3-01 (feat_exh vs champion; b1e3-01 mean -0.0095 R/trade CI95 [-0.035,+0.016])', n: 2415, power: 'z 2.394 at the +0.03 bar; paired sd 0.97 R, 80%-power MDE ~0.056 R at n 2403', verdict: fail, cost_basis: full}
+  labels:
+    tested:
+    - {id: 'RQ-20261120-7d49-02 (holding_pays_neg25 vs champion, CI [-0.0456,+0.0140])', n: 2403, power: 'registered +0.03 bar, powered design (7d49-02)', verdict: fail, cost_basis: full}
+  universe:
+    tested:
+    - {id: 'RQ-20261101-78fc-03 (out-of-family OOS dR/trade -0.0612, CI LB -0.1954)', n: 605, power: 'registered rule, CI-based', verdict: fail, cost_basis: full}
+    - {id: 'RQ-20261115-a474-03 (pooled donchian-4h head, best arm 152.4 R vs B 170.7 R walk-forward, 5 of 14 folds >= B, needs 10)', n: 843, power: 'registered rule, 14 usable folds', verdict: fail, cost_basis: full}
+  threshold:
+    tested:
+    - {id: 'RQ-20260927-002 (3-fold embargoed walk-forward at the shipped threshold 0.1: recovered_R_oos -14.66, 1/3 folds positive, AUC 0.5403)', n: 1041, power: 'registered rule; pooled BTC', verdict: fail, cost_basis: full}
+  recipe:
+    irrelevant_because: 'RQ-20261123-d3a1-01 / RQ-20261130-d3a1-01 read INDETERMINATE (rec_shallow -0.0041 [-0.044,+0.036], rec_deep -0.0055 [-0.039,+0.028], z 2.394, n 2415/arm; no arm near +0.03; P(PASS) was estimated 0.14). Not a fail, so not counted. Closed on power and consumer: resolving +0.03 needs ~8,200 OOS trades (row ML-EXITHEAD-CORPUS-WIDEN) and the head is annotate-only on all three legs (changes no order); operator decision 5 redirects to a redesign.'
+  calibration:
+    irrelevant_because: 'RQ-20261130-d3a1-01 cal_isotonic -0.0311 [-0.073,+0.011] INDETERMINATE (upper bound +0.011 is below the +0.03 bar, so it is the closest to a fail of the three). Not counted as a fail by rule; closed on the same power and consumer grounds and operator decision 5.'
+  horizon:
+    irrelevant_because: 'RQ-20261202-b0a1-01 read INDETERMINATE: hor_h12 -0.0028 [-0.042,+0.036], hor_h24 -0.0030 [-0.040,+0.034] (z 2.241, n 2415/arm, labels derived on 100% of 91,379 rows). Not a fail by rule; closed on power (MDE ~0.056 R at this n) and consumer (annotate-only) and operator decision 5.'
+test_design_review:
+  first_skeptic_flaw: >-
+    "Three of the six levers were INDETERMINATE, so you have not shown they fail, and the champion beats HOLD by +0.06 R." Both true and both stated in the
+    caveats above. It does not change the narrow conclusion: no lever arm beat the shipped recipe at the registered +0.03 bar in any read, every
+    paired CI contains 0, and the next resolvable read costs ~8,200 OOS trades for a head that changes no order. The decision step itself is NOT retired.
+  checks:
+    window_vs_mechanism: 'exit value accrues over a trade path (1h donchian trades, 12-24 bar horizons read by b0a1-01); the 8-symbol corpus spans the 2026-07..11 candle window the paths cover; a longer pre-2026 path corpus is not built (row ML-EXITHEAD-CORPUS-WIDEN), so the read cannot say what a wider window would show'
+    metric_vs_baseline: 'paired dR/trade vs the shipped champion (holding_pays) and vs HOLD to bracket, bootstrap CI95 clustered on trades; the champion baseline cannot be beaten by chance at CI-contains-0, which is what was read'
+    label_vs_payoff: 'labels are first-passage / holding_pays variants graded on realised R net of cost, the payoff itself; holding_pays_neg25 changes the label margin and was graded on the same payoff (7d49-02)'
+    gate_vs_size: 'close-only head, fixed size, no gate; the score threshold was swept at the shipped 0.1 (RQ-20260927-002) and null-like in the 11-30 read'
+    harness_validity: 'all reads use scripts/research exit-head harness rows with the venue-aware cost stack (cost_basis in rows); RQ-20260927-001 single-split +1.31 R was a lookahead-prone single split and was reversed by the 3-fold embargoed read (RQ-20260927-002)'
+    reference_distribution: 'trade-clustered bootstrap CI95; pooled paired sd measured 0.97 R (feat_exh), 0.75 (path_only), 0.54 (no_calendar), 0.47 (no_volume)'
+breadth:
+  primary_axis: lever family of the shipped exit-head recipe (features, labels, threshold, recipe, calibration, horizon)
+  configs:
+  - {id: 'feat_exh (b1e3-01)', n: 2415, power: 'MDE ~0.056 R', verdict: fail}
+  - {id: 'holding_pays_neg25 (7d49-02)', n: 2403, power: 'registered +0.03', verdict: fail}
+  - {id: 'pooled 4h head arms (a474-03)', n: 843, power: 'registered rule', verdict: fail}
+  windows:
+  - {id: 'aligned 8-symbol 1h path corpus, labels read (7d49-02)', n: 2403, power: 'registered +0.03', verdict: fail}
+  - {id: 'pooled donchian-4h discovery with eth_4h held out (a474-03)', n: 843, power: 'registered rule, 14 folds', verdict: fail}
+  # NOTE: the two windows are distinct row sets (1h vs 4h legs); calendar disjointness was not separately verified. Folds: a474-03 had 14 usable folds, 3 in 7d49-02.
+  instruments:
+  - {id: 'BTCUSDT 1h (RQ-20260927-002)', n: 1041, power: 'registered rule, 3 folds', verdict: fail}
+  - {id: 'SOLUSDT 1h in-sample (issue #21295; B4 annotate)', n: 286, power: 'in-sample only, -0.0246 R/trade', verdict: fail}
+positive_control:
+  test: 'RQ-20261202-b0a1-01 champion holding_pays vs HOLD +0.05975 R/trade CI95 [+0.02257,+0.09694], n 2415: the same rows, label join and cost stack read a positive when one exists'
+  passed: true
+outside_evidence:
+  # Sources named from the author's knowledge and NOT re-read in this session (same convention as docs/plans/ML-ROADMAP-MECE-2026-11.md § 6).
+  sources:
+  - source: 'Lopez de Prado, Advances in Financial Machine Learning (Wiley, 2018), ch. 3 (triple barrier, meta-labeling) and ch. 7 (purged CV)'
+    primary: true
+    finding: 'an ML overlay on a rules-based primary adds value mainly as a filter / sizing layer and needs purged, embargoed validation and large samples; small paired gains are expected and need many OOS trades to resolve, which matches the 8,200-trade need read here.'
+  - source: 'Bailey & Lopez de Prado, The Deflated Sharpe Ratio (J. Portfolio Management, 2014)'
+    primary: true
+    finding: 'a result chosen from many tried variants must be deflated by the number of trials; six lever families x several arms each means no single positive arm would clear the deflated bar, so continued same-corpus tuning raises false-positive risk faster than information.'
+  - source: 'Gu, Kelly & Xiu, Empirical Asset Pricing via Machine Learning (Review of Financial Studies 33(5), 2020)'
+    primary: true
+    finding: 'ML gains on noisy financial targets are small in out-of-sample R-squared and concentrated in few signals; recipe or calibration tweaks on an already-fitted tree head are expected to move results by less than the CI widths read here.'
+  # none of these names an untested condition for a lever-tuning line; each names a data / power / redesign need, which the redesign row carries.
+not_tested:
+  horizon: {covered_by: 'RQ-20261202-b0a1-01 (h12, h24) read INDETERMINATE; a longer horizon needs the path-corpus widen: row ML-EXIT-HEAD-12-SYMBOL-CANDLES-AND-WIDEN-PASS'}
+  instrument: {covered_by: 'row ML-EXIT-HEAD-12-SYMBOL-CANDLES-AND-WIDEN-PASS (12 symbols; b1e1-01 added symbols had 0 candle rows) and the unseen-symbol check on ETH, plan line MLP-D8-LABRADOR-2'}
+  conditioning: {covered_by: 'the redesign session (operator decision 5): regime/context conditioning of the close decision is a design question, not a lever tweak'}
+  cost: {irrelevant_because: 'every read is net of the full stack; the head is annotate-only, so cost does not change an order today'}
+  label: {covered_by: 'RQ-20261120-7d49-02 (neg25 FAIL) and the pooled exit-now head holding_pays_neg25 (CLOSE only) planned in plan line MLP-D8-LABRADOR-2 levers_ahead'}
+  sizing: {irrelevant_because: 'the head is close-only; sizing is RiskManager and the aggregator (D5), not this head'}
+  exit: {covered_by: 'TM-BENCH exit-head learner arm (docs/plans/ml-dev-plan.yaml MLP-D8 lines) and the pooled exit-now unit (plan line, W51)'}
+  regime: {covered_by: 'the redesign session (operator decision 5)'}
+  holding_period: {covered_by: 'RQ-20261202-b0a1-01 (12 and 24 bar horizons) and RQ-20261114-1ae8-01 (4h check-ins, INDETERMINATE)'}
+reason_idea_dead: >-
+  On the corpus in hand the shipped head's increment over holding the bracket cannot be moved by any tuning lever of its own recipe, because the
+  paired per-trade noise (sd ~0.97 R) swamps any +0.03 R arm until about 8,200 OOS trades exist, so a better exit decision has to come from a
+  redesign with new information (conditioning, a wider path corpus), not from a sixth round of lever tweaks on these rows.

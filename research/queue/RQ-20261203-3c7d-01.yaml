@@ -1,0 +1,95 @@
+cadence: once
+compute: cpu_light
+decision_rule:
+  baseline: 'take-all (no cut): m = 1.0 on every package'
+  id: RULE-RQ20261203-3c7d-01-OVERLAY-SUPERIORITY
+  min_n: 60
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  rule: 'Read ONCE, when the number of CUT packages first reaches n = 60 (interim counts are monitoring only and never graded). SUPERIOR iff at that read the one-sided
+    95% LB of mean d over the 60 cut packages > 0 AND the mean d over ALL packages > 0. NOT SUPERIOR otherwise. INDETERMINATE iff n = 60 is not reached by 2027-06-30
+    or the join read_state is not measured. ROUTING: SUPERIOR -> the manager reopens ML-REAL-MONEY-OVERLAY with a data-backed Tier-3 proposal (set overlay_policy
+    mode reduce on the legs); NOT SUPERIOR -> the overlay stays shadow-only. Nothing in this unit arms reduce mode or changes a live multiplier.'
+  statistic: 'scripts/ops/overlay_cusum_join.py --shadow <overlay_shadow log> --trades <trades pages> --account all --vs-takeall: per ORDER PACKAGE (first joined
+    row; R is account-invariant), d = (m_base - 1) x net_R / m_applied, m_applied = m_base on a leg in mode reduce in config/overlay_policy.yaml at grading else 1.0;
+    net_R from src/runtime/net_r_label.net_r_for_trade (realised, net of fees and funding, pnl_basis read); statistic: mean d over CUT packages (m_base < 1) and over
+    ALL packages, each with its one-sided 95% LB (normal). Backtest context REPORTED, never gating: RQ-20261029-5785-05 spot-holdout delta -0.0214 (LB95 -0.052, random
+    p 0.307) and main-window TD delta +0.0003 (in-sample).'
+  what_it_does_not_do: Never arms reduce mode, changes no live multiplier, roster, config or order path; the overlay keeps scoring in shadow (off the trade path,
+    not off the data path).
+evidence_class:
+  claim: edge
+  holdout: out_of_time
+id: RQ-20261203-3c7d-01
+intervention_controls:
+  not_applicable: an entry-size meta-label, not an in-trade action; the matched random control is check (c) and the take-all baseline is the hold-equivalent.
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  book: money
+  consumer: src/runtime/overlay_shadow.py
+  decision: replace the live Beagle-1 artifact with the EV challenger only if it beats it; never a demotion
+  legs:
+  - trend_donchian_eth_4h
+  - trend_donchian_xrp_4h
+  - trend_donchian_eth_prop
+  - trend_donchian_sol_prop
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: |d| = 0.5 x |R| on a cut package with R sd ~1.0, so sd(d) ~0.5; n = 60 at one-sided 0.05 and 80 percent power detects mean d ~0.11 R; the shadow
+    log holds 88 cut ROWS but they are per account per package, so the cut PACKAGE count is smaller (a package scored on 3-4 accounts is one package here) and accrues
+    about 15 cut packages a month (88 rows / ~5 weeks / 3 accounts, ESTIMATE): n = 60 takes about 2-4 months. Stated plainly: this is a slow forward test; the backtest
+    corpora are not disjoint (the overlay was fit on the main window and the spot holdout already graded non-inferiority).'
+  design: one_sample
+  effect_units: r_per_package
+  expected_n: 60
+  feasibility:
+    accrual_basis: Live packages accrue in runtime_logs/overlay_shadow.jsonl; about 15 cut packages a month (ESTIMATE).
+    source: none
+  min_detectable_effect: 0.11
+  power: 0.8
+  sd: 0.5
+practice_precedent: 'M5, M10 (docs/reference/trading-and-model-practice-principles.md): a challenger confirmed on fresh, forward data against the live model, paired
+  on the same decisions, sample size fixed before any data accrues and read once'
+priority: 2
+question: On closed trend_donchian gate-leg order packages whose overlay_shadow row carries the live artifact would_be_multiplier (annotate deploy 2026-10-29 onward,
+  all accounts, deduped to one per package), is the mean per-package change d = (m_base - 1) x net_R / m_applied over the CUT packages (m_base < 1) positive with
+  a one-sided 95 percent lower bound > 0, i.e. does the cut remove losers on average?
+related:
+- RQ-20261116-cc86-02
+- RQ-20261029-5785-05
+roadmap:
+- L-ML-MECE
+routing:
+  basis: one batched diag-relay pull of overlay_shadow + trades pages, then the join script
+  est_minutes: 10
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 0.5
+  why_runner: 'Not a runner job: the inputs are live runtime logs read through the diag relay, joined session-locally (as /ml-review C11 does).'
+run:
+  command: null
+  inputs:
+    research_unit: RQ-20261203-3c7d-01
+  note: 'Run SESSION-LOCAL by the ML lane (or /ml-review C11): pull log_file?name=overlay_shadow and journal?table=trades pages (limit<=30) in one batched diag relay,
+    then scripts/ops/overlay_cusum_join.py --shadow <shadow> --trades <pages...> --account all --vs-takeall. Weekly interim counts are monitoring; grade once at n
+    = 60 cut packages.'
+  workflow: session-local
+status: queued
+theme: ml_health
+title: 'ML-REAL-MONEY-OVERLAY SUPERIORITY: on live shadow-scored TD packages, does the take/reduce overlay (would-be multiplier) beat TAKE-ALL net of cost, per order
+  package, on data disjoint from the overlay fit?'
+value:
+  basis: 'operator q3 2026-12-03: the reduce overlay stays shadow-only until a test shows it adds value.'
+  bucket: ai_trader
+  confidence: 0.15
+  usd_at_stake_per_month: 100
+why_this_matters: 'Operator 2026-12-03 q3 (via Manager 12-03c, row ML-REAL-MONEY-OVERLAY) verbatim: "ML reduce overlay: Keep it shadow-only; close the row until a
+  test shows it adds value (Recommended)". This is the SUPERIORITY test that would reopen it. Existing record: the NON-INFERIORITY grade (RQ-20261029-5785-05, run
+  43777436598, SPOT holdout 2017-09..2019-11, n 424 gate trades) FAILED: delta -0.0214 R/trade, LB95 -0.052 (bar > -0.02), random-control p 0.307, reduced trades
+  +0.209 R vs take-all +0.308; main-window TD delta +0.0003 (in-sample). overlay_shadow has 145 rows (2026-10-29..12-03: eth_4h 98, eth_prop 26, xrp_4h 11, sol_prop
+  10), would_be_multiplier 0.5 on 88; the cut was never applied (overlay_reduce 0 of ~462k journal lines), so realised R is the TAKE-ALL R. The overlay keeps scoring
+  in shadow; reduce mode stays off everywhere.'

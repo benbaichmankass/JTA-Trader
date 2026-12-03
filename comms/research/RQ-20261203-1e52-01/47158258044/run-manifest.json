@@ -1,0 +1,83 @@
+{
+  "unit": "RQ-20261203-1e52-01",
+  "run_id": "47158258044",
+  "commit_sha": "5259d8242e4350bed196a1937233977dd79d5616",
+  "run_url": null,
+  "timeout_minutes": 120,
+  "runner": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "cpu_simd": [
+      "avx",
+      "avx2",
+      "fma",
+      "sse4_2"
+    ],
+    "cores_logical": 4,
+    "cores_usable": 4,
+    "machine": "x86_64",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.18.55+",
+    "image": {
+      "ImageOS": null,
+      "ImageVersion": null,
+      "RUNNER_OS": null,
+      "RUNNER_ARCH": null,
+      "RUNNER_ENVIRONMENT": null
+    },
+    "python": "3.13.15",
+    "libs": {
+      "lightgbm": "4.6.0",
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.6.1"
+    },
+    "blas": "blas=scipy-openblas 0.3.27; lapack=scipy-openblas 0.3.27",
+    "unread": [],
+    "class_id": "db1ff15f88db",
+    "read_state": "read"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "argv": [
+        "python3",
+        "scripts/research/exit_lever_ablation.py",
+        "--leg",
+        "tlt_pullback_1d",
+        "--arm",
+        "A=",
+        "--arm",
+        "side_long=--side-filter=long",
+        "--arm",
+        "side_short=--side-filter=short",
+        "--days",
+        "1830",
+        "--grade",
+        "sweep_holdout",
+        "--baseline",
+        "A",
+        "--delta-r",
+        "4.0",
+        "--folds",
+        "4",
+        "--fold-majority",
+        "3",
+        "--n-floor",
+        "39",
+        "--out",
+        "comms/research/RQ-20261203-1e52-01/47158258044",
+        "--holdout-frac",
+        "0.25",
+        "--research-unit",
+        "RQ-20261203-1e52-01"
+      ],
+      "log": "comms/research/RQ-20261203-1e52-01/47158258044/logs/cmd-0.log",
+      "exit_code": 0,
+      "peak_rss_mb": 117.1,
+      "seconds": 5.1
+    }
+  ],
+  "all_ok": true,
+  "holdout_claims": 0
+}

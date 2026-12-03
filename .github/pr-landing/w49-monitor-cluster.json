@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "ML-ENTRY-LIVE-MONITOR q2 (operator decision 2026-12-03, recorded verbatim on the row by Manager 12-03c: 'Keep the simple rule; publish the clustered figure beside it'). src/runtime/ml_entry_live_monitor.py is a named Tier-2 path, so the pr-landing guard refuses a Tier-1 self-land; held for the manager's merge. The monitor state (current + evaluated), the ping body and brief_line now publish day- and week-clustered SE of the mean beside the simple SE with the cluster counts (CR1, UTC close date / ISO week of closed_at). Report only: flags_for still reads the simple SE, no threshold or flag changed, no order path.",
+  "why": "MEASURED: tests/test_ml_entry_live_monitor_cluster.py (6: hand-computed value, singleton equals simple SE, <2 clusters is None not 0, flags unchanged, state and brief carry it) plus the existing monitor tests (55 total related) pass locally; ruff F/E9 clean."
+}
