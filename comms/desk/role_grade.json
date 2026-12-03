@@ -52,15 +52,15 @@
   },
   "population": {
    "by_outcome_kind": {
-    "not_computable": 254,
+    "not_computable": 257,
     "replayed": 26
    },
    "by_role_action": {
-    "entry_generation/no_trade": 248,
+    "entry_generation/no_trade": 251,
     "entry_generation/propose_entry": 32
    },
-   "n_decisions": 280,
-   "n_no_trade": 248,
+   "n_decisions": 283,
+   "n_no_trade": 251,
    "n_pre_cutoff_or_gate_ineligible": 3,
    "n_priced_gradeable": 26,
    "n_proposals": 32,
@@ -70,7 +70,7 @@
    "not_computable_reasons": {
     "forward candles missing past the horizon + 2 days": 3,
     "mechanics probe: excluded from edge replay": 3,
-    "no_trade/watch_note label is the best baseline bracket from the same packet (design \u00a7 8.1); priced by DESK-20 on the DESK-7 harness, not built yet": 248
+    "no_trade/watch_note label is the best baseline bracket from the same packet (design \u00a7 8.1); priced by DESK-20 on the DESK-7 harness, not built yet": 251
    }
   },
   "vs_random": {
@@ -87,7 +87,7 @@
    "worst": -3.3
   }
  },
- "generated_at": "2026-12-03T18:37:37Z",
+ "generated_at": "2026-12-03T20:40:54Z",
  "live_review_calibration": {
   "close/all": {
    "brier": 0.1742,
@@ -441,57 +441,56 @@
  "no_trade": {
   "abstain_value_all_overlapping": {
    "ci95": [
-    -1.3877,
-    -0.5236
+    -1.3309,
+    -0.4795
    ],
-   "hit_rate": 0.365,
-   "mean": -0.9557,
-   "n": 159,
+   "hit_rate": 0.368,
+   "mean": -0.9052,
+   "n": 163,
    "worst": -12.6677
   },
   "abstain_value_independent": {
    "ci95": [
-    -0.8988,
-    0.3903
+    -0.8312,
+    0.4404
    ],
-   "hit_rate": 0.424,
-   "mean": -0.2542,
-   "n": 33,
+   "hit_rate": 0.441,
+   "mean": -0.1954,
+   "n": 34,
    "worst": -4.2712
   },
-  "abstain_vs_random_mean": 0.1967,
+  "abstain_vs_random_mean": 0.1997,
   "awaiting_ready_at": [
-   "2026-12-03T19:15:00+00:00",
-   "2026-12-03T19:17:00+00:00",
-   "2026-12-03T20:03:00+00:00",
-   "2026-12-03T20:09:00+00:00",
-   "2026-12-03T20:30:00+00:00",
    "2026-12-03T20:55:00+00:00",
    "2026-12-03T21:02:00+00:00",
    "2026-12-03T21:17:00+00:00",
+   "2026-12-03T22:02:00+00:00",
    "2026-12-03T22:03:00+00:00",
+   "2026-12-03T23:04:00+00:00",
    "2026-12-04T04:05:00+00:00",
    "2026-12-04T06:02:00+00:00",
+   "2026-12-04T08:01:00+00:00",
    "2026-12-05T20:10:00+00:00",
    "2026-12-05T22:03:00+00:00",
    "2026-12-06T00:39:00+00:00",
    "2026-12-06T04:03:00+00:00",
-   "2026-12-06T06:02:00+00:00"
+   "2026-12-06T06:02:00+00:00",
+   "2026-12-06T08:09:00+00:00"
   ],
   "could_not_look_reasons": {
    "0 of 1 symbols had 12 forward bars": 72
   },
-  "hindsight_best_cell_mean": 7.8197,
+  "hindsight_best_cell_mean": 7.6535,
   "horizon_bars": 12,
   "limits": "overlapping hourly windows (verdict uses the independent subset); cell-average baseline, not the best trade; hindsight_best_cell is an upper bound, never graded; abstain vs random is ~ the round-trip cost by symmetry (context only)",
-  "n_awaiting": 16,
+  "n_awaiting": 15,
   "n_could_not_look": 72,
-  "n_independent": 33,
+  "n_independent": 34,
   "n_independent_recorded": 37,
-  "n_priced": 160,
+  "n_priced": 164,
   "n_priced_without_listed_alternative": 1,
-  "n_recorded": 248,
-  "n_without_near_signals": 145,
+  "n_recorded": 251,
+  "n_without_near_signals": 149,
   "near_signal_mean_r_independent": {
    "ci95": [
     -0.7588,
@@ -525,19 +524,19 @@
    "verdict": "INDETERMINATE (n=26 < 30)"
   },
   {
-   "abstain_value_mean_r": -0.2542,
+   "abstain_value_mean_r": -0.1954,
    "class": "no_trade vs entering (counterfactual)",
    "eta_earliest": null,
    "eta_note": "already at n_needed",
-   "n_graded": 33,
+   "n_graded": 34,
    "n_needed": 20,
-   "n_not_yet_graded": 215,
-   "n_priced_overlapping": 160,
-   "n_recorded": 248,
+   "n_not_yet_graded": 217,
+   "n_priced_overlapping": 164,
+   "n_recorded": 251,
    "not_yet_graded_breakdown": {
     "0 of 1 symbols had 12 forward bars": 72,
-    "awaiting_horizon": 16,
-    "priced_but_overlapping_not_independent": 127
+    "awaiting_horizon": 15,
+    "priced_but_overlapping_not_independent": 130
    },
    "recorded_per_day_7d": 2.0,
    "role": "entry_generation",
@@ -551,7 +550,7 @@
    ],
    "class": "tighten_sl",
    "eta_earliest": "2026-11-26",
-   "eta_note": "-23 more call(s) at 2.86/day + 1.0d to price; earliest, assumes each prices",
+   "eta_note": "-23 more call(s) at 2.798/day + 1.0d to price; earliest, assumes each prices",
    "mean_delta_r": 0.4092,
    "n_applied": 0,
    "n_graded": 9,
@@ -566,7 +565,7 @@
     "replay_mismatch": 21,
     "trade_open": 5
    },
-   "recorded_per_day_7d": 2.86,
+   "recorded_per_day_7d": 2.798,
    "role": "in_trade (live review)",
    "state": "insufficient_n",
    "verdict": "HOLD_SCOPE (INDETERMINATE: n_packages=5 < 20; 9 priced calls)"
@@ -635,7 +634,7 @@
     "replay_mismatch": 21,
     "trade_open": 5
    },
-   "recorded_per_day_7d": 3.657,
+   "recorded_per_day_7d": 3.605,
    "role": "in_trade (live review)",
    "state": "graded",
    "verdict": "HOLD_SCOPE"
@@ -643,8 +642,8 @@
   {
    "ci95_delta_r": null,
    "class": "move_tp",
-   "eta_earliest": "2027-01-21",
-   "eta_note": "19 more call(s) at 0.399/day + 1.0d to price; earliest, assumes each prices",
+   "eta_earliest": "2027-01-23",
+   "eta_note": "19 more call(s) at 0.386/day + 1.0d to price; earliest, assumes each prices",
    "mean_delta_r": null,
    "n_applied": 0,
    "n_graded": 0,
@@ -659,7 +658,7 @@
     "replay_mismatch": 21,
     "trade_open": 5
    },
-   "recorded_per_day_7d": 0.399,
+   "recorded_per_day_7d": 0.386,
    "role": "in_trade (live review)",
    "state": "insufficient_n",
    "verdict": "HOLD_SCOPE (INDETERMINATE: n_packages=0 < 20)"
@@ -726,12 +725,12 @@
    "mean_delta_r": 0.0814,
    "n_graded": 524,
    "n_needed": 20,
-   "n_not_yet_graded": 111,
-   "n_recorded": 635,
+   "n_not_yet_graded": 112,
+   "n_recorded": 636,
    "not_yet_graded_breakdown": {
-    "trade_still_open_or_not_joined": 111
+    "trade_still_open_or_not_joined": 112
    },
-   "recorded_per_day_7d": 3.248,
+   "recorded_per_day_7d": 3.353,
    "role": "in_trade (live review)",
    "state": "graded",
    "verdict": null

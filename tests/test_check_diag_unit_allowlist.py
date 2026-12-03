@@ -45,7 +45,6 @@ def test_covered_tree_passes(tmp_path: Path):
                deploy=["ict-a.service", "ict-a.timer",
                        "ict-heartbeat.service", "ict-heartbeat.timer",
                        "ict-ib-gateway-reset.service", "ict-ib-gateway-reset.timer",
-                       "ict-trainer-git-sync.service", "ict-trainer-git-sync.timer",
                        "ict-env-check.service", "ict-smoke-once.service",
                        "ict-notify-failure@.service", "ict-prop-feed@.service",
                        "ict-prop-executor@.service", "ict-desk-build@.service"])
@@ -59,7 +58,6 @@ def test_uncovered_unit_fails(tmp_path: Path):
                deploy=["ict-a.service", "ict-brand-new.timer",
                        "ict-heartbeat.service", "ict-heartbeat.timer",
                        "ict-ib-gateway-reset.service", "ict-ib-gateway-reset.timer",
-                       "ict-trainer-git-sync.service", "ict-trainer-git-sync.timer",
                        "ict-env-check.service", "ict-smoke-once.service",
                        "ict-notify-failure@.service", "ict-prop-feed@.service",
                        "ict-prop-executor@.service", "ict-desk-build@.service"])
@@ -74,7 +72,6 @@ def test_stale_exemption_fails(tmp_path: Path):
                allow=["ict-a.service"],
                deploy=["ict-a.service",
                        "ict-ib-gateway-reset.service", "ict-ib-gateway-reset.timer",
-                       "ict-trainer-git-sync.service", "ict-trainer-git-sync.timer",
                        "ict-env-check.service", "ict-smoke-once.service",
                        "ict-notify-failure@.service", "ict-prop-feed@.service",
                        "ict-prop-executor@.service", "ict-desk-build@.service"])

@@ -1,7 +1,7 @@
 id: RQ-20261203-b493-01
 title: 'HARNESS-PULLBACK-GAPFILL: tlt_pullback_1h Stage-0 re-run with a gapped stop/target filled at the bar OPEN (the live rule) on the committed record''s window and corpus; RULE-D1
   net_r_oos > 0 net of the full cost stack, before vs after'
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -107,3 +107,16 @@ related:
 practice_precedent: 'M4, M5 (docs/reference/trading-and-model-practice-principles.md): rule registered before the run, graded once.'
 follow_up: Report before/after net_r_oos to the manager; a FAIL on a real-money leg is a demotion candidate (Tier 3).
 last_dispatched_at: '2026-12-03T17:31:48+00:00'
+grading:
+  attested: RULE-TLT1H-GAPFILL-20261203
+  auto: true
+  decision_rule_id: RULE-TLT1H-GAPFILL-20261203
+  evidence:
+  - research/results/RQ-20261203-b493-01/47159445557.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

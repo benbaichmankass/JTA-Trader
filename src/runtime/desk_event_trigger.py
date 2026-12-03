@@ -725,6 +725,8 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
 
     def done(st: str, **kw: Any) -> Dict[str, Any]:
         rec.update(state=st, **kw)
+        today = now.date().isoformat()
+        rec["auto_skips_today"] = sum(1 for w in state.get("auto_skips") or [] if str(w.get("at") or "").startswith(today))
         rec["cost"] = cost_line(state, cfg or {}, now)
         ltr_post.write_receipt(rec, receipt or receipt_path())
         return rec
@@ -743,7 +745,22 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
     def land(stage: Path, adopted_job: Optional[str] = None) -> Dict[str, Any]:
         extra = {"adopted_job": adopted_job} if adopted_job else {}
         ptr = json.loads((stage / TRIGGER_POINTER).read_text())
-        sha, ccode = (commit_fn or dpw.commit_packet)(stage, ptr["packet_id"], auth, http, pointer_path=TRIGGER_POINTER)
+        # DESK-WAKE-SKIP-ALL-NEGATIVE: an all-negative packet with no could-not-look part is landed with an automatic no_trade row in the SAME
+        # commit and does NOT wake the desk; doubt (any defect, any failure) wakes as before.
+        from src.runtime import desk_auto_skip as _skip
+        auto = _skip.prepare(stage, ptr, now)
+        if auto is not None:
+            sha, ccode = (commit_fn or dpw.commit_packet)(stage, ptr["packet_id"], auth, http, pointer_path=TRIGGER_POINTER,
+                                                          decision_row=auto["row"])
+        else:
+            sha, ccode = (commit_fn or dpw.commit_packet)(stage, ptr["packet_id"], auth, http, pointer_path=TRIGGER_POINTER)
+        if sha is not None and auto is not None:
+            a = auto["assessment"]
+            state["auto_skips"] = ([w for w in state.get("auto_skips") or [] if (_parse(w.get("at")) or now) > now - timedelta(days=2)]
+                                   + [{"at": now.isoformat(), "symbol": chosen["symbol"], "packet_id": ptr["packet_id"]}])
+            label("auto_skipped", packet_id=ptr["packet_id"], commit=sha, reason=_skip.REASON, rows=a["rows"], ml_not_read=a["ml_not_read"],
+                  best_mean_r=a["best_mean_r"], decision_id=auto["row"]["decision_id"], **extra)
+            return done("auto_skipped", fired=chosen["key"], packet_id=ptr["packet_id"], commit=sha, decision_id=auto["row"]["decision_id"])
         if sha is None:
             label("could_not_commit", packet_id=ptr["packet_id"], http_code=ccode, **extra)
             return done("could_not_commit", fired=chosen["key"], http_code=ccode)

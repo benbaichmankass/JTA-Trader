@@ -180,7 +180,7 @@ run:
     research_unit: RQ-20261203-9f3b-01
   timeout_minutes: 180
   workflow: research-script-run.yml
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry POPULATION test (operator 2026-12-03 q1): does the frozen ENTRY model clear the pooled bar on the FULL Bybit-tradeable population (every listed symbol
   with a cost table, each charged its OWN spread + impact), on a fresh forward window 2026-11-01..2026-11-30?'
@@ -198,3 +198,16 @@ why_this_matters: 'Operator 2026-12-03 ~17:25Z (verbatim, via Manager 12-03c, ro
   Its arm B cost-gate failed on a basis-label mismatch (eval_not_cost_net: basis "net_of_cost"), a harness defect, so arm B is REPORTED here, not gating. No real-money
   change until this passes; ml_entry keeps running unchanged.'
 last_dispatched_at: '2026-12-03T18:50:04+00:00'
+grading:
+  attested: RULE-RQ20261203-9f3b-01-POP-WIDEN
+  auto: true
+  decision_rule_id: RULE-RQ20261203-9f3b-01-POP-WIDEN
+  evidence:
+  - research/results/RQ-20261203-9f3b-01/47175574082.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

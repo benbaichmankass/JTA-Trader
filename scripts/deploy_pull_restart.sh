@@ -352,6 +352,14 @@ if [ -f "${REPO_DIR:-${PWD}}/src/config/config_overlay.py" ] && [ -f "${OVERLAY_
         --state "${OVERLAY_PROTECT_STATE}" 2>/dev/null ) || true
     [ -n "${_release_out:-}" ] && echo ">>> [overlay] reset window check: ${_release_out}"
 fi
+# VM-OVERLAY-RESET-WINDOW (2026-12-03): alert (never gate) when the trader's LOADED accounts roster differs from main +
+# overlay on 2 consecutive ticks, or an overlay file vanished (MEASURED 19:50-20:04Z: main's roster, a demoted leg on real
+# money, ~14 min, silent). Read-only; state in $(dirname OVERLAY_DIR)/config-overlay-loaded-check.json.
+if [ -f "${REPO_DIR:-${PWD}}/src/config/config_overlay.py" ] && [ -d "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}" ]; then
+    _loaded_out=$( cd "${REPO_DIR:-${PWD}}" && /usr/bin/python3 -m src.config.config_overlay check-loaded \
+        --overlay-dir "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}" --repo-dir "${REPO_DIR:-${PWD}}" 2>/dev/null ) || true
+    echo ">>> [overlay] loaded roster check: ${_loaded_out:-no output}"
+fi
 # <<< VM-CONFIG-OVERLAY end
 
 if [ "$(git log -1 --format=%s HEAD 2>/dev/null || true)" = "${OVERLAY_PROTECT_SUBJECT:-overlay-protect: origin/main minus overlaid paths}" ]; then

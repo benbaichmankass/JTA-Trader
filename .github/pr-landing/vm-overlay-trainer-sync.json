@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Tier 2 (a VM timer's script). scripts/ops/trainer_git_sync.sh runs on the LIVE VM too (ict-trainer-git-sync.timer, 15 min); its `git checkout --force -B main origin/main` rewrote every overlaid config file to main until the re-apply ~5 s later. MEASURED 2026-12-03: trader loaded main's accounts.yaml (tlt_pullback_1h on alpaca_live/alpaca_portfolio) at 18:45:27Z, overlay back 18:45:32Z, while the only ict-git-sync tick near it (18:42:12-18:44:28Z) logged reset window 0. Fix: where an overlay exists the script does no git work (ict-git-sync owns that tree). Trainer VM unchanged (no overlay there). Also makes the unit diag-queryable on the live VM. Revert: git revert.",
+  "why": "Stop the trader loading un-overlaid config (a demoted leg back on real money) every 15 minutes."
+}
