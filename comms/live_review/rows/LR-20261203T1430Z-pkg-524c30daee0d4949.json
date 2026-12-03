@@ -1,0 +1,138 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T1430Z-pkg-524c30daee0d4949",
+ "reviewed_at": "2026-12-03T14:32:47Z",
+ "order_package_id": "pkg-524c30daee0d4949",
+ "trade_id": 8760,
+ "leg": "claude_desk_macro",
+ "accounts": [
+  "alpaca_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T12:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T14:30:11.240715+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T14:30:27Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 326.0,
+  "tp": 345.0
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 326.0 / tp 345.0 agree with every readable account",
+  "per_account": {
+   "alpaca_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "alpaca_portfolio: no mismatch found; basis: journal trade 8760 status open; alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "tighten_sl",
+  "level": 339.5,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.65,
+  "reason": "Bank the rally: GLD ~343.53 (alpaca_portfolio unrealised +568.32 on 48 sh at venue avg 331.69, read 14:31:55Z) is about +2.1989R on entry 331.48 / R 5.48, only 1.47 under TP 345, while the stop sat at 326 (-1R). Ratchet 326 -> 339.5, locking +1.46R with about 4.0 (0.49 daily ATR 8.23) below the mark; operator: always more in favour of banking, no tightening floor. TP 345 kept.",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry_unmeasured: packet open_r null (no telemetry row); open R computed from the venue's unrealised P&L at 14:31:55Z, after the packet cutoff",
+  "operator: banking preference (10:12Z) and no tightening floor (min_buffer_atr 0 = none)",
+  "previous review: hold p_target 0.30 (14:30 cadence); GLD has since rallied through the 331-335 supply",
+  "judgement: no priced table (priced_options evidence_missing: no claude_desk_macro Stage-0 record)",
+  "book: second GLD long on the macro desk (pkg-eae04ac2806e4e24) is open; one-position-per-symbol predates it",
+  "packet_defect: priced_options evidence_missing 1/1",
+  "packet_defect: state.open_r context_null 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "alpaca_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "alpaca_orders: SL 326.0 / TP 345.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "evidence_missing"
+  },
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "state.open_r",
+   "reason": "context_null:state.open_r"
+  }
+ ],
+ "packet_sha": "9febf1a7d81bb8f9db30eda7b5f2e2bc0e8463e6273bc2613518065923fe7211",
+ "forecast": {
+  "thesis": "GLD broke the 331-335 supply and trades near 343.5; 345 is within a third of an ATR, but a fade back under 339 would return most of the gain",
+  "direction": "with_trade",
+  "target_px": 345.0,
+  "p_target": 0.55,
+  "invalidation_px": 339.5,
+  "horizon_bars": 3,
+  "timeframe": "1d",
+  "evidence": [
+   "alpaca_portfolio unrealised 568.32/48 sh at 14:31:55Z",
+   "packet chart since-entry high 334.61",
+   "exit_plan tp_now 345"
+  ]
+ }
+}
