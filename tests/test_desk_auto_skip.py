@@ -66,6 +66,25 @@ def test_every_could_not_look_part_wakes_so_the_skip_never_hides_a_defect():
     assert A.assess(_packet(missing=[]))["skip"] is True                                   # standing gaps are not defects
 
 
+ML_LINE = "ml: served heads are not read by the scan builder yet"
+
+
+def test_the_standing_ml_gap_does_not_block_the_skip_but_the_reason_says_ml_was_not_read():
+    """Manager 12-03c decision 2(a): only that ONE named line is standing; the row's reason must never look as if ML was seen."""
+    p = _packet(missing=[ML_LINE])
+    a = A.assess(p)
+    assert a["skip"] is True and a["ml_not_read"] is True and a["defects"] == []
+    ptr = {"packet_id": p["meta"]["packet_id"], "packet_sha": cdr.packet_sha(p)}
+    row = A.compile_row(p, ptr, SCHEMA, now=NOW)
+    assert "ml not read (standing gap, row DESK-PACKET-ML-SCHEMA)" in row["rationale"] and A.REASON in row["rationale"]
+    q = _packet()
+    qptr = {"packet_id": q["meta"]["packet_id"], "packet_sha": cdr.packet_sha(q)}
+    assert A.assess(q)["ml_not_read"] is False and "ml not read" not in A.compile_row(q, qptr, SCHEMA, now=NOW)["rationale"]
+    # any OTHER ml message, or any other defect beside it, still wakes
+    assert A.assess(_packet(missing=[ML_LINE, "system_book.near_signals: unread"]))["skip"] is False
+    assert A.assess(_packet(missing=["ml: empty"]))["skip"] is False
+
+
 def test_the_automatic_row_compiles_and_passes_the_records_guard(tmp_path):
     p = _packet()
     ptr = {"packet_id": p["meta"]["packet_id"], "packet_sha": cdr.packet_sha(p), "path": f"comms/desk/packets/{p['meta']['packet_id']}.json"}

@@ -758,7 +758,7 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
             a = auto["assessment"]
             state["auto_skips"] = ([w for w in state.get("auto_skips") or [] if (_parse(w.get("at")) or now) > now - timedelta(days=2)]
                                    + [{"at": now.isoformat(), "symbol": chosen["symbol"], "packet_id": ptr["packet_id"]}])
-            label("auto_skipped", packet_id=ptr["packet_id"], commit=sha, reason=_skip.REASON, rows=a["rows"],
+            label("auto_skipped", packet_id=ptr["packet_id"], commit=sha, reason=_skip.REASON, rows=a["rows"], ml_not_read=a["ml_not_read"],
                   best_mean_r=a["best_mean_r"], decision_id=auto["row"]["decision_id"], **extra)
             return done("auto_skipped", fired=chosen["key"], packet_id=ptr["packet_id"], commit=sha, decision_id=auto["row"]["decision_id"])
         if sha is None:

@@ -25,6 +25,17 @@ SESSION = "auto-skip"
 #: Gaps every packet carries by design (the builder says "not computed yet" / "no read" for them); they are NOT defects.
 STANDING_SUFFIXES = (".regime_cell", ".spread", ".calendar", ".volume_24h", ".funding")
 STANDING_KEYS = ("universe.light_tier",)
+#: The ml[] block is not read by the scan builder (ml[] has no symbol/as_of, so no producer exists; row DESK-PACKET-ML-SCHEMA). Manager 12-03c,
+#: 2026-12-03: this ONE named line is a standing gap, so the skip is not inert, but the auto row's reason SAYS the ML was not read. Any other
+#: `ml` message (e.g. "ml: empty") is still a defect.
+ML_GAP_KEY, ML_GAP_TEXT, ML_GAP_ROW = "ml", "served heads are not read", "DESK-PACKET-ML-SCHEMA"
+ML_NOTE = f"ml not read (standing gap, row {ML_GAP_ROW})"
+
+
+def ml_gap(packet: Mapping[str, Any]) -> bool:
+    """True when the packet carries the standing 'served heads are not read' line (the skip then names it in its reason)."""
+    meta = packet.get("meta") if isinstance(packet.get("meta"), Mapping) else {}
+    return any(str(m).split(":", 1)[0].strip() == ML_GAP_KEY and ML_GAP_TEXT in str(m) for m in meta.get("missing_inputs") or [])
 
 
 def desk_write():
@@ -49,7 +60,7 @@ def defects(packet: Mapping[str, Any]) -> List[str]:
     meta = packet.get("meta") if isinstance(packet.get("meta"), Mapping) else {}
     for m in meta.get("missing_inputs") or []:
         key = str(m).split(":", 1)[0].strip()
-        if key in STANDING_KEYS or key.endswith(STANDING_SUFFIXES):
+        if key in STANDING_KEYS or key.endswith(STANDING_SUFFIXES) or (key == ML_GAP_KEY and ML_GAP_TEXT in str(m)):
             continue
         out.append(f"missing_input {key}")
     hist = packet.get("history")
@@ -81,7 +92,8 @@ def assess(packet: Mapping[str, Any]) -> Dict[str, Any]:
     means = [_num(r.get("mean_r")) for r in rows]
     best = max((m for m in means if m is not None), default=None)
     skip = not d and bool(means) and all(m is not None and m < 0 for m in means)
-    return {"skip": skip, "reason": REASON if skip else None, "defects": d, "rows": len(rows), "best_mean_r": best}
+    return {"skip": skip, "reason": REASON if skip else None, "defects": d, "rows": len(rows), "best_mean_r": best,
+            "ml_not_read": ml_gap(packet)}
 
 
 def compile_row(packet: Mapping[str, Any], pointer: Mapping[str, Any], schema: Mapping[str, Any], *, now: datetime,
@@ -91,7 +103,8 @@ def compile_row(packet: Mapping[str, Any], pointer: Mapping[str, Any], schema: M
     dw = desk_write()
     a = assess(packet)
     best = a["best_mean_r"]
-    rationale = f"{REASON}: {a['rows']} history rows, best mean net R {best:+.3f}. Written by the VM; no model judged this packet."
+    ml = f"; {ML_NOTE}" if a["ml_not_read"] else ""
+    rationale = f"{REASON}: {a['rows']} history rows, best mean net R {best:+.3f}{ml}. Written by the VM; no model judged this packet."
     draft = {"action": "no_trade", "session": SESSION, "confidence": "measured", "basis": "record_only", "rationale": rationale,
              "auto_skip": True}
     try:
@@ -125,4 +138,4 @@ def prepare(stage: Path, pointer: Mapping[str, Any], now: datetime) -> Optional[
         return None
 
 
-__all__ = ["assess", "defects", "compile_row", "prepare", "REASON", "SESSION"]
+__all__ = ["assess", "defects", "compile_row", "prepare", "ml_gap", "REASON", "SESSION", "ML_NOTE"]
