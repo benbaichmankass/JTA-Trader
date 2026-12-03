@@ -119,7 +119,7 @@ def _ident(x: Any) -> str:
     if isinstance(x, dict) and x.get("id") is not None:
         return f"id={x['id']}"
     try:
-        return json.dumps(x, sort_keys=True, default=str)[:80]
+        return json.dumps(x, sort_keys=True, default=str)[:80]  # json-cap-allow: display label only, never parsed or persisted as JSON
     except (TypeError, ValueError):
         return repr(x)[:80]
 
