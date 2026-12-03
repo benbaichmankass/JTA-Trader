@@ -1,0 +1,772 @@
+{
+  "verdict": "indeterminate",
+  "read_state": "measured",
+  "population": "mhg_pullback_1d: 38 trades in the baseline arm 'A' on HG=F 1d candles 2021-11-15 00:00:00+00:00 .. 2026-11-18 00:00:00+00:00, net of fee+slippage+funding (the harness's venue-aware stack); arms ['A', 'atr_stop_mult_lo', 'atr_stop_mult_hi', 'tp_r_lo', 'tp_r_hi']",
+  "n": 38,
+  "measurement": {
+    "leg": "mhg_pullback_1d",
+    "label": "underpowered",
+    "grade": {
+      "verdict": "indeterminate",
+      "label": "underpowered",
+      "baseline": "A",
+      "candidates": {},
+      "delta_r_bar": 4.0,
+      "fold_majority": 3,
+      "n_floor": 39,
+      "control": null,
+      "why": "baseline n=38 < n_floor 39"
+    },
+    "arms": {
+      "A": {
+        "reach_ge_6r": 0.0,
+        "n": 38,
+        "net_r": 12.946,
+        "net_r_fee_only": 13.5574,
+        "max_drawdown_r": 4.0928,
+        "by_outcome": {
+          "stop": 9,
+          "take_profit": 10,
+          "trail_stop": 19
+        },
+        "mean_bars_held": 11.474,
+        "net_r_per_capital_day": 0.0297,
+        "cost_stack": {
+          "fee_bps_roundtrip": 7.5,
+          "slippage_bps_roundtrip": 5.0,
+          "funding_bps_per_window": 0.0
+        },
+        "params": {
+          "trend_lookback": 40,
+          "pullback_lookback": 15,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 2.0,
+          "trail_mult": 3.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2021-11-15 00:00:00+00:00",
+        "data_end": "2026-11-18 00:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-15 00:00:00+00:00",
+            "end": "2023-02-15 06:00:00+00:00",
+            "trades": 9,
+            "net_r": 1.766
+          },
+          {
+            "fold": 2,
+            "start": "2023-02-15 06:00:00+00:00",
+            "end": "2024-05-17 12:00:00+00:00",
+            "trades": 6,
+            "net_r": 1.2027
+          },
+          {
+            "fold": 3,
+            "start": "2024-05-17 12:00:00+00:00",
+            "end": "2025-08-17 18:00:00+00:00",
+            "trades": 9,
+            "net_r": 8.0132
+          },
+          {
+            "fold": 4,
+            "start": "2025-08-17 18:00:00+00:00",
+            "end": "2026-11-18 00:00:00+00:00",
+            "trades": 14,
+            "net_r": 1.9641
+          }
+        ],
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/A__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ]
+      },
+      "atr_stop_mult_lo": {
+        "reach_ge_6r": 0.0,
+        "n": 43,
+        "net_r": 11.4023,
+        "net_r_fee_only": 12.3427,
+        "max_drawdown_r": 7.9199,
+        "by_outcome": {
+          "stop": 20,
+          "take_profit": 9,
+          "trail_stop": 14
+        },
+        "mean_bars_held": 9.674,
+        "net_r_per_capital_day": 0.0274,
+        "cost_stack": {
+          "fee_bps_roundtrip": 7.5,
+          "slippage_bps_roundtrip": 5.0,
+          "funding_bps_per_window": 0.0
+        },
+        "params": {
+          "trend_lookback": 40,
+          "pullback_lookback": 15,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 1.5,
+          "trail_mult": 3.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2021-11-15 00:00:00+00:00",
+        "data_end": "2026-11-18 00:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-15 00:00:00+00:00",
+            "end": "2023-02-15 06:00:00+00:00",
+            "trades": 10,
+            "net_r": 1.4963
+          },
+          {
+            "fold": 2,
+            "start": "2023-02-15 06:00:00+00:00",
+            "end": "2024-05-17 12:00:00+00:00",
+            "trades": 7,
+            "net_r": 1.1811
+          },
+          {
+            "fold": 3,
+            "start": "2024-05-17 12:00:00+00:00",
+            "end": "2025-08-17 18:00:00+00:00",
+            "trades": 11,
+            "net_r": 11.7925
+          },
+          {
+            "fold": 4,
+            "start": "2025-08-17 18:00:00+00:00",
+            "end": "2026-11-18 00:00:00+00:00",
+            "trades": 15,
+            "net_r": -3.0675
+          }
+        ],
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "1.5",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/atr_stop_mult_lo__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/atr_stop_mult_lo__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ]
+      },
+      "atr_stop_mult_hi": {
+        "reach_ge_6r": 0.0,
+        "n": 37,
+        "net_r": 11.6909,
+        "net_r_fee_only": 12.1667,
+        "max_drawdown_r": 2.0959,
+        "by_outcome": {
+          "trail_stop": 23,
+          "stop": 4,
+          "take_profit": 10
+        },
+        "mean_bars_held": 12.676,
+        "net_r_per_capital_day": 0.0249,
+        "cost_stack": {
+          "fee_bps_roundtrip": 7.5,
+          "slippage_bps_roundtrip": 5.0,
+          "funding_bps_per_window": 0.0
+        },
+        "params": {
+          "trend_lookback": 40,
+          "pullback_lookback": 15,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 2.5,
+          "trail_mult": 3.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2021-11-15 00:00:00+00:00",
+        "data_end": "2026-11-18 00:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-15 00:00:00+00:00",
+            "end": "2023-02-15 06:00:00+00:00",
+            "trades": 9,
+            "net_r": 1.1318
+          },
+          {
+            "fold": 2,
+            "start": "2023-02-15 06:00:00+00:00",
+            "end": "2024-05-17 12:00:00+00:00",
+            "trades": 6,
+            "net_r": 1.7051
+          },
+          {
+            "fold": 3,
+            "start": "2024-05-17 12:00:00+00:00",
+            "end": "2025-08-17 18:00:00+00:00",
+            "trades": 9,
+            "net_r": 6.1855
+          },
+          {
+            "fold": 4,
+            "start": "2025-08-17 18:00:00+00:00",
+            "end": "2026-11-18 00:00:00+00:00",
+            "trades": 13,
+            "net_r": 2.6685
+          }
+        ],
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.5",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/atr_stop_mult_hi__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/atr_stop_mult_hi__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ]
+      },
+      "tp_r_lo": {
+        "reach_ge_6r": 0.0,
+        "n": 38,
+        "net_r": 12.946,
+        "net_r_fee_only": 13.5574,
+        "max_drawdown_r": 4.0928,
+        "by_outcome": {
+          "stop": 9,
+          "take_profit": 10,
+          "trail_stop": 19
+        },
+        "mean_bars_held": 11.474,
+        "net_r_per_capital_day": 0.0297,
+        "cost_stack": {
+          "fee_bps_roundtrip": 7.5,
+          "slippage_bps_roundtrip": 5.0,
+          "funding_bps_per_window": 0.0
+        },
+        "params": {
+          "trend_lookback": 40,
+          "pullback_lookback": 15,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 2.0,
+          "trail_mult": 3.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2021-11-15 00:00:00+00:00",
+        "data_end": "2026-11-18 00:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-15 00:00:00+00:00",
+            "end": "2023-02-15 06:00:00+00:00",
+            "trades": 9,
+            "net_r": 1.766
+          },
+          {
+            "fold": 2,
+            "start": "2023-02-15 06:00:00+00:00",
+            "end": "2024-05-17 12:00:00+00:00",
+            "trades": 6,
+            "net_r": 1.2027
+          },
+          {
+            "fold": 3,
+            "start": "2024-05-17 12:00:00+00:00",
+            "end": "2025-08-17 18:00:00+00:00",
+            "trades": 9,
+            "net_r": 8.0132
+          },
+          {
+            "fold": 4,
+            "start": "2025-08-17 18:00:00+00:00",
+            "end": "2026-11-18 00:00:00+00:00",
+            "trades": 14,
+            "net_r": 1.9641
+          }
+        ],
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/tp_r_lo__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/tp_r_lo__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "37.5"
+        ]
+      },
+      "tp_r_hi": {
+        "reach_ge_6r": 0.0,
+        "n": 38,
+        "net_r": 12.946,
+        "net_r_fee_only": 13.5574,
+        "max_drawdown_r": 4.0928,
+        "by_outcome": {
+          "stop": 9,
+          "take_profit": 10,
+          "trail_stop": 19
+        },
+        "mean_bars_held": 11.474,
+        "net_r_per_capital_day": 0.0297,
+        "cost_stack": {
+          "fee_bps_roundtrip": 7.5,
+          "slippage_bps_roundtrip": 5.0,
+          "funding_bps_per_window": 0.0
+        },
+        "params": {
+          "trend_lookback": 40,
+          "pullback_lookback": 15,
+          "pullback_frac": 0.5,
+          "atr_stop_mult": 2.0,
+          "trail_mult": 3.0,
+          "min_confidence": 0.0
+        },
+        "data_start": "2021-11-15 00:00:00+00:00",
+        "data_end": "2026-11-18 00:00:00+00:00",
+        "folds": [
+          {
+            "fold": 1,
+            "start": "2021-11-15 00:00:00+00:00",
+            "end": "2023-02-15 06:00:00+00:00",
+            "trades": 9,
+            "net_r": 1.766
+          },
+          {
+            "fold": 2,
+            "start": "2023-02-15 06:00:00+00:00",
+            "end": "2024-05-17 12:00:00+00:00",
+            "trades": 6,
+            "net_r": 1.2027
+          },
+          {
+            "fold": 3,
+            "start": "2024-05-17 12:00:00+00:00",
+            "end": "2025-08-17 18:00:00+00:00",
+            "trades": 9,
+            "net_r": 8.0132
+          },
+          {
+            "fold": 4,
+            "start": "2025-08-17 18:00:00+00:00",
+            "end": "2026-11-18 00:00:00+00:00",
+            "trades": 14,
+            "net_r": 1.9641
+          }
+        ],
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/tp_r_hi__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/tp_r_hi__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "62.5"
+        ]
+      }
+    },
+    "window": {
+      "start": null,
+      "end": null,
+      "fetch_days": 1830,
+      "feed": {
+        "source": "yahoo",
+        "ticker": "HG=F",
+        "interval": "1d",
+        "resample": "1d"
+      },
+      "fold_edges": [
+        "2021-11-15 00:00:00+00:00",
+        "2023-02-15 06:00:00+00:00",
+        "2024-05-17 12:00:00+00:00",
+        "2025-08-17 18:00:00+00:00",
+        "2026-11-18 00:00:00+00:00"
+      ]
+    },
+    "argv": {
+      "A": {
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/A__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/A__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ],
+        "cfg_set": {},
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      },
+      "atr_stop_mult_lo": {
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "1.5",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/atr_stop_mult_lo__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/atr_stop_mult_lo__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ],
+        "cfg_set": {
+          "atr_stop_mult": 1.5
+        },
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      },
+      "atr_stop_mult_hi": {
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.5",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/atr_stop_mult_hi__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/atr_stop_mult_hi__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "50.0"
+        ],
+        "cfg_set": {
+          "atr_stop_mult": 2.5
+        },
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      },
+      "tp_r_lo": {
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/tp_r_lo__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/tp_r_lo__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "37.5"
+        ],
+        "cfg_set": {
+          "tp_r": 37.5
+        },
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      },
+      "tp_r_hi": {
+        "argv": [
+          "/usr/bin/python3",
+          "/tmp/repo/scripts/backtest_pullback.py",
+          "--trend-lookback",
+          "40",
+          "--pullback-lookback",
+          "15",
+          "--pullback-frac",
+          "0.5",
+          "--data",
+          "<data>",
+          "--symbol",
+          "MHG",
+          "--resample",
+          "1d",
+          "--atr-period",
+          "14",
+          "--atr-stop-mult",
+          "2.0",
+          "--trail-mult",
+          "3.0",
+          "--min-confidence",
+          "0.0",
+          "--fee-bps-roundtrip",
+          "7.5",
+          "--emit-trades",
+          "comms/research/RQ-20261126-163/47135625267/arms/tp_r_hi__trades.jsonl",
+          "--json",
+          "comms/research/RQ-20261126-163/47135625267/arms/tp_r_hi__bt.json",
+          "--trail-decay-stall-bars",
+          "10",
+          "--trail-decay-tight-mult",
+          "1.5",
+          "--tp-cap-pct",
+          "0.099",
+          "--tp-r",
+          "62.5"
+        ],
+        "cfg_set": {
+          "tp_r": 62.5
+        },
+        "cfg_unset": [],
+        "extra_flags": [],
+        "omitted_levers_per_builder": [
+          "decision_bar"
+        ],
+        "routed_cfg_keys": []
+      }
+    }
+  },
+  "note": "INDETERMINATE / underpowered: baseline n=38 < n_floor 39"
+}
