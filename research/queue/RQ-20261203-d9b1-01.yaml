@@ -1,0 +1,93 @@
+# Hand-authored 2026-12-03 by lane RESEARCH-AUTHOR-20261203 (Tier 1 research); same script and rule as RQ-20261130-9d4c-01 with the symbol changed. The GLD twins of the gold cluster (node P3-PR1202-gold-twin-cluster-predev) read AFTER this build is graded; they are not authored here (dependency gate). Gates this adds or changes: none.
+cadence: once
+compute: cpu_light
+decision_rule:
+  id: RULE-RQ20261203-d9b1-01-GLD-HISTORY-PARITY
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  min_n: 200
+  statistic: 'scripts/research/alpaca_hourly_history.py grade_history over history_manifest.json: parity n_both (bars in both), close_match_frac (share with |close_a/close_b - 1| <= 10 bps), rows_before_committed
+    (built bars before the committed file starts).'
+  rule: BUILT (pass) iff parity measured AND n_both >= 200 AND close_match_frac >= 0.95 AND rows_before_committed >= 14,000. FAIL iff parity measured with n_both >= 200 and close_match_frac < 0.95 (the
+    older history must NOT be used). INDETERMINATE otherwise (no data, no overlap, n_both < 200, or a partial history); a partial history is never graded as built. Fixed now; nothing changes after a result.
+  what_it_does_not_do: 'Reads no edge: it grades the DATA BUILD only. Places no order, edits no config. Read-only Alpaca market data (the paper key pair already passed to research-script-run.yml, operator
+    2026-11-05).'
+id: RQ-20261203-d9b1-01
+intervention_controls:
+  not_applicable: a data build; the GLD twins it feeds carry their own rule
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  not_applicable: a data build for Stage-0 twin reads; no served model, no order path
+power:
+  expected_n: 900
+  min_detectable_effect: 0.05
+  effect_units: metric
+  sd: 0.3
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'This unit builds data, it does not test an effect. The metric is the share of overlapping bars whose close differs by more than 10 bps (MDE 0.05 = the 5% mismatch the rule tolerates, sd 0.3 is
+    a conservative ESTIMATE of a 0/1 mismatch indicator). The committed GDX_60.csv holds ~900 bars in the 2024-10-21..2024-11-30 overlap (ESTIMATE: ~7 bars x ~30 trading days x ~4.3 weeks), well above the
+    required ~280 and the rule''s 200-bar floor.'
+  feasibility:
+    source: none
+    accrual_basis: Public historical bars; nothing accrues.
+practice_precedent: 'M3 (docs/reference/trading-and-model-practice-principles.md): a symbol hold-out disjoint from the population that chose the config; the corpus is built before any grading rule runs
+  on it'
+priority: 3
+question: Do Alpaca SIP 1-minute bars aggregated to 09:30-ET hourly RTH bars reproduce the committed GLD_60.csv closes over its overlap (>= 95% within 10 bps over >= 200 bars), and does the build return
+  >= 14,000 older bars (2016-01-01..2024-10-20)?
+related:
+- P3-PR1202-gold-twin-cluster-predev
+- RQ-20261130-9d4c-01 (the GDX build this repeats)
+- scripts/research/alpaca_hourly_history.py
+- RQ-20261203-d7e1-01
+roadmap:
+- L-LADDER
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 45
+  why_runner: pages ~9 years of Alpaca SIP 1-minute GDX bars (read-only paper key pair, already passed to research-script-run.yml)
+  basis: 'ESTIMATE: ~98k one-minute bars per year x 9 years, year-sized page loops (fetch_symbol); no measured run yet'
+run:
+  workflow: research-script-run.yml
+  timeout_minutes: 240
+  command:
+  - python3
+  - scripts/research/alpaca_hourly_history.py
+  - --symbols
+  - GLD
+  - --start
+  - '2016-01-01'
+  - --end
+  - '2025-03-31'
+  - --parity-against
+  - comms/research/RQ-20261018-ef5d-01/39121076582/data/GLD_60.csv
+  - --parity-symbol
+  - GLD
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261203-d9b1-01
+theme: ml_health
+title: Build GLD hourly history 2016-01..2025-03 from Alpaca SIP (input for the GLD pre-development twins of the gold cluster)
+why_this_matters: 'RQ-20261126-c7e5-01 waits to 2027-06 for BTC trades entering after 2026-11-23, because every committed ict_scalp_5m trade (BTC, ETH, SOL, XRP, AVAX) was read in the c7e3 cuts that chose
+  the leg. These symbols have no committed ict_scalp_5m trade, so their trades are a disjoint population (a symbol hold-out) that exists today (operator 2026-11-28: no research waits months for data). Landed
+  trade files are corpus by the cf_bulk glob (comms/research/**/*trades*.jsonl*).'
+iteration:
+  subject: gdx_cpi_follow
+  subject_kind: lever
+  from_result: RQ-20261128-9d4b-01
+  verdict_read: indeterminate
+  attempt: 1
+  diagnosis: '9d4b-01 INDETERMINATE: n_both 199 < 200 over the 2024-10-21..2024-11-30 overlap (the registered floor is 200 and --end capped the overlap, not the data: the committed GDX_60.csv runs to 2026-10-16).
+    One factor changed: --end 2024-11-30 -> 2025-03-31. Parity rule (n_both >= 200, close_match_frac >= 0.95, >= 14,000 older bars), tolerance and feed are unchanged.'
+  search: none
+  due_by: '2026-12-04'
+status: done

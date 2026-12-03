@@ -41,6 +41,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
 from src.runtime import alert_cooldown as _alert_cooldown
 from src.runtime.net_r_label import net_r_for_trade
+from src.utils.closed_at import normalize_closed_at_value
 from src.utils.paths import runtime_logs_dir
 
 logger = logging.getLogger(__name__)
@@ -116,6 +117,55 @@ def summarize_rs(rs: Sequence[float]) -> Dict[str, Optional[float]]:
     return {"n": n, "mean": mean, "sd": sd, "se": sd / math.sqrt(n)}
 
 
+CLUSTER_KEYS = ("se_day", "clusters_day", "se_week", "clusters_week", "cluster_unlocated")
+CLUSTER_BASIS = "cluster-robust SE of the mean, clusters = UTC close date (day) / ISO year-week of closed_at (week); CR1 small-sample factor sqrt(G/(G-1))"
+
+
+def cluster_se(rs: Sequence[float], keys: Sequence[Optional[str]]) -> Dict[str, Optional[float]]:
+    """OPERATOR 2026-12-03 (decision q2, "Keep the simple rule; publish the clustered figure beside it"): the cluster-robust SE of the mean
+    ``sqrt(sum_g (sum_{i in g}(r_i - mean))^2) / n * sqrt(G/(G-1))`` over ``keys`` (one cluster key per R). A trade with no readable close time
+    is its OWN singleton cluster (counted in ``unlocated``), never dropped. ``se`` is None below 2 clusters (we cannot say), never 0. Report only:
+    the flags still read the simple SE (``flags_for``)."""
+    n = len(rs)
+    if n == 0 or len(keys) != n:
+        return {"se": None, "clusters": 0, "unlocated": 0}
+    mean = sum(rs) / n
+    sums: Dict[Any, float] = {}
+    unlocated = 0
+    for i, (r, k) in enumerate(zip(rs, keys)):
+        if k is None:
+            unlocated += 1
+            k = ("__unlocated__", i)
+        sums[k] = sums.get(k, 0.0) + (r - mean)
+    g = len(sums)
+    if g < 2:
+        return {"se": None, "clusters": g, "unlocated": unlocated}
+    var = sum(v * v for v in sums.values()) / (n * n) * (g / (g - 1))
+    return {"se": math.sqrt(var), "clusters": g, "unlocated": unlocated}
+
+
+def _day_week_keys(ts_values: Sequence[Optional[str]]) -> tuple:
+    days: List[Optional[str]] = []
+    weeks: List[Optional[str]] = []
+    for v in ts_values:
+        d = None
+        if v:
+            try:
+                d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+                d = d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+                d = d.astimezone(timezone.utc)
+            except ValueError:
+                d = None
+        if d is None:
+            days.append(None)
+            weeks.append(None)
+        else:
+            iso = d.isocalendar()
+            days.append(d.date().isoformat())
+            weeks.append(f"{iso[0]}-W{iso[1]:02d}")
+    return days, weeks
+
+
 def flags_for(mean: Optional[float], se: Optional[float]) -> List[str]:
     """The two pre-registered flags. Both can hold at once; neither holds when mean/SE are unknown."""
     if mean is None or se is None:
@@ -144,7 +194,7 @@ def assess(rows: Iterable[Mapping[str, Any]]) -> Dict[str, Dict[str, Any]]:
         if not _is_entry(row):
             continue
         a = acc.setdefault(str(row.get("account_id") or ""), {
-            "rs": [], "closed_rows": 0, "excluded_operational": {}, "r_uncomputable": 0, "uncosted": 0})
+            "rs": [], "ts": [], "closed_rows": 0, "excluded_operational": {}, "r_uncomputable": 0, "uncosted": 0})
         a["closed_rows"] += 1
         reason = str(row.get("exit_reason") or "")
         if reason in OPERATIONAL_EXIT_REASONS:
@@ -157,12 +207,17 @@ def assess(rows: Iterable[Mapping[str, Any]]) -> Dict[str, Dict[str, Any]]:
         if not res["costed"]:
             a["uncosted"] += 1
         a["rs"].append(float(res["net_R"]))
+        a["ts"].append(normalize_closed_at_value(row.get("closed_at")) or normalize_closed_at_value(row.get("timestamp")))
     out: Dict[str, Dict[str, Any]] = {}
     for acct, a in acc.items():
         s = summarize_rs(a["rs"])
         n = int(s["n"] or 0)
         cp = checkpoint_for(n)
+        dkeys, wkeys = _day_week_keys(a["ts"])
+        cd, cw = cluster_se(a["rs"], dkeys), cluster_se(a["rs"], wkeys)
         out[acct] = {
+            "se_day": cd["se"], "clusters_day": cd["clusters"], "se_week": cw["se"], "clusters_week": cw["clusters"],
+            "cluster_unlocated": cd["unlocated"],
             "state": STATE_EVALUATED if cp else STATE_INSUFFICIENT,
             "n": n, "mean": s["mean"], "sd": s["sd"], "se": s["se"], "checkpoint": cp,
             "flags": flags_for(s["mean"], s["se"]) if cp else [],
@@ -175,12 +230,19 @@ def assess(rows: Iterable[Mapping[str, Any]]) -> Dict[str, Dict[str, Any]]:
     return out
 
 
+def cluster_text(e: Mapping[str, Any]) -> str:
+    """The clustered SEs beside the simple one, with the cluster counts; 'n/a' when unknown (never 0). Report only."""
+    def one(se: Any, g: Any, unit: str) -> str:
+        return f"SE by {unit} {se:.4f} ({g} {unit}s)" if se is not None else f"SE by {unit} n/a ({g or 0} {unit}s)"
+    return one(e.get("se_day"), e.get("clusters_day"), "day") + ", " + one(e.get("se_week"), e.get("clusters_week"), "week")
+
+
 def describe(acct: str, e: Mapping[str, Any]) -> str:
     """Ping body: the numbers, the rule, the population, and that it is a report."""
     return (
         f"\U0001F7E1 [WARN] ML ENTRY live monitor — {acct}: {', '.join(e['flags'])}. "
         f"Realised net R per closed ENTRY decision (fees + slippage + funding) mean {e['mean']:+.4f} R, "
-        f"SE {e['se']:.4f}, n={e['n']} (checkpoint {e['checkpoint']}); mean+2SE = {e['mean'] + Z * e['se']:+.4f}, "
+        f"SE {e['se']:.4f} (simple; the flags read this), {cluster_text(e)}, n={e['n']} (checkpoint {e['checkpoint']}); mean+2SE = {e['mean'] + Z * e['se']:+.4f}, "
         f"dev band {DEV_BAND_R:+.3f}-2SE = {DEV_BAND_R - Z * e['se']:+.4f}. Population: {e['population']}. "
         f"This is a REPORT, not a switch: nothing was halted, demoted or resized; demotion is the mirror-window "
         f"rule's and yours."
@@ -196,8 +258,11 @@ def brief_line(state: Mapping[str, Any]) -> str:
     for acct, v in sorted(accts.items()):
         ev = v.get("evaluated")
         if ev:
+            cur = v.get("current") or {}
+            now_txt = (f" | now n={cur['n']} mean {cur['mean']:+.4f}R SE {cur['se']:.4f}, {cluster_text(cur)}"
+                       if cur.get("n") and cur.get("mean") is not None and cur.get("se") is not None else "")
             parts.append(f"{acct} n={ev['n']} mean {ev['mean']:+.4f}R SE {ev['se']:.4f} "
-                         f"@cp{ev['checkpoint']} flags={','.join(ev['flags']) or 'none'}")
+                         f"({cluster_text(ev)}) @cp{ev['checkpoint']} flags={','.join(ev['flags']) or 'none'}{now_txt}")
         else:
             parts.append(f"{acct} n={v.get('n', 0)}/{MIN_N} (no verdict yet)")
     return "ML ENTRY live monitor: " + "; ".join(parts)
@@ -372,17 +437,17 @@ def run_ml_entry_live_monitor(*, now: Optional[datetime] = None, rows: Optional[
                  "evaluated": prev.get("evaluated"),
                  # EVERY tick, report-only: the CURRENT all-trade read on the same population (``evaluated`` below is frozen at the last
                  # 50-close checkpoint, so it cannot show a corrected basis or a later mean until the next checkpoint).
-                 "current": {k: g[k] for k in ("n", "mean", "sd", "se")} | {"basis": READ_BASIS, "at": now.isoformat()}}
+                 "current": {k: g[k] for k in ("n", "mean", "sd", "se") + CLUSTER_KEYS} | {"basis": READ_BASIS, "cluster_basis": CLUSTER_BASIS, "at": now.isoformat()}}
         pe = prev.get("evaluated") or {}
         if g["checkpoint"] == last_cp and pe and pe.get("basis") != READ_BASIS:
             # The stored checkpoint read was computed BEFORE the pnl_basis fix (venue-NET costs counted twice, 2026-12-03: -0.409 vs
             # -0.301). Re-state THAT checkpoint on the corrected basis, in place, with no alert (the checkpoint is not new).
-            entry["evaluated"] = {k: g[k] for k in ("n", "mean", "sd", "se", "checkpoint", "flags")} | {
+            entry["evaluated"] = {k: g[k] for k in ("n", "mean", "sd", "se", "checkpoint", "flags") + CLUSTER_KEYS} | {
                 "at": pe.get("at"), "basis": READ_BASIS, "restated_at": now.isoformat(),
                 "pre_fix": {k: pe.get(k) for k in ("n", "mean", "se", "flags")}}
         if g["checkpoint"] > last_cp:
             # A NEW checkpoint (every 50 closes once n >= 100): this is the pre-registered read.
-            entry["evaluated"] = {k: g[k] for k in ("n", "mean", "sd", "se", "checkpoint", "flags")}
+            entry["evaluated"] = {k: g[k] for k in ("n", "mean", "sd", "se", "checkpoint", "flags") + CLUSTER_KEYS}
             entry["evaluated"]["at"] = now.isoformat()
             entry["evaluated"]["basis"] = READ_BASIS
             if g["flags"] and _alert_cooldown.cooldown_admits(ALERT_KIND, f"{acct}:{g['checkpoint']}", COOLDOWN_S):
@@ -393,5 +458,5 @@ def run_ml_entry_live_monitor(*, now: Optional[datetime] = None, rows: Optional[
     return {"checked": True, "alerted": alerted, "assessed": len(graded)}
 
 
-__all__ = ["assess", "freshness_line", "served_model_freshness", "brief_line", "checkpoint_for", "describe", "flags_for", "run_ml_entry_live_monitor", "status",
+__all__ = ["assess", "cluster_se", "cluster_text", "freshness_line", "served_model_freshness", "brief_line", "checkpoint_for", "describe", "flags_for", "run_ml_entry_live_monitor", "status",
            "summarize_rs", "FLAG_NEGATIVE", "FLAG_BELOW_DEV", "OPERATIONAL_EXIT_REASONS"]
