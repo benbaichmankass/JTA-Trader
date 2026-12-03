@@ -230,6 +230,70 @@ def paper_alert_route(kind: Optional[str], text: str, channel: Optional[str], *,
         logger.warning("telegram_policy: paper-alert route failed (%s) — sending", exc)
         return PAPER_ALERT_SEND
 
+# ── F. LEDGER-ONLY BY MESSAGE SHAPE (ALERT-ROUTING-TRIAGE, operator 2026-11-30 / 12-02, verbatim in
+#    config/telegram_policy.yaml) ──────────────────────────────────────────────────────────────────────────
+# Most of what reaches the operator's Telegram arrives with kind "unclassified" (a sender that never labelled
+# it), so ``recurring_off`` (keyed on kind) cannot reach it. ``ledger_only`` rules match the message SHAPE
+# instead; a match is RECORDED in the alert ledger (suppressed_by_policy, reason ledger_only:<name>) and not
+# sent. Fail-open: an unreadable policy, a bad rule or any error answers "send". Alerts, decisions, manager
+# asks to the operator and system actions are never matched unless a rule names that kind explicitly.
+
+_LEDGER_ONLY_NEVER_KINDS = frozenset({"decision", "claude_ping", "red_flag", "system_action", "alert",
+                                      "execution_alert", "prop_alert"})
+_REAL_MONEY_CLASSES = frozenset({"real_money", "prop"})
+
+
+def ledger_only_reason(kind: Optional[str], text: str, channel: Optional[str] = None, *,
+                       policy: Optional[Mapping] = None,
+                       accounts: Optional[Mapping] = None) -> Optional[str]:
+    """``None`` (send) or ``"ledger_only:<rule name>"`` (record, do not send). Never raises.
+
+    A rule is a mapping with ``name`` and one matcher: ``startswith`` | ``contains`` | ``regex`` (applied to the
+    text with HTML tags stripped). Optional: ``unless_contains`` (a message holding it is sent), ``kinds`` (the
+    rule applies only to these ledger kinds, and may name a kind in the never-list), ``real_money_only: true``
+    (send when the message names a real-money or prop account, or names none; suppress when it names only
+    testing-paper / portfolio-mirror accounts)."""
+    import re
+
+    try:
+        pol = load_policy() if policy is None else policy
+        rules = pol.get("ledger_only") or []
+        if not rules:
+            return None
+        k = str(kind or "unclassified")
+        head = re.sub(r"<[^>]+>", "", str(text or "")).strip()
+        for r in rules:
+            if not isinstance(r, Mapping) or not r.get("name"):
+                continue
+            kinds = r.get("kinds")
+            if kinds is not None:
+                if k not in [str(x) for x in kinds]:
+                    continue
+            elif k in _LEDGER_ONLY_NEVER_KINDS:
+                continue
+            if r.get("startswith") is not None:
+                hit = head.startswith(str(r["startswith"]))
+            elif r.get("contains") is not None:
+                hit = str(r["contains"]) in head
+            elif r.get("regex") is not None:
+                hit = re.search(str(r["regex"]), head) is not None
+            else:
+                continue
+            if not hit:
+                continue
+            unless = r.get("unless_contains")
+            if unless is not None and str(unless) in head:
+                continue
+            if r.get("real_money_only"):
+                named = accounts_named(head, accounts)
+                if not named or any(account_class(a, accounts) in _REAL_MONEY_CLASSES for a in named):
+                    continue
+            return f"ledger_only:{r['name']}"
+        return None
+    except Exception as exc:  # noqa: BLE001 -- a broken rule over-sends, never silences
+        logger.warning("telegram_policy: ledger_only rule failed (%s) — sending", exc)
+        return None
+
 
 def escalation_text(text: str, minutes: float) -> str:
     return (f"🚩 STILL FAILING after the manager's attempt (testing-paper alert, first seen about "
@@ -483,7 +547,7 @@ __all__ = [
     "load_policy", "recurring_off", "prop_fill_policy", "digest_event_lines", "account_class",
     "mirror_note", "portfolio_leg_on_real_money", "trade_decision", "should_send_trade",
     "claim", "rejection_ledger_only", "record_suppressed", "suppressed_log_path",
-    "accounts_named", "paper_alert_route", "escalation_text", "PAPER_ALERT_MANAGER", "PAPER_ALERT_ESCALATE",
+    "accounts_named", "paper_alert_route", "ledger_only_reason", "escalation_text", "PAPER_ALERT_MANAGER", "PAPER_ALERT_ESCALATE",
     "PAPER_ALERT_SEND",
     "TradeDecision", "SUPPRESSED",
 ]

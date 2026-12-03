@@ -379,3 +379,82 @@ def test_a_suppressed_paper_alert_wakes_the_manager():
     from src.runtime import alerts_ledger
     assert alerts_ledger.wakes_manager({"channel": "system", "kind": "unclassified", "priority": "high",
                                         "delivered": "suppressed_by_policy"})
+
+
+# ── F. ledger-only by message shape (ALERT-ROUTING-TRIAGE) ────────────────────
+
+def _lo(kind, text, **kw):
+    return tp.ledger_only_reason(kind, text, "manager", policy=_pol(), **kw)
+
+
+def test_ledger_only_rules_are_in_the_committed_policy():
+    names = {r["name"] for r in _pol()["ledger_only"]}
+    assert {"digest_no_operator_ask", "ops_ok_receipt", "research_queue_health", "clean_restart",
+            "paper_trade_updated", "paper_losing_streak", "paper_trail_stop_unconfirmed"} <= names
+    # the hold-merge governance alarm is NOT silenced by shape
+    assert _lo("unclassified", "🔔 #26973 (x) merged with no recorded approval: tier 2 PR declared landing: \"hold\"") is None
+
+
+def test_digest_with_an_operator_ask_still_sends_and_one_without_is_ledger_only():
+    assert _lo("unclassified", "🆕 2026-11-18T00Z — new since last check (1):\n🧱 1 new blocker-watch finding(s)") \
+        == "ledger_only:digest_no_operator_ask"
+    assert _lo("unclassified", "🆕 2026-11-18T01Z — new since last check (1):\n❓ 1 checklist row(s) waiting on you") is None
+
+
+def test_ops_ok_receipts_are_ledger_only_failures_send():
+    assert _lo("unclassified", "ℹ️ ⚙️ OPS cancel-ib-order · ok (dry-run preview) · tier 2") == "ledger_only:ops_ok_receipt"
+    assert _lo("unclassified", "· ⚙️ OPS vm-cpu-sample · ok · tier 1") == "ledger_only:ops_ok_receipt"
+    assert _lo("unclassified", "🚨 URGENT ⚙️ OPS mark-entry-unfilled · FAILED (exit 1) · tier 2") is None
+    assert _lo("unclassified", "🔔 ⚙️ OPS verify-account-mode · FAILED (exit 1) · tier 2") is None
+
+
+def test_research_queue_health_is_ledger_only():
+    assert _lo("unclassified", "🔔 research-queue health: H1-AUTHOR runnable units 3 < 52") == "ledger_only:research_queue_health"
+
+
+def test_clean_restart_is_ledger_only_a_restart_with_problems_sends():
+    clean = "✅ Trader restarted — all live trades accounted for: 19/19 broker positions tracked"
+    assert tp.ledger_only_reason("restart", clean, "system", policy=_pol()) == "ledger_only:clean_restart"
+    assert tp.ledger_only_reason("restart", "<b>❌ Trader restarted — 2 problem(s) need attention</b>", "system",
+                                 policy=_pol()) is None
+    # the rule names kind restart explicitly; any other kind is never silenced by it
+    assert tp.ledger_only_reason("alert", clean, "system", policy=_pol()) is None
+
+
+def test_real_money_only_rules(pairs):
+    upd = "<b>✏️ TRADE UPDATED — SOLUSDT</b>\nAccount: {acct} | Strategy: x"
+    # real money + prop send; paper / portfolio mirror only is ledger-only; no account named sends (fail-open)
+    assert _lo("unclassified", upd.format(acct="bybit_2")) is None
+    assert _lo("unclassified", upd.format(acct="breakout_2")) is None
+    assert _lo("unclassified", upd.format(acct="bybit_1")) == "ledger_only:paper_trade_updated"
+    assert _lo("unclassified", upd.format(acct="bybit_portfolio")) == "ledger_only:paper_trade_updated"
+    assert _lo("unclassified", upd.format(acct="")) is None
+    warn = "🟡 [WARN] {a} has lost money on 5 consecutive trading days (2026-11-13 → 2026-11-20)"
+    assert _lo("unclassified", warn.format(a="alpaca_paper")) == "ledger_only:paper_losing_streak"
+    assert _lo("unclassified", warn.format(a="bybit_2")) is None
+    assert _lo("unclassified", "🟢 [OK] bybit_1 is no longer on a losing streak: x") == "ledger_only:paper_losing_streak"
+    trail = "⚠️ Alpaca trail stop NOT confirmed at the venue — {a} SLV short qty=2.0"
+    assert _lo("unclassified", trail.format(a="alpaca_portfolio")) == "ledger_only:paper_trail_stop_unconfirmed"
+    assert _lo("unclassified", trail.format(a="alpaca_live")) is None
+
+
+def test_ledger_only_fails_open():
+    assert tp.ledger_only_reason("unclassified", "anything", policy={}) is None
+    assert tp.ledger_only_reason("unclassified", "x", policy={"ledger_only": [{"name": "bad", "regex": "("}]}) is None
+    assert tp.ledger_only_reason("unclassified", "x", policy={"ledger_only": ["not a mapping", {"startswith": "x"}]}) is None
+    # never-list kinds are not matched unless a rule names the kind
+    r = {"name": "n", "startswith": "boom"}
+    assert tp.ledger_only_reason("alert", "boom", policy={"ledger_only": [r]}) is None
+    assert tp.ledger_only_reason("unclassified", "boom", policy={"ledger_only": [r]}) == "ledger_only:n"
+
+
+def test_send_telegram_direct_records_a_ledger_only_message_instead_of_sending(monkeypatch):
+    from src.runtime import notify
+
+    sent = []
+    monkeypatch.setattr(notify, "_send_telegram_direct", lambda *a, **k: sent.append(a) or True)
+    assert notify.send_telegram_direct("🔔 research-queue health: H1-REFILL runnable units 3 < 52") is True
+    assert sent == []
+    rows = [json.loads(x) for x in tp.suppressed_log_path().read_text().splitlines()]
+    assert rows[-1]["reason"] == "ledger_only:research_queue_health"
+    assert notify.send_telegram_direct("🚨 an alert that must send") is True and len(sent) == 1

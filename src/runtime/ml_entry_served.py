@@ -13,7 +13,7 @@ import json
 import logging
 import re
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -44,3 +44,40 @@ def served_dir(pointer: Optional[Path] = None, root: Optional[Path] = None) -> s
 
 def served_artifact(pointer: Optional[Path] = None, root: Optional[Path] = None) -> Path:
     return (root or SERVED_ROOT) / served_dir(pointer, root) / "model.json"
+
+
+def frozen_by_decision(pointer: Optional[Path] = None) -> Optional[dict]:
+    """The operator decision that froze the served ENTRY artifact, or None.
+
+    A structured ``frozen_by_decision`` mapping in ENTRY_SERVED.json (``date``, ``decision``, ``by``), written when the operator
+    decides to keep a model served although it is old (field, not the prose ``note``). ``None`` = no decision on record
+    (or the pointer is unreadable): callers treat that as "not frozen" and keep reporting as before."""
+    try:
+        d = json.loads((pointer or POINTER).read_text(encoding="utf-8")).get("frozen_by_decision")
+    except Exception:  # noqa: BLE001  # allow-silent: a missing/unreadable pointer means no decision on record
+        return None
+    return dict(d) if isinstance(d, dict) and d.get("date") else None
+
+
+def refit_clears_disjoint_bar(served_train_end: Any, root: Optional[Path] = None) -> Optional[str]:
+    """The model_id of a NOT-served refit artifact that is newer than the served one AND carries
+    ``promotion_bar.disjoint: true`` in its model.json (its promoting number is disjoint from the window that chose it;
+    OPERATING-PLAN s2 'A number measured only over the grading window never promotes'), else None. The marker is written by
+    the lane that promotes the refit; no artifact carries it today."""
+    from datetime import datetime, timezone
+
+    def _ts(v: Any):
+        t = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+        return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+    try:
+        served = _ts(served_train_end)
+        for m in sorted((root or SERVED_ROOT).glob("ml_decision_entry_v1*/model.json")):
+            if not _DIR_RE.match(m.parent.name):
+                continue
+            art = json.loads(m.read_text(encoding="utf-8"))
+            if (art.get("promotion_bar") or {}).get("disjoint") is True and _ts(art["train_end_exclusive"]) > served:
+                return str(art.get("model_id") or m.parent.name)
+    except Exception:  # noqa: BLE001  # allow-silent: an unreadable artifact cannot re-arm anything
+        return None
+    return None

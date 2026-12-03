@@ -1,0 +1,108 @@
+# Hand-authored 2026-12-02 by lane ML-2B-W49 (session_01AFoLuHkSjXaRmtM92gFNnU), plan line MLP-D7-AM-STUDENT.
+# Operator D3 (2026-12-02): live-review take-profit moves count as the revision rule now; END GOAL our own active-management ML,
+# below ml_entry. Decision rule registered BEFORE any run on the real labels (self-test on synthetic data only).
+# Gates this adds or changes: none.
+id: RQ-20261202-5a1d-01
+title: 'Active-management student v0: trained on earlier live-review decision points, does a fixed ridge close-vs-hold policy beat
+  holding, the reviewer''s own calls and a matched-random close on later packages, net of the full cost stack?'
+status: queued
+cadence: once
+theme: ml_health
+priority: 3
+roadmap:
+- L-ML-MECE
+kind: experiment
+question: 'comms/research/am_close_now_labels/labels.jsonl prices EVERY review row of comms/live_review/reviews.jsonl as a close-now
+  decision (scripts/research/am_close_now_labels.py: net R of closing at the next bar open minus the realised net R, fee +
+  slippage + funding). Fit a ridge regression on seven as-of-review features (open_r, peak_r, giveback_r, bars_held,
+  bars_since_peak, r_to_stop, r_to_target) on the earliest 60% of packages; on the latest 40% close wherever the prediction is
+  above zero. Does that policy add net R per decision over hold, over the reviewer''s own close calls, and over closing at the
+  same rate at random?'
+why_this_matters: 'The live review prices a close at only ~33 closes a month. The label set has ~500 priced decision points, so a
+  student can be powered where the reviewer''s own calls cannot. A pass is the evidence to run the student in shadow beside the
+  live review (advice-only rows) and then the live-performance path; a fail says the as-of-review state block does not predict
+  close value and the next lever is a different feature block.'
+power:
+  expected_n: 58
+  min_detectable_effect: 0.17
+  effect_units: net_r_per_decision
+  sd: 0.6
+  design: one_sample
+  alpha: 0.1
+  power: 0.8
+  basis: 'ESTIMATE (not measured): 146 labelled packages (576 rows) in the tier-B set, 40% test = 58 packages; sd 0.6 R is the package-level spread
+    of the tier-B label (mean -0.34, MEASURED in summary.json; the sd was not computed before registration). MDE = (1.28 + 0.84) x 0.6 /
+    sqrt(58) = 0.17 R. Below 50 test packages the verdict is accruing, never fail.'
+  feasibility:
+    source: none
+    accrual_basis: 'corpus = comms/research/am_close_now_labels/summary.json; reviews accrue ~480 rows a month; labels are rebuilt by re-running am_close_now_labels.py --live --write'
+evidence_class:
+  holdout: out_of_time
+  claim: stage0_am_student_close_policy
+ml_consumer:
+  consumer: comms/live_review/reviews.jsonl
+  decision: 'whether an active-management student runs in shadow beside the live review (advice-only rows); changes no order'
+  legs: [ml_entry, ada_pullback_2h, trend_donchian_xrp_4h, trend_donchian_eth_4h, trend_donchian_sol_prop]
+  book: money
+run:
+  command:
+  - python3
+  - scripts/research/am_student_v0.py
+  - --unit
+  - '{unit}'
+  - --out
+  - '{out_dir}'
+  timeout_minutes: 20
+  workflow: research-script-run.yml
+  inputs:
+    research_unit: RQ-20261202-5a1d-01
+intervention_controls:
+  hold_to_bracket: true
+  matched_random:
+    draws: 2000
+    how: close at the student's own test-row rate at uniformly random test rows (B2 of the decision rule, 80th percentile gated)
+  best_static:
+    grid:
+    - close_at_every_review_row
+    excludes_test_folds: true
+    how: B3 of the decision rule; a parameter-free static rule, so nothing is fitted on the test window (reported, not gated)
+  bootstrap_group: package
+decision_rule:
+  id: RULE-RQ20261202-5a1d-01-AM-STUDENT-V0
+  registered_at: '2026-12-02'
+  registered_before_run: true
+  statistic: 'Unit = package. Test-package gain = mean over its test rows of (label if the policy closes at that row else 0), label =
+    d_close_vs_realised (close at next bar open minus realised, net of fee, slippage, funding). Student = ridge (lambda 10,
+    standardized, missing -> train median) on the seven features, close iff prediction > 0. TEST = latest 40% of packages by first review
+    time; train = earliest 60%; no package on both sides. Baselines on the same test packages: B1 the reviewer''s own close and
+    partial_close calls; B2 matched-random close at the student''s row rate (2,000 draws, 80th percentile); B3 close at every row.
+    Lower bound = the 10th percentile of a 5,000-draw package bootstrap of the student''s mean gain.'
+  rule: 'PASS iff test packages >= 50 AND student mean gain > 0 AND the bootstrap lower bound > 0 AND student > the matched-random
+    80th percentile AND student > B1. FAIL iff test packages >= 50 and any of those fails. ACCRUING iff test packages < 50
+    (never FAIL). Model, features, lambda, threshold 0, split and every bound are fixed now and not changed after any result.'
+  proposal_mapping: 'pass -> a shadow row set beside the live review (advice-only; Tier-1 build row), then the live-performance path
+    (>= 20 live trades, sum R > 0, ~80% lower bound > 0). fail -> iteration 1 closes for the as-of-review feature block; next unit
+    names the next block (order-flow / path features at the review bar). accruing -> re-run when labels reach 50 test packages.'
+  what_it_does_not_do: 'Changes no config, places no order. The labels are tier B (hold = the realised trade, the call was never
+    applied: reviews.jsonl applied=false on every row, PI-20261202-ML2W49-0006). Reviewed packages are not a random sample of trades.
+    One TP-move row exists, so TP-move is not covered. Rows of one package are correlated, which the package unit handles.'
+  min_n: 50 test packages
+compute: cpu_light
+practice_precedent: 'RULE-DESK-AM-JUDGEMENT-V1 (package unit, same cost stack, scripts/research/desk_am_judgement_grade.py); docs/reference/trading-and-model-practice-principles.md (grade on outcome, time-disjoint test).'
+follow_up: 'Lane ML-2-W49 / next ML lane grades on landing and updates MLP-D7-AM-STUDENT in docs/plans/ml-dev-plan.yaml.'
+value:
+  bucket: ai_trader
+  usd_at_stake_per_month: 150
+  confidence: 0.25
+smoke_disclosure: 'No real-data run before commit. The harness self-test (synthetic signal passes, synthetic noise fails, accruing below 50, split has no shared package) passed.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 1.0
+  est_minutes: 2
+  why_runner: numpy ridge on ~500 committed rows; the GitHub runner.
+  basis: 'INFERRED: 531 rows x 7 features, 2,000 + 5,000 resamples.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1

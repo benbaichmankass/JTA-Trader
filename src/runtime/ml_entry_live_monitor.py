@@ -247,9 +247,22 @@ def served_model_freshness(now: Optional[datetime] = None, artifact_path: Option
         if ts.tzinfo is None:
             ts = ts.replace(tzinfo=timezone.utc)
         age = (now - ts).total_seconds() / 86400.0
-        return {"read_state": "measured", "model_id": art.get("model_id"), "data_through": raw,
-                "age_days": round(age, 1), "grade": "fresh" if age <= FRESH_MAX_AGE_DAYS else "stale",
-                "fresh_max_age_days": FRESH_MAX_AGE_DAYS}
+        out = {"read_state": "measured", "model_id": art.get("model_id"), "data_through": raw,
+               "age_days": round(age, 1), "grade": "fresh" if age <= FRESH_MAX_AGE_DAYS else "stale",
+               "fresh_max_age_days": FRESH_MAX_AGE_DAYS}
+        # ALERT-ROUTING-TRIAGE / PI-20261202-LPRIMARY-0005 (operator alert rule 2026-12-02 ~20:15Z): an age that is BY
+        # OPERATOR DECISION is not an alert. frozen_by_decision applies only when the artifact graded here IS the one the
+        # pointer froze; a refit that clears the disjoint bar re-arms the WARN.
+        try:
+            from src.runtime import ml_entry_served as _es
+            frozen = _es.frozen_by_decision()
+            if frozen and path.parent.name == _es.served_dir():
+                rearm = _es.refit_clears_disjoint_bar(raw)
+                out["frozen_by_decision"] = frozen
+                out["rearmed_by_refit"] = rearm
+        except Exception:  # noqa: BLE001  # allow-silent: the decision lookup is advisory; failing it keeps the old WARN
+            pass
+        return out
     except Exception as exc:  # noqa: BLE001
         return {"read_state": "unreadable", "grade": None, "error": f"{type(exc).__name__}: {exc}"[:200]}
 
@@ -257,8 +270,12 @@ def served_model_freshness(now: Optional[datetime] = None, artifact_path: Option
 def freshness_line(f: Mapping[str, Any]) -> str:
     if f.get("read_state") != "measured":
         return "ML ENTRY served-model freshness: unreadable (we could not look)."
-    return (f"ML ENTRY served-model freshness: {f['model_id']} data through {f['data_through']}, "
+    line = (f"ML ENTRY served-model freshness: {f['model_id']} data through {f['data_through']}, "
             f"{f['age_days']} days old, {f['grade'].upper()} (limit {f['fresh_max_age_days']}d).")
+    fd = f.get("frozen_by_decision")
+    if fd and f.get("grade") == "stale" and not f.get("rearmed_by_refit"):
+        line += f" Frozen by decision ({fd.get('date')}): record-only."
+    return line
 
 
 def _read_rows(db_path: str) -> List[Dict[str, Any]]:
@@ -325,7 +342,16 @@ def run_ml_entry_live_monitor(*, now: Optional[datetime] = None, rows: Optional[
     alerted: List[str] = []
     fresh = served_model_freshness(now)
     state[_FRESHNESS_KEY] = dict(fresh, checked_at=now.isoformat())
-    if fresh.get("grade") == "stale" and _alert_cooldown.cooldown_admits(
+    if fresh.get("grade") == "stale" and fresh.get("frozen_by_decision") and not fresh.get("rearmed_by_refit"):
+        # Frozen by the operator's decision: RECORD-ONLY (alert ledger, not Telegram); the age stays in the state/brief.
+        if _alert_cooldown.cooldown_admits(FRESHNESS_KIND + ":frozen", str(fresh.get("model_id")), FRESHNESS_COOLDOWN_S):
+            try:
+                from src.runtime import telegram_policy as _tp
+                _tp.record_suppressed("ml_entry_model_stale", freshness_line(fresh), reason="frozen_by_decision",
+                                      channel="system", priority="normal")
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("ml_entry_live_monitor: frozen-by-decision record failed: %s", exc)
+    elif fresh.get("grade") == "stale" and _alert_cooldown.cooldown_admits(
             FRESHNESS_KIND, str(fresh.get("model_id")), FRESHNESS_COOLDOWN_S):
         _send_alert("\U0001F7E1 [WARN] " + freshness_line(fresh) + " The weekly candidate retrain "
                     "(ml-entry-retrain) produces a CANDIDATE only; serving it is the operator's call. This is a "
