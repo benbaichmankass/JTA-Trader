@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "DESK-AREA-COMMODITIES-BUILD-FAILING (manager 12-03a/b). scripts/ops/desk_near_signals.py: the per-(symbol, timeframe) candle reads of the roster-wide near-signals scan ran one at a time (60 s socket timeout each) and, in an area build with no local candle dir, took > 280 s, so every commodities-area futures build outlived its 900 s unit and was killed (41 of 41 from 2026-12-02 23:31Z to 12-03 13:24Z, none succeeded). Now the reads run in 8 daemon threads under ONE 90 s wall-clock budget; a pair not read in time is None and its legs are named unlooked (could_not_look, never 'not near'). Read-path producer script, no order path, no gate. Held for the manager's judgement (Tier 1 or 2).",
+  "why": "MEASURED: faulthandler stack at 45 s shows the main thread blocked in urllib recv inside desk_near_signals.collect (2 s CPU in 280 s). After the change the same 5-symbol build finishes in 2 min 43 s locally with read_state could_not_look named (28 of 272 looked from this sandbox; the VM reads its own local API). tests/test_desk_near_signals_collect.py (4) + desk near-signal and scan tests (17) pass; silent-empty and ruff clean."
+}
