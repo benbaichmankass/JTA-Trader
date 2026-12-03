@@ -223,11 +223,11 @@ def render_wake(entry: Dict[str, Any], now: datetime, run_url: str = "") -> str:
             f"unread {c['unread'] or 'none'}")
     book_unreadable = "system_book" in (c.get("unread") or [])
     marker = dict(entry, kind="desk-wake", posted_at=now.isoformat(), book_unreadable=book_unreadable)
-    warn = ([f"> ⚠️ **BOOK UNREADABLE for this bar.** The packet producer retried the open-positions read and could not look, so "
-             f"`open_positions` is UNKNOWN (not 0). This is a bug needing attention (row `DESK-PACKET-OPEN-POSITIONS-NULL`), "
-             f"not a gate: the desk may still decide, but treat the book as unknown, read `/api/bot/positions` and "
-             f"`/api/diag/exchange_positions` yourself before proposing any entry, and do not stack an entry on a symbol "
-             f"you cannot see the book for. DESK-OPS: look at the producer log for this bar.", ""] if book_unreadable else [])
+    warn = (["> ⚠️ **BOOK UNREADABLE for this bar.** The packet producer retried the open-positions read and could not look, so "
+             "`open_positions` is UNKNOWN (not 0). This is a bug needing attention (row `DESK-PACKET-OPEN-POSITIONS-NULL`), "
+             "not a gate: the desk may still decide, but treat the book as unknown, read `/api/bot/positions` and "
+             "`/api/diag/exchange_positions` yourself before proposing any entry, and do not stack an entry on a symbol "
+             "you cannot see the book for. DESK-OPS: look at the producer log for this bar.", ""] if book_unreadable else [])
     return "\n".join([
         *warn,
         f"**desk-wake: packet `{entry['packet_id']}`** (bar {entry['bar']}, sha `{str(entry['packet_sha'])[:12]}`, "
