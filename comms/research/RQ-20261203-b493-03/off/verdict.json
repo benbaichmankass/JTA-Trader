@@ -1,0 +1,311 @@
+{
+  "verdict": "fail",
+  "read_state": "measured",
+  "population": "forming-decision legs ['avax_pullback_2h', 'eth_pullback_2h', 'eth_pullback_prop_2h', 'htf_pullback_trend_2h', 'sol_pullback_2h', 'xrp_pullback_2h'], each re-measured on the forming bar over its record's window (cut to the source's history where shorter, reported per leg)",
+  "n": 398,
+  "note": "a leg fails RULE-D1 on the forming bar: avax_pullback_2h, eth_pullback_prop_2h, htf_pullback_trend_2h",
+  "records": [
+    {
+      "leg": "avax_pullback_2h",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -15.7394,
+        "n_trades_oos": 95
+      },
+      "window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00"
+      ],
+      "requested_window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00",
+        365
+      ],
+      "source": "binance-vision 1m",
+      "source_meta": null,
+      "verdict": "fail",
+      "read_state": "measured",
+      "n": 95,
+      "below_n_floor": null,
+      "population": "avax_pullback_2h: Stage-0 re-measure on the FORMING bar (Binance-vision 1m), window read off the data ['2025-11-13 00:00:00+00:00', '2026-11-12 22:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -15.7394,
+        "n_trades_oos": 95,
+        "folds": 4,
+        "folds_positive": 1,
+        "cost_stack": {
+          "fees": 11.0,
+          "slippage": 3.0,
+          "funding": 1.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-03/47167003854/off/evidence_runs/avax_pullback_2h__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 95,
+          "max_drawdown_r": 25.4111,
+          "max_drawdown_at_trade": 93,
+          "final_equity_r": -15.7394,
+          "max_equity_r": 9.2649,
+          "worst_trade_r": -1.0778,
+          "best_trade_r": 4.8962,
+          "worst_day_r": -2.1237,
+          "worst_day_date": "2026-01-15",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "forming-bar net_r_oos -15.7394 over n 95 (committed closed-bar record: -15.7394 over n 95); RULE-D1 -> FAIL"
+    },
+    {
+      "leg": "eth_pullback_2h",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 1.3856,
+        "n_trades_oos": 83
+      },
+      "window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00"
+      ],
+      "requested_window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00",
+        365
+      ],
+      "source": "binance-vision 1m",
+      "source_meta": null,
+      "verdict": "pass",
+      "read_state": "measured",
+      "n": 83,
+      "below_n_floor": null,
+      "population": "eth_pullback_2h: Stage-0 re-measure on the FORMING bar (Binance-vision 1m), window read off the data ['2025-11-13 00:00:00+00:00', '2026-11-12 22:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 1.3856,
+        "n_trades_oos": 83,
+        "folds": 4,
+        "folds_positive": 3,
+        "cost_stack": {
+          "fees": 11.0,
+          "slippage": 3.0,
+          "funding": 1.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-03/47167003854/off/evidence_runs/eth_pullback_2h__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 83,
+          "max_drawdown_r": 10.8182,
+          "max_drawdown_at_trade": 63,
+          "final_equity_r": 1.3856,
+          "max_equity_r": 8.5454,
+          "worst_trade_r": -1.1209,
+          "best_trade_r": 5.7156,
+          "worst_day_r": -2.0752,
+          "worst_day_date": "2026-02-25",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "forming-bar net_r_oos 1.3856 over n 83 (committed closed-bar record: 1.3856 over n 83); RULE-D1 -> PASS"
+    },
+    {
+      "leg": "eth_pullback_prop_2h",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -6.574,
+        "n_trades_oos": 81
+      },
+      "window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00"
+      ],
+      "requested_window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00",
+        365
+      ],
+      "source": "binance-vision 1m",
+      "source_meta": null,
+      "verdict": "fail",
+      "read_state": "measured",
+      "n": 81,
+      "below_n_floor": null,
+      "population": "eth_pullback_prop_2h: Stage-0 re-measure on the FORMING bar (Binance-vision 1m), window read off the data ['2025-11-13 00:00:00+00:00', '2026-11-12 22:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -6.574,
+        "n_trades_oos": 81,
+        "folds": 4,
+        "folds_positive": 2,
+        "cost_stack": {
+          "fees": 11.0,
+          "slippage": 3.0,
+          "funding": 1.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-03/47167003854/off/evidence_runs/eth_pullback_prop_2h__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 81,
+          "max_drawdown_r": 11.9215,
+          "max_drawdown_at_trade": 79,
+          "final_equity_r": -6.574,
+          "max_equity_r": 2.5261,
+          "worst_trade_r": -1.1209,
+          "best_trade_r": 5.7156,
+          "worst_day_r": -2.1441,
+          "worst_day_date": "2026-10-12",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "forming-bar net_r_oos -6.574 over n 81 (committed closed-bar record: -6.574 over n 81); RULE-D1 -> FAIL"
+    },
+    {
+      "leg": "htf_pullback_trend_2h",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -23.3732,
+        "n_trades_oos": 105
+      },
+      "window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00"
+      ],
+      "requested_window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00",
+        365
+      ],
+      "source": "binance-vision 1m",
+      "source_meta": null,
+      "verdict": "fail",
+      "read_state": "measured",
+      "n": 105,
+      "below_n_floor": null,
+      "population": "htf_pullback_trend_2h: Stage-0 re-measure on the FORMING bar (Binance-vision 1m), window read off the data ['2025-11-13 00:00:00+00:00', '2026-11-12 22:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -23.3732,
+        "n_trades_oos": 105,
+        "folds": 4,
+        "folds_positive": 0,
+        "cost_stack": {
+          "fees": 11.0,
+          "slippage": 3.0,
+          "funding": 1.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-03/47167003854/off/evidence_runs/htf_pullback_trend_2h__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 105,
+          "max_drawdown_r": 25.5728,
+          "max_drawdown_at_trade": 104,
+          "final_equity_r": -23.3732,
+          "max_equity_r": 0.5582,
+          "worst_trade_r": -1.1731,
+          "best_trade_r": 5.1896,
+          "worst_day_r": -2.3124,
+          "worst_day_date": "2026-07-26",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "forming-bar net_r_oos -23.3732 over n 105 (committed closed-bar record: -23.3732 over n 105); RULE-D1 -> FAIL"
+    },
+    {
+      "leg": "sol_pullback_2h",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 3.1859,
+        "n_trades_oos": 34
+      },
+      "window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00"
+      ],
+      "requested_window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-12 22:00:00+00:00",
+        365
+      ],
+      "source": "binance-vision 1m",
+      "source_meta": null,
+      "verdict": "pass",
+      "read_state": "measured",
+      "n": 34,
+      "below_n_floor": null,
+      "population": "sol_pullback_2h: Stage-0 re-measure on the FORMING bar (Binance-vision 1m), window read off the data ['2025-11-13 00:00:00+00:00', '2026-11-12 22:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 3.1859,
+        "n_trades_oos": 34,
+        "folds": 4,
+        "folds_positive": 2,
+        "cost_stack": {
+          "fees": 11.0,
+          "slippage": 3.0,
+          "funding": 1.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-03/47167003854/off/evidence_runs/sol_pullback_2h__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 34,
+          "max_drawdown_r": 6.3817,
+          "max_drawdown_at_trade": 27,
+          "final_equity_r": 3.1859,
+          "max_equity_r": 6.3453,
+          "worst_trade_r": -1.1006,
+          "best_trade_r": 3.3752,
+          "worst_day_r": -2.064,
+          "worst_day_date": "2026-06-07",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "forming-bar net_r_oos 3.1859 over n 34 (committed closed-bar record: 3.1859 over n 34); RULE-D1 -> PASS"
+    },
+    {
+      "leg": "xrp_pullback_2h",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 6.5558,
+        "n_trades_oos": 53
+      },
+      "window": null,
+      "requested_window": [
+        "2025-11-05 00:00:00+00:00",
+        "2026-11-03 22:00:00+00:00",
+        365
+      ],
+      "source": "binance-vision 1m",
+      "source_meta": null,
+      "verdict": "not_applicable",
+      "read_state": "not_attempted",
+      "n": null,
+      "population": "xrp_pullback_2h: not regenerated -- decision_bar: closed -- nothing forming to model",
+      "note": "decision_bar: closed -- nothing forming to model"
+    }
+  ]
+}
