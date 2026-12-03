@@ -1,7 +1,7 @@
 {
  "bar": "2026-12-02T20:55:00Z",
  "bar_close": "2026-12-02T21:00:00Z",
- "built_at": "2026-12-03T09:50:56Z",
+ "built_at": "2026-12-03T09:56:10Z",
  "closed": false,
  "order_package_id": "pkg-eae04ac2806e4e24",
  "packet": {
@@ -30,16 +30,14 @@
    {
     "account_class": "paper",
     "account_id": "ib_paper",
-    "apply_paths": [],
-    "evidence": "ib_orders: SL 326.0 / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+    "evidence": "ib_orders read failed: diag ib_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and",
     "mechanics": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL 326.0 / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+     "close_verdict": "could_not_look",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders read failed: diag ib_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     },
-    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
     "read_if_amend": "unknown"
@@ -97,13 +95,7 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     -0.0768
-    ],
-    [
-     "BTCUSDT",
-     "short",
-     "e4_oi_shock_1h",
-     2.63
+     null
     ],
     [
      "SMH",
@@ -115,13 +107,13 @@
      "QQQ",
      "short",
      "ml_entry",
-     0.115
+     null
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     0.356
+     null
     ],
     [
      "SPY",
@@ -139,79 +131,79 @@
      "ETHUSDT",
      "short",
      "trend_donchian_eth_prop",
-     0.626
-    ],
-    [
-     "TLT",
-     "long",
-     "tlt_pullback_1d",
-     0.101
+     null
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.183
+     null
+    ],
+    [
+     "ADAUSDT",
+     "short",
+     "trend_donchian_ada_4h",
+     null
     ],
     [
      "QLD",
      "short",
      "ml_entry",
-     0.454
+     null
     ],
     [
      "ETHUSDT",
      "short",
      "trend_donchian_eth",
-     1.69
+     null
     ],
     [
      "XRPUSDT",
      "short",
      "trend_donchian_xrp_4h",
-     0.671
+     null
     ],
     [
      "USO",
      "long",
      "uso_trend_1h",
-     0.291
-    ],
-    [
-     "BTCUSDT",
-     "short",
-     "trend_donchian_1h",
-     4.26
+     null
     ],
     [
      "ETHUSDT",
      "short",
      "trend_donchian_eth_4h",
-     0.771
+     null
     ],
     [
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     0.674
+     null
     ],
     [
      "TQQQ",
      "short",
      "ml_entry",
-     0.0442
+     null
     ],
     [
      "MGC",
      "long",
      "mgc_trend_1h",
-     0.157
+     null
     ],
     [
      "SLV",
      "short",
      "ml_entry",
-     0.07
+     null
+    ],
+    [
+     "BTCUSDT",
+     "short",
+     "trend_donchian_1h",
+     null
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -509,31 +501,7 @@
     "timeframe": "1w",
     "trend_now": "transitional"
    },
-   "live_vs_backtest": {
-    "read_state": "read",
-    "rows": [
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "realMoney",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     },
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "mirror",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     }
-    ]
-   }
+   "live_vs_backtest": null
   },
   "cost": {
    "basis": null
@@ -560,14 +528,14 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "ca75256b5f",
+   "head": "12e6a39ce3",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T09:51:03Z",
+  "info_cutoff_at": "2026-12-03T09:56:35Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
-   "evidence": "package sl 326.0 / tp 345.0 agree with every readable account",
+   "evidence": "1 account(s) could not be read",
    "per_account": {
     "alpaca_paper": {
      "by_design": null,
@@ -578,15 +546,51 @@
     },
     "ib_paper": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders: SL 326.0 / TP 345.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+     "close_verdict": "could_not_look",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8757 status open; ib_orders read failed: diag ib_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     }
    },
    "verdict": "match"
   },
   "missing_inputs": [
+   {
+    "field": "read:positions",
+    "reason": "<urlopen error [Errno 111] Connection refused>"
+   },
+   {
+    "field": "read:prop_tickets",
+    "reason": "<urlopen error [Errno 111] Connection refused>"
+   },
+   {
+    "field": "read:news",
+    "reason": "<urlopen error [Errno 111] Connection refused>"
+   },
+   {
+    "field": "read:perf_recent",
+    "reason": "<urlopen error [Errno 111] Connection refused>"
+   },
+   {
+    "field": "read:prop_status:breakout_2",
+    "reason": "<urlopen error [Errno 111] Connection refused>"
+   },
+   {
+    "field": "read:prop_status:tradeify_1",
+    "reason": "<urlopen error [Errno 111] Connection refused>"
+   },
+   {
+    "field": "read:prop_status:velotrade_1",
+    "reason": "<urlopen error [Errno 111] Connection refused>"
+   },
+   {
+    "field": "read:ib_orders",
+    "reason": "diag ib_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and"
+   },
+   {
+    "field": "read:telemetry",
+    "reason": "diag position_telemetry?limit=300: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web"
+   },
    {
     "field": "regime.atr_now_over_entry",
     "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
@@ -612,6 +616,14 @@
     "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
    },
    {
+    "field": "context_v3.live_vs_backtest",
+    "reason": "api/bot/performance/recent not read"
+   },
+   {
+    "field": "context.live_vs_backtest",
+    "reason": "per-leg live-vs-backtest read failed (api/bot/performance/recent); see context_v3"
+   },
+   {
     "field": "desk_handoff",
     "reason": "opening desk row 'DMB-20261129T2100Z/T4' not found"
    }
@@ -624,6 +636,18 @@
      "denominator": 1,
      "field": "priced_options",
      "reason": "could_not_price"
+    },
+    {
+     "count": 1,
+     "denominator": 2,
+     "field": "mechanics",
+     "reason": "venue_read_unreachable"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
+     "field": "context_v3.live_vs_backtest",
+     "reason": "context_null:live_vs_backtest"
     },
     {
      "count": 1,
@@ -646,14 +670,14 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T0950Z-pkg-eae04ac2806e4e24",
+  "review_id": "LR-20261203T0956Z-pkg-eae04ac2806e4e24",
   "short_hold": {
    "atr": 0.18607142857142986,
    "bar": "2026-12-02T20:55:00Z",
    "bar_close": "2026-12-02T21:00:00Z",
    "entry": 331.48,
    "mark": 335.4,
-   "minutes_held": 4039.7,
+   "minutes_held": 4044.9,
    "open_r_at_mark": 0.7153,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
@@ -771,14 +795,14 @@
    }
   ]
  },
- "packet_sha": "202095c90fedcf3d8a5083f6ba2fd93b165298ed5be524d34cecd8ba847d91a6",
+ "packet_sha": "40e8a7969182685949279a1da4bcac6767285cb1f6f3ec109fd86dd7dd13e763",
  "short_hold": {
   "atr": 0.18607142857142986,
   "bar": "2026-12-02T20:55:00Z",
   "bar_close": "2026-12-02T21:00:00Z",
   "entry": 331.48,
   "mark": 335.4,
-  "minutes_held": 4039.7,
+  "minutes_held": 4044.9,
   "open_r_at_mark": 0.7153,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
