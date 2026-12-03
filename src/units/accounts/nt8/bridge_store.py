@@ -9,7 +9,7 @@ share. It is a SQLite file of its own (``src.utils.paths.nt8_bridge_db_path``) s
 Wire contract (the laptop's, built to exactly; design ``docs/research/nt8-vm-bridge-design-2026-11-29.md``):
 
     REQUEST {"id","action":PLACE|CANCEL|CHANGE,"account","instrument","side":BUY|SELL,"qty",
-             "type":LIMIT|MARKET|STOP|STOPLIMIT,"limit","stop","tif","oco","orderid"}
+             "type":LIMIT|MARKET|STOPMARKET|STOPLIMIT,"limit","stop","tif","oco","orderid"}
     RESULT  {"t","id","event":SENT|STATE|REFUSED|ERROR|NO_STATE,
              "state":SUBMITTED|ACCEPTED|WORKING|FILLED|CANCELLED|REJECTED,"filled","avg","oif"}
 
@@ -18,7 +18,7 @@ Rules this module keeps:
 * **Idempotency by id.** A request id is its primary key; enqueuing the same id twice is a no-op. Delivery is
   at-least-once: a request is re-delivered on every poll until a terminal RESULT arrives, and the laptop dedupes
   by id. A RESULT line is stored once, keyed by the hash of its canonical JSON, so a re-post is harmless.
-* **Bracket at entry (TP doctrine).** ``enqueue_bracket`` writes the entry plus its stop (STOP) and target (LIMIT)
+* **Bracket at entry (TP doctrine).** ``enqueue_bracket`` writes the entry plus its stop (STOPMARKET) and target (LIMIT)
   legs at once, linked by one ``oco`` value. The two exit legs are HELD until the entry's FILLED is read back, so
   an exit can never open a position on its own. NT8 then manages the OCO pair at the venue.
 * **No halting.** Every failure is contained to its own request: it is marked, written to ``nt8_attention`` and
@@ -41,7 +41,30 @@ from datetime import datetime, timezone
 from typing import Any
 
 ACTIONS = frozenset({"PLACE", "CANCEL", "CHANGE"})
-ORDER_TYPES = frozenset({"LIMIT", "MARKET", "STOP", "STOPLIMIT"})
+ORDER_TYPES = frozenset({"LIMIT", "MARKET", "STOPMARKET", "STOPLIMIT"})
+#: NinjaTrader 8's OIF order types are exactly MARKET, LIMIT, STOPMARKET, STOPLIMIT (NT8 help, "Commands and Valid
+#: Parameters"). Plain "STOP" is NOT one: NT8 silently drops such an OIF line (no outgoing state file), which is how the
+#: 2026-12-03 06:51Z real-money round trip on 1753042 ran with NO stop at the venue (NT8-E2E-LIVE-ROUNDTRIP). Any
+#: caller's "STOP" is normalised to "STOPMARKET" before it is queued.
+_OIF_TYPE_ALIASES = {"STOP": "STOPMARKET"}
+
+
+def oif_order_type(order_type: str) -> str:
+    t = str(order_type or "").upper()
+    return _OIF_TYPE_ALIASES.get(t, t)
+
+
+#: A flatten (``enqueue_close``) holds its MARKET order until the exit-leg cancels read back. If a cancel never reads
+#: back (the leg was never at the venue, or the laptop lost it), waiting forever leaves the position NAKED: measured
+#: 2026-12-03 06:51:51Z-06:57Z on 1753042, closed by hand by the operator. After this many seconds the next laptop poll
+#: re-sends the cancels under new ids, RELEASES the flatten anyway, and raises a high-priority attention row + alert
+#: (no silent blocks: retry + alert + workaround). The reversed-position risk this accepts is smaller than a naked
+#: position, and is caught: an exit leg that fills after a forced release raises ``possible_reversed_position``.
+CLOSE_CANCEL_WAIT_S = 10
+#: ...but a held close OLDER than this is not a live flatten decision any more (the position may have been closed by
+#: hand meanwhile, as on 2026-12-03 ~06:57Z): it is retired with a ``stale_held_close`` attention row and NO order is
+#: sent, so a deploy can never fire an old SELL into an account that is already flat.
+CLOSE_FORCE_MAX_AGE_S = 300
 EVENTS = frozenset({"SENT", "STATE", "REFUSED", "ERROR", "NO_STATE"})
 STATES = frozenset({"SUBMITTED", "ACCEPTED", "WORKING", "FILLED", "CANCELLED", "REJECTED"})
 TERMINAL_STATES = frozenset({"FILLED", "CANCELLED", "REJECTED"})
@@ -236,7 +259,7 @@ class BridgeStore:
                  "qty": q, "type": entry_type, "limit": ref or 0, "stop": 0, "tif": tif, "oco": "",
                  "orderid": f"{base}-E"}
         stop = {"id": f"{base}-SL", "action": "PLACE", "account": account, "instrument": instrument,
-                "side": exit_side, "qty": q, "type": "STOP", "limit": 0, "stop": sl, "tif": "GTC", "oco": oco,
+                "side": exit_side, "qty": q, "type": "STOPMARKET", "limit": 0, "stop": sl, "tif": "GTC", "oco": oco,
                 "orderid": f"{base}-SL"}
         target = {"id": f"{base}-TP", "action": "PLACE", "account": account, "instrument": instrument,
                   "side": exit_side, "qty": q, "type": "LIMIT", "limit": tp, "stop": 0, "tif": "GTC", "oco": oco,
@@ -265,7 +288,8 @@ class BridgeStore:
     def enqueue_change(self, *, account: str, orderid: str, instrument: str, side: str, qty: int, order_type: str,
                        stop: float = 0.0, limit: float = 0.0, trade_id: str | None = None) -> str:
         """Move a resting leg. The id carries the new price, so re-asking for the same move is idempotent."""
-        price = stop if order_type.upper() in ("STOP", "STOPLIMIT") else limit
+        order_type = oif_order_type(order_type)
+        price = stop if order_type in ("STOPMARKET", "STOPLIMIT") else limit
         digest = hashlib.sha1(f"{orderid}|{stop}|{limit}|{qty}".encode()).hexdigest()[:6].upper()
         rid = f"{orderid}-C{digest}"
         req = {"id": rid, "action": "CHANGE", "account": account, "instrument": instrument, "side": side.upper(),
@@ -311,7 +335,15 @@ class BridgeStore:
 
     # ------------------------------------------------------------------ laptop side
     def pending_requests(self, account: str, host: str = "") -> list[dict]:
-        """Requests the laptop should act on now (at-least-once). Records the poll as a heartbeat."""
+        """Requests the laptop should act on now (at-least-once). Records the poll as a heartbeat.
+
+        First releases any flatten stuck on a cancel read-back for longer than ``CLOSE_CANCEL_WAIT_S`` (see
+        ``release_stuck_closes``); what it released is left in ``self.forced_releases`` for the caller to alert on.
+        """
+        try:
+            self.forced_releases = self.release_stuck_closes(account)
+        except Exception:  # allow-silent: the sweep must never stop the order poll; the next poll retries it
+            self.forced_releases = []
         now = self._clock()
         out: list[dict] = []
         with self._conn() as c:
@@ -587,7 +619,13 @@ class BridgeStore:
                             "a protective leg was rejected at NT8: the position may be unprotected")
         elif role in ("sl", "tp") and state == "FILLED":
             # The OCO sibling is cancelled by NT8 itself; its CANCELLED read-back closes it here.
-            pass
+            mx = c.execute("SELECT status FROM nt8_requests WHERE id=?", (f"{base}-MX",)).fetchone()
+            forced = c.execute("SELECT 1 FROM nt8_attention WHERE request_id=? AND kind='close_forced_release'",
+                               (f"{base}-MX",)).fetchone()
+            if mx is not None and forced is not None and mx["status"] != "held":
+                self._attention(c, rid, "possible_reversed_position",
+                                f"exit leg {rid} FILLED after the flatten {base}-MX was force-released: the account "
+                                "may now hold the OPPOSITE position. Check the venue and flatten.")
         elif role == "close" and state == "REJECTED":
             self._attention(c, rid, "close_rejected", "the flatten order was rejected: position still open")
         # A CANCEL / CHANGE request closes when its own id reaches a terminal state (handled above). A cancel's
@@ -620,6 +658,73 @@ class BridgeStore:
                 self._terminal(c, mkt_id, "position_already_closed_by_exit_leg")
                 return
             c.execute("UPDATE nt8_requests SET status='queued', released_at=? WHERE id=?", (self._clock(), mkt_id))
+
+    def release_stuck_closes(self, account: str | None = None, *, wait_s: float = CLOSE_CANCEL_WAIT_S,
+                             max_age_s: float = CLOSE_FORCE_MAX_AGE_S) -> list[dict]:
+        """Release every flatten held longer than ``wait_s`` on a cancel read-back. Returns what it did.
+
+        For each such close: if an exit leg already FILLED the position is flat, so the close is retired (as in
+        ``_release_close_if_ready``). Otherwise each still-open exit leg gets a FRESH cancel (new id ``<leg>-X2``, so a
+        laptop that deduped the first one acts again), the MARKET flatten is queued, and a high-priority
+        ``close_forced_release`` attention row records why. Never raises for one close; the rest still run.
+        """
+        now = self._clock()
+        out: list[dict] = []
+        q = ("SELECT id, trade_id, account, created_at FROM nt8_requests WHERE role='close' AND status='held'"
+             " AND created_at < ?")  # ts-compare-ok: nt8_requests.created_at is REAL epoch seconds (self._clock()), compared to an epoch float
+        args: list = [now - wait_s]
+        if account:
+            q += " AND account=?"
+            args.append(account)
+        with self._conn() as c:
+            stuck = c.execute(q, args).fetchall()
+        for r in stuck:
+            base, mkt_id, acct = str(r["trade_id"]), r["id"], r["account"]
+            with self._conn() as c:
+                c.execute("BEGIN IMMEDIATE")
+                try:
+                    row = c.execute("SELECT status FROM nt8_requests WHERE id=?", (mkt_id,)).fetchone()
+                    if row is None or row["status"] != "held":
+                        c.execute("COMMIT")
+                        continue
+                    legs = {x["id"]: x for x in c.execute(
+                        "SELECT id, status, terminal_reason FROM nt8_requests WHERE id IN (?,?)",
+                        (f"{base}-SL", f"{base}-TP"))}
+                    if any(x["terminal_reason"] == "filled" for x in legs.values()):
+                        self._terminal(c, mkt_id, "position_already_closed_by_exit_leg")
+                        c.execute("COMMIT")
+                        out.append({"close_id": mkt_id, "action": "retired_leg_filled"})
+                        continue
+                    age = now - float(r["created_at"])
+                    if age > max_age_s:
+                        self._terminal(c, mkt_id, "stale_held_close_not_sent")
+                        self._attention(c, mkt_id, "stale_held_close",
+                                        f"flatten {mkt_id} was held {age:.0f}s (> {max_age_s:.0f}s) with no cancel "
+                                        "read-back; retired WITHOUT sending (the position may already be closed). "
+                                        "Check the venue.")
+                        c.execute("COMMIT")
+                        out.append({"close_id": mkt_id, "action": "retired_stale", "age_s": round(age)})
+                        continue
+                    resent = []
+                    for oid, x in legs.items():
+                        if x["status"] in ("terminal", "expired"):
+                            continue
+                        rid = f"{oid}-X2"
+                        if self._insert(c, {"id": rid, "action": "CANCEL", "account": acct, "orderid": oid},
+                                        account=acct, role="cancel", trade_id=f"{base}#forced", target_id=oid):
+                            resent.append(rid)
+                    c.execute("UPDATE nt8_requests SET status='queued', released_at=? WHERE id=?", (now, mkt_id))
+                    detail = (f"flatten {mkt_id} held {now - r['created_at']:.0f}s with no cancel read-back; "
+                              f"released anyway (cancels re-sent: {resent or 'none open'}). Check the venue: "
+                              "an exit leg filling now would reverse the position.")
+                    self._attention(c, mkt_id, "close_forced_release", detail)
+                    c.execute("COMMIT")
+                    out.append({"close_id": mkt_id, "action": "released", "cancels_resent": resent,
+                                "account": acct, "detail": detail})
+                except Exception:
+                    c.execute("ROLLBACK")
+                    continue
+        return out
 
     # ------------------------------------------------------------------ reads
     def read_back(self, order_id: str) -> dict:
