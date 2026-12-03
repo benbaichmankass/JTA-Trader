@@ -165,3 +165,13 @@ amendments:
   by: ML-PRIMARY
   change: 'run.inputs.corpus_sha '''' -> 1010d594cd9b69ea383b6e61982720bf7bcc3d71 (a main commit that contains the 7e69-04 twin corpus). Run 46184299584 replayed 341028 trades of the PINNED run-w corpus 1eb164f4 (the dispatcher omits an empty input, so the workflow default applies) and found 0 of them in strategies=[ict_scalp_5m] x the 6 twin symbols: the read was EMPTY (n 0), a route defect, not a result. It nonetheless claimed a holdout try on the AM-HEADS ledger (n_tries 19, window 2026-01-01..end); that is disclosed here and not hidden. Arms, bars, rule and thresholds are unchanged.'
 rearmed_at: '2026-11-28T21:45:00+00:00'
+grading:
+  attested: registered rule of this unit (decision_rule.rule), applied verbatim to the committed rows
+  auto: false
+  decision_rule_id: RULE-AM-Q10-TWIN-OOT-20261128
+  graded_at: '2026-12-03'
+  grader: session RESEARCH-OPS-20261203-1447 (hand disposition against the unit's own registered rule)
+  needs_review: false
+  note: 'AM Q10 on the disjoint ict_scalp_5m population: newest row (2026-11-29T02:50Z, n=2455 paired) FAILS: candidate net R -323.1 vs baseline -269.2 (mean_delta_r < 0), n_beaten 0 of 100 controls, R2/R3/R4 false. The 11-28 indeterminate row (empty_segment, before the replay fix) is superseded. Configuration closed; family stays open.'
+  reason: newest measured row(s) read against the registered rule
+  verdict: fail

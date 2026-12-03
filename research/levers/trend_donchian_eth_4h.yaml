@@ -10,70 +10,70 @@ books:
 - velotrade_1
 baseline:
   record: comms/strategy_evidence/trend_donchian_eth_4h.json
-  net_r: 30.9077
-  n: 135
+  net_r: 47.0604
+  n: 141
   fidelity: faithful
   rule_verdict: pass
 attribution:
   read_state: measured
-  n: 135
-  net_r: 30.908
-  gross_r: 41.614
-  cost_r: 10.707
-  cost_share_of_gross: 0.257
+  n: 141
+  net_r: 47.06
+  gross_r: 62.664
+  cost_r: 15.602
+  cost_share_of_gross: 0.249
   verdict_hint: gross edge survives cost
   entry_quality:
-    mean_mfe_r: 1.614
-    share_mfe_ge_1r: 0.474
-    n_with_mfe: 135
+    mean_mfe_r: 2.071
+    share_mfe_ge_1r: 0.518
+    n_with_mfe: 141
   exit_capture:
     median_net_over_mfe_winners: 0.64
-    n_winners: 42
-    losers_that_reached_1r_mfe: 29
+    n_winners: 37
+    losers_that_reached_1r_mfe: 43
   by_year:
     '2023':
       n: 5
-      net_r: -2.274
-      gross_r: -1.898
+      net_r: -1.397
+      gross_r: -0.847
     '2024':
-      n: 41
-      net_r: 21.981
-      gross_r: 25.306
-    '2025':
-      n: 45
-      net_r: 20.113
-      gross_r: 23.292
-    '2026':
       n: 44
-      net_r: -8.913
-      gross_r: -5.086
+      net_r: 24.468
+      gross_r: 29.357
+    '2025':
+      n: 47
+      net_r: 25.58
+      gross_r: 30.288
+    '2026':
+      n: 45
+      net_r: -1.591
+      gross_r: 3.865
   by_direction:
     long:
-      n: 73
-      net_r: 8.125
-      gross_r: 14.463
+      n: 75
+      net_r: 24.718
+      gross_r: 33.788
     short:
-      n: 62
-      net_r: 22.783
-      gross_r: 27.151
+      n: 66
+      net_r: 22.343
+      gross_r: 28.876
   by_exit_reason:
     stop:
-      n: 76
-      net_r: -81.204
-      gross_r: -76.0
+      n: 98
+      net_r: -107.597
+      gross_r: -98.0
     take_profit:
-      n: 16
-      net_r: 54.019
-      gross_r: 55.3
+      n: 15
+      net_r: 74.833
+      gross_r: 76.607
     trail_stop:
-      n: 43
-      net_r: 58.093
-      gross_r: 62.313
+      n: 28
+      net_r: 79.824
+      gross_r: 84.056
   by_adx_at_entry:
     unknown:
-      n: 135
-      net_r: 30.908
-      gross_r: 41.614
+      n: 141
+      net_r: 47.06
+      gross_r: 62.664
 manifest:
   entry: tested
   exit: tested
@@ -1533,6 +1533,20 @@ levers:
         verdict: fail
         joint_change: false
       - value: '1.875'
+        baseline_value: '1.0'
+        arm: atr_stop_mult_hi
+        unit: RQ-20261106-028
+        window: 2021-11-26..2026-11-28
+        n: 216
+        net_r: 45.5954
+        baseline_n: 231
+        baseline_net_r: 112.977
+        delta_net_r: -67.3816
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 19.0572
+        verdict: fail
+        joint_change: false
+      - value: '1.875'
         baseline_value: '1.5'
         arm: atr_stop_mult_hi
         unit: RQ-20261106-028
@@ -1571,6 +1585,20 @@ levers:
         baseline_net_r: 66.4392
         delta_net_r: 33.9555
         folds_ge_baseline: 3/4
+        max_drawdown_r: 21.9398
+        verdict: fail
+        joint_change: false
+      - value: '1.125'
+        baseline_value: '1.0'
+        arm: atr_stop_mult_lo
+        unit: RQ-20261106-028
+        window: 2021-11-26..2026-11-28
+        n: 227
+        net_r: 102.5199
+        baseline_n: 231
+        baseline_net_r: 112.977
+        delta_net_r: -10.4571
+        folds_ge_baseline: 1/4
         max_drawdown_r: 21.9398
         verdict: fail
         joint_change: false
@@ -2316,10 +2344,248 @@ levers:
         max_drawdown_r: 12.8367
         verdict: fail
         joint_change: false
+      - value: '1.0'
+        baseline_value: '1.5'
+        arm: S10T3
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 290
+        net_r: 137.1927
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: 51.6164
+        folds_ge_baseline: 6/6
+        max_drawdown_r: 23.1759
+        verdict: pass
+        joint_change: true
+      - value: '1.0'
+        baseline_value: '1.5'
+        arm: S10T4
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 289
+        net_r: 141.8473
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: 56.271
+        folds_ge_baseline: 6/6
+        max_drawdown_r: 23.1759
+        verdict: pass
+        joint_change: false
+      - value: '1.0'
+        baseline_value: '1.5'
+        arm: S10T5
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 288
+        net_r: 137.6698
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: 52.0935
+        folds_ge_baseline: 6/6
+        max_drawdown_r: 23.1759
+        verdict: pass
+        joint_change: true
+      - value: '1.0'
+        baseline_value: '1.5'
+        arm: S10T6
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 288
+        net_r: 138.6705
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: 53.0942
+        folds_ge_baseline: 6/6
+        max_drawdown_r: 23.1759
+        verdict: pass
+        joint_change: true
+      - value: '2.0'
+        baseline_value: '1.5'
+        arm: S20T3
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 269
+        net_r: 58.0811
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -27.4952
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 18.3635
+        verdict: pass
+        joint_change: true
+      - value: '2.0'
+        baseline_value: '1.5'
+        arm: S20T4
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 269
+        net_r: 56.6147
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -28.9616
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 18.3635
+        verdict: pass
+        joint_change: false
+      - value: '2.0'
+        baseline_value: '1.5'
+        arm: S20T5
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 269
+        net_r: 56.6147
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -28.9616
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 18.3635
+        verdict: pass
+        joint_change: true
+      - value: '2.0'
+        baseline_value: '1.5'
+        arm: S20T6
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 269
+        net_r: 56.6147
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -28.9616
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 18.3635
+        verdict: pass
+        joint_change: true
+      - value: '2.5'
+        baseline_value: '1.5'
+        arm: S25T3
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 265
+        net_r: 44.982
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -40.5943
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 10.5093
+        verdict: pass
+        joint_change: true
+      - value: '2.5'
+        baseline_value: '1.5'
+        arm: S25T4
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 265
+        net_r: 44.982
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -40.5943
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 10.5093
+        verdict: pass
+        joint_change: false
+      - value: '2.5'
+        baseline_value: '1.5'
+        arm: S25T5
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 265
+        net_r: 44.982
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -40.5943
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 10.5093
+        verdict: pass
+        joint_change: true
+      - value: '2.5'
+        baseline_value: '1.5'
+        arm: S25T6
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 265
+        net_r: 44.982
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -40.5943
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 10.5093
+        verdict: pass
+        joint_change: true
+      - value: '3.0'
+        baseline_value: '1.5'
+        arm: S30T3
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 261
+        net_r: 41.6776
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -43.8987
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 7.2881
+        verdict: pass
+        joint_change: true
+      - value: '3.0'
+        baseline_value: '1.5'
+        arm: S30T4
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 261
+        net_r: 41.6776
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -43.8987
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 7.2881
+        verdict: pass
+        joint_change: false
+      - value: '3.0'
+        baseline_value: '1.5'
+        arm: S30T5
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 261
+        net_r: 41.6776
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -43.8987
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 7.2881
+        verdict: pass
+        joint_change: true
+      - value: '3.0'
+        baseline_value: '1.5'
+        arm: S30T6
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 261
+        net_r: 41.6776
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -43.8987
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 7.2881
+        verdict: pass
+        joint_change: true
+      - value: '1.0'
+        baseline_value: '1.5'
+        arm: S10T4
+        unit: RQ-20261128-e4c1-01
+        window: 2017-09-01..2020-06-30
+        n: 135
+        net_r: 119.7553
+        baseline_n: 133
+        baseline_net_r: 76.5158
+        delta_net_r: 43.2395
+        folds_ge_baseline: 4/4
+        max_drawdown_r: 8.3312
+        verdict: pass
+        joint_change: false
       shape: peaked
-      points: 64
-      best_delta_r_per_trade: 0.2046
-      fold_stability: 0.34
+      points: 83
+      best_delta_r_per_trade: 0.3251
+      fold_stability: 0.352
       reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
     trail_level:
       tests:
@@ -2915,6 +3181,20 @@ levers:
         baseline_value: '10'
         arm: trail_decay_stall_bars_hi
         unit: RQ-20261106-028
+        window: 2021-11-26..2026-11-28
+        n: 230
+        net_r: 106.0101
+        baseline_n: 231
+        baseline_net_r: 112.977
+        delta_net_r: -6.9669
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 23.8624
+        verdict: fail
+        joint_change: false
+      - value: '12'
+        baseline_value: '10'
+        arm: trail_decay_stall_bars_hi
+        unit: RQ-20261106-028
         window: 2021-11-11..2026-11-14
         n: 218
         net_r: 74.6627
@@ -2951,6 +3231,20 @@ levers:
         delta_net_r: -6.5452
         folds_ge_baseline: 1/4
         max_drawdown_r: 16.5643
+        verdict: fail
+        joint_change: false
+      - value: '8'
+        baseline_value: '10'
+        arm: trail_decay_stall_bars_lo
+        unit: RQ-20261106-028
+        window: 2021-11-26..2026-11-28
+        n: 234
+        net_r: 103.8174
+        baseline_n: 231
+        baseline_net_r: 112.977
+        delta_net_r: -9.1596
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 18.9426
         verdict: fail
         joint_change: false
       - value: '8'
@@ -3052,9 +3346,9 @@ levers:
         verdict: pass
         joint_change: true
       shape: noisy
-      points: 19
+      points: 21
       best_delta_r_per_trade: 0.1005
-      fold_stability: 0.605
+      fold_stability: 0.583
       reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
     tp_r:
       tests:
@@ -3800,10 +4094,220 @@ levers:
         max_drawdown_r: 7.2881
         verdict: pass
         joint_change: true
+      - value: '3.0'
+        baseline_value: '4.0'
+        arm: S10T3
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 290
+        net_r: 137.1927
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: 51.6164
+        folds_ge_baseline: 6/6
+        max_drawdown_r: 23.1759
+        verdict: pass
+        joint_change: true
+      - value: '5.0'
+        baseline_value: '4.0'
+        arm: S10T5
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 288
+        net_r: 137.6698
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: 52.0935
+        folds_ge_baseline: 6/6
+        max_drawdown_r: 23.1759
+        verdict: pass
+        joint_change: true
+      - value: '6.0'
+        baseline_value: '4.0'
+        arm: S10T6
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 288
+        net_r: 138.6705
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: 53.0942
+        folds_ge_baseline: 6/6
+        max_drawdown_r: 23.1759
+        verdict: pass
+        joint_change: true
+      - value: '3.0'
+        baseline_value: '4.0'
+        arm: S15T3
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 275
+        net_r: 84.5756
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -1.0007
+        folds_ge_baseline: 5/6
+        max_drawdown_r: 21.1409
+        verdict: pass
+        joint_change: false
+      - value: '5.0'
+        baseline_value: '4.0'
+        arm: S15T5
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 275
+        net_r: 83.6211
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -1.9552
+        folds_ge_baseline: 5/6
+        max_drawdown_r: 21.1409
+        verdict: pass
+        joint_change: false
+      - value: '6.0'
+        baseline_value: '4.0'
+        arm: S15T6
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 275
+        net_r: 83.6211
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -1.9552
+        folds_ge_baseline: 5/6
+        max_drawdown_r: 21.1409
+        verdict: pass
+        joint_change: false
+      - value: '3.0'
+        baseline_value: '4.0'
+        arm: S20T3
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 269
+        net_r: 58.0811
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -27.4952
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 18.3635
+        verdict: pass
+        joint_change: true
+      - value: '5.0'
+        baseline_value: '4.0'
+        arm: S20T5
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 269
+        net_r: 56.6147
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -28.9616
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 18.3635
+        verdict: pass
+        joint_change: true
+      - value: '6.0'
+        baseline_value: '4.0'
+        arm: S20T6
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 269
+        net_r: 56.6147
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -28.9616
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 18.3635
+        verdict: pass
+        joint_change: true
+      - value: '3.0'
+        baseline_value: '4.0'
+        arm: S25T3
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 265
+        net_r: 44.982
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -40.5943
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 10.5093
+        verdict: pass
+        joint_change: true
+      - value: '5.0'
+        baseline_value: '4.0'
+        arm: S25T5
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 265
+        net_r: 44.982
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -40.5943
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 10.5093
+        verdict: pass
+        joint_change: true
+      - value: '6.0'
+        baseline_value: '4.0'
+        arm: S25T6
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 265
+        net_r: 44.982
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -40.5943
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 10.5093
+        verdict: pass
+        joint_change: true
+      - value: '3.0'
+        baseline_value: '4.0'
+        arm: S30T3
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 261
+        net_r: 41.6776
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -43.8987
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 7.2881
+        verdict: pass
+        joint_change: true
+      - value: '5.0'
+        baseline_value: '4.0'
+        arm: S30T5
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 261
+        net_r: 41.6776
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -43.8987
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 7.2881
+        verdict: pass
+        joint_change: true
+      - value: '6.0'
+        baseline_value: '4.0'
+        arm: S30T6
+        unit: RQ-20261127-d6c2-01
+        window: 2020-07-01..2026-10-15
+        n: 261
+        net_r: 41.6776
+        baseline_n: 275
+        baseline_net_r: 85.5763
+        delta_net_r: -43.8987
+        folds_ge_baseline: 1/6
+        max_drawdown_r: 7.2881
+        verdict: pass
+        joint_change: true
       shape: peaked
-      points: 53
+      points: 68
       best_delta_r_per_trade: 0.2046
-      fold_stability: 0.412
+      fold_stability: 0.424
       reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
     trail_adx_below:
       tests:

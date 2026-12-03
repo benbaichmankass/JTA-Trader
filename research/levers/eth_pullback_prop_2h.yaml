@@ -149,6 +149,20 @@ levers:
         baseline_value: '0.5'
         arm: pullback_frac_hi
         unit: RQ-20261105-020
+        window: 2021-11-24..2026-11-27
+        n: 367
+        net_r: 13.6243
+        baseline_n: 325
+        baseline_net_r: 13.1115
+        delta_net_r: 0.5128
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 12.164
+        verdict: fail
+        joint_change: false
+      - value: '0.625'
+        baseline_value: '0.5'
+        arm: pullback_frac_hi
+        unit: RQ-20261105-020
         window: 2021-11-01..2026-11-04
         n: 431
         net_r: 1.8937
@@ -199,6 +213,20 @@ levers:
         delta_net_r: 0.3776
         folds_ge_baseline: 2/4
         max_drawdown_r: 12.164
+        verdict: fail
+        joint_change: false
+      - value: '0.375'
+        baseline_value: '0.5'
+        arm: pullback_frac_lo
+        unit: RQ-20261105-020
+        window: 2021-11-24..2026-11-27
+        n: 272
+        net_r: 11.308
+        baseline_n: 325
+        baseline_net_r: 13.1115
+        delta_net_r: -1.8035
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 9.72
         verdict: fail
         joint_change: false
       - value: '0.375'
@@ -258,9 +286,9 @@ levers:
         verdict: fail
         joint_change: false
       shape: peaked
-      points: 10
+      points: 12
       best_delta_r_per_trade: 0.0448
-      fold_stability: 0.617
+      fold_stability: 0.576
       reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
   exit:
     tp_target_r:
@@ -528,6 +556,20 @@ levers:
         baseline_value: '2.5'
         arm: atr_stop_mult_hi
         unit: RQ-20261106-019
+        window: 2021-11-25..2026-11-28
+        n: 314
+        net_r: 10.1067
+        baseline_n: 324
+        baseline_net_r: 13.7328
+        delta_net_r: -3.6261
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 13.7636
+        verdict: fail
+        joint_change: false
+      - value: '3.125'
+        baseline_value: '2.5'
+        arm: atr_stop_mult_hi
+        unit: RQ-20261106-019
         window: 2021-11-11..2026-11-13
         n: 314
         net_r: 9.0539
@@ -570,6 +612,20 @@ levers:
         baseline_value: '2.5'
         arm: atr_stop_mult_lo
         unit: RQ-20261106-019
+        window: 2021-11-25..2026-11-28
+        n: 345
+        net_r: -5.0568
+        baseline_n: 324
+        baseline_net_r: 13.7328
+        delta_net_r: -18.7896
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 33.1142
+        verdict: fail
+        joint_change: false
+      - value: '1.875'
+        baseline_value: '2.5'
+        arm: atr_stop_mult_lo
+        unit: RQ-20261106-019
         window: 2021-11-11..2026-11-13
         n: 345
         net_r: -7.4557
@@ -581,9 +637,9 @@ levers:
         verdict: fail
         joint_change: false
       shape: monotone
-      points: 8
+      points: 10
       best_delta_r_per_trade: -0.0067
-      fold_stability: 0.427
+      fold_stability: 0.417
       reading: every tested value is worse than the baseline
     tp_r:
       tests:
@@ -647,6 +703,20 @@ levers:
         baseline_value: '6.0'
         arm: tp_r_hi
         unit: RQ-20261106-019
+        window: 2021-11-25..2026-11-28
+        n: 324
+        net_r: 13.8375
+        baseline_n: 324
+        baseline_net_r: 13.7328
+        delta_net_r: 0.1047
+        folds_ge_baseline: 4/4
+        max_drawdown_r: 15.0537
+        verdict: fail
+        joint_change: false
+      - value: '7.5'
+        baseline_value: '6.0'
+        arm: tp_r_hi
+        unit: RQ-20261106-019
         window: 2021-11-11..2026-11-13
         n: 324
         net_r: 12.2697
@@ -689,6 +759,20 @@ levers:
         baseline_value: '6.0'
         arm: tp_r_lo
         unit: RQ-20261106-019
+        window: 2021-11-25..2026-11-28
+        n: 324
+        net_r: 10.8299
+        baseline_n: 324
+        baseline_net_r: 13.7328
+        delta_net_r: -2.9029
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 15.1571
+        verdict: fail
+        joint_change: false
+      - value: '4.5'
+        baseline_value: '6.0'
+        arm: tp_r_lo
+        unit: RQ-20261106-019
         window: 2021-11-11..2026-11-13
         n: 324
         net_r: 9.2621
@@ -700,9 +784,9 @@ levers:
         verdict: fail
         joint_change: false
       shape: flat
-      points: 8
+      points: 10
       best_delta_r_per_trade: 0.0003
-      fold_stability: 0.646
+      fold_stability: 0.667
       reading: no response at the tested values
     trail_vol_above_pctl:
       tests:
