@@ -436,3 +436,49 @@ def test_an_unreadable_journal_retries_every_pass_and_alerts_never_silently(tmp_
     st = _auto(briefs, logs, flag_fn=flags.append)                                              # journal back
     assert st["verdicts"] == {"auto_released_real_money": 1} and "alert" not in st and len(flags) == 1
     assert json.loads((logs / "intake_macro_state.json").read_text())["auto_wait_streak"] == 0
+
+
+# ---- MACRO-APPROVE-RELEASE-MEMORY (2026-12-03, DESK-OPS: BTC T1 of DMB-20261203T1258Z) --------------------------------
+def _state(logs):
+    return json.loads((logs / "intake_macro_state.json").read_text())
+
+
+def test_an_operator_approved_release_is_remembered_even_when_the_mandate_is_not_in_force(tmp_path):
+    """Measured 2026-12-03: T1 was held and asked (13:47Z, no mandate pass), approved 13:59:45Z; the release was written to the queue but
+    only remembered `if auto`, so a later brief re-listing the symbol under the mandate saw no pending release."""
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)
+    _brief(briefs, "DMB-4", [_ranked("SPY", 0.4, 0.2)])
+    _run(briefs, logs)                                                   # no mandate: held + asked
+    _run(briefs, logs, approvals_fn=lambda: _ans("approve"))             # operator approves, still no mandate
+    assert [r["decision_id"] for r in _rm_rows(logs)] == ["DMB-4/T1#real_money"]
+    assert "DMB-4/T1#real_money" in (_state(logs).get("released") or {})
+    _brief(briefs, "DMB-5", [_ranked("SPY", 0.9, 0.9)])                  # a superseding brief re-lists the symbol; the mandate is now granted
+    st = _auto(briefs, logs)
+    assert [r["decision_id"] for r in _rm_rows(logs)] == ["DMB-4/T1#real_money"]          # NO second release
+    assert st["verdicts"]["not_released"] == 1
+    assert any(r["verdict"] == "not_released" and "one_position_per_symbol" in r["detail"] and "pending its entry" in r["detail"]
+               for r in _log(logs))
+
+
+def test_a_pending_release_missing_from_the_state_is_rebuilt_from_the_queue_rows(tmp_path):
+    """Self-healing: the queue file is the record. A real_money row still inside its entry window with no package holds its symbol even
+    when the intake state never recorded it (an approval made before this fix)."""
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)
+    _brief(briefs, "DMB-4", [_ranked("SPY", 0.4, 0.2)])
+    _run(briefs, logs)
+    _run(briefs, logs, approvals_fn=lambda: _ans("approve"))
+    stp = logs / "intake_macro_state.json"
+    s = json.loads(stp.read_text())
+    s.pop("released", None)                                              # the state lost / never had the memory
+    stp.write_text(json.dumps(s))
+    _brief(briefs, "DMB-5", [_ranked("SPY", 0.9, 0.9)])
+    st = _auto(briefs, logs)
+    assert [r["decision_id"] for r in _rm_rows(logs)] == ["DMB-4/T1#real_money"] and st["verdicts"]["not_released"] == 1
+    # a row whose window has passed (or that already has a package) frees the symbol
+    old = di.rows_pending_release(logs / "accepted_proposals.jsonl", NOW + timedelta(days=30))
+    assert old == {}
+    assert di.rows_pending_release(logs / "missing.jsonl", NOW) == {}
