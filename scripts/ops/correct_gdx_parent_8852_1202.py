@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# wiring: manual-only - a row-specific one-shot (DB-INV2-PNL-NULL-8901) run once by DESK-OPS over the ops-channel exec after the manager's OK; dry-run by default.
 """Declare the phantom +2.19 take-profit on alpaca_options_paper row 8852 UNMEASURED (row-specific, one-shot). Row DB-INV2-PNL-NULL-8901.
 
 Manager 12-03d approved this on 2026-12-03 (Tier 2, paper, data-backed), following the 2026-11-26 precedent for the SLV parent 8569

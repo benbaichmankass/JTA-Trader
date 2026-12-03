@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# wiring: manual-only - a row-specific one-shot (DB-INV2-PNL-NULL-8901) run once by DESK-OPS over the ops-channel exec after the manager's OK; dry-run by default.
 """Correct two alpaca_options_paper journal rows from 2026-12-02 from their VENUE fills (row-specific, one-shot). Row DB-INV2-PNL-NULL-8901.
 
 Same method the manager approved on 2026-11-26 for the SLV pair (operator popup verbatim: "Backfill the P&L (Recommended)", Manager 26a;
