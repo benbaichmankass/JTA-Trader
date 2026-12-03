@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Tier 2 (deploy script step). ALERT ONLY, no gate. Every ict-git-sync tick, `config_overlay check-loaded` compares the trader's own loaded accounts roster (runtime_status.json process.accounts_yaml.resolved) with main (HEAD) + overlay/config/accounts.yaml. Divergence on 2 consecutive checks fires ONE alert (ledger + Telegram, dedup per divergence); an overlay file that vanished since the last check fires one notice. Unreadable or stale status = unknown, never ok. MEASURED motive: 2026-12-03 19:50:06-20:04Z the trader held main's roster (tlt_pullback_1h on alpaca_live/alpaca_portfolio) for ~14 min, silently. Revert: git revert.",
+  "why": "Never again let the trader run a roster other than the configured one without anyone being told."
+}

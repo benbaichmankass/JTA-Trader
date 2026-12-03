@@ -646,6 +646,154 @@ def migrate_whole_file_overlays(overlay_dir: Path, repo_dir: Path, *, accounts_w
 # ----------------------------------------------------------------------------------------------------------------------
 # CLI:  python3 -m src.config.config_overlay apply|report|reduce ...
 # ----------------------------------------------------------------------------------------------------------------------
+
+# ----------------------------------------------------------------------------------------------------------------------
+# VM-OVERLAY-RESET-WINDOW (2026-12-03): ALERT when the roster the TRADING PROCESS holds diverges from main + overlay.
+#   MEASURED 2026-12-03: 19:50:06Z-20:04Z the trader held main's accounts.yaml roster (tlt_pullback_1h on alpaca_live and
+#   alpaca_portfolio, real money, after a 17:44Z overlay demotion) for ~14 min, and nothing said so; earlier the same day a
+#   checkout window put main's roster in the process for ~5 s every 15 min. This compares the process's own stamp
+#   (runtime_status.json -> process.accounts_yaml.resolved, written by src/units/accounts::_stamp_accounts) with
+#   main (HEAD) deep-merged with overlay/config/accounts.yaml, every ict-git-sync tick. A divergence seen on TWO consecutive
+#   checks (> 1 tick: the first can be the normal one-tick reload lag) raises ONE alert per divergence; an overlay file
+#   that existed at the last check and is gone now raises one too (removal may be on purpose: it is a notice, not a gate).
+#   READ-ONLY and alert-only: it never changes a file, a mode or an order (no new gate; Prime Directive: no halting).
+# ----------------------------------------------------------------------------------------------------------------------
+LOADED_CHECK_NAME = "config-overlay-loaded-check.json"
+ACCOUNTS_REL = "config/accounts.yaml"
+_STATUS_MAX_AGE_S = 900
+
+
+def _expected_rosters(merged: dict[str, Any]) -> dict[str, list[str] | None]:
+    """Per account, the routed strategies ``load_accounts`` would build from ``merged`` (``enabled: false`` accounts are
+    skipped there, so here too; a missing ``strategies`` key is ``None``, as in TradingAccount)."""
+    out: dict[str, list[str] | None] = {}
+    for name, cfg in ((merged or {}).get("accounts") or {}).items():
+        if not isinstance(cfg, dict) or cfg.get("enabled") is False:
+            continue
+        out[str(name)] = None if "strategies" not in cfg else [str(x) for x in (cfg.get("strategies") or [])]
+    return out
+
+
+def _parse_utc(ts: Any) -> float | None:
+    from datetime import datetime
+    try:
+        return datetime.fromisoformat(str(ts).replace("Z", "+00:00")).timestamp()
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def check_loaded_roster(overlay_dir: Path, repo_dir: Path, status_path: Path, state_path: Path, *,
+                        main_text_fn: Callable[[Path, str], str | None] | None = None,
+                        alert_fn: Callable[[str, str, str], None] | None = None,
+                        now: float | None = None) -> dict[str, Any]:
+    """Compare the trader's loaded accounts roster with main + overlay. Never raises. Returns
+    ``{"state": "ok"|"diverged"|"unknown", ...}``; ``unknown`` (we could not look) is never folded into ``ok``."""
+    import time as _time
+    now = _time.time() if now is None else now
+    main_text_fn = main_text_fn or _main_text
+    prev = _read_json(state_path)
+    res: dict[str, Any] = {"checked_at": _now(), "state": "unknown"}
+    # 1) overlay files that vanished since the last check (any file under overlay/config).
+    root = overlay_dir / "config"
+    files_now = sorted(p.relative_to(overlay_dir).as_posix() for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
+    gone = [f for f in (prev.get("overlay_files") or []) if f not in files_now]
+    res["overlay_files"] = files_now
+    if gone:
+        res["overlay_files_gone"] = gone
+        msg = (f"VM config overlay file(s) REMOVED since the last check: {', '.join(gone)}. main's values for those keys are "
+               f"now in effect (e.g. a demoted leg is back on its main roster). If this was not deliberate, restore from "
+               f"overlay-retired/ or the ops ledger's revert.")
+        logger.warning("[overlay] %s", msg)
+        try:
+            (alert_fn or _default_alert)("config_overlay_file_removed", ",".join(gone), msg)
+        except Exception:  # allow-silent: best-effort alert; the WARNING log + state file carry it
+            logger.exception("[overlay] removal alert failed")
+    try:
+        # 2) expected: main (HEAD) + overlay (main alone when there is no overlay or it is malformed: what apply leaves).
+        y = _yaml()
+        main_text = main_text_fn(repo_dir, ACCOUNTS_REL)
+        if main_text is None:
+            raise OverlayError(f"main has no {ACCOUNTS_REL}")
+        ov = overlay_dir / ACCOUNTS_REL
+        merged_text, basis = main_text, "main (no overlay)"
+        if ov.is_file():
+            try:
+                merged_text, _rep = merge_texts(main_text, ov.read_text(encoding="utf-8"), ACCOUNTS_REL)
+                basis = "main + overlay"
+            except OverlayError as exc:
+                basis = f"main (overlay malformed: {exc})"
+        expected = _expected_rosters(y.safe_load(merged_text))
+        res["expected_basis"] = basis
+        # 3) loaded: what the process stamped.
+        try:
+            status = json.loads(status_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            res["why"] = f"{status_path} unreadable ({type(exc).__name__}: {exc}): could not look at the process"
+            return _save_loaded_check(state_path, prev, res, None)
+        blk = ((status or {}).get("process") or {}).get("accounts_yaml") or {}
+        if blk.get("held_state") != "loaded" or not isinstance(blk.get("resolved"), dict):
+            res["why"] = "the process has not published an accounts stamp (not ticked since boot, or an older build)"
+            return _save_loaded_check(state_path, prev, res, None)
+        snap = _parse_utc(((status or {}).get("process") or {}).get("snapshot_utc"))
+        if snap is None or now - snap > _STATUS_MAX_AGE_S:
+            res["why"] = f"the process snapshot is stale or undated ({(status.get('process') or {}).get('snapshot_utc')})"
+            return _save_loaded_check(state_path, prev, res, None)
+        loaded = {k: (None if (v or {}).get("strategies") is None else list(v["strategies"])) for k, v in blk["resolved"].items()}
+        res["loaded_at_utc"] = blk.get("loaded_at_utc")
+        diff = {a: {"expected": expected.get(a, "absent"), "loaded": loaded.get(a, "absent")}
+                for a in sorted(set(expected) | set(loaded)) if expected.get(a, "absent") != loaded.get(a, "absent")}
+        if not diff:
+            res["state"] = "ok"
+            if prev.get("alerted_fp"):
+                logger.info("[overlay] loaded roster matches main + overlay again (divergence cleared)")
+            return _save_loaded_check(state_path, prev, res, None)
+        res["state"] = "diverged"
+        res["diff"] = diff
+        fp = hashlib.sha256(json.dumps(diff, sort_keys=True).encode()).hexdigest()[:16]
+        streak = (int(prev.get("streak") or 0) + 1) if prev.get("fp") == fp else 1
+        res["streak"] = streak
+        logger.warning("[overlay] loaded accounts roster DIVERGES from %s (check %d): %s", basis, streak, _capped(diff, 600))
+        alerted = prev.get("alerted_fp")
+        if streak >= 2 and alerted != fp:
+            parts = "; ".join(f"{a}: loaded {d['loaded']} expected {d['expected']}" for a, d in list(diff.items())[:6])
+            msg = (f"TRADER ROSTER DIVERGES from {basis} on 2 consecutive git-sync checks (since "
+                   f"{prev.get('since') or res['checked_at']}): {parts}. The running trader is not trading the configured "
+                   f"roster; check overlay/config/accounts.yaml, config-overlay-report.json and /api/bot/runtime-config.")
+            try:
+                (alert_fn or _default_alert)("config_overlay_roster_diverged", ACCOUNTS_REL, msg)
+                alerted = fp
+            except Exception:  # allow-silent: best-effort; the WARNING log + state file carry it, retried next check
+                logger.exception("[overlay] divergence alert failed")
+        res["alerted"] = alerted == fp
+        return _save_loaded_check(state_path, prev, res, {"fp": fp, "streak": streak, "alerted_fp": alerted,
+                                                          "since": prev.get("since") if prev.get("fp") == fp else res["checked_at"]})
+    except Exception as exc:  # the check must never fail a deploy tick
+        logger.exception("[overlay] loaded-roster check failed")
+        res["why"] = f"{type(exc).__name__}: {exc}"
+        return _save_loaded_check(state_path, prev, res, None)
+
+
+def _capped(obj: Any, max_len: int) -> str:
+    """Valid JSON within ``max_len`` (a char-slice of json.dumps cuts mid-token: json-notes-cap-guard)."""
+    from src.utils.json_notes import dump_capped
+    return dump_capped(json.loads(json.dumps(obj, default=str)), max_len)
+
+
+def _save_loaded_check(state_path: Path, prev: dict[str, Any], res: dict[str, Any], div: dict[str, Any] | None) -> dict[str, Any]:
+    state = {"schema": "config-overlay-loaded-check/v1", **res}
+    if div is not None:
+        state.update(div)
+    elif res["state"] == "unknown":
+        # we could not look: keep the running divergence streak as it was (neither confirmed nor cleared)
+        state.update({k: prev[k] for k in ("fp", "streak", "alerted_fp", "since") if k in prev})
+    state.setdefault("overlay_files", prev.get("overlay_files") or [])
+    try:
+        _atomic_write(state_path, json.dumps(state, indent=1, sort_keys=True, default=str))
+    except Exception as exc:  # noqa: BLE001
+        logger.error("[overlay] could not write %s: %s", state_path, exc)
+    return state
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(prog="config_overlay")
@@ -676,6 +824,11 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--whole", required=True, help="the whole-file overlay (or ACCOUNTS_YAML_PATH) file to reduce")
     d.add_argument("--repo-dir", required=True)
     d.add_argument("--out", help="write here instead of stdout")
+    ck = sub.add_parser("check-loaded", help="every tick: alert when the trader's loaded accounts roster != main + overlay (alert only)")
+    ck.add_argument("--overlay-dir", required=True)
+    ck.add_argument("--repo-dir", required=True)
+    ck.add_argument("--status", help="default: runtime_logs_dir()/runtime_status.json (the writer's own path)")
+    ck.add_argument("--state", help="default: <overlay-dir>/../" + LOADED_CHECK_NAME)
     m = sub.add_parser("migrate", help="migration: reduce every whole-file overlay to its field-level form (dry-run unless --apply)")
     m.add_argument("--overlay-dir", required=True)
     m.add_argument("--repo-dir", required=True)
@@ -704,6 +857,17 @@ def main(argv: list[str] | None = None) -> int:
                 rep = apply_overlay_dir(Path(args.overlay_dir), shadow, main_text_fn=lambda _r, rel: _main_text(Path(args.repo_dir), rel),
                                         alert_fn=lambda *_a: None, report_path=Path(td) / REPORT_NAME)
             print(json.dumps(rep, indent=1, sort_keys=True, default=str))
+        elif args.cmd == "check-loaded":
+            ov = Path(args.overlay_dir)
+            if args.status:
+                status_path = Path(args.status)
+            else:
+                from src.utils.paths import runtime_logs_dir
+                status_path = runtime_logs_dir() / "runtime_status.json"
+            st = check_loaded_roster(ov, Path(args.repo_dir), status_path,
+                                     Path(args.state) if args.state else ov.parent / LOADED_CHECK_NAME)
+            print(_capped({k: st.get(k) for k in ("state", "streak", "alerted", "expected_basis", "why", "overlay_files_gone", "diff")
+                           if st.get(k) is not None}, 1500))
         elif args.cmd == "migrate":
             print(json.dumps(migrate_whole_file_overlays(
                 Path(args.overlay_dir), Path(args.repo_dir),
@@ -722,7 +886,7 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.write(text)
     except Exception:  # the CLI must never fail a deploy tick; apply already contains its own faults
         logger.exception("config_overlay %s failed", args.cmd)
-        return 0 if args.cmd in ("apply", "prepare", "protect", "release") else 1
+        return 0 if args.cmd in ("apply", "prepare", "protect", "release", "check-loaded") else 1
     return 0
 
 
