@@ -50,6 +50,8 @@ REACH_FLOOR = 0.10
 # that touches the position can confirm, revise or exit it (src/runtime/desk_handoff.py).
 HANDOFF_DRAFT_KEYS = {"invalidation_px", "exit_plan"}
 DESK_LEG = "claude_desk"
+TIMEFRAMES = {"5m", "15m", "30m", "1h", "2h", "4h", "1d"}
+ETF_CLASSES = {"us_equity"}  # market_hours.asset_class_for_symbol: SPY/QQQ/... trade as us_equity
 # Mechanics probe (operator 2026-10-27 popup "Mechanics probe (Recommended)", DESK-18E): at most PROBE_MAX labelled demo trades,
 # no EV claim, excluded from every edge statistic via training.exclusion_reasons. A probe row is basis `mechanics` on a live
 # entry_generation propose_entry; scripts/ci/check_desk_records.py and desk intake import these.
@@ -147,11 +149,27 @@ def _size_keys(v, path="") -> list[str]:
 
 # ----------------------------------------------------------------------------- packet lookups
 
-def history_row(packet: dict, symbol: str, side: str, horizon: int) -> dict | None:
+def history_row(packet: dict, symbol: str, side: str, horizon: int, timeframe: str | None = None) -> dict | None:
+    """The base-rate row for (symbol, timeframe, side, horizon_bars). `timeframe` defaults to the universe row's
+    (DESK-MULTI-TIMEFRAME-ROWS: the packet also carries 4h / 1d rows, so a horizon alone no longer names a row)."""
+    if timeframe is None:
+        timeframe = next((u.get("timeframe") for u in packet.get("universe") or [] if u.get("symbol") == symbol), None)
     for h in (packet.get("history") or {}).get("rows") or []:
-        if h.get("symbol") == symbol and h.get("side") == side and h.get("horizon_bars") == horizon:
+        if (h.get("symbol") == symbol and h.get("side") == side and h.get("horizon_bars") == horizon
+                and (timeframe is None or h.get("timeframe") == timeframe)):
             return h
     return None
+
+
+def sessions_to_max_hold_min(cutoff: datetime, sessions: int) -> int:
+    """An ETF time stop counted in SESSIONS (weekdays; exchange holidays are not modelled) -> the wall-clock
+    `max_hold_min` the claude_desk leg enforces: minutes from the cutoff to the same clock time `sessions` weekdays on."""
+    d, left = cutoff, int(sessions)
+    while left > 0:
+        d += timedelta(days=1)
+        if d.weekday() < 5:
+            left -= 1
+    return int((d - cutoff).total_seconds() // 60)
 
 
 def novelty_for(packet: dict, symbol: str, side: str) -> str:
@@ -300,9 +318,11 @@ def compile_row(draft: dict, pointer: dict, packet: dict, schema: dict, *, now: 
         if not isinstance(d, dict):
             raise Refused(["propose_entry needs a `proposal` object"])
         keys = {"symbol", "side", "horizon_bars", "entry", "stop", "tp", "expected_r_net", "thesis"} | HANDOFF_DRAFT_KEYS
-        if set(d) - {"max_hold_min"} != keys:
-            raise Refused([f"proposal keys must be exactly {sorted(keys)} plus optional max_hold_min (venue_class, "
-                           f"timeframe, novelty, onboarding and the forecast are derived); got {sorted(d)}"])
+        optional = {"max_hold_min", "timeframe", "max_hold_sessions"}
+        if set(d) - optional != keys:
+            raise Refused([f"proposal keys must be exactly {sorted(keys)} plus optional {sorted(optional)} (venue_class, "
+                           f"novelty, onboarding and the forecast are derived; timeframe defaults to the universe row's); "
+                           f"got {sorted(d)}"])
         u = universe.get(d["symbol"])
         if u is None:
             raise Refused([f"proposal symbol {d['symbol']} is not in the scan packet's universe"])
@@ -310,22 +330,36 @@ def compile_row(draft: dict, pointer: dict, packet: dict, schema: dict, *, now: 
         if mkt.get("open") is False:
             raise Refused([f"{d['symbol']}'s market ({mkt.get('asset_class')}) is CLOSED at the packet's cutoff: a desk "
                            "entry is a market order, so propose an open market or record no_trade"])
-        proposal = {"symbol": d["symbol"], "venue_class": u["venue_class"], "side": d["side"], "timeframe": u["timeframe"],
+        tf = d.get("timeframe", u["timeframe"])
+        if tf not in TIMEFRAMES:
+            raise Refused([f"proposal timeframe {tf!r} is not one of {sorted(TIMEFRAMES)}"])
+        if "max_hold_sessions" in d:
+            ms = d["max_hold_sessions"]
+            if "max_hold_min" in d:
+                raise Refused(["set max_hold_min OR max_hold_sessions, not both"])
+            if (mkt.get("asset_class") or "").lower() not in ETF_CLASSES:
+                raise Refused(["max_hold_sessions is the ETF time stop; a crypto / futures proposal uses max_hold_min"])
+            if not isinstance(ms, int) or isinstance(ms, bool) or ms < 1:
+                raise Refused([f"max_hold_sessions is a whole number of sessions >= 1 (got {ms!r})"])
+        proposal = {"symbol": d["symbol"], "venue_class": u["venue_class"], "side": d["side"], "timeframe": tf,
                     "horizon_bars": d["horizon_bars"], "entry": d["entry"], "stop": d["stop"], "tp": d["tp"],
                     "expected_r_net": d["expected_r_net"], "thesis": d["thesis"],
                     "novelty": novelty_for(packet, d["symbol"], d["side"]),
                     "onboarding": "onboarded" if u["tier"] == "full" else "pending"}
         if "max_hold_min" in d:
             proposal["max_hold_min"] = d["max_hold_min"]
+        if "max_hold_sessions" in d:
+            proposal["max_hold_sessions"] = d["max_hold_sessions"]
+            proposal["max_hold_min"] = sessions_to_max_hold_min(_ts(meta["info_cutoff_at"]), d["max_hold_sessions"])
         # (a) the hand-off record: compiled, so the forecast cannot disagree with the bracket it describes.
         proposal["forecast"] = {"thesis": d["thesis"], "direction": "with_trade", "target_px": (d["tp"] or {}).get("level"),
                                 "p_target": (d["tp"] or {}).get("p_hit"), "invalidation_px": d["invalidation_px"],
-                                "horizon_bars": d["horizon_bars"], "timeframe": u["timeframe"],
-                                "evidence": [f"proposal {d['symbol']} {d['side']} on the {u['timeframe']} scan {pid}"]}
+                                "horizon_bars": d["horizon_bars"], "timeframe": tf,
+                                "evidence": [f"proposal {d['symbol']} {d['side']} on the {tf} rows of scan {pid}"]}
         proposal["exit_plan"] = d["exit_plan"]  # both checked by proposal_problems -> handoff_record_problems
 
-    def priced(symbol, side, horizon, level, chosen):
-        h = history_row(packet, symbol, side, horizon) if isinstance(horizon, int) else None
+    def priced(symbol, side, horizon, level, chosen, timeframe=None):
+        h = history_row(packet, symbol, side, horizon, timeframe) if isinstance(horizon, int) else None
         if h is None:
             if proposal and chosen and (universe.get(symbol) or {}).get("tier") == "full":
                 problems.append(f"no history row for {symbol} {side} horizon_bars={horizon}: price the proposal "
@@ -337,13 +371,14 @@ def compile_row(draft: dict, pointer: dict, packet: dict, schema: dict, *, now: 
 
     alts = []
     if proposal:
-        alts.append(priced(proposal["symbol"], proposal["side"], proposal["horizon_bars"], proposal["entry"]["level"], True))
+        alts.append(priced(proposal["symbol"], proposal["side"], proposal["horizon_bars"], proposal["entry"]["level"], True,
+                           proposal["timeframe"]))
     for w in (draft.get("weighed") or [])[:3]:
-        if not isinstance(w, dict) or set(w) - {"symbol", "side", "horizon_bars", "level"}:
-            raise Refused(["each `weighed` item is {symbol, side, horizon_bars, level?} -- statistics are read from the packet"])
+        if not isinstance(w, dict) or set(w) - {"symbol", "side", "horizon_bars", "level", "timeframe"}:
+            raise Refused(["each `weighed` item is {symbol, side, horizon_bars, level?, timeframe?} -- statistics are read from the packet"])
         if proposal and (w.get("symbol"), w.get("side")) == (proposal["symbol"], proposal["side"]):
             continue
-        alts.append(priced(w.get("symbol"), w.get("side"), w.get("horizon_bars"), w.get("level"), False))
+        alts.append(priced(w.get("symbol"), w.get("side"), w.get("horizon_bars"), w.get("level"), False, w.get("timeframe")))
     weighed_n = next((a["n"] for a in alts if a["source"] == "base_rate"), None)
     flat_chosen = action == "no_trade"
     nt = {"action": "no_trade", "chosen": flat_chosen, "symbol": None, "side": None, "level": None}
