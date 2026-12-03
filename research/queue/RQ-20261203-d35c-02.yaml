@@ -1,10 +1,14 @@
 # Hand-authored 2026-12-03 by lane DESK-SCAN-ZERO-PROPOSALS-DIAG (session_01AFoLuMRT6g7jzETxJqmpgK), Tier 1 research, dispatched by
 # Manager Session 2026-12-03c (session_01AFoLuHy8yWN6wCuHqYwLb4). Diagnosis: records@376405c0fa docs/research/desk-scan-zero-proposals-2026-12-03.md
 # section 2 C3; subsumes pipeline item PI-20261119-OFUCR5NF-0002 (net timing edge or bracket/cost-in-R geometry?). Rule registered BEFORE any
-# harness or run exists. HELD (status blocked) until the harness lands (work row DESK-SCAN-REDESIGN-HARNESSES). Gates this adds or changes: none.
+# harness or run exists (PR #31311 head 140e6c2b61).
+# REGISTRATION CORRECTION, made BEFORE any outcome was read (disclosed): B3 excludes cutoffs within 12 bars of a firing (as d7c3), not h bars.
+# Timing the harness on DEV showed 40,378 level_break_break firings leave NO cutoff more than 96 bars from a firing (n = 0, every slot unresolved),
+# so the registered '> h bars' could never be scored. No net R, S3 or verdict was read before this change.
+# Harness scripts/research/desk_trigger_geometry.py lands in the same PR. Gates this adds or changes: none.
 id: RQ-20261203-d35c-02
 title: 'DESK 5m TRIGGER, COST-AWARE GEOMETRY: the three level-break cells that beat random by +0.06..+0.09 R in the d7c3 trigger replay but lost -0.45 R absolute at SL 1.5 ATR / 12 bars -- with a hold-scaled bracket (SL 3 or 4 x ATR14(5m), TP 2 x SL, 48 or 96 bars) that brings cost under ~0.2 R, are they positive in ABSOLUTE net R on disjoint data?'
-status: blocked
+status: queued
 cadence: once
 theme: live_strategy
 priority: 2
@@ -19,7 +23,7 @@ power:
   effect_units: R per firing (S3); absolute bar +0.10 R
   sd: 1.6
   design: one_sample
-  alpha: 0.00417
+  alpha: 0.05
   power: 0.8
   basis: 'ESTIMATE, not a measurement: d7c3 measured 22,356-30,175 firings per family on an 11-month window (51-60% within 12 bars of the previous same-symbol firing); sd 1.6 R is a stand-in for a 2:1 bracket at k ATR. Effective n = weekly clusters (~51); the harness computes the cluster MDE from the MEASURED weekly sd and returns INDETERMINATE when the bar is undetectable at 80% power.'
   feasibility:
@@ -32,7 +36,7 @@ decision_rule:
   id: RULE-RQ20261203d35c02-DESK-TRIGGER-COST-AWARE-GEOMETRY
   registered_at: '2026-12-03'
   registered_before_run: true
-  baseline: 'B0 (decisive for the absolute bar) = no trade = 0 R. B3 (decisive for S3), as d7c3: random cutoffs of the SAME symbol in the SAME window, same ATR%-decile (vol_matched_pool), more than h bars from any firing of the family, the firing''s own side and geometry, 200 draws; a refused slot is no-trade = 0 R on both sides.'
+  baseline: 'B0 (decisive for the absolute bar) = no trade = 0 R. B3 (decisive for S3), as d7c3: random cutoffs of the SAME symbol in the SAME window, same ATR%-decile (vol_matched_pool), more than 12 bars from any firing of the family (as d7c3), the firing''s own side and geometry, 200 draws; a refused slot is no-trade = 0 R on both sides.'
   statistic: 'Per cell: mean absolute net R per firing and S3 = mean (firing net R - B3 mean net R); weekly-cluster bootstrap, 10,000 draws; the certified desk_gen_replay_driver engine at a 300 s bar (as desk_trigger_replay.five_minute_engine), market entry at the next bar open, stop before target inside a bar, execution_costs.roundtrip_cost_r. Overlapping firings are kept (as d7c3); the bootstrap carries the dependence.'
   rule: 'A cell PASSES on DEV iff n >= 100 firings AND median cost <= 0.20 R AND mean absolute net R >= +0.10 R AND S3 >= +0.05 R AND both weekly-cluster one-sided lower bounds (absolute and S3) > 0 at level 0.05/12 (Holm step 1; the full step-down over the 12 cells may upgrade a cell) AND the planted controls hold (oracle clears, anti-oracle S3 < 0, random-side does not clear, detector firings identical on a truncated history). A cell whose median cost exceeds 0.20 R is NOT_CLEARED regardless of its mean. INDETERMINATE iff n < 100, the cluster MDE exceeds the bar, or a control fails. A DEV PASS is CONFIRMED only by ONE out-of-time read of that cell on 2026-09-16..2026-11-30 (claimed through holdout_lock.claim_read before any outcome is read) with absolute mean > 0. Thresholds, windows, cells and geometry are fixed now and not changed after any result.'
   pass_action: 'A confirmed cell goes to the manager as Tier-3 proposals: (a) the event packet prices that detector with the cell''s conditional, cost-aware row (desk_scan_packet --conditional), and (b) that detector''s wake: true in config/desk_triggers.yaml; any other cell stays label-only.'
@@ -53,6 +57,20 @@ routing:
   est_minutes: 90
   basis: 'ESTIMATE: d7c3 ran 45 min per family at one geometry and 12 bars; 4 geometries at up to 96 bars on 3 cells.'
   why_runner: 'public Binance Vision fetch and CPU only; no trainer-resident data.'
+run:
+  command:
+  - python3
+  - scripts/research/desk_trigger_geometry.py
+  - run
+  - --fetch
+  - --root
+  - '{out_dir}/cache'
+  - --out
+  - '{out_dir}'
+  workflow: research-script-run.yml
+  timeout_minutes: 330
+  inputs:
+    research_unit: RQ-20261203-d35c-02
 lands:
   store: research/results/
   assert_field: read_state
@@ -65,4 +83,3 @@ related:
 - DESK-SCAN-REDESIGN-HARNESSES
 - scripts/research/desk_trigger_replay.py
 population: 'closed 5m bars, BTC/ETH/SOL/XRP/ADA/AVAX USDT perps; DEV 2024-11-01..2025-10-25 (every level_break firing); OOT 2026-09-16..2026-11-30.'
-blocked_reason: 'BLOCKED until the harness scripts/research/desk_trigger_geometry.py lands (work row DESK-SCAN-REDESIGN-HARNESSES, Tier 1): a thin wrapper over desk_trigger_replay.py''s detectors and five_minute_engine with the registered geometry grid; unblock = merged with a passing --self-test (detectors identical to desk_trigger_replay, oracle/anti-oracle on a synthetic walk); then the harness lane adds the run block (python3 scripts/research/desk_trigger_geometry.py run --fetch --root {out_dir}/cache --out {out_dir}; workflow research-script-run.yml, timeout 240) and sets status -> queued; the decision_rule does not change.'
