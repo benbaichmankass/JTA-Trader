@@ -1,0 +1,7 @@
+{
+  "tier": 3,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Live order-path change: adds the harness-equal cooldown_bars entry gate to the htf_pullback family (src/units/strategies/htf_pullback_trend_2h.py + src/runtime/strategy_signal_builders.py). ada_pullback_2h trades bybit_2 real money. Data-backed Tier-3 (operator D4 2026-12-02 'Apply after cost check'; evidence RQ-20261124-bd30-04 xrp n=132 net R 32.29 vs 16.85, RQ-20261128-bd30-06 ada n=154 net R 11.27 vs -11.36, both net of the venue-aware cost stack). Held for the manager's merge, batched into one trader restart. Inert until cooldown_bars is set in config on the VM: absent/0 is byte-identical and never reads the journal.",
+  "why": "STRAT-COOLDOWN16-LIVE-IMPL: code + tests only, no config change in this PR; order path, so the manager merges"
+}
