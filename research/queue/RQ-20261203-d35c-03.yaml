@@ -1,0 +1,80 @@
+# Hand-authored 2026-12-03 by lane DESK-SCAN-ZERO-PROPOSALS-DIAG (session_01AFoLuMRT6g7jzETxJqmpgK), Tier 1 research, on Manager Session 2026-12-03c's
+# instruction (session_01AFoLuHy8yWN6wCuHqYwLb4, ~19:56Z: "Author d35c-03 NOW ... the test that settles the scan-desk design"). Rule first written in
+# docs/research/desk-macro-vs-scan-2026-12-03/comparison.md section 5 (records@9fc5b28fc7) BEFORE any harness or run. Gates this adds or changes: none.
+id: RQ-20261203-d35c-03
+title: 'DESK MACRO PRIOR WALK-FORWARD: does the macro desk''s shrunk, state-conditioned geometry prior (desk_macro_analysis.geometry_prior, the ARM A pricing of 2026-12-03) pick daily-bar trades that pay net of cost when it only sees bars before each cutoff?'
+status: queued
+cadence: once
+theme: live_strategy
+priority: 1
+roadmap:
+- L-DESK
+kind: experiment
+question: 'At weekly cutoffs (Mondays 00:00 UTC) in DEV 2021-07-01..2026-09-15, on the last <= 1000 daily bars CLOSED before the cutoff of the 6 crypto perps (Binance Vision) and SPY QQQ IWM GLD SLV GDX TLT XLU XLV USO EWA SMH (yfinance, unadjusted OHLC), compute for long and short the live tool''s geometry prior (market entry, good_till 3, stop 1.5 x ATR14, TP 2.0 x ATR14, horizon 5 or 10 daily bars; state = desk_macro_packet.bar_stats; conditional sample when n >= 30 else all-sample; shrunk by n/(n+30)) minus ARM A''s cost (fee + slippage bps x close / risk, plus perp funding per 8 h over half the horizon). Take the side with the larger shrunk-minus-cost when > 0 and score the same geometry forward from the cutoff with the prior''s own simulation, net of the same cost. Does the mean realised net R clear +0.10 R with a Holm-adjusted cutoff-cluster lower bound > 0, and does an out-of-time read confirm it?'
+why_this_matters: 'The 2026-12-03 macro-vs-scan comparison recommends merging the scan desk''s pipeline with ARM A''s evidence (daily/4h holds of hours to days, state-conditioned geometry priors net of cost; operator 2026-12-03 ~19:05Z: "It should be doing more trades, even if they''re like several hours or even several days"). ARM A''s +EV figures are in-sample rankings: the same 1000 daily bars pick and price each trade. PASS -> the merged desk''s packet carries this prior as admissible evidence (Tier-3 proposal to the manager). FAIL -> ARM A''s E[R] stays a ranking only; the desk needs other conditional evidence (ML, d35c-02) before claiming edge, and real-money release on the macro rule should be re-weighed.'
+power:
+  expected_n: 3000
+  min_detectable_effect: 0.10
+  effect_units: R per decision
+  sd: 1.3
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE, not a measurement: a 1.5/2.0 ATR bracket over 5-10 days returns -1 to +1.33 R plus horizon exits (sd about 1.1-1.3 R); 18 symbols x ~270 weekly cutoffs x the share of +EV priors (unknown, stand-in 0.6) gives n ~ 3000 per horizon. Effective n is the cutoff-cluster count (~270); the harness reports the measured se.'
+  feasibility:
+    source: none
+    accrual_basis: 'Replays public Binance Vision and yfinance daily history; nothing accrues.'
+evidence_class:
+  holdout: out_of_time
+  claim: edge
+decision_rule:
+  id: RULE-RQ20261203d35c03-DESK-MACRO-PRIOR-WALKFORWARD
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  baseline: 'B0 (decisive) = no trade = 0 R (the desk''s alternative). Control: a seeded random side at the same decisions and geometry, net of the same cost.'
+  statistic: 'Per cell (h5, h10): mean realised net R over decisions; bootstrap over cutoffs (all symbols at a cutoff together), 10,000 draws; one-sided p = share of bootstrap means <= 0.'
+  rule: 'PASS per cell iff n >= 100 non-overlapping decisions (same symbol at least h bars apart) AND mean >= +0.10 R AND p <= the Holm level over the 2 cells (0.025 then 0.05) AND the controls hold: (i) the OLS slope of realised net R on the predicted (shrunk - cost) is > 0; (ii) the random side does not clear (mean >= +0.10 R with p <= 0.05); (iii) the prior is identical on a history truncated at the cutoff (no lookahead). INDETERMINATE iff n < 100, fewer than half the universe loads, or a control fails. A DEV PASS is CONFIRMED only by ONE out-of-time read on cutoffs 2026-09-16..2026-11-25 (holdout_lock.claim_read before any outcome; cutoffs without a complete forward path dropped and counted) with mean > 0. Thresholds, geometry, windows and universe are fixed now and not changed after any result.'
+  pass_action: 'Tier-3 proposal to the manager: the merged desk packet carries this prior (per symbol x side x horizon, with its n and sample) as admissible evidence for daily-bar holds; the brief''s live lane may price a hold of 5 or 10 days on it.'
+  fail_action: 'ARM A''s E[R] is recorded as a ranking, not evidence; the merged desk does not price real-money holds on it; recorded on rows DESK-MULTI-TIMEFRAME-ROWS and DESK-SCAN-ZERO-PROPOSALS-DIAG. No re-run in this configuration.'
+  what_it_does_not_do: 'Changes no live leg, packet, brief or config; places no order; adds no gate. Not a promotion case. Uses one fixed geometry (ARM A''s typical 1.5/2.0 ATR); per-trade geometries and the +/-0.15 R judgement overlay are not tested. ETF closes are unadjusted (distributions excluded: understates long carry on bond and equity ETFs, flatters shorts; stated).'
+  min_n: 100 non-overlapping decisions per cell on DEV
+compute: cpu_light
+value:
+  usd_at_stake_per_month: 500
+  confidence: 0.2
+  bucket: ai_trader
+  basis: 'planning stand-in, not a measurement: this decides whether the merged desk can trade multi-day holds on real money; prior P(confirmed pass) about 20%.'
+practice_precedent: 'docs/research/desk-macro-vs-scan-2026-12-03/comparison.md (records, the merge decision this settles) and docs/research/desk-18c-edge-optimization-2026-10-27.md (cutoff replay, cluster bootstrap); same design as scripts/research/desk_drift_persistence.py.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 1.5
+  est_minutes: 30
+  basis: 'ESTIMATE: 18 symbols x ~270 cutoffs x 2 horizons x 2 sides of the pure-Python geometry_prior over <= 1000 bars; the crypto daily fetch dominates.'
+  why_runner: 'public Binance Vision and yfinance fetch; CPU only.'
+run:
+  command:
+  - python3
+  - scripts/research/desk_macro_prior_walkforward.py
+  - run
+  - --fetch
+  - --root
+  - '{out_dir}/cache'
+  - --out
+  - '{out_dir}'
+  workflow: research-script-run.yml
+  timeout_minutes: 150
+  inputs:
+    research_unit: RQ-20261203-d35c-03
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261203-d35c-01
+- RQ-20261203-d35c-02
+- DESK-SCAN-ZERO-PROPOSALS-DIAG
+- DESK-MULTI-TIMEFRAME-ROWS
+- scripts/ops/desk_macro_analysis.py
+population: 'daily bars; 6 USDT perps + 12 ETFs; weekly cutoffs DEV 2021-07-01..2026-09-15; OOT 2026-09-16..2026-11-25.'
+last_dispatched_at: '2026-12-03T22:09:16+00:00'

@@ -75,6 +75,7 @@ from src.web.api.routers import work_topics as work_topics_router
 from src.web.api.routers import work_items as work_items_router
 from src.web.api.routers import live_review_direct as live_review_direct_router
 from src.web.api.routers import dd_switch as dd_switch_router
+from src.web.api.routers import desk_decisions as desk_decisions_router
 from src.web.api.routers import gates as gates_router
 from src.web.api.routers import work_plans as work_plans_router
 from src.web.api.routers import work_pipeline_map as work_pipeline_map_router
@@ -202,6 +203,7 @@ app.include_router(work_topics_router.router)
 app.include_router(work_items_router.router)
 app.include_router(live_review_direct_router.router)
 app.include_router(dd_switch_router.router)
+app.include_router(desk_decisions_router.router)
 app.include_router(gates_router.router)  # GATE-REGISTRY: GETs + operator-session POST /decision
 app.include_router(work_plans_router.router)  # UI-WQ-PLANS-ROUTES: GET /api/bot/ml/plan + operator-session POST /work/plan-edits
 app.include_router(work_pipeline_map_router.router)  # PIPELINE-MAP: GET /api/bot/work/pipeline-map (Work tab)

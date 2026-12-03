@@ -72,6 +72,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "ci"))
 
 import check_desk_records as cdr  # noqa: E402
 
+from src.runtime import desk_decisions_feed as dfeed  # noqa: E402
 from src.runtime import live_review_intent as lri  # noqa: E402
 from src.runtime import live_review_rows as rows_lib  # noqa: E402
 from src.units.strategies import claude_desk as cd_leg  # noqa: E402
@@ -474,6 +475,7 @@ def run_pass(ref: str, *, apply: bool = True, git: Git = _git,
         pending.pop(did, None)
         seen.add(did)
         _append(log_path, rec)
+        dfeed.append_feed(dfeed.feed_row(row, packet, verdict=rec.get("verdict"), detail=rec.get("detail"), seen_at=first.isoformat()))
     if apply:
         state.update(seen=sorted(seen), intents=sorted(intents), pending=pending)
         _write_json(state_path, state)
@@ -1157,6 +1159,7 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
         counts[rec["verdict"]] = counts.get(rec["verdict"], 0) + 1
         if apply:
             _append(log_path, rec)
+            dfeed.append_feed(dfeed.macro_feed_row(b, trade, i, decision_id=did, verdict=rec["verdict"], detail=detail, seen_at=seen_at.isoformat()))
             seen.add(did)
             # MACRO-REAL-MONEY-ROUTE: every new trade with both brackets is ALSO held for the operator's real-money answer.
             rm_sym = str((trade.get("proposal") or {}).get("symbol") or "")
@@ -1176,6 +1179,10 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                                               f"{held_now[did]['expires_at']})") if auto else
                                    f"real money needs the operator's per-trade approval (expires {held_now[did]['expires_at']})"})
                 counts[hv] = counts.get(hv, 0) + 1
+    if apply:       # DESK-DECISIONS-CONSOLE-DIGEST: a head brief that proposed NO trade is a decision too (once per brief on the feed)
+        for b in briefs:
+            if not (b.get("trades") or []):
+                dfeed.append_feed(dfeed.macro_no_trade_row(b, seen_at=seen_at.isoformat()))
     approvals = approvals_fn()
     packages = packages_fn()
     reiss = run_reissues(briefs, state, now=seen_at, apply=apply, log_path=log_path, packages=packages,
