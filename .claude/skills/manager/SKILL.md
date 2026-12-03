@@ -206,6 +206,24 @@ reviewer dispatch prompt ends: "end your report with a `PACKET DEFECTS:` line (R
 and `SHORT-HOLD-BRIEF.md`.
 **`phone_executor_anomaly` alert** (a phone executor expectation failed; `alert-watch` comment): dispatch a Sonnet diagnose-and-fix lane pointed at [`docs/runbooks/phone-executor-anomaly.md`](../../../docs/runbooks/phone-executor-anomaly.md) and the capture on `/api/bot/prop/status` (`phone_anomalies`); the lane diagnoses first, the cause is not assumed.
 
+## Reaching the desktop broker (am:DESKTOP): the inbox branch, never a trust grant (operator, 2026-12-03, binding) — gates this adds or changes: none
+
+Operator, 2026-12-03 ~12:58Z, verbatim: *"you should have a message board to send information to the broker, which is the sanctioned
+path for you to give instructions."* And ~13:00Z: *"Make sure that's in the manager instructions so that we don't keep on, like, where it
+says not to request the trust grant, which you shouldn't because it creates other problems. It should also tell you to use the inbox
+instead."*
+- **Never call `confirm_repository_trust`** to reach the desktop broker, or for any other reason, unless the operator asks for it in their
+  own words. The grant costs the session auto mode (handoff 2026-11-30-30d: `create_session(permission_mode=auto)` was then refused), and
+  that creates other problems. `send_message` / `SendMessage` into the broker's session is refused (`elevated_session_untrusted_device`
+  / HTTP 401). Do not retry it, and do not reword it.
+- **The downlink is the inbox:** append `## T<next id> (<UTC time>, Manager Session <id>): <title>` to `inbox.md` on branch
+  `desktop-broker/inbox` (written only by the manager; a non-forced push; rebase and retry on a rejected push). The task text is
+  self-contained, names the manager's session id, scopes any account it touches (paper vs live by account id), and ends with the next id.
+  The broker reads every id not in its done list and reports back by id.
+- **The uplink works:** the broker messages the manager directly. Its session id and the next T id are carried in every handoff doc.
+- **At every rotation,** post an inbox task naming the new manager's session id, so the broker does not report to a stood-down session.
+- Row `DESKTOP-AM-BROKER` (and `LAPTOP-SESSION-DIRECT-CHANNEL`) hold the history.
+
 ## Start of session
 
 0. **Run § "The operating loop"** after the steps below, and at every check-in after that.
