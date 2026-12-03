@@ -15,7 +15,7 @@ keys are preserved unchanged — live pipeline consumers are unaffected.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Tuple
 
 import pandas as pd
 
@@ -297,6 +297,47 @@ def _side_filter_reason(side_filter: str) -> str:
         "short_suppressed_long_only" if side_filter == "long"
         else "long_suppressed_short_only"
     )
+
+
+def _pullback_cooldown_skip(name: str, cfg: dict, candles_df) -> Tuple[Optional[str], bool]:
+    """Entry cooldown for the htf_pullback family → ``(skip_reason | None, record_decision)``.
+
+    Harness-equal to ``scripts/backtest_pullback.py --cooldown-bars`` (an entry on
+    bar ``i`` needs ``i >= exit_idx + 1 + cooldown_bars``); the rule and its
+    adapters live in ``src.units.strategies.htf_pullback_trend_2h``
+    (STRAT-COOLDOWN16-LIVE-IMPL). Called only once ``order_package`` produced an
+    actionable package, so an undeclared leg never pays the journal read.
+
+    * ``cooldown_bars`` absent / 0 → ``(None, True)`` without touching the journal:
+      byte-identical to the builder before the key existed.
+    * ``cooling`` → ``(reason, True)``: a COMPLETED decision (the bar is decided,
+      no entry), the live twin of the harness skipping the bar.
+    * ``unreadable`` (journal or frame timestamps could not be read) →
+      ``(reason, False)``: no entry THIS tick and the closed bar is NOT recorded,
+      so the next tick decides it again (contained per item and retried, the
+      pairs sleeve's ``unreadable`` discipline; logged at ERROR every time).
+    """
+    from src.units.strategies.htf_pullback_trend_2h import (
+        entry_cooldown_state, last_strategy_close, resolve_cooldown_bars)
+
+    cd = resolve_cooldown_bars(cfg)
+    if cd <= 0:
+        return None, True
+    from src.utils.paths import trade_journal_db_path
+
+    last = last_strategy_close(name, str(trade_journal_db_path()))
+    state = entry_cooldown_state(cd, last, candles_df)
+    if state == "clear":
+        return None, True
+    if state == "cooling":
+        reason = (f"Strategy '{name}': entry cooldown -- last close {last[1].isoformat()} is "
+                  f"inside cooldown_bars={cd} (harness next_idx = exit_idx + 1 + cooldown_bars), "
+                  "non-actionable.")
+        logger.info("%s: %s", name, reason)
+        return reason, True
+    reason = f"Strategy '{name}': entry cooldown unreadable (journal={last[0]}) -- no entry this tick, retried."
+    logger.error("%s: %s", name, reason)
+    return reason, False
 
 
 # Per-process shadow predictor cache for the signal-builder path.
@@ -1753,6 +1794,15 @@ def htf_pullback_trend_2h_signal_builder(settings: dict) -> Dict[str, Any]:
                 "strategy_name": "htf_pullback_trend_2h",
                 "reason": str(exc),
             },
+        })
+
+    # Entry cooldown (cooldown_bars; absent/0 = off, no journal read).
+    _cd_reason, _ = _pullback_cooldown_skip("htf_pullback_trend_2h", hp_cfg, candles_df)
+    if _cd_reason is not None:
+        return _with_signal_package("htf_pullback_trend_2h", {
+            "symbol": symbol,
+            "side": "none",
+            "meta": {"strategy_name": "htf_pullback_trend_2h", "reason": _cd_reason},
         })
 
     side = "buy" if pkg["direction"] == "long" else "sell"
@@ -6359,6 +6409,25 @@ def _htf_pullback_variant_builder(
             "symbol": symbol,
             "side": "none",
             "meta": {"strategy_name": name, "reason": str(exc)},
+        })
+
+    # Entry cooldown (cooldown_bars; absent/0 = off, no journal read). Before the
+    # closed-bar record: a cooling bar IS a completed decision, an unreadable one
+    # is retried next tick (see _pullback_cooldown_skip).
+    _cd_reason, _cd_record = _pullback_cooldown_skip(name, cfg_yaml, candles_df)
+    if _cd_reason is not None:
+        if _closed and _cd_record:
+            _record_closed_decision(name, candles_df, timeframe, cfg_yaml, _now)
+        try:
+            log_signal(_stamp_regime({
+                "event": f"{name}_eval", "strategy": name, "symbol": symbol,
+                "timeframe": timeframe, "side": "none", "reason": _cd_reason,
+            }, candles_df))
+        except Exception:  # noqa: BLE001
+            logger.exception("%s: dedicated audit emit failed", name)
+        return _with_signal_package(name, {
+            "symbol": symbol, "side": "none",
+            "meta": {"strategy_name": name, "reason": _cd_reason},
         })
 
     if _closed:   # the decision completed (any other exception above retries)
