@@ -98,7 +98,7 @@ run:
   inputs:
     research_unit: RQ-20261203-c9e1-01
   timeout_minutes: 180
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry live-loss base rate (dev, descriptive): how often does a rolling 24-day window of the dev base book on the 5 live symbols in slow-bear hours read
   <= -0.30 R (all sides) or <= -0.70 R (longs)?'
@@ -111,3 +111,17 @@ why_this_matters: 'Manager 12-03b GO: sizes how unusual the ENTRY_LIVE_NEGATIVE 
   separates "the recipe broke" from "a bad bear leg". b8d2-01: on the live symbols the dev book is already negative in bear (long -0.118, short -0.056); a week-clustered
   se estimate put live longs ~2.3 se from dev. No holdout read, nothing changed.'
 last_dispatched_at: '2026-12-03T15:20:56+00:00'
+grading:
+  attested: RULE-RQ20261203-DEV-WINDOW-DIST-DESCRIPTIVE
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261203-DEV-WINDOW-DIST-DESCRIPTIVE
+  evidence:
+  - research/results/RQ-20261203-c9e1-01/47132840236.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate
