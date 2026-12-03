@@ -313,11 +313,23 @@ def test_w2_combo_w49_is_two_components_on_the_xwide_h48_label_set():
     import ml_entry_fix_arms as A
     assert "combo_w49" in A.ARMS and A.W2_RULE["min_delta_r"] == 0.03 and A.W2_RULE["min_t"] == 2.0 and A.W2_RULE["fail_delta_r"] == 0.0068
     src = (REPO / "scripts/research/ml_entry_fix_arms.py").read_text()
-    body = src[src.index('elif arm == "combo_w49"'):src.index('elif arm == "rsw_xwide_h48"')]
+    body = src[src.index('elif arm in COMBO_ARMS'):src.index('elif arm == "rsw_xwide_h48"')]
     assert "regime_weights(" in body and "test.ret_72" in body and "lim_" not in body and 'tk["gate_only"]' in body and 'tk["rsw_only"]' in body
     assert 'tk["arm"] = seq_alt.run(gate(wl), ws)' in body and "SEED + fi" in body
     # built on the same labels as rsw_xwide_h48: regime columns, SL4/TP6, horizon H48
-    assert src.count('"rsw_xwide_h48", "combo_w49"') >= 3
+    assert src.count('COMBO_ARMS') >= 6 and A.COMBO_ARMS == ("combo_w49", "combo_w49_btc")
+
+
+def test_w2b_combo_btc_gates_on_btc_ret168_with_sidak_bar():
+    """W2B (ML-PRIMARY 2026-12-03): the W2 combo with the long mute keyed on BTC ret_168 (W3 market gate); same bar as W2 but t >= 2.24."""
+    import ml_entry_fix_arms as A
+    assert "combo_w49_btc" in A.ARMS and A.W2B_RULE["min_t"] == 2.24 and A.W2B_RULE["min_delta_r"] == 0.03
+    assert A.W2B_RULE["id"] != A.W2_RULE["id"] and A.W2B_RULE["fail_delta_r"] == A.W2_RULE["fail_delta_r"]
+    src = (REPO / "scripts/research/ml_entry_fix_arms.py").read_text()
+    assert 'test.btc_ret168 if arm == "combo_w49_btc" else test.ret_72' in src
+    assert 'rule = W2B_RULE if arm == "combo_w49_btc" else W2_RULE' in src
+    d = {"vs_base": {"n_a": 5000, "delta": 0.031, "t": 2.1, "se_week_clustered": 0.015}}
+    assert A.w_verdict(d, 7, 3, A.W2_RULE)[0] == "pass" and A.w_verdict(d, 7, 3, A.W2B_RULE)[0] == "indeterminate"
 
 
 def test_w_verdict_w2_rule_thresholds():
