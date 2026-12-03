@@ -2,7 +2,10 @@
 # Watches ninja\queue\*.json, re-checks the allow-list, writes OIF files into NT8's incoming\, reads outgoing\ state back
 # and appends JSON lines to ninja\results.jsonl (the bridge posts them). Anything wrong -> <Root>\nt8-exec-attention.txt.
 # Request: {"id","action":"PLACE|CANCEL|CHANGE","account","instrument","side":"BUY|SELL","qty",
-#           "type":"LIMIT|MARKET|STOP|STOPLIMIT","limit","stop","tif","oco","orderid"}   (CANCEL needs only id/orderid)
+#           "type":"LIMIT|MARKET|STOPMARKET|STOPLIMIT","limit","stop","tif","oco","orderid"}   (CANCEL needs only id/orderid)
+# NT8 OIF order types are exactly MARKET, LIMIT, STOPMARKET, STOPLIMIT. A plain "STOP" (older VM requests) is mapped to
+# STOPMARKET here: NT8 silently drops an OIF line with "STOP" (no state file), which left the 2026-12-03 06:51Z live
+# round trip on 1753042 with no stop at the venue.
 # Open orders being read back are persisted to ninja\open-orders.json, so a restart (install, crash) keeps reporting
 # their FILLED/CANCELLED instead of losing them.
 . (Join-Path $PSScriptRoot 'nt8-common.ps1')
@@ -55,7 +58,8 @@ while ($true) {
       if (-not (Test-Ati)) { Attn "request ${id} waiting: ATI 36973 not listening (nt8-ensure restores it)"; continue }
       $act = ([string]$j.action).ToUpper()
       switch ($act) {
-        'PLACE' { $line = "PLACE;$acct;$($j.instrument);$(([string]$j.side).ToUpper());$($j.qty);$(([string]$j.type).ToUpper());$($j.limit);$($j.stop);$(if($j.tif){$j.tif}else{'DAY'});$($j.oco);$oid;;" }
+        'PLACE' { $ot = ([string]$j.type).ToUpper(); if ($ot -eq 'STOP') { $ot = 'STOPMARKET' }
+                  $line = "PLACE;$acct;$($j.instrument);$(([string]$j.side).ToUpper());$($j.qty);$ot;$($j.limit);$($j.stop);$(if($j.tif){$j.tif}else{'DAY'});$($j.oco);$oid;;" }
         'CANCEL' { $line = "CANCEL;;;;;;;;;;$oid;;" }
         'CHANGE' { $line = "CHANGE;;;;$($j.qty);;$($j.limit);$($j.stop);;;$oid;;" }
         default { throw "unknown action '$act'" }

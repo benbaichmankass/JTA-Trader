@@ -62,7 +62,7 @@ def test_bracket_entry_first_exits_held_until_fill(store):
     store.record_results([_res("JT1-E", state="FILLED", filled="1", avg="6000.25")])
     legs = {r["id"]: r for r in store.pending_requests("Sim101", "LAPTOP")}
     assert set(legs) == {"JT1-SL", "JT1-TP"}
-    assert legs["JT1-SL"]["type"] == "STOP" and legs["JT1-SL"]["stop"] == 5900.0 and legs["JT1-SL"]["side"] == "SELL"
+    assert legs["JT1-SL"]["type"] == "STOPMARKET" and legs["JT1-SL"]["stop"] == 5900.0 and legs["JT1-SL"]["side"] == "SELL"
     assert legs["JT1-TP"]["type"] == "LIMIT" and legs["JT1-TP"]["limit"] == 6100.0
     assert legs["JT1-SL"]["oco"] == legs["JT1-TP"]["oco"] == "JT1-OCO"
     assert legs["JT1-SL"]["tif"] == "GTC"
@@ -256,3 +256,106 @@ def test_site_gate_lets_the_laptop_reach_the_router(api, monkeypatch):
     assert api.get("/api/bot/nt8/requests?account=Sim101", headers=H).status_code == 200
     assert api.post("/api/bot/nt8/results", headers=H, json={"results": []}).status_code == 200
     assert api.get("/api/bot/nt8/requests?account=Sim101").status_code == 401
+
+
+# ---------------------------------------------------------------- NT8-E2E-LIVE-ROUNDTRIP 2026-12-03 06:51Z incident
+def test_stop_leg_uses_nt8_oif_type_stopmarket(store):
+    """NT8 OIF order types are MARKET, LIMIT, STOPMARKET, STOPLIMIT; a 'STOP' line is silently dropped by NT8, which
+    left the live round trip with no stop at the venue."""
+    from src.units.accounts.nt8 import bridge_store as bs
+    _bracket(store)
+    store.pending_requests("Sim101")
+    store.record_results([_res("JT1-E", state="FILLED", filled="1", avg="6000")])
+    legs = {r["id"]: r for r in store.pending_requests("Sim101")}
+    assert legs["JT1-SL"]["type"] == "STOPMARKET"
+    assert "STOP" not in bs.ORDER_TYPES and bs.oif_order_type("STOP") == "STOPMARKET"
+    rid = store.enqueue_change(account="Sim101", orderid="JT1-SL", instrument="MES 12-26", side="SELL", qty=1,
+                               order_type="STOP", stop=5950.0)
+    chg = next(r for r in store.pending_requests("Sim101") if r["id"] == rid)
+    assert chg["type"] == "STOPMARKET" and chg["stop"] == 5950.0
+
+
+def _incident(store):
+    """Entry filled; TP WORKING; the SL never produces a STATE; the script flattens."""
+    _bracket(store)
+    store.pending_requests("Sim101")
+    store.record_results([_res("JT1-E", state="FILLED", filled="1", avg="6000")])
+    store.pending_requests("Sim101")
+    store.record_results([_res("JT1-TP", state="WORKING")])          # SL: acked, never a STATE
+    store.enqueue_close(account="Sim101", base_id="JT1", instrument="MES 12-26", entry_side="BUY", qty=1)
+    ids = [r["id"] for r in store.pending_requests("Sim101")]
+    assert {"JT1-SL-X", "JT1-TP-X"} <= set(ids) and "JT1-MX" not in ids   # (JT1-SL itself is re-offered: no result)
+    store.record_results([_res("JT1-TP-X", state="CANCELLED")])      # the SL cancel never reads back
+
+
+def test_flatten_stuck_on_a_missing_cancel_readback_is_released(store, clock):
+    _incident(store)
+    assert "JT1-MX" not in [r["id"] for r in store.pending_requests("Sim101")]   # held (old behaviour: forever)
+    clock.t += 11
+    ids = [r["id"] for r in store.pending_requests("Sim101")]
+    assert "JT1-MX" in ids and "JT1-SL-X2" in ids                    # flatten released + SL cancel re-sent
+    assert "JT1-TP-X2" not in ids                                    # the TP was already cancelled
+    rel = store.forced_releases
+    assert len(rel) == 1 and rel[0]["close_id"] == "JT1-MX" and rel[0]["cancels_resent"] == ["JT1-SL-X2"]
+    att = [a for a in store.needs_attention() if a["kind"] == "close_forced_release"]
+    assert len(att) == 1 and att[0]["request_id"] == "JT1-MX"
+    mx = next(r for r in store.pending_requests("Sim101") if r["id"] == "JT1-MX")
+    assert mx["side"] == "SELL" and mx["type"] == "MARKET" and mx["qty"] == 1
+    store.record_results([_res("JT1-MX", state="FILLED", filled="1", avg="5998")])
+    assert store.read_back("JT1-MX")["state"] == "FILLED"
+    assert store.forced_releases == [] or all(f["close_id"] != "JT1-MX" for f in store.forced_releases)
+
+
+def test_no_forced_release_before_the_wait(store, clock):
+    _incident(store)
+    clock.t += 9
+    assert "JT1-MX" not in [r["id"] for r in store.pending_requests("Sim101")]
+    assert store.forced_releases == []
+
+
+def test_forced_release_is_once_and_normal_release_unchanged(store, clock):
+    _incident(store)
+    clock.t += 11
+    store.pending_requests("Sim101")
+    clock.t += 30
+    store.pending_requests("Sim101")
+    assert store.forced_releases == []                               # released once, never again
+    assert len([a for a in store.needs_attention() if a["kind"] == "close_forced_release"]) == 1
+
+
+def test_stuck_close_retired_if_an_exit_leg_filled(store, clock):
+    _bracket(store)
+    store.pending_requests("Sim101")
+    store.record_results([_res("JT1-E", state="FILLED", filled="1", avg="6000")])
+    store.pending_requests("Sim101")
+    store.record_results([_res("JT1-SL", state="WORKING"), _res("JT1-TP", state="WORKING")])
+    store.enqueue_close(account="Sim101", base_id="JT1", instrument="MES 12-26", entry_side="BUY", qty=1)
+    store.pending_requests("Sim101")
+    store.record_results([_res("JT1-TP", state="FILLED", filled="1", avg="6100")])   # TP filled while cancel pending
+    clock.t += 11
+    ids = [r["id"] for r in store.pending_requests("Sim101")]
+    assert "JT1-MX" not in ids                                       # no market order: already flat
+    assert store.read_back("JT1-MX")["request_status"] == "terminal"
+
+
+def test_leg_filled_after_forced_release_flags_reversed_position(store, clock):
+    _incident(store)
+    clock.t += 11
+    store.pending_requests("Sim101")
+    store.record_results([_res("JT1-MX", state="FILLED", filled="1", avg="5998")])
+    store.record_results([_res("JT1-SL", state="FILLED", filled="1", avg="5990")])   # the 'missing' SL was real
+    kinds = [a["kind"] for a in store.needs_attention()]
+    assert "possible_reversed_position" in kinds
+
+
+def test_router_alerts_once_on_forced_release(api, monkeypatch, tmp_path, clock):
+    from src.web.api.routers import nt8_bridge as rt
+    sent = []
+    monkeypatch.setattr(rt, "_send_forced_release_alert", lambda acct, fr: sent.append((acct, fr["close_id"])))
+    st = BridgeStore(str(tmp_path / "nt8.db"), clock=clock)
+    monkeypatch.setattr(rt, "_store", lambda: st)
+    _incident(st)
+    clock.t += 11
+    r = api.get("/api/bot/nt8/requests", params={"account": "Sim101", "host": "L"}, headers=H)
+    assert r.status_code == 200 and "JT1-MX" in [q["id"] for q in r.json()["requests"]]
+    assert sent == [("Sim101", "JT1-MX")]

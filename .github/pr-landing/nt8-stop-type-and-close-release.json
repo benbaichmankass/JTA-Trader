@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier2_order_path",
+  "hold_text": "Tier 2 ORDER PATH (real money, NinjaTrader 1753042). Fixes the two defects behind the FAILED 2026-12-03 06:51Z live round trip (operator flattened by hand, ~-$12.50): (a) the stop leg was sent as OIF type 'STOP', which is not an NT8 order type (NT8 help: MARKET, LIMIT, STOPMARKET, STOPLIMIT), so NT8 dropped it and the position had no stop at the venue; enqueue_bracket now sends STOPMARKET, enqueue_change normalises STOP->STOPMARKET, and nt8-exec.ps1 maps STOP->STOPMARKET as a second guard. (b) enqueue_close held its MARKET flatten forever when a leg cancel never read back, leaving the long naked; after CLOSE_CANCEL_WAIT_S=10 the next laptop poll re-sends the open cancels (new ids -X2), releases the flatten, writes a close_forced_release attention row and sends ONE high-priority alert; a leg that fills after a forced release raises possible_reversed_position. The manager merges + deploys (restarts ict-web-api, which serves the bridge). Revert: git revert.",
+  "why": "Re-test of NT8-E2E-LIVE-ROUNDTRIP is blocked until both are deployed (manager 12-02c)."
+}

@@ -95,6 +95,22 @@ def _send_live_state_alert(host: str, state: str, prev: str | None) -> None:
     threading.Thread(target=_go, name="nt8-live-state-alert", daemon=True).start()
 
 
+def _send_forced_release_alert(account: str, fr: dict) -> None:
+    """ONE high-priority alert per force-released flatten (BridgeStore.release_stuck_closes). Off-thread, best effort."""
+    text = (f"NT8 {account}: flatten {fr.get('close_id')} was stuck waiting for an exit-leg cancel read-back and was "
+            f"RELEASED anyway (cancels re-sent: {fr.get('cancels_resent') or 'none open'}). Check the venue now: the "
+            "position should be flat; an exit leg filling now would reverse it.")
+
+    def _go() -> None:
+        try:
+            from src.runtime.notify import send_telegram_direct
+            send_telegram_direct(text, parse_mode=None, kind="alert", channel="system", priority="high",
+                                 dedup_key=f"nt8_forced_release:{fr.get('close_id')}")
+        except Exception:  # allow-silent: logged with stack; the close_forced_release attention row still records it
+            logger.exception("nt8 bridge: forced-release alert failed (%s)", fr.get("close_id"))
+    threading.Thread(target=_go, name="nt8-forced-release-alert", daemon=True).start()
+
+
 def _record_host_side(host: str, account: str, live_state: str | None, equity: dict) -> None:
     """Record the poll's live state + equity. Contained: a failure here never fails the order poll."""
     try:
@@ -120,10 +136,14 @@ def get_requests(account: str = Query(..., min_length=1, max_length=64),
                  x_nt8_bridge_token: str | None = Header(default=None, alias=NT8_TOKEN_HEADER)) -> dict:
     _require_nt8_token(x_nt8_bridge_token)
     try:
-        reqs = _store().pending_requests(account, host)
+        st = _store()
+        reqs = st.pending_requests(account, host)
     except Exception as exc:  # allow-silent: logged with stack and surfaced to the laptop as 4xx/5xx (it retries)
         logger.exception("nt8 bridge: pending_requests failed")
         raise HTTPException(status_code=500, detail=f"queue read failed: {type(exc).__name__}") from exc
+    for fr in getattr(st, "forced_releases", None) or []:
+        if fr.get("action") == "released":
+            _send_forced_release_alert(account, fr)
     _record_host_side(host, account, live_state,
                       {"cash": cash, "net_liq": net_liq, "buying_power": buying_power, "source": equity_source})
     return {"server_time": _now(), "account": account, "requests": reqs}
