@@ -245,6 +245,50 @@ def limit_touch(pkg: Dict[str, Any], price: Optional[float], now: Optional[datet
     return out, "touched"
 
 
+def waiting_path() -> Path:
+    """MACRO-LIMIT-WAIT-VISIBILITY: the status file of limits waiting for their touch (served as diag log_file ``desk_limit_waiting``)."""
+    return ROOT / "runtime_logs" / "desk" / "limit_waiting.json"
+
+
+#: A waiting entry not refreshed for this long is dropped (its builder tick stopped: expired, consumed or the leg is off).
+WAITING_STALE_S = 900
+
+
+def note_limit_wait(pkg: Dict[str, Any], price: Optional[float], why: str, now: datetime, *, touched: bool = False,
+                    path: Optional[Path] = None) -> bool:
+    """Record one limit's waiting state (or clear it on touch). The status file maps decision_id -> {intent_id, symbol,
+    direction, level, last_price (null = could not look), why, expires_at, checked_at}; stale entries drop. Atomic
+    write; never raises, never changes a decision. Returns True when the file was written."""
+    meta = pkg.get("meta") or {}
+    did = meta.get("decision_id")
+    if not did:
+        return False
+    wp = path or waiting_path()
+    try:
+        try:
+            cur = json.loads(wp.read_text())
+            ent = dict(cur.get("waiting") or {}) if isinstance(cur, dict) else {}
+        except (FileNotFoundError, ValueError):
+            ent = {}
+        ent = {k: v for k, v in ent.items() if isinstance(v, dict) and _ts(v.get("checked_at"))
+               and (now - _ts(v["checked_at"])).total_seconds() < WAITING_STALE_S}
+        if touched:
+            ent.pop(did, None)
+        else:
+            exp = expires_at({"at": meta.get("accepted_at"), "proposal": {
+                "timeframe": meta.get("timeframe"), "entry": {"good_till_bars": meta.get("good_till_bars")}}})
+            ent[did] = {"intent_id": meta.get("intent_id"), "symbol": pkg.get("symbol"), "direction": pkg.get("direction"),
+                        "level": meta.get("limit_level"), "last_price": _num(price), "why": why,
+                        "expires_at": exp.isoformat() if exp else None, "checked_at": now.isoformat()}
+        wp.parent.mkdir(parents=True, exist_ok=True)
+        tmp = wp.with_name(wp.name + ".tmp")
+        tmp.write_text(json.dumps({"as_of": now.isoformat(), "waiting": ent}, separators=(",", ":"), sort_keys=True))
+        tmp.replace(wp)
+        return True
+    except OSError:
+        return False
+
+
 #: The queue's two books (MACRO-REAL-MONEY-ROUTE): `paper` rows feed this leg (the demo floor); `real_money` rows feed
 #: the alias leg claude_desk_macro and exist only for an operator-approved macro-brief trade. A row with no book is paper.
 BOOKS = ("paper", "real_money")

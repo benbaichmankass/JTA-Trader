@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "MACRO-LIMIT-WAIT-VISIBILITY (manager 12-03b). A real-money macro limit waiting for its touch had no observable state: claude_desk.limit_touch logs only terminal outcomes. Now each builder tick that holds a limit writes runtime_logs/desk/limit_waiting.json (per decision_id: intent_id, symbol, direction, level, last_price or null when unreadable, why, expires_at, checked_at; stale entries drop after 15 min, a touch clears the entry), atomic write, never raises, changes no decision. Served as /api/diag/log_file?name=desk_limit_waiting. Touches the signal-builder path only to record state beside limit_touch; no gate, no order change.",
+  "why": "MEASURED: tests/test_desk_limit_waiting.py (4) + tests/test_desk_leg_limit.py (5) pass; ruff F/E9 clean. Re-entry test: while a limit waits, the diag read shows it waiting with its level and last price."
+}
