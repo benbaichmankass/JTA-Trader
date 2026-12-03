@@ -1304,7 +1304,8 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         ok = sx.btc_ret720.notna().to_numpy() & sx.btc_dist_sma1200.notna().to_numpy()
         b = b.assign(cell=np.where((sx.btc_ret720.to_numpy() < 0) & (sx.btc_dist_sma1200.to_numpy() < 0), "bear", "nonbear"),
                      wk=pd.to_datetime(b.ts, utc=True).dt.strftime("%G-W%V"), yr=pd.to_datetime(b.ts, utc=True).dt.year)[ok]
-        fold_of = pd.Series(np.searchsorted(np.array([x.value for x in bounds[1:]]), pd.to_datetime(b.ts, utc=True).astype("int64").to_numpy(), side="right"), index=b.index)
+        # fold index by DatetimeIndex comparison (an int64 view is unit-dependent: pandas 3 holds ms, Timestamp.value is ns, so every row landed in fold 0)
+        fold_of = pd.Series(np.searchsorted(pd.DatetimeIndex(bounds[1:-1]), pd.DatetimeIndex(pd.to_datetime(b.ts, utc=True)), side="right"), index=b.index)
         b = b.assign(fold=fold_of)
 
         def cell(df):
@@ -1320,9 +1321,24 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
                     out[str(k)] = float(hi.net_r.mean() - lo.net_r.mean())
             return out
         fgap, ygap = gap_pos("fold"), gap_pos("yr")
+        # DESCRIPTIVE, never graded: per-symbol cells + the long share of taken decisions in each cell, pooled over the 5 symbols the live
+        # ml_entry book trades (bybit_2 / bybit_portfolio) and over every symbol (b8d2-01: is the live 53%-long-in-bear a recipe property?)
+        live5 = ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT"]
+
+        def mix(df):
+            out = {}
+            for c in ("bear", "nonbear"):
+                g = df[df.cell == c]
+                nl = int((g.side == "long").sum())
+                out[c] = {"n": int(len(g)), "n_long": nl, "long_share": (nl / len(g)) if len(g) else None,
+                          "long_mean_net_r": float(g[g.side == "long"].net_r.mean()) if nl else None,
+                          "short_mean_net_r": float(g[g.side == "short"].net_r.mean()) if (len(g) - nl) else None}
+            return out
+        by_symbol = {sym: mix(g) for sym, g in b.groupby("symbol")}
+        mix_live5, mix_all = mix(b[b.symbol.isin(live5)]), mix(b)
         v, why, gstats = regime_dev_verdict(cells["long"]["bear"], cells["long"]["nonbear"], sum(1 for x in fgap.values() if x > 0),
                                             sum(1 for x in ygap.values() if x > 0))
-        res |= {"cells": cells, "gap_stats": gstats, "fold_gap": fgap, "year_gap": ygap, "rows_without_regime_state": int((~ok).sum()),
+        res |= {"cells": cells, "gap_stats": gstats, "mix_live5": mix_live5, "mix_all": mix_all, "mix_by_symbol": by_symbol, "fold_gap": fgap, "year_gap": ygap, "rows_without_regime_state": int((~ok).sum()),
                 "verdict": v, "why": why, "n": int((b.side == "long").sum()), "rule": REGIME_DEV_RULE, "control_gates": False,
                 "diffs": {}, "folds_better": sum(1 for x in fgap.values() if x > 0), "n_folds": len(folds), "years_positive": sum(1 for x in ygap.values() if x > 0)}
         return res
