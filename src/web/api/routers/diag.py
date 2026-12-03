@@ -3284,8 +3284,9 @@ async def get_exchange_positions(
     (BL-20260706-IBCONCURRENCY), concurrently with the rest. Each account gets
     ``deadline_s`` (default 8, clamped 1..25), and each row carries
     ``read_state``:
-      * ``ok``: read answered (positions may still be ``null`` = could-not-read
-        by the venue helper);
+      * ``ok``: read answered with a position list (``[]`` = flat);
+      * ``could_not_look``: read answered but ``positions`` is ``null`` (the
+        venue helper could not read, or does not model the venue);
       * ``timed_out``: no answer within the deadline (positions ``null``);
       * ``error``: the read raised (``error`` names it).
     ``elapsed_s`` is per account. One slow account never fails or stalls the call.
@@ -3371,6 +3372,13 @@ async def get_exchange_positions(
         # null = could-not-read; [] = flat; list = live positions.
         row["positions"] = positions
         row["count"] = len(positions) if isinstance(positions, list) else None
+        # collapsed-state: could_not_look — the read returned but the venue
+        # helper gave no position list (None = could not read, or a venue it
+        # does not model, e.g. ninjatrader). Labelling that "ok" read as a clean
+        # read (HEALTH-20261202-NT8-HEALTH-VISIBILITY (a)).
+        if read_state == "ok" and positions is None:
+            read_state = "could_not_look"
+            err = err or "venue helper returned no position list (could not read, or venue not modelled)"
         row["error"] = err
         row["read_state"] = read_state
         row["elapsed_s"] = round(time.monotonic() - t0, 3)

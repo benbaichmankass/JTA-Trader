@@ -454,6 +454,23 @@ class BridgeStore:
                       ((host or "?")[:64], account[:64], *vals, (source or "")[:32] or None, self._clock()))
         return True
 
+    def latest_equity(self, account: str) -> dict | None:
+        """The freshest laptop-reported balance row for one NT8 account name (any host), with its age in seconds.
+
+        ``None`` when no host has ever reported a readable value for it. The caller judges staleness; a NULL column
+        stays ``None`` (the laptop could not read it), never 0. Read by the sizing path
+        (``data_loaders._nt8_balance_diagnostic``, NT8-VM-BALANCE-READER).
+        """
+        now = self._clock()
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM nt8_equity WHERE account=? ORDER BY reported_at DESC LIMIT 1",
+                          ((account or "")[:64],)).fetchone()
+        if r is None:
+            return None
+        return {"host": r["host"], "account": r["account"], "cash": r["cash"], "net_liq": r["net_liq"],
+                "buying_power": r["buying_power"], "source": r["source"], "reported_at": _iso(r["reported_at"]),
+                "age_s": round(now - r["reported_at"], 1)}
+
     # ------------------------------------------------------------------ 2FA code relay (NT8-LAPTOP-SCRIPTS)
     @staticmethod
     def valid_code(code: Any) -> bool:

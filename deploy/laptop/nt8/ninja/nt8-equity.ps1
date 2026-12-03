@@ -1,8 +1,12 @@
 # nt8-equity.ps1 - dot-sourced by nt8-bridge.ps1 / nt8-ensure.ps1 (after nt8-common.ps1).
 # Reads an account's balances from NinjaTrader 8 so the bridge can post them to the VM with its heartbeat
-# (operator 2026-11-30: "wants the equity pulled"). Two sources, first that yields a number wins:
-#   1. 'file'  NT8 outgoing\ files named <account>_<CashValue|BuyingPower|NetLiquidation>*.txt, if this NT8 writes them;
-#   2. 'grid'  the Control Center "Accounts" grid row for the account (UI Automation; reads headers to find columns).
+# (operator 2026-11-30: "wants the equity pulled"). Three sources, first that yields a number wins:
+#   1. 'addon' <NT8 user dir>\jta-equity\<account>_<CashValue|NetLiquidation|BuyingPower>.txt, written every 30 s by the
+#              JtaEquityWriter NinjaScript AddOn from NT8's own Account.Get(AccountItem.*) (NT8-VM-BALANCE-READER);
+#   2. 'file'  NT8 outgoing\ files of the same names, if this NT8 writes them;
+#   3. 'grid'  the Control Center "Accounts" grid row for the account (UI Automation; reads headers to find columns).
+# A file older than $EquityFileMaxAgeS is ignored (NT8 closed or the account disconnected), so the VM sees the report
+# go stale and refuses that account per trade instead of sizing off an old number.
 # A value that cannot be read is $null (sent as nothing; the VM stores NULL, never 0). Read-only: the only UI change is
 # selecting the Accounts tab when the grid is not realized, and the previously selected tab is re-selected after.
 # UNTESTED against a live NT8 grid (written from NT8's documented column names); a miss yields nulls, never a wrong number.
@@ -19,11 +23,14 @@ function ConvertTo-Money([string]$s) {
   return $v
 }
 
-function Get-EquityFromFiles([string]$acct) {
-  $nt = Get-NT8DocsDir; if (-not $nt) { return $null }
-  $out = @{ cash = $null; net_liq = $null; buying_power = $null; source = 'file' }
+$script:EquityFileMaxAgeS = 180
+
+function Get-EquityFromFiles([string]$acct, [string]$sub = 'outgoing', [string]$source = 'file', [string]$dir = $null) {
+  if (-not $dir) { $nt = Get-NT8DocsDir; if (-not $nt) { return $null }; $dir = Join-Path $nt $sub }
+  $out = @{ cash = $null; net_liq = $null; buying_power = $null; source = $source }
   $map = @{ cash = 'Cash ?Value'; net_liq = 'Net ?Liquidation'; buying_power = 'Buying ?Power' }
-  $files = @(Get-ChildItem -LiteralPath (Join-Path $nt 'outgoing') -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "$acct*" })
+  $cut = (Get-Date).AddSeconds(-$script:EquityFileMaxAgeS)
+  $files = @(Get-ChildItem -LiteralPath $dir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "$acct*" -and $_.Extension -eq '.txt' -and $_.LastWriteTime -ge $cut })
   foreach ($k in @($map.Keys)) {
     $f = $files | Where-Object { $_.BaseName -match ("^{0}[_ ]?{1}" -f [regex]::Escape($acct), $map[$k]) } | Select-Object -First 1
     if ($f) { $out[$k] = ConvertTo-Money ((Get-Content -Raw -LiteralPath $f.FullName) -split ';')[0] }
@@ -88,6 +95,7 @@ function Get-EquityFromGrid([string]$acct) {
 
 # @{cash; net_liq; buying_power; source} or $null when nothing could be read.
 function Get-NT8AccountValues([string]$acct) {
+  try { $v = Get-EquityFromFiles $acct 'jta-equity' 'addon'; if ($v) { return $v } } catch {}
   try { $v = Get-EquityFromFiles $acct; if ($v) { return $v } } catch {}
   try { $v = Get-EquityFromGrid $acct; if ($v) { return $v } } catch {}
   return $null

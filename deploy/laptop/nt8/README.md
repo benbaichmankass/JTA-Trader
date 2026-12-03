@@ -16,7 +16,7 @@ refused and logged, which is the same behaviour the scripts already had.
 | Scheduled task | Script | Runs | Job |
 |---|---|---|---|
 | `JTA-NT8-Ensure` | `nt8-ensure.ps1` (+ `nt8-login.ps1`) | at logon + every 15 min (limit 14 min) | Starts NT8. Signs in through the Google chooser (it clicks the saved account). Connects Simulation, then **Live** (Connections > Live). Treats the connection as up when account `1753042` shows in the Control Center. Writes `nt8-live-state.txt`. |
-| `JTA-NT8-Bridge` | `nt8-bridge.ps1` (+ `nt8-equity.ps1`) | long-running, restarted on failure | Pulls VM requests for each allowed account and refuses and logs anything else. Writes live requests to `live-pending.jsonl` **before** queueing them. Posts results back. Every poll doubles as the heartbeat and carries `live_state`; once a minute it also carries each account's cash, net liquidation and buying power. It keeps the PC awake while it runs. |
+| `JTA-NT8-Bridge` | `nt8-bridge.ps1` (+ `nt8-equity.ps1`) | long-running, restarted on failure | Pulls VM requests for each allowed account and refuses and logs anything else. Writes live requests to `live-pending.jsonl` **before** queueing them. Posts results back. Every poll doubles as the heartbeat and carries `live_state`; once a minute it also carries each account's cash, net liquidation and buying power (read from `<NT8 user dir>\jta-equity\`, written by the `JtaEquityWriter` AddOn; files older than 3 min are ignored). The VM sizes NT8 trades from it and refuses an account whose report is over 10 min old. It keeps the PC awake while it runs. |
 | `JTA-NT8-Exec` | `nt8-exec.ps1` | long-running | Writes OIF files from the queue and reads order state back from NT8's `outgoing\` folder. It saves open orders to `open-orders.json` so a restart does not lose their fills. |
 | `JTA-NT8-ConfirmWatch` | `nt8-confirm-watch.ps1` | long-running | Presses **Yes** on a Confirm Order dialog for Sim101. For `1753042` it presses Yes **only** when the dialog matches a VM request in `live-pending.jsonl`; each request confirms one dialog. On the first matched live dialog it ticks **Disable order confirmation** once. It leaves every other dialog alone and flags it. |
 | `JTA-NT8-PopupWatch` | `nt8-popup-watch.ps1` | long-running | Dismisses NT8 order-rejection popups after logging them, and flags any other popup. Behaviour is unchanged. |
@@ -97,6 +97,9 @@ install.ps1  rollback.ps1  README.md
 ninja/   nt8-common.ps1 (paths, logging, UIA helpers, live state)   nt8-accounts.ps1 + nt8-accounts.json (allow-list)
          nt8-bridge.ps1  nt8-exec.ps1  nt8-ensure.ps1  nt8-login.ps1  nt8-equity.ps1  nt8-confirm-watch.ps1  nt8-popup-watch.ps1
 tasks/   JTA-NT8-{Ensure,Bridge,Exec,ConfirmWatch,PopupWatch}.xml   (templates; install fills SID, user, start time, folder)
+addon/   JtaEquityWriter.cs   (NinjaScript AddOn, read only: every 30 s writes each connected account's Account.Get(CashValue /
+         NetLiquidation / BuyingPower) to <NT8 user dir>\jta-equity\. install copies it to bin\Custom\AddOns; NT8 compiles it
+         on NinjaScript Editor F5 or its next start)
 ```
 
 The old one-off `JTA-NT8-RetestOpen` task and the helpers `ati.ps1`, `send-oif.ps1`, `q.py` and `nt8-bridge-stub.ps1`

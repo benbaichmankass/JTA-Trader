@@ -68,13 +68,20 @@ def _resolve_mode(cfg: dict, name: str) -> bool:
     return raw in {"dry", "dry_run", "dry-run", "paper"}
 
 
-def load_accounts(config_path: str = _DEFAULT_ACCOUNTS_YAML) -> "List":
+def load_accounts(config_path: "str | None" = None) -> "List":
     """Load and return TradingAccount instances from *config_path*.
 
     Parameters
     ----------
-    config_path : str
-        Path to accounts.yaml.
+    config_path : str, optional
+        Path to accounts.yaml. When omitted: the ``ACCOUNTS_YAML_PATH`` env var
+        when set, else ``config/accounts.yaml`` -- the SAME resolution as
+        dispatch (``coordinator._default_accounts_path``) and
+        ``accounts_loader._resolve_path``. Before 2026-12-02 the no-argument
+        call ignored the env var, so ``order_monitor``'s account-mode lookup
+        (close / modify / SL-amend short-circuit on ``dry_run``) could read a
+        different file from the dispatcher (NT8-VM-BALANCE-READER; manager
+        12-02 deploy-order constraint).
 
     Returns
     -------
@@ -91,6 +98,8 @@ def load_accounts(config_path: str = _DEFAULT_ACCOUNTS_YAML) -> "List":
     from src.units.accounts.prop_risk import PropRiskManager
     from src.units.accounts.clients import resolve_credentials
 
+    if config_path is None:
+        config_path = os.environ.get("ACCOUNTS_YAML_PATH") or _DEFAULT_ACCOUNTS_YAML
     with open(config_path, "r", encoding="utf-8") as fh:
         source_text = fh.read()
     # TICK-DURATION-115S: parse memoized by the exact text read above (deep copy

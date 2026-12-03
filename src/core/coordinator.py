@@ -57,7 +57,8 @@ def _default_accounts_path() -> str:
 _INSTRUMENTS_YAML = os.path.join(_REPO_ROOT, "config", "instruments.yaml")
 
 
-def balance_none_refusal_message(account_name: str, exchange: str) -> str:
+def balance_none_refusal_message(account_name: str, exchange: str,
+                                 reader_error: Optional[str] = None) -> str:
     """Refusal text for a non-prop account whose ``balance()`` returned None.
 
     STATES WHAT THE CALLER KNOWS, NOT A CAUSE NOTHING TESTED.
@@ -88,7 +89,7 @@ def balance_none_refusal_message(account_name: str, exchange: str) -> str:
     checked by grepping the source, and this prose wraps across source lines, so
     such a test would silently assert nothing while appearing to pass.
     """
-    return (
+    msg = (
         f"balance() returned None for {account_name} (exchange={exchange}): "
         "the balance fetch was attempted and returned no value. This does NOT "
         "establish that credentials are missing or that the account is "
@@ -96,6 +97,12 @@ def balance_none_refusal_message(account_name: str, exchange: str) -> str:
         f"/api/diag/broker_account_status?account_id={account_name}, which "
         "resolves the same credentials and reports the venue's own account flags."
     )
+    # NT8-VM-BALANCE-READER: when the balance reader itself said WHY it has no
+    # value (e.g. NinjaTrader's laptop equity report is stale / never sent),
+    # carry its own words — that reason was tested by the reader, not guessed here.
+    if reader_error:
+        msg += f" Balance reader said: {reader_error}"
+    return msg
 
 
 def _has_open_position(account_name: str, symbol: str) -> Optional[bool]:
@@ -1141,6 +1148,7 @@ class Coordinator:
         # fallback so synthetic test fixtures that pre-stash a balance
         # still work without any wiring.
         live_balances: Dict[str, Optional[float]] = {}
+        live_balance_errors: Dict[str, str] = {}
         if balance_fetcher is None:
             try:
                 from src.units.ui.processor import get_account_balances
@@ -1151,6 +1159,8 @@ class Coordinator:
                         # failed; preserve that so the sizer can refuse
                         # cleanly instead of treating missing as 0.0.
                         live_balances[aid] = row.get("total_usdt")
+                        if row.get("total_usdt") is None and row.get("error"):
+                            live_balance_errors[aid] = str(row.get("error"))
             except Exception as exc:  # noqa: BLE001
                 logger.warning(
                     "multi_account_execute: live balance fetch failed (%s) "
@@ -1260,7 +1270,8 @@ class Coordinator:
                 # (BL-20260813-ALPACA-BALANCE-NONE-WHILE-ACCOUNT-READS-ACTIVE).
                 raise RuntimeError(
                     balance_none_refusal_message(
-                        acc.name, getattr(acc, "exchange", "unknown")
+                        acc.name, getattr(acc, "exchange", "unknown"),
+                        live_balance_errors.get(acc.name),
                     )
                 )
             # 3. acc.name not in live_balances: balance fetch not attempted

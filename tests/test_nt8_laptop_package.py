@@ -32,7 +32,7 @@ def _all_files():
 def test_package_layout():
     for s in SCRIPTS:
         assert (NINJA / s).is_file(), s
-    for f in ("install.ps1", "rollback.ps1", "README.md", "ninja/nt8-accounts.json"):
+    for f in ("install.ps1", "rollback.ps1", "README.md", "ninja/nt8-accounts.json", "addon/JtaEquityWriter.cs"):
         assert (PKG / f).is_file(), f
     for t in TASKS:
         assert (PKG / "tasks" / f"{t}.xml").is_file(), t
@@ -40,7 +40,7 @@ def test_package_layout():
 
 def test_ascii_only():
     for p in _all_files():
-        if p.suffix in (".ps1", ".json", ".xml"):
+        if p.suffix in (".ps1", ".json", ".xml", ".cs"):
             bad = [i for i, b in enumerate(p.read_bytes()) if b > 127]
             assert not bad, f"{p.relative_to(PKG)} has non-ASCII bytes at {bad[:5]}"
 
@@ -125,6 +125,20 @@ Check 'money empty' ($null -eq (ConvertTo-Money ''))
 Check 'money junk' ($null -eq (ConvertTo-Money 'n/a'))
 Check 'eq query' ((Get-EquityQuery @{ cash = 1000.5; net_liq = $null; buying_power = 250; source = 'grid' }) -eq '&cash=1000.5&buying_power=250&equity_source=grid')
 Check 'eq query none' ((Get-EquityQuery $null) -eq '')
+# AddOn files (NT8-VM-BALANCE-READER): fresh files read, a stale one ignored, another account's never crosses
+$ed = Join-Path $env:T_NINJA 'eqtest'; New-Item -ItemType Directory -Force $ed | Out-Null
+Set-Content (Join-Path $ed 'Sim101_CashValue.txt') '100000'
+Set-Content (Join-Path $ed 'Sim101_NetLiquidation.txt') '101250.5'
+Set-Content (Join-Path $ed 'Sim101_BuyingPower.txt') '400000'
+Set-Content (Join-Path $ed 'Sim1010_NetLiquidation.txt') '7'
+$v = Get-EquityFromFiles 'Sim101' -source 'addon' -dir $ed
+Check 'addon net_liq' ($v.net_liq -eq 101250.5 -and $v.cash -eq 100000 -and $v.buying_power -eq 400000 -and $v.source -eq 'addon')
+Check 'addon query' ((Get-EquityQuery $v) -eq '&cash=100000&net_liq=101250.5&buying_power=400000&equity_source=addon')
+(Get-Item (Join-Path $ed 'Sim101_NetLiquidation.txt')).LastWriteTime = (Get-Date).AddMinutes(-10)
+$v = Get-EquityFromFiles 'Sim101' -source 'addon' -dir $ed
+Check 'stale file ignored' ($null -eq $v.net_liq -and $v.cash -eq 100000)
+Get-ChildItem $ed -Filter 'Sim101_*' | ForEach-Object { $_.LastWriteTime = (Get-Date).AddMinutes(-10) }
+Check 'all stale -> null' ($null -eq (Get-EquityFromFiles 'Sim101' -source 'addon' -dir $ed))
 # live state + staleness
 Set-LiveState 'connected' 'test' $null
 Check 'live state read' ((Get-LiveState) -eq 'connected')
@@ -166,3 +180,19 @@ def test_login_never_fills_a_google_page_with_the_nt8_credential():
     assert "Invoke-UserStep" not in src
     own = src[src.index("function Test-NT8OwnWindow"):src.index("function Invoke-NT8LoginStep")]
     assert "ProcessId -eq $p.Id" in own and "Google" in own
+
+
+def test_equity_addon_is_read_only_and_writes_what_the_reader_reads():
+    """NT8-VM-BALANCE-READER: the AddOn reads NT8's own account values and never touches orders."""
+    cs = (PKG / "addon" / "JtaEquityWriter.cs").read_text()
+    for item in ("AccountItem.CashValue", "AccountItem.NetLiquidation", "AccountItem.BuyingPower"):
+        assert item in cs
+    for verb in (r"CreateOrder", r"\.Submit\(", r"\.Cancel\(", r"\.Change\(", r"Flatten", r"CancelAllOrders"):
+        assert not re.search(verb, cs), verb
+    assert '"jta-equity"' in cs and "ConnectionStatus.Connected" in cs
+    for name in ("CashValue", "NetLiquidation", "BuyingPower"):     # file names nt8-equity.ps1 matches
+        assert f'"{name}"' in cs
+    eq = (NINJA / "nt8-equity.ps1").read_text()
+    assert "Get-EquityFromFiles $acct 'jta-equity' 'addon'" in eq
+    assert "JtaEquityWriter.cs" in (PKG / "install.ps1").read_text()
+    assert "JtaEquityWriter.cs.addon" in (PKG / "rollback.ps1").read_text()
