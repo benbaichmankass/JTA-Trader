@@ -23,7 +23,7 @@ built here."
    Run python3 scripts/ops/desk_macro_analysis.py --packet <packet>: release nowcasts (own point + 80% interval + model vs naive
    RMSE) and the whole-panel relative-value screen. Go deeper in Python where a question calls for it (scripts/macro/ event-study,
    COT/valuation horizon-IC, sysdyn tools). Name every data gap in the brief's notes.
-4. Search wide, Bigdata.com and the open web, one focus per call: every high-impact event in the next 14 days and its consensus;
+4. Search wide, one focus per call, through the consensus source chain below (Bigdata.com, then free sources, then the open web): every high-impact event in the next 14 days and its consensus;
    Fed pricing and speakers; rates and the dollar; equity-index drivers; gold and copper drivers; crypto flows (ETF flows,
    stablecoin supply, funding, liquidations, regulation); geopolitics and policy; plus at least one search per desk symbol.
    Every item you use becomes a sources[] entry (retrieved_at <= judged_at, content_sha256).
@@ -44,7 +44,8 @@ built here."
    it is a price level; the outcomes replay grades those.
    Run python3 scripts/ops/desk_macro_analysis.py --packet <packet> --candidates CANDS.json for each candidate's empirical
    TP-before-SL rate on its own history; set tp.p_hit / judge_prior from it.
-   forecasts[] is required: copy each analysis brief_forecast and SOURCE ITS CONSENSUS in-run (Bigdata.com / web, cited):
+   CONSENSUS SOURCE CHAIN (operator 2026-12-03 ~13:30Z, verbatim: "we need to have a backup plan for that, which is either other free sources of information or just like an open web search, but like it can't be based on topping up credits"): try Bigdata.com first; if it fails or its credits are exhausted, fall through to FREE sources (official calendars and releases: BLS, BEA, Fed, EIA, ECB; FRED for actuals; public economic calendars that list consensus, e.g. Investing.com, MarketWatch, Trading Economics free pages, ForexFactory; exchange public APIs for crypto data); if those fail, open web search (WebSearch / WebFetch). A failure at any step falls through to the next; it never stops the brief and you NEVER invent a number. Point in time: every sourced consensus is a `sources[]` entry with its URL and `retrieved_at` <= judged_at (a value retrieved after the release is not a consensus); name in the brief's notes, per figure, which step served it and which steps failed.
+   forecasts[] is required: copy each analysis brief_forecast and SOURCE ITS CONSENSUS in-run (through that chain, cited):
    consensus_read_state measured + consensus_source + gap_z, or could_not_look + consensus_reason. The own-vs-consensus gap
    is the primary trade signal (operator 2026-11-26: "The best edge that we can get from this is when we think we know
    better than what the consensus is."). Add any own asset
