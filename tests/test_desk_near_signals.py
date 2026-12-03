@@ -26,19 +26,11 @@ def test_every_current_rostered_leg_resolves_to_a_unit():
     """The mapping is by name family; a new family must not silently become 'unlooked' for want of a rule."""
     dsp = m.dsp
     acc, strat = dsp._load_cfg()
-    unresolved = sorted({r["leg"] for r in m.rostered_legs(acc, strat) if m.unit_for(r["leg"]) is None})
-    # 2026-10-27 (DEMO-FLOOR RULE, Tier-3 held PR): these four legs were put on the bybit_1 demo floor and have no
-    # name-family rule in desk_near_signals.UNIT_ORDER, so the desk reads them as `unlooked` (loud, never quiet).
-    # Pinned as the KNOWN gap, not as acceptable: pipeline item filed to add their families. A NEW unresolved leg fails.
-    # 2026-10-30 (E4-DEMO-LEG): e4_oi_shock_1h joins the bybit_1 demo. Its trigger is an open-interest shock, which no
-    # candle probe can see, so the desk reads it `unlooked` (loud). Known gap, filed as PI-20261030-VGDEM8YS-0002.
-    # 2026-11-01 (ML-ENTRY-LIVE-ADAPTER, #22079): ml_entry's trigger is a pooled model prediction over 60 reference
-    # symbols, which no single-symbol candle probe can see, so the desk reads it `unlooked` (loud). Known gap, noted on
-    # row ML-ENTRY-LIVE-ADAPTER.
-    # 2026-11-25 INDEX-CAPIT-1X-LEG: index_capitulation_1x has no name-family rule in desk_near_signals.UNIT_ORDER, so the desk reads it
-    # `unlooked` (loud). Known gap, noted on row INDEX-CAPIT-1X-LEG.
-    assert unresolved == ["e4_oi_shock_1h", "fade_breakout_4h", "fvg_range_15m", "index_capitulation_1x", "ml_entry", "ml_entry_eq", "ml_entry_eq_struct", "ml_entry_v2", "squeeze_breakout_4h",
-                          "turtle_soup"]
+    unresolved = sorted({r["leg"] for r in m.rostered_legs(acc, strat) if m.unit_for(r["leg"]) is None and not m.not_probeable_reason(r["leg"])})
+    # 2026-12-03 (DESK-PACKET-NEARSIGNALS-ML-MISSING): the four breakout/range/soup legs got name-family rules; the served-model ML legs
+    # (ml_entry*), OI-driven e4_oi_shock and entry-session index_capitulation are NOT PROBEABLE by design (named in NOT_PROBEABLE and
+    # published in the packet's near_signals_scope). A NEW leg with neither a unit nor a not-probeable reason fails this test.
+    assert unresolved == []
 
 
 def test_the_desk_leg_is_not_in_the_system_book():
@@ -70,3 +62,22 @@ def test_unit_failure_is_unlooked_not_quiet():
     row = {"leg": "z_trend_1d", "symbol": "Z", "timeframe": "1d", "cfg": {"enabled": True}}
     res = m.look_at_leg(row, bars, cut, resolve_unit=boom, side_filter=lambda c: "both")
     assert res["unlooked"] and "KeyError" in res["unlooked"] and res["items"] == []
+
+
+def test_a_read_packet_publishes_its_scope_and_the_guard_accepts_it():
+    """DESK-PACKET-NEARSIGNALS-ML-MISSING: a `read` names how many pairs it probed and which legs are not probeable, by reason."""
+    import copy
+
+    from scripts.ci import check_desk_records as cdr
+    from scripts.ops import desk_near_signals as dns
+    from scripts.ops import desk_scan_packet as dsp
+    scope = dns.near_signals_scope(53, [{"leg": "ml_entry_v2", "symbol": "BTCUSDT", "reason": "served-model score"},
+                                        {"leg": "ml_entry_v2", "symbol": "ETHUSDT", "reason": "served-model score"}])
+    assert scope == {"n_looked": 53, "n_not_probeable": 2,
+                     "not_probeable_legs": [{"leg": "ml_entry_v2", "reason": "served-model score", "n_symbols": 2}]}
+    p = copy.deepcopy(cdr.GOOD_SCAN)
+    p["system_book"]["near_signals_scope"] = scope
+    assert dsp.validate(p) == []
+    bad = copy.deepcopy(p)
+    bad["system_book"]["near_signals_scope"]["n_looked"] = -1
+    assert dsp.validate(bad)

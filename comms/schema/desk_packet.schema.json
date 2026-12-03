@@ -127,6 +127,11 @@
         "properties": {
           "read_state": {"_comment": "the open/pending packages read", "type": "string", "enum_ref": "read_state"},
           "near_signals_read_state": {"_comment": "a separate read: no producer of near-signals may exist yet, and 'none found' must never be inferred from 'not computed'. Not read => no near_signal items and named in meta.missing_inputs as system_book.near_signals", "type": "string", "enum_ref": "read_state"},
+          "near_signals_scope": {"_comment": "optional, present when near_signals_read_state is read: what a `read` covers. n_looked leg x symbol pairs were probed; the legs listed are NOT PROBEABLE by design (signal is not a pure function of a candle frame: served-model ML legs, OI-driven, entry-session, HTF-filtered or off-cell-gated) and are outside the denominator, by leg and reason. A read is never 'every rostered leg x symbol'.",
+            "type": "object", "additionalProperties": false, "required": ["n_looked", "n_not_probeable", "not_probeable_legs"],
+            "properties": {"n_looked": {"type": "integer", "minimum": 0}, "n_not_probeable": {"type": "integer", "minimum": 0},
+              "not_probeable_legs": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["leg", "reason", "n_symbols"],
+                "properties": {"leg": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}, "n_symbols": {"type": "integer", "minimum": 1}}}}}},
           "items": {"type": ["array", "null"], "items": {"type": "object", "additionalProperties": false,
             "required": ["order_package_id", "leg", "symbol", "side", "timeframe", "status", "bars_to_signal", "entry", "sl", "tp"],
             "properties": {
