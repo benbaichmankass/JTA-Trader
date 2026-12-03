@@ -482,3 +482,15 @@ def test_a_pending_release_missing_from_the_state_is_rebuilt_from_the_queue_rows
     old = di.rows_pending_release(logs / "accepted_proposals.jsonl", NOW + timedelta(days=30))
     assert old == {}
     assert di.rows_pending_release(logs / "missing.jsonl", NOW) == {}
+
+
+def test_the_macro_status_publishes_the_released_symbol_memory(tmp_path):
+    """MACRO-APPROVE-RELEASE-MEMORY observation: the memory is readable on the diag route desk_intake_macro_status (ids, symbols, windows only)."""
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    _run(briefs, logs)
+    _brief(briefs, "DMB-4", [_ranked("SPY", 0.4, 0.2)])
+    _run(briefs, logs)
+    st = _run(briefs, logs, approvals_fn=lambda: _ans("approve"))
+    assert set(st["released"]) == {"DMB-4/T1#real_money"} and set(st["released"]["DMB-4/T1#real_money"]) == {"symbol", "expires_at"}
+    assert json.loads((logs / "intake_macro_status.json").read_text())["released"] == st["released"]
