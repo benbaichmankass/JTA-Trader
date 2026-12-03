@@ -53,7 +53,6 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_REPOSITORY: ${{ github.repository }}
-      OPS_FLAGS_PR: "17895"
       EVENT_NAME: ${{ github.event_name }}
       SCHEDULE: ${{ github.event.schedule }}
       IN_MODE: ${{ inputs.mode }}
@@ -65,6 +64,9 @@ jobs:
         with:
           ref: main
       - run: pip install --quiet pyyaml
+      - name: Resolve the ops-flags PR (ONE source, never a literal)
+        run: |
+          echo "OPS_FLAGS_PR=$(python3 -c 'import yaml;print(yaml.safe_load(open("scripts/research/research_watchdog.yaml"))["ops_flags"]["pr_number"])')" >> "$GITHUB_ENV"
       - name: Wake or check
         run: |
           set -euo pipefail
