@@ -52,7 +52,8 @@ TREND_KW = dict(donchian=20, atr_period=14, atr_stop_mult=2.5, trail_mult=3.0,
 PULLBACK_KW = dict(trend_lookback=40, pullback_lookback=10, pullback_frac=0.5,
                    atr_period=14, atr_stop_mult=2.5, trail_mult=5.0,
                    timeout_bars=200, cooldown_bars=1, timeframe="5min",
-                   symbol="BTCUSDT")
+                   symbol="BTCUSDT",
+                   gap_fill_at_open=False)   # HARNESS-PULLBACK-GAPFILL: this golden pins the LEVERS-off numbers on the old at-the-level fill
 
 _VOL = dict(trail_vol_above_pctl=0.8, vol_pctl_window=100, trail_vol_tight_mult=1.5)
 _DECAY = dict(trail_decay_stall_bars=6, trail_decay_tight_mult=1.5)

@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "HARNESS-PULLBACK-GAPFILL (manager 12-03b): scripts/backtest_pullback.py (Stage-0 harness for the pullback legs) filled a stop at the stop price even when the bar opened through it; backtest_trend.py and live fill at the open (measured: SLV 8943 stop 40.647 filled 41.702 = -4.13R). Now the leg-bar stop/target test fills at the bar open when it opens beyond the level; --no-gap-fill / gap_fill_at_open=False reproduces the old fill. Research harness only, no order path. Tests: tests/test_backtest_pullback_gapfill.py (new) and the two pinned-golden tests set the old fill explicitly."
+}
