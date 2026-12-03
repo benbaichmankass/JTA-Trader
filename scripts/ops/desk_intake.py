@@ -630,6 +630,30 @@ def _rank(brief: Dict[str, Any], i: int) -> Tuple[float, float]:
     return (jp if jp is not None else -math.inf, er if er is not None else -math.inf)
 
 
+def rows_pending_release(accepted_path: Path, now: datetime) -> Dict[str, Dict[str, Any]]:
+    """MACRO-APPROVE-RELEASE-MEMORY: rid -> {symbol, expires_at} for every ``real_money`` row in the queue file still inside the leg's entry
+    window. The queue is the record of what was released (an operator approval, the mandate, a re-issue), so the one-position rule reads it
+    directly and no release can be forgotten by the state file. A row the leg can no longer trade (window passed / unreadable) is left out. Pure."""
+    out: Dict[str, Dict[str, Any]] = {}
+    try:
+        lines = accepted_path.read_text().splitlines()
+    except OSError:
+        return out
+    for ln in lines:
+        try:
+            r = json.loads(ln)
+        except ValueError:
+            continue
+        if not isinstance(r, dict) or r.get("book") != REAL_MONEY_BOOK or not r.get("decision_id"):
+            continue
+        exp = cd_leg.expires_at(r)
+        sym = (r.get("proposal") or {}).get("symbol")
+        if exp is None or now >= exp or not sym:
+            continue
+        out[str(r["decision_id"])] = {"symbol": sym, "expires_at": exp.isoformat()}
+    return out
+
+
 def symbol_occupancy(packages: Optional[Dict[str, List[Dict[str, Any]]]], released: Dict[str, Any],
                      now: datetime) -> Optional[Dict[str, str]]:
     """symbol -> why the claude_desk_macro leg already holds it (MACRO-ONE-POSITION-PER-SYMBOL): an OPEN package, or an
@@ -956,11 +980,14 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
     by_id = {macro_decision_id(str(b["brief_id"]), i): (b, i) for b in briefs for i, _ in enumerate(b.get("trades") or [])}
     held: Dict[str, Any] = dict(state.get("held") or {})
     counts: Dict[str, int] = {}
-    released: Dict[str, Any] = {}
     auto_pick: Dict[str, Tuple[str, str]] = {}
+    # MACRO-APPROVE-RELEASE-MEMORY: every release is remembered (an operator approval too, mandate in force or not), and the queue rows
+    # still in their entry window are merged in, so a release the state never recorded still holds its symbol.
+    released: Dict[str, Any] = {k: v for k, v in (state.get("released") or {}).items()
+                                if (_ts((v or {}).get("expires_at")) or now) > now}
+    for rid, v in rows_pending_release(accepted_path, now).items():
+        released.setdefault(rid, v)
     if auto:
-        released = {k: v for k, v in (state.get("released") or {}).items()
-                    if (_ts((v or {}).get("expires_at")) or now) > now}
         auto_pick = auto_release_plan(held, by_id, approvals, symbols, now, symbol_occupancy(packages, released, now))
     for key in sorted(held):
         h = held[key]
@@ -993,8 +1020,7 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
                     if apply:
                         _append(accepted_path, _release_row(b, i, trade, prop, h, did, attempt, now, {
                             k: ans.get(k) for k in ("at", "by", "channel", "source", "quote", "decision", "token")}))
-                        if auto:
-                            released[rm_decision_id(did, attempt)] = {"symbol": sym, "expires_at": h.get("expires_at")}
+                        released[rm_decision_id(did, attempt)] = {"symbol": sym, "expires_at": h.get("expires_at")}
             elif exp is not None and now >= exp:
                 verdict, detail = "expired_awaiting_operator", f"no answer before {h.get('expires_at')}"
             elif key in auto_pick:
@@ -1019,7 +1045,7 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
                                "role": "entry_generation", "action": "propose_entry", "seen_at": now.isoformat(),
                                "verdict": verdict, "detail": detail})
             held.pop(key, None)
-    if auto and apply:
+    if apply:
         state["released"] = released
     if apply and offer_fn is not None and not auto:      # under the mandate nothing is asked
         for key in sorted(held):
