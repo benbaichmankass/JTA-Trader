@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "MANDATES-OVERLAY-FROZEN-LIST (manager 12-03a/b). src/config/config_overlay.py: an overlay list REPLACES the main list, so a full-snapshot mandates overlay hid every mandate granted on main after the snapshot with no signal. Now merge_texts reports hides (path, hidden ids/values, base_n, overlay_n) for ANY overlay file and the apply step raises ONE alert per (file, hidden set), kind config_overlay_hides_main_entries, naming the __append__/__remove__ list patch. A warning only: the overlay still applies, no gate, no halt. Config-load path, held for the manager.",
+  "why": "MEASURED: tests/test_config_overlay_hides.py (6) + tests/test_config_overlay_reset_window.py (8) pass; cases cover id-keyed hidden entries, value lists, nested paths, supersets and list patches not flagged, one alert per hidden set and none when unchanged. ruff F/E9 clean."
+}

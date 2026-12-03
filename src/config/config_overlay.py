@@ -114,6 +114,33 @@ def _strip_ops(v: Any) -> Any:
 # ----------------------------------------------------------------------------------------------------------------------
 # analysis (what is the overlay actually doing?)
 # ----------------------------------------------------------------------------------------------------------------------
+def _ident(x: Any) -> str:
+    """An element's identity for the hidden-entry check: its ``id`` when a mapping carries one, else its canonical JSON."""
+    if isinstance(x, dict) and x.get("id") is not None:
+        return f"id={x['id']}"
+    try:
+        return json.dumps(x, sort_keys=True, default=str)[:80]  # json-cap-allow: display label only, never parsed or persisted as JSON
+    except (TypeError, ValueError):
+        return repr(x)[:80]
+
+
+def list_hides(base: Any, ov: Any, path: str = "") -> list[dict[str, Any]]:
+    """Every place a plain overlay LIST replaces a main list that holds elements the overlay list lacks (MANDATES-OVERLAY-FROZEN-LIST:
+    a whole ``mandates:`` list in the VM overlay hid every mandate granted on main afterwards, because overlay lists REPLACE).
+    ``[{path, hidden[ids or JSON], base_n, overlay_n}]``; a list patch (``__append__`` / ``__remove__`` / ``__set__``) is explicit and not flagged."""
+    out: list[dict[str, Any]] = []
+    if isinstance(base, dict) and isinstance(ov, dict):
+        for k, v in ov.items():
+            if k in base:
+                out += list_hides(base[k], v, f"{path}/{k}")
+    elif isinstance(base, list) and isinstance(ov, list):
+        have = {_ident(x) for x in ov}
+        hidden = [i for i in (_ident(x) for x in base) if i not in have]
+        if hidden:
+            out.append({"path": path or "/", "hidden": hidden, "base_n": len(base), "overlay_n": len(ov)})
+    return out
+
+
 def analyse(base: Any, ov: Any, path: str = "") -> dict[str, list[str]]:
     """``{overrides, removable, new_keys}`` as lists of ``/key/path`` strings, leaf-level."""
     res: dict[str, list[str]] = {"overrides": [], "removable": [], "new_keys": []}
@@ -228,7 +255,7 @@ def merge_texts(main_text: str, overlay_text: str, rel: str = "config/file.yaml"
         raise OverlayError(f"overlay {rel} is empty (an empty overlay file is almost certainly a mistake: delete it to use main)")
     if not isinstance(ov, dict) or not isinstance(main, dict):
         raise OverlayError(f"overlay {rel} / main must both be YAML mappings at the top level")
-    rep = analyse(main, ov)
+    rep = {**analyse(main, ov), "hides": list_hides(main, ov)}
     merged = merge(main, ov)
     if merged == main:
         return main_text, {**rep, "effective": False}
@@ -287,6 +314,9 @@ def _cap(report: dict[str, Any]) -> dict[str, Any]:
         if k in out:
             out[f"{k}_count"] = len(out[k])
             out[k] = out[k][:_MAX_LISTED]
+    if out.get("hides"):
+        out["hides_count"] = len(out["hides"])
+        out["hides"] = [{**h, "hidden_count": len(h["hidden"]), "hidden": h["hidden"][:_MAX_LISTED]} for h in out["hides"][:_MAX_LISTED]]
     return out
 
 
@@ -506,8 +536,25 @@ def release_overlaid_paths(repo_dir: Path, state_path: Path) -> dict[str, Any]:
     return {"checked": len(expected), "differs": differs, "window": "0" if expected and not differs else ("n/a" if not expected else "differs")}
 
 
+def _hides_fingerprint(entry: dict[str, Any] | None) -> str | None:
+    h = (entry or {}).get("hides")
+    return json.dumps(h, sort_keys=True, default=str) if h else None
+
+
 def _maybe_alert(rel: str, entry: dict[str, Any], prev: dict[str, Any] | None, alert_fn) -> None:
-    """ONE alert per (file, overlay content) for a malformed overlay; none while unchanged and still malformed."""
+    """ONE alert per (file, overlay content) for a malformed overlay; none while unchanged and still malformed.
+    ONE alert per (file, hidden set) when an overlay list hides entries that main has (the overlay still applies: a warning, no gate)."""
+    fp = _hides_fingerprint(entry)
+    if fp and fp != _hides_fingerprint(prev):
+        parts = "; ".join(f"{h['path']}: hides {h['hidden_count'] if 'hidden_count' in h else len(h['hidden'])} of main's {h['base_n']} "
+                          f"({', '.join(h['hidden'][:6])}{'...' if len(h['hidden']) > 6 else ''})" for h in entry["hides"])
+        logger.warning("[overlay] %s: an overlay list REPLACES main's and hides entries main has: %s", rel, parts)
+        try:
+            (alert_fn or _default_alert)("config_overlay_hides_main_entries", rel,
+                                         f"VM config overlay {rel} has a LIST that replaces main's and hides entries main has "
+                                         f"(overlay lists replace; use __append__/__remove__ or delete the overlay list): {parts}")
+        except Exception:  # allow-silent: best-effort alert; the warning log + report carry it
+            logger.exception("[overlay] hides alert failed")
     if entry.get("status") != "malformed":
         return
     if prev and prev.get("status") == "malformed" and prev.get("sha256") == entry.get("sha256"):
