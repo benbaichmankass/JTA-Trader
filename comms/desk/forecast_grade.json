@@ -130,7 +130,7 @@
     "expired": 166,
     "invalidation_first": 180,
     "no_data": 14,
-    "pending": 0,
+    "pending": 1,
     "target_first": 177,
     "tie_unresolved": 0
    },
@@ -138,14 +138,14 @@
     "n": 507,
     "rate": 0.4813
    },
-   "n": 537,
+   "n": 538,
    "n_graded": 523,
-   "n_packages": 208,
+   "n_packages": 209,
    "n_scored_with_p": 523,
    "unresolved_ties": 0
   }
  },
- "computed_at": "2026-12-03T13:20:36Z",
+ "computed_at": "2026-12-03T14:35:34Z",
  "inventory": {
   "desk_entry": {
    "no_trade_without_forecast": 239,
@@ -153,12 +153,20 @@
    "with_forecast": 32
   },
   "live_review": {
-   "records": 935,
-   "with_forecast": 537
+   "records": 936,
+   "with_forecast": 538
   },
   "ml_prediction_logs": "none found carrying target/invalidation/horizon (grep invalidation_px|target_px over *.py, *.jsonl, *.yaml outside docs/tests: only the review, desk and ML-family readers)"
  },
- "pending": [],
+ "pending": [
+  {
+   "fid": "LR-20261203T1430Z-pkg-524c30daee0d4949",
+   "horizon_end": "2026-12-06T14:32:47Z",
+   "source": "live_review",
+   "symbol": "GLD",
+   "time_remaining_s": 259032
+  }
+ ],
  "pooled": {
   "brier_by_class": {
    "expired": {
@@ -217,7 +225,7 @@
    "expired": 181,
    "invalidation_first": 186,
    "no_data": 14,
-   "pending": 0,
+   "pending": 1,
    "target_first": 188,
    "tie_unresolved": 0
   },
@@ -225,13 +233,13 @@
    "n": 537,
    "rate": 0.4879
   },
-  "n": 569,
+  "n": 570,
   "n_graded": 555,
-  "n_packages": 208,
+  "n_packages": 209,
   "n_scored_with_p": 555,
   "unresolved_ties": 0
  },
- "population": "569 forecasts: live_review=537, desk_entry=32 (every record carrying target+invalidation+horizon+probability)",
+ "population": "570 forecasts: live_review=538, desk_entry=32 (every record carrying target+invalidation+horizon+probability)",
  "read_state": {
   "candles": "live /api/bot/candles (tf + 1m)",
   "desk": {
@@ -242,8 +250,8 @@
   "ledger": "comms/desk/forecast_ledger.jsonl",
   "live_review": {
    "main_reviews": 886,
-   "rows_branch": 593,
-   "union": 935
+   "rows_branch": 594,
+   "union": 936
   },
   "null_means": "could-not-look (no_data / tie_unresolved), never 0",
   "packages_read": 1000
