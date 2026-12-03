@@ -46,6 +46,8 @@ RECEIPTS_DIR = f"{BASE_DIR}/receipts"
 STRATEGY = "ml_entry"
 SETTLE_MIN = 3             # the newest package of a batch must be this old before the batch posts
 LOOKBACK_H = 8             # only packages created in this window are considered
+PILOT_START = datetime(2026, 12, 3, 12, 15, tzinfo=timezone.utc)  # packages created before this are never reviewed: the open book is read
+                                                                  # at build time, so an old package would carry a book that is not its own
 MAX_PACKAGES = 12          # per wake; the rest ride the next 5-minute run
 FLAG_COOLDOWN_MIN = 360    # one could_not_* flag per this long
 BARS_1H = 48               # the last 48 closed 1h bars before the cutoff
@@ -108,7 +110,7 @@ def ml_entry_packages(rows: Any, now: datetime) -> List[Dict[str, Any]]:
         if not isinstance(r, dict) or r.get("strategy_name") != STRATEGY:
             continue
         t = _ts(r.get("created_at"))
-        if t is None or now - t > timedelta(hours=LOOKBACK_H) or t > now:
+        if t is None or now - t > timedelta(hours=LOOKBACK_H) or t > now or t < PILOT_START:
             continue
         sl = _json(r.get("signal_logic"))
         out[str(r.get("order_package_id"))] = {
@@ -468,9 +470,9 @@ def _self_test() -> int:
         ok = ok and bool(cond)
         print(("  PASS  " if cond else "  FAIL  ") + name)
 
-    now = datetime(2026, 12, 3, 8, 10, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 3, 14, 10, tzinfo=timezone.utc)
 
-    def row(i: str, sym: str, mins_ago: int, bar: str = "2026-12-03T04:00:00+00:00", strat: str = "ml_entry") -> dict:
+    def row(i: str, sym: str, mins_ago: int, bar: str = "2026-12-03T12:00:00+00:00", strat: str = "ml_entry") -> dict:
         t = (now - timedelta(minutes=mins_ago)).isoformat()
         return {"order_package_id": i, "strategy_name": strat, "symbol": sym, "direction": "long", "entry": 100.0, "sl": 99.0, "tp": 103.0,
                 "created_at": t, "status": "emitted",
@@ -479,11 +481,15 @@ def _self_test() -> int:
     pk = ml_entry_packages([row("a", "ETHUSDT", 6), row("b", "SOLUSDT", 5), row("x", "ETHUSDT", 6, strat="e4_oi_shock_1h"),
                             row("old", "ETHUSDT", 60 * 9)], now)
     expect("only ml_entry packages inside the look-back are read", [p["order_package_id"] for p in pk] == ["a", "b"])
+    pre = ml_entry_packages([row("early", "ETHUSDT", 60 * 3)], now)      # created 11:10Z, before PILOT_START (12:15Z)
+    expect("a package created before PILOT_START is never reviewed", pre == [])
+    expect("PILOT_START is 12:15Z: the 12:00-bar batch (reviewed and closed live at 12:08Z) is not a shadow sample",
+           PILOT_START.isoformat() == "2026-12-03T12:15:00+00:00")
     expect("a batch whose newest package is >= the settle is posted as <bar>#1",
            plan(pk, [], now)["kind"] == "wake" and plan(pk, [], now)["batches"][0]["batch_id"].endswith("#1"))
     young = ml_entry_packages([row("a", "ETHUSDT", 6), row("b", "SOLUSDT", 1)], now)
     expect("...and is held while the newest package is inside the settle", plan(young, [], now)["kind"] == "quiet")
-    posted = [{"kind": "wake", "bar": "2026-12-03T04:00:00+00:00", "package_ids": ["a", "b"]}]
+    posted = [{"kind": "wake", "bar": "2026-12-03T12:00:00+00:00", "package_ids": ["a", "b"]}]
     expect("dedupe: packages named by a posted marker are never posted again", plan(pk, posted, now)["kind"] == "quiet")
     late = ml_entry_packages([row("a", "ETHUSDT", 6), row("b", "SOLUSDT", 5), row("c", "ADAUSDT", 4)], now)
     pl = plan(late, posted, now)
