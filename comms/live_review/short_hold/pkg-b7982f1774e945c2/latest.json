@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-03T00:05:00Z",
- "bar_close": "2026-12-03T00:10:00Z",
- "built_at": "2026-12-03T00:11:05Z",
+ "bar": "2026-12-03T00:10:00Z",
+ "bar_close": "2026-12-03T00:15:00Z",
+ "built_at": "2026-12-03T00:16:06Z",
  "closed": false,
  "order_package_id": "pkg-b7982f1774e945c2",
  "packet": {
@@ -9,25 +9,17 @@
    {
     "account_class": "paper",
     "account_id": "bybit_1",
-    "apply_paths": [
-     "close",
-     "move_tp",
-     "reduce",
-     "tighten",
-     "widen_sl"
-    ],
-    "evidence": "bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "evidence": "bybit_1 bybit_orders read_state=timed_out",
     "mechanics": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "bybit_1: no mismatch found; basis: journal trade 8834 status open; bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "close_verdict": "could_not_look",
+     "evidence": "bybit_1: no mismatch found; basis: journal trade 8834 status open; bybit_1 bybit_orders read_state=timed_out",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     },
-    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "would_apply"
+    "read_if_amend": "unknown"
    }
   ],
   "assembled_by": "generator scripts/ops/live_review_packet.py",
@@ -112,7 +104,7 @@
      "ETHUSDT",
      "short",
      "ml_entry",
-     -0.106
+     -0.0037
     ],
     [
      "SOLUSDT",
@@ -178,7 +170,7 @@
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     -0.18
+     -0.15
     ],
     [
      "BTCUSDT",
@@ -196,7 +188,7 @@
      "MGC",
      "long",
      "mgc_trend_1h",
-     -0.418
+     -0.387
     ],
     [
      "SLV",
@@ -208,7 +200,7 @@
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     1.09
+     1.14
     ],
     [
      "GLD",
@@ -557,24 +549,24 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "8bc3198ebf",
+   "head": "3ae54189f0",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T00:11:37Z",
+  "info_cutoff_at": "2026-12-03T00:16:41Z",
   "leg": "claude_desk",
   "mechanics": {
-   "close_verdict": "match",
-   "evidence": "package sl 67.7 / tp 78.8 agree with every readable account",
+   "close_verdict": "could_not_look",
+   "evidence": "1 account(s) could not be read",
    "per_account": {
     "bybit_1": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "bybit_1: no mismatch found; basis: journal trade 8834 status open; bybit_orders: SL 67.7 / TP 78.8, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "close_verdict": "could_not_look",
+     "evidence": "bybit_1: no mismatch found; basis: journal trade 8834 status open; bybit_1 bybit_orders read_state=timed_out",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     }
    },
-   "verdict": "match"
+   "verdict": "could_not_look"
   },
   "missing_inputs": [
    {
@@ -622,11 +614,17 @@
     {
      "count": 1,
      "denominator": 1,
+     "field": "mechanics",
+     "reason": "venue_read_unreachable"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
      "field": "state.open_r",
      "reason": "context_null:state.open_r"
     }
    ],
-   "status": "degraded"
+   "status": "could_not_look"
   },
   "packet_version": 3,
   "priced_options": null,
@@ -640,25 +638,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T0011Z-pkg-b7982f1774e945c2",
+  "review_id": "LR-20261203T0016Z-pkg-b7982f1774e945c2",
   "short_hold": {
-   "atr": 0.22499999999999737,
-   "bar": "2026-12-03T00:05:00Z",
-   "bar_close": "2026-12-03T00:10:00Z",
+   "atr": 0.20857142857142566,
+   "bar": "2026-12-03T00:10:00Z",
+   "bar_close": "2026-12-03T00:15:00Z",
    "entry": 71.98,
-   "mark": 70.49,
-   "minutes_held": 1235.9,
-   "open_r_at_mark": -0.3481,
+   "mark": 70.37,
+   "minutes_held": 1240.9,
+   "open_r_at_mark": -0.3762,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 71.02,
-     "high": 71.14,
-     "low": 70.91,
-     "open": 71.14,
-     "t": "2026-12-02T23:10:00Z"
-    },
     {
      "close": 71.03,
      "high": 71.11,
@@ -735,6 +726,13 @@
      "low": 70.42,
      "open": 70.6,
      "t": "2026-12-03T00:05:00Z"
+    },
+    {
+     "close": 70.37,
+     "high": 70.49,
+     "low": 70.37,
+     "open": 70.49,
+     "t": "2026-12-03T00:10:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -760,25 +758,18 @@
    }
   ]
  },
- "packet_sha": "7ec8ecc3cd3c58799b021094e1f794e1a1079342a1d8d5b95a78a0da3c34775c",
+ "packet_sha": "8dc72f8c82bb2a59d99f5c68b8eef1701ae97610c95979cfc02ee28b4ae93ac7",
  "short_hold": {
-  "atr": 0.22499999999999737,
-  "bar": "2026-12-03T00:05:00Z",
-  "bar_close": "2026-12-03T00:10:00Z",
+  "atr": 0.20857142857142566,
+  "bar": "2026-12-03T00:10:00Z",
+  "bar_close": "2026-12-03T00:15:00Z",
   "entry": 71.98,
-  "mark": 70.49,
-  "minutes_held": 1235.9,
-  "open_r_at_mark": -0.3481,
+  "mark": 70.37,
+  "minutes_held": 1240.9,
+  "open_r_at_mark": -0.3762,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 71.02,
-    "high": 71.14,
-    "low": 70.91,
-    "open": 71.14,
-    "t": "2026-12-02T23:10:00Z"
-   },
    {
     "close": 71.03,
     "high": 71.11,
@@ -855,6 +846,13 @@
     "low": 70.42,
     "open": 70.6,
     "t": "2026-12-03T00:05:00Z"
+   },
+   {
+    "close": 70.37,
+    "high": 70.49,
+    "low": 70.37,
+    "open": 70.49,
+    "t": "2026-12-03T00:10:00Z"
    }
   ],
   "risk_per_unit": null,
