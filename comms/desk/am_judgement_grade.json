@@ -25,19 +25,19 @@
    "n_rows": 1
   },
   "tighten_sl": {
-   "mean_d_hold": 0.5398,
-   "n_rows": 5
+   "mean_d_hold": 0.4498,
+   "n_rows": 6
   }
  },
- "computed_at": "2026-12-03T12:20:45Z",
+ "computed_at": "2026-12-03T13:23:10Z",
  "forecast": {
-  "brier": 0.2151,
+  "brier": 0.2152,
   "brier_ref_constant_0_5": 0.25,
-  "hits": 151,
-  "n_scored": 479,
+  "hits": 152,
+  "n_scored": 481,
   "unresolved": 20
  },
- "population": "live-review rows with a forecast reviewed from 2026-10-31T00:00:00Z: 499 rows, 192 packages",
+ "population": "live-review rows with a forecast reviewed from 2026-10-31T00:00:00Z: 501 rows, 194 packages",
  "rows": [
   {
    "action": "hold",
@@ -6026,19 +6026,43 @@
    "price_state": "priced",
    "review_id": "LR-20261203T0423Z-pkg-1a911ea8746b4fac",
    "trigger": "judgement_cadence"
+  },
+  {
+   "action": "close",
+   "d_hold": null,
+   "d_mech": null,
+   "forecast_outcome": "hit",
+   "order_package_id": "pkg-a21556eb3a44473e",
+   "p_target": 0.55,
+   "price_reason": "hold_replay_unresolved_before_close",
+   "price_state": "could_not_price",
+   "review_id": "LR-20261203T1202Z-pkg-a21556eb3a44473e",
+   "trigger": "conflicting_exposure"
+  },
+  {
+   "action": "tighten_sl",
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "miss",
+   "order_package_id": "pkg-c6c44e8cbea24d99",
+   "p_target": 0.5,
+   "price_reason": null,
+   "price_state": "priced",
+   "review_id": "LR-20261203T1213Z-pkg-c6c44e8cbea24d99",
+   "trigger": "r_milestone"
   }
  ],
  "rule": "RULE-DESK-AM-JUDGEMENT-V1",
  "verdict": {
   "ci95_d_hold": [
-   -0.0459,
-   0.0672
+   -0.0451,
+   0.0673
   ],
-  "mean_d_hold": 0.0142,
-  "mean_d_mech": -0.0074,
+  "mean_d_hold": 0.0141,
+  "mean_d_mech": -0.0073,
   "min_packages": 30,
-  "n_packages": 179,
-  "n_packages_mech": 147,
+  "n_packages": 180,
+  "n_packages_mech": 148,
   "rule": "RULE-DESK-AM-JUDGEMENT-V1",
   "verdict": "indeterminate"
  }
