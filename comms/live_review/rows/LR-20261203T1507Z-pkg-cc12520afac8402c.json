@@ -1,0 +1,140 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T1507Z-pkg-cc12520afac8402c",
+ "reviewed_at": "2026-12-03T15:16:13Z",
+ "order_package_id": "pkg-cc12520afac8402c",
+ "trade_id": null,
+ "leg": "ml_entry",
+ "accounts": [
+  "alpaca_paper"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T12:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T15:04:01.993887+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T15:07:10Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 8,
+  "giveback_r": 1.3265,
+  "open_r": -0.3648,
+  "peak_provenance": "estimated",
+  "peak_r": 0.9617,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 53.61741071,
+  "tp": 49.37107142857143
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 2,
+  "giveback_r": 1.3265,
+  "open_r": -0.3648,
+  "peak_r": 0.9617,
+  "r_to_stop": 0.4684,
+  "r_to_target": 1.8786
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 53.61741071 / tp 49.37107142857143 agree with every readable account",
+  "close_verdict": "match",
+  "per_account": {
+   "alpaca_paper": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8878 status open; alpaca_orders: SL 53.61 / TP 49.37, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 75,
+   "mean_r": -0.8712,
+   "sd_r": 0.4875,
+   "worst_r": -1.2032,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 75,
+   "mean_r": -0.4654,
+   "sd_r": 0.0364,
+   "worst_r": -0.5653,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261203T1507Z-pkg-cc12520afac8402c.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.4058,
+  "worst_case_delta_r": 0.6379,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Hold cell n=75 mean -0.87R worst -1.20R vs close -0.47R worst -0.57R (net): close beats hold by +0.41R and improves worst case by +0.64R. 7 post-fill bars measured: peak 0.96R, now -0.36R (giveback 1.33R), price 52.70 back at the double 52.98 high."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "table: hold n=75 mean -0.87 (sd 0.49, worst -1.20); close n=75 mean -0.47 (worst -0.57); every tighten spec invalid (stop not below price)",
+  "peak_state: since_entry measured over 7 post-fill bars; peak_r 0.96 estimated",
+  "book: in_line \u2014 same Nasdaq-short bet as QLD and QQQ",
+  "leg: ml_entry live 103 closed -19.4R vs backtest p5 -15.0R (BELOW_BACKTEST)",
+  "book_flag: pkg-2cf4f31b929a4f2a \u2014 QQQ short ml_entry is the same bet at -0.39R, may need the same call"
+ ],
+ "account_reads": [
+  {
+   "account_id": "alpaca_paper",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "alpaca_orders: SL 53.61 / TP 49.37, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo-less reviewer)",
+ "session": "session_01AFoLuHv7Qrf2tr7DFAwPbQ",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "7d04fd7a15ed44a7659402664da57365785343f1b33897acba64188f56dcd474",
+ "forecast": {
+  "thesis": "Short faded after reaching 0.96R; two failed breaks of 52.98 plus a bar closing near its high mean the bounce more likely extends than the 49.37 TP is reached",
+  "direction": "against_trade",
+  "target_px": 52.98,
+  "p_target": 0.5,
+  "invalidation_px": 51.27,
+  "horizon_bars": 4,
+  "timeframe": "1h",
+  "evidence": [
+   "state.giveback_r 1.3265",
+   "chart.swings highs 52.975 and 52.98",
+   "table: hold n=75 -0.87R vs close -0.47R"
+  ]
+ }
+}
