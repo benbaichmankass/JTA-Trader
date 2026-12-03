@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "why": "ML ENTRY live monitor (report-only) follow-up to #31229: the stored `evaluated` block is only rewritten when a NEW 50-close checkpoint is reached, so after the pnl_basis fix the state keeps showing the pre-fix -0.409 (n 100) until n 150. Adds (1) a `current` {n, mean, sd, se, basis, at} block written EVERY tick, and (2) an in-place, no-alert restatement of the existing checkpoint on the corrected basis (marker `basis: pnl_basis_v1`, the old numbers kept under `pre_fix`; idempotent). No order is placed, moved or cancelled; no rule, threshold or flag definition changes; a restated checkpoint sends no alert.",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "src/** is a Tier-2 path; the manager merges on its own (operator-delegated) authority after reviewing the report-only state-file change."
+}

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -43,8 +44,17 @@ def run(job_dir: Path) -> dict:
     return res
 
 
+#: A job id is letters, digits, "-" and "_" (an area job is ``<ts>-<pid>-commodities_energy``): never a path separator or dot.
+#: DESK-AREA-COMMODITIES-BUILD-FAILING: ``isalnum()`` after stripping "-" refused every "_" id, so every area build exited 2.
+_JOB_ID = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def valid_job_id(job_id: str) -> bool:
+    return bool(_JOB_ID.fullmatch(job_id or ""))
+
+
 def main(argv: list) -> int:
-    if len(argv) != 2 or not argv[1].replace("-", "").isalnum():
+    if len(argv) != 2 or not valid_job_id(argv[1]):
         print("usage: desk_build_job.py <job-id>", file=sys.stderr)
         return 2
     job_dir = JOBS / argv[1]

@@ -368,6 +368,126 @@ levers:
       best_delta_r_per_trade: -0.1482
       fold_stability: 0.333
       reading: every tested value is worse than the baseline
+  other:
+    cfg_set:
+      tests:
+      - value: displacement_atr_mult=1.625
+        baseline_value: 'off'
+        arm: displacement_atr_mult_hi
+        unit: RQ-20261105-034
+        window: 2021-11-25..2026-11-27
+        n: 153
+        net_r: -9.0868
+        baseline_n: 305
+        baseline_net_r: -9.453
+        delta_net_r: 0.3662
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 12.4742
+        verdict: fail
+        joint_change: false
+      - value: displacement_atr_mult=1.625
+        baseline_value: 'off'
+        arm: displacement_atr_mult_hi
+        unit: RQ-20261105-034
+        window: 2021-11-25..2026-11-27
+        n: 153
+        net_r: -9.0868
+        baseline_n: 305
+        baseline_net_r: -9.453
+        delta_net_r: 0.3662
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 12.4742
+        verdict: fail
+        joint_change: false
+      - value: displacement_atr_mult=0.975
+        baseline_value: 'off'
+        arm: displacement_atr_mult_lo
+        unit: RQ-20261105-034
+        window: 2021-11-25..2026-11-27
+        n: 576
+        net_r: -21.5337
+        baseline_n: 305
+        baseline_net_r: -9.453
+        delta_net_r: -12.0807
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 32.5344
+        verdict: fail
+        joint_change: false
+      - value: displacement_atr_mult=0.975
+        baseline_value: 'off'
+        arm: displacement_atr_mult_lo
+        unit: RQ-20261105-034
+        window: 2021-11-25..2026-11-27
+        n: 576
+        net_r: -21.5337
+        baseline_n: 305
+        baseline_net_r: -9.453
+        delta_net_r: -12.0807
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 32.5344
+        verdict: fail
+        joint_change: false
+      - value: min_displacement_body_to_range=0.6875
+        baseline_value: 'off'
+        arm: min_displacement_body_to_range_hi
+        unit: RQ-20261105-034
+        window: 2021-11-25..2026-11-27
+        n: 268
+        net_r: -11.8722
+        baseline_n: 305
+        baseline_net_r: -9.453
+        delta_net_r: -2.4192
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 20.9309
+        verdict: fail
+        joint_change: false
+      - value: min_displacement_body_to_range=0.6875
+        baseline_value: 'off'
+        arm: min_displacement_body_to_range_hi
+        unit: RQ-20261105-034
+        window: 2021-11-25..2026-11-27
+        n: 268
+        net_r: -11.8722
+        baseline_n: 305
+        baseline_net_r: -9.453
+        delta_net_r: -2.4192
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 20.9309
+        verdict: fail
+        joint_change: false
+      - value: min_displacement_body_to_range=0.4125
+        baseline_value: 'off'
+        arm: min_displacement_body_to_range_lo
+        unit: RQ-20261105-034
+        window: 2021-11-25..2026-11-27
+        n: 314
+        net_r: -9.9651
+        baseline_n: 305
+        baseline_net_r: -9.453
+        delta_net_r: -0.5121
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 17.9165
+        verdict: fail
+        joint_change: false
+      - value: min_displacement_body_to_range=0.4125
+        baseline_value: 'off'
+        arm: min_displacement_body_to_range_lo
+        unit: RQ-20261105-034
+        window: 2021-11-25..2026-11-27
+        n: 314
+        net_r: -9.9651
+        baseline_n: 305
+        baseline_net_r: -9.453
+        delta_net_r: -0.5121
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 17.9165
+        verdict: fail
+        joint_change: false
+      shape: noisy
+      points: 8
+      best_delta_r_per_trade: 0.0012
+      fold_stability: 0.438
+      reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
   session:
     skip_hours:
       tests:

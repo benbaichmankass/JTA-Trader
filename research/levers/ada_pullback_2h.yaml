@@ -4068,6 +4068,20 @@ levers:
         baseline_value: '1.5'
         arm: atr_stop_mult_hi
         unit: RQ-20261105-007
+        window: 2021-11-24..2026-11-27
+        n: 302
+        net_r: 78.2804
+        baseline_n: 330
+        baseline_net_r: 89.7704
+        delta_net_r: -11.49
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 12.0842
+        verdict: fail
+        joint_change: false
+      - value: '1.875'
+        baseline_value: '1.5'
+        arm: atr_stop_mult_hi
+        unit: RQ-20261105-007
         window: 2021-11-01..2026-11-03
         n: 285
         net_r: 83.2738
@@ -4102,6 +4116,20 @@ levers:
         baseline_n: 333
         baseline_net_r: 95.3421
         delta_net_r: 21.8739
+        folds_ge_baseline: 3/4
+        max_drawdown_r: 15.3477
+        verdict: fail
+        joint_change: false
+      - value: '1.125'
+        baseline_value: '1.5'
+        arm: atr_stop_mult_lo
+        unit: RQ-20261105-007
+        window: 2021-11-24..2026-11-27
+        n: 376
+        net_r: 110.7759
+        baseline_n: 330
+        baseline_net_r: 89.7704
+        delta_net_r: 21.0055
         folds_ge_baseline: 3/4
         max_drawdown_r: 15.3477
         verdict: fail
@@ -4345,9 +4373,9 @@ levers:
         verdict: fail
         joint_change: true
       shape: peaked
-      points: 28
+      points: 30
       best_delta_r_per_trade: 0.1126
-      fold_stability: 0.378
+      fold_stability: 0.386
       reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
     trail_adx_below:
       tests:
@@ -6441,6 +6469,20 @@ levers:
         baseline_value: '4'
         arm: tp_r_hi
         unit: RQ-20261105-007
+        window: 2021-11-24..2026-11-27
+        n: 328
+        net_r: 85.2147
+        baseline_n: 330
+        baseline_net_r: 89.7704
+        delta_net_r: -4.5557
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 13.8958
+        verdict: fail
+        joint_change: false
+      - value: '5'
+        baseline_value: '4'
+        arm: tp_r_hi
+        unit: RQ-20261105-007
         window: 2021-11-01..2026-11-03
         n: 299
         net_r: 98.1104
@@ -6475,6 +6517,20 @@ levers:
         baseline_n: 333
         baseline_net_r: 95.3421
         delta_net_r: -10.2442
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 13.8958
+        verdict: fail
+        joint_change: false
+      - value: '3'
+        baseline_value: '4'
+        arm: tp_r_lo
+        unit: RQ-20261105-007
+        window: 2021-11-24..2026-11-27
+        n: 343
+        net_r: 80.5227
+        baseline_n: 330
+        baseline_net_r: 89.7704
+        delta_net_r: -9.2477
         folds_ge_baseline: 1/4
         max_drawdown_r: 13.8958
         verdict: fail
@@ -6760,9 +6816,9 @@ levers:
         verdict: fail
         joint_change: true
       shape: peaked
-      points: 28
+      points: 30
       best_delta_r_per_trade: 0.0474
-      fold_stability: 0.384
+      fold_stability: 0.383
       reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
     be_floor_lock_r:
       tests:
@@ -7103,11 +7159,39 @@ levers:
         max_drawdown_r: 25.7477
         verdict: fail
         joint_change: false
+      - value: '16'
+        baseline_value: 'off'
+        arm: CD16
+        unit: RQ-20261128-bd30-06
+        window: 2020-01-07..2021-11-24
+        n: 111
+        net_r: 11.2666
+        baseline_n: 154
+        baseline_net_r: -11.3621
+        delta_net_r: 22.6287
+        folds_ge_baseline: 4/4
+        max_drawdown_r: 11.4429
+        verdict: pass
+        joint_change: false
+      - value: '16'
+        baseline_value: 'off'
+        arm: CD16
+        unit: RQ-20261128-bd30-06
+        window: 2020-01-07..2021-11-24
+        n: 111
+        net_r: 11.2666
+        baseline_n: 154
+        baseline_net_r: -11.3621
+        delta_net_r: 22.6287
+        folds_ge_baseline: 4/4
+        max_drawdown_r: 11.4429
+        verdict: pass
+        joint_change: false
       shape: peaked
-      points: 9
-      best_delta_r_per_trade: -0.0269
-      fold_stability: 0.375
-      reading: every tested value is worse than the baseline
+      points: 11
+      best_delta_r_per_trade: 0.1469
+      fold_stability: 0.489
+      reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
     vol_skip_below_pctl:
       tests:
       - value: '0.0'
@@ -8377,6 +8461,12 @@ levers:
       best_delta_r_per_trade: 0.0917
       fold_stability: 0.625
       reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
+manifest_notes:
+  cd16_disjoint_2026_11_28: '2026-11-28 (ML-PRIMARY, Manager 28e): cooldown_bars 16 DISJOINT READ, joint rule registered before the run (bd30-07/-08/-09:
+    sol/eth/avax 2h pullback, 2020-01-07..2024-10-04, history CD16 was never read on). 0 of 3 PASS: SOL delta +4.58 R but 2/4 folds (needs 3);
+    ETH +2.73 R vs bar 6.66 (3/4 folds); AVAX -9.30 R (1/4 folds). bd30-04 (XRP) and bd30-06 (ADA) PASSED but read 2020-01-07..2021-11-24, which
+    lies INSIDE the 2020+ windows CD16 was discovered on, so they are not time-disjoint; pre-2020 perp history does not exist. READING: CD16 is
+    XRP/ADA-specific or in-sample; no ada_pullback_2h Tier-3 packet (28e 2026-11-28).'
 units:
 - RQ-20261114-db1a-05
 levers_tested:
@@ -8437,5 +8527,3 @@ levers_tested:
   tested_at_power: true
   unit: RQ-20261114-db1a-05
   lever_family: exit
-manifest_notes:
-  cd16_disjoint_2026_11_28: '2026-11-28 (ML-PRIMARY, Manager 28e): cooldown_bars 16 DISJOINT READ, joint rule registered before the run (bd30-07/-08/-09: sol/eth/avax 2h pullback, 2020-01-07..2024-10-04, history CD16 was never read on). 0 of 3 PASS: SOL delta +4.58 R but 2/4 folds (needs 3); ETH +2.73 R vs bar 6.66 (3/4 folds); AVAX -9.30 R (1/4 folds). bd30-04 (XRP) and bd30-06 (ADA) PASSED but read 2020-01-07..2021-11-24, which lies INSIDE the 2020+ windows CD16 was discovered on, so they are not time-disjoint; pre-2020 perp history does not exist. READING: CD16 is XRP/ADA-specific or in-sample; no ada_pullback_2h Tier-3 packet (28e 2026-11-28).'

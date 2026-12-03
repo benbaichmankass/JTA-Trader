@@ -180,6 +180,34 @@ levers:
         baseline_value: '0.5'
         arm: pullback_frac_hi
         unit: RQ-20261106-011
+        window: 2021-11-25..2026-11-28
+        n: 158
+        net_r: 14.7374
+        baseline_n: 126
+        baseline_net_r: 14.2291
+        delta_net_r: 0.5083
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 12.8538
+        verdict: pass
+        joint_change: false
+      - value: '0.625'
+        baseline_value: '0.5'
+        arm: pullback_frac_hi
+        unit: RQ-20261106-011
+        window: 2021-11-25..2026-11-28
+        n: 158
+        net_r: 14.7374
+        baseline_n: 126
+        baseline_net_r: 14.2291
+        delta_net_r: 0.5083
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 12.8538
+        verdict: pass
+        joint_change: false
+      - value: '0.625'
+        baseline_value: '0.5'
+        arm: pullback_frac_hi
+        unit: RQ-20261106-011
         window: 2021-11-02..2026-11-05
         n: 167
         net_r: -2.4634
@@ -216,6 +244,34 @@ levers:
         delta_net_r: -0.7445
         folds_ge_baseline: 2/4
         max_drawdown_r: 12.8538
+        verdict: pass
+        joint_change: false
+      - value: '0.375'
+        baseline_value: '0.5'
+        arm: pullback_frac_lo
+        unit: RQ-20261106-011
+        window: 2021-11-25..2026-11-28
+        n: 110
+        net_r: 29.5714
+        baseline_n: 126
+        baseline_net_r: 14.2291
+        delta_net_r: 15.3423
+        folds_ge_baseline: 4/4
+        max_drawdown_r: 9.3689
+        verdict: pass
+        joint_change: false
+      - value: '0.375'
+        baseline_value: '0.5'
+        arm: pullback_frac_lo
+        unit: RQ-20261106-011
+        window: 2021-11-25..2026-11-28
+        n: 110
+        net_r: 29.5714
+        baseline_n: 126
+        baseline_net_r: 14.2291
+        delta_net_r: 15.3423
+        folds_ge_baseline: 4/4
+        max_drawdown_r: 9.3689
         verdict: pass
         joint_change: false
       - value: '0.375'
@@ -317,9 +373,9 @@ levers:
         verdict: pass
         joint_change: false
       shape: peaked
-      points: 13
+      points: 17
       best_delta_r_per_trade: 0.1289
-      fold_stability: 0.654
+      fold_stability: 0.676
       reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
     pullback_lookback:
       tests:
@@ -1795,11 +1851,25 @@ levers:
         max_drawdown_r: 8.1871
         verdict: indeterminate
         joint_change: false
-      shape: flat
-      points: 3
-      best_delta_r_per_trade: 0.0
-      fold_stability: 0.833
-      reading: no response at the tested values
+      - value: '16'
+        baseline_value: 'off'
+        arm: CD16
+        unit: RQ-20261128-bd30-07
+        window: 2020-01-07..2024-10-04
+        n: 93
+        net_r: 13.4712
+        baseline_n: 110
+        baseline_net_r: 8.894
+        delta_net_r: 4.5772
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 9.7789
+        verdict: fail
+        joint_change: false
+      shape: noisy
+      points: 4
+      best_delta_r_per_trade: 0.0416
+      fold_stability: 0.75
+      reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
     vol_skip_below_pctl:
       tests:
       - value: '0.1'
@@ -2258,7 +2328,11 @@ levers:
       fold_stability: 0.702
       reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
 manifest_notes:
-  cd16_disjoint_2026_11_28: '2026-11-28 (ML-PRIMARY, Manager 28e): cooldown_bars 16 DISJOINT READ, joint rule registered before the run (bd30-07/-08/-09: sol/eth/avax 2h pullback, 2020-01-07..2024-10-04, history CD16 was never read on). 0 of 3 PASS: SOL delta +4.58 R but 2/4 folds (needs 3); ETH +2.73 R vs bar 6.66 (3/4 folds); AVAX -9.30 R (1/4 folds). bd30-04 (XRP) and bd30-06 (ADA) PASSED but read 2020-01-07..2021-11-24, which lies INSIDE the 2020+ windows CD16 was discovered on, so they are not time-disjoint; pre-2020 perp history does not exist. READING: CD16 is XRP/ADA-specific or in-sample; no ada_pullback_2h Tier-3 packet (28e 2026-11-28).'
+  cd16_disjoint_2026_11_28: '2026-11-28 (ML-PRIMARY, Manager 28e): cooldown_bars 16 DISJOINT READ, joint rule registered before the run (bd30-07/-08/-09:
+    sol/eth/avax 2h pullback, 2020-01-07..2024-10-04, history CD16 was never read on). 0 of 3 PASS: SOL delta +4.58 R but 2/4 folds (needs 3);
+    ETH +2.73 R vs bar 6.66 (3/4 folds); AVAX -9.30 R (1/4 folds). bd30-04 (XRP) and bd30-06 (ADA) PASSED but read 2020-01-07..2021-11-24, which
+    lies INSIDE the 2020+ windows CD16 was discovered on, so they are not time-disjoint; pre-2020 perp history does not exist. READING: CD16 is
+    XRP/ADA-specific or in-sample; no ada_pullback_2h Tier-3 packet (28e 2026-11-28).'
   abab_43_confirmation_unpowered_2026_11_23: 'RQ-20261118-abab-43 (S_LATE / S_ASIA hour skips) graded PASS. Power check of the time-disjoint form
     (SOLUSDT 2h, 2020-09-20 .. 2021-11-13, registered flags, local run): n(A)=23 against the registered floor of 39, so the form is unpowered
     and no confirmation unit was authored. The candle dataset on the compute router starts 2021-11-14 for SOL, so an earlier window needs the

@@ -65,6 +65,7 @@ _DESIRED_COLUMNS = (
     "fee_maker_usd",
     "funding_paid_usd",
     "cost_source",
+    "pnl_basis",          # NET-R-CALLER-PNL-BASIS-SWEEP: net_r_for_trade skips costs already inside a venue NET pnl
     "contract_value_usd",
     "contract_value",
     "closed_at",

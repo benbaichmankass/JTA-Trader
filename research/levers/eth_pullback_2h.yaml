@@ -650,6 +650,20 @@ levers:
         max_drawdown_r: 25.1003
         verdict: fail
         joint_change: false
+      - value: '3.125'
+        baseline_value: '2.5'
+        arm: atr_stop_mult_hi
+        unit: RQ-20261105-019
+        window: 2021-11-24..2026-11-27
+        n: 335
+        net_r: 30.4702
+        baseline_n: 342
+        baseline_net_r: 36.0806
+        delta_net_r: -5.6104
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 8.5251
+        verdict: fail
+        joint_change: false
       - value: '1.875'
         baseline_value: '2.5'
         arm: atr_stop_mult_lo
@@ -692,10 +706,24 @@ levers:
         max_drawdown_r: 24.3987
         verdict: fail
         joint_change: false
+      - value: '1.875'
+        baseline_value: '2.5'
+        arm: atr_stop_mult_lo
+        unit: RQ-20261105-019
+        window: 2021-11-24..2026-11-27
+        n: 354
+        net_r: 27.8279
+        baseline_n: 342
+        baseline_net_r: 36.0806
+        delta_net_r: -8.2527
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 28.0252
+        verdict: fail
+        joint_change: false
       shape: peaked
-      points: 6
+      points: 8
       best_delta_r_per_trade: 0.0014
-      fold_stability: 0.375
+      fold_stability: 0.344
       reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
     tp_r:
       tests:
@@ -741,6 +769,20 @@ levers:
         max_drawdown_r: 22.84
         verdict: fail
         joint_change: false
+      - value: '62.5'
+        baseline_value: '50.0'
+        arm: tp_r_hi
+        unit: RQ-20261105-019
+        window: 2021-11-24..2026-11-27
+        n: 342
+        net_r: 36.0806
+        baseline_n: 342
+        baseline_net_r: 36.0806
+        delta_net_r: 0.0
+        folds_ge_baseline: 4/4
+        max_drawdown_r: 13.9894
+        verdict: fail
+        joint_change: false
       - value: '37.5'
         baseline_value: '50.0'
         arm: tp_r_lo
@@ -783,8 +825,22 @@ levers:
         max_drawdown_r: 22.84
         verdict: fail
         joint_change: false
+      - value: '37.5'
+        baseline_value: '50.0'
+        arm: tp_r_lo
+        unit: RQ-20261105-019
+        window: 2021-11-24..2026-11-27
+        n: 342
+        net_r: 36.0806
+        baseline_n: 342
+        baseline_net_r: 36.0806
+        delta_net_r: 0.0
+        folds_ge_baseline: 4/4
+        max_drawdown_r: 13.9894
+        verdict: fail
+        joint_change: false
       shape: flat
-      points: 6
+      points: 8
       best_delta_r_per_trade: 0.0
       fold_stability: 1.0
       reading: no response at the tested values
@@ -1764,10 +1820,24 @@ levers:
         max_drawdown_r: 14.7968
         verdict: fail
         joint_change: false
+      - value: '16'
+        baseline_value: 'off'
+        arm: CD16
+        unit: RQ-20261128-bd30-08
+        window: 2020-01-07..2024-10-04
+        n: 274
+        net_r: 9.362
+        baseline_n: 333
+        baseline_net_r: 6.6306
+        delta_net_r: 2.7314
+        folds_ge_baseline: 3/4
+        max_drawdown_r: 15.2224
+        verdict: fail
+        joint_change: false
       shape: noisy
-      points: 3
-      best_delta_r_per_trade: 0.001
-      fold_stability: 0.333
+      points: 4
+      best_delta_r_per_trade: 0.0082
+      fold_stability: 0.438
       reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
     adx_min:
       tests:
@@ -2443,6 +2513,12 @@ levers:
       best_delta_r_per_trade: 0.0748
       fold_stability: 0.704
       reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
+manifest_notes:
+  cd16_disjoint_2026_11_28: '2026-11-28 (ML-PRIMARY, Manager 28e): cooldown_bars 16 DISJOINT READ, joint rule registered before the run (bd30-07/-08/-09:
+    sol/eth/avax 2h pullback, 2020-01-07..2024-10-04, history CD16 was never read on). 0 of 3 PASS: SOL delta +4.58 R but 2/4 folds (needs 3);
+    ETH +2.73 R vs bar 6.66 (3/4 folds); AVAX -9.30 R (1/4 folds). bd30-04 (XRP) and bd30-06 (ADA) PASSED but read 2020-01-07..2021-11-24, which
+    lies INSIDE the 2020+ windows CD16 was discovered on, so they are not time-disjoint; pre-2020 perp history does not exist. READING: CD16 is
+    XRP/ADA-specific or in-sample; no ada_pullback_2h Tier-3 packet (28e 2026-11-28).'
 units:
 - RQ-20261101-e5b1-14
 - RQ-20261114-db1a-02
@@ -2627,5 +2703,3 @@ levers_tested:
   tested_at_power: true
   unit: RQ-20261114-db1a-05
   lever_family: exit
-manifest_notes:
-  cd16_disjoint_2026_11_28: '2026-11-28 (ML-PRIMARY, Manager 28e): cooldown_bars 16 DISJOINT READ, joint rule registered before the run (bd30-07/-08/-09: sol/eth/avax 2h pullback, 2020-01-07..2024-10-04, history CD16 was never read on). 0 of 3 PASS: SOL delta +4.58 R but 2/4 folds (needs 3); ETH +2.73 R vs bar 6.66 (3/4 folds); AVAX -9.30 R (1/4 folds). bd30-04 (XRP) and bd30-06 (ADA) PASSED but read 2020-01-07..2021-11-24, which lies INSIDE the 2020+ windows CD16 was discovered on, so they are not time-disjoint; pre-2020 perp history does not exist. READING: CD16 is XRP/ADA-specific or in-sample; no ada_pullback_2h Tier-3 packet (28e 2026-11-28).'

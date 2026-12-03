@@ -109,6 +109,34 @@ levers:
         baseline_value: '30'
         arm: donchian_hi
         unit: RQ-20261106-006
+        window: 2019-08-19..2026-11-27
+        n: 40
+        net_r: 19.1688
+        baseline_n: 42
+        baseline_net_r: 18.2522
+        delta_net_r: 0.9166
+        folds_ge_baseline: 3/4
+        max_drawdown_r: 2.661
+        verdict: fail
+        joint_change: false
+      - value: '38'
+        baseline_value: '30'
+        arm: donchian_hi
+        unit: RQ-20261106-006
+        window: 2019-08-19..2026-11-27
+        n: 40
+        net_r: 19.1688
+        baseline_n: 42
+        baseline_net_r: 18.2522
+        delta_net_r: 0.9166
+        folds_ge_baseline: 3/4
+        max_drawdown_r: 2.661
+        verdict: fail
+        joint_change: false
+      - value: '38'
+        baseline_value: '30'
+        arm: donchian_hi
+        unit: RQ-20261106-006
         window: 2019-08-06..2026-11-13
         n: 40
         net_r: 19.1148
@@ -151,6 +179,34 @@ levers:
         baseline_value: '30'
         arm: donchian_lo
         unit: RQ-20261106-006
+        window: 2019-08-19..2026-11-27
+        n: 47
+        net_r: 17.4319
+        baseline_n: 42
+        baseline_net_r: 18.2522
+        delta_net_r: -0.8203
+        folds_ge_baseline: 3/4
+        max_drawdown_r: 4.1576
+        verdict: fail
+        joint_change: false
+      - value: '22'
+        baseline_value: '30'
+        arm: donchian_lo
+        unit: RQ-20261106-006
+        window: 2019-08-19..2026-11-27
+        n: 47
+        net_r: 17.4319
+        baseline_n: 42
+        baseline_net_r: 18.2522
+        delta_net_r: -0.8203
+        folds_ge_baseline: 3/4
+        max_drawdown_r: 4.1576
+        verdict: fail
+        joint_change: false
+      - value: '22'
+        baseline_value: '30'
+        arm: donchian_lo
+        unit: RQ-20261106-006
         window: 2019-08-06..2026-11-13
         n: 47
         net_r: 17.4319
@@ -162,9 +218,9 @@ levers:
         verdict: fail
         joint_change: false
       shape: monotone
-      points: 6
-      best_delta_r_per_trade: 0.0205
-      fold_stability: 0.583
+      points: 10
+      best_delta_r_per_trade: 0.0218
+      fold_stability: 0.65
       reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
   exit:
     atr_stop_mult:
