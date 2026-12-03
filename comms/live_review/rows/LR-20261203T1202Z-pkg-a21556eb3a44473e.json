@@ -1,0 +1,144 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T1202Z-pkg-a21556eb3a44473e",
+ "reviewed_at": "2026-12-03T12:08:00Z",
+ "order_package_id": "pkg-a21556eb3a44473e",
+ "trade_id": null,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "conflicting_exposure",
+  "level": "XRPUSDT#bfb47c2a7b",
+  "l0_snapshot_at": "2026-12-03T12:02:22.467068+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T12:02:59Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": -0.0507,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.8463142857142857,
+  "tp": 0.9055285714285715
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": -0.0507,
+  "peak_r": null,
+  "r_to_stop": 0.9493,
+  "r_to_target": 1.5507
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_2: XRPUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-711b0966166c4436); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; bybit_portfolio: XRPUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-711b0966166c4436); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_2": {
+    "verdict": "match",
+    "evidence": "bybit_2: XRPUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-711b0966166c4436); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "by_design": null,
+    "level_only": false
+   },
+   "bybit_portfolio": {
+    "verdict": "match",
+    "evidence": "bybit_portfolio: XRPUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-711b0966166c4436); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "by_design": null,
+    "level_only": false
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.65,
+  "reason": "CONFLICT (one XRP book decision): close this ml_entry 1h LONG, keep the trend short. both_can_win is FALSE: the short's TP 0.827 sits below this long's SL 0.8463, so on the 4h breakdown's continuation the long loses -1R first; on a bounce the short is already protected at +0.21R. The long is the weaker side: it fights a fresh 4h breakdown below the 0.921 daily lows, price 0.8701 sits at the session low (1h lows 0.8698/0.8691/0.8674), and ml_entry longs are -0.70R over 53 live closes in this BTC-bear regime. Closing now costs ~0 (open -0.05R); operator: make sure we're not losing money.",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "live_vs_backtest: ml_entry longs -0.70R / 53 live closes in the current regime (manager 12:03Z)",
+  "prop: n/a (no prop leg)",
+  "judgement: no priced table (priced_options could_not_price)",
+  "since_entry_unmeasured: bars_held 0, chart.since_entry not used",
+  "conflicting_exposure: XRPUSDT trend_donchian_xrp_4h short pkg-711b0966166c4436 (SL 0.896 locks +0.21R, TP 0.827) vs ml_entry 1h long pkg-a21556eb3a44473e (entry 0.870, SL 0.8463, TP 0.9055); both_can_win FALSE (short TP 0.827 < long SL 0.8463: a drop stops the long -1R before the short's TP)",
+  "book: mixed \u2014 XRP: trend short (locked +0.21R) vs ml_entry 1h long, netted on bybit_2/bybit_portfolio; ETH trend short (+0.57R locked) on bybit_2",
+  "packet_defect: priced_options could_not_price 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.8463 / TP 0.9055, position True, matched by order_id, 1 sibling package(s) on XRPUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.8463 / TP 0.9055, position True, matched by order_id, 1 sibling package(s) on XRPUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "could_not_price"
+  }
+ ],
+ "packet_sha": "ebb43856e53f7c0cc478a5ba8bc4129e6d20fa64135f549cb20fa9404455ab79",
+ "forecast": {
+  "thesis": "XRP is grinding lower after the 4h breakdown, with each 1h low lower; the next move is more likely a test of 0.86 than a run to the long's 0.9055 TP, so this long is more likely to stop out than to pay",
+  "direction": "against_trade",
+  "target_px": 0.86,
+  "p_target": 0.55,
+  "invalidation_px": 0.8935,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "OKX 1h lows 0.8698/0.8691/0.8674 descending",
+   "4h breakdown below 0.9207-0.9216 daily lows",
+   "ml_entry live longs -0.70R over 53 closes (manager context)",
+   "trend short SL 0.896 / TP 0.827"
+  ]
+ }
+}
