@@ -786,10 +786,16 @@ def run_confirm_pass() -> Dict[str, Any]:
     return run()
 
 
+def run_desk_digest_pass() -> Dict[str, Any]:
+    """DESK-DECISIONS-CONSOLE-DIGEST: the ONE daily Telegram line over the console's decision feed (sent once per UTC day, report only)."""
+    from src.runtime.desk_decisions_feed import run_daily_digest
+    return run_daily_digest()
+
+
 def _loop() -> None:
     _proof(lambda fp: fp.ensure_seeded())
     while True:
-        for one in (run_pass, run_desk_pass, run_macro_pass, run_confirm_pass):
+        for one in (run_pass, run_desk_pass, run_macro_pass, run_confirm_pass, run_desk_digest_pass):
             try:
                 one()
             except Exception:  # noqa: BLE001 — contained; the next pass tries again (no halting)
