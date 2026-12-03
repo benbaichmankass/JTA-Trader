@@ -1,0 +1,197 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T0423Z-pkg-1a911ea8746b4fac",
+ "reviewed_at": "2026-12-03T04:28:00Z",
+ "order_package_id": "pkg-1a911ea8746b4fac",
+ "trade_id": null,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T04:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T04:22:29.793801+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T04:23:33Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 4,
+  "giveback_r": 0.1632,
+  "open_r": -0.4065,
+  "peak_provenance": "estimated",
+  "peak_r": -0.2433,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1674.997142857143,
+  "tp": 1602.8792857142857
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 3,
+  "giveback_r": 0.1632,
+  "open_r": -0.4065,
+  "peak_r": -0.2433,
+  "r_to_stop": 0.5935,
+  "r_to_target": 2.0689
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-54fac67f69904951); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; bybit_portfolio: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-54fac67f69904951); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_2": {
+    "verdict": "match",
+    "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-54fac67f69904951); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "by_design": null,
+    "level_only": false
+   },
+   "bybit_portfolio": {
+    "verdict": "match",
+    "evidence": "bybit_portfolio: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-54fac67f69904951); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "by_design": null,
+    "level_only": false
+   },
+   "velotrade_1": {
+    "verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-de788244a50f status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "by_design": null,
+    "level_only": false
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 326,
+   "mean_r": -0.7839,
+   "sd_r": 0.7172,
+   "worst_r": -1.2043,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 326,
+   "mean_r": -0.7624,
+   "sd_r": 0.3337,
+   "worst_r": -2.8107,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 326,
+   "mean_r": -0.7752,
+   "sd_r": 0.3887,
+   "worst_r": -2.8107,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 0,
+   "mean_r": null,
+   "sd_r": null,
+   "worst_r": null,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 326,
+   "mean_r": -0.4899,
+   "sd_r": 0.0323,
+   "worst_r": -0.6106,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261203T0423Z-pkg-1a911ea8746b4fac.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.294,
+  "worst_case_delta_r": 0.5937,
+  "basis": "ev_positive",
+  "confidence": "measured",
+  "evidence_source": "table",
+  "judgement_confidence": null,
+  "reason": "My 01:12Z forecast (retest 1635.2 before 1675) FAILED: post-entry low only 1654.5, ETH rose to 1670.74 and the 4h bar closed 1662.97; the trade never went positive (peak -0.24R), open -0.41R. ml_entry short pullback table (n=326 measured): close -0.490R (worst -0.611) vs hold -0.784R (worst -1.204); delta +0.294R at ~7.4 SE of the difference (sd 0.032/0.717). Close; the macro ETH short pkg-54fac67f69904951 on the same account is unaffected (qty-scoped legs).",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry: measured, 3 bars (high 1670.74, low 1654.5); peak -0.24R estimated (not thin_window/unanchored)",
+  "previous_review: 01:12Z hold, forecast target 1635.23 / invalidation 1675 \u2014 target not reached, price moved against",
+  "tail: close worst -0.611R vs hold -1.204R",
+  "regime: 1h chop ADX 15.5; 4h bounce 1645.8 -> 1670.7",
+  "netting: bybit_2/bybit_portfolio ETHUSDT netted with macro ETH short pkg-54fac67f69904951, legs matched by order id; that package keeps its own SL/TP",
+  "prop: velotrade_1 also carries this leg; its close goes through prop_vm (may read venue_unconfirmed first)",
+  "live_vs_backtest: ml_entry realMoney BELOW_BACKTEST",
+  "book: in_line \u2014 ETH: macro ETH short ~+0.45R same direction; crypto mixed (macro BTC long +1.5R, macro SOL long -0.15R)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1675.0 / TP 1602.88, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "unknown",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1675.0 / TP 1602.88, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "8ae60412831df842e2e799ef9cb2d9ccdde3ff6b83a15a2a37e88e956f068681",
+ "forecast": {
+  "thesis": "ETH's 4h bar rebounded from 1635 to 1670.7 and is holding above 1655; I expect a further push into the 1675-1680 lower-high zone (this trade's stop) before any return below 1655, which is why closing beats holding",
+  "direction": "against_trade",
+  "target_px": 1678.0,
+  "p_target": 0.5,
+  "invalidation_px": 1654.0,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "htf 4h close 1662.97 after 1645.82 low",
+   "chart.since_entry high 1670.74 low 1654.5",
+   "chart.swings high 1680.4",
+   "priced_options close vs hold n=326"
+  ]
+ }
+}
