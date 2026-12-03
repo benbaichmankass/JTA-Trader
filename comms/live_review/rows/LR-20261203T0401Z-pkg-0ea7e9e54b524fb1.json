@@ -1,0 +1,169 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T0401Z-pkg-0ea7e9e54b524fb1",
+ "reviewed_at": "2026-12-03T04:12:00Z",
+ "order_package_id": "pkg-0ea7e9e54b524fb1",
+ "trade_id": null,
+ "leg": "ml_entry",
+ "accounts": [
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T04:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T04:00:30.478467+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T04:01:03Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 3,
+  "giveback_r": 0.378,
+  "open_r": -0.567,
+  "peak_provenance": "estimated",
+  "peak_r": -0.189,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 71.82285714285715,
+  "tp": 68.51571428571428
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": 0.378,
+  "open_r": -0.567,
+  "peak_r": -0.189,
+  "r_to_stop": 0.433,
+  "r_to_target": 2.067
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "order_packages status=emitted close_reason=prop_ticket_emitted; package sl 71.82285714285715 / tp 68.51571428571428 agree with every readable account",
+  "per_account": {
+   "velotrade_1": {
+    "verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-9ca3fff95357 status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "by_design": null,
+    "level_only": false
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 277,
+   "mean_r": -0.9019,
+   "sd_r": 0.5623,
+   "worst_r": -1.2032,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 277,
+   "mean_r": -0.8977,
+   "sd_r": 0.3324,
+   "worst_r": -2.8107,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 277,
+   "mean_r": -0.8998,
+   "sd_r": 0.3649,
+   "worst_r": -2.8107,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 0,
+   "mean_r": null,
+   "sd_r": null,
+   "worst_r": null,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 277,
+   "mean_r": -0.6508,
+   "sd_r": 0.0321,
+   "worst_r": -0.7679,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261203T0401Z-pkg-0ea7e9e54b524fb1.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.2511,
+  "worst_case_delta_r": 0.4353,
+  "basis": "ev_positive",
+  "confidence": "measured",
+  "evidence_source": "table",
+  "judgement_confidence": null,
+  "reason": "SOL BOOK DECISION: close this 1h prop short, keep the daily macro long. The 00:18Z forecast (68.516 target) failed: SOL reclaimed 70.33 -> 71.25 (4h close; telemetry 71.39), back inside the broken 71.6-71.8 shelf, open ~-0.57R, 0.43R from the 71.82 stop. ml_entry short pullback table (n=277 measured): close -0.651R (worst -0.768) vs hold -0.902R (worst -1.203); delta +0.251R at ~7 SE of the difference (sd 0.032/0.562). Closing also ends the cross-book SOL conflict.",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry: measured, 3 bars (high 71.5, low 70.75); peak_r -0.189 from prop ticket mark",
+  "conflicting_exposure: resolved by this close; macro long pkg-2332cda767424554 kept",
+  "prop: velotrade_1 risk 2%/trade; closing at ~-0.6R saves ~0.4R (0.8% equity) vs a stop-out; DD headroom not in packet",
+  "schema_map: packet state.peak_provenance prop_ticket_mark recorded as estimated",
+  "tail: close worst -0.768R vs hold -1.203R",
+  "book: mixed \u2014 bybit_2 crypto: ml_entry ETH short ~-0.5R, macro ETH short ~+0.45R, macro BTC long ~+1.5R, macro SOL long ~-0.14R; SOL 1h short on velotrade_1 ~-0.6R (closed this batch)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "8cc10e670278c7a9a8b6724807bc3032bf1cb8a142327a132880e78401b217a0",
+ "forecast": {
+  "thesis": "SOL reclaimed most of the 4h breakdown; I expect a test of the 71.6-71.8 shelf (the short's stop zone) before any return to 70.3, which is why closing now beats holding",
+  "direction": "against_trade",
+  "target_px": 71.75,
+  "p_target": 0.55,
+  "invalidation_px": 70.3,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "htf 4h bars 70.33 low then close 71.25",
+   "chart.since_entry high 71.5 low 70.75",
+   "prop_ticket_state mark 71.25 open -0.567",
+   "priced_options close vs hold n=277"
+  ]
+ }
+}

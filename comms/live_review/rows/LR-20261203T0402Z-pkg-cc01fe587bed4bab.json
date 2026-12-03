@@ -1,0 +1,150 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T0402Z-pkg-cc01fe587bed4bab",
+ "reviewed_at": "2026-12-03T04:12:00Z",
+ "order_package_id": "pkg-cc01fe587bed4bab",
+ "trade_id": null,
+ "leg": "claude_desk_macro",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T04:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T04:00:30.478467+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T04:02:04Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 57200.0,
+  "tp": 62300.0
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "verdict": "mismatch",
+  "evidence": "bybit_2: venue TP 61850.0 != package TP 62300.0; bybit_portfolio: venue TP 61850.0 != package TP 62300.0",
+  "per_account": {
+   "bybit_2": {
+    "verdict": "mismatch",
+    "evidence": "bybit_2: venue TP 61850.0 != package TP 62300.0",
+    "by_design": null,
+    "level_only": true
+   },
+   "bybit_portfolio": {
+    "verdict": "mismatch",
+    "evidence": "bybit_portfolio: venue TP 61850.0 != package TP 62300.0",
+    "by_design": null,
+    "level_only": true
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "00:03Z forecast (target 61490.9, invalidation 57831.2) moving with the trade: BTC ~59.4k (bybit_2 uPnL +1.30 on 0.001), ~+1.5R from the 58086 fill, back above the 59498 level-break area. Daily range 57257-62180 holds, stop 57200 under both lows; HOLD expresses the view. Venue TP 61850 vs package 62300 is level-only netting.",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "mechanics_mismatch: bybit_2 + bybit_portfolio: BTCUSDT netted with pkg-90673379d56743d3, legs matched by order id (level_only true)",
+  "level_only_30979: per_account level_only=true yet verdict still mismatch",
+  "since_entry: measured, 2 bars; state.open_r null in packet",
+  "judgement: no priced table (priced_options evidence_missing)",
+  "packet_defect: priced_options evidence_missing 1/1",
+  "packet_defect: state.open_r context_null:state.open_r 1/1",
+  "book: mixed \u2014 bybit_2 crypto: ml_entry ETH short ~-0.5R, macro ETH short ~+0.45R, macro BTC long ~+1.5R, macro SOL long ~-0.14R; SOL 1h short on velotrade_1 ~-0.6R (closed this batch)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 57200.0 / TP 61850.0, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 57200.0 / TP 61850.0, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": null,
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "evidence_missing"
+  },
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "state.open_r",
+   "reason": "context_null:state.open_r"
+  }
+ ],
+ "packet_sha": "e0694e8405662914a39c0ddaa2f9b94aa6a28b95b71567e82bfa5df8ed7d9a30",
+ "forecast": {
+  "thesis": "BTC is ranging 57257-62180 on the daily and is holding the 57831 low two bars ago; I expect a rotation back to the 61490.9 post-entry high before a daily break of 57831",
+  "direction": "with_trade",
+  "target_px": 61490.9,
+  "p_target": 0.35,
+  "invalidation_px": 57831.2,
+  "horizon_bars": 4,
+  "timeframe": "1d",
+  "evidence": [
+   "chart.swings lows 57831.2/57257, highs 62180/64572.5",
+   "chart.since_entry high 61490.9 low 58760",
+   "regime 1d trending ADX 48.3",
+   "context.previous_review forecast open"
+  ]
+ }
+}

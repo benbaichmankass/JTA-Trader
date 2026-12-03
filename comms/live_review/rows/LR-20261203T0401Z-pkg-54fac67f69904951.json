@@ -1,0 +1,151 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T0401Z-pkg-54fac67f69904951",
+ "reviewed_at": "2026-12-03T04:12:00Z",
+ "order_package_id": "pkg-54fac67f69904951",
+ "trade_id": null,
+ "leg": "claude_desk_macro",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T04:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T04:00:30.478467+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T04:01:53Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1765.0,
+  "tp": 1560.0
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "verdict": "mismatch",
+  "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-1a911ea8746b4fac); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; bybit_2: venue SL 1790.0 != package SL 1765.0; bybit_portfolio: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-1a911ea8746b4fac); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; bybit_portfolio: venue SL 1790.0 != package SL 1765.0",
+  "per_account": {
+   "bybit_2": {
+    "verdict": "mismatch",
+    "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-1a911ea8746b4fac); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; bybit_2: venue SL 1790.0 != package SL 1765.0",
+    "by_design": null,
+    "level_only": true
+   },
+   "bybit_portfolio": {
+    "verdict": "mismatch",
+    "evidence": "bybit_portfolio: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-1a911ea8746b4fac); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; bybit_portfolio: venue SL 1790.0 != package SL 1765.0",
+    "by_design": null,
+    "level_only": true
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "00:02Z forecast (target 1602, invalidation 1700) still open: ETH bounced 1635 -> ~1661 (ml_entry sibling uPnL) but stays under 1700 and the 1754.65 daily lower high; ~+0.45R on the 1765 package stop. Daily downtrend intact, HOLD keeps the 1560 TP. Venue SL 1790 vs package 1765 is level-only netting (no action needs it).",
+  "size_fraction": null,
+  "size_multiplier": null
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "mechanics_mismatch: bybit_2: netted with pkg-1a911ea8746b4fac, venue SL 1790.0 != package SL 1765.0 (level_only true)",
+  "mechanics_mismatch: bybit_portfolio: same netting, venue SL 1790.0 != package 1765.0 (level_only true)",
+  "level_only_30979: per_account level_only=true yet verdict still mismatch (first one seen post-#30979 deploy)",
+  "since_entry: measured, 1 bar; state.open_r null in packet",
+  "judgement: no priced table (priced_options evidence_missing)",
+  "packet_defect: priced_options evidence_missing 1/1",
+  "packet_defect: state.open_r context_null:state.open_r 1/1",
+  "book: mixed \u2014 bybit_2 crypto: ml_entry ETH short ~-0.5R, macro ETH short ~+0.45R, macro BTC long ~+1.5R, macro SOL long ~-0.14R; SOL 1h short on velotrade_1 ~-0.6R (closed this batch)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1790.0 / TP 1560.0, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1790.0 / TP 1560.0, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": null,
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "evidence_missing"
+  },
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "state.open_r",
+   "reason": "context_null:state.open_r"
+  }
+ ],
+ "packet_sha": "2c117d8745b4e3304fa05aa5a498566395e3201e76363402a00ccbbb869fb777",
+ "forecast": {
+  "thesis": "ETH's daily lower-high sequence (1844.75, 1754.65) is intact and the bounce failed at 1697.79; I expect the 1602 swing low to trade before price reclaims 1700",
+  "direction": "with_trade",
+  "target_px": 1602.0,
+  "p_target": 0.45,
+  "invalidation_px": 1700.0,
+  "horizon_bars": 3,
+  "timeframe": "1d",
+  "evidence": [
+   "chart.swings highs 1754.65/1844.75, low 1602",
+   "ml_entry sibling mark ~1661",
+   "regime 1d trending",
+   "previous review forecast open"
+  ]
+ }
+}
