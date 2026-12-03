@@ -231,6 +231,24 @@ if [ -d "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}/confi
         --overlay-dir "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}" --repo-dir "${REPO_DIR}" \
         --ref origin/main --out "${OVERLAY_PREP_FILE}" ) >/dev/null 2>&1 || true
 fi
+# VM-OVERLAY-RESET-WINDOW (2026-12-03): keep the reset from rewriting overlaid files at all. `protect` writes each prepared
+# merge (overlay over the NEW main) into the work tree atomically, points the index entry at origin/main's blob and marks
+# it skip-worktree, so for the ~90 s the reset takes no reader (trader, web api, a restart) sees main's un-overlaid copy
+# (measured 2026-12-03 10:20:05Z-10:25:35Z: 5.5 min with every overlay value back at main's). `release` runs after the
+# overlay apply below. Best effort: a failure keeps the old behaviour (reset rewrites, apply restores) and never fails the tick.
+OVERLAY_PROTECT_STATE="$(dirname "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}")/config-overlay-protected.json"
+if [ -f "${REPO_DIR:-${PWD}}/src/config/config_overlay.py" ]; then
+    # clear flags a crashed earlier tick may have left behind
+    ( cd "${REPO_DIR:-${PWD}}" && /usr/bin/python3 -m src.config.config_overlay release --repo-dir "${REPO_DIR:-${PWD}}" \
+        --state "${OVERLAY_PROTECT_STATE}" ) >/dev/null 2>&1 || true
+    if [ -d "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}/config" ]; then
+        _protect_out=$( cd "${REPO_DIR:-${PWD}}" && /usr/bin/python3 -m src.config.config_overlay protect \
+            --overlay-dir "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}" --repo-dir "${REPO_DIR:-${PWD}}" \
+            --ref origin/main --prepared "${OVERLAY_PREP_FILE:-/nonexistent}" --state "${OVERLAY_PROTECT_STATE}" 2>/dev/null ) \
+            && echo ">>> [overlay] protected overlaid paths from the reset: ${_protect_out}" \
+            || echo ">>> WARNING: [overlay] protect failed — the reset will rewrite overlaid files until the apply below."
+    fi
+fi
 echo ">>> Hard-resetting to origin/main (VM is a read-only mirror)..."
 git reset --hard origin/main
 echo ">>> [timing] hard-reset done"
@@ -304,6 +322,12 @@ if [ -d "${OVERLAY_DIR}/config" ]; then
                 || echo ">>> WARNING: [overlay] could not apply ${_ov_rel} — the repo copy stays this tick."
         done
     fi
+fi
+# VM-OVERLAY-RESET-WINDOW: the apply above is idempotent over HEAD; now drop the skip-worktree flags protect set.
+if [ -f "${REPO_DIR:-${PWD}}/src/config/config_overlay.py" ]; then
+    _release_out=$( cd "${REPO_DIR:-${PWD}}" && /usr/bin/python3 -m src.config.config_overlay release --repo-dir "${REPO_DIR:-${PWD}}" \
+        --state "${OVERLAY_PROTECT_STATE:-/nonexistent}" 2>/dev/null ) || true
+    [ -n "${_release_out:-}" ] && echo ">>> [overlay] released reset protection: ${_release_out}"
 fi
 # <<< VM-CONFIG-OVERLAY end
 

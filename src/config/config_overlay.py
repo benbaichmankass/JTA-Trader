@@ -381,6 +381,82 @@ def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn, prep: dict[str
     return {"status": status, **_cap(rep)}
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# VM-OVERLAY-RESET-WINDOW: keep `git reset --hard` from rewriting overlaid files at all.
+#   protect (before the reset): write each overlaid file's prepared merge (overlay over the NEW main) into the work tree
+#   atomically, point its INDEX entry at origin/main's blob and mark it skip-worktree, so the reset has nothing to do
+#   to it (index == target, work tree skipped) and a reader never sees main's un-overlaid copy.
+#   release (after the overlay apply): clear skip-worktree on exactly the paths protect set. Every step is best effort;
+#   a failure leaves the old behaviour (reset rewrites the file, apply puts it back) and never fails the tick.
+# ----------------------------------------------------------------------------------------------------------------------
+def _git(repo_dir: Path, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *args], cwd=str(repo_dir), input=stdin, capture_output=True, text=True, timeout=120, check=False)
+
+
+def protect_overlaid_paths(overlay_dir: Path, repo_dir: Path, state_path: Path, *, ref: str = "origin/main",
+                           prepared: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Never raises. Returns {"protected": [rel...], "skipped": {rel: why}}; the protected list is also written to ``state_path``."""
+    out: dict[str, Any] = {"protected": [], "skipped": {}}
+    root = overlay_dir / "config"
+    sources = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
+    flagged = {ln[2:].strip() for ln in _git(repo_dir, "ls-files", "-v").stdout.splitlines() if ln[:1] == "S"}
+    for src in sources:
+        rel = src.relative_to(overlay_dir).as_posix()
+        try:
+            if rel in flagged:
+                out["skipped"][rel] = "already skip-worktree (sparse or an earlier run)"
+                continue
+            tree = _git(repo_dir, "ls-tree", ref, "--", rel).stdout.strip()
+            if not tree:
+                out["skipped"][rel] = f"not in {ref}"          # untracked on main: the reset does not touch it
+                continue
+            mode_type_sha, _, _path = tree.partition("\t")
+            mode, _typ, sha = mode_type_sha.split()
+            dst = repo_dir / rel
+            if not dst.exists():
+                out["skipped"][rel] = "not in the work tree"
+                continue
+            prep = (prepared or {}).get(rel)
+            if prep and rel.endswith(YAML_SUFFIXES):
+                main_text = _main_text(repo_dir, rel, ref)
+                if main_text is not None and prep.get("key") == _prep_key(src.read_text(encoding="utf-8"), main_text):
+                    if dst.read_text(encoding="utf-8") != prep["text"]:
+                        _atomic_write(dst, prep["text"])       # overlay over the NEW main, before the reset runs
+            r1 = _git(repo_dir, "update-index", "--index-info", stdin=f"{mode} {sha}\t{rel}\n")
+            r2 = _git(repo_dir, "update-index", "--skip-worktree", rel) if r1.returncode == 0 else r1
+            if r1.returncode != 0 or r2.returncode != 0:
+                out["skipped"][rel] = f"update-index failed: {(r1.stderr or r2.stderr).strip()[:120]}"
+                continue
+            out["protected"].append(rel)
+        except Exception as exc:  # noqa: BLE001
+            out["skipped"][rel] = f"{type(exc).__name__}: {exc}"
+    try:
+        _atomic_write(state_path, json.dumps({"protected": out["protected"]}))
+    except Exception as exc:  # noqa: BLE001
+        logger.error("[overlay] could not write protect state %s: %s", state_path, exc)
+    return out
+
+
+def release_overlaid_paths(repo_dir: Path, state_path: Path) -> list[str]:
+    """Clear skip-worktree on the paths ``protect_overlaid_paths`` recorded (also run at the start of a tick to clean a crashed one)."""
+    rels = [r for r in (_read_json(state_path).get("protected") or []) if isinstance(r, str)]
+    done: list[str] = []
+    for rel in rels:
+        try:
+            if _git(repo_dir, "update-index", "--no-skip-worktree", rel).returncode == 0:
+                done.append(rel)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("[overlay] could not release %s: %s", rel, exc)
+    try:
+        state_path.unlink()
+    except FileNotFoundError:
+        pass
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("[overlay] could not remove %s: %s", state_path, exc)
+    return done
+
+
+
 def _maybe_alert(rel: str, entry: dict[str, Any], prev: dict[str, Any] | None, alert_fn) -> None:
     """ONE alert per (file, overlay content) for a malformed overlay; none while unchanged and still malformed."""
     if entry.get("status") != "malformed":
@@ -487,6 +563,15 @@ def main(argv: list[str] | None = None) -> int:
     pp.add_argument("--repo-dir", required=True)
     pp.add_argument("--ref", default="origin/main")
     pp.add_argument("--out", required=True)
+    pr = sub.add_parser("protect", help="before git reset: keep the reset from rewriting overlaid files (skip-worktree + index at origin/main)")
+    pr.add_argument("--overlay-dir", required=True)
+    pr.add_argument("--repo-dir", required=True)
+    pr.add_argument("--ref", default="origin/main")
+    pr.add_argument("--prepared")
+    pr.add_argument("--state", required=True)
+    rl = sub.add_parser("release", help="after the overlay apply: clear the skip-worktree flags `protect` set")
+    rl.add_argument("--repo-dir", required=True)
+    rl.add_argument("--state", required=True)
     r = sub.add_parser("report", help="read-only: what each overlay file overrides / could drop (does not write)")
     r.add_argument("--overlay-dir", required=True)
     r.add_argument("--repo-dir", required=True)
@@ -509,6 +594,12 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps({k: {"status": v.get("status")} for k, v in rep["files"].items()}))
         elif args.cmd == "prepare":
             _atomic_write(Path(args.out), json.dumps(prepare_overlay_dir(Path(args.overlay_dir), Path(args.repo_dir), ref=args.ref)))
+        elif args.cmd == "protect":
+            prep = _read_json(Path(args.prepared)) if args.prepared else None
+            res = protect_overlaid_paths(Path(args.overlay_dir), Path(args.repo_dir), Path(args.state), ref=args.ref, prepared=prep)
+            print(json.dumps({"protected": len(res["protected"]), "skipped": len(res["skipped"])}))
+        elif args.cmd == "release":
+            print(json.dumps({"released": len(release_overlaid_paths(Path(args.repo_dir), Path(args.state)))}))
         elif args.cmd == "report":
             with tempfile.TemporaryDirectory() as td:
                 shadow = Path(td) / "repo"
@@ -534,7 +625,7 @@ def main(argv: list[str] | None = None) -> int:
                 sys.stdout.write(text)
     except Exception:  # the CLI must never fail a deploy tick; apply already contains its own faults
         logger.exception("config_overlay %s failed", args.cmd)
-        return 0 if args.cmd in ("apply", "prepare") else 1
+        return 0 if args.cmd in ("apply", "prepare", "protect", "release") else 1
     return 0
 
 
