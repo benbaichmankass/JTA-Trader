@@ -1,5 +1,5 @@
 {
   "tier": 1,
   "landing": "self",
-  "why": "Research-only bug fix in scripts/research/ml_entry_fix_arms.py base_regime_cells: the per-fold gap indexed every row into fold 0 (int64 view of a ms-unit DatetimeIndex vs ns Timestamp.value), found on the b8d1-01 result (fold_gap had one entry). Fixed by DatetimeIndex searchsorted; the synthetic test now asserts both folds. No registered rule, threshold, model, config or order path changed."
+  "why": "Research-only: (1) fix of the per-fold index in base_regime_cells (every row landed in fold 0; found on b8d1-01, test now asserts both folds); (2) descriptive long-share / per-symbol cells added to that arm's output (never graded); (3) unit RQ-20261203-b8d2-01, the SAME registered rule re-run on the fixed harness. No rule, threshold, holdout read, model, config or order path changed."
 }

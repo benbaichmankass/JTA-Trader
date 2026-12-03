@@ -1321,9 +1321,24 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
                     out[str(k)] = float(hi.net_r.mean() - lo.net_r.mean())
             return out
         fgap, ygap = gap_pos("fold"), gap_pos("yr")
+        # DESCRIPTIVE, never graded: per-symbol cells + the long share of taken decisions in each cell, pooled over the 5 symbols the live
+        # ml_entry book trades (bybit_2 / bybit_portfolio) and over every symbol (b8d2-01: is the live 53%-long-in-bear a recipe property?)
+        live5 = ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT"]
+
+        def mix(df):
+            out = {}
+            for c in ("bear", "nonbear"):
+                g = df[df.cell == c]
+                nl = int((g.side == "long").sum())
+                out[c] = {"n": int(len(g)), "n_long": nl, "long_share": (nl / len(g)) if len(g) else None,
+                          "long_mean_net_r": float(g[g.side == "long"].net_r.mean()) if nl else None,
+                          "short_mean_net_r": float(g[g.side == "short"].net_r.mean()) if (len(g) - nl) else None}
+            return out
+        by_symbol = {sym: mix(g) for sym, g in b.groupby("symbol")}
+        mix_live5, mix_all = mix(b[b.symbol.isin(live5)]), mix(b)
         v, why, gstats = regime_dev_verdict(cells["long"]["bear"], cells["long"]["nonbear"], sum(1 for x in fgap.values() if x > 0),
                                             sum(1 for x in ygap.values() if x > 0))
-        res |= {"cells": cells, "gap_stats": gstats, "fold_gap": fgap, "year_gap": ygap, "rows_without_regime_state": int((~ok).sum()),
+        res |= {"cells": cells, "gap_stats": gstats, "mix_live5": mix_live5, "mix_all": mix_all, "mix_by_symbol": by_symbol, "fold_gap": fgap, "year_gap": ygap, "rows_without_regime_state": int((~ok).sum()),
                 "verdict": v, "why": why, "n": int((b.side == "long").sum()), "rule": REGIME_DEV_RULE, "control_gates": False,
                 "diffs": {}, "folds_better": sum(1 for x in fgap.values() if x > 0), "n_folds": len(folds), "years_positive": sum(1 for x in ygap.values() if x > 0)}
         return res
