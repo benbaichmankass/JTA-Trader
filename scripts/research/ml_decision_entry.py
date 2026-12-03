@@ -2248,6 +2248,7 @@ def live_gap_regime_cmd(args) -> int:
     tab = pd.concat([tab, regime_columns(cache, syms, tab)[REGIME_FEATURES]], axis=1)
     a, b = pd.Timestamp(args.fwd_start, tz="UTC"), pd.Timestamp(args.fwd_end, tz="UTC") + pd.Timedelta(days=1)
     win = tab[(tab.ts >= a) & (tab.ts < b)].reset_index(drop=True)
+    # provenance: predict — Booster.predict is the regressed net R of that side, not a probability (policy() thresholds it at tau)
     pl, ps = models["long"].predict(win[feats]), models["short"].predict(win[feats])
     taken = policy(win, pl, ps, tau)
     st = win.drop_duplicates("ts").set_index("ts")[["btc_ret720", "btc_dist_sma1200"]]
