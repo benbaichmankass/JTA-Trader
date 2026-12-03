@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-03T15:10:00Z",
- "bar_close": "2026-12-03T15:15:00Z",
- "built_at": "2026-12-03T15:15:29Z",
+ "bar": "2026-12-03T15:15:00Z",
+ "bar_close": "2026-12-03T15:20:00Z",
+ "built_at": "2026-12-03T15:20:31Z",
  "closed": false,
  "order_package_id": "pkg-2b1aab9145b44015",
  "packet": {
@@ -51,7 +51,27 @@
     "state": "not_applicable"
    },
    "news": null,
-   "previous_review": null,
+   "previous_review": {
+    "action": "hold",
+    "forecast": {
+     "direction": "with_trade",
+     "evidence": [
+      "chart.swings: lows 445.8, highs 479.9",
+      "exit_plan: SL 435 / TP 500",
+      "regime: 1d trending ADX 33"
+     ],
+     "horizon_bars": 5,
+     "invalidation_px": 435.0,
+     "p_target": 0.4,
+     "target_px": 479.88,
+     "thesis": "Daily range hold above the 445.8 swing low; first test is the 479.9 swing high before the 500 TP",
+     "timeframe": "1d"
+    },
+    "reason": "No previous review. Long from 458.72, price 455.0 (1d), inside the 445.8 low / 479.9 high range; SL 435 sits below the 445.8 swing low and TP 500 beyond 479.9 resistance, so the strategy's own bracket already expresses my view. Confirm desk thesis; no open R measured.",
+    "review_id": "LR-20261203T1504Z-pkg-2b1aab9145b44015",
+    "reviewed_at": "2026-12-03T15:16:13Z",
+    "route": null
+   },
    "symbol": "SMH"
   },
   "context_v3": {
@@ -60,31 +80,31 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.0192
+     0.0048
     ],
     [
      "BTCUSDT",
      "short",
      "ict_scalp_5m",
-     -0.234
+     -0.856
     ],
     [
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     -0.0553
+     -0.254
     ],
     [
      "QQQ",
      "short",
      "ml_entry",
-     -0.189
+     -0.317
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     0.221
+     0.09
     ],
     [
      null,
@@ -96,49 +116,37 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.207
+     0.192
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.633
-    ],
-    [
-     "QLD",
-     "short",
-     "ml_entry",
-     0.293
+     -0.62
     ],
     [
      "XRPUSDT",
      "short",
      "trend_donchian_xrp_adx25",
-     -0.256
+     -0.39
     ],
     [
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     -0.189
-    ],
-    [
-     "TQQQ",
-     "short",
-     "ml_entry",
-     -0.177
+     -0.551
     ],
     [
      "MGC",
      "long",
      "mgc_trend_1h",
-     2.38
+     2.4
     ],
     [
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     -0.121
+     -0.277
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -460,14 +468,30 @@
    "basis": null
   },
   "desk_handoff": {
-   "chain_length": 0,
-   "chain_tail": [],
+   "chain_length": 1,
+   "chain_tail": [
+    {
+     "action": "hold",
+     "forecast": {
+      "direction": "with_trade",
+      "horizon_bars": 5,
+      "invalidation_px": 435.0,
+      "p_target": 0.4,
+      "target_px": 479.88,
+      "timeframe": "1d"
+     },
+     "reason": "No previous review. Long from 458.72, price 455.0 (1d), inside the 445.8 low / 479.9 high range; SL 435 sits below the 445.8 swing low and TP 500 beyond 479.9 resistance, so the strategy's own bracket already expresses my view. Confirm desk thesis; no open R measured.",
+     "review_id": "LR-20261203T1504Z-pkg-2b1aab9145b44015",
+     "reviewed_at": "2026-12-03T15:16:13Z",
+     "verdict": "confirm"
+    }
+   ],
    "instruction": "CONFIRM, REVISE (with a reason) or EXIT this position against the opening thesis and the newest view in the chain; copy prior_decision_id into handoff.prior_decision_id.",
    "missing": [
     "opening desk row 'DMB-20261202T1817Z/T2' not found"
    ],
    "opening": null,
-   "prior_decision_id": null,
+   "prior_decision_id": "LR-20261203T1504Z-pkg-2b1aab9145b44015",
    "protocol": "DESK-HANDOFF-PROTOCOL",
    "read_state": "could_not_look"
   },
@@ -484,7 +508,7 @@
    "head": "127082ed89",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T15:15:44Z",
+  "info_cutoff_at": "2026-12-03T15:20:52Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
@@ -564,25 +588,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T1515Z-pkg-2b1aab9145b44015",
+  "review_id": "LR-20261203T1520Z-pkg-2b1aab9145b44015",
   "short_hold": {
-   "atr": 1.9107142857142898,
-   "bar": "2026-12-03T15:10:00Z",
-   "bar_close": "2026-12-03T15:15:00Z",
+   "atr": 2.2228571428571473,
+   "bar": "2026-12-03T15:15:00Z",
+   "bar_close": "2026-12-03T15:20:00Z",
    "entry": 458.72,
-   "mark": 459.9,
-   "minutes_held": 1243.0,
-   "open_r_at_mark": 0.0497,
+   "mark": 464.405,
+   "minutes_held": 1248.0,
+   "open_r_at_mark": 0.2397,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 458.475,
-     "high": 458.84,
-     "low": 458.475,
-     "open": 458.62,
-     "t": "2026-12-02T20:45:00Z"
-    },
     {
      "close": 458.25,
      "high": 459.255,
@@ -659,6 +676,13 @@
      "low": 459.9,
      "open": 461.43,
      "t": "2026-12-03T15:10:00Z"
+    },
+    {
+     "close": 464.405,
+     "high": 465.07,
+     "low": 461.76,
+     "open": 462.09,
+     "t": "2026-12-03T15:15:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -689,25 +713,18 @@
    }
   ]
  },
- "packet_sha": "0b4c685f44feb1039cad43fc5f5730973cb0d30a3cadcc20e0d4e4877341f215",
+ "packet_sha": "23bbcb08c02ba27e20645acb5ab405104cdb6219243649099db546e34cac0dd0",
  "short_hold": {
-  "atr": 1.9107142857142898,
-  "bar": "2026-12-03T15:10:00Z",
-  "bar_close": "2026-12-03T15:15:00Z",
+  "atr": 2.2228571428571473,
+  "bar": "2026-12-03T15:15:00Z",
+  "bar_close": "2026-12-03T15:20:00Z",
   "entry": 458.72,
-  "mark": 459.9,
-  "minutes_held": 1243.0,
-  "open_r_at_mark": 0.0497,
+  "mark": 464.405,
+  "minutes_held": 1248.0,
+  "open_r_at_mark": 0.2397,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 458.475,
-    "high": 458.84,
-    "low": 458.475,
-    "open": 458.62,
-    "t": "2026-12-02T20:45:00Z"
-   },
    {
     "close": 458.25,
     "high": 459.255,
@@ -784,6 +801,13 @@
     "low": 459.9,
     "open": 461.43,
     "t": "2026-12-03T15:10:00Z"
+   },
+   {
+    "close": 464.405,
+    "high": 465.07,
+    "low": 461.76,
+    "open": 462.09,
+    "t": "2026-12-03T15:15:00Z"
    }
   ],
   "risk_per_unit": null,
