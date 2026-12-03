@@ -359,3 +359,16 @@ def test_router_alerts_once_on_forced_release(api, monkeypatch, tmp_path, clock)
     r = api.get("/api/bot/nt8/requests", params={"account": "Sim101", "host": "L"}, headers=H)
     assert r.status_code == 200 and "JT1-MX" in [q["id"] for q in r.json()["requests"]]
     assert sent == [("Sim101", "JT1-MX")]
+
+
+def test_a_stale_held_close_is_retired_not_sent(store, clock):
+    """Deploy safety: the 06:51Z incident left a held -MX SELL while the operator closed the long by hand. A held close
+    older than CLOSE_FORCE_MAX_AGE_S must never fire into what may now be a flat account."""
+    from src.units.accounts.nt8 import bridge_store as bs
+    _incident(store)
+    clock.t += bs.CLOSE_FORCE_MAX_AGE_S + 1          # first poll after a long gap (e.g. the deploy)
+    ids = [r["id"] for r in store.pending_requests("Sim101")]
+    assert "JT1-MX" not in ids
+    assert store.read_back("JT1-MX")["request_status"] == "terminal"
+    assert store.forced_releases[0]["action"] == "retired_stale"
+    assert any(a["kind"] == "stale_held_close" for a in store.needs_attention())

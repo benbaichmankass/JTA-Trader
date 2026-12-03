@@ -61,6 +61,10 @@ def oif_order_type(order_type: str) -> str:
 #: (no silent blocks: retry + alert + workaround). The reversed-position risk this accepts is smaller than a naked
 #: position, and is caught: an exit leg that fills after a forced release raises ``possible_reversed_position``.
 CLOSE_CANCEL_WAIT_S = 10
+#: ...but a held close OLDER than this is not a live flatten decision any more (the position may have been closed by
+#: hand meanwhile, as on 2026-12-03 ~06:57Z): it is retired with a ``stale_held_close`` attention row and NO order is
+#: sent, so a deploy can never fire an old SELL into an account that is already flat.
+CLOSE_FORCE_MAX_AGE_S = 300
 EVENTS = frozenset({"SENT", "STATE", "REFUSED", "ERROR", "NO_STATE"})
 STATES = frozenset({"SUBMITTED", "ACCEPTED", "WORKING", "FILLED", "CANCELLED", "REJECTED"})
 TERMINAL_STATES = frozenset({"FILLED", "CANCELLED", "REJECTED"})
@@ -655,7 +659,8 @@ class BridgeStore:
                 return
             c.execute("UPDATE nt8_requests SET status='queued', released_at=? WHERE id=?", (self._clock(), mkt_id))
 
-    def release_stuck_closes(self, account: str | None = None, *, wait_s: float = CLOSE_CANCEL_WAIT_S) -> list[dict]:
+    def release_stuck_closes(self, account: str | None = None, *, wait_s: float = CLOSE_CANCEL_WAIT_S,
+                             max_age_s: float = CLOSE_FORCE_MAX_AGE_S) -> list[dict]:
         """Release every flatten held longer than ``wait_s`` on a cancel read-back. Returns what it did.
 
         For each such close: if an exit leg already FILLED the position is flat, so the close is retired (as in
@@ -689,6 +694,16 @@ class BridgeStore:
                         self._terminal(c, mkt_id, "position_already_closed_by_exit_leg")
                         c.execute("COMMIT")
                         out.append({"close_id": mkt_id, "action": "retired_leg_filled"})
+                        continue
+                    age = now - float(r["created_at"])
+                    if age > max_age_s:
+                        self._terminal(c, mkt_id, "stale_held_close_not_sent")
+                        self._attention(c, mkt_id, "stale_held_close",
+                                        f"flatten {mkt_id} was held {age:.0f}s (> {max_age_s:.0f}s) with no cancel "
+                                        "read-back; retired WITHOUT sending (the position may already be closed). "
+                                        "Check the venue.")
+                        c.execute("COMMIT")
+                        out.append({"close_id": mkt_id, "action": "retired_stale", "age_s": round(age)})
                         continue
                     resent = []
                     for oid, x in legs.items():
