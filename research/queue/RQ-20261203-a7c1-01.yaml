@@ -87,7 +87,7 @@ run:
     research_unit: RQ-20261203-a7c1-01
   timeout_minutes: 240
   workflow: research-script-run.yml
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry ROOT CAUSE (regime): do the frozen served v1 LONGS lose in a slow-bear BTC regime and not outside it, on post-cut data before the live window (2025-10-01..2026-11-08)?'
 value:
@@ -102,3 +102,17 @@ why_this_matters: 'Operator 2026-12-03 10:27Z (verbatim): "Leave as is, this is 
   and disjoint of the live window, on a holdout read approved by Manager 12-03a. A PASS authorises designing a slow-regime feature/arm; a FAIL kills the slow-regime
   hypothesis for v1 and sends the diagnosis to selection and label design.'
 last_dispatched_at: '2026-12-03T12:23:00+00:00'
+grading:
+  attested: RULE-RQ20261203-LIVEGAP-REGIME-V1
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261203-LIVEGAP-REGIME-V1
+  evidence:
+  - research/results/RQ-20261203-a7c1-01/47105087541.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate

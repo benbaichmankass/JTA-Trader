@@ -122,7 +122,7 @@ run:
   - '{out_dir}'
   inputs:
     research_unit: RQ-20261203-e2b1-01
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry WIN W2B (combo_w49_btc): does the W2 combo with the long mute keyed on BTC ret_168 > 0 (market trend) raise net R per decision over the registered
   base on the dev folds (>= +0.03, t >= 2.24, folds >= 6/8, years >= 3/4)?'
@@ -136,3 +136,17 @@ why_this_matters: Replacement path for the served ml-decision-entry-v1 after the
   mean -0.409 R, se 0.113). W2 (own-symbol gate) was indeterminate; this is its one pre-registered variant (market gate), same two-component design, bar raised to
   t >= 2.24 for the two-variant family. A PASS opens ONE out-of-time read before any proposal.
 last_dispatched_at: '2026-12-03T11:02:50+00:00'
+grading:
+  attested: RULE-RQ20261203-W2B-COMBO-BTC
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261203-W2B-COMBO-BTC
+  evidence:
+  - research/results/RQ-20261203-e2b1-01/47092103484.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate
