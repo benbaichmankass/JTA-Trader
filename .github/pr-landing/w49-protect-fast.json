@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "VM-OVERLAY-RESET-WINDOW fix (manager 12-03a): src/config/config_overlay.py protect built the synthetic tree with `git read-tree origin/main` into a temp index, which timed out at 120 s on the VM at the 12:39Z and 12:44Z ticks (the 12:32Z tick worked, window 0). Each such tick lost two minutes and ran unprotected. The tree is now built with ls-tree + mktree on only the directories along the overlaid paths (no index, no sparse evaluation), and the per-call git timeout drops from 120 s to 40 s. Falls back to the plain reset exactly as before on any failure. Held for the manager's merge.",
+  "why": "MEASURED in the ict-git-sync journal: 12:32:14Z protected 8 paths (window check 0); 12:39:38Z and 12:44:29Z 'protect made no commit ... read-tree origin/main timed out after 120 seconds'. tests/test_config_overlay_reset_window.py (6, incl. a new one asserting the synthetic tree is origin/main minus the paths, nested paths included, and that read-tree / update-index are never called) and the deploy + sparse tests pass (94). No order path, config or gate."
+}
