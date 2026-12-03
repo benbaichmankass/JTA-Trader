@@ -117,6 +117,7 @@ SENDERS: Final[dict[str, tuple[str, ...]]] = {
     "src/runtime/notify.py": ("alert",),
     "src/runtime/telegram_channels.py": ("alert",),
     "src/runtime/telegram_split.py": ("red_flag",),   # .broken ping flag (oversize fix)
+    "src/runtime/desk_build_alert.py": ("red_flag",),   # DESK-AREA-BUILD-INTERRUPTED-ALERT: ONE flag per area build-failure run (rule 7), via telegram_channels.send
     # (src/runtime/telegram_policy.py decides delivery; it sends nothing — TELEGRAM-TRIM)
     "src/bot/telegram_routes.py": ("alert",),
     "src/bot/cloud_notifier.py": ("execution_alert", "trade-open", "claude_ping"),

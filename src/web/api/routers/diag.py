@@ -670,6 +670,7 @@ _LTR_VENUE_CONFIRM_STATE = Path(repo_root()) / "runtime_logs" / "live_review" / 
 # writers (scripts/ops/desk_intake.py::log_dir, live_review_rows_watch.log_dir).
 _DESK_INTAKE_LOG = Path(repo_root()) / "runtime_logs" / "desk" / "intake.jsonl"
 _DESK_INTAKE_STATUS = Path(repo_root()) / "runtime_logs" / "desk" / "intake_status.json"
+_DESK_INTAKE_MACRO_STATUS = Path(repo_root()) / "runtime_logs" / "desk" / "intake_macro_status.json"
 _DESK_WATCH_STATUS = Path(repo_root()) / "runtime_logs" / "live_review" / "desk_watch_status.json"
 # TRADE-ACTION-FAST-PATH (2026-10-29): one receipt line per operator/manager-directed trade action (verdict,
 # per-account executor result + venue read-back, latencies), the last directed pass, and the watcher's
@@ -757,6 +758,7 @@ _LOG_FILES: dict[str, Path] = {
     # DESK-4-INTAKE: what happened to each desk decision row on the VM, and why.
     "desk_intake": _DESK_INTAKE_LOG,
     "desk_intake_status": _DESK_INTAKE_STATUS,
+    "desk_intake_macro_status": _DESK_INTAKE_MACRO_STATUS,   # MACRO-APPROVE-RELEASE-MEMORY: the macro pass status incl. the released-symbol memory
     "desk_watch_status": _DESK_WATCH_STATUS,
     # TRADE-ACTION-FAST-PATH: what happened to each directed trade action on the VM, and how fast.
     "directed_actions": _DIRECTED_ACTIONS_LOG,

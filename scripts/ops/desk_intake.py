@@ -1219,6 +1219,10 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
     if apply:
         _write_json(state_path, dict(state, seen=sorted(seen)))
     status.update(verdicts=counts, held=len(state.get("held") or {}), watch=len(state.get("watch") or []), exit=0)
+    # MACRO-APPROVE-RELEASE-MEMORY: the one-position-per-symbol memory is published (ids, symbols, windows; no prices, no sizes) so it can be
+    # observed on the diag route desk_intake_macro_status instead of read off the VM disk.
+    status["released"] = {k: {"symbol": (v or {}).get("symbol"), "expires_at": (v or {}).get("expires_at")}
+                          for k, v in sorted((state.get("released") or {}).items())}
     if auto:
         status["auto_release"] = AUTO_MANDATE_ID
     _write_json(status_path, status)
