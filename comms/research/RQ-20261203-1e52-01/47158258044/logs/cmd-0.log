@@ -1,0 +1,9 @@
+candle dataset: served yahoo__TLT__1d (1258 rows, last 2026-11-18 00:00:00+00:00) from metis-research-candles
+[A] /usr/bin/python3 /tmp/repo/scripts/backtest_pullback.py --trend-lookback 40 --pullback-lookback 10 --pullback-frac 0.618 --data <data> --symbol TLT --resample 1d --atr-period 14 --atr-stop-mult 2.5 --trail-mult 5.0 --min-confidence 0.0 --fee-bps-roundtrip 0.0 --emit-trades comms/research/RQ-20261203-1e52-01/47158258044/arms/A__trades.jsonl --json comms/research/RQ-20261203-1e52-01/47158258044/arms/A__bt.json --tp-cap-pct 0.099 --tp-r 3.5
+[side_long] /usr/bin/python3 /tmp/repo/scripts/backtest_pullback.py --trend-lookback 40 --pullback-lookback 10 --pullback-frac 0.618 --data <data> --symbol TLT --resample 1d --atr-period 14 --atr-stop-mult 2.5 --trail-mult 5.0 --min-confidence 0.0 --fee-bps-roundtrip 0.0 --emit-trades comms/research/RQ-20261203-1e52-01/47158258044/arms/side_long__trades.jsonl --json comms/research/RQ-20261203-1e52-01/47158258044/arms/side_long__bt.json --tp-cap-pct 0.099 --tp-r 3.5 --side-filter long
+[side_short] /usr/bin/python3 /tmp/repo/scripts/backtest_pullback.py --trend-lookback 40 --pullback-lookback 10 --pullback-frac 0.618 --data <data> --symbol TLT --resample 1d --atr-period 14 --atr-stop-mult 2.5 --trail-mult 5.0 --min-confidence 0.0 --fee-bps-roundtrip 0.0 --emit-trades comms/research/RQ-20261203-1e52-01/47158258044/arms/side_short__trades.jsonl --json comms/research/RQ-20261203-1e52-01/47158258044/arms/side_short__bt.json --tp-cap-pct 0.099 --tp-r 3.5 --side-filter short
+{
+ "verdict": "indeterminate",
+ "label": "insufficient_discovery",
+ "why": "discovery: baseline n=19 < n_floor 39"
+}
