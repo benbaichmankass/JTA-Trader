@@ -124,6 +124,39 @@
 # not merge. The lane never held the authorization; it only copied a record.
 
 mandates:
+  # MACRO-DESK-AUTO-RELEASE (operator, 2026-12-03 ~06:10Z, chat to Manager Session 2026-12-02c). The proposed text sat in
+  # docs/research/macro-brief-to-execution-2026-11-29.md s6 (never under `proposed:` here); the operator granted it with no
+  # calibration / high-confidence precondition: every macro-brief trade on the leg's list goes to the broker without a
+  # per-trade approval, and the operator is pinged like any other trade.
+  - id: MD-MACRO-BRIEF-ENTRY
+    grants: real-money entries from the daily macro brief's trades on the claude_desk_macro leg, released without a per-trade operator approval
+    direction: add_risk
+    proposed_by: lane MACRO-BRIEF-TO-EXECUTION (design docs/research/macro-brief-to-execution-2026-11-29.md s6)
+    proposed_at: '2026-11-29'
+    granted_by: operator (Ben)
+    granted_at: '2026-12-03'
+    source: >-
+      Operator chat to Manager Session 2026-12-02c (session_01AFoLuMkbmWq1xxUSCDkuZy), 2026-12-03 ~06:10Z, verbatim:
+      "And one more unrelated thing, I want to set all of the desk decisions to automate it. I don't want to. I should
+      get pinged like for all other trading decisions, but we're ready to let that go fully live, and those don't need
+      my approval anymore before being sent to the broker." Supersedes, for the release step only, the 2026-11-29
+      per-trade approval ("Grant it, per-trade approval (Recommended)").
+    scope: >-
+      Macro-brief trades (head briefs in comms/desk/macro/) on the claude_desk_macro real-money leg (its
+      config/strategies.yaml symbols), each account's own RiskManager sizing. Released by scripts/ops/desk_intake.py
+      run_real_money_holds into the real_money book of the accepted-proposal queue, the same row an operator approval
+      writes. No new order path.
+    fires_when:
+      - a NEW trade of a head macro brief, first seen within MACRO_STALE_S of its judged_at (a stale trade is refused)
+      - the trade carries BOTH brackets (desk_intake.brackets_problem is None)
+      - its symbol is on claude_desk_macro's config/strategies.yaml symbol list
+      - the leg holds no open package on the symbol and no earlier release on it is pending in its entry window (MACRO-ONE-POSITION-PER-SYMBOL); an unreadable journal releases nothing that pass
+      - of several trades on one symbol waiting at once, only the best by the brief's own ranking (judge_prior, then expected_r_net) is released; the others are logged not_released with the reason
+    never: [size a trade from the brief, release a trade without both brackets or off the leg's symbol list, release a second position on a symbol the leg holds, release a stale trade, bypass an account's per-trade risk limit / sizing cap / exposure cap / daily-DD switch, release a paper (demo-floor) row into real money, write mode or execution]
+    notify: >-
+      ONE info ping per released real-money trade ("MACRO DESK — auto-released to real money: <symbol> <side>
+      entry/SL/TP, brief <id>"); fills alert through the normal trade-open ping
+    revert: delete this entry; desk_intake returns to the per-trade Approve / Reject hold on its next pass
 
   # ── THE FIVE PROCESS MANDATES ──────────────────────────────────────────────
   #

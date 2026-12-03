@@ -6696,8 +6696,9 @@ def claude_desk_signal_builder(settings: dict) -> Dict[str, Any]:
 def claude_desk_macro_signal_builder(settings: dict) -> Dict[str, Any]:
     """MACRO-REAL-MONEY-ROUTE (operator 2026-11-29, popup ~15:54Z, verbatim "Grant it, per-trade approval (Recommended)"):
     the desk's REAL-MONEY alias leg. The same queue and unit as ``claude_desk``, but it trades ONLY rows of the
-    ``real_money`` book, which ``scripts/ops/desk_intake.py`` writes solely for a macro-brief trade the operator approved
-    (comms/desk/macro/approvals.jsonl); there is no automatic path. Rostered on the real-money accounts + their mirrors;
+    ``real_money`` book, which ``scripts/ops/desk_intake.py`` writes for a macro-brief trade the operator approved, or --
+    while mandate MD-MACRO-BRIEF-ENTRY is granted (operator 2026-12-03, row MACRO-DESK-AUTO-RELEASE: "those don't need my
+    approval anymore before being sent to the broker") -- releases automatically. Rostered on the real-money accounts + their mirrors;
     ``claude_desk`` stays on the demo floor (strategy-status-guard: one leg, one book)."""
     return _claude_desk_build(settings, "claude_desk_macro", "real_money")
 

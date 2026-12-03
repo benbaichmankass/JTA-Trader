@@ -257,10 +257,11 @@ def queue_book(row: Dict[str, Any]) -> str:
 
 #: DESK-SCAN-REAL-MONEY (operator 2026-12-02 ~20:23Z, verbatim "Okay, so I'm gonna get the scan desk running live on real
 #: money now"): this leg may now be rostered on real-money accounts. The macro brief's AUTOMATIC paper rows (source
-#: ``desk_macro``, book ``paper``) feed this same leg, but macro real money is per-trade operator approval only (operator
-#: 2026-11-29 popup "Grant it, per-trade approval (Recommended)"; only ``claude_desk_macro`` trades approved rows). So a
+#: ``desk_macro``, book ``paper``) feed this same leg, but macro real money goes only through the ``real_money`` book that
+#: ``claude_desk_macro`` trades (operator approval, or since 2026-12-03 the MD-MACRO-BRIEF-ENTRY auto-release in
+#: desk_intake, which keeps one position per symbol; row MACRO-DESK-AUTO-RELEASE). So a
 #: macro paper row trades here only while EVERY account rostering this leg is a demo/paper account; otherwise it is
-#: skipped, named, and still held for the operator's per-trade answer by desk_intake. Fail closed: unreadable => off.
+#: skipped, named, and still routed to the real-money book by desk_intake. Fail closed: unreadable => off.
 MACRO_SOURCE = "desk_macro"
 DEMO_CLASSES = ("paper", "soak")
 R_MACRO_PAPER_OFF_FLOOR = "macro_paper_row_off_demo_floor"
