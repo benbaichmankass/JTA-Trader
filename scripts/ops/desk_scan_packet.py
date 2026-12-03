@@ -59,6 +59,7 @@ import json
 import math
 import sys
 import tempfile
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -555,6 +556,36 @@ def validate(p: dict) -> List[str]:
     return cdr.packet_problems(p, json.loads(cdr.PACKET_SCHEMA.read_text()))
 
 
+BOOK_RETRY_DELAYS_S = (5, 15)   # DESK-PACKET-OPEN-POSITIONS-NULL: waits between the 3 attempts (the trader restarts in <75 s)
+
+
+def read_system_book_with_retry(collect_fn, attempts: int = 3, delays: Sequence[float] = BOOK_RETRY_DELAYS_S,
+                                sleep_fn=time.sleep, log=lambda m: print(m, file=sys.stderr),
+                                from_snapshot=None):
+    """Read the system book up to ``attempts`` times. Returns ``(items, None)`` or ``(None, why)``.
+
+    DP-20261203T0602Z-scan-1h shipped open_positions=null after ONE failed positions read around a trader restart. A read
+    that fails is retried (a restart window passes); if every attempt fails the packet is still built, with a
+    ``BOOK UNREADABLE`` reason in missing_inputs (the wake then shows a warning). NO gate: the desk may still decide
+    (operator 2026-12-03: "a bug that requires attention", not a gate)."""
+    last = "no attempt made"
+    for n in range(1, max(1, attempts) + 1):
+        try:
+            snap = collect_fn()
+            errs = system_book_read_errors(snap)   # collect() records failed reads instead of raising
+            if not errs:
+                if n > 1:
+                    log(f"desk_scan_packet: system book read succeeded on attempt {n}")
+                return (from_snapshot or system_book_from_snapshot)(snap), None
+            last = "; ".join(errs)
+        except Exception as exc:  # allow-silent: retried, then named in missing_inputs
+            last = f"{type(exc).__name__}: {str(exc)[:120]}"
+        log(f"desk_scan_packet: system book read attempt {n}/{attempts} failed: {last}")
+        if n < attempts:
+            sleep_fn(delays[min(n - 1, len(delays) - 1)] if delays else 0)
+    return None, f"BOOK UNREADABLE after {attempts} attempt(s): open-package read failed: {last}"
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--timeframe", default="1h")
@@ -566,6 +597,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--decisions", type=Path, default=None,
                     help="decisions.jsonl to read the desk book from (default: comms/desk/decisions.jsonl); the VM passes the "
                          "desk/decisions branch copy so unresolved shadow proposals are seen")
+    ap.add_argument("--book-attempts", type=int, default=3,
+                    help="tries for the open-package (positions) read before the packet ships with the book unread (default 3)")
     ap.add_argument("--no-system-book", action="store_true", help="skip the open-package read (could_not_look)")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--write", action="store_true", help="live mode: write comms/desk/packets/<packet_id>.json")
@@ -604,16 +637,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             ns_why = f"near-signal producer failed: {type(exc).__name__}: {str(exc)[:120]}"
         try:
             from live_review_packet import collect
-            snap = collect(max_pages=1)
-            sb_errs = system_book_read_errors(snap)
-            if sb_errs:
-                # collect() records failed reads instead of raising: a blind read must not become an empty book.
-                print(f"desk_scan_packet: system book read incomplete: {'; '.join(sb_errs)}", file=sys.stderr)
-                sb_why = "open-package read failed: " + "; ".join(sb_errs)
-            else:
-                sb = system_book_from_snapshot(snap)
+            sb, sb_why = read_system_book_with_retry(lambda: collect(max_pages=1), attempts=a.book_attempts)
         except Exception as exc:  # allow-silent: could_not_look, named in missing_inputs
             print(f"desk_scan_packet: system book read failed: {exc}", file=sys.stderr)
+            sb_why = f"BOOK UNREADABLE: could not import/run the positions read: {type(exc).__name__}: {str(exc)[:120]}"
     db = None if historical else desk_book_from_records(a.decisions or cdr.DECISIONS, cdr.OUTCOMES, cutoff)
     unread = ({"system_book": "not reconstructed point in time (historical mode)",
                "desk_book": "not reconstructed point in time (historical mode)"} if historical
@@ -804,6 +831,24 @@ def _self_test() -> int:
     expect("...and the packet then carries system_book.read_state=could_not_look with the failed read named",
            pb["system_book"]["read_state"] == "could_not_look" and pb["system_book"]["items"] is None
            and any("trades@0" in m for m in pb["meta"]["missing_inputs"]))
+    # DESK-PACKET-OPEN-POSITIONS-NULL: the read is retried; if it never reads, the reason says BOOK UNREADABLE (no gate)
+    calls: List[int] = []
+
+    def _flaky():
+        calls.append(1)
+        return _Snap({"trades@0": "HTTP 502"}) if len(calls) < 3 else _Snap({})
+    slept: List[float] = []
+    items, why = read_system_book_with_retry(lambda: _Snap({"trades@0": "HTTP 502"}), attempts=3, sleep_fn=slept.append,
+                                             log=lambda m: None)
+    expect("a book that never reads is retried (3 attempts, 2 waits) and named BOOK UNREADABLE, never an empty book",
+           items is None and why and why.startswith("BOOK UNREADABLE after 3 attempt(s)") and "trades@0" in why and slept == [5, 15])
+    items2, why2 = read_system_book_with_retry(lambda: (_ for _ in ()).throw(RuntimeError("boom")), attempts=2,
+                                               sleep_fn=lambda s: None, log=lambda m: None)
+    items3, why3 = read_system_book_with_retry(_flaky, attempts=3, sleep_fn=lambda s: None, log=lambda m: None,
+                                               from_snapshot=lambda snap: [{"status": "open"}])
+    expect("...a read that recovers on the 3rd attempt returns the book with no warning",
+           why3 is None and items3 is not None and len(calls) == 3)
+    expect("...a raising read is retried and named too", items2 is None and "RuntimeError: boom" in (why2 or ""))
     print("desk_scan_packet self-test:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 
