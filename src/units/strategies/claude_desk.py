@@ -47,11 +47,15 @@ through this module.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
+
+logger = logging.getLogger(__name__)
+_WAIT_WARNED = False   # note_limit_wait logs a failure once per process, not once per tick
 
 NAME = "claude_desk"
 SIGNAL_LOGIC = "desk"
@@ -259,12 +263,12 @@ def note_limit_wait(pkg: Dict[str, Any], price: Optional[float], why: str, now: 
     """Record one limit's waiting state (or clear it on touch). The status file maps decision_id -> {intent_id, symbol,
     direction, level, last_price (null = could not look), why, expires_at, checked_at}; stale entries drop. Atomic
     write; never raises, never changes a decision. Returns True when the file was written."""
-    meta = pkg.get("meta") or {}
-    did = meta.get("decision_id")
-    if not did:
-        return False
-    wp = path or waiting_path()
     try:
+        meta = pkg.get("meta") or {}
+        did = meta.get("decision_id")
+        if not did:
+            return False
+        wp = path or waiting_path()
         try:
             cur = json.loads(wp.read_text())
             ent = dict(cur.get("waiting") or {}) if isinstance(cur, dict) else {}
@@ -285,7 +289,11 @@ def note_limit_wait(pkg: Dict[str, Any], price: Optional[float], why: str, now: 
         tmp.write_text(json.dumps({"as_of": now.isoformat(), "waiting": ent}, separators=(",", ":"), sort_keys=True))
         tmp.replace(wp)
         return True
-    except OSError:
+    except Exception as exc:  # noqa: BLE001  # allow-silent: status only; it must never raise into the order path (a naive checked_at, a garbage entry, an odd meta value)
+        global _WAIT_WARNED
+        if not _WAIT_WARNED:
+            _WAIT_WARNED = True
+            logger.warning("[claude_desk] limit-wait status not written (logged once): %s: %s", type(exc).__name__, str(exc)[:120])
         return False
 
 

@@ -53,3 +53,24 @@ def test_never_raises_and_diag_serves_it(tmp_path):
     from pathlib import Path
     src = (Path(__file__).resolve().parents[1] / "src/web/api/routers/diag.py").read_text()   # diag imports need the full env
     assert '"desk_limit_waiting": _DESK_LIMIT_WAITING' in src and '"limit_waiting.json"' in src
+
+
+def test_a_broken_status_file_or_odd_meta_never_blocks_the_touch(tmp_path):
+    """The status write sits in the real-money limit path: a naive checked_at already in the file, a garbage entry, a non-dict file or an
+    odd meta value must not raise, and limit_touch's package is unaffected."""
+    p = tmp_path / "w.json"
+    p.write_text(json.dumps({"waiting": {"X": {"checked_at": "2026-12-03T13:00:00"},          # naive: now - it would be a TypeError
+                                         "Y": "garbage", "Z": {"checked_at": None}}}))
+    pkg = _pkg()
+    out, why = cd.limit_touch(pkg, 50400.0, AT)
+    assert why == "touched" and out["entry"] == 50400.0
+    assert cd.note_limit_wait(pkg, 50400.0, why, AT, touched=True, path=p) in (True, False)       # never raises
+    p.write_text("[1, 2, 3]")                                                                      # not a dict
+    assert cd.note_limit_wait(pkg, 51000.0, "w", AT, path=p) in (True, False)
+    odd = dict(pkg, meta=dict(pkg["meta"], accepted_at=12345, timeframe=object(), good_till_bars="x"))
+    assert cd.note_limit_wait(odd, 51000.0, "w", AT, path=tmp_path / "o.json") in (True, False)
+    # force the exception path itself
+    class Boom(dict):
+        def get(self, *a, **k):
+            raise TypeError("boom")
+    assert cd.note_limit_wait({"meta": Boom(decision_id="D")}, 1.0, "w", AT, path=tmp_path / "b.json") is False

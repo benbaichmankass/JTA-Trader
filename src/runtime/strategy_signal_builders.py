@@ -6862,7 +6862,10 @@ def _claude_desk_build(settings: dict, name: str, book: str) -> Dict[str, Any]:
             _px = None
         _waiting_pkg = pkg
         pkg, _why = cd.limit_touch(pkg, _px, now)
-        cd.note_limit_wait(_waiting_pkg, _px, _why, now, touched=pkg is not None)   # MACRO-LIMIT-WAIT-VISIBILITY
+        try:
+            cd.note_limit_wait(_waiting_pkg, _px, _why, now, touched=pkg is not None)   # MACRO-LIMIT-WAIT-VISIBILITY
+        except Exception:  # noqa: BLE001  # allow-silent: status only; the order path never depends on it (note_limit_wait also never raises)
+            pass
         if pkg is None:
             return _none(_why)
     meta = dict(pkg["meta"], strategy_name=name)
