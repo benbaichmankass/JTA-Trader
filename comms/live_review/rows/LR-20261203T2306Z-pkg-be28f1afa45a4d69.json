@@ -1,0 +1,144 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2306Z-pkg-be28f1afa45a4d69",
+ "reviewed_at": "2026-12-03T23:07:18Z",
+ "order_package_id": "pkg-be28f1afa45a4d69",
+ "trade_id": 9349,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "giveback",
+  "level": 1.0,
+  "l0_snapshot_at": "2026-12-03T23:05:46.896445+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T23:06:14Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 3,
+  "giveback_r": 0.5213,
+  "open_r": 0.7916,
+  "peak_provenance": "estimated",
+  "peak_r": 1.3129,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1605.0,
+  "tp": 1672.4242857142856
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 2,
+  "giveback_r": 0.5213,
+  "open_r": 0.7916,
+  "peak_r": 1.3129,
+  "r_to_stop": 0.3206,
+  "r_to_target": 0.6291
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 1605.0 / tp 1672.4242857142856 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 9349 status open; bybit_orders: SL 1605.0 / TP 1672.42, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 9350 status open; bybit_orders: SL 1605.0 / TP 1672.42, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-b5eb6ee7475a status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "level_only": false,
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "giveback 0.52R of a 1.31R peak (ETH 1629.8, about +0.79R). Own priced table n=26: hold +1.048R > close +0.719R > tighten +0.553R, so HOLD; the 1605 stop already locks about +0.47R. velotrade_1 read explicitly from the venue (prop/status venue_terminal): long 0.36 @ 1568.97, SL 1605.0 / TP 1672.42, so the 21:29Z tighten propagated and mechanics match there."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "giveback trigger; table favours hold"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1605.0 / TP 1672.42, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "prop/status venue_terminal 23:07Z: ETHUSDT long 0.36 @ 1568.97, sl 1605.0, tp 1672.42"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1605.0 / TP 1672.42, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL6ADLHz629Nt2NLW4",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "05c57f7e462d0c858359a7d642573aeaf5ea481f16930f8c738228448e9d3ce0",
+ "forecast": {
+  "thesis": "pullback after the 1664 spike holds above the 1605 stop; the TP stays in play",
+  "direction": "with_trade",
+  "target_px": 1672.42,
+  "p_target": 0.45,
+  "invalidation_px": 1605.0,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "OKX 1629.8",
+   "priced table n=26"
+  ]
+ }
+}
