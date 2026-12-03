@@ -1451,7 +1451,8 @@ def _channel_for(kind: str) -> str:
 
 
 def _enqueue_html_ping(body_html: str, *, kind: str, priority: str,
-                       policy: Optional[dict] = None) -> Optional[Path]:
+                       policy: Optional[dict] = None, digest: Optional[str] = None,
+                       group: Optional[str] = None) -> Optional[Path]:
     """Atomically enqueue a self-titled HTML ping to the trader inbox.
 
     ``policy`` (TELEGRAM-TRIM, operator 2026-11-04): the trade event's
@@ -1474,6 +1475,10 @@ def _enqueue_html_ping(body_html: str, *, kind: str, priority: str,
     try:
         payload = {"priority": priority, "body": body_html, "parse_mode": "HTML",
                    "kind": kind, "channel": _channel_for(kind)}
+        if digest:   # TELEGRAM-BATCH-DIGEST: the ONE line this change gets inside a batched digest (src/runtime/ping_batch.py)
+            payload["digest"] = str(digest)[:300]
+            if group:
+                payload["group"] = str(group)[:80]
         PENDING_PINGS_DIR.mkdir(parents=True, exist_ok=True)
         name = f"{int(uuid.uuid4().int % 10**12):012d}-{kind}.json"
         path = PENDING_PINGS_DIR / name
@@ -1527,8 +1532,10 @@ def enqueue_trade_open(
                 ("Order id", order_id),
             ]))],
         )
+        line = (f"{symbol} {str(side or '').upper()} · {account} · entry {_fmt_amount(entry)} · SL {_fmt_amount(sl)} · TP {_fmt_amount(tp)}"
+                + (f" · qty {qty}" if qty is not None else ""))
         return _enqueue_html_ping(body, kind="trade-open", priority=priority, policy={
-            "account": account, "strategy": strategy, "symbol": symbol, "package_id": package_id})
+            "account": account, "strategy": strategy, "symbol": symbol, "package_id": package_id}, digest=line)
     except Exception as exc:  # noqa: BLE001
         logger.warning(
             "execution_diagnostics: trade-open ping build failed "
@@ -1546,6 +1553,7 @@ def enqueue_trade_update(
     priority: str = "normal",
     package_id: Optional[str] = None,
     source: Optional[str] = None,
+    group: Optional[str] = None,
 ) -> Optional[Path]:
     """``✏️ TRADE UPDATED — <symbol>`` + collapsible "what changed" details.
 
@@ -1566,9 +1574,10 @@ def enqueue_trade_update(
                 + f"\n\nChanged:\n{change_lines}"
             ))],
         )
+        first = " · ".join(str(c).splitlines()[0] for c in (changes or []) if str(c).strip())[:160] or "(no detail)"
         return _enqueue_html_ping(body, kind="trade-update", priority=priority, policy={
             "account": account, "strategy": strategy, "symbol": symbol, "package_id": package_id,
-            "source": source})
+            "source": source}, digest=f"{symbol} · {account or '—'} · {first}", group=group)
     except Exception as exc:  # noqa: BLE001
         logger.warning(
             "execution_diagnostics: trade-update ping build failed "
@@ -1615,8 +1624,10 @@ def enqueue_trade_close(
                 ("Reason", reason),
             ]))],
         )
+        line = (f"{symbol} · {account or '—'} · {_fmt_signed(pnl)}{verdict} · exit {_fmt_amount(exit_price)}"
+                + (f" · {reason}" if reason else ""))
         return _enqueue_html_ping(body, kind="trade-close", priority=priority, policy={
-            "account": account, "strategy": strategy, "symbol": symbol, "package_id": package_id})
+            "account": account, "strategy": strategy, "symbol": symbol, "package_id": package_id}, digest=line)
     except Exception as exc:  # noqa: BLE001
         logger.warning(
             "execution_diagnostics: trade-close ping build failed "
