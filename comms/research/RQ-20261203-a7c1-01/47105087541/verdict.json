@@ -1,0 +1,204 @@
+{
+ "verdict": "indeterminate",
+ "read_state": "measured",
+ "n": 12374,
+ "measurement": {
+  "schema": "ml_decision_entry_live_gap_regime/1",
+  "served": "/home/runner/work/JTA-Trader/JTA-Trader/ml/served/ml_decision_entry_v1/model.json",
+  "model_id": "ml-decision-entry-v1",
+  "tau": 0.1,
+  "window": [
+   "2025-10-01",
+   "2026-11-08"
+  ],
+  "rule": {
+   "id": "RULE-RQ20261203-LIVEGAP-REGIME-V1",
+   "min_cell_n": 1500,
+   "pass_gap_r": 0.15,
+   "pass_t": 2.0,
+   "fail_gap_r": 0.05,
+   "fail_k_se": 2.0
+  },
+  "holdout_claim": {
+   "model_id": "ENTRY-v1-regime-gap",
+   "family": "ENTRY",
+   "start": "2025-10-01",
+   "end": "2026-11-08",
+   "train_end": "2025-09-22",
+   "unit": "RQ-20261203-a7c1-01",
+   "reader": "research-script-run",
+   "read_at": "2026-12-03T12:24:38Z",
+   "backfilled": false,
+   "symbols": null,
+   "variants_on_window": 70,
+   "n_tries": 32,
+   "bar": {
+    "n_tries": 32,
+    "alpha_one_sided": 0.000791,
+    "ci_level": 0.998418,
+    "ci_z": 3.1593,
+    "ci_lo_percentile": 0.0791,
+    "point_t_min": 2.0999,
+    "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+   },
+   "next_bar": {
+    "n_tries": 33,
+    "alpha_one_sided": 0.000767,
+    "ci_level": 0.998466,
+    "ci_z": 3.1682,
+    "ci_lo_percentile": 0.0767,
+    "point_t_min": 2.1124,
+    "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+   }
+  },
+  "cells": {
+   "long": {
+    "bear": {
+     "n": 2270,
+     "mean": -0.1077730224210941,
+     "se_wk": 0.09769249779512326
+    },
+    "nonbear": {
+     "n": 1430,
+     "mean": 0.18497636113806945,
+     "se_wk": 0.131655471500562
+    }
+   },
+   "short": {
+    "bear": {
+     "n": 3874,
+     "mean": -0.08279645604770287,
+     "se_wk": 0.06250860719163495
+    },
+    "nonbear": {
+     "n": 4800,
+     "mean": 0.06281054257760468,
+     "se_wk": 0.04742530388929174
+    }
+   }
+  },
+  "gap_stats": {},
+  "per_year_long": {
+   "2025": {
+    "bear": {
+     "n": 862,
+     "mean": -0.021207465798958533,
+     "se_wk": 0.12343160150849497
+    },
+    "nonbear": {
+     "n": 72,
+     "mean": -0.6371341888916241,
+     "se_wk": 0.29759225188830335
+    }
+   },
+   "2026": {
+    "bear": {
+     "n": 1408,
+     "mean": -0.16076983336447537,
+     "se_wk": 0.13428001287449834
+    },
+    "nonbear": {
+     "n": 1358,
+     "mean": 0.2285639602559913,
+     "se_wk": 0.12822594401901263
+    }
+   }
+  },
+  "rows_without_regime_state": 0,
+  "all": {
+   "n": 12374,
+   "mean_net_r": 4.9181281336453275e-05,
+   "sum_net_r": 0.6085691752572728,
+   "se_net_r": 0.009889619206618386,
+   "mean_gross_r": 0.06583698472026649,
+   "mean_cost_r": 0.06578780343893004,
+   "n_symbols": 53,
+   "by_side": {
+    "long": {
+     "n": 3700,
+     "mean_net_r": 0.005370658251771815
+    },
+    "short": {
+     "n": 8674,
+     "mean_net_r": -0.002220759321685315
+    }
+   },
+   "exit_reason_counts": {
+    "sl": 5565,
+    "tp": 3792,
+    "time": 3017
+   },
+   "ex_max_symbol": {
+    "symbol": "RUNEUSDT",
+    "n": 12130,
+    "mean_net_r": 0.003165015671864614
+   },
+   "by_month": {
+    "2025-10": {
+     "n": 1197,
+     "mean_net_r": -0.1278
+    },
+    "2025-11": {
+     "n": 988,
+     "mean_net_r": 0.1066
+    },
+    "2025-12": {
+     "n": 882,
+     "mean_net_r": -0.1327
+    },
+    "2026-01": {
+     "n": 1159,
+     "mean_net_r": 0.1623
+    },
+    "2026-02": {
+     "n": 1057,
+     "mean_net_r": 0.1099
+    },
+    "2026-03": {
+     "n": 907,
+     "mean_net_r": -0.019
+    },
+    "2026-04": {
+     "n": 755,
+     "mean_net_r": -0.0004
+    },
+    "2026-05": {
+     "n": 777,
+     "mean_net_r": -0.0932
+    },
+    "2026-06": {
+     "n": 1127,
+     "mean_net_r": -0.1013
+    },
+    "2026-07": {
+     "n": 702,
+     "mean_net_r": -0.1246
+    },
+    "2026-08": {
+     "n": 880,
+     "mean_net_r": 0.0603
+    },
+    "2026-09": {
+     "n": 822,
+     "mean_net_r": 0.2177
+    },
+    "2026-10": {
+     "n": 895,
+     "mean_net_r": -0.0262
+    },
+    "2026-11": {
+     "n": 226,
+     "mean_net_r": -0.2467
+    }
+   },
+   "bootstrap_ci95_mean_net_r_reported_not_gating": [
+    -0.02046723137517682,
+    0.018969502064779657
+   ]
+  },
+  "git_sha": "3abfe35d59ffba28fcd8fa666782de58213db879",
+  "elapsed_s": 237
+ },
+ "note": "a long cell has n < 1500 (bear 2270, nonbear 1430); decision_rule RULE-RQ20261203-LIVEGAP-REGIME-V1",
+ "population": "served ml-decision-entry-v1 (tau 0.1) taken decisions 2025-10-01..2026-11-08, 60-perp universe, BTC slow-regime cells"
+}
