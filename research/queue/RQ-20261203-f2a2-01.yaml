@@ -1,0 +1,132 @@
+baseline:
+  definition: The registered recipe (20 FEATURES, LGB_PARAMS) refit per dev fold, better predicted side if > tau 0.10, one open position per symbol, SL 2 / TP 3 ATR14,
+    24 h time stop, full cost stack (fee 11 bps rt + slip 3 + funding 1 bps/8h).
+  net_of_cost: true
+cadence: once
+compute: cpu_long
+decision_rule:
+  baseline: the registered recipe trained on the FLAT-cost labels (netf_*), scored and graded on the per-symbol-month net R of the same rows
+  id: RULE-RQ20261203-REDESIGN-U2-COST-SYM
+  min_n: 3000
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  rule: 'PASS iff n >= 3000 AND delta >= +0.010 AND week-clustered t >= 2.24 (Sidak k=2) AND folds_better >= 6 of 8 AND years_positive >= 3 of 4. FAIL iff n >= 3000
+    AND delta + 2.24 se < +0.010. INDETERMINATE otherwise. PASS = a dev-fold discovery that opens ONE out-of-time read before any serving change (a per-decision SE
+    at serve needs the 5-booster artifact format: Tier 3). Thresholds, folds and seeds are not changed after any result.'
+  statistic: delta(arm - base) mean net R per decision (per-symbol-month net), week-clustered t, folds_better, years_positive from ml_entry_fix_arms.py --arm cost_sym;
+    the population is the symbols with a cost table (dropped symbols and rows without a cost are reported, not graded)
+  what_it_does_not_do: Changes no model, roster, config, side filter or monitor rule; spends no holdout read; no serve-side change.
+evidence_class:
+  claim: edge
+  holdout: none
+id: RQ-20261203-f2a2-01
+intervention_controls:
+  best_static:
+    excludes_test_folds: true
+    grid:
+    - recipe (live)
+    - control (see matched_random)
+    note: nothing is tuned on a fold; the arm is one fixed definition, no grid
+  bootstrap_group: week
+  hold_to_bracket: true
+  hold_to_bracket_note: every arm holds the same 2/3 ATR bracket and 24 h stop; only which side may trade differs
+  matched_random:
+    draws: 100
+    note: 'COMPUTED: 100 seeded draws per fold muting each long candidate at random with probability = the fold''s measured share of long candidates inside the mute
+      cell, pooled into one control mean. AMENDED 2026-11-24 before merge, decision rule unchanged: the first runs (45484674095 / 45484678545) used 30 draws; research-queue-design-fields-guard
+      requires >= 100, so the unit is re-run at 100 and the 30-draw runs are superseded diagnostics'
+iteration:
+  attempt: 1
+  diagnosis: 'b8d2-01 / c9e1-01: the live-5 symbols are the weak subset on dev under the flat-cost label; per-symbol cost is the operator direction and has never
+    been in the label.'
+  due_by: '2026-12-17'
+  from_result: research/results/RQ-20261203-d1f1-01
+  levers:
+  - recipe
+  map_entries:
+  - research/levers/ml-entry.yaml
+  search: one arm against the registered recipe, same folds and bracket; marginals reported
+  subject: ml-entry
+  subject_kind: ml_model
+  verdict_read: indeterminate
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+levers:
+- hypothesised_effect: a per-symbol cost label steers the recipe away from symbols whose true cost exceeds their edge
+  name: ml_entry_cost_label
+  values:
+  - flat-cost labels
+  - per-symbol-month cost labels
+ml_consumer:
+  consumer: src/units/strategies/ml_entry.py
+  decision: 'ml_entry redesign (operator 2026-12-03: decide like the review desk, an explicit EV per option net of cost with uncertainty); changes nothing by itself'
+  legs:
+  - ml_entry
+population: ml_entry dev-fold decisions (60-perp universe, expanding-window refit), registered recipe vs cost_sym
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: the costed population is a subset of the 60-perp universe (Trading LinearPerpetual symbols with a turnover ratio and a quoted spread in the 2026-11-01
+    snapshot), roughly 35-45 symbols, so n is about 40-60k decisions over the 8 folds; se(delta) expected ~0.010-0.020 (the arms share rows and differ only in which
+    symbols they pick). P(PASS) ADVICE ONLY: about 0.10; it mainly shifts which symbols trade and the live-5 are already the weak subset.'
+  design: paired
+  effect_units: R_per_decision
+  expected_n: 60000
+  feasibility:
+    accrual_basis: Replays public Binance Vision USD-M 1h klines; nothing accrues.
+    source: none
+  min_detectable_effect: 0.01
+  power: 0.8
+  sd: 1.1
+practice_precedent: one-factor arm vs the registered recipe with a matched control and week-clustered se (principles M6, M13); docs/research/ml-entry-review-2026-11-24.md.
+priority: 1
+programme: P2
+question: On the registered dev folds and the symbols with a per-symbol cost table (Bybit snapshot 2026-11-01), both books graded on per-symbol-month net R (fee 11
+  bps + quoted spread + sqrt impact + funding), is mean net R per decision of the recipe TRAINED on per-symbol labels minus the recipe trained on the flat-cost labels
+  >= +0.010 R, week-clustered t >= 2.24, >= 6 of 8 folds, >= 3 of 4 years?
+related:
+- RQ-20261203-d1f1-01
+- RQ-20261124-f1a0-06
+- RQ-20261129-e7a1-01
+roadmap:
+- L-ML-LIVE
+routing:
+  basis: ESTIMATE from d5c1-01 / f1a0-06 (60 min est for a recipe + 4 calibration refits per fold); one extra refit per fold plus the cost-table build; timeout 240.
+  est_minutes: 90
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 10.0
+  why_runner: Keyless public Binance Vision data; LightGBM pair refits on CPU.
+run:
+  command:
+  - python3
+  - scripts/research/ml_entry_fix_arms.py
+  - --arm
+  - cost_sym
+  - --fetch
+  - --run-date
+  - '2026-11-22'
+  - --cache
+  - /tmp/ml_entry_klines
+  - --unit
+  - '{unit}'
+  - --emit-series
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261203-f2a2-01
+  timeout_minutes: 240
+status: queued
+theme: ml_health
+title: 'ml_entry REDESIGN U2 (cost_sym): does training on per-symbol-month cost labels (spread + impact) raise net R per decision, graded on per-symbol net R, over
+  the recipe trained on flat-cost labels?'
+value:
+  basis: ml_entry trades real money (bybit_2, bybit_portfolio, prop); ENTRY_LIVE_NEGATIVE 2026-12-03; operator redesign direction 2026-12-03.
+  bucket: ai_trader
+  confidence: 0.1
+  usd_at_stake_per_month: 300
+why_this_matters: 'Operator 2026-12-03: per-symbol cost in the label and at serve. The harness label uses a flat slippage (BTC 3 bps for every symbol, ml_decision_entry.py:182);
+  the served recipe adjusts only the account cost basis at serve (ml_entry_profile). Real per-symbol cost varies by an order of magnitude, so a flat-cost label can
+  make the model prefer symbols whose true cost eats the edge. This unit tests the label, graded on the per-symbol net R of the rows both books trade.'

@@ -464,3 +464,81 @@ def test_base_margin_end_to_end_is_descriptive(monkeypatch):
     assert res["verdict"] == "indeterminate" and "DESCRIPTIVE" in res["why"]
     md = res["margin_dist"]
     assert md["pooled_all"]["0"]["n"] > 0 and md["live5_bear"]["2"]["n"] > 0 and md["margin_quantiles"]["0.5"] is not None
+
+
+def test_redesign_rules_are_the_registered_ones():
+    import ml_entry_fix_arms as A
+    r, c = A.EV_LCB_RULE, A.COST_SYM_RULE
+    assert r["id"] == "RULE-RQ20261203-REDESIGN-U1-EV-LCB" and r["min_delta_r"] == 0.010 and r["min_t"] == 2.24 and r["min_vs_control_r"] == 0.010
+    assert r["calib_spearman_min"] == 0.6 and A.LCB_Z == 1.645 and A.K_SEEDS == 5 and A.EV_TAU == 0.0
+    assert c["id"] == "RULE-RQ20261203-REDESIGN-U2-COST-SYM" and c["min_t"] == 2.24 and c["min_delta_r"] == 0.010
+    assert "ev_lcb" in A.ARMS and "cost_sym" in A.ARMS
+
+
+def test_calibration_clause_and_lcb_verdict():
+    import numpy as np
+    import pandas as pd
+    import ml_entry_fix_arms as A
+    rng = np.random.default_rng(3)
+    pred = rng.uniform(0, 1, 2000)
+    good = pd.DataFrame({"pred": pred, "net_r": pred - 0.3 + rng.normal(0, 0.05, 2000)})      # realised rises with the score
+    flat = pd.DataFrame({"pred": pred, "net_r": rng.normal(-0.02, 0.05, 2000)})                # no relation; top decile negative
+    assert A.calibration_clause(good)["ok"] and not A.calibration_clause(flat)["ok"]
+    d = {"vs_base": {"n_a": 5000, "delta": 0.02, "t": 2.5, "se_week_clustered": 0.008}, "vs_control": {"delta": 0.015}}
+    assert A.lcb_verdict(d, 7, 3, {"ok": True, "spearman": 0.9, "top_decile_mean_net_r": 0.1})[0] == "pass"
+    assert A.lcb_verdict(d, 7, 3, {"ok": False})[0] == "indeterminate"                       # calibration clause gates the PASS
+    assert A.lcb_verdict({**d, "vs_control": {"delta": 0.001}}, 7, 3, {"ok": True, "spearman": 0.9, "top_decile_mean_net_r": 0.1})[0] == "indeterminate"
+    assert A.lcb_verdict({"vs_base": {"n_a": 5000, "delta": -0.02, "t": -3, "se_week_clustered": 0.005}, "vs_control": {"delta": 0}}, 1, 0, {"ok": False})[0] == "fail"
+    assert A.lcb_verdict({"vs_base": {"n_a": 100, "delta": 0.5, "t": 9, "se_week_clustered": 0.01}, "vs_control": {"delta": 0.5}}, 8, 4, {"ok": True})[0] == "indeterminate"
+
+
+def _redesign_table(n=900):
+    import numpy as np
+    import pandas as pd
+    import ml_entry_fix_arms as A
+    rng = np.random.default_rng(5)
+    t = pd.DataFrame({"symbol": "BTCUSDT", "ts": pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC"), "i": np.arange(n),
+                      "bars_long": 0, "bars_short": 0, "net_long": rng.normal(0.0, 1.0, n), "net_short": rng.normal(0.0, 1.0, n),
+                      "gross_long": 0.0, "gross_short": 0.0, "cost_long": 0.1, "cost_short": 0.1, "reason_long": 0, "reason_short": 0})
+    for c in A.M.FEATURES:
+        t[c] = rng.normal(0, 1, n)
+    return t
+
+
+def test_ev_lcb_end_to_end_on_a_synthetic_dev_table(monkeypatch):
+    import numpy as np
+    import ml_entry_fix_arms as A
+    tab = _redesign_table()
+    monkeypatch.setattr(A.M, "DEV_FOLDS", ["2024-01-02", "2024-01-14"])
+    monkeypatch.setattr(A.M, "HOLDOUT_START", "2024-02-02")
+    monkeypatch.setattr(A.M, "HORIZON_H", 1)
+    monkeypatch.setattr(A.M, "purge_train", lambda dev, a: dev[dev.ts < a])
+    rng = np.random.default_rng(1)
+    monkeypatch.setattr(A.M, "fit_predict", lambda tr, te, f, nj: (rng.uniform(-0.2, 0.6, len(te)), rng.uniform(-0.2, 0.6, len(te))))
+    monkeypatch.setattr(A, "CALIB_BLOCKS", 2)
+    monkeypatch.setattr(A, "DRAWS", 3)
+    monkeypatch.setattr(A, "fit_seed_ensemble", lambda tr, te, pl, ps, nj=None, k=5: (pl, np.full(len(pl), 0.02), ps, np.full(len(ps), 0.02)))
+    res = A.run_arm(tab, "ev_lcb")
+    assert res["rule"]["id"] == "RULE-RQ20261203-REDESIGN-U1-EV-LCB" and "calibration_clause" in res["diffs"]
+    assert {"calib_k0", "ens_mean"} <= set(res["pooled"]) and res["folds"][0]["lcb"]["long"]["oof_n"] > 0
+    assert 0.0 <= res["folds"][0]["lcb"]["short"]["share_test_lcb_pos"] <= res["folds"][0]["lcb"]["short"]["share_test_calibrated_ev_pos"] <= 1.0
+
+
+def test_cost_sym_trains_the_base_on_flat_labels_and_the_arm_on_per_symbol_labels(monkeypatch):
+    import numpy as np
+    import ml_entry_fix_arms as A
+    tab = _redesign_table()
+    tab["netf_long"], tab["netf_short"] = tab["net_long"] + 0.5, tab["net_short"] + 0.5      # flat labels differ from the per-symbol net_*
+    monkeypatch.setattr(A.M, "DEV_FOLDS", ["2024-01-02", "2024-01-14"])
+    monkeypatch.setattr(A.M, "HOLDOUT_START", "2024-02-02")
+    monkeypatch.setattr(A.M, "HORIZON_H", 1)
+    monkeypatch.setattr(A.M, "purge_train", lambda dev, a: dev[dev.ts < a])
+    seen = []
+
+    def stub(tr, te, f, nj):
+        seen.append(float(tr.net_long.mean()) - float(tr.netf_long.mean()))      # -0.5 iff trained on the per-symbol net, 0.0 iff on the flat labels
+        return np.full(len(te), 0.5), np.full(len(te), 0.3)
+    monkeypatch.setattr(A.M, "fit_predict", stub)
+    res = A.run_arm(tab, "cost_sym")
+    assert seen[0::2] == [0.0] * (len(seen) // 2) and all(abs(v + 0.5) < 1e-9 for v in seen[1::2])      # base call first (flat), arm call second (per-symbol)
+    assert res["rule"]["id"] == "RULE-RQ20261203-REDESIGN-U2-COST-SYM" and res["n"] > 0
