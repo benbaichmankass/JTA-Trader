@@ -68,6 +68,7 @@ EVENT_CHANNEL: Final[dict[str, str]] = {
     "trade-open": TRADES,            # execution_diagnostics.enqueue_trade_*
     "trade-close": TRADES,
     "trade-update": TRADES,
+    "desk_daily_digest": TRADES,     # desk_decisions_feed.run_desk_digest_pass: ONE line per UTC day (counts + top near-miss)
     "demotrade": TRADES,             # execution_diagnostics.enqueue_demo_trade_notification
     "prop_fill": TRADES,             # a prop ticket placed / closed (executor report)
     "prop_monitor": TRADES,          # open prop position update (pulse / consolidated)
@@ -155,6 +156,7 @@ SENDERS: Final[dict[str, tuple[str, ...]]] = {
     "src/runtime/reconcile_loop.py": ("alert",),
     "src/runtime/gate_registry.py": ("alert",),   # GATE-REGISTRY: ONE alert per drifting / unregistered gate row (alerted_at latch), via notify.send_via_alert_manager   # TICK-STAGE2-RECONCILE-OFFTICK: ONE latched flag when the off-tick reconciliation loop is failing/stale, plus its recovery
     "src/runtime/ltr_first_proof.py": ("alert",),   # LTR first-proof pings, one per stage, once ever (operator 2026-10-26)
+    "src/runtime/desk_decisions_feed.py": ("desk_daily_digest",),   # DESK-DECISIONS-CONSOLE-DIGEST: ONE daily digest line, sent through telegram_channels.send
     "src/runtime/live_review_rows_watch.py": ("alert",),   # LTR-ROWS-SWAP-TRUNCATION: ONE flag per incident when the rows branch shrank (tip refused)
     "src/runtime/losing_streak_alert.py": ("alert",),
     "src/runtime/conflicting_exposure.py": ("alert",),

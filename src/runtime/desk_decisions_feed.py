@@ -230,11 +230,10 @@ def run_daily_digest(now: Optional[datetime] = None, *, feed: Optional[Path] = N
             return {"sent": False, "reason": "feed_could_not_look", "why": fd.get("why")}
         line = daily_digest_line(fd["rows"], day)
         if send is None:
-            from src.runtime.notify import send_telegram_direct
+            from src.runtime import telegram_channels
 
             def send(msg: str) -> bool:
-                return bool(send_telegram_direct(msg, parse_mode=None, kind=DIGEST_KIND, channel="desk", priority="low",
-                                                 dedup_key=f"{DIGEST_KIND}:{day}"))
+                return bool(telegram_channels.send(DIGEST_KIND, msg, parse_mode=None))   # routed: desk_daily_digest -> TRADES
         ok = send(line)
         if ok:
             state["last_sent_day"] = day
