@@ -1,0 +1,103 @@
+cadence: once
+compute: cpu_long
+decision_rule:
+  baseline: v1 long decisions outside bear hours on the same window (the non-bear cell is the comparator; no model is refit)
+  id: RULE-RQ20261203-LIVEGAP-REGIME-V1
+  min_n: 3000
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  rule: 'PASS iff n_long_bear >= 1500 AND n_long_nonbear >= 1500 AND mean_bear + 2 se_bear < 0 AND gap >= +0.15 AND gap / se_gap >= 2.0. FAIL iff both n floors met
+    AND (gap + 2 se_gap < +0.05 OR mean_bear >= 0). INDETERMINATE otherwise. Computed by the harness (REGIME_GAP_RULE / regime_gap_verdict in scripts/research/ml_decision_entry.py,
+    registered in the same commit as this unit). Reported, not graded: shorts by cell, all-side cells, per-year long gap. The live window (>= 2026-11-09) is never
+    inside this read; --fwd-end < 2026-11-09 is enforced in code.'
+  statistic: 'verdict.json measurement.cells.long.{bear,nonbear}: n, mean net R, week-clustered se; gap = mean_nonbear - mean_bear; se_gap = hypot(se_bear, se_nonbear)
+    (independent cells, stated); bear = btc_ret720 < 0 AND btc_dist_sma1200 < 0 at the decision bar (point-in-time)'
+  what_it_does_not_do: 'Changes no model, roster, config or side filter (operator 2026-12-03: no side filter, no reduce). A PASS only opens the design of a slow-regime
+    arm, which needs its own pre-registered dev-fold unit and an out-of-time read.'
+evidence_class:
+  claim: measurement
+  holdout: out_of_time
+id: RQ-20261203-a7c1-01
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  consumer: src/units/strategies/ml_entry.py
+  decision: whether to design a slow-regime arm for the ml_entry root-cause fix (operator 2026-12-03, row ML-ENTRY-WIN-W49); changes nothing by itself, never a side-cut
+  legs:
+  - ml_entry
+origin: follow_up
+population: frozen served v1 taken decisions 2025-10-01..2026-11-08 on the 60-perp universe, longs split by BTC slow-regime cell
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: c4e2-01 measured about 33 taken decisions/day (867 in 26 d), so about 13,000 over 13 months, longs about 45% = 5,900, bear share about 45% =>
+    about 2,600 bear / 3,300 non-bear longs; cell se_wk about 0.04-0.05 (d5c1-01 long cell 0.037 at n 10.7k), se_gap about 0.06, so 80% power needs a gap of about
+    0.17 R, which matches the +0.15 pass bar; P(PASS) ADVICE ONLY: about 0.35 (the live longs are -0.70 in bear, but dev bear longs may be much milder).'
+  design: two_sample
+  effect_units: R
+  expected_n: 13000
+  feasibility:
+    accrual_basis: Replays public Binance Vision history 2025-10-01..2026-11-08; nothing accrues.
+    source: none
+  min_detectable_effect: 0.17
+  power: 0.8
+  sd: 1.2
+practice_precedent: 'T2, T8, M4 (docs/reference/trading-and-model-practice-principles.md): diagnose before changing; a driver found on one window is confirmed once
+  on a fresh out-of-time window under the same rule before anything is changed.'
+priority: 1
+question: On decisions the frozen served ml-decision-entry-v1 (tau 0.10, SL2/TP3 ATR14, 24 h, full cost stack) takes on the 60-perp universe 2025-10-01..2026-11-08,
+  is the mean net R of LONGS in bear hours (btc_ret720 < 0 AND price below its 1200h SMA) lower than in non-bear hours by >= +0.15 R (week-clustered t >= 2.0) with
+  bear longs significantly negative?
+related:
+- RQ-20261129-a5f1-01
+- RQ-20261202-d5c1-01
+- RQ-20261203-e2b1-01
+roadmap:
+- L-ML-MECE
+routing:
+  basis: 'ESTIMATE: c4e2-01 (26 d) ran inside 120 min; the table build dominates and scales with history length, so timeout 240.'
+  est_minutes: 120
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 10.0
+  why_runner: Keyless public Binance Vision data; one booster predict over 13 months, no fitting; table build over 60 perps is the cost.
+run:
+  command:
+  - python3
+  - scripts/research/ml_decision_entry.py
+  - live-gap-regime
+  - --fetch
+  - --run-date
+  - '2026-11-09'
+  - --fwd-start
+  - '2025-10-01'
+  - --fwd-end
+  - '2026-11-08'
+  - --cache
+  - /tmp/ml_entry_klines
+  - --model-id
+  - ENTRY-v1-regime-gap
+  - --unit
+  - '{unit}'
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261203-a7c1-01
+  timeout_minutes: 240
+  workflow: research-script-run.yml
+status: queued
+theme: ml_health
+title: 'ml_entry ROOT CAUSE (regime): do the frozen served v1 LONGS lose in a slow-bear BTC regime and not outside it, on post-cut data before the live window (2025-10-01..2026-11-08)?'
+value:
+  basis: ml_entry trades real money on bybit_2 + bybit_portfolio and prop accounts; live ENTRY_LIVE_NEGATIVE 2026-12-03 (bybit_portfolio n 100, mean -0.409 R); this
+    unit decides whether the operator-chosen root-cause path (slow regime) is real.
+  bucket: ai_trader
+  confidence: 0.35
+  usd_at_stake_per_month: 300
+why_this_matters: 'Operator 2026-12-03 10:27Z (verbatim): "Leave as is, this is a regime classification issue that needs to be resolved at the root, muting longs
+  only silences the deeper issue until the next regime change". ML-ENTRY-WIN-W49 D1-D3: v1 has no slow-regime feature (D1); the live window was 100% bear and live
+  longs were -0.70 R (n 53, in-sample) (D2); serve parity (D3b) and the exit path (c) are cleared. This unit tests the root-cause hypothesis out of the training window
+  and disjoint of the live window, on a holdout read approved by Manager 12-03a. A PASS authorises designing a slow-regime feature/arm; a FAIL kills the slow-regime
+  hypothesis for v1 and sends the diagnosis to selection and label design.'
