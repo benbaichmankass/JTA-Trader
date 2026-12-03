@@ -46,7 +46,7 @@ RECEIPTS_DIR = f"{BASE_DIR}/receipts"
 STRATEGY = "ml_entry"
 SETTLE_MIN = 3             # the newest package of a batch must be this old before the batch posts
 LOOKBACK_H = 8             # only packages created in this window are considered
-PILOT_START = datetime(2026, 12, 3, 12, 0, tzinfo=timezone.utc)  # packages created before this are never reviewed: the open book is read
+PILOT_START = datetime(2026, 12, 3, 12, 15, tzinfo=timezone.utc)  # packages created before this are never reviewed: the open book is read
                                                                   # at build time, so an old package would carry a book that is not its own
 MAX_PACKAGES = 12          # per wake; the rest ride the next 5-minute run
 FLAG_COOLDOWN_MIN = 360    # one could_not_* flag per this long
@@ -481,8 +481,10 @@ def _self_test() -> int:
     pk = ml_entry_packages([row("a", "ETHUSDT", 6), row("b", "SOLUSDT", 5), row("x", "ETHUSDT", 6, strat="e4_oi_shock_1h"),
                             row("old", "ETHUSDT", 60 * 9)], now)
     expect("only ml_entry packages inside the look-back are read", [p["order_package_id"] for p in pk] == ["a", "b"])
-    pre = ml_entry_packages([row("early", "ETHUSDT", 60 * 3)], now)      # created 11:10Z, before PILOT_START (12:00Z)
+    pre = ml_entry_packages([row("early", "ETHUSDT", 60 * 3)], now)      # created 11:10Z, before PILOT_START (12:15Z)
     expect("a package created before PILOT_START is never reviewed", pre == [])
+    expect("PILOT_START is 12:15Z: the 12:00-bar batch (reviewed and closed live at 12:08Z) is not a shadow sample",
+           PILOT_START.isoformat() == "2026-12-03T12:15:00+00:00")
     expect("a batch whose newest package is >= the settle is posted as <bar>#1",
            plan(pk, [], now)["kind"] == "wake" and plan(pk, [], now)["batches"][0]["batch_id"].endswith("#1"))
     young = ml_entry_packages([row("a", "ETHUSDT", 6), row("b", "SOLUSDT", 1)], now)

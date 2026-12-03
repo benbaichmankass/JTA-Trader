@@ -2,6 +2,6 @@
   "tier": 2,
   "landing": "hold",
   "hold_reason": "tier_2_3_needs_approval",
-  "hold_text": "ML-ENTRY-DESK-REVIEW-SHADOW follow-up (manager 12-03a): scripts/ops/ml_entry_review_wake.py gets PILOT_START = 2026-12-03T12:00Z so the wake never reviews a package created before the pilot (the dry run of the merged wake at 12:08Z would also have posted an old 07:00-bar ADA package). One constant and its test; shadow, no gate. Held like the wake itself.",
+  "hold_text": "ML-ENTRY-DESK-REVIEW-SHADOW follow-up (manager 12-03a): scripts/ops/ml_entry_review_wake.py gets PILOT_START = 2026-12-03T12:15Z (manager: the 12:00 XRP long was reviewed and closed live at 12:08Z, so the 16:00Z close batch is the first clean sample) so the wake never reviews a package created before the pilot (the dry run of the merged wake at 12:08Z would also have posted an old 07:00-bar ADA package). One constant and its test; shadow, no gate. Held like the wake itself.",
   "why": "Shadow-pilot hygiene: the open book in a packet is read at build time, so a package created hours earlier would carry a book that is not its own. Script constant + self-test case only; the self-test and tests/test_ml_entry_review_wake.py pass; no order path, config or gate."
 }
