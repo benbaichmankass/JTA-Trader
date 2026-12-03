@@ -279,9 +279,12 @@ def build_packet(now: datetime, decisions_text: str) -> Tuple[Optional[Path], Op
 
 
 def commit_packet(stage: Path, pid: str, auth: str, http: ltr_post.Http,
-                  pointer_path: str = POINTER_PATH) -> Tuple[Optional[str], Optional[int]]:
+                  pointer_path: str = POINTER_PATH, decision_row: Optional[Dict[str, Any]] = None) -> Tuple[Optional[str], Optional[int]]:
     """Land the staged packet + pointer on ``desk/decisions`` as ONE fast-forward commit (git data API,
-    never forced). (commit sha, None) or (None, http code of the step that failed)."""
+    never forced). (commit sha, None) or (None, http code of the step that failed).
+
+    ``decision_row`` (DESK-WAKE-SKIP-ALL-NEGATIVE): an automatic no_trade row appended to ``comms/desk/decisions.jsonl`` in the SAME commit as the
+    packet it cites, re-read from the branch head on every retry so a moved branch never loses another writer's line."""
     base = f"{API}/repos/{REPO}/git"
     files = [(rel, (stage / rel).read_bytes()) for rel in (json.loads((stage / pointer_path).read_text())["path"], pointer_path)]
     code: Optional[int] = None
@@ -294,7 +297,15 @@ def commit_packet(stage: Path, pid: str, auth: str, http: ltr_post.Http,
         if code != 200 or not isinstance(cm, dict):
             return None, code
         entries = []
-        for rel, data in files:
+        extra: list = []
+        if decision_row is not None:
+            code, cur = http("GET", f"{API}/repos/{REPO}/contents/{DECISIONS_PATH}?ref={head}", None, auth)
+            if code != 200 or not isinstance(cur, dict) or "content" not in cur:
+                return None, code
+            text = base64.b64decode(cur["content"]).decode("utf-8")
+            text = text if (not text or text.endswith("\n")) else text + "\n"
+            extra = [(DECISIONS_PATH, (text + json.dumps(decision_row, separators=(", ", ": ")) + "\n").encode("utf-8"))]
+        for rel, data in files + extra:
             code, blob = http("POST", f"{base}/blobs", json.dumps(
                 {"content": base64.b64encode(data).decode(), "encoding": "base64"}).encode(), auth)
             if code != 201 or not isinstance(blob, dict):
@@ -333,6 +344,8 @@ def run_once(fetch: Fetch = _get,
             rec["last_posted"] = prior["last_posted"]
         if prior.get("last_skipped"):
             rec["last_skipped"] = prior["last_skipped"]
+        if prior.get("auto_skips"):
+            rec["auto_skips"] = prior["auto_skips"]
     except Exception:  # noqa: BLE001
         pass
 
@@ -388,10 +401,22 @@ def run_once(fetch: Fetch = _get,
         if stage is None:
             return done("could_not_build", reason=why)
         pk_ptr = json.loads((stage / POINTER_PATH).read_text())
-        sha, ccode = commit_fn(stage, pk_ptr["packet_id"], auth, http)
+        # DESK-WAKE-SKIP-ALL-NEGATIVE: all-negative + no could-not-look part -> land with an automatic no_trade row, no wake; doubt wakes.
+        from src.runtime import desk_auto_skip as _skip
+        auto = _skip.prepare(stage, pk_ptr, now)
+        if auto is not None:
+            sha, ccode = commit_fn(stage, pk_ptr["packet_id"], auth, http, decision_row=auto["row"])
+        else:
+            sha, ccode = commit_fn(stage, pk_ptr["packet_id"], auth, http)
         if sha is None:
             return done("could_not_commit", http_code=ccode, packet_id=pk_ptr["packet_id"],
                         reason="desk/decisions write refused or failed (the workflow fallback covers this)")
+        if auto is not None:
+            prior_n = rec.get("auto_skips") or {}
+            n = (prior_n.get("n", 0) if prior_n.get("day") == now.date().isoformat() else 0) + 1
+            rec["auto_skips"] = {"day": now.date().isoformat(), "n": n}
+            return done("auto_skipped", packet_id=pk_ptr["packet_id"], commit=sha, reason=_skip.REASON, rows=auto["assessment"]["rows"],
+                        best_mean_r=auto["assessment"]["best_mean_r"], decision_id=auto["row"]["decision_id"])
         entry = mm.build_entry(stage, sha, now)
         entry["poster"] = "vm"
         if not mm.wake_due(entry["bar"]):

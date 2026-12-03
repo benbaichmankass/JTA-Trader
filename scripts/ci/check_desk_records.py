@@ -310,13 +310,15 @@ def expected_training(r: dict) -> tuple[bool, bool, set]:
         reasons.add("synthetic")
     if r["label_source"] == "historical_masked":
         reasons.add("historical_masked")
+    if r["label_source"] == "auto":  # DESK-WAKE-SKIP-ALL-NEGATIVE: no model judged it, so it can train nothing and gate nothing
+        reasons.add("auto_skip")
     if r["pre_cutoff"]:
         reasons.add("pre_cutoff")
     if desk_write.is_probe(r):  # DESK-18E mechanics probe: no EV claim, never trained on, never gates, in no edge statistic
         reasons.add(desk_write.PROBE_REASON)
     # DESK-14 (operator 2026-10-27): an items-based use trains (flagged training.source 'external') but never
     # gates; a legacy object-only use (no items[]) stays train-ineligible.
-    blocking = {"synthetic", desk_write.PROBE_REASON} | (set() if ext_items(r) else {"external_context"})
+    blocking = {"synthetic", "auto_skip", desk_write.PROBE_REASON} | (set() if ext_items(r) else {"external_context"})
     train = not (blocking & reasons)
     return train, train and not reasons, reasons
 
@@ -547,7 +549,7 @@ def decision_problems(r: dict, schema: dict, packets: Path) -> list[str]:
             out.append("packet_kind disagrees with the committed packet")
         if meta.get("info_cutoff_at") != r["info_cutoff_at"]:
             out.append("info_cutoff_at disagrees with the committed packet")
-        want_mode = {"live": "live", "shadow": "live"}.get(r["label_source"], r["label_source"])
+        want_mode = {"live": "live", "shadow": "live", "auto": "live"}.get(r["label_source"], r["label_source"])
         if meta.get("mode") != want_mode:
             out.append(f"label_source {r['label_source']} needs a packet of mode {want_mode} (got {meta.get('mode')!r})")
         if r["packet_kind"] == "scan" and meta.get("packet_kind") == "scan":
