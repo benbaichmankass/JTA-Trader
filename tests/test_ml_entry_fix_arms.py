@@ -414,3 +414,53 @@ def test_base_window_dist_end_to_end_is_descriptive(monkeypatch):
     monkeypatch.setattr(A.M, "fit_predict", lambda train, test, feats, nj: (np.full(len(test), 0.5), np.full(len(test), 0.3)))
     res = A.run_arm(tab, "base_window_dist")
     assert res["verdict"] == "indeterminate" and "DESCRIPTIVE" in res["why"] and res["window_dist"]["n_decisions"] > 0
+
+
+def test_seq_run_carries_the_other_sides_score_for_the_margin():
+    import numpy as np
+    import pandas as pd
+    import ml_entry_fix_arms as A
+    n = 4
+    ts = pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC")
+    tab = pd.DataFrame({"symbol": "X", "ts": ts, "i": np.arange(n), "bars_long": 0, "bars_short": 0, "net_long": 1.0, "net_short": -1.0,
+                        "gross_long": 1.0, "gross_short": -1.0, "cost_long": 0.0, "cost_short": 0.0, "reason_long": 0, "reason_short": 0})
+    tk = A.Seq(tab).run(np.array([0.5, 0.2, 0.9, 0.0]), np.array([0.3, 0.6, 0.1, 0.0]))
+    assert list(tk.side) == ["long", "short", "long"] and list(np.round(tk.pred - tk.pred_other, 6)) == [0.2, 0.4, 0.8]
+
+
+def test_margin_distribution_terciles_and_side_means():
+    import numpy as np
+    import pandas as pd
+    import ml_entry_fix_arms as A
+    n = 300
+    rng = np.random.default_rng(0)
+    margin = rng.uniform(0, 1, n)
+    side = np.where(np.arange(n) % 2 == 0, "long", "short")
+    b = pd.DataFrame({"ts": pd.date_range("2024-01-01", periods=n, freq="6h", tz="UTC"), "symbol": "BTCUSDT", "cell": "bear", "side": side,
+                      "pred": 0.5 + margin, "pred_other": 0.5, "net_r": np.where(side == "long", margin - 0.5, 0.1)})
+    b["wk"] = pd.to_datetime(b.ts, utc=True).dt.strftime("%G-W%V")
+    md = A.margin_distribution(b)
+    lo, hi = md["pooled_all"]["0"], md["pooled_all"]["2"]
+    assert lo["n"] + md["pooled_all"]["1"]["n"] + hi["n"] == n and lo["long_mean_net_r"] < hi["long_mean_net_r"]    # small-margin longs lose more
+    assert abs(lo["short_mean_net_r"] - 0.1) < 1e-9 and len(md["margin_edges_terciles"]) == 2 and md["live5_bear"]["0"]["n"] == lo["n"]
+
+
+def test_base_margin_end_to_end_is_descriptive(monkeypatch):
+    import numpy as np
+    import pandas as pd
+    import ml_entry_fix_arms as A
+    n = 600
+    ts = pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC")
+    tab = pd.DataFrame({"symbol": "BTCUSDT", "ts": ts, "i": np.arange(n), "btc_ret720": -1.0, "btc_dist_sma1200": -1.0,
+                        "bars_long": 0, "bars_short": 0, "net_long": -0.5, "net_short": 0.1, "gross_long": -0.4, "gross_short": 0.2,
+                        "cost_long": 0.1, "cost_short": 0.1, "reason_long": 0, "reason_short": 0})
+    monkeypatch.setattr(A.M, "DEV_FOLDS", ["2024-01-01", "2024-01-13"])
+    monkeypatch.setattr(A.M, "HOLDOUT_START", "2024-01-26")
+    monkeypatch.setattr(A.M, "HORIZON_H", 1)
+    monkeypatch.setattr(A.M, "purge_train", lambda dev, a: dev[dev.ts < a])
+    rng = np.random.default_rng(1)
+    monkeypatch.setattr(A.M, "fit_predict", lambda train, test, feats, nj: (rng.uniform(0.0, 1.0, len(test)), rng.uniform(0.0, 1.0, len(test))))
+    res = A.run_arm(tab, "base_margin")
+    assert res["verdict"] == "indeterminate" and "DESCRIPTIVE" in res["why"]
+    md = res["margin_dist"]
+    assert md["pooled_all"]["0"]["n"] > 0 and md["live5_bear"]["2"]["n"] > 0 and md["margin_quantiles"]["0.5"] is not None
