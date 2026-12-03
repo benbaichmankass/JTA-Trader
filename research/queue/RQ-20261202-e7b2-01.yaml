@@ -5,7 +5,7 @@ id: RQ-20261202-e7b2-01
 title: 'bybit_2 book-level risk budget: on the merged Stage-0 streams of the bybit_2 roster, does a cap on total or one-direction
   open risk raise return per unit of drawdown, net of the full cost stack, versus no cap AND versus skipping the same number
   of trades at random, in both the record year and the year before?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 2
@@ -128,10 +128,13 @@ grading:
   decision_rule_id: RULE-RQ20261202-e7b2-01-BOOK-RISK-BUDGET
   evidence:
   - research/results/RQ-20261202-e7b2-01/46977656925.jsonl
+  - research/results/RQ-20261202-e7b2-01/46995078039.jsonl
   - research/results/RQ-20261202-e7b2-01/46996333410.jsonl
+  - research/results/RQ-20261202-e7b2-01/47017123249.jsonl
   graded_at: '2026-12-03'
   grader: scripts/research/queue_grade.py
-  needs_review: true
-  reason: 'read_state not unanimously measured: [''producer_failed'']'
-  rows: 3
-  verdict: null
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail (4 earlier producer_failed / re-graded wiring_only row(s) superseded)
+  rows: 1
+  verdict: fail
