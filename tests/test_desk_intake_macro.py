@@ -417,3 +417,22 @@ def test_reissue_is_unaffected_and_re_releases_under_the_mandate(tmp_path):
     assert ids == ["DMB-4/T1#real_money", "DMB-4/T1#real_money#r2"]
     assert st["verdicts"]["held_for_auto_release"] == 1 and st["verdicts"]["auto_released_real_money"] == 1
     assert _rm_rows(logs)[1]["at"] == NOW.isoformat() and len(pings) == 2               # original entry window kept
+
+
+def test_an_unreadable_journal_retries_every_pass_and_alerts_never_silently(tmp_path, monkeypatch):
+    briefs, logs = tmp_path / "b", tmp_path / "l"
+    briefs.mkdir(), logs.mkdir()
+    flags = []
+    monkeypatch.setattr(di, "RM_PACKAGES_ERROR", "trade journal read raised OperationalError: database is locked")
+    kw = dict(packages_fn=lambda: None, flag_fn=flags.append)
+    _auto(briefs, logs, **kw)
+    _brief(briefs, "DMB-4", [_ranked("SPY", 0.4, 0.2)])
+    sts = [_auto(briefs, logs, **kw) for _ in range(3)]
+    assert all(s["verdicts"].get("auto_release_waiting") == 1 and s["held"] == 1 for s in sts)   # retried each pass
+    assert all("database is locked" in s["alert"] for s in sts)                                 # named, every pass
+    waits = [r for r in _log(logs) if r["verdict"] == "auto_release_waiting"]
+    assert len(waits) == 1 and "database is locked" in waits[0]["detail"]                       # logged once per streak
+    assert len(flags) == 1 and "pass 3 in a row" in flags[0] and sts[2].get("flagged")          # Telegram on repeat
+    st = _auto(briefs, logs, flag_fn=flags.append)                                              # journal back
+    assert st["verdicts"] == {"auto_released_real_money": 1} and "alert" not in st and len(flags) == 1
+    assert json.loads((logs / "intake_macro_state.json").read_text())["auto_wait_streak"] == 0

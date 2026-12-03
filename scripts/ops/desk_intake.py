@@ -733,18 +733,30 @@ def answer_trade(i: int, attempt: int) -> str:
     return f"T{i + 1}" + (f"{REISSUE_SEP}{attempt}" if attempt > 1 else "")
 
 
+#: Why the last rm_packages() returned None (named in the auto-release wait alert); None after a good read.
+RM_PACKAGES_ERROR: Optional[str] = None
+#: Consecutive passes an auto-release waited on an unreadable journal before ONE Telegram flag; then every Nth.
+AUTO_WAIT_FLAG_AT = 3
+AUTO_WAIT_FLAG_EVERY = 20
+
+
 def rm_packages() -> Optional[Dict[str, List[Dict[str, Any]]]]:
     """decision_id -> the claude_desk_macro order packages carrying it ({status, linked_trade_id, close_reason,
-    accepted_at}). None when the journal cannot be read (then nothing is re-issued: could not look)."""
+    accepted_at, symbol}). None when the journal cannot be read (then nothing is re-issued: could not look); the
+    cause is kept in RM_PACKAGES_ERROR."""
+    global RM_PACKAGES_ERROR
     try:
         from src.units.db.database import Database
         from src.utils.paths import trade_journal_db_path
         path = Path(trade_journal_db_path())
         if not path.exists():           # never create a journal (Database() would): could not look
+            RM_PACKAGES_ERROR = f"trade journal not found at {path}"
             return None
         pkgs = Database(db_path=str(path)).get_order_packages_by_strategy(REAL_MONEY_LEG)
-    except Exception:  # noqa: BLE001 -- could not look: no re-issue this pass
+    except Exception as exc:  # noqa: BLE001 -- could not look: no re-issue this pass
+        RM_PACKAGES_ERROR = f"trade journal read raised {type(exc).__name__}: {exc}"[:240]
         return None
+    RM_PACKAGES_ERROR = None
     out: Dict[str, List[Dict[str, Any]]] = {}
     for p in pkgs or []:
         meta = p.get("meta")
@@ -1034,7 +1046,8 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                    rm_symbols_fn: Callable[[], Optional[List[str]]] = _real_money_symbols,
                    offer_fn: Optional[Callable[..., Dict[str, Any]]] = _offer_macro,
                    packages_fn: Callable[[], Optional[Dict[str, List[Dict[str, Any]]]]] = rm_packages,
-                   ping_fn: Optional[Callable[..., None]] = None) -> Dict[str, Any]:
+                   ping_fn: Optional[Callable[..., None]] = None,
+                   flag_fn: Callable[[str], None] = _flag) -> Dict[str, Any]:
     """Every new trade of every head macro brief -> one recorded disposition in intake.jsonl (source desk_macro).
     First start SEEDS every trade already on disk as seen, so no old brief ever trades. Returns the status written."""
     d = logs or log_dir()
@@ -1120,6 +1133,28 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
                               ping_fn=ping_fn)
     for k, v in list(reiss.items()) + list(rm.items()):
         counts[k] = counts.get(k, 0) + v
+    # No silent block (operator 2026-12-03 ~06:22Z: a bug gets a retry plus an alert): an auto-release that cannot see
+    # the journal is retried on EVERY pass, named in intake.jsonl + the status file at once, and flagged on Telegram
+    # (TRADES channel, high priority) once it repeats AUTO_WAIT_FLAG_AT passes, then every AUTO_WAIT_FLAG_EVERY.
+    waiting = counts.get("auto_release_waiting", 0)
+    streak = (int(state.get("auto_wait_streak") or 0) + 1) if waiting else 0
+    alert = None
+    if waiting:
+        cause = RM_PACKAGES_ERROR if packages is None and RM_PACKAGES_ERROR else "trade journal unreadable"
+        alert = (f"macro auto-release WAITING ({waiting} trade(s), pass {streak} in a row): could not read the "
+                 f"{REAL_MONEY_LEG} packages to check one position per symbol -- {cause}; retried every pass")
+        status["alert"] = alert
+        print(f">>> desk-intake: {alert}")
+        if apply and streak == 1:
+            _append(log_path, {"decision_id": "macro-auto-release", "source": MACRO_SOURCE, "book": REAL_MONEY_BOOK,
+                               "role": "entry_generation", "action": "propose_entry", "seen_at": seen_at.isoformat(),
+                               "verdict": "auto_release_waiting", "detail": alert})
+        if apply and (streak == AUTO_WAIT_FLAG_AT or (streak > AUTO_WAIT_FLAG_AT
+                                                      and (streak - AUTO_WAIT_FLAG_AT) % AUTO_WAIT_FLAG_EVERY == 0)):
+            flag_fn(alert)
+            status["flagged"] = True
+    if apply:
+        state["auto_wait_streak"] = streak
     if apply:
         _write_json(state_path, dict(state, seen=sorted(seen)))
     status.update(verdicts=counts, held=len(state.get("held") or {}), watch=len(state.get("watch") or []), exit=0)

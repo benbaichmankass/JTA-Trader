@@ -244,14 +244,20 @@ LIVE_BAR_PROMOTION: Dict[Tuple[str, str], str] = {
 }
 
 
-#: OPERATOR PER-TRADE-APPROVAL EXCEPTION (operator, 2026-11-29) -- the discretionary macro desk's
-#: real-money alias leg has no Stage-0 record by nature; every real-money entry is held until the
-#: operator approves that specific trade (scripts/ops/desk_intake.py run_real_money_holds), and no
-#: automatic path exists until mandate MD-MACRO-BRIEF-ENTRY is granted. Operator popup ~15:54Z,
-#: verbatim: "Grant it, per-trade approval (Recommended)". Scope: these four slots only; row
-#: MACRO-REAL-MONEY-ROUTE. Remove if the per-trade approval hold is removed.
+#: OPERATOR-GRANTED MACRO-DESK EXCEPTION -- the discretionary macro desk's real-money alias leg has
+#: no Stage-0 record by nature. Admitted first (operator popup 2026-11-29 ~15:54Z, verbatim: "Grant
+#: it, per-trade approval (Recommended)"; row MACRO-REAL-MONEY-ROUTE) with every real-money entry
+#: held for the operator's per-trade approval. RE-BASED 2026-12-03 on mandate MD-MACRO-BRIEF-ENTRY
+#: (config/mandates.yaml; row MACRO-DESK-AUTO-RELEASE), operator ~06:10Z, verbatim: "we're ready to
+#: let that go fully live, and those don't need my approval anymore before being sent to the
+#: broker": scripts/ops/desk_intake.py run_real_money_holds now releases each macro-brief trade on
+#: the leg's list without a per-trade approval (one info ping each; one position per symbol; each
+#: account's RiskManager). The name is kept so existing references resolve. Scope: these four slots
+#: only. Remove if the operator withdraws BOTH the mandate and the per-trade route.
 OPERATOR_PER_TRADE_APPROVAL: Dict[Tuple[str, str], str] = {
-    (acct, "claude_desk_macro"): 'operator 2026-11-29 ~15:54Z: "Grant it, per-trade approval (Recommended)"'
+    (acct, "claude_desk_macro"): ('operator 2026-11-29 ~15:54Z "Grant it, per-trade approval (Recommended)"; '
+                                  'MD-MACRO-BRIEF-ENTRY 2026-12-03 "those don\'t need my approval anymore before '
+                                  'being sent to the broker"')
     for acct in ("bybit_2", "bybit_portfolio", "alpaca_live", "alpaca_portfolio")
 }
 
@@ -644,7 +650,7 @@ def grade(found: Sequence[Dict[str, str]], strategies: Dict[str, Any],
         if item["kind"] == "roster_add" and LIVE_BAR_PROMOTION.get((item["account"], leg)):
             continue  # admitted on the live-performance path (operator 2026-11-17); see LIVE_BAR_PROMOTION
         if item["kind"] == "roster_add" and OPERATOR_PER_TRADE_APPROVAL.get((item["account"], leg)):
-            continue  # operator per-trade-approval exception (2026-11-29); see OPERATOR_PER_TRADE_APPROVAL
+            continue  # operator-granted macro-desk exception (2026-11-29, re-based 2026-12-03); see OPERATOR_PER_TRADE_APPROVAL
         record = load_record(leg, evidence_dir)
         clauses = clause_verdicts(record, item["account"], leg)
         ident_ok, ident_detail = identity_verdict(record, leg, strategies)
