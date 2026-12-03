@@ -1,0 +1,361 @@
+{
+  "leg": "trend_donchian_eth",
+  "grade": {
+    "verdict": "fail",
+    "label": "no_discovery",
+    "selected": null,
+    "selected_from": 2,
+    "discovery_grade": {
+      "verdict": "fail",
+      "label": "no_reachable_lever_beats_removed",
+      "baseline": "A",
+      "candidates": {
+        "side_long": {
+          "delta_net_r": -26.5502,
+          "delta_max_drawdown_r": 1.47,
+          "fold_wins": 1,
+          "passes": false
+        },
+        "side_short": {
+          "delta_net_r": 6.9327,
+          "delta_max_drawdown_r": -9.2177,
+          "fold_wins": 2,
+          "passes": false
+        }
+      },
+      "delta_r_bar": 4.0,
+      "fold_majority": 3,
+      "n_floor": 39,
+      "control": null,
+      "why": "no candidate clears the bar: honest negative for the lever settings tested on these legs and this window -- removing those config lines is a Tier-3 proposal (not done here); it closes these CONFIGURATIONS, not the lever family (family retirement needs a review record, scripts/research/family_retirement_policy.yaml)"
+    },
+    "plan": {
+      "boundary": "2025-08-17 11:00:00+00:00",
+      "share": 0.25,
+      "baseline_n_holdout": 138,
+      "grown": false,
+      "short_at_cap": false,
+      "discovery_fold_edges": [
+        "2021-11-13 23:00:00+00:00",
+        "2022-10-23 02:00:00+00:00",
+        "2023-10-01 05:00:00+00:00",
+        "2024-09-08 08:00:00+00:00",
+        "2025-08-17 11:00:00+00:00"
+      ],
+      "straddling_excluded": {
+        "A": 0,
+        "side_long": 0,
+        "side_short": 1
+      }
+    },
+    "holdout_min_trades": 25,
+    "discovery_n_floor": 39,
+    "evaluations_on_holdout": 0,
+    "holdout": null,
+    "holdout_baseline": null,
+    "why": "the sweep rule selects no candidate on the discovery span: no candidate clears the bar: honest negative for the lever settings tested on these legs and this window -- removing those config lines is a Tier-3 proposal (not done here); it closes these CONFIGURATIONS, not the lever family (family retirement needs a review record, scripts/research/family_retirement_policy.yaml)"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0152,
+      "n": 592,
+      "net_r": 10.4162,
+      "net_r_fee_only": 29.5731,
+      "max_drawdown_r": 34.9184,
+      "by_outcome": {
+        "trail_stop": 229,
+        "stop": 292,
+        "take_profit": 68,
+        "timeout": 3
+      },
+      "mean_bars_held": 32.892,
+      "net_r_per_capital_day": 0.0128,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "donchian": 20,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.6,
+        "vol_skip_above_pctl": 0.0,
+        "vol_skip_below_pctl": 0.1,
+        "vol_pctl_window": 200
+      },
+      "data_start": "2021-11-13 23:00:00+00:00",
+      "data_end": "2026-11-17 23:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-13 23:00:00+00:00",
+          "end": "2023-02-14 11:00:00+00:00",
+          "trades": 143,
+          "net_r": 9.2131
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-14 11:00:00+00:00",
+          "end": "2024-05-16 23:00:00+00:00",
+          "trades": 156,
+          "net_r": -19.7369
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-16 23:00:00+00:00",
+          "end": "2025-08-17 11:00:00+00:00",
+          "trades": 155,
+          "net_r": 12.438
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-17 11:00:00+00:00",
+          "end": "2026-11-17 23:00:00+00:00",
+          "trades": 138,
+          "net_r": 8.5024
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "ETHUSDT",
+        "--resample",
+        "1h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.6",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261203-45f3-01/47159456194/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261203-45f3-01/47159456194/arms/A__bt.json",
+        "--vol-skip-below-pctl",
+        "0.1",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0"
+      ]
+    },
+    "side_long": {
+      "reach_ge_6r": 0.0144,
+      "n": 348,
+      "net_r": -32.9626,
+      "net_r_fee_only": -21.1596,
+      "max_drawdown_r": 39.1738,
+      "by_outcome": {
+        "stop": 173,
+        "trail_stop": 144,
+        "take_profit": 30,
+        "timeout": 1
+      },
+      "mean_bars_held": 32.282,
+      "net_r_per_capital_day": -0.0704,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "donchian": 20,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.6,
+        "vol_skip_above_pctl": 0.0,
+        "vol_skip_below_pctl": 0.1,
+        "vol_pctl_window": 200
+      },
+      "data_start": "2021-11-13 23:00:00+00:00",
+      "data_end": "2026-11-17 23:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-13 23:00:00+00:00",
+          "end": "2023-02-14 11:00:00+00:00",
+          "trades": 81,
+          "net_r": -5.5803
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-14 11:00:00+00:00",
+          "end": "2024-05-16 23:00:00+00:00",
+          "trades": 96,
+          "net_r": -8.9069
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-16 23:00:00+00:00",
+          "end": "2025-08-17 11:00:00+00:00",
+          "trades": 87,
+          "net_r": -10.1488
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-17 11:00:00+00:00",
+          "end": "2026-11-17 23:00:00+00:00",
+          "trades": 84,
+          "net_r": -8.3263
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "ETHUSDT",
+        "--resample",
+        "1h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.6",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261203-45f3-01/47159456194/arms/side_long__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261203-45f3-01/47159456194/arms/side_long__bt.json",
+        "--vol-skip-below-pctl",
+        "0.1",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0",
+        "--side-filter",
+        "long"
+      ]
+    },
+    "side_short": {
+      "reach_ge_6r": 0.0207,
+      "n": 338,
+      "net_r": 36.4683,
+      "net_r_fee_only": 47.2347,
+      "max_drawdown_r": 25.7004,
+      "by_outcome": {
+        "trail_stop": 117,
+        "stop": 166,
+        "take_profit": 50,
+        "timeout": 5
+      },
+      "mean_bars_held": 34.32,
+      "net_r_per_capital_day": 0.0755,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": {
+        "donchian": 20,
+        "atr_stop_mult": 2.5,
+        "trail_mult": 5.0,
+        "min_confidence": 0.6,
+        "vol_skip_above_pctl": 0.0,
+        "vol_skip_below_pctl": 0.1,
+        "vol_pctl_window": 200
+      },
+      "data_start": "2021-11-13 23:00:00+00:00",
+      "data_end": "2026-11-17 23:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-11-13 23:00:00+00:00",
+          "end": "2023-02-14 11:00:00+00:00",
+          "trades": 92,
+          "net_r": -0.1172
+        },
+        {
+          "fold": 2,
+          "start": "2023-02-14 11:00:00+00:00",
+          "end": "2024-05-16 23:00:00+00:00",
+          "trades": 79,
+          "net_r": -5.072
+        },
+        {
+          "fold": 3,
+          "start": "2024-05-16 23:00:00+00:00",
+          "end": "2025-08-17 11:00:00+00:00",
+          "trades": 89,
+          "net_r": 16.7794
+        },
+        {
+          "fold": 4,
+          "start": "2025-08-17 11:00:00+00:00",
+          "end": "2026-11-17 23:00:00+00:00",
+          "trades": 78,
+          "net_r": 24.8777
+        }
+      ],
+      "argv": [
+        "/usr/bin/python3",
+        "/tmp/repo/scripts/backtest_trend.py",
+        "--donchian",
+        "20",
+        "--data",
+        "<data>",
+        "--symbol",
+        "ETHUSDT",
+        "--resample",
+        "1h",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.5",
+        "--trail-mult",
+        "5.0",
+        "--min-confidence",
+        "0.6",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261203-45f3-01/47159456194/arms/side_short__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261203-45f3-01/47159456194/arms/side_short__bt.json",
+        "--vol-skip-below-pctl",
+        "0.1",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "50.0",
+        "--side-filter",
+        "short"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "ETHUSDT",
+      "interval": "60",
+      "resample": "1h"
+    },
+    "fold_edges": [
+      "2021-11-13 23:00:00+00:00",
+      "2023-02-14 11:00:00+00:00",
+      "2024-05-16 23:00:00+00:00",
+      "2025-08-17 11:00:00+00:00",
+      "2026-11-17 23:00:00+00:00"
+    ]
+  }
+}

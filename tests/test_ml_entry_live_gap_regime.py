@@ -46,3 +46,16 @@ def test_live_gap_regime_is_wired_and_never_reads_the_live_window():
     assert 'return live_gap_regime_cmd(a)' in src and '"live-gap-regime"' in src
     body = src.split("def live_gap_regime_cmd", 1)[1].split("def main", 1)[0]
     assert "holdout_lock.claim_read" in body and "2026-11-09" in body and body.index("claim_read") < body.index("models[\"long\"].predict")
+
+
+def test_uc_verdict_arm_b_can_be_report_only_and_force_c_is_wired():
+    """RQ-20261203-9f3b-01 (population test): arm B (cost gate) is reported, not gating, and the population can be fixed with --force-c."""
+    import holdout_lock as HL
+    fwd = {"n": 900, "universe_size": 40, "n_symbols": 40, "mean_net_r": 0.05, "se_net_r": 0.02}
+    bar = HL.bar_for(1)
+    failed_gate = {"passed": False, "reason": "eval_not_cost_net"}
+    assert E.uc_verdict(30.0, fwd, failed_gate, 0.0, [], bar)[0] == "fail"                      # default: the gate gates
+    assert E.uc_verdict(30.0, fwd, failed_gate, 0.0, [], bar, gate_required=False)[0] == "pass"   # report-only
+    assert E.uc_verdict(30.0, {**fwd, "mean_net_r": -0.05}, failed_gate, 0.0, [], bar, gate_required=False)[0] == "fail"
+    src = Path(E.__file__).read_text()
+    assert '"--force-c"' in src and "rule_c = c_star" in src and '"secondary_universe"' in src and 'gate_required=getattr(args, "arm_b_gating"' in src

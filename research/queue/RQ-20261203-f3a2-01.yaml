@@ -1,0 +1,103 @@
+# Hand-authored 2026-12-03 by lane RESEARCH-AUTHOR-20261203 (Tier 1 research) for row LTR-TABLE-CALL-GRADE at the manager's request. Gates this adds or changes: none.
+id: RQ-20261203-f3a2-01
+title: Grade the live-review priced-table closes (basis ev_positive) net of cost on post-cutoff data, with predicted-vs-realised calibration
+status: queued
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 3
+compute: cpu_light
+roadmap:
+- L-PROGRAMMES
+practice_precedent: 'M4, R1 (docs/reference/trading-and-model-practice-principles.md): the same rule on a different instrument or horizon is the cheapest robustness read; every twin is counted'
+question: On live-review outcomes closed on or after 2026-12-04 (disjoint from the 10-25..12-03 read that motivated this), do review closes whose basis is ev_positive beat holding by a package-clustered
+  CI80 lower bound > 0 R, and is the tables' predicted ev_delta_r within 0.15 R of the realised delta_r?
+why_this_matters: 'Row LTR-TABLE-CALL-GRADE (measured 12-03, comms/live_review outcomes joined to reviews): table-backed closes n=29 / 28 pkgs read +0.004 R vs hold (package-clustered 80% CI [-0.235, +0.205])
+  against +0.29 R predicted by the tables; 25 of 29 replays are "unvalidated"; judgement closes n=36 read +0.52 R and judgement tightens n=17 +0.36 R. The AM distillation row ML-AM-STAGE0-ACTION-CORPUS
+  must not copy the tables before this is graded. REPLAY-FIDELITY LIMIT: a close''s delta_r is a counterfactual replay; rows with replay_fidelity "unvalidated" are not checked against a realised path, so
+  a PASS with < 50% validated rows is reported pass_unvalidated, never pass. ARM B (table-backed HOLDS against close) cannot be graded from committed rows: a hold outcome row carries no close counterfactual
+  and the review options tables list a close option only rarely; it stays could_not_look until that is built (not authored here, no input).'
+power:
+  expected_n: 35
+  min_detectable_effect: 0.36
+  effect_units: R per package
+  sd: 0.9
+  design: one_sample
+  alpha: 0.1
+  power: 0.8
+  basis: 'Arm A accrual MEASURED 12-03: 35 ev_positive closes (31 + 4) over 10-25..12-03, about 0.9 per day, so 30 packages after the cutoff arrive around 2027-01-07 (ESTIMATE). Per-package sd ~0.9 R is
+    the row''s measured SE 0.169 at n 29 scaled back (0.169 x sqrt(29) = 0.91). At n 30 the CI80 half-width is about 0.21 R, so a true +0.25 R is detectable and the measured +0.004 R would read INDETERMINATE
+    or FAIL, never PASS.'
+  feasibility:
+    source: none
+    accrual_basis: comms/live_review/outcomes.jsonl + reviews.jsonl are append-only; about 0.9 arm-A packages per day (35 in 39 days, MEASURED 12-03); floor 30 packages after 2026-12-04
+decision_rule:
+  id: RULE-RQ20261203-f3a2-01-LTR-TABLE-CALL-GRADE
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  statistic: 'scripts/research/ltr_table_call_grade.py --since 2026-12-04T00:00:00Z: arm A = recommendation action close with basis ev_positive; mean outcomes.delta_r (vs hold, as recorded net of cost),
+    mean recommendation.ev_delta_r, gap = predicted - realised, package-clustered bootstrap CI80 (4000 draws, seed 20261203), replay_fidelity split.'
+  rule: INDETERMINATE if arm A has < 30 packages after the cutoff. PASS if >= 30 packages AND realised CI80 lower bound > 0 AND gap CI80 upper bound <= 0.15 R (pass_unvalidated if < 50% of rows are replay_matches_realised).
+    FAIL if >= 30 packages AND (realised CI80 upper bound <= 0 OR gap CI80 lower bound > 0.15 R). Otherwise INDETERMINATE. Thresholds not changed after any result.
+  baseline: hold to the existing bracket (delta_r = 0 by construction); and the judgement closes (+0.52 R n=36 on the 12-03 read) as the comparison class reported alongside, not graded.
+  what_it_does_not_do: Edits no review, table or config and applies nothing. A FAIL is an input to the AM distillation row and to the live-review table owner, not a retirement. Arm B is not graded.
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 1.0
+  est_minutes: 5
+  basis: stdlib join of two committed jsonl files (~900 rows each)
+run:
+  workflow: research-script-run.yml
+  timeout_minutes: 30
+  command:
+  - python3
+  - scripts/research/ltr_table_call_grade.py
+  - --since
+  - '2026-12-04T00:00:00Z'
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261203-f3a2-01
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+design: single_config
+levers_declared:
+- trigger
+iteration:
+  subject: ltr-tp-extend
+  subject_kind: ltr_class
+  from_result: row LTR-TABLE-CALL-GRADE (comms/live_review outcomes joined to reviews, 12-03)
+  verdict_read: pending
+  diagnosis: 'live-review priced-table closes: 29 table-backed (ev_positive) closes read +0.004 R vs hold against +0.29 R predicted by the tables (package-clustered 80% CI [-0.235,+0.205]), while judgement
+    closes read +0.52 R; 25 of 29 table replays are unvalidated. The tables'' predicted value is not showing up in realised value, and the replay behind it is largely unchecked, so no model should copy
+    them yet. The next test is the registered grade of those calls on data after the cutoff, with calibration.'
+  attempt: 1
+  due_by: '2027-01-14'
+  search: 'lever family trigger/timing of the close call: table-backed vs judgement basis, graded on disjoint post-cutoff data'
+  design:
+    control: hold (delta_r 0)
+    kind: registered grade of recorded calls
+    levers:
+      ltr-tp-extend: trigger
+  multiple_testing:
+    arms_counted: 1
+    variants_vs_control: 0
+    correction: 'none: one pre-registered arm'
+    note: arm B not graded
+related:
+- LTR-TABLE-CALL-GRADE
+- ML-AM-STAGE0-ACTION-CORPUS
+- scripts/research/ltr_table_call_grade.py
+- comms/live_review/outcomes.jsonl
+value:
+  usd_at_stake_per_month: 60
+  confidence: 0.3
+  bucket: ai_trader
+  basis: gates the AM distillation row; live-review closes on real-money packages
+intervention_controls:
+  not_applicable: a read of recorded live-review calls; nothing is applied
+ml_consumer:
+  not_applicable: grades recorded rule/table calls; no served model
