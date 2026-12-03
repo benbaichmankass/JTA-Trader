@@ -97,8 +97,10 @@ def grade(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _self_test() -> int:
     rng = random.Random(1)
-    mk = lambda mu, n: [{"symbol": f"S{i % 6}", "month": f"2022-{(i % 12) + 1:02d}", "gross": rng.gauss(mu, 1.0), "cost": 0.14, "net": mu - 0.14}  # noqa: E731
-                        for i in range(n)]
+    def mk(mu: float, n: int) -> list[dict[str, Any]]:
+        return [{"symbol": f"S{i % 6}", "month": f"2022-{(i % 12) + 1:02d}", "gross": rng.gauss(mu, 1.0), "cost": 0.14, "net": mu - 0.14}
+                for i in range(n)]
+
     assert grade(mk(0.15, 3000))["verdict"] == "pass"
     assert grade(mk(-0.15, 3000))["verdict"] == "fail"
     assert grade(mk(0.0, 3000))["verdict"] == "indeterminate"
