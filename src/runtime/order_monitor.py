@@ -18554,6 +18554,13 @@ def _pick_alpaca_exit_leg(
     """
     if not isinstance(parent, dict):
         return None, "could_not_look"
+    # DB-INV2-PNL-NULL-8901 (2026-12-03): an options MLEG parent's nested ``legs`` are the STRUCTURE's own legs (the spread's buy and
+    # sell contracts), not bracket exit legs. MEASURED: alpaca_options_paper row 8852 (gdx_pullback_1d) was closed 'tp' at 2.57 with
+    # pnl +2.19 because its entry fill's short leg (sell, the "exit side" of a long) was read as a take-profit fill; the real position
+    # then had no open row and its legs were adopted as orphans 8901 / 8902 and flattened at a loss (-61.00 USD from the venue fills).
+    # An mleg parent has no bracket legs, so no exit can be read from it.
+    if str(parent.get("order_class") or "").strip().lower() == "mleg":
+        return None, "mleg_structure"
     exit_side = {"long": "sell", "short": "buy"}.get(
         str(direction or "").strip().lower())
     want_qty = _safe_float(qty)
