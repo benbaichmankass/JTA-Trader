@@ -6,8 +6,12 @@ import threading
 import time
 import urllib.parse
 
-import ccxt
 import pandas as pd
+
+from src.utils.ccxt_import import import_ccxt
+
+# ccxt's vendored versioneer runs `git describe` over the repo the venv lives in (~37 s at boot, MEASURED 2026-12-03); see ccxt_import.
+ccxt = import_ccxt()
 
 logger = logging.getLogger(__name__)
 

@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_runtime",
+  "why": "Tier 2: src/exchange/bybit_connector.py (order-path import) and src/runtime/bybit_ccxt.py, plus new src/utils/ccxt_import.py. No behaviour change except that `import ccxt` no longer runs versioneer's `git describe` over the bot repository (measured ~37 s of the ~51 s exit-evaluation restart gap). Needs a trader restart to take effect; the manager merges it batched."
+}
