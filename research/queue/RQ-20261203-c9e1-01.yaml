@@ -1,0 +1,112 @@
+cadence: once
+compute: cpu_long
+decision_rule:
+  baseline: none (a base-rate decomposition)
+  id: RULE-RQ20261203-DEV-WINDOW-DIST-DESCRIPTIVE
+  min_n: 25
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  rule: 'DESCRIPTIVE: no PASS or FAIL (the record verdict is indeterminate by construction). READ AS: if share_all_le_m030 >= 0.10 the live all-side read is within
+    ordinary window variation of the dev base book (not evidence of a recipe break); if < 0.02 it is outside what the dev book produced in this regime. share_long_le_m070
+    is read the same way for the long side. Neither number gates anything.'
+  statistic: 'verdict.json measurement.window_dist: windows, share_all_le_m030, share_all_le_m070, share_long_le_m070, share_long_le_m030, quantiles_all/long (0.05..0.95),
+    min_all/min_long, and the per-window rows (start, n_all, mean_all, n_long, mean_long); windows are rolling 24 days stepped 7 days over the live-5 bear-hour decisions
+    of the registered base book on the dev folds, net of the harness cost stack.'
+  what_it_does_not_do: Grades no edge, changes no model, roster, config, side filter or monitor rule (the ENTRY_LIVE_* se method is the operator-registered rule and
+    is not touched); spends no holdout read.
+evidence_class:
+  claim: measurement
+  holdout: none
+id: RQ-20261203-c9e1-01
+iteration:
+  attempt: 5
+  diagnosis: b8d2-01 showed the live-5 dev book negative in both cells and both sides and live longs ~2.3 se (estimate) from dev; this reads the empirical window-to-window
+    distribution directly.
+  due_by: '2026-12-17'
+  from_result: research/results/RQ-20261203-b8d2-01
+  levers:
+  - recipe
+  map_entries:
+  - research/levers/ml-entry.yaml
+  search: one descriptive measurement; the arm is the registered base, no lever changed
+  subject: ml-entry
+  subject_kind: ml_model
+  verdict_read: indeterminate
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+levers:
+- hypothesised_effect: a 24-day bear window on the live symbols reads at or below the live all-side -0.30 / long -0.70 with a non-trivial base-rate
+  name: ml_entry_window_variation
+  values:
+  - registered base (no lever)
+ml_consumer:
+  consumer: src/units/strategies/ml_entry.py
+  decision: whether to design a slow-regime arm for the ml_entry root-cause fix (operator 2026-12-03, row ML-ENTRY-WIN-W49); changes nothing by itself, never a side-cut
+  legs:
+  - ml_entry
+population: registered base book on the dev folds, decisions on BTC/ETH/XRP/ADA/SOL taken in slow-bear hours, rolling 24-day windows
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: b8d2-01 measured 2,472 live-5 bear-hour decisions over the dev folds, so about 40 per 24-day window with about 60 windows at 7-day step (overlapping,
+    so not independent); a descriptive base rate, n reported per window.'
+  design: one_sample
+  effect_units: R
+  expected_n: 2500
+  feasibility:
+    accrual_basis: Replays public Binance Vision history through 2025-09-30; nothing accrues.
+    source: none
+  min_detectable_effect: 0.1
+  power: 0.8
+  sd: 1.2
+practice_precedent: one-factor arm vs the registered recipe with a matched control and week-clustered se (principles M6, M13); docs/research/ml-entry-review-2026-11-24.md.
+priority: 1
+programme: P2
+question: Across the dev walk-forward folds, taking the registered base book decisions on BTC/ETH/XRP/ADA/SOL in slow-bear hours (btc_ret720 < 0 AND price below its
+  1200h SMA), what share of rolling 24-day windows (7-day step, n_all >= 25, n_long >= 12) read a mean net R <= -0.30 (all sides) and <= -0.70 (longs), and what are
+  the window quantiles? This is the base rate for the live window (all-side -0.30 n 100, longs -0.70 n 53 over 24 days, in-sample).
+related:
+- RQ-20261203-b8d2-01
+- RQ-20261203-b8d1-01
+roadmap:
+- L-ML-LIVE
+routing:
+  basis: 'ESTIMATE from d5c1-01 (combo: 3 refits per fold, 90 min est): this arm refits once per fold, so about a third.'
+  est_minutes: 45
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 10.0
+  why_runner: Keyless public Binance Vision data; the registered base recipe refit per fold only (one fit pair per fold, no arm).
+run:
+  command:
+  - python3
+  - scripts/research/ml_entry_fix_arms.py
+  - --arm
+  - base_window_dist
+  - --fetch
+  - --run-date
+  - '2026-11-22'
+  - --cache
+  - /tmp/ml_entry_klines
+  - --unit
+  - '{unit}'
+  - --emit-series
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261203-c9e1-01
+  timeout_minutes: 180
+status: queued
+theme: ml_health
+title: 'ml_entry live-loss base rate (dev, descriptive): how often does a rolling 24-day window of the dev base book on the 5 live symbols in slow-bear hours read
+  <= -0.30 R (all sides) or <= -0.70 R (longs)?'
+value:
+  basis: ml_entry trades real money on bybit_2 + bybit_portfolio and prop accounts; ENTRY_LIVE_NEGATIVE 2026-12-03 (bybit_portfolio n 100, mean -0.409 R).
+  bucket: ai_trader
+  confidence: 0.35
+  usd_at_stake_per_month: 300
+why_this_matters: 'Manager 12-03b GO: sizes how unusual the ENTRY_LIVE_NEGATIVE window is against the dev book own window-to-window variation, so the demotion question
+  separates "the recipe broke" from "a bad bear leg". b8d2-01: on the live symbols the dev book is already negative in bear (long -0.118, short -0.056); a week-clustered
+  se estimate put live longs ~2.3 se from dev. No holdout read, nothing changed.'
