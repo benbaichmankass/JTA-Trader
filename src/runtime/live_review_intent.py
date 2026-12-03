@@ -547,9 +547,24 @@ def apply_mode_for(account_id: str, cfg: Optional[Mapping[str, Any]] = None) -> 
     return mode if mode in APPLY_MODES else DEFAULT_APPLY_MODE
 
 
+def _f_nonneg(v: Any) -> Optional[float]:
+    """Like :func:`_f` but ZERO is a value (``min_buffer_atr: 0`` = no floor); negative, non-finite, a bool (``false`` must not
+    read as 0 = no floor) or unparsable is None."""
+    if isinstance(v, bool):
+        return None
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) and x >= 0 else None
+
+
 def min_buffer_atr_from(cfg: Optional[Mapping[str, Any]] = None) -> float:
+    """The noise floor in ATRs. ``0`` means NO floor (operator 2026-12-03: "there definitely shouldn't be any restrictions on how
+    much tightening a review lane can do if it thinks that that's the right call"); an absent or invalid value is the default.
+    Before LTR-MIN-BUFFER-ZERO-MEANS-NONE a 0 silently read as the 1.0 default (``_f`` rejects x <= 0)."""
     cfg = cfg if cfg is not None else load_config()
-    v = _f(cfg.get("min_buffer_atr"))
+    v = _f_nonneg(cfg.get("min_buffer_atr"))
     return v if v is not None else DEFAULT_MIN_BUFFER_ATR
 
 

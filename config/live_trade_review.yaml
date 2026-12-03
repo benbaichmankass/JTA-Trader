@@ -223,6 +223,10 @@ apply_mode: apply
 #     bybit_portfolio: {apply_mode: off}
 accounts: {}
 # Noise floor (design § 3 guardrails): a review stop sits at least this many x
-# the leg's ATR beyond the mark. An account may RAISE its own floor with
+# the leg's ATR beyond the mark. 0 MEANS NO FLOOR (operator 2026-12-03: "there definitely
+# shouldn't be any restrictions on how much tightening a review lane can do if it thinks
+# that that's the right call"; LTR-MIN-BUFFER-ZERO-MEANS-NONE: 0 used to read as 1.0). The
+# LIVE value on the VM is held by the config overlay (1e-06 since 2026-12-03 10:13Z), so the
+# value below is main's default, not what is running. An account may RAISE its own floor with
 # config/accounts.yaml::<acct>.risk.live_review_min_buffer_atr.
 min_buffer_atr: 1.0

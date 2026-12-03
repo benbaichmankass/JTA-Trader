@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "LTR-MIN-BUFFER-ZERO-MEANS-NONE (manager 12-03a). Tier 2: src/runtime/live_review_intent.py. min_buffer_atr 0 now reads as 'no floor' (it silently read as the 1.0 default because _f rejects x <= 0); a bool, a negative or a non-finite value is still the default. Operator 2026-12-03 ~10:12Z: no restriction on how much a review lane may tighten. Comment-only edits to config/live_trade_review.yaml, config/mandates.yaml and ARCHITECTURE § Active management; the config VALUE stays on the VM (overlay 1e-06). Held for the manager's merge; after it deploys the overlay folds back to 0.",
+  "why": "The floor is already effectively off on the VM via the overlay; this makes the code represent it honestly (0 = none) so the overlay can be 0. No order path, sizing, risk cap or mode change; tests/test_live_review_min_buffer_zero.py plus the existing live-review apply tests pass (114)."
+}
