@@ -2,6 +2,6 @@
   "tier": 1,
   "landing": "hold",
   "hold_reason": "unvouchable_paths",
-  "hold_text": "M20-HOLDOUT-CLIP-FOLD-NONE (manager 12-03b/c): re-arm of the existing queue unit RQ-20261030-027 (mgc_trend_1h M20 sweep). The pr-landing guard cannot vouch for a change to an EXISTING research/queue unit (outside TIER1_SURFACE), so it is held for the manager's merge. The clip_fold crash that killed the 2026-11-29 runs was already fixed by 56ca330e64; this sets last_dispatched_at null, rearmed_at and a dated amendment (rule, legs, thresholds untouched) so the sweep re-runs now; dispatch_queue --only RQ-20261030-027 reads would_dispatch.",
+  "hold_text": "M20-HOLDOUT-CLIP-FOLD-NONE (manager 12-03b/c): re-arm of the existing queue unit research/queue/RQ-20261030-027.yaml (mgc_trend_1h M20 sweep). The pr-landing guard cannot vouch for a change to an EXISTING research/queue unit (outside TIER1_SURFACE), so it is held for the manager's merge. The clip_fold crash that killed the 2026-11-29 runs was already fixed by 56ca330e64; this sets last_dispatched_at null, rearmed_at and a dated amendment (rule, legs, thresholds untouched) so the sweep re-runs now; dispatch_queue --only RQ-20261030-027 reads would_dispatch.",
   "why": "MEASURED: tests/test_m20_holdout.py pins the clip_fold fix; m20-exit-lever-sweep runs 11-30..12-03 succeeded after it; dispatch_queue dry run for this unit: outcome would_dispatch. Units/queue edit only, no code, config or order path."
 }
