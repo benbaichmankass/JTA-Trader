@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "TRADER-DEPLOY-RESTART-BOUNDARY-AWARE (manager 12-03a, option (a)). Tier 2: scripts/deploy_pull_restart.sh (the live deploy path) + a new helper scripts/ops/restart_boundary.py. A deploy restart of ict-trader-live is not started inside [close-30 s, close+90 s] of a rostered bar grid (live legs, >= 15m); that tick skips it WITHOUT recording the trader's deployed sha, so the next git-sync tick (~5 min) re-diffs from the trader's own base and restarts ONCE for every deploy batch since (coalescing). Bounded: 2 consecutive deferrals / 15 min, then it restarts; a stopped unit, a manual DEPLOY_FORCE_RESTART=1 and any helper failure restart exactly as before. No gate, no halting. Held for the manager's merge.",
+  "why": "MEASURED 2026-11-12 (docs/reviews/2026-11-12-trader-restart-accounting.md): 36 restarts in 18.5 h, each leaving the trader blind ~75 s, 1 of 36 spanning a 15m boundary. tests/test_restart_boundary.py (helper self-test + the real shell block run in a temp repo: defers inside the window, bounded, outside / forced / stopped restart as before) and the existing deploy and sparse tests pass (96)."
+}

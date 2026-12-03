@@ -1089,6 +1089,23 @@ for unit in "${ICT_UNITS[@]}"; do
     if stop_note="$(stopped_unit_note "${unit}")"; then
         echo ">>>   starting stopped ${unit} (${stop_note}). To keep the trader stopped use stop-bot-service."
     fi
+    # TRADER-DEPLOY-RESTART-BOUNDARY-AWARE (2026-12-03): a deploy restart leaves the trader blind ~75 s (MEASURED: 36 restarts in
+    # 18.5 h, docs/reviews/2026-11-12-trader-restart-accounting.md). Do not start one inside [close-30 s, close+90 s] of a rostered bar
+    # grid (live legs, >= 15m): skip THIS tick without recording the trader's deployed sha, so the next git-sync tick (~5 min) re-diffs
+    # from the trader's own base and restarts ONCE for every deploy batch that arrived meanwhile. Bounded (2 consecutive deferrals / 15 min,
+    # then it goes), never for a stopped unit, a manual DEPLOY_FORCE_RESTART=1, or when the helper fails (prints go). No gate, no halting.
+    if [ "${unit}" = "${TRADER_UNIT}" ] && [ "${DEPLOY_FORCE_RESTART:-0}" != "1" ] \
+            && [ -f "${REPO_DIR:-${PWD}}/scripts/ops/restart_boundary.py" ] \
+            && [ "$("${SYSTEMCTL[@]}" is-active "${unit}" 2>/dev/null || true)" = "active" ]; then
+        _rb="$(cd "${REPO_DIR:-${PWD}}" && /usr/bin/python3 scripts/ops/restart_boundary.py --check \
+            --state "runtime_logs/trader_restart_deferred.json" 2>/dev/null || true)"
+        case "${_rb}" in
+            *'"action": "defer"'*)
+                echo ">>>   defer ${unit} (boundary-aware restart: ${_rb}); the next git-sync tick restarts it once for every deploy batch since"
+                continue ;;
+            *) if [ -n "${_rb}" ]; then echo ">>>   restart boundary: ${_rb}"; fi ;;
+        esac
+    fi
     TRADER_LOCK_FD=""
     if [ "${unit}" = "${TRADER_UNIT}" ] && command -v flock >/dev/null 2>&1 \
             && ( : >> "${REPO_DIR}/runtime_logs/trader_restart.lock" ) 2>&-; then
