@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "ML-ENTRY-DESK-REVIEW-SHADOW (manager 12-03a, operator 'Set up the shadow pilot'). Tier 2: a new scheduled workflow (.github/workflows/ml-entry-review-wake.yml) + scripts/ops/ml_entry_review_wake.py. SHADOW: reads ml_entry order packages, lands one review packet per package + a batch receipt on branch records, posts ONE hidden-marker comment per batch on the ops-flags PR. It never delays, blocks or changes an order and adds no gate. Held for the manager's merge.",
+  "why": "Read-only against the trader (diag order_packages + public candles + the open-book read), writes only to the records data branch and one PR comment per batch; no order path, config, risk cap or gate. Self-test (13 cases) and tests/test_ml_entry_review_wake.py pass; a print-only run against live data built a real packet (48 closed 1h bars, BTC slow regime read)."
+}
