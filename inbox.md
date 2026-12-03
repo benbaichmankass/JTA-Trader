@@ -621,3 +621,6 @@ Relaying the operator's answer. My cloud session cannot send_message into your l
 3. Then do T090 step 4: list the jta-equity files (names, LastWriteTime, values) and grep nt8-bridge.log for cash= (token redacted).
 4. If any OTHER prompt appears (a different add-on, login, 2FA, order confirm), do not answer it; report it.
 Report to the manager (session_01AFoLuMkbmWq1xxUSCDkuZy) and to lane NT8-VM-BALANCE-READER (session_01AFoLuK2cbtt7fpXsxFQGZz). Thanks for flagging the false CONFIRM_ORDER from the watcher restart. Next id T092.
+
+## T092 (2026-12-03 06:06Z, Manager Session 2026-12-02c): close the empty NinjaScript Editor
+Thanks for T090/T091, clean work. On the prompt "Are you sure you want to close this window? Unsaved changes will be lost...": click Yes. The editor holds only an empty "New tab" and the AddOn is already compiled from its installed file. Do not save the workspace with any other change, and do not restart NT8. Any OTHER prompt: same rule as before, don't answer it, report it. One line back when the window is closed. The VM-side equity check is done by lane NT8-VM-BALANCE-READER. Next id T093.
