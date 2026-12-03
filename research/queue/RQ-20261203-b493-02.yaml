@@ -1,0 +1,98 @@
+id: RQ-20261203-b493-02
+title: 'HARNESS-PULLBACK-GAPFILL: ada_pullback_2h Stage-0 re-run with a gapped stop/target filled at the bar OPEN (the live rule) on the committed record''s window and corpus; RULE-D1
+  net_r_oos > 0 net of the full cost stack, before vs after'
+status: queued
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 1
+roadmap:
+- L-LADDER
+question: 'scripts/backtest_pullback.py filled a stop touched on a bar that OPENS through it AT THE STOP PRICE (-1R); live and backtest_trend.py fill at the open (SLV 8943: stop 40.647,
+  filled 41.702 = -4.13R). With the fix (PR 31261, gap_fill_at_open default on), over the committed record''s window and corpus (ADAUSDT 2h, 2025-11-06 .. 2026-11-05, build_strategy_evidence
+  defaults), does ada_pullback_2h still clear RULE-D1 (net_r_oos > 0 net of fee+slippage+funding), and by how much does net_r_oos move from the committed record (committed net_r_oos
+  +27.0889, n 67)?'
+why_this_matters: 'Manager 12-03b (HARNESS-PULLBACK-GAPFILL, rank 1): the pullback harness''s optimistic gap fill is Stage-0 evidence for ada_pullback_2h, which is rostered on bybit_2
+  (real money), the prop accounts breakout_2, tradeify_1 and velotrade_1, and bybit_portfolio. Crypto trades 24/7, so the open-gap effect should be small; this run states it. A real-money
+  leg whose net edge drops below its registered bar goes to the manager at once as a demotion candidate (Tier 3, data-backed). This unit changes no config, roster or order.'
+power:
+  expected_n: 75
+  min_detectable_effect: 0.33
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'MEASURED proxy: RQ-20261114-db1a-10 arm L35 (same config, same corpus) holds n 75, sd 1.31 R/trade. RULE-D1 is a sign test on the pooled net, not a significance test (t 0.72
+    on L35); the record carries no claim that the edge is distinguishable from zero. Said before any run.'
+  sd: 1.31
+  feasibility:
+    source: none
+    accrual_basis: Fixed in-hand window (the committed record's); nothing accrues; Alpaca iex 1Hour + 1Min cover it at run time.
+evidence_class:
+  holdout: in_sample
+  claim: edge
+run:
+  timeout_minutes: 90
+  workflow: research-script-run.yml
+  inputs:
+    research_unit: RQ-20261203-b493-02
+  commands:
+  - - python3
+    - scripts/research/pullback_gapfill_rerun.py
+    - --leg
+    - ada_pullback_2h
+    - --out
+    - '{out_dir}'
+decision_rule:
+  id: RULE-ADA2H-GAPFILL-20261203
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  statistic: scripts/research/pullback_gapfill_rerun.py (wraps scripts/ops/build_strategy_evidence.py) for ada_pullback_2h net_r_oos and n_trades_oos from the regenerated record (gap
+    fill at the bar open, the pullback harness default after PR 31261), harness cost stack as in the committed record, same window and corpus.
+  rule: INDETERMINATE iff the leg is not measured or the regenerated record is not faithful; INDETERMINATE-below-floor iff faithful with n_trades_oos < 10; else PASS iff net_r_oos >
+    0 (RULE-D1), FAIL otherwise. The committed record's net_r_oos is reported beside the number as the BEFORE, never graded; a drop of net_r_oos is reported with its size either way.
+    Fixed now, before any run.
+  what_it_does_not_do: Changes no config, roster or order and writes no comms/strategy_evidence record; a FAIL goes to the manager as a demotion candidate with the numbers.
+  baseline: The committed comms/strategy_evidence/ada_pullback_2h.json (committed net_r_oos +27.0889, n 67), reported beside the regenerated number.
+compute: cpu_light
+value:
+  bucket: own_losses
+  usd_at_stake_per_month: 150
+  confidence: 0.2
+  basis: 'stand-in: the evidence record a small real-money ETF leg needs; not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+ml_consumer:
+  not_applicable: 'Not an ML unit: an evidence-record regeneration for a rule-based leg.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+iteration:
+  subject: ada_pullback_2h
+  subject_kind: strategy_leg
+  from_result: null
+  verdict_read: pass
+  diagnosis: The harness filled a gapped stop at the stop price; the fixed harness fills at the open (PR 31261).
+  hypothesis: ada_pullback_2h keeps a positive net_r_oos after gapped stops are paid at the open.
+  search: Fixed at the committed config; nothing searched.
+  attempt: 1
+  due_by: '2026-12-06'
+  levers:
+  - exit
+  lever_arms:
+  - family: exit
+    param: gap_fill_at_open
+    values:
+    - true
+    baseline_value: false
+  map_entries:
+  - research/levers/ada_pullback_2h.yaml
+related:
+- HARNESS-PULLBACK-GAPFILL
+- docs/research/equity-gap-through-stop-2026-12-03.md (branch records)
+- scripts/backtest_pullback.py
+practice_precedent: 'M4, M5 (docs/reference/trading-and-model-practice-principles.md): rule registered before the run, graded once.'
+follow_up: Report before/after net_r_oos to the manager; a FAIL on a real-money leg is a demotion candidate (Tier 3).

@@ -32,7 +32,8 @@ def _load(name, rel):
 PULLBACK = _load("_belock_pullback", "scripts/backtest_pullback.py")
 BASE = dict(trend_lookback=40, pullback_lookback=10, pullback_frac=0.5,
             atr_period=14, atr_stop_mult=1.5, trail_mult=5.0,
-            timeout_bars=200, cooldown_bars=1, timeframe="5min", symbol="BTCUSDT")
+            timeout_bars=200, cooldown_bars=1, timeframe="5min", symbol="BTCUSDT",
+            gap_fill_at_open=False)   # HARNESS-PULLBACK-GAPFILL: this lever test is about the lock, on the old at-the-level fill
 
 
 def _candles(rule="5min"):

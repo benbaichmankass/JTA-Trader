@@ -292,6 +292,7 @@ def run_backtest(df: pd.DataFrame, *, trend_lookback: int, pullback_lookback: in
                  limit_expire_bars: int = 3,
                  emit_path: Optional[str] = None,
                  emit_structure: bool = False,
+                 gap_fill_at_open: bool = True,
                  strategy_name: str = "htf_pullback_trend_2h",
                  min_confidence: float = 0.0,
                  adx_min: Optional[float] = None,
@@ -892,17 +893,22 @@ def run_backtest(df: pd.DataFrame, *, trend_lookback: int, pullback_lookback: in
         # test, the ratchet and the levers — written once as closures so an
         # arm cannot drift from the baseline by an editing accident. Each
         # returns an (price, reason) exit or None.
-        def _stop_or_target(h: float, lo: float):
+        def _stop_or_target(h: float, lo: float, o: Optional[float] = None):
+            # HARNESS-PULLBACK-GAPFILL: a stop or target touched on a bar that OPENS beyond it fills at the OPEN, not at
+            # the level (the backtest_trend.py / cf_core rule; live does the same: SLV 8943 stop 40.647 filled 41.702 at
+            # the open). `o` is None for sub-bar and entry-remainder tests (no leg-bar open) and with --no-gap-fill
+            # (the old at-the-level fill, kept to reproduce earlier evidence).
+            _o = o if (gap_fill_at_open and o is not None) else None
             if direction == "long":
                 if lo <= trail:                   # SL-first (conservative)
-                    return trail, ("trail_stop" if trail > sl else "stop")
+                    return (trail if _o is None else min(trail, _o)), ("trail_stop" if trail > sl else "stop")
                 if tp_price is not None and h >= tp_price:
-                    return tp_price, "take_profit"
+                    return (tp_price if _o is None else max(tp_price, _o)), "take_profit"
             else:
                 if h >= trail:
-                    return trail, ("trail_stop" if trail < sl else "stop")
+                    return (trail if _o is None else max(trail, _o)), ("trail_stop" if trail < sl else "stop")
                 if tp_price is not None and lo <= tp_price:
-                    return tp_price, "take_profit"
+                    return (tp_price if _o is None else min(tp_price, _o)), "take_profit"
             return None
 
         def _bef_armed(is_long: bool) -> bool:
@@ -1093,7 +1099,7 @@ def run_backtest(df: pd.DataFrame, *, trend_lookback: int, pullback_lookback: in
                 # Arms A and B share the leg-bar stop/target test. In B that
                 # is deliberate: it is what makes B a measure of CADENCE
                 # rather than of the SL-first convention.
-                hit = _stop_or_target(bh, bl)
+                hit = _stop_or_target(bh, bl, float(df["open"].iloc[j]))
                 if hit is None:
                     if exit_grain == "levers" and sub:
                         for sh, sl_px, sc in sub:
@@ -1807,6 +1813,8 @@ def main(argv: List[str], *, trades_out: Optional[List["Trade"]] = None) -> int:
                    help="Finer OHLCV frame for the intrabar exit-evaluation arms "
                         "(docs/live-exit-monitor-cadence-DESIGN.md § 4). Entries stay "
                         "on the leg timeframe; only exits are re-graded.")
+    p.add_argument("--no-gap-fill", action="store_true",
+                   help="HARNESS-PULLBACK-GAPFILL: fill a stop/target touched on a bar that opens beyond it AT THE LEVEL (the old\n                        behaviour, optimistic for a gapped stop). Default: fill at the bar open, as live and backtest_trend.py do.")
     p.add_argument("--exit-grain", choices=["leg", "levers", "full"], default="leg",
                    help="leg (A, DEFAULT, byte-identical): everything on the leg-bar "
                         "grain. levers (B): exit levers evaluated at every sub-bar "
@@ -2107,6 +2115,7 @@ def main(argv: List[str], *, trades_out: Optional[List["Trade"]] = None) -> int:
                        tp_geometry=args.tp_geometry,
                        subbar_df=subbar_df,
                        exit_grain=args.exit_grain,
+                       gap_fill_at_open=not args.no_gap_fill,
                        trades_out=trades_out)
     print(_fmt(out))
     if args.json_out:

@@ -369,9 +369,29 @@ def gather_facts(root: Path, now: datetime, cfg: Dict[str, Any], gh: Optional["G
             return _cnl("no themed fire in 7 d of utilization records" if not tot else "THEMES.yaml weights sum to 0")
         per = {k: {"fires": fired[k], "share": round(fired[k] / tot, 3), "weight_share": round(weights[k] / wsum, 3),
                    "ratio": round((fired[k] / tot) / (weights[k] / wsum), 2) if weights[k] else None} for k in weights}
-        worst = min((v["ratio"] for v in per.values() if v["ratio"] is not None), default=None)
+        # Fairness vs supply (RESEARCH-OPS-20261203-1447): a theme with NO runnable unit cannot be dispatched whatever the
+        # weight, so its 0 ratio measures supply (owned by check_research_queue_health H1-THEME), not dispatch fairness.
+        # `value` = worst ratio over themes holding runnable supply now; supply-limited themes are listed, never dropped.
+        from scripts.research.queue_replenish import existing_units, runnable
+        run_units, _bad = existing_units(root)
+        run_ids = runnable(run_units, now=now)
+        runnable_n = {k: 0 for k in weights}
+        for uid in run_ids:
+            th = str((run_units.get(uid) or {}).get("theme") or "")
+            if th in runnable_n:
+                runnable_n[th] += 1
+        for k in per:
+            per[k]["runnable_now"] = runnable_n[k]
+        supplied = {k: v for k, v in per.items() if runnable_n[k] > 0 and v["ratio"] is not None}
+        supply_limited = sorted(k for k in per if runnable_n[k] == 0)
+        worst_all = min((v["ratio"] for v in per.values() if v["ratio"] is not None), default=None)
+        worst = min((v["ratio"] for v in supplied.values()), default=None)
+        if worst is None:
+            return _cnl("no theme holds runnable supply now (every theme is supply-limited)")
         return _fact(worst, per_theme=per, fires_themed=tot, fires_untheme_or_unknown=unknown,
-                     basis="7 d of utilization `dispatched` ids joined to unit theme vs THEMES.yaml weight share")
+                     supply_limited_themes=supply_limited, worst_ratio_all_themes=worst_all,
+                     basis="7 d of utilization `dispatched` ids joined to unit theme vs THEMES.yaml weight share; worst taken over "
+                           "themes with runnable supply now (supply-limited themes listed, owned by H1-THEME)")
     f["theme_share_min_ratio"] = _safe(theme_share, "theme_share_min_ratio")
 
     def blocked():

@@ -42,3 +42,28 @@ def test_monitor_reads_pnl_basis_so_venue_net_costs_are_not_double_counted(tmp_p
 def test_monitor_still_reads_a_journal_without_the_migrated_columns(tmp_path):
     rows = MON._read_rows(_db(tmp_path, with_basis=False))
     assert len(rows) == 2 and "pnl_basis" not in rows[0]       # no crash; falls back to gross-minus-costs as before
+
+
+def _rows(n, r):
+    # n venue-NET closes each at net R = r (risk 20 USD = |100-98| * 10)
+    return [{"id": i, "account_id": "acct", "strategy_name": "ml_entry", "setup_type": "ml_entry", "exit_reason": "sl", "entry_price": 100.0,
+             "stop_loss": 98.0, "position_size": 10.0, "pnl": 20.0 * r, "pnl_basis": "venue_net", "fee_taker_usd": 1.0, "fee_maker_usd": 0.0,
+             "funding_paid_usd": 0.0, "cost_source": "broker"} for i in range(n)]
+
+
+def test_tick_records_current_every_time_and_restates_a_pre_fix_checkpoint_without_alerting(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(MON, "_state_path", lambda: tmp_path / "state.json")
+    sent = []
+    monkeypatch.setattr(MON, "_send_alert", lambda m: sent.append(m))
+    old = {"acct": {"state": "evaluated", "n": 100, "evaluated": {"n": 100, "mean": -0.409, "sd": 1.1, "se": 0.11, "checkpoint": 100,
+                                                                    "flags": ["ENTRY_LIVE_NEGATIVE"], "at": "2026-12-03T09:37:00+00:00"}}}
+    (tmp_path / "state.json").write_text(json.dumps(old))
+    out = MON.run_ml_entry_live_monitor(rows=_rows(100, -0.30), force=True)
+    st = json.loads((tmp_path / "state.json").read_text())["acct"]
+    assert out["checked"] and sent == []                                   # a restatement of an existing checkpoint is not a new alert
+    assert abs(st["current"]["mean"] - (-0.30)) < 1e-9 and st["current"]["basis"] == MON.READ_BASIS
+    ev = st["evaluated"]
+    assert ev["basis"] == MON.READ_BASIS and abs(ev["mean"] - (-0.30)) < 1e-9 and ev["pre_fix"]["mean"] == -0.409 and ev["at"] == "2026-12-03T09:37:00+00:00"
+    MON.run_ml_entry_live_monitor(rows=_rows(100, -0.30), force=True)       # idempotent: a restated checkpoint is not restated again
+    assert "pre_fix" in json.loads((tmp_path / "state.json").read_text())["acct"]["evaluated"]

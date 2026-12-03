@@ -93,6 +93,10 @@ SERVED_ARTIFACT_REL = "ml/served/ml_decision_entry_v1/model.json"
 
 
 # ───────────────────────────── pure statistics ─────────────────────────────
+#: Marks a stored read as computed with ``pnl_basis`` read (venue-NET pnl not double-costed); older stored reads carry no basis.
+READ_BASIS = "pnl_basis_v1"
+
+
 def checkpoint_for(n: int) -> int:
     """The latest evaluation checkpoint reached: 0 below MIN_N, else MIN_N, MIN_N+STEP, ..."""
     if n < MIN_N:
@@ -365,11 +369,22 @@ def run_ml_entry_live_monitor(*, now: Optional[datetime] = None, rows: Optional[
         entry = {"state": g["state"], "n": g["n"], "closed_rows": g["closed_rows"],
                  "excluded_operational": g["excluded_operational"], "r_uncomputable": g["r_uncomputable"],
                  "uncosted": g["uncosted"], "population": g["population"], "updated_at": now.isoformat(),
-                 "evaluated": prev.get("evaluated")}
+                 "evaluated": prev.get("evaluated"),
+                 # EVERY tick, report-only: the CURRENT all-trade read on the same population (``evaluated`` below is frozen at the last
+                 # 50-close checkpoint, so it cannot show a corrected basis or a later mean until the next checkpoint).
+                 "current": {k: g[k] for k in ("n", "mean", "sd", "se")} | {"basis": READ_BASIS, "at": now.isoformat()}}
+        pe = prev.get("evaluated") or {}
+        if g["checkpoint"] == last_cp and pe and pe.get("basis") != READ_BASIS:
+            # The stored checkpoint read was computed BEFORE the pnl_basis fix (venue-NET costs counted twice, 2026-12-03: -0.409 vs
+            # -0.301). Re-state THAT checkpoint on the corrected basis, in place, with no alert (the checkpoint is not new).
+            entry["evaluated"] = {k: g[k] for k in ("n", "mean", "sd", "se", "checkpoint", "flags")} | {
+                "at": pe.get("at"), "basis": READ_BASIS, "restated_at": now.isoformat(),
+                "pre_fix": {k: pe.get(k) for k in ("n", "mean", "se", "flags")}}
         if g["checkpoint"] > last_cp:
             # A NEW checkpoint (every 50 closes once n >= 100): this is the pre-registered read.
             entry["evaluated"] = {k: g[k] for k in ("n", "mean", "sd", "se", "checkpoint", "flags")}
             entry["evaluated"]["at"] = now.isoformat()
+            entry["evaluated"]["basis"] = READ_BASIS
             if g["flags"] and _alert_cooldown.cooldown_admits(ALERT_KIND, f"{acct}:{g['checkpoint']}", COOLDOWN_S):
                 _send_alert(describe(acct, g))
                 alerted.append(acct)
