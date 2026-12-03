@@ -34,9 +34,11 @@ def _pkg(symbol="IWM", direction="long", entry=298.50, sl=282.02, tp=328.05):
 
 # ── sizing ────────────────────────────────────────────────────────────────
 def test_sub_one_share_falls_back_to_fractional():
-    # balance 1k, 1% = $10 budget, $16.48 risk/share -> whole path refuses (0.6 sh).
+    # balance 1k, 1% = $10 budget, $16.48 risk/share -> 0.6 sh. Without the
+    # fallback the whole path now trades 1 share (MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02)); with
+    # it, the fractional-capable long keeps normal risk sizing.
     rm = RiskManager(dict(_RISK))
-    assert rm.position_size(_pkg(), 1_000, whole_units=True) == 0.0
+    assert rm.position_size(_pkg(), 1_000, whole_units=True) == 1.0
     q = rm.position_size(_pkg(), 1_000, whole_units=True, fractional_fallback=True)
     assert 0.5 < q < 1.0
     assert q * 16.48 <= 10.0 + 1e-6  # never more than the risk budget
@@ -77,7 +79,8 @@ def test_size_order_from_cfg_uses_fallback_for_alpaca_long_only():
     cfg = {"exchange": "alpaca", "risk": dict(_RISK)}
     cfg.update(_RISK)
     assert 0 < size_order_from_cfg(_pkg(), cfg, 1_000) < 1
-    assert size_order_from_cfg(_pkg(direction="short", sl=314.98, tp=268.95), cfg, 1_000) == 0.0
+    # a short cannot be fractional: one share (MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02))
+    assert size_order_from_cfg(_pkg(direction="short", sl=314.98, tp=268.95), cfg, 1_000) == 1.0
 
 
 # ── client ────────────────────────────────────────────────────────────────

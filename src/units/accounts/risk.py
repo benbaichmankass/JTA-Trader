@@ -123,6 +123,25 @@ MARGIN_BASIS_KINDS = (
 # (whole_units) path; futures whole-contract sizing keeps its strict refuse-
 # sub-1 semantics (BL-20260611-001) because a single contract is far chunkier.
 _ROUND_UP_BUDGET_MULT = 1.5
+# ^ Since MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02) this cap binds
+# ONLY where the min-one-unit rule below does not apply: the whole-share leg of
+# a fractional-capable Alpaca long (which then falls back to a fractional size)
+# and a RiskManager subclass that opts out (PropRiskManager).
+
+# MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02, Tier 3; row of that id).
+# On a WHOLE-UNIT instrument that cannot be bought fractionally (a futures
+# contract; a share on a whole-unit leg with no fractional fallback), a
+# risk-based ideal below one unit is sized to ONE unit with NO per-trade risk
+# cap. Verbatim: "The only things that should not be trading on real money are
+# things that we really cannot afford even one share of"; "applies only to
+# situations where we cannot get a fractional share"; for nt8_live, popup "No
+# cap: any affordable 1 lot". The ONLY cap is affordability: the margin /
+# buying-power clamp and the gross-exposure headroom clamp in position_size
+# still refuse a unit that does not fit (and on futures, where no local
+# per-contract margin model exists, the venue arbitrates at submit, as before).
+# Fractional-capable instruments (crypto, fractional Alpaca longs) keep normal
+# risk sizing. A class attribute, not a config key -- no new gate.
+_MIN_ONE_UNIT_DEFAULT = True
 
 _CREATE_DAILY_RISK_STATE = """
 CREATE TABLE IF NOT EXISTS daily_risk_state (
@@ -409,6 +428,12 @@ class RiskManager:
     daily_usd : float
         Maximum allowed daily loss in USD (e.g., 100).
     """
+
+    #: MIN-ONE-UNIT-WHOLE-UNIT-SIZING: size a sub-1 whole-unit ideal to one
+    #: unit (affordability-capped only). PropRiskManager sets this False: a prop
+    #: leg clears the firm's DD-limit survival gate, which this rule was not
+    #: decided against, so prop sizing is unchanged.
+    MIN_ONE_UNIT: bool = _MIN_ONE_UNIT_DEFAULT
 
     def __init__(
         self,
@@ -1189,8 +1214,18 @@ class RiskManager:
         available_basis_kind: Optional[str] = None,
         margin_basis_out: Optional[dict] = None,
         fractional_fallback: bool = False,
+        _min_one_unit: bool | None = None,
     ) -> float:
         """Return the qty to trade for *package* given *balance_usd*.
+
+        MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02): on a whole-unit
+        path (futures, or ``whole_units`` without ``fractional_fallback``) a
+        risk-based size below one unit becomes ONE unit, with no per-trade risk
+        cap; the margin and exposure clamps below still refuse a unit that does
+        not fit. ``_min_one_unit`` is internal (the fractional-fallback branch
+        passes False so a fractional-capable long keeps normal risk sizing);
+        ``None`` means ``self.MIN_ONE_UNIT``. When applied and not refused,
+        ``margin_basis_out["min_one_unit"]`` records it.
 
         ``fractional_fallback`` (FRACTIONAL-ETF-EXECUTION, 2026-11-29): with
         ``whole_units``, when the whole-share size is 0 (one share unaffordable
@@ -1249,7 +1284,13 @@ class RiskManager:
                        total_account_usd=total_account_usd,
                        available_basis_kind=available_basis_kind,
                        margin_basis_out=margin_basis_out)
-            _whole = self.position_size(package, balance_usd, whole_units=True, **_kw)
+            # Fractional-capable: keep normal risk sizing (no min-one-unit
+            # bump) -- operator 2026-12-02, "applies only to situations where
+            # we cannot get a fractional share". Called on the base class so a
+            # subclass override that predates the keyword is never handed it.
+            _whole = RiskManager.position_size(
+                self, package, balance_usd, whole_units=True,
+                _min_one_unit=False, **_kw)
             if _whole > 0:
                 return _whole
             _frac = float(self.position_size(package, balance_usd, whole_units=False, **_kw) or 0.0)
@@ -1306,9 +1347,11 @@ class RiskManager:
         # Either way: enforce integer granularity here regardless of the
         # account's configured ``qty_precision`` / ``min_qty`` (the crypto
         # defaults — 3dp / 0.001 lot — are what produced the fractional size when
-        # an account omitted them). A computed size below 1 whole unit is a
-        # per-trade REFUSAL (0.0), never bumped up: the bump would exceed the
-        # configured risk cap.
+        # an account omitted them). A computed size below 1 whole unit was a
+        # per-trade REFUSAL (0.0) until 2026-12-02; it is now sized to ONE unit
+        # (MIN-ONE-UNIT-WHOLE-UNIT-SIZING, see _MIN_ONE_UNIT_DEFAULT), capped
+        # only by affordability, except on a fractional-capable leg or an
+        # opted-out subclass, which keep the branches below.
         is_futures = market_type == "futures"
         force_whole = is_futures or bool(whole_units)
         eff_precision = 0 if force_whole else self.qty_precision
@@ -1359,7 +1402,18 @@ class RiskManager:
             qty_precision=eff_precision,
             contract_value_usd=cvu,
         )
-        if force_whole and qty < eff_min_qty:
+        _min_one = bool(force_whole) and (
+            self.MIN_ONE_UNIT if _min_one_unit is None else bool(_min_one_unit))
+        _min_one_applied = False
+        if force_whole and qty < eff_min_qty and _min_one:
+            # MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02, Tier 3): a
+            # whole unit that cannot be bought fractionally trades ONE unit,
+            # with no per-trade risk cap. Affordability is the only cap: the
+            # margin / buying-power clamp and the exposure-headroom clamp
+            # BELOW refuse (0.0) a unit that does not fit.
+            qty = eff_min_qty
+            _min_one_applied = True
+        elif force_whole and qty < eff_min_qty:
             # Round-up-to-one-share (operator directive 2026-06-24), EQUITY only.
             # The risk-based ideal is below 1 whole share. When the only reason
             # is a small per-trade budget, round UP to 1 share IF that share's
@@ -1609,6 +1663,8 @@ class RiskManager:
                     return 0.0
                 qty = capped
 
+        if _min_one_applied and isinstance(margin_basis_out, dict):
+            margin_basis_out["min_one_unit"] = True
         return qty
 
     def reset_daily(self) -> None:

@@ -106,14 +106,16 @@ def size_one(rm: Any, *, leg: str, symbol: str, entry: float, stop_dist: float, 
     if qty > 0:
         reason = "ok"
         ideal = budget / stop_dist if stop_dist > 0 else math.inf
-        if whole and ideal < 1 <= qty:
+        if whole and ideal < 1 <= qty and basis.get("min_one_unit"):
+            reason = "ok_min_one_unit"      # risk.py MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02): 1 unit, no risk cap
+        elif whole and ideal < 1 <= qty:
             reason = "ok_round_up"          # risk.py round-up-to-one-share (overshoots the per-trade budget)
         elif cash_cap is not None and qty <= cash_cap < ideal:
             reason = "ok_cash_capped"       # the 0.9 x buying-power cap bound, not risk
     elif whole and buying_power is not None and entry > 0.9 * buying_power:
         reason = "cash"                     # one share exceeds 0.9 x buying power
     else:
-        reason = "stop_risk_over_round_up"  # one share's stop risk > 1.5 x budget
+        reason = "stop_risk_over_round_up"  # one share's stop risk > 1.5 x budget (only where min-one-unit is off)
     risk_usd = qty * stop_dist
     return {
         "leg": leg, "symbol": symbol, "entry": round(entry, 4), "stop_dist": round(stop_dist, 4),
@@ -246,12 +248,13 @@ def _self_test() -> int:
     assert by["CHEAP"]["qty"] == 4 and by["CHEAP"]["reason"] == "ok", by["CHEAP"]
     # MID: stop 2 -> ideal 2 shares = $180 > 0.9*200=180 -> 2 fits exactly (cap qty 2.0)
     assert by["MID"]["qty"] == 2, by["MID"]
-    # WIDE: stop 12 > 1.5*4 -> refused on stop risk
-    assert by["WIDE"]["reason"] == "stop_risk_over_round_up", by["WIDE"]
+    # WIDE: stop 12 = 3x budget 4 -> ideal 0.33; MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02) sizes ONE
+    # affordable share ($60 <= 0.9*200) with no risk cap (was refused past the 1.5x round-up cap).
+    assert by["WIDE"]["qty"] == 1 and by["WIDE"]["reason"] == "ok_min_one_unit", by["WIDE"]
     wi = {w["cap_pct_equity"]: w for w in res["what_if_per_position_cap"]}
-    assert wi[0.25]["still_sized"] == 1 and wi[0.25]["lost"] == 1, wi[0.25]   # $50 cap: CHEAP 2 sh survives, MID lost
-    assert wi[0.90]["still_sized"] == 2 and wi[0.90]["trimmed"] == 0, wi[0.90]
-    assert res["reachable"] == ["CHEAP", "MID"]
+    assert wi[0.25]["still_sized"] == 1 and wi[0.25]["lost"] == 2, wi[0.25]   # $50 cap: CHEAP 2 sh survives, MID + WIDE lost
+    assert wi[0.90]["still_sized"] == 3 and wi[0.90]["trimmed"] == 0, wi[0.90]
+    assert res["reachable"] == ["CHEAP", "MID", "WIDE"]
     print("self-test OK")
     return 0
 

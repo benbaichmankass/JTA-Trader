@@ -83,6 +83,13 @@ class PropRiskManager(RiskManager):
         False to allow Sat/Sun trading on a 24/7 prop product.
     """
 
+    #: MIN-ONE-UNIT-WHOLE-UNIT-SIZING (operator 2026-12-02) is NOT applied to
+    #: prop legs: a forced one-unit size bypasses the per-trade risk budget the
+    #: prop EV/survival gate (firm DD limits) was cleared against. Prop sizing
+    #: keeps its pre-12-02 whole-unit behaviour.
+    MIN_ONE_UNIT = False
+
+
     def __init__(
         self,
         config: Dict[str, Any],
