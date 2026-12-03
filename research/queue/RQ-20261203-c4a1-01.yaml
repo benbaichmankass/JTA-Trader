@@ -78,7 +78,7 @@ iteration:
     The response is monotone in trade count, i.e. the leg loses about the same per trade whichever filter is applied, so the loss is not an entry-filter problem and another entry sweep would only re-read
     it. What is unread is the gross (pre-cost) mean on a population the leg was never tuned on; the 7e69-04 twin corpus on six unseen symbols (n 3,535, committed trade rows with gross_r) is exactly that.'
   hypothesis: 'the leg has a positive gross edge that cost consumes: pooled mean gross_r CI95 lower bound > 0 on the disjoint twin symbols'
-  search: lever family symbol_set (disjoint twin population) read on GROSS R; chosen because the entry family is closed by monotonicity in trade count and exit/regime/timeframe are moot without a gross
+  search: lever family symbol_set (disjoint twin population) read on GROSS R; chosen because the entry sweeps read monotone in trade count (no filter response left to find) and exit/regime/timeframe are moot without a gross
     edge
   attempt: 2
   due_by: '2026-12-17'

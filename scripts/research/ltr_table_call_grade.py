@@ -72,7 +72,9 @@ def grade(rows: list[dict[str, Any]]) -> dict[str, Any]:
         if r["pred"] is not None:
             gap[r["pkg"]].append(r["pred"] - r["real"])
     n = len(rows)
-    mean = lambda xs: sum(xs) / len(xs) if xs else None
+    def mean(xs: list[float]) -> float | None:
+        return sum(xs) / len(xs) if xs else None
+
     fid: dict[str, int] = defaultdict(int)
     for r in rows:
         fid[r["fid"]] += 1
