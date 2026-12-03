@@ -2,7 +2,7 @@
 # Uses the gap-fill pullback harness (HARNESS-PULLBACK-GAPFILL, #31261, merged f532a98d3); the rule names that fact. GDX only: GLD pre-development history waits on RQ-20261203-d9b1-01.
 id: RQ-20261203-d7e2-01
 title: Pre-development read of the GDX symbol twin of qqq_pullback_1h (2016-01..2024-10, gold-cluster node)
-status: queued
+status: done
 cadence: once
 kind: experiment
 theme: live_strategy
@@ -129,3 +129,17 @@ value:
   basis: 'node P3-PR1202-gold-twin-cluster-predev: usd_at_stake_per_month 150 at confidence 0.2, split across 3 units'
 intervention_controls:
   not_applicable: a Stage-0 twin read of a rostered leg's setup; no intervention on any book
+last_dispatched_at: '2026-12-03T18:50:06+00:00'
+grading:
+  attested: RULE-RQ20261203-GOLD-TWIN-PREDEV
+  auto: true
+  decision_rule_id: RULE-RQ20261203-GOLD-TWIN-PREDEV
+  evidence:
+  - research/results/RQ-20261203-d7e2-01/47176896189.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
