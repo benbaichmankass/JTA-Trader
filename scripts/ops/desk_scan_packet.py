@@ -322,6 +322,34 @@ def geometry_prior_block(universe: List[dict], daily: Optional[Dict[str, Optiona
     return {"read_state": rs, "rows": rows, "unread": unread, **label}
 
 
+# ----------------------------------------------------------------------------- today so far
+
+def today_so_far_block(universe: List[dict], primary: Dict[str, Optional[List[Bar]]], daily: Optional[Dict[str, Optional[List[Bar]]]],
+                       tf: str, cutoff: datetime) -> dict:
+    """DESK-MERGED-SETUP-BUILD item 4: how far each symbol has moved since the prior daily close, so a daily-bar read sees
+    the day's move (the macro arm had to read it by hand). move_atr = (last closed `tf` close - prior closed 1d close) /
+    ATR14 of the 1d series, both point in time before the cutoff. A symbol without either read is named in `unread`;
+    its numbers are null, never 0."""
+    rows, unread = [], []
+    for sym in (u["symbol"] for u in universe):
+        p_bars = closed_before(primary.get(sym), tf, cutoff) if primary.get(sym) else None
+        d_bars = closed_before((daily or {}).get(sym), "1d", cutoff) if (daily or {}).get(sym) else None
+        if not p_bars or not d_bars:
+            unread.append(sym)
+            continue
+        atr = atr_series(d_bars)[-1]
+        if not atr:
+            unread.append(sym)
+            continue
+        last, prior = p_bars[-1]["close"], d_bars[-1]["close"]
+        rows.append({"symbol": sym, "last_close": last, "prior_daily_close": prior,
+                     "prior_daily_bar_open_utc": _iso(datetime.fromtimestamp(d_bars[-1]["time"], tz=timezone.utc)),
+                     "move_pct": _r6((last / prior - 1.0) * 100.0), "daily_atr": _r6(atr), "move_atr": _r6((last - prior) / atr)})
+    rs = "could_not_look" if not rows else ("partial" if unread else "read")
+    return {"read_state": rs, "rows": rows, "unread": unread,
+            "definition": f"last closed {tf} close vs the prior closed 1d close, in 1d ATR14 (point in time before info_cutoff_at)"}
+
+
 # ----------------------------------------------------------------------------- books
 
 def system_book_from_snapshot(s: Any) -> List[dict]:
@@ -538,6 +566,7 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
                   "r_unit": "atr_stop_1x", "rows": hist}
     if "1d" in (extra_candles or {}) and tf != "1d":
         hist_block["geometry_prior"] = geometry_prior_block(universe, extra_candles["1d"], cutoff)
+        hist_block["today_so_far"] = today_so_far_block(universe, candles, extra_candles["1d"], tf, cutoff)
     if not hist:
         _missing_block(missing, "history", "no symbol had candles for base rates")
     stamp = cutoff.strftime("%Y%m%dT%H%MZ")
