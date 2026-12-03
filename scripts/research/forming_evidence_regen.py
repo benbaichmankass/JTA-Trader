@@ -91,6 +91,15 @@ def source_mode(feed: Dict[str, Any], timeframe: str) -> str:
     return f"skip:feed {src!r}: no forming-bar 1m source"
 
 
+def retired_skip(cfg: Dict[str, Any]) -> Optional[str]:
+    """A leg with ``enabled: false`` is retired by record (strategy status ``inactive``): ``build_strategy_evidence`` refuses it ("unknown or disabled
+    leg"), which this script used to label ``producer_failed`` -- a defect that was not one (HARNESS-PULLBACK-GAPFILL, gld_pullback_1h, 2026-12-03).
+    It is now a named not-attempted skip."""
+    if isinstance(cfg, dict) and cfg.get("enabled") is False:
+        return "retired by record: enabled: false in config/strategies.yaml (inactive; the evidence builder refuses a disabled leg)"
+    return None
+
+
 def plan(legs: List[str]) -> List[Dict[str, Any]]:
     import yaml
     import regime_debt_matrix as rdm
@@ -112,7 +121,9 @@ def plan(legs: List[str]) -> List[Dict[str, Any]]:
                        committed={k: rec.get(k) for k in ("fidelity", "omitted_levers", "net_r_oos", "n_trades_oos")},
                        **leg_window(rec))
             row["mode"] = source_mode(feed, cfg["timeframe"])
-            if row["mode"].startswith("skip:"):
+            if retired_skip(cfg):
+                row["skip"] = retired_skip(cfg)
+            elif row["mode"].startswith("skip:"):
                 row["skip"] = row["mode"][5:]
             elif harness not in ("trend", "pullback"):
                 row["skip"] = f"harness {harness!r}: forming_1m is forwarded for trend + pullback only"

@@ -1,0 +1,95 @@
+id: RQ-20261203-b493-05
+title: 'HARNESS-PULLBACK-GAPFILL: A/B gap fill on/off for xrp_pullback_2h (decision bar closed, which forming_evidence_regen refuses) on the committed record''s window; RULE-D1 net_r_oos
+  > 0 net of the full cost stack'
+status: queued
+cadence: once
+kind: experiment
+theme: live_strategy
+priority: 1
+roadmap:
+- L-LADDER
+question: 'xrp_pullback_2h is a closed-decision-bar leg (forming_evidence_regen: ''nothing forming to model''), so the A/B in RQ-20261203-b493-03 could not measure it. Over the committed
+  record''s own window (build_strategy_evidence), run twice on the same data -- old at-the-level fill (JTA_PULLBACK_GAP_FILL=0) and fill at the bar open (the harness default, PR 31261):
+  how much does net_r_oos move from the committed +6.5558 (n 53), and does RULE-D1 (net_r_oos > 0) flip?'
+why_this_matters: 'HARNESS-PULLBACK-GAPFILL (manager 12-03c): the one pullback leg the forming A/B could not measure. xrp_pullback_2h is a paper leg (bybit_1). Changes no config, roster
+  or order.'
+power:
+  expected_n: 53
+  min_detectable_effect: 0.33
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'MEASURED proxy: RQ-20261114-db1a-10 arm L35 (same config, same corpus) holds n 75, sd 1.31 R/trade. RULE-D1 is a sign test on the pooled net, not a significance test (t 0.72
+    on L35); the record carries no claim that the edge is distinguishable from zero. Said before any run.'
+  sd: 1.31
+  feasibility:
+    source: none
+    accrual_basis: Fixed in-hand window (the committed record's); nothing accrues; Alpaca iex 1Hour + 1Min cover it at run time.
+evidence_class:
+  holdout: in_sample
+  claim: edge
+run:
+  timeout_minutes: 90
+  workflow: research-script-run.yml
+  inputs:
+    research_unit: RQ-20261203-b493-05
+  commands:
+  - - python3
+    - scripts/research/pullback_gapfill_rerun.py
+    - --leg
+    - xrp_pullback_2h
+    - --out
+    - '{out_dir}'
+decision_rule:
+  id: RULE-XRP2H-GAPFILL-AB-20261203
+  registered_at: '2026-12-03'
+  registered_before_run: true
+  statistic: 'scripts/research/pullback_gapfill_rerun.py for xrp_pullback_2h: build_strategy_evidence over the committed record''s window/folds twice (env JTA_PULLBACK_GAP_FILL=0 vs
+    default), net_r_oos and n_trades_oos per arm, harness cost stack as in the committed record.'
+  rule: INDETERMINATE iff either arm is not measured/faithful or n_trades_oos < 10; else report delta = on - off and the RULE-D1 verdict of each arm (net_r_oos > 0); a pass -> fail flip
+    is FLAGGED to the manager. Fixed now, before any run.
+  what_it_does_not_do: Changes no config, roster or order and writes no comms/strategy_evidence record; a FAIL goes to the manager as a demotion candidate with the numbers.
+  baseline: The old-fill arm of the same run; the committed record (+6.5558, n 53) is reported beside it.
+compute: cpu_light
+value:
+  bucket: own_losses
+  usd_at_stake_per_month: 150
+  confidence: 0.2
+  basis: 'stand-in: the evidence record a small real-money ETF leg needs; not a P&L measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+ml_consumer:
+  not_applicable: 'Not an ML unit: an evidence-record regeneration for a rule-based leg.'
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+iteration:
+  subject: xrp_pullback_2h
+  subject_kind: strategy_leg
+  from_result: null
+  verdict_read: pass
+  diagnosis: The harness filled a gapped stop at the stop price; the fixed harness fills at the open (PR 31261).
+  hypothesis: xrp_pullback_2h keeps a positive net_r_oos after gapped stops are paid at the open.
+  search: Fixed at the committed config; nothing searched.
+  attempt: 1
+  due_by: '2026-12-06'
+  levers:
+  - exit
+  lever_arms:
+  - family: exit
+    param: gap_fill_at_open
+    values:
+    - true
+    baseline_value: false
+  map_entries:
+  - research/levers/xrp_pullback_2h.yaml
+related:
+- HARNESS-PULLBACK-GAPFILL
+- RQ-20261203-b493-03
+- scripts/research/pullback_gapfill_rerun.py
+practice_precedent: 'M4, M5 (docs/reference/trading-and-model-practice-principles.md): rule registered before the run, graded once.'
+follow_up: Report before/after to the manager; a pass -> fail flip is flagged.
