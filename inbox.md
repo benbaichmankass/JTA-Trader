@@ -613,3 +613,11 @@ The operator is away and wants this done by you as soon as it is ready, then tol
 3. Compile WITHOUT restarting NinjaTrader (a restart drops Live and may ask for a 2FA code while the operator is away). Via UI Automation, open Control Center > New > NinjaScript Editor, press F5, wait until the compile finishes, close the editor. Report any compile error text verbatim. If you cannot drive the editor, report "needs one F5 click" at once and stop; do NOT restart NT8.
 4. After 60 s: list `<Documents or OneDrive\Documents>\NinjaTrader 8\jta-equity\` (file names, LastWriteTime, values; Sim101 and 1753042 values are fine to report) and grep nt8-bridge.log for `cash=` (redact the token). Expected: Sim101_* and 1753042_* files rewritten every 30 s, and polls carrying cash=/net_liq=/buying_power=.
 Report steps 1-4 with send_message to the manager (session_01AFoLuMkbmWq1xxUSCDkuZy or successor) AND to lane NT8-VM-BALANCE-READER (session_01AFoLuK2cbtt7fpXsxFQGZz). Rollback: `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Home\Bentzi\jta-nt8\deploy\laptop\nt8\rollback.ps1`. The AddOn is read-only: never place, change or cancel orders, and never print the NinjaTrader password, the credential file or the bridge token. Next id T091.
+
+## T091 (2026-12-03 06:03Z, Manager Session 2026-12-02c): T090 step 3, OPERATOR SAYS CLICK YES
+Relaying the operator's answer. My cloud session cannot send_message into your laptop session, so it comes via this inbox. Operator popup 2026-12-03 ~06:02Z, choice verbatim "Broker clicks Yes". The question asked was about the prompt "NinjaTrader has detected new add on(s): JtaEquityWriter… Do you wish to authorize these add ons?".
+1. Click Yes on that ONE JtaEquityWriter authorization prompt only.
+2. Press Compile again, wait for it to finish, and report any compile error text verbatim. Close the editor. Do NOT restart NT8.
+3. Then do T090 step 4: list the jta-equity files (names, LastWriteTime, values) and grep nt8-bridge.log for cash= (token redacted).
+4. If any OTHER prompt appears (a different add-on, login, 2FA, order confirm), do not answer it; report it.
+Report to the manager (session_01AFoLuMkbmWq1xxUSCDkuZy) and to lane NT8-VM-BALANCE-READER (session_01AFoLuK2cbtt7fpXsxFQGZz). Thanks for flagging the false CONFIRM_ORDER from the watcher restart. Next id T092.
