@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-03T15:20:00Z",
- "bar_close": "2026-12-03T15:25:00Z",
- "built_at": "2026-12-03T15:25:42Z",
+ "bar": "2026-12-03T15:25:00Z",
+ "bar_close": "2026-12-03T15:30:00Z",
+ "built_at": "2026-12-03T15:30:55Z",
  "closed": false,
  "order_package_id": "pkg-51ef3ffb1b6748e1",
  "packet": {
@@ -72,7 +72,12 @@
    "funding": {
     "state": "not_applicable"
    },
-   "news": null,
+   "news": {
+    "adjustment": -0.001086,
+    "decision": "neutral",
+    "ts": "2026-12-03T15:30:10.820271+00:00",
+    "veto": false
+   },
    "previous_review": {
     "action": "tighten_sl",
     "forecast": {
@@ -108,7 +113,7 @@
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     -0.575
+     -0.675
     ],
     [
      "SMH",
@@ -120,7 +125,7 @@
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     -0.154
+     -0.15
     ],
     [
      "TLT",
@@ -132,31 +137,31 @@
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.62
+     -0.603
     ],
     [
      "XRPUSDT",
      "short",
      "trend_donchian_xrp_adx25",
-     -0.598
+     -0.618
     ],
     [
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     -0.526
+     -0.551
     ],
     [
      "MGC",
      "long",
      "mgc_trend_1h",
-     2.49
+     2.38
     ],
     [
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     -0.523
+     -0.488
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -524,7 +529,7 @@
    "head": "ab80ee3e7a",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T15:25:49Z",
+  "info_cutoff_at": "2026-12-03T15:31:07Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
@@ -569,10 +574,6 @@
     "reason": "evidence_missing: no committed Stage-0 evidence record comms/strategy_evidence/claude_desk.json (build: scripts/ops/build_strategy_evidence.py --strategy <leg>)"
    },
    {
-    "field": "context.news",
-    "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
-   },
-   {
     "field": "desk_handoff",
     "reason": "opening desk row 'DMB-20261127T1350Z/T4' not found"
    }
@@ -607,25 +608,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T1525Z-pkg-51ef3ffb1b6748e1",
+  "review_id": "LR-20261203T1530Z-pkg-51ef3ffb1b6748e1",
   "short_hold": {
-   "atr": 1.0660714285714497,
-   "bar": "2026-12-03T15:20:00Z",
-   "bar_close": "2026-12-03T15:25:00Z",
+   "atr": 1.1382142857143063,
+   "bar": "2026-12-03T15:25:00Z",
+   "bar_close": "2026-12-03T15:30:00Z",
    "entry": 721.93,
-   "mark": 735.48,
-   "minutes_held": 8686.1,
-   "open_r_at_mark": 0.9076,
+   "mark": 736.185,
+   "minutes_held": 8691.3,
+   "open_r_at_mark": 0.9548,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 733.58,
-     "high": 733.58,
-     "low": 733.58,
-     "open": 733.58,
-     "t": "2026-12-03T14:20:00Z"
-    },
     {
      "close": 733.68,
      "high": 734.26,
@@ -702,6 +696,13 @@
      "low": 735.13,
      "open": 736.175,
      "t": "2026-12-03T15:20:00Z"
+    },
+    {
+     "close": 736.185,
+     "high": 736.29,
+     "low": 735.28,
+     "open": 735.41,
+     "t": "2026-12-03T15:25:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -732,25 +733,18 @@
    }
   ]
  },
- "packet_sha": "1896944092928dff38869ca08c9fe3de732392fce32b75bd3834ecae65e07876",
+ "packet_sha": "fc110db818d5276e65afbf5637de17b343d6c476218eb1022aed06dc4633cf39",
  "short_hold": {
-  "atr": 1.0660714285714497,
-  "bar": "2026-12-03T15:20:00Z",
-  "bar_close": "2026-12-03T15:25:00Z",
+  "atr": 1.1382142857143063,
+  "bar": "2026-12-03T15:25:00Z",
+  "bar_close": "2026-12-03T15:30:00Z",
   "entry": 721.93,
-  "mark": 735.48,
-  "minutes_held": 8686.1,
-  "open_r_at_mark": 0.9076,
+  "mark": 736.185,
+  "minutes_held": 8691.3,
+  "open_r_at_mark": 0.9548,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 733.58,
-    "high": 733.58,
-    "low": 733.58,
-    "open": 733.58,
-    "t": "2026-12-03T14:20:00Z"
-   },
    {
     "close": 733.68,
     "high": 734.26,
@@ -827,6 +821,13 @@
     "low": 735.13,
     "open": 736.175,
     "t": "2026-12-03T15:20:00Z"
+   },
+   {
+    "close": 736.185,
+    "high": 736.29,
+    "low": 735.28,
+    "open": 735.41,
+    "t": "2026-12-03T15:25:00Z"
    }
   ],
   "risk_per_unit": null,
