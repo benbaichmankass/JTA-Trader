@@ -679,6 +679,7 @@ _TRADE_APPROVALS_PENDING = Path(repo_root()) / "runtime_logs" / "trade_approvals
 # without a package (expired_unfilled, e.g. waiting on a closed ETF/CME market; a refused bracket). Written by
 # src/units/strategies/claude_desk.py::record (ledger_path()).
 _DESK_LEG_LEDGER = Path(repo_root()) / "runtime_logs" / "desk" / "desk_leg.jsonl"
+_DESK_LIMIT_WAITING = Path(repo_root()) / "runtime_logs" / "desk" / "limit_waiting.json"   # MACRO-LIMIT-WAIT-VISIBILITY
 # E4-DEMO-LEG (2026-10-30): the live open-interest feed's per-symbol status (newest row, age, span,
 # read_state fresh/stale/could_not_look; graded by scripts/ops/oi_feed_freshness.py) and the E4 leg's
 # one line per decided (symbol, 1h cutoff). Same anchor as the writers (src/runtime/oi_feed.py::store_dir,
@@ -758,6 +759,7 @@ _LOG_FILES: dict[str, Path] = {
     "trade_approvals": _TRADE_APPROVALS_LOG,
     "trade_approvals_pending": _TRADE_APPROVALS_PENDING,
     "desk_leg": _DESK_LEG_LEDGER,
+    "desk_limit_waiting": _DESK_LIMIT_WAITING,
     "oi_feed_status": _OI_FEED_STATUS,
     "e4_decisions": _E4_DECISIONS_LOG,
     "ltr_first_proof": _LTR_FIRST_PROOF,
