@@ -64,3 +64,18 @@ def test_first_trend_read_in_a_fresh_process_is_not_lost_to_a_shadowed_import(tm
     assert out.returncode == 0, out.stderr[-500:]
     first, second = out.stdout.split()
     assert first == second and first != "None", out.stdout
+
+
+def test_a_named_symbol_outside_every_pull_list_is_part_of_the_scan():
+    """DESK-AREA-COMMODITIES-BUILD-FAILING: a us_etf trigger on XLV (in no account's pull list) gave an EMPTY universe and the guard
+    refused the packet; a symbol the caller names with --symbols joins the scan, once, with no account class."""
+    have = [{"symbol": "SPY", "venue": "alpaca", "classes": ["paper"]}]
+    extra = m.requested_outside_pull_lists(have, ["XLV", "SPY", "XLV", "SMH"])
+    assert [u["symbol"] for u in extra] == ["XLV", "SMH"] and all(u["classes"] == [] for u in extra)
+    assert m.requested_outside_pull_lists(have, ["SPY"]) == []
+    t0 = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
+    bars = m._walk(400, 100.0, 1.0, t0, 3600)
+    cut = datetime.fromtimestamp(t0 + 300 * 3600, tz=timezone.utc)
+    p = m.build_scan_packet(cutoff=cut, tf="1h", universe=m.requested_outside_pull_lists([], ["XLV"]), candles={"XLV": bars},
+                            horizons=(4,), lookback=200, system_book=[], desk_book=[], built_at=cut)
+    assert p["universe"] and m.validate(p) == []                       # not "universe is empty"
