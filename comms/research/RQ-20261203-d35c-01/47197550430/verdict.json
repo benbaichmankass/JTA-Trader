@@ -1,0 +1,344 @@
+{
+  "verdict": "indeterminate",
+  "read_state": "measured",
+  "population": "4-hourly cutoffs 2021-07-01..2026-09-15, six USDT perps, closed 1h bars; decisions where the packet's own 999-bar base-rate row was positive; cells A1/A2 x h12/h48",
+  "n": 41792,
+  "measurement": {
+    "rule_id": "RULE-RQ20261203d35c01-DESK-DRIFT-PERSISTENCE",
+    "unit": "RQ-20261203-d35c-01",
+    "window": [
+      "2021-07-01T00:00:00+00:00",
+      "2026-09-15T23:59:00+00:00"
+    ],
+    "cells": {
+      "A1-h12": {
+        "arm": "A1",
+        "horizon": 12,
+        "bar": 0.1,
+        "boot": {
+          "n": 41792,
+          "weeks": 272,
+          "mean": -0.13656553226044188,
+          "se": 0.03939258569636704,
+          "p_one_sided": 0.9997,
+          "q": {
+            "0.0125": -0.22764910060613036,
+            "0.025": -0.2142871641003887,
+            "0.05": -0.20122568150764214,
+            "0.2": -0.16986416525084128
+          }
+        },
+        "n_non_overlapping": 14172,
+        "n_long": 19616,
+        "n_short": 22176,
+        "mde": 0.12144828559465186,
+        "random_side": {
+          "n": 41792,
+          "weeks": 272,
+          "mean": -0.1504281171936587,
+          "se": 0.0028732905128051687,
+          "p_one_sided": 1.0,
+          "q": {
+            "0.0125": -0.15710907118309508,
+            "0.025": -0.15620439224913601,
+            "0.05": -0.15520220995120154,
+            "0.2": -0.15281015102729
+          }
+        },
+        "oracle": {
+          "n": 41792,
+          "weeks": 272,
+          "mean": 1.6579866702740156,
+          "se": 0.020176642522534843,
+          "p_one_sided": 0.0,
+          "q": {
+            "0.0125": 1.6133826526862824,
+            "0.025": 1.6192604701466995,
+            "0.05": 1.6247735247763162,
+            "0.2": 1.6402565693109066
+          }
+        },
+        "anti_oracle": {
+          "n": 41792,
+          "weeks": 272,
+          "mean": -1.9588429046613332,
+          "se": 0.019516803622238676,
+          "p_one_sided": 1.0,
+          "q": {
+            "0.0125": -2.003649708043356,
+            "0.025": -1.997544569050702,
+            "0.05": -1.9911940841003144,
+            "0.2": -1.9746567031833895
+          }
+        },
+        "time_shuffled": {
+          "draws": 200,
+          "mean_of_means": -0.15027766854602756,
+          "share_reaching_bar": 0.0,
+          "holds": true
+        },
+        "controls": {
+          "oracle_clears": true,
+          "anti_oracle_negative": true,
+          "time_shuffled_does_not_clear": true,
+          "rows_match_base_rates": true,
+          "no_lookahead_truncated_identical": true
+        },
+        "holm_level": 0.05,
+        "holm_reject": false,
+        "verdict": "INDETERMINATE",
+        "why": "cluster MDE 0.12144828559465186 > bar 0.1"
+      },
+      "A1-h48": {
+        "arm": "A1",
+        "horizon": 48,
+        "bar": 0.2,
+        "boot": {
+          "n": 59645,
+          "weeks": 273,
+          "mean": -0.2704214343955299,
+          "se": 0.13822818918501548,
+          "p_one_sided": 0.9746,
+          "q": {
+            "0.0125": -0.5823297242869199,
+            "0.025": -0.5425987204675752,
+            "0.05": -0.4950249988710119,
+            "0.2": -0.3844047718406492
+          }
+        },
+        "n_non_overlapping": 5162,
+        "n_long": 28591,
+        "n_short": 31054,
+        "mde": 0.4261608193676291,
+        "random_side": {
+          "n": 59645,
+          "weeks": 273,
+          "mean": -0.21585276927176422,
+          "se": 0.004411430964737978,
+          "p_one_sided": 1.0,
+          "q": {
+            "0.0125": -0.22585467685598393,
+            "0.025": -0.2246499160500573,
+            "0.05": -0.22331364960649813,
+            "0.2": -0.21949711247590137
+          }
+        },
+        "oracle": {
+          "n": 59645,
+          "weeks": 273,
+          "mean": 3.772361532896408,
+          "se": 0.07803955825415354,
+          "p_one_sided": 0.0,
+          "q": {
+            "0.0125": 3.6041648416748786,
+            "0.025": 3.6236125693704624,
+            "0.05": 3.646877761153815,
+            "0.2": 3.7066055928911785
+          }
+        },
+        "anti_oracle": {
+          "n": 59645,
+          "weeks": 273,
+          "mean": -4.204067071439936,
+          "se": 0.07835302662788939,
+          "p_one_sided": 1.0,
+          "q": {
+            "0.0125": -4.387244746888556,
+            "0.025": -4.3596783749651795,
+            "0.05": -4.334741029841109,
+            "0.2": -4.269590713943206
+          }
+        },
+        "time_shuffled": {
+          "draws": 200,
+          "mean_of_means": -0.2107510290645217,
+          "share_reaching_bar": 0.0,
+          "holds": true
+        },
+        "controls": {
+          "oracle_clears": true,
+          "anti_oracle_negative": true,
+          "time_shuffled_does_not_clear": true,
+          "rows_match_base_rates": true,
+          "no_lookahead_truncated_identical": true
+        },
+        "holm_level": 0.0125,
+        "holm_reject": false,
+        "verdict": "INDETERMINATE",
+        "why": "cluster MDE 0.4261608193676291 > bar 0.2"
+      },
+      "A2-h12": {
+        "arm": "A2",
+        "horizon": 12,
+        "bar": 0.1,
+        "boot": {
+          "n": 3966,
+          "weeks": 268,
+          "mean": -0.17297653259287343,
+          "se": 0.07388862820857503,
+          "p_one_sided": 0.9884,
+          "q": {
+            "0.0125": -0.33496343888453073,
+            "0.025": -0.3122327459504375,
+            "0.05": -0.2917326480383235,
+            "0.2": -0.23389122277590993
+          }
+        },
+        "n_non_overlapping": 2928,
+        "n_long": 1624,
+        "n_short": 2342,
+        "mde": 0.22780041122559921,
+        "random_side": {
+          "n": 3966,
+          "weeks": 268,
+          "mean": -0.14655770808186347,
+          "se": 0.0030260349825425247,
+          "p_one_sided": 1.0,
+          "q": {
+            "0.0125": -0.15335224198426534,
+            "0.025": -0.152586536645946,
+            "0.05": -0.15167840774382613,
+            "0.2": -0.14911335150564897
+          }
+        },
+        "oracle": {
+          "n": 3966,
+          "weeks": 268,
+          "mean": 1.6613152577716204,
+          "se": 0.04425885173292388,
+          "p_one_sided": 0.0,
+          "q": {
+            "0.0125": 1.5675984459216386,
+            "0.025": 1.578388435708722,
+            "0.05": 1.5907959818578037,
+            "0.2": 1.6237762752390237
+          }
+        },
+        "anti_oracle": {
+          "n": 3966,
+          "weeks": 268,
+          "mean": -1.9544306739353474,
+          "se": 0.04448485030243289,
+          "p_one_sided": 1.0,
+          "q": {
+            "0.0125": -2.0587689644342078,
+            "0.025": -2.044187373584669,
+            "0.05": -2.0293251162287977,
+            "0.2": -1.9923920597098186
+          }
+        },
+        "time_shuffled": {
+          "draws": 200,
+          "mean_of_means": -0.17230344372108233,
+          "share_reaching_bar": 0.0,
+          "holds": true
+        },
+        "controls": {
+          "oracle_clears": true,
+          "anti_oracle_negative": true,
+          "time_shuffled_does_not_clear": true,
+          "rows_match_base_rates": true,
+          "no_lookahead_truncated_identical": true
+        },
+        "holm_level": 0.016666666666666666,
+        "holm_reject": false,
+        "verdict": "INDETERMINATE",
+        "why": "cluster MDE 0.22780041122559921 > bar 0.1"
+      },
+      "A2-h48": {
+        "arm": "A2",
+        "horizon": 48,
+        "bar": 0.2,
+        "boot": {
+          "n": 5656,
+          "weeks": 273,
+          "mean": -0.409156675111344,
+          "se": 0.17486538192695195,
+          "p_one_sided": 0.9895,
+          "q": {
+            "0.0125": -0.8000791821733524,
+            "0.025": -0.7490585932242474,
+            "0.05": -0.6908802277331841,
+            "0.2": -0.5539065290035414
+          }
+        },
+        "n_non_overlapping": 2601,
+        "n_long": 2428,
+        "n_short": 3228,
+        "mde": 0.5391141624613108,
+        "random_side": {
+          "n": 5656,
+          "weeks": 273,
+          "mean": -0.2029375617031344,
+          "se": 0.003994023132876148,
+          "p_one_sided": 1.0,
+          "q": {
+            "0.0125": -0.21188958868208366,
+            "0.025": -0.21076190350110058,
+            "0.05": -0.20946482307011424,
+            "0.2": -0.20629123160916832
+          }
+        },
+        "oracle": {
+          "n": 5656,
+          "weeks": 273,
+          "mean": 3.754417815795245,
+          "se": 0.10602242001824784,
+          "p_one_sided": 0.0,
+          "q": {
+            "0.0125": 3.521850044019673,
+            "0.025": 3.551985669342413,
+            "0.05": 3.583313060368708,
+            "0.2": 3.6657588412848563
+          }
+        },
+        "anti_oracle": {
+          "n": 5656,
+          "weeks": 273,
+          "mean": -4.160292939201513,
+          "se": 0.10667669267970674,
+          "p_one_sided": 1.0,
+          "q": {
+            "0.0125": -4.406210892778511,
+            "0.025": -4.370682876271692,
+            "0.05": -4.335677498430273,
+            "0.2": -4.250862668408692
+          }
+        },
+        "time_shuffled": {
+          "draws": 200,
+          "mean_of_means": -0.23228924188307776,
+          "share_reaching_bar": 0.0,
+          "holds": true
+        },
+        "controls": {
+          "oracle_clears": true,
+          "anti_oracle_negative": true,
+          "time_shuffled_does_not_clear": true,
+          "rows_match_base_rates": true,
+          "no_lookahead_truncated_identical": true
+        },
+        "holm_level": 0.025,
+        "holm_reject": false,
+        "verdict": "INDETERMINATE",
+        "why": "cluster MDE 0.5391141624613108 > bar 0.2"
+      }
+    },
+    "verdict": "INDETERMINATE",
+    "spot_checks": {
+      "ok": true,
+      "truncated_ok": true,
+      "rows_checked": 72,
+      "problems": []
+    },
+    "oot": {
+      "read": false,
+      "why": "no DEV-PASS cell; OOT not read"
+    },
+    "final": "INDETERMINATE"
+  },
+  "note": "A1-h12: INDETERMINATE (cluster MDE 0.12144828559465186 > bar 0.1); A1-h48: INDETERMINATE (cluster MDE 0.4261608193676291 > bar 0.2); A2-h12: INDETERMINATE (cluster MDE 0.22780041122559921 > bar 0.1); A2-h48: INDETERMINATE (cluster MDE 0.5391141624613108 > bar 0.2)",
+  "data_inputs": [
+    "binance_vision 1h klines"
+  ]
+}

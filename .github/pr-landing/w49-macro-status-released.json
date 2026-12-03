@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "MACRO-APPROVE-RELEASE-MEMORY observation route (Manager 12-03c: 'Own the post-deploy observation'). The released-symbol memory lives only in intake_macro_state.json, which no diag route serves, so the post-deploy check of #31328 could not be made without VM exec. The macro pass now publishes the memory (ids, symbols, windows; no prices or sizes) as `released` in intake_macro_status.json, served read-only as diag log_file desk_intake_macro_status. Touches scripts/ops/desk_intake.py (the real-money macro release path, status write only; no decision changes) and the diag router allowlist, so held for the manager's merge and the next restart/deploy.",
+  "why": "MEASURED: new test in tests/test_desk_intake_macro.py (status carries exactly {symbol, expires_at} per release, equal to the status file); tests/test_desk_intake_macro.py + test_desk_intake.py (48) and tests/test_diag_log_file_allowlist_coherence.py (5) pass; bot-api-reference lists the new name."
+}

@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "DESK-AREA-BUILD-INTERRUPTED-ALERT (Manager 12-03c queue rank 4). run_areas in src/runtime/desk_event_trigger.py runs inside the live trader, so held for the manager's merge and restart. MEASURED trigger: every commodities_energy area build was killed for 14 h (41 of 41, 2026-12-02 23:31Z to 12-03 13:24Z), the labels said interrupted / could_not_build each time and nothing paged anyone. New src/runtime/desk_build_alert.py reads the shared trigger_labels.jsonl (each line names its area), counts each area's TRAILING run of failed builds (interrupted, could_not_build, could_not_commit, could_not_post; a landed packet ends the run; no-build labels are skipped), and sends ONE red_flag (SYSTEM channel, Prime Directive rule 7) at 2 in a row, then one more per 12 further failures; a failed send is retried next pass; a new run flags again. Report only: no gate, nothing halts, the area keeps building every pass; an unreadable label log reads could_not_look (never 'no failures'); the hook is wrapped so it can never stop the trigger loop.",
+  "why": "MEASURED: tests/test_desk_build_alert.py (5: trailing-run counting incl. other-area and no-build labels, flag thresholds, one flag per run with retry and re-arm, could_not_look and a raising sender, run_areas wiring) + tests/test_desk_event_trigger.py + tests/test_telegram_channels.py (60 pass); trader-import-closure regenerated and OK; SENDERS maps the new sender."
+}

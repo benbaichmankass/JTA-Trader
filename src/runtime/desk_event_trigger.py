@@ -989,6 +989,13 @@ def run_areas(*, areas: Optional[Dict[str, Dict[str, Any]]] = None,
         out["areas"][name] = {k: r.get(k) for k in ("state", "fired", "packet_id", "reason", "firings", "unread",
                                                      "limited", "held_market_closed", "cost") if r.get(k) is not None}
         total += int(((r.get("cost") or {}).get("wakes_today")) or 0)
+    # DESK-AREA-BUILD-INTERRUPTED-ALERT: ONE flag when an area's builds keep failing; the area keeps building (report only).
+    try:
+        from src.runtime import desk_build_alert
+        out["build_failure_alert"] = desk_build_alert.check_areas(
+            [n for n, a in areas.items() if a.get("enabled") is not False], root / "trigger_labels.jsonl", root / "areas")
+    except Exception as exc:  # noqa: BLE001  # allow-silent: an alert pass never breaks the trigger loop
+        logger.warning("desk-area-trigger: build-failure alert pass failed (%s)", type(exc).__name__)
     crypto = _read_json(receipt_path()) or {}
     out["wakes_today"] = {"areas": total, "crypto_triggers": (crypto.get("cost") or {}).get("wakes_today")}
     out["state"] = "ok" if areas else "no_areas"
