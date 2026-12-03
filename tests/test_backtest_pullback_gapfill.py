@@ -43,3 +43,12 @@ def test_flag_off_is_the_old_behaviour_every_trade_at_the_level():
     old = _run(gap_fill_at_open=False)
     assert old and all(t.r_multiple >= -1.5 for t in old)   # the gap bar is booked near -1R, never the gap
     assert [t.r_multiple for t in old] == [t.r_multiple for t in _run(gap_fill_at_open=False)]
+
+
+def test_env_arm_off_equals_the_flag_off(monkeypatch):
+    """scripts/research/pullback_gapfill_ab.py runs its 'off' arm through JTA_PULLBACK_GAP_FILL=0 (the evidence builder passes no flag)."""
+    flag_off = [t.r_multiple for t in _run(gap_fill_at_open=False)]
+    monkeypatch.setenv("JTA_PULLBACK_GAP_FILL", "0")
+    assert [t.r_multiple for t in _run()] == flag_off
+    monkeypatch.delenv("JTA_PULLBACK_GAP_FILL")
+    assert [t.r_multiple for t in _run()] != flag_off

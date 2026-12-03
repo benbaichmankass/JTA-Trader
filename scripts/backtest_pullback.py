@@ -898,7 +898,7 @@ def run_backtest(df: pd.DataFrame, *, trend_lookback: int, pullback_lookback: in
             # the level (the backtest_trend.py / cf_core rule; live does the same: SLV 8943 stop 40.647 filled 41.702 at
             # the open). `o` is None for sub-bar and entry-remainder tests (no leg-bar open) and with --no-gap-fill
             # (the old at-the-level fill, kept to reproduce earlier evidence).
-            _o = o if (gap_fill_at_open and o is not None) else None
+            _o = o if (gap_fill_at_open and o is not None and os.environ.get("JTA_PULLBACK_GAP_FILL") != "0") else None   # env=0: the A/B arm (scripts/research/pullback_gapfill_ab.py)
             if direction == "long":
                 if lo <= trail:                   # SL-first (conservative)
                     return (trail if _o is None else min(trail, _o)), ("trail_stop" if trail > sl else "stop")
