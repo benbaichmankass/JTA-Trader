@@ -51,3 +51,23 @@ def test_a_disabled_leg_is_a_named_retirement_not_a_producer_failure():
     row = {"leg": "gld_pullback_1h", "skip": fer.retired_skip({"enabled": False}), "committed": None}
     rec = fer.leg_record(row, None, None)
     assert rec["read_state"] == "not_attempted" and "retired by record" in rec["note"]
+
+
+def _row(off_n=52, on_n=52, off_r=7.0774, on_r=7.0774, fid="faithful"):
+    arm = lambda n, r: {"read_state": "read", "build_rc": 0, "net_r_oos": r, "n_trades_oos": n, "fidelity": fid, "coverage_state": "measured"}  # noqa: E731
+    return {"leg": "x", "read_state": "read", "off_old_fill": arm(off_n, off_r), "on_open_fill": arm(on_n, on_r), "delta_net_r_oos": round(on_r - off_r, 4)}
+
+
+def test_the_ab_writes_the_runners_verdict_file_with_the_registered_rule():
+    """Runs 47182732094 / 47184195856 measured the A/B but landed producer_failed because no verdict.json was written."""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("pgr", Path(__file__).resolve().parents[1] / "scripts/research/pullback_gapfill_rerun.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    v = m.verdict_for("x", _row())
+    assert (v["verdict"], v["read_state"], v["n"]) == ("no_action_warranted", "measured", 52) and "no flip" in v["note"] and v["population"]
+    assert m.verdict_for("x", _row(on_n=5))["verdict"] == "indeterminate"                       # n < 10
+    assert m.verdict_for("x", _row(fid="approximate"))["verdict"] == "indeterminate"            # not faithful
+    assert m.verdict_for("x", _row(on_r=-0.2))["verdict"] == "fail" and "FLIP" in m.verdict_for("x", _row(on_r=-0.2))["note"]   # pass -> fail
+    assert m.verdict_for("x", _row(off_r=-1.0, on_r=-0.5))["verdict"] == "no_action_warranted"  # fail -> fail is not a flip
