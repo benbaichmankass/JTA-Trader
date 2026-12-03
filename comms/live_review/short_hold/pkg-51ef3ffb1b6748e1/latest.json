@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-03T15:10:00Z",
- "bar_close": "2026-12-03T15:15:00Z",
- "built_at": "2026-12-03T15:15:54Z",
+ "bar": "2026-12-03T15:15:00Z",
+ "bar_close": "2026-12-03T15:20:00Z",
+ "built_at": "2026-12-03T15:21:01Z",
  "closed": false,
  "order_package_id": "pkg-51ef3ffb1b6748e1",
  "packet": {
@@ -14,11 +14,11 @@
      "move_tp",
      "tighten"
     ],
-    "evidence": "alpaca_orders: SL 707.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "evidence": "alpaca_orders: SL 726.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
     "mechanics": {
-     "by_design": null,
+     "by_design": "leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
      "close_verdict": "match",
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8640 status open; alpaca_orders: SL 707.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "evidence": "alpaca_paper: leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
      "level_only": false,
      "verdict": "match"
     },
@@ -73,7 +73,27 @@
     "state": "not_applicable"
    },
    "news": null,
-   "previous_review": null,
+   "previous_review": {
+    "action": "tighten_sl",
+    "forecast": {
+     "direction": "with_trade",
+     "evidence": [
+      "chart.since_entry: 3 bars, high 741.24 low 728.945",
+      "chart.swings: high 739.77 at 0.06 ATR",
+      "exit_plan: SL 707 / TP 745"
+     ],
+     "horizon_bars": 4,
+     "invalidation_px": 726.0,
+     "p_target": 0.4,
+     "target_px": 745.0,
+     "thesis": "Price is retesting the 739.77 swing high; stop under the post-entry low keeps the structure and banks a small gain, upside to the 745 TP still possible",
+     "timeframe": "1d"
+    },
+    "reason": "No previous review. Long from 721.93, 3 post-fill daily bars measured: high 741.24, low 728.945, last 738.85, i.e. about +1.1R on price vs 1R=14.93 and price sits 0.06 ATR under the 739.77 swing high. Bank: move SL 707.0 -> 726.0 (below the post-entry low 728.9, locks about +0.27R). Open R from telemetry is null so the R figure is price-implied.",
+    "review_id": "LR-20261203T1505Z-pkg-51ef3ffb1b6748e1",
+    "reviewed_at": "2026-12-03T15:16:13Z",
+    "route": null
+   },
    "symbol": "SPY"
   },
   "context_v3": {
@@ -82,19 +102,19 @@
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.0192
+     0.0048
     ],
     [
      "BTCUSDT",
      "short",
      "ict_scalp_5m",
-     -0.234
+     -0.856
     ],
     [
      "XRPUSDT",
      "short",
      "e4_oi_shock_1h",
-     -0.0553
+     -0.254
     ],
     [
      "SMH",
@@ -106,49 +126,37 @@
      "QQQ",
      "short",
      "ml_entry",
-     -0.189
+     -0.317
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     0.09
+     -0.0825
     ],
     [
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.207
+     0.192
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.633
-    ],
-    [
-     "QLD",
-     "short",
-     "ml_entry",
-     0.293
+     -0.62
     ],
     [
      "XRPUSDT",
      "short",
      "trend_donchian_xrp_adx25",
-     -0.256
+     -0.39
     ],
     [
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     -0.189
-    ],
-    [
-     "TQQQ",
-     "short",
-     "ml_entry",
-     -0.177
+     -0.551
     ],
     [
      "MGC",
@@ -160,7 +168,7 @@
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     -0.121
+     -0.277
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -488,14 +496,30 @@
    "basis": null
   },
   "desk_handoff": {
-   "chain_length": 0,
-   "chain_tail": [],
+   "chain_length": 1,
+   "chain_tail": [
+    {
+     "action": "tighten_sl",
+     "forecast": {
+      "direction": "with_trade",
+      "horizon_bars": 4,
+      "invalidation_px": 726.0,
+      "p_target": 0.4,
+      "target_px": 745.0,
+      "timeframe": "1d"
+     },
+     "reason": "Bank part of the move: SL 707 -> 726 under post-entry low; TP 745 unchanged",
+     "review_id": "LR-20261203T1505Z-pkg-51ef3ffb1b6748e1",
+     "reviewed_at": "2026-12-03T15:16:13Z",
+     "verdict": "revise"
+    }
+   ],
    "instruction": "CONFIRM, REVISE (with a reason) or EXIT this position against the opening thesis and the newest view in the chain; copy prior_decision_id into handoff.prior_decision_id.",
    "missing": [
     "opening desk row 'DMB-20261127T1350Z/T4' not found"
    ],
    "opening": null,
-   "prior_decision_id": null,
+   "prior_decision_id": "LR-20261203T1505Z-pkg-51ef3ffb1b6748e1",
    "protocol": "DESK-HANDOFF-PROTOCOL",
    "read_state": "could_not_look"
   },
@@ -512,16 +536,16 @@
    "head": "127082ed89",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-03T15:16:01Z",
+  "info_cutoff_at": "2026-12-03T15:21:30Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
-   "evidence": "package sl 707.0 / tp 745.0 agree with every readable account",
+   "evidence": "alpaca_paper: leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
    "per_account": {
     "alpaca_paper": {
-     "by_design": null,
+     "by_design": "leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
      "close_verdict": "match",
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8640 status open; alpaca_orders: SL 707.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "evidence": "alpaca_paper: leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
      "level_only": false,
      "verdict": "match"
     },
@@ -595,25 +619,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261203T1515Z-pkg-51ef3ffb1b6748e1",
+  "review_id": "LR-20261203T1521Z-pkg-51ef3ffb1b6748e1",
   "short_hold": {
-   "atr": 1.517142857142874,
-   "bar": "2026-12-03T15:10:00Z",
-   "bar_close": "2026-12-03T15:15:00Z",
+   "atr": 1.0585714285714403,
+   "bar": "2026-12-03T15:15:00Z",
+   "bar_close": "2026-12-03T15:20:00Z",
    "entry": 721.93,
-   "mark": 734.73,
-   "minutes_held": 8676.3,
-   "open_r_at_mark": 0.8573,
+   "mark": 736.13,
+   "minutes_held": 8681.4,
+   "open_r_at_mark": 0.9511,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 731.91,
-     "high": 731.91,
-     "low": 731.91,
-     "open": 731.91,
-     "t": "2026-12-03T13:15:00Z"
-    },
     {
      "close": 732.36,
      "high": 732.36,
@@ -690,6 +707,13 @@
      "low": 734.73,
      "open": 735.82,
      "t": "2026-12-03T15:10:00Z"
+    },
+    {
+     "close": 736.13,
+     "high": 736.42,
+     "low": 734.72,
+     "open": 734.85,
+     "t": "2026-12-03T15:15:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -720,25 +744,18 @@
    }
   ]
  },
- "packet_sha": "774ad74a68bc218249e6599089c390032255d194660c6a5094fcd7515e2ce793",
+ "packet_sha": "098df3347923da8898d29721610b6360a827a56db8a3888249682c34834031c5",
  "short_hold": {
-  "atr": 1.517142857142874,
-  "bar": "2026-12-03T15:10:00Z",
-  "bar_close": "2026-12-03T15:15:00Z",
+  "atr": 1.0585714285714403,
+  "bar": "2026-12-03T15:15:00Z",
+  "bar_close": "2026-12-03T15:20:00Z",
   "entry": 721.93,
-  "mark": 734.73,
-  "minutes_held": 8676.3,
-  "open_r_at_mark": 0.8573,
+  "mark": 736.13,
+  "minutes_held": 8681.4,
+  "open_r_at_mark": 0.9511,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 731.91,
-    "high": 731.91,
-    "low": 731.91,
-    "open": 731.91,
-    "t": "2026-12-03T13:15:00Z"
-   },
    {
     "close": 732.36,
     "high": 732.36,
@@ -815,6 +832,13 @@
     "low": 734.73,
     "open": 735.82,
     "t": "2026-12-03T15:10:00Z"
+   },
+   {
+    "close": 736.13,
+    "high": 736.42,
+    "low": 734.72,
+    "open": 734.85,
+    "t": "2026-12-03T15:15:00Z"
    }
   ],
   "risk_per_unit": null,
