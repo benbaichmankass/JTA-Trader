@@ -19,19 +19,6 @@ decision_rule:
 evidence_class:
   holdout: none
   claim: edge
-grading:
-  attested: RULE-RQ-20261128-d3e1-01
-  auto: true
-  awaiting: more_data
-  decision_rule_id: RULE-RQ-20261128-d3e1-01
-  evidence:
-  - research/results/RQ-20261128-d3e1-01/46139511947.jsonl
-  graded_at: '2026-11-28'
-  grader: scripts/research/queue_grade.py
-  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and NOT a kill'
-  reason: 2 row(s), all measured, all indeterminate
-  rows: 2
-  verdict: indeterminate
 id: RQ-20261202-d5c1-01
 intervention_controls:
   best_static:
@@ -126,7 +113,7 @@ run:
   - '{out_dir}'
   inputs:
     research_unit: RQ-20261202-d5c1-01
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry WIN W2 (combo_w49): does the regime-weighted xwide-H48 head WITH the long_trend_gate mute (one arm, two components) raise net R per decision over the registered
   base on the dev folds (>= +0.03, t >= 2.0, folds >= 6/8, years >= 3/4)?'
@@ -149,3 +136,17 @@ levers:
   - rsw_xwide_h48 + long_trend_gate
   hypothesised_effect: the regime-weighted wide-bracket head and the long gate both cut the same bad-regime longs; combined they clear the +0.03 materiality bar
 last_dispatched_at: '2026-12-02T23:00:46+00:00'
+grading:
+  attested: RULE-RQ20261202-W2-COMBO-W49
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261202-W2-COMBO-W49
+  evidence:
+  - research/results/RQ-20261202-d5c1-01/46986751551.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate

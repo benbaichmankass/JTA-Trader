@@ -1,7 +1,7 @@
 id: RQ-20261202-e1a3-01
 title: 'ml_entry WIN W1+W3: does muting LONGS unless the symbol''s trailing-72h return > 0 (W1) or BTC''s trailing-168h return > 0 (W3) raise net R per decision on the FROZEN
   v1 over 2025-10-01..2026-10-31 (>= +0.05 R, t >= 2.24, n_kept >= 3000)?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -110,3 +110,17 @@ related:
 - RQ-20261127-c4e2-01
 population: 'Served ml-decision-entry-v1 decisions 2025-10-01..2026-10-31 over the 60-perp universe: ungated take-all book vs W1 own-symbol and W3 BTC-168 long-gated books.'
 last_dispatched_at: '2026-12-02T21:13:48+00:00'
+grading:
+  attested: RULE-RQ20261202-W1W3-LONG-TREND-GATE
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261202-W1W3-LONG-TREND-GATE
+  evidence:
+  - research/results/RQ-20261202-e1a3-01/46962403488.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate

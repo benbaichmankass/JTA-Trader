@@ -4,7 +4,7 @@ id: RQ-20261202-8839-01
 title: 'ENTRY on NinjaTrader futures, POOLED: does a pooled both-side ML entry model (LightGBM net-R regressors, config/tau chosen by a registered dev walk-forward on
   dates <= 2021-12-31), refit once and scored ONCE on 2022-02-01..last complete month, reach pooled mean net R per decision above the deflated bar with a month-clustered
   lower bound > 0, over the registered NT8 micro-futures population, net of each contract''s own commission + exchange fees + tick slippage?'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -112,3 +112,16 @@ related:
 - RQ-20261104-a41f-01
 population: 'The 13 contracts of scripts/research/ml_entry_futures.py::CONTRACTS with >= 750 Yahoo daily bars at the run date, no other filter.'
 last_dispatched_at: '2026-12-02T23:37:22+00:00'
+grading:
+  attested: RULE-RQ20261202-8839-01-ENTRY-NT8-FUTURES-POOLED
+  auto: true
+  decision_rule_id: RULE-RQ20261202-8839-01-ENTRY-NT8-FUTURES-POOLED
+  evidence:
+  - research/results/RQ-20261202-8839-01/46991487748.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
