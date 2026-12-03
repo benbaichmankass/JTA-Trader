@@ -231,26 +231,35 @@ if [ -d "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}/confi
         --overlay-dir "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}" --repo-dir "${REPO_DIR}" \
         --ref origin/main --out "${OVERLAY_PREP_FILE}" ) >/dev/null 2>&1 || true
 fi
-# VM-OVERLAY-RESET-WINDOW (2026-12-03): keep the reset from rewriting overlaid files at all. `protect` writes each prepared
-# merge (overlay over the NEW main) into the work tree atomically, points the index entry at origin/main's blob and marks
-# it skip-worktree, so for the ~90 s the reset takes no reader (trader, web api, a restart) sees main's un-overlaid copy
-# (measured 2026-12-03 10:20:05Z-10:25:35Z: 5.5 min with every overlay value back at main's). `release` runs after the
-# overlay apply below. Best effort: a failure keeps the old behaviour (reset rewrites, apply restores) and never fails the tick.
+# VM-OVERLAY-RESET-WINDOW (2026-12-03): keep the reset from touching overlaid files at all. git rewrites every overlaid
+# (dirty) file at the START of the ~90 s reset, so readers (trader, web api, a restart) saw main's un-overlaid copy
+# (measured 2026-12-03 10:20:05Z-10:25:35Z: 5.5 min, a real-money tighten clipped by main's 1x ATR floor). skip-worktree
+# cannot hold under sparse checkout (git clears it), so `protect` writes each prepared merge (overlay over the NEW main)
+# atomically, drops the overlaid paths from the INDEX only and builds a synthetic commit = origin/main minus those paths;
+# the reset below runs against it (they are untracked files then, which a reset leaves alone) and `reset --mixed origin/main`
+# afterwards puts HEAD + index at main (work tree untouched). Best effort: with no commit, or on any failure, it is the plain
+# `git reset --hard origin/main` of before and the apply below restores the overlay.
 OVERLAY_PROTECT_STATE="$(dirname "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}")/config-overlay-protected.json"
-if [ -f "${REPO_DIR:-${PWD}}/src/config/config_overlay.py" ]; then
-    # clear flags a crashed earlier tick may have left behind
-    ( cd "${REPO_DIR:-${PWD}}" && /usr/bin/python3 -m src.config.config_overlay release --repo-dir "${REPO_DIR:-${PWD}}" \
-        --state "${OVERLAY_PROTECT_STATE}" ) >/dev/null 2>&1 || true
-    if [ -d "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}/config" ]; then
-        _protect_out=$( cd "${REPO_DIR:-${PWD}}" && /usr/bin/python3 -m src.config.config_overlay protect \
-            --overlay-dir "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}" --repo-dir "${REPO_DIR:-${PWD}}" \
-            --ref origin/main --prepared "${OVERLAY_PREP_FILE:-/nonexistent}" --state "${OVERLAY_PROTECT_STATE}" 2>/dev/null ) \
-            && echo ">>> [overlay] protected overlaid paths from the reset: ${_protect_out}" \
-            || echo ">>> WARNING: [overlay] protect failed — the reset will rewrite overlaid files until the apply below."
+RESET_TARGET="origin/main"
+if [ -f "${REPO_DIR:-${PWD}}/src/config/config_overlay.py" ] && [ -d "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}/config" ]; then
+    _protect_out=$( cd "${REPO_DIR:-${PWD}}" && /usr/bin/python3 -m src.config.config_overlay protect \
+        --overlay-dir "${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}" --repo-dir "${REPO_DIR:-${PWD}}" \
+        --ref origin/main --prepared "${OVERLAY_PREP_FILE:-/nonexistent}" --state "${OVERLAY_PROTECT_STATE}" 2>/dev/null ) || _protect_out=""
+    _protect_commit=$(printf '%s' "${_protect_out}" | /usr/bin/python3 -c 'import json,sys
+try: print(json.load(sys.stdin).get("commit") or "")
+except Exception: print("")' 2>/dev/null || true)
+    if [ -n "${_protect_commit}" ]; then
+        RESET_TARGET="${_protect_commit}"
+        echo ">>> [overlay] protected overlaid paths from the reset (synthetic commit ${_protect_commit:0:10}): ${_protect_out}"
+    else
+        echo ">>> WARNING: [overlay] protect made no commit (${_protect_out:-no output}) — the reset will rewrite overlaid files until the apply below."
     fi
 fi
 echo ">>> Hard-resetting to origin/main (VM is a read-only mirror)..."
-git reset --hard origin/main
+git reset --hard "${RESET_TARGET}"
+if [ "${RESET_TARGET}" != "origin/main" ]; then
+    git reset -q --mixed origin/main || { echo ">>> WARNING: [overlay] reset --mixed origin/main failed — plain hard reset instead."; git reset --hard origin/main; }
+fi
 echo ">>> [timing] hard-reset done"
 # reset --hard only re-evaluates entries it updates; re-apply the patterns to
 # the WHOLE index so files already on disk that now match an exclusion are
@@ -323,11 +332,12 @@ if [ -d "${OVERLAY_DIR}/config" ]; then
         done
     fi
 fi
-# VM-OVERLAY-RESET-WINDOW: the apply above is idempotent over HEAD; now drop the skip-worktree flags protect set.
-if [ -f "${REPO_DIR:-${PWD}}/src/config/config_overlay.py" ]; then
+# VM-OVERLAY-RESET-WINDOW: the apply above is idempotent over HEAD; verify every protected file still equals its merged value
+# (window 0) and clear the state.
+if [ -f "${REPO_DIR:-${PWD}}/src/config/config_overlay.py" ] && [ -f "${OVERLAY_PROTECT_STATE:-/nonexistent}" ]; then
     _release_out=$( cd "${REPO_DIR:-${PWD}}" && /usr/bin/python3 -m src.config.config_overlay release --repo-dir "${REPO_DIR:-${PWD}}" \
-        --state "${OVERLAY_PROTECT_STATE:-/nonexistent}" 2>/dev/null ) || true
-    [ -n "${_release_out:-}" ] && echo ">>> [overlay] released reset protection: ${_release_out}"
+        --state "${OVERLAY_PROTECT_STATE}" 2>/dev/null ) || true
+    [ -n "${_release_out:-}" ] && echo ">>> [overlay] reset window check: ${_release_out}"
 fi
 # <<< VM-CONFIG-OVERLAY end
 
