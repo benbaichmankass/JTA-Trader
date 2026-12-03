@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Research-only bug fix in scripts/research/ml_entry_fix_arms.py base_regime_cells: the per-fold gap indexed every row into fold 0 (int64 view of a ms-unit DatetimeIndex vs ns Timestamp.value), found on the b8d1-01 result (fold_gap had one entry). Fixed by DatetimeIndex searchsorted; the synthetic test now asserts both folds. No registered rule, threshold, model, config or order path changed."
+}

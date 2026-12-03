@@ -1304,7 +1304,8 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
         ok = sx.btc_ret720.notna().to_numpy() & sx.btc_dist_sma1200.notna().to_numpy()
         b = b.assign(cell=np.where((sx.btc_ret720.to_numpy() < 0) & (sx.btc_dist_sma1200.to_numpy() < 0), "bear", "nonbear"),
                      wk=pd.to_datetime(b.ts, utc=True).dt.strftime("%G-W%V"), yr=pd.to_datetime(b.ts, utc=True).dt.year)[ok]
-        fold_of = pd.Series(np.searchsorted(np.array([x.value for x in bounds[1:]]), pd.to_datetime(b.ts, utc=True).astype("int64").to_numpy(), side="right"), index=b.index)
+        # fold index by DatetimeIndex comparison (an int64 view is unit-dependent: pandas 3 holds ms, Timestamp.value is ns, so every row landed in fold 0)
+        fold_of = pd.Series(np.searchsorted(pd.DatetimeIndex(bounds[1:-1]), pd.DatetimeIndex(pd.to_datetime(b.ts, utc=True)), side="right"), index=b.index)
         b = b.assign(fold=fold_of)
 
         def cell(df):

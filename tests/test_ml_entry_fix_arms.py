@@ -379,3 +379,4 @@ def test_base_regime_cells_end_to_end_on_a_synthetic_dev_table(monkeypatch):
     lc = res["cells"]["long"]
     assert lc["bear"]["n"] > 0 and lc["nonbear"]["n"] > 0 and lc["nonbear"]["mean"] > lc["bear"]["mean"]
     assert res["rule"]["id"] == "RULE-RQ20261203-DEV-REGIME-CELLS-V1"
+    assert sorted(res["fold_gap"]) == ["0", "1"], res["fold_gap"]          # rows must map to their own folds (b8d1-01 mapped all to fold 0)
