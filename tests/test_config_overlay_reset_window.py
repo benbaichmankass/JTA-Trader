@@ -193,3 +193,28 @@ def test_a_tick_that_died_between_the_two_resets_is_repaired_and_the_synthetic_s
                              "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"})
     assert r2.returncode == 0, r2.stdout + r2.stderr
     assert _g(vm, "rev-parse", "HEAD").strip() == real_parent
+
+
+def test_synthetic_tree_is_origin_main_minus_the_overlaid_paths_without_read_tree(tmp_path, monkeypatch):
+    """12:39Z and 12:44Z 2026-12-03: `git read-tree origin/main` into a temp index timed out at 120 s on the VM, so protect made no
+    commit and each tick lost two minutes. The tree is now built with ls-tree + mktree on the directories along the paths only."""
+    origin, vm, ov = _setup(tmp_path)
+    (origin / "config/sub").mkdir()
+    (origin / "config/sub/n.yaml").write_text("k: 1\n")
+    (origin / "config/keep.yaml").write_text("x: 1\n")
+    _g(origin, "add", "-A")
+    _g(origin, "commit", "-qm", "c2")
+    _g(vm, "fetch", "-q", "origin")
+    calls = []
+    real = co._git
+    monkeypatch.setattr(co, "_git", lambda repo, *a, **kw: (calls.append(a[0]), real(repo, *a, **kw))[1])
+    tree = co._tree_without(vm, "origin/main^{tree}", ["config/s.yaml", "config/sub/n.yaml"])
+    names = set(_g(vm, "ls-tree", "-r", "--name-only", tree).split())
+    full = set(_g(vm, "ls-tree", "-r", "--name-only", "origin/main").split())
+    assert names == full - {"config/s.yaml", "config/sub/n.yaml"} and "config/keep.yaml" in names and "other.txt" in names
+    assert "read-tree" not in calls and "update-index" not in calls
+    # an end-to-end tick still works and never calls read-tree
+    (ov / "config/new.yaml").write_text("k: 1\n")
+    calls.clear()
+    res = co.protect_overlaid_paths(ov, vm, tmp_path / "st.json")
+    assert res["commit"] and "read-tree" not in calls

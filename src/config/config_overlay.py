@@ -42,7 +42,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, List, Sequence
 
 logger = logging.getLogger("config_overlay")
 
@@ -393,8 +393,37 @@ def _apply_one(src: Path, repo_dir: Path, rel: str, main_text_fn, prep: dict[str
 #   should and remove the state. Every step is best effort: when protect returns no commit the caller does the plain reset.
 # ----------------------------------------------------------------------------------------------------------------------
 def _git(repo_dir: Path, *args: str, stdin: str | None = None, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], cwd=str(repo_dir), input=stdin, capture_output=True, text=True, timeout=120,
+    return subprocess.run(["git", *args], cwd=str(repo_dir), input=stdin, capture_output=True, text=True, timeout=40,
                           check=False, env={**os.environ, **env} if env else None)
+
+
+def _tree_without(repo_dir: Path, treeish: str, rels: Sequence[str]) -> str:
+    """The sha of ``treeish`` with every path in ``rels`` removed, rebuilt with ls-tree + mktree on ONLY the directories along those
+    paths (no index, no sparse evaluation, no work-tree read). Raises RuntimeError on any git failure."""
+    def build(tree: str, paths: List[List[str]]) -> str:
+        ls = _git(repo_dir, "ls-tree", tree)
+        if ls.returncode != 0:
+            raise RuntimeError(f"ls-tree {tree}: {ls.stderr.strip()[:100]}")
+        drop = {p[0] for p in paths if len(p) == 1}
+        deeper: Dict[str, List[List[str]]] = {}
+        for p in paths:
+            if len(p) > 1:
+                deeper.setdefault(p[0], []).append(p[1:])
+        lines = []
+        for ln in ls.stdout.splitlines():
+            meta, _, name = ln.partition("\t")
+            mode, typ, sha = meta.split()
+            if name in drop:
+                continue
+            if name in deeper and typ == "tree":
+                sha = build(sha, deeper[name])
+            lines.append(f"{mode} {typ} {sha}\t{name}")
+        mk = _git(repo_dir, "mktree", stdin="\n".join(lines) + "\n" if lines else "")
+        if mk.returncode != 0 or not mk.stdout.strip():
+            raise RuntimeError(f"mktree: {mk.stderr.strip()[:100]}")
+        return mk.stdout.strip()
+
+    return build(treeish, [r.split("/") for r in rels])
 
 
 def protect_overlaid_paths(overlay_dir: Path, repo_dir: Path, state_path: Path, *, ref: str = "origin/main",
@@ -428,21 +457,17 @@ def protect_overlaid_paths(overlay_dir: Path, repo_dir: Path, state_path: Path, 
             out["skipped"][rel] = f"{type(exc).__name__}: {exc}"
     if not candidates:
         return out
-    tmp_index = Path(tempfile.mkdtemp(prefix="overlay-protect-")) / "index"
     try:
-        env = {"GIT_INDEX_FILE": str(tmp_index)}
-        steps = [_git(repo_dir, "read-tree", ref, env=env),
-                 _git(repo_dir, "update-index", "--force-remove", "--", *candidates, env=env)]
-        tree = _git(repo_dir, "write-tree", env=env)
-        steps.append(tree)
-        commit = _git(repo_dir, "commit-tree", tree.stdout.strip(), "-p", ref, "-m", "overlay-protect: origin/main minus overlaid paths",
-                          env={"GIT_AUTHOR_NAME": "overlay-protect", "GIT_AUTHOR_EMAIL": "overlay-protect@localhost",
-                               "GIT_COMMITTER_NAME": "overlay-protect", "GIT_COMMITTER_EMAIL": "overlay-protect@localhost"}) \
-            if all(r.returncode == 0 for r in steps) else None
-        if commit is None or commit.returncode != 0 or not commit.stdout.strip():
-            why = next((r.stderr.strip() for r in steps + ([commit] if commit else []) if r.returncode != 0), "?")
+        # The synthetic tree is built with tree plumbing (ls-tree + mktree) on ONLY the directories that hold the overlaid paths.
+        # `git read-tree <ref>` into a temp index evaluated the whole tree against the sparse patterns and timed out at 120 s on the
+        # VM (12:39Z and 12:44Z ticks, 2026-12-03), costing every tick two minutes and the protection.
+        tree_sha = _tree_without(repo_dir, f"{ref}^{{tree}}", candidates)
+        commit = _git(repo_dir, "commit-tree", tree_sha, "-p", ref, "-m", "overlay-protect: origin/main minus overlaid paths",
+                      env={"GIT_AUTHOR_NAME": "overlay-protect", "GIT_AUTHOR_EMAIL": "overlay-protect@localhost",
+                           "GIT_COMMITTER_NAME": "overlay-protect", "GIT_COMMITTER_EMAIL": "overlay-protect@localhost"})
+        if commit.returncode != 0 or not commit.stdout.strip():
             for rel in candidates:
-                out["skipped"][rel] = f"synthetic commit failed: {why[:100]}"
+                out["skipped"][rel] = f"synthetic commit failed: {commit.stderr.strip()[:100]}"
             return out
         rm = _git(repo_dir, "rm", "--cached", "-q", "--ignore-unmatch", "--", *candidates)
         if rm.returncode != 0:
@@ -453,8 +478,6 @@ def protect_overlaid_paths(overlay_dir: Path, repo_dir: Path, state_path: Path, 
     except Exception as exc:  # noqa: BLE001
         for rel in candidates:
             out["skipped"][rel] = f"{type(exc).__name__}: {exc}"
-    finally:
-        shutil.rmtree(tmp_index.parent, ignore_errors=True)
     try:
         _atomic_write(state_path, json.dumps({"protected": out["protected"], "expected": out["expected"], "commit": out["commit"]}))
     except Exception as exc:  # noqa: BLE001
