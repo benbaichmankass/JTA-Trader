@@ -231,3 +231,33 @@ def test_a_real_strategy_reason_is_never_replaced(tmp_path):
     s = om._sweep_alpaca_close_from_broker_leg(
         _DB(path), cfgs=_CFGS, history_reader=_reader({}, calls))
     assert s["scanned"] == 0 and calls == []
+
+
+def _mleg_parent(fill_t):
+    """Shape of the 2026-12-02 alpaca_options_paper GDX debit spread entry: an mleg parent whose nested legs are the STRUCTURE's own
+    contracts (buy the long call, sell the short call), both filled at the entry."""
+    ts = fill_t.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    return {"order_id": _OID, "order_class": "mleg", "order_type": "limit", "side": "", "status": "filled",
+            "filled_qty": 1.0,
+            "legs": [{"order_id": "L1", "order_type": None, "side": "buy", "status": "filled", "symbol": "GDX261224C00080000",
+                      "filled_qty": 1.0, "filled_avg_price": 2.95, "filled_at": ts},
+                     {"order_id": "L2", "order_type": None, "side": "sell", "status": "filled", "symbol": "GDX261224C00080500",
+                      "filled_qty": 1.0, "filled_avg_price": 2.57, "filled_at": ts}]}
+
+
+def test_an_mleg_entrys_structure_legs_are_never_read_as_a_take_profit_fill(tmp_path):
+    """DB-INV2-PNL-NULL-8901: the short leg of the spread (sell = the exit side of a long) was booked as a 'tp' at 2.57, pnl +2.19."""
+    path, _o, fill_t, _c = _journal(tmp_path)
+    c = sqlite3.connect(path)
+    c.execute("UPDATE trades SET symbol='GDX', position_size=1.0, entry_price=0.38")
+    c.commit()
+    c.close()
+    s = om._sweep_alpaca_close_from_broker_leg(
+        _DB(path), cfgs=_CFGS,
+        history_reader=_reader({_OID: {"read_state": "order_read", "order": _mleg_parent(fill_t)}}))
+    assert s["closed_from_leg"] == 0 and s["no_leg"] == 1
+    r, n = _row(path)
+    assert r["exit_reason"] == "exchange_flat_reconciled" and r["exit_price"] is None and r["pnl"] is None   # nothing fabricated
+    assert n["broker_leg_read"] == "mleg_structure" and n.get("exit_leg_id") is None
+    pick, state = om._pick_alpaca_exit_leg(_mleg_parent(fill_t), direction="long", qty=1.0, opened_ms=0, closed_ms=None)
+    assert pick is None and state == "mleg_structure"
