@@ -1,0 +1,130 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2024Z-pkg-5165d8e2ec694af1",
+ "reviewed_at": "2026-12-03T20:36:20Z",
+ "order_package_id": "pkg-5165d8e2ec694af1",
+ "trade_id": 9260,
+ "leg": "e4_oi_shock_1h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "adverse_r",
+  "level": -0.5,
+  "l0_snapshot_at": "2026-12-03T20:18:37.168004+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T20:24:40Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 1,
+  "giveback_r": null,
+  "open_r": -0.4453,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.872775,
+  "tp": 0.78885
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": -0.4453,
+  "peak_r": null,
+  "r_to_stop": 0.5547,
+  "r_to_target": 2.5336
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_1: XRPUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-c21ae7b73f4a4054); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_1": {
+    "verdict": "match",
+    "evidence": "bybit_1: XRPUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-c21ae7b73f4a4054); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "by_design": null,
+    "level_only": false,
+    "close_verdict": "match"
+   }
+  },
+  "close_verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "Short from 0.8448, adverse_r -0.5 crossed (-0.45R now, mark about 0.857), bar 1, no post-fill bar closed. 1h ADX 48 and 4h trending down; price is bouncing inside the prior 0.8349-0.8508 range and SL 0.8728 sits above the 0.8778 lower high's body and 1.0 ATR above the mark, TP 0.7889 is 2.5R. No structure against the short has broken, so the original stop is the invalidation; no table. Open R -0.45 is measured; no lock-profit case (negative R)."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry_unmeasured: chart.since_entry null (bars_held 1, no post-fill bar closed); no peak/giveback claim made",
+  "book: mixed \u2014 XRP long ml_entry +0.42R (real) vs XRP short ict_scalp_xrp_15m -0.34R (same netted bybit_1 position); crypto-beta book mostly long",
+  "book_flag: pkg-c21ae7b73f4a4054 \u2014 XRP ict_scalp short, momentum_flip + structure_break triggers, evidence_conflict so unreviewed here",
+  "judgement: no priced table (evidence_missing: no Stage-0 evidence record for e4_oi_shock_1h)",
+  "mechanics: XRPUSDT netted across 2 open packages on bybit_1",
+  "packet_defect: priced_options evidence_missing 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.8728 / TP 0.7889, position True, matched by order_id, 1 sibling package(s) on XRPUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane, LTR paper wake)",
+ "session": "session_01AFoLuNFw8m6AjGpZpCpQpq",
+ "prompt_sha": null,
+ "skill_sha": "87c7f74fa6f640fd726fabb0260eec471c7fe788",
+ "packet_defects": [
+  {
+   "field": "priced_options",
+   "reason": "evidence_missing",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "111942ee63e6ed4a81e84ce717ba7129689dc4e31c54450c8e22831f985065a2",
+ "forecast": {
+  "thesis": "XRP 1h/4h downtrend; the bounce stalls under the 0.8778 lower high and shorts resume to the 0.8349 low.",
+  "direction": "with_trade",
+  "target_px": 0.8349,
+  "p_target": 0.4,
+  "invalidation_px": 0.8728,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "chart.swings.highs 0.895",
+   "chart.bars lower highs",
+   "htf 4h trending ADX 27.7",
+   "exit_plan sl 0.872775"
+  ]
+ }
+}

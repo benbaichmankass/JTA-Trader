@@ -1,0 +1,171 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2023Z-pkg-504afe0bd458410e",
+ "reviewed_at": "2026-12-03T20:36:20Z",
+ "order_package_id": "pkg-504afe0bd458410e",
+ "trade_id": 8972,
+ "leg": "trend_donchian_sol_4h",
+ "accounts": [
+  "velotrade_1",
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "conflicting_exposure",
+  "level": "SOLUSDT#6ed1adae95",
+  "l0_snapshot_at": "2026-12-03T20:18:36.977635+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T20:23:31Z",
+ "state": {
+  "atr_now_over_entry": 1.3482,
+  "bars_held": 2,
+  "giveback_r": 1.9909,
+  "open_r": -0.2775,
+  "peak_provenance": "estimated",
+  "peak_r": 1.7134,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 69.50714286,
+  "tp": 60.39403
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.3482,
+  "bars_since_peak": 1,
+  "giveback_r": 1.9909,
+  "open_r": -0.2775,
+  "peak_r": 1.7134,
+  "r_to_stop": 0.7225,
+  "r_to_target": 2.6943
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_1: SOLUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-47f8c5b139b44cb8, pkg-58b38742cb744308); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; 1 account(s) could not be read",
+  "per_account": {
+   "bybit_1": {
+    "verdict": "could_not_look",
+    "evidence": "bybit_1: SOLUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-47f8c5b139b44cb8, pkg-58b38742cb744308); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "by_design": null,
+    "level_only": false,
+    "close_verdict": "could_not_look"
+   },
+   "velotrade_1": {
+    "verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-5607248d317e status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "by_design": null,
+    "level_only": false,
+    "close_verdict": "match"
+   }
+  },
+  "close_verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 3,
+   "mean_r": null,
+   "sd_r": null,
+   "worst_r": null,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261203T2023Z-pkg-504afe0bd458410e.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.5,
+  "reason": "Judged on its own merits (not to resolve the SOL conflict). Previous review (15:16Z) forecast target 64.06 / invalidation 69.5: price made the 62.27 low (target hit) then bounced to 69.09 (0.14 ATR short of the 69.5 stop) and now about 67.7, i.e. the trade round-tripped from +1.7R to -0.28R (giveback 1.99R of 1.71R peak, peak estimated). The 69.09 rejection bar did not break the stop, 1d ADX 39 is still a downtrend, and the stop is 0.72R (0.8 ATR) away: a breakeven stop would sit 0.3 ATR above the mark and be noise-hit, tightening below the 69.09 high is not available without sitting in the noise, and a close at -0.28R gives up the 1d-trend continuation with TP 60.39 2.7R away. Hold, stop is the invalidation. No priced option (n=3 comparable cells < floor 20; 3 of 4 tighten levels invalid)."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "conflicting_exposure answered: KEEP BOTH. Cross-book SOL hedge (this short vs real-money ml_entry long on bybit_2) reviewed by DESK-OPS 20:09Z as keep-both; no real-money account is two-sided; this row is judged on the short's own merits only",
+  "accounts: package carries velotrade_1 (PROP) as well as bybit_1 (paper). A non-hold action would reach the prop leg through the VM, so any action here would route to the operator, not auto-apply; hold routes none",
+  "giveback trigger: giveback_r 1.9909 >= peak_r 1.7134 - open_r -0.2775; peak_provenance estimated (bar extremes, lower bound); since_entry measured over 2 bars",
+  "judgement: hold n=3 mean null (insufficient_n, floor 20); tighten atr:1.0 invalid_level (stop_level_not_below_price)",
+  "mechanics_unread: velotrade_1 read unknown (1 of 2 accounts could not be read); bybit_1 matched by order id (SOLUSDT netted across 3 packages)",
+  "overlay: atr_now_over_entry 1.35 (below 1.5)",
+  "book: against \u2014 this short vs SOL long x4 (ml_entry real +0.41R, e4 -0.29R, ml_entry_v2 -0.21R); BTC short trend_donchian_1h -0.24R",
+  "book_flag: pkg-58b38742cb744308 \u2014 SOL ml_entry_v2 long, the opposing side on bybit_1 (netted), momentum_flip + structure_break, evidence_conflict so unreviewed here",
+  "packet_defect: priced_options.options all_options_unpriced:insufficient_n 1/1",
+  "packet_defect: mechanics venue_read_unreachable 1/2",
+  "packet_defect: context_v3.live_vs_backtest context_null:live_vs_backtest 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_1 bybit_orders read_state=timed_out"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane, LTR paper wake)",
+ "session": "session_01AFoLuNFw8m6AjGpZpCpQpq",
+ "prompt_sha": null,
+ "skill_sha": "87c7f74fa6f640fd726fabb0260eec471c7fe788",
+ "packet_defects": [
+  {
+   "field": "priced_options.options",
+   "reason": "all_options_unpriced:insufficient_n",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "mechanics",
+   "reason": "venue_read_unreachable",
+   "count": 1,
+   "denominator": 2
+  },
+  {
+   "field": "context_v3.live_vs_backtest",
+   "reason": "context_null:live_vs_backtest",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "05c1dfaf5955edf7f8d8786eb328479eae1cee6bb29faeb9ae12b4f1115324e2",
+ "forecast": {
+  "thesis": "1d downtrend (ADX 39) with a 4h bounce into the 69.09 rejection high; shorts resume toward the 64.06 prior low unless 4h closes above 69.5.",
+  "direction": "with_trade",
+  "target_px": 64.06,
+  "p_target": 0.3,
+  "invalidation_px": 69.5,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "context.previous_review.forecast",
+   "chart.since_entry high 69.09 low 62.27",
+   "htf 1d ADX 39",
+   "exit_plan.sl_now 69.507"
+  ]
+ }
+}

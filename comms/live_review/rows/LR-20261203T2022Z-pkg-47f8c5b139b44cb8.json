@@ -1,0 +1,128 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2022Z-pkg-47f8c5b139b44cb8",
+ "reviewed_at": "2026-12-03T20:36:20Z",
+ "order_package_id": "pkg-47f8c5b139b44cb8",
+ "trade_id": 9053,
+ "leg": "e4_oi_shock_1h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T20:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T20:18:37.160499+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T20:22:15Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 3,
+  "giveback_r": 0.3337,
+  "open_r": -0.3337,
+  "peak_provenance": "estimated",
+  "peak_r": 0.0,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 65.99249999999999,
+  "tp": 73.395
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 0,
+  "giveback_r": 0.3337,
+  "open_r": -0.3337,
+  "peak_r": 0.0,
+  "r_to_stop": 0.6663,
+  "r_to_target": 2.3459
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_1: SOLUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-504afe0bd458410e, pkg-58b38742cb744308); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_1": {
+    "verdict": "match",
+    "evidence": "bybit_1: SOLUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-504afe0bd458410e, pkg-58b38742cb744308); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "by_design": null,
+    "level_only": false,
+    "close_verdict": "match"
+   }
+  },
+  "close_verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.5,
+  "reason": "Long from 68.46 at -0.33R, bar 3. 1h structure: rejected at 69.09, since-entry low 66.18 holds (last close 66.44, mark about 67.6); SL 65.99 sits just under that low and TP 73.40 is 2.3R away. A close here sells the hold of the low for -0.33R when the stop already does that at -1R only if the low breaks; no table, so the bracket decides. SOL is netted on bybit_1 (this long, ml_entry_v2 long, trend_donchian_sol_4h short) so closing one leg changes the net, not the risk picture."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "book: mixed \u2014 SOL long x4 (ml_entry real +0.41R, ml_entry_v2 -0.21R) vs SOL short trend_donchian_sol_4h -0.45R; DESK-OPS reviewed the cross-book SOL hedge at 20:09Z keep-both",
+  "judgement: no priced table (evidence_missing: no Stage-0 evidence record for e4_oi_shock_1h)",
+  "mechanics: SOLUSDT netted across 3 open packages on bybit_1; own qty-scoped legs matched by order id",
+  "packet_defect: priced_options evidence_missing 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 65.99 / TP 73.4, position True, matched by order_id, 2 sibling package(s) on SOLUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane, LTR paper wake)",
+ "session": "session_01AFoLuNFw8m6AjGpZpCpQpq",
+ "prompt_sha": null,
+ "skill_sha": "87c7f74fa6f640fd726fabb0260eec471c7fe788",
+ "packet_defects": [
+  {
+   "field": "priced_options",
+   "reason": "evidence_missing",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "6dd9e1254b0d5de9f505cbf21cf7147e6e6d2ba562975ac1d0ea7c23b38fef4f",
+ "forecast": {
+  "thesis": "SOL held the 66.18 post-entry low on a 1h retest; a bounce reclaims the 69.09 swing high, a close under 66.18 runs to the 65.99 stop.",
+  "direction": "with_trade",
+  "target_px": 69.09,
+  "p_target": 0.35,
+  "invalidation_px": 65.99,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "chart.since_entry low 66.18",
+   "chart.swings.highs 69.09",
+   "exit_plan.sl_now 65.99",
+   "htf 4h transitional ADX 23"
+  ]
+ }
+}

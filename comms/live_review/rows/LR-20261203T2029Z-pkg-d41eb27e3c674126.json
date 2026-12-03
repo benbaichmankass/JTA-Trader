@@ -1,0 +1,147 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2029Z-pkg-d41eb27e3c674126",
+ "reviewed_at": "2026-12-03T20:36:20Z",
+ "order_package_id": "pkg-d41eb27e3c674126",
+ "trade_id": 8851,
+ "leg": "mgc_trend_1h",
+ "accounts": [
+  "ib_paper"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T20:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T20:18:37.018892+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T20:29:04Z",
+ "state": {
+  "atr_now_over_entry": 1.7407,
+  "bars_held": 28,
+  "giveback_r": 0.556,
+  "open_r": 2.1889,
+  "peak_provenance": "estimated",
+  "peak_r": 2.7449,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 3735.2,
+  "tp": 4051.3536
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.7407,
+  "bars_since_peak": 6,
+  "giveback_r": 0.556,
+  "open_r": 2.1889,
+  "peak_r": 2.7449,
+  "r_to_stop": 1.044,
+  "r_to_target": 6.3731
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 3735.2 / tp 4051.3536 agree with every readable account",
+  "per_account": {
+   "ib_paper": {
+    "verdict": "match",
+    "evidence": "ib_paper: no mismatch found; basis: journal trade 8851 status open; ib_orders: SL 3735.2 / TP 4051.4, position True, matched by oca_group; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
+    "by_design": null,
+    "level_only": false,
+    "close_verdict": "match"
+   }
+  },
+  "close_verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 20,
+   "mean_r": 2.9532,
+   "sd_r": 1.6394,
+   "worst_r": 1.1872,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261203T2029Z-pkg-d41eb27e3c674126.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Long from 3686.4, open +2.19R, peak 2.74R, giveback 0.56R, venue stop 3735.2 already banks about +1.14R. Table: hold n=20 mean +2.95R (sd 1.64, worst +1.19R), measured at the floor; tighten and close are unpriced (no candles), so there is no priced alternative. 1h price is consolidating 3762-3803 under the 3803.4 peak (ATR 29.7); a stop that banks more (3762) sits 0.65 ATR under the mark and is noise-hit. Gold's strategy trail (4x ATR) already steps the stop. ib_paper has no apply path, so a bracket move could not be executed anyway."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry: measured 28 bars; peak_r 2.74 estimated (lower bound)",
+  "book: alone \u2014 only gold package; equity/crypto beta book is unrelated to MGC (XLU/GLD/SLV desk longs are the nearest metals exposure)",
+  "overlay: atr_now_over_entry 1.74 >= 1.5 (vol expansion since entry); trail is ATR-scaled so the stop is wider than at entry",
+  "ib_paper has no apply paths (account_bounds apply_paths []); read unknown for any action",
+  "judgement: hold n=20 mean +2.9532 sd 1.6394 worst +1.1872 (floor 20, at floor)",
+  "packet_defect: priced_options.options all_options_unpriced:no_candles 4/4",
+  "packet_defect: priced_options.candles candles_missing 4/4"
+ ],
+ "account_reads": [
+  {
+   "account_id": "ib_paper",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "ib_orders: SL 3735.2 / TP 4051.4, position True, matched by oca_group; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane, LTR paper wake)",
+ "session": "session_01AFoLuNFw8m6AjGpZpCpQpq",
+ "prompt_sha": null,
+ "skill_sha": "87c7f74fa6f640fd726fabb0260eec471c7fe788",
+ "packet_defects": [
+  {
+   "field": "priced_options.options",
+   "reason": "all_options_unpriced:no_candles",
+   "count": 4,
+   "denominator": 4
+  },
+  {
+   "field": "priced_options.candles",
+   "reason": "candles_missing",
+   "count": 4,
+   "denominator": 4
+  }
+ ],
+ "packet_sha": "93e75043c5ee1e178e84c93ff9d0d2a20bd8ec4752a4f4bf6add716333af7f9c",
+ "forecast": {
+  "thesis": "1h consolidation under the 3803 high in a 4h chop; a breakout extends the runner toward 3900 before the 3735 stop.",
+  "direction": "with_trade",
+  "target_px": 3900.0,
+  "p_target": 0.4,
+  "invalidation_px": 3735.2,
+  "horizon_bars": 10,
+  "timeframe": "1h",
+  "evidence": [
+   "table: hold n=20 mean +2.95R worst +1.19R",
+   "chart.since_entry high 3803.4",
+   "regime 1h ADX 41 trending",
+   "exit_plan sl 3735.2"
+  ]
+ }
+}

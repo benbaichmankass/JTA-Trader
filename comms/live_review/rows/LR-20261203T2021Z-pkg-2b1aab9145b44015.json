@@ -1,0 +1,148 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2021Z-pkg-2b1aab9145b44015",
+ "reviewed_at": "2026-12-03T20:36:20Z",
+ "order_package_id": "pkg-2b1aab9145b44015",
+ "trade_id": 8927,
+ "leg": "claude_desk",
+ "accounts": [
+  "alpaca_paper"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T20:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T20:18:37.003344+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T20:21:06Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 435.0,
+  "tp": 500.0
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 435.0 / tp 500.0 agree with every readable account",
+  "per_account": {
+   "alpaca_paper": {
+    "verdict": "match",
+    "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8927 status open; alpaca_orders: SL 435.0 / TP 500.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null,
+    "level_only": false,
+    "close_verdict": "match"
+   }
+  },
+  "close_verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "Previous review (15:16Z) forecast target 479.88 / invalidation 435: neither touched (daily high since 462.27, low 449.55), horizon 5 1d still running, so I carry it forward. Long from 458.72, last close 455.04 (about -0.16R by price, open_r not measured), inside the 445.8 low / 479.9 high daily range; SL 435 under the 445.8 swing low and TP 500 beyond 479.9 already express the view. Nothing in the packet beats the bracket."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry_unmeasured: chart.since_entry null (no post-fill daily bar closed); no excursion claim made",
+  "handoff: desk_handoff read_state could_not_look (opening desk row DMB-20261202T1817Z/T2 not found); chain tail LR-20261203T1504Z-pkg-2b1aab9145b44015 confirm; judged against that",
+  "book: in_line \u2014 long equity/commodity beta (QLD +0.03R, TQQQ +0.02R, SLV -0.13R, GLD/XLU desk, TLT x2 +0.15/-0.03R); GDX short -0.45R",
+  "packet_defect: priced_options could_not_price 1/1",
+  "packet_defect: context_null:live_vs_backtest context_v3.live_vs_backtest 1/1",
+  "packet_defect: context_null:state.open_r state.open_r 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "alpaca_paper",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "alpaca_orders: SL 435.0 / TP 500.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane, LTR paper wake)",
+ "session": "session_01AFoLuNFw8m6AjGpZpCpQpq",
+ "prompt_sha": null,
+ "skill_sha": "87c7f74fa6f640fd726fabb0260eec471c7fe788",
+ "packet_defects": [
+  {
+   "field": "priced_options",
+   "reason": "could_not_price",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "context_v3.live_vs_backtest",
+   "reason": "context_null:live_vs_backtest",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "state.open_r",
+   "reason": "context_null:state.open_r",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "3a1797d3e55ed7b924823778e07e9639386d7e1a78913a3460dd83853f337812",
+ "forecast": {
+  "thesis": "Daily range still intact: holds above the 445.8 swing low and retests the 479.9 swing high before the 500 TP; below 435 the thesis is wrong.",
+  "direction": "with_trade",
+  "target_px": 479.88,
+  "p_target": 0.35,
+  "invalidation_px": 435.0,
+  "horizon_bars": 4,
+  "timeframe": "1d",
+  "evidence": [
+   "context.previous_review.forecast",
+   "chart.swings: low 445.79 high 479.88",
+   "exit_plan: SL 435 / TP 500",
+   "htf 1w trending ADX 29.7"
+  ]
+ },
+ "handoff": {
+  "prior_decision_id": "LR-20261203T1504Z-pkg-2b1aab9145b44015",
+  "verdict": "confirm",
+  "reason": null,
+  "read_state": "could_not_look"
+ }
+}

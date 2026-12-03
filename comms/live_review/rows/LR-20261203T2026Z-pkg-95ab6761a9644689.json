@@ -1,0 +1,185 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2026Z-pkg-95ab6761a9644689",
+ "reviewed_at": "2026-12-03T20:36:20Z",
+ "order_package_id": "pkg-95ab6761a9644689",
+ "trade_id": 9036,
+ "leg": "ml_entry",
+ "accounts": [
+  "alpaca_paper"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T20:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T20:18:36.913200+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T20:26:58Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 4,
+  "giveback_r": 0.3516,
+  "open_r": 0.0314,
+  "peak_provenance": "estimated",
+  "peak_r": 0.383,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 74.90714285714286,
+  "tp": 78.33928571428572
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 3,
+  "giveback_r": 0.3516,
+  "open_r": 0.0314,
+  "peak_r": 0.383,
+  "r_to_stop": 1.0314,
+  "r_to_target": 1.1233
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 74.90714285714286 / tp 78.33928571428572 agree with every readable account",
+  "per_account": {
+   "alpaca_paper": {
+    "verdict": "match",
+    "evidence": "alpaca_paper: no mismatch found; basis: journal trade 9036 status open; alpaca_orders: SL 74.91 / TP 78.34, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null,
+    "level_only": false,
+    "close_verdict": "match"
+   }
+  },
+  "close_verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 89,
+   "mean_r": -0.0812,
+   "sd_r": 1.0892,
+   "worst_r": -1.1065,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 89,
+   "mean_r": -0.2138,
+   "sd_r": 0.3359,
+   "worst_r": -1.5529,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 89,
+   "mean_r": -0.2147,
+   "sd_r": 0.4379,
+   "worst_r": -1.5529,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 89,
+   "mean_r": -0.129,
+   "sd_r": 0.6698,
+   "worst_r": -1.5529,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 89,
+   "mean_r": -0.2484,
+   "sd_r": 0.2361,
+   "worst_r": -1.5529,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 89,
+   "mean_r": -0.2459,
+   "sd_r": 0.2382,
+   "worst_r": -1.5529,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 89,
+   "mean_r": -0.0291,
+   "sd_r": 0.0208,
+   "worst_r": -0.0826,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261203T2026Z-pkg-95ab6761a9644689.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.0521,
+  "worst_case_delta_r": 1.0239,
+  "basis": "ev_positive",
+  "confidence": "measured",
+  "evidence_source": "table",
+  "judgement_confidence": 0.65,
+  "reason": "Tail tie-break (operator 2026-11-14): HOLD mean -0.0812 R (n=89, sd 1.0892, worst -1.1065) vs CLOSE mean -0.0291 R (n=89, sd 0.0208, worst -0.0826): close is not worse on mean and improves the worst case by +1.0239 R (>= 1 R); gap 0.052 R < 1 SE (0.1155). Open +0.03 R, peak 0.38 R, 3 bars since peak; live vs backtest BELOW_BACKTEST (live -20.3R over 105 closed, 1.6th percentile). 4h is chop (ADX 12.8) so there is no trend to hold for; bank flat."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "book: in_line \u2014 long equity beta (TQQQ +0.02R, SLV -0.07R, GLD/XLU desk, TLT x2); no short equity",
+  "triggers answered together: judgement_cadence, structure_break (same package, one row); structure break is a close break of the since-entry low close by >0.1 ATR (the 1h chart shows the last bar closing 76.13, inside the range)",
+  "tighten options all priced worse than hold (atr:1.0 -0.2138, r:0 -0.2484 R; tighten flattered by stop-at-price fills)",
+  "overlay: live_vs_backtest BELOW_BACKTEST (live -20.3R, n=105, percentile 1.6)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "alpaca_paper",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "alpaca_orders: SL 74.91 / TP 78.34, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane, LTR paper wake)",
+ "session": "session_01AFoLuNFw8m6AjGpZpCpQpq",
+ "prompt_sha": null,
+ "skill_sha": "87c7f74fa6f640fd726fabb0260eec471c7fe788",
+ "packet_defects": [],
+ "packet_sha": "77a8519ae53de2be8dc7935b828211f2c4d7bf3cda629aeb35fe67f00b7514f2",
+ "forecast": {
+  "thesis": "Hourly range 75.9-77.1 inside a 4h chop; no follow-through, price keeps rotating around the 76.28 entry.",
+  "direction": "flat",
+  "target_px": 75.5,
+  "p_target": 0.5,
+  "invalidation_px": 77.11,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table: hold n=89 mean -0.0812 worst -1.1065; close n=89 mean -0.0291 worst -0.0826",
+   "chart.since_entry high 77.11 low 75.9",
+   "htf 4h chop ADX 12.77",
+   "live_vs_backtest BELOW_BACKTEST"
+  ]
+ }
+}

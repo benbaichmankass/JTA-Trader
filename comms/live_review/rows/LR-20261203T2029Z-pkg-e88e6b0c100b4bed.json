@@ -1,0 +1,159 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2029Z-pkg-e88e6b0c100b4bed",
+ "reviewed_at": "2026-12-03T20:36:20Z",
+ "order_package_id": "pkg-e88e6b0c100b4bed",
+ "trade_id": 8981,
+ "leg": "trend_donchian_1h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T20:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T20:18:36.715571+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T20:29:36Z",
+ "state": {
+  "atr_now_over_entry": 1.6773,
+  "bars_held": 10,
+  "giveback_r": 0.5683,
+  "open_r": -0.0381,
+  "peak_provenance": "estimated",
+  "peak_r": 0.5302,
+  "regime_cell_entry": "trending/volatile",
+  "regime_cell_now": null,
+  "sl": 55262.95357143,
+  "tp": 47743.4494
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.6773,
+  "bars_since_peak": 7,
+  "giveback_r": 0.5683,
+  "open_r": -0.0381,
+  "peak_r": 0.5302,
+  "r_to_stop": 0.9619,
+  "r_to_target": 1.6251
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 55262.95357143 / tp 47743.4494 agree with every readable account",
+  "per_account": {
+   "bybit_1": {
+    "verdict": "match",
+    "evidence": "bybit_1: no mismatch found; basis: journal trade 8981 status open; bybit_orders: SL 55263.0 / TP 47743.4, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "by_design": null,
+    "level_only": false,
+    "close_verdict": "match"
+   }
+  },
+  "close_verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 31,
+   "mean_r": -0.1717,
+   "sd_r": 1.5955,
+   "worst_r": -1.1681,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 31,
+   "mean_r": -0.2827,
+   "sd_r": 0.1681,
+   "worst_r": -0.8304,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 31,
+   "mean_r": -0.2458,
+   "sd_r": 0.3065,
+   "worst_r": -0.8304,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 31,
+   "mean_r": -0.139,
+   "sd_r": 0.0358,
+   "worst_r": -0.2183,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261203T2029Z-pkg-e88e6b0c100b4bed.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "Short from 52989, open -0.04R, peak 0.53R, giveback 0.57R, bars 10. Previous (15:16Z) forecast target 50815.1 (the post-entry low) was not reached (low 50815.1 touched exactly at the bar low, close 51330) and invalidation 54000 not hit (high 55041 printed earlier but stop 55263 held), so carried forward. Table (n=31): hold mean -0.1717 (sd 1.5955, worst -1.1681) vs close mean -0.139 (worst -0.2183): close better by 0.033 R, SE of the difference 0.287, worst gain +0.95 R < 1 R, so the tail tie-break does NOT fire; every tighten (atr:1.5 -0.2827, atr:2.0 -0.2458) is worse than hold. 1h ADX 45 and 4h trending down with price 0.34 ATR above the 50815 low, so the view is with the trade."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "since_entry: measured 10 bars (high 55041 low 50815.1)",
+  "book: against \u2014 BTC long ml_entry +0.52R (real) vs this BTC short; crypto-beta book mostly long",
+  "overlay: atr_now_over_entry 1.68 >= 1.5 (vol expanded since entry), cell_entry trending/volatile",
+  "tighten bias: stop-at-price fills flatter any tighten; atr:1.0 invalid_level (stop_level_not_below_price)",
+  "judgement: close vs hold within 1 SE (0.033 vs 0.287); worst gain 0.9498 R, just under the 1 R tail tie-break"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 55263.0 / TP 47743.4, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane, LTR paper wake)",
+ "session": "session_01AFoLuNFw8m6AjGpZpCpQpq",
+ "prompt_sha": null,
+ "skill_sha": "87c7f74fa6f640fd726fabb0260eec471c7fe788",
+ "packet_defects": [],
+ "packet_sha": "554da9b835b0f2ff7cffd14e648db07b1ca856bee908f1b247f871fb44446432",
+ "forecast": {
+  "thesis": "1h/4h downtrend; the 52.8k bounce was rejected under 54.0k and shorts retest the 50815 low before the 55263 stop.",
+  "direction": "with_trade",
+  "target_px": 50815.1,
+  "p_target": 0.45,
+  "invalidation_px": 54000.0,
+  "horizon_bars": 8,
+  "timeframe": "1h",
+  "evidence": [
+   "context.previous_review.forecast",
+   "table: hold n=31 mean -0.1717; close n=31 mean -0.139",
+   "chart.since_entry low 50815.1",
+   "htf 4h trending ADX 27.3"
+  ]
+ }
+}

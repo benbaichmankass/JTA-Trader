@@ -1,0 +1,138 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261203T2020Z-pkg-0879a245acca4274",
+ "reviewed_at": "2026-12-03T20:36:20Z",
+ "order_package_id": "pkg-0879a245acca4274",
+ "trade_id": 9043,
+ "leg": "ml_entry_v2",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-03T20:00:00+00:00",
+  "l0_snapshot_at": "2026-12-03T20:18:36.943244+00:00"
+ },
+ "info_cutoff_at": "2026-12-03T20:20:02Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 4,
+  "giveback_r": 0.0251,
+  "open_r": -0.0679,
+  "peak_provenance": "estimated",
+  "peak_r": -0.0428,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1539.5557142857142,
+  "tp": 1751.9385714285713
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 3,
+  "giveback_r": 0.0251,
+  "open_r": -0.0679,
+  "peak_r": -0.0428,
+  "r_to_stop": 0.9321,
+  "r_to_target": 1.7027
+ },
+ "mechanics": {
+  "verdict": "could_not_look",
+  "evidence": "1 account(s) could not be read",
+  "per_account": {
+   "bybit_1": {
+    "verdict": "could_not_look",
+    "evidence": "bybit_1: no mismatch found; basis: journal trade 9043 status open; bybit_1 bybit_orders read_state=timed_out",
+    "by_design": null,
+    "level_only": false,
+    "close_verdict": "could_not_look"
+   }
+  },
+  "close_verdict": "could_not_look"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.5,
+  "reason": "Momentum flip + structure break are real (1h closes 1613.3\u21921597.4\u21921577.8\u21921569.3, net -44 = 1.3 ATR; last close sits on the 1566.3 swing low) but the venue SL 1539.56 is still ~0.9 ATR below, TP 1751.9 intact, and no priced table or venue read exists to justify a close at a loss; HOLD lets the strategy stop express the invalidation. Packet open_r -0.07 does not reconcile with last close 1569 vs entry ref 1610 (-0.58R by that ref), so I do not trade off the open-R number. No post-fill peak claim made."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "mechanics_unread: bybit_1 bybit_orders read_state=timed_out (verdict could_not_look); nothing seen to disagree",
+  "since_entry: measured 3 bars (high 1616.71 low 1563.22) but state.open_r -0.0679 does not reconcile with last_close 1569.31 vs exit_plan.entry 1610.35; open R untrusted",
+  "book: in_line \u2014 long crypto-beta (SOL x4, ADA x2, BTC, ETH ml_entry real +0.61R, XRP ml_entry +0.42R); shorts: SOL trend_donchian -0.45R, BTC trend_donchian -0.24R, XRP e4/scalp -0.5/-0.34R",
+  "judgement: no priced table (evidence_missing: no Stage-0 evidence record for ml_entry_v2); leg has no backtest to compare",
+  "triggers answered together: judgement_cadence, momentum_flip, structure_break (same package, one row)",
+  "book_flag: pkg-58b38742cb744308 \u2014 ml_entry_v2 SOL long, same momentum_flip/structure_break triggers, evidence_conflict so no row in this batch",
+  "packet_defect: priced_options evidence_missing 1/1",
+  "packet_defect: mechanics venue_read_unreachable 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_1 bybit_orders read_state=timed_out"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo lane, LTR paper wake)",
+ "session": "session_01AFoLuNFw8m6AjGpZpCpQpq",
+ "prompt_sha": null,
+ "skill_sha": "87c7f74fa6f640fd726fabb0260eec471c7fe788",
+ "packet_defects": [
+  {
+   "field": "priced_options",
+   "reason": "evidence_missing",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "mechanics",
+   "reason": "venue_read_unreachable",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "e8cddcedffd475a29fd12cb8cdda6336a27e90fac03314d0a72d24867731ec93",
+ "forecast": {
+  "thesis": "1h bounce rolled over; price pinned on the 1566 swing low. A hold above it gives a retest of 1597; a close below it runs to the 1539.6 stop.",
+  "direction": "with_trade",
+  "target_px": 1597.37,
+  "p_target": 0.35,
+  "invalidation_px": 1539.56,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "chart.bars: 3 lower closes",
+   "chart.swings.lows 1566.27",
+   "exit_plan.sl_now 1539.56",
+   "htf 4h transitional"
+  ]
+ }
+}
