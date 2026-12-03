@@ -132,6 +132,76 @@ levers:
       best_delta_r_per_trade: -0.1205
       fold_stability: 0.333
       reading: every tested value is worse than the baseline
+    bb_period:
+      tests:
+      - value: '25'
+        baseline_value: '20'
+        arm: bb_period_hi
+        unit: RQ-20261106-014
+        window: 2021-11-25..2026-11-28
+        n: 55
+        net_r: 21.3624
+        baseline_n: 105
+        baseline_net_r: 19.35
+        delta_net_r: 2.0124
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 6.2125
+        verdict: fail
+        joint_change: false
+      - value: '15'
+        baseline_value: '20'
+        arm: bb_period_lo
+        unit: RQ-20261106-014
+        window: 2021-11-25..2026-11-28
+        n: 217
+        net_r: 2.1315
+        baseline_n: 105
+        baseline_net_r: 19.35
+        delta_net_r: -17.2185
+        folds_ge_baseline: 0/4
+        max_drawdown_r: 17.5626
+        verdict: fail
+        joint_change: false
+      shape: monotone
+      points: 2
+      best_delta_r_per_trade: 0.0192
+      fold_stability: 0.125
+      reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
+    bb_std:
+      tests:
+      - value: '2.5'
+        baseline_value: '2.0'
+        arm: bb_std_hi
+        unit: RQ-20261106-014
+        window: 2021-11-25..2026-11-28
+        n: 42
+        net_r: -0.8533
+        baseline_n: 105
+        baseline_net_r: 19.35
+        delta_net_r: -20.2033
+        folds_ge_baseline: 0/4
+        max_drawdown_r: 11.3132
+        verdict: fail
+        joint_change: false
+      - value: '1.5'
+        baseline_value: '2.0'
+        arm: bb_std_lo
+        unit: RQ-20261106-014
+        window: 2021-11-25..2026-11-28
+        n: 202
+        net_r: 3.526
+        baseline_n: 105
+        baseline_net_r: 19.35
+        delta_net_r: -15.824
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 22.3529
+        verdict: fail
+        joint_change: false
+      shape: monotone
+      points: 2
+      best_delta_r_per_trade: -0.1507
+      fold_stability: 0.125
+      reading: every tested value is worse than the baseline
   exit:
     atr_stop_mult:
       tests:

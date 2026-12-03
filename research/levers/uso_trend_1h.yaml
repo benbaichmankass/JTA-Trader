@@ -155,6 +155,20 @@ levers:
         max_drawdown_r: 10.172
         verdict: pass
         joint_change: false
+      - value: '30'
+        baseline_value: '24'
+        arm: donchian_hi
+        unit: RQ-20261106-035
+        window: 2024-01-17..2026-11-27
+        n: 95
+        net_r: 12.132
+        baseline_n: 110
+        baseline_net_r: 13.4343
+        delta_net_r: -1.3023
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 10.172
+        verdict: pass
+        joint_change: false
       - value: '18'
         baseline_value: '24'
         arm: donchian_lo
@@ -194,6 +208,20 @@ levers:
         baseline_net_r: 14.8143
         delta_net_r: 6.1301
         folds_ge_baseline: 4/4
+        max_drawdown_r: 12.6147
+        verdict: pass
+        joint_change: false
+      - value: '18'
+        baseline_value: '24'
+        arm: donchian_lo
+        unit: RQ-20261106-035
+        window: 2024-01-17..2026-11-27
+        n: 124
+        net_r: 19.7038
+        baseline_n: 110
+        baseline_net_r: 13.4343
+        delta_net_r: 6.2695
+        folds_ge_baseline: 3/4
         max_drawdown_r: 12.6147
         verdict: pass
         joint_change: false
@@ -254,9 +282,9 @@ levers:
         verdict: fail
         joint_change: false
       shape: peaked
-      points: 10
+      points: 12
       best_delta_r_per_trade: 0.0651
-      fold_stability: 0.75
+      fold_stability: 0.729
       reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
   exit:
     atr_stop_mult:

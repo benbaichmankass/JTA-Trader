@@ -169,6 +169,20 @@ levers:
         baseline_value: '20'
         arm: donchian_hi
         unit: RQ-20261106-031
+        window: 2021-11-26..2026-11-28
+        n: 190
+        net_r: 45.4635
+        baseline_n: 203
+        baseline_net_r: 59.6512
+        delta_net_r: -14.1877
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 12.9057
+        verdict: fail
+        joint_change: false
+      - value: '25'
+        baseline_value: '20'
+        arm: donchian_hi
+        unit: RQ-20261106-031
         window: 2021-11-02..2026-11-05
         n: 166
         net_r: 14.0695
@@ -211,6 +225,20 @@ levers:
         baseline_value: '20'
         arm: donchian_lo
         unit: RQ-20261106-031
+        window: 2021-11-26..2026-11-28
+        n: 228
+        net_r: 62.1894
+        baseline_n: 203
+        baseline_net_r: 59.6512
+        delta_net_r: 2.5382
+        folds_ge_baseline: 3/4
+        max_drawdown_r: 11.8676
+        verdict: fail
+        joint_change: false
+      - value: '15'
+        baseline_value: '20'
+        arm: donchian_lo
+        unit: RQ-20261106-031
         window: 2021-11-02..2026-11-05
         n: 190
         net_r: 12.1474
@@ -236,9 +264,9 @@ levers:
         verdict: fail
         joint_change: false
       shape: peaked
-      points: 6
+      points: 8
       best_delta_r_per_trade: 0.0176
-      fold_stability: 0.333
+      fold_stability: 0.375
       reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
     min_confidence:
       tests:
@@ -252,6 +280,20 @@ levers:
         baseline_n: 205
         baseline_net_r: 56.8117
         delta_net_r: -29.4885
+        folds_ge_baseline: 1/4
+        max_drawdown_r: 13.5525
+        verdict: fail
+        joint_change: false
+      - value: '0.75'
+        baseline_value: '0.6'
+        arm: min_confidence_hi
+        unit: RQ-20261106-031
+        window: 2021-11-26..2026-11-28
+        n: 175
+        net_r: 29.1198
+        baseline_n: 203
+        baseline_net_r: 59.6512
+        delta_net_r: -30.5314
         folds_ge_baseline: 1/4
         max_drawdown_r: 13.5525
         verdict: fail
@@ -302,6 +344,20 @@ levers:
         baseline_value: '0.6'
         arm: min_confidence_lo
         unit: RQ-20261106-031
+        window: 2021-11-26..2026-11-28
+        n: 245
+        net_r: 66.2779
+        baseline_n: 203
+        baseline_net_r: 59.6512
+        delta_net_r: 6.6267
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 16.3374
+        verdict: fail
+        joint_change: false
+      - value: '0.45'
+        baseline_value: '0.6'
+        arm: min_confidence_lo
+        unit: RQ-20261106-031
         window: 2021-11-02..2026-11-05
         n: 199
         net_r: 9.7684
@@ -327,8 +383,8 @@ levers:
         verdict: fail
         joint_change: false
       shape: peaked
-      points: 6
-      best_delta_r_per_trade: 0.0325
+      points: 8
+      best_delta_r_per_trade: 0.0326
       fold_stability: 0.375
       reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
   exit:

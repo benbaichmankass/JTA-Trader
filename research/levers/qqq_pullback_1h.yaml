@@ -7,62 +7,75 @@ books:
 - alpaca_paper
 baseline:
   record: comms/strategy_evidence/qqq_pullback_1h.json
-  net_r: 5.4886
-  n: 73
+  net_r: 7.2188
+  n: 51
   fidelity: faithful
   rule_verdict: pass
 attribution:
   read_state: measured
-  n: 73
-  net_r: 5.489
-  gross_r: 8.668
-  cost_r: 3.179
-  cost_share_of_gross: 0.367
+  n: 51
+  net_r: 7.219
+  gross_r: 9.692
+  cost_r: 2.473
+  cost_share_of_gross: 0.255
   verdict_hint: gross edge survives cost
   entry_quality:
-    mean_mfe_r: 1.708
-    share_mfe_ge_1r: 0.521
-    n_with_mfe: 73
+    mean_mfe_r: 1.654
+    share_mfe_ge_1r: 0.431
+    n_with_mfe: 51
   exit_capture:
-    median_net_over_mfe_winners: 0.441
-    n_winners: 23
-    losers_that_reached_1r_mfe: 15
+    median_net_over_mfe_winners: 0.476
+    n_winners: 16
+    losers_that_reached_1r_mfe: 6
   by_year:
     '2025':
-      n: 22
-      net_r: 1.256
-      gross_r: 2.339
+      n: 14
+      net_r: 5.224
+      gross_r: 6.038
     '2026':
-      n: 51
-      net_r: 4.232
-      gross_r: 6.33
+      n: 37
+      net_r: 1.995
+      gross_r: 3.654
   by_direction:
     long:
-      n: 40
-      net_r: 11.852
-      gross_r: 13.84
-    short:
-      n: 33
-      net_r: -6.363
-      gross_r: -5.172
+      n: 51
+      net_r: 7.219
+      gross_r: 9.692
   by_exit_reason:
     stop:
-      n: 35
-      net_r: -36.465
-      gross_r: -35.0
+      n: 29
+      net_r: -30.306
+      gross_r: -29.0
     take_profit:
       n: 2
       net_r: 16.401
       gross_r: 16.489
+    timeout:
+      n: 1
+      net_r: 1.26
+      gross_r: 1.29
     trail_stop:
-      n: 36
-      net_r: 25.552
-      gross_r: 27.18
+      n: 19
+      net_r: 19.863
+      gross_r: 20.913
   by_adx_at_entry:
-    unknown:
-      n: 73
-      net_r: 5.489
-      gross_r: 8.668
+    20-30:
+      n: 23
+      net_r: -4.039
+      gross_r: -2.819
+    30-40:
+      n: 3
+      net_r: 4.941
+      gross_r: 5.077
+    <20:
+      n: 22
+      net_r: -3.307
+      gross_r: -2.344
+    '>=40':
+      n: 3
+      net_r: 9.624
+      gross_r: 9.777
+  adx_source: 'computed: ADX-14 on qqq_pullback_1h__data.csv, last closed bar before entry'
 manifest:
   entry: tested
   exit: tested
@@ -161,10 +174,38 @@ levers:
         max_drawdown_r: 12.4753
         verdict: pass
         joint_change: false
+      - value: long
+        baseline_value: 'off'
+        arm: SL
+        unit: RQ-20261125-0838-05
+        window: 2017-03-15..2018-12-31
+        n: 35
+        net_r: 12.1291
+        baseline_n: 63
+        baseline_net_r: -6.3704
+        delta_net_r: 18.4995
+        folds_ge_baseline: 5/6
+        max_drawdown_r: 4.5527
+        verdict: pass
+        joint_change: false
+      - value: long
+        baseline_value: 'off'
+        arm: SL
+        unit: RQ-20261125-0838-05
+        window: 2017-03-15..2018-12-31
+        n: 35
+        net_r: 12.1291
+        baseline_n: 63
+        baseline_net_r: -6.3704
+        delta_net_r: 18.4995
+        folds_ge_baseline: 5/6
+        max_drawdown_r: 4.5527
+        verdict: pass
+        joint_change: false
       shape: noisy
-      points: 6
-      best_delta_r_per_trade: 0.0762
-      fold_stability: 0.611
+      points: 8
+      best_delta_r_per_trade: 0.2936
+      fold_stability: 0.667
       reading: 'smooth, fold-stable gain: potential -- confirm on a holdout'
   entry:
     trend_lookback:

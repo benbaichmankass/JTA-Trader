@@ -130,6 +130,7 @@ E35_FLOOR = 39
 # first, operator 2026-09-27): the grader stretches the re-ask to RECHECK_DAYS via its own
 # grading block, which dispatch_queue.due() honours. The unit's registered fields never move.
 INFEASIBLE_FRACTION = 3
+STAMP_LAG_H = 2.0   # see the stamp-lag note in grade_unit
 RECHECK_DAYS = 90
 MECHANICAL = ("pass", "fail", "no_action_warranted")
 _RECURRING = ("daily", "weekly", "monthly")
@@ -992,6 +993,11 @@ def grade_unit_full(root: Path, unit_id: str, text: str,
     # re-dispatch -- re-reading run 1's own rows would "confirm" the FAIL with
     # itself (review fix 2026-09-29).
     since = _parse_ts(unit.get("last_dispatched_at")) if (unit.get("cadence") in _RECURRING or confirmatory) else None
+    # STAMP LAG (RESEARCH-OPS-20261203-1447): the dispatch stamp commits AFTER the run that earns it (the 2026-11-26 weekly
+    # template batch: result generated_at 14:36Z, stamp 15:01Z), so an exact `since` dropped the very row the stamp was for and
+    # 21 recurring units sat UNGRADED for a week. A recurring (non-confirmatory) read with no row in the exact window retries from STAMP_LAG_H before the stamp;
+    # the slack is a FALLBACK only (used when the exact window holds no row), so a unit that already reads rows is unchanged.
+    # A confirmatory pass keeps the exact stamp.
     # RESEARCH-FLOW re-arm (dispatch_queue: `rearmed_at` says every row landed BEFORE it came from a defect that has
     # since been fixed). Those rows are not evidence for this unit any more, so they are never graded: the window
     # starts no earlier than the re-arm. Seen 2026-11-15 on RQ-20261112-8d20-02 (re-armed 02:30Z by #26225): the grader
@@ -1005,6 +1011,8 @@ def grade_unit_full(root: Path, unit_id: str, text: str,
         g = grade_e35(e35_rows(root, unit_id))
     else:
         rows = e5_rows(root, unit_id, since)
+        if not rows and since is not None and not confirmatory:
+            rows = e5_rows(root, unit_id, since - timedelta(hours=STAMP_LAG_H))
         if confirmatory and isinstance(prior.get("evidence"), list):
             # The first pass's evidence files were READ by it: a confirmatory pass that
             # re-reads them "confirms" the FAIL with itself. `since` alone did not stop

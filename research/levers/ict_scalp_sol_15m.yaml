@@ -4,7 +4,8 @@ subject: ict_scalp_sol_15m
 kind: strategy_leg
 status: testing
 books:
-- bybit_1
+- bybit_2
+- bybit_portfolio
 baseline:
   record: comms/strategy_evidence/ict_scalp_sol_15m.json
   net_r: -12.496
@@ -305,6 +306,70 @@ levers:
       best_delta_r_per_trade: 0.0059
       fold_stability: 0.5
       reading: no response at the tested values
+  other:
+    cfg_set:
+      tests:
+      - value: displacement_atr_mult=1.625
+        baseline_value: 'off'
+        arm: displacement_atr_mult_hi
+        unit: RQ-20261105-032
+        window: 2021-11-25..2026-11-27
+        n: 176
+        net_r: -14.3351
+        baseline_n: 367
+        baseline_net_r: -21.5975
+        delta_net_r: 7.2624
+        folds_ge_baseline: 2/4
+        max_drawdown_r: 16.8917
+        verdict: fail
+        joint_change: false
+      - value: displacement_atr_mult=0.975
+        baseline_value: 'off'
+        arm: displacement_atr_mult_lo
+        unit: RQ-20261105-032
+        window: 2021-11-25..2026-11-27
+        n: 695
+        net_r: -19.0048
+        baseline_n: 367
+        baseline_net_r: -21.5975
+        delta_net_r: 2.5927
+        folds_ge_baseline: 3/4
+        max_drawdown_r: 31.9923
+        verdict: fail
+        joint_change: false
+      - value: min_displacement_body_to_range=0.6875
+        baseline_value: 'off'
+        arm: min_displacement_body_to_range_hi
+        unit: RQ-20261105-032
+        window: 2021-11-25..2026-11-27
+        n: 323
+        net_r: -37.5812
+        baseline_n: 367
+        baseline_net_r: -21.5975
+        delta_net_r: -15.9837
+        folds_ge_baseline: 0/4
+        max_drawdown_r: 41.7344
+        verdict: fail
+        joint_change: false
+      - value: min_displacement_body_to_range=0.4125
+        baseline_value: 'off'
+        arm: min_displacement_body_to_range_lo
+        unit: RQ-20261105-032
+        window: 2021-11-25..2026-11-27
+        n: 377
+        net_r: -24.8505
+        baseline_n: 367
+        baseline_net_r: -21.5975
+        delta_net_r: -3.253
+        folds_ge_baseline: 0/4
+        max_drawdown_r: 29.429
+        verdict: fail
+        joint_change: false
+      shape: noisy
+      points: 4
+      best_delta_r_per_trade: 0.0198
+      fold_stability: 0.312
+      reading: 'one-point or fold-unstable gain: overfit until a holdout says otherwise'
   session:
     skip_hours:
       tests:
