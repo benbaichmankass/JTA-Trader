@@ -60,7 +60,9 @@ def build_bybit_client(
     ``/v5/asset/coin/query-info`` endpoint, which is exactly where the nightly
     run raised before any fills request was ever issued.
     """
-    import ccxt  # noqa: PLC0415  (heavy; keep --help snappy)
+    from src.utils.ccxt_import import import_ccxt  # noqa: PLC0415
+
+    ccxt = import_ccxt()  # heavy; keep --help snappy; no versioneer git scan (see src/utils/ccxt_import.py)
 
     exchange = ccxt.bybit({
         "apiKey": api_key,
