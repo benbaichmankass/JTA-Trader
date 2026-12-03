@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# wiring: manual-only - run by the manager/DESK-OPS to read the ml_entry desk-review shadow pilot once enough shadow rows exist (row ML-ENTRY-DESK-REVIEW-GRADE); a scheduled run is added when the pilot has accrued rows
 """Grader for the ml_entry desk-review SHADOW pilot (row ML-ENTRY-DESK-REVIEW-GRADE).
 
 Joins each shadow row (``comms/desk/ml_entry_shadow/<date>.jsonl`` on branch ``records``: review_id, packet_sha, verdict allow|veto,
@@ -224,7 +225,8 @@ def price_after_from_api(packet: Dict[str, Any]) -> Optional[float]:
     try:
         with urllib.request.urlopen(f"https://ict-bot.duckdns.org/api/bot/candles?symbol={pkg['symbol']}&interval=5m&limit=1000", timeout=30) as r:
             bars = (json.loads(r.read()) or {}).get("candles") or []
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError) as exc:  # network / HTTP / bad JSON: the price stays unread and the package is excluded, named
+        print(f"could_not_look: 5m candles for {pkg.get('symbol')}: {type(exc).__name__}: {str(exc)[:100]}", file=sys.stderr)
         return None
     target = (c0 + timedelta(minutes=DELAY_MIN)).timestamp()
     for b in sorted(bars, key=lambda b: int(b["time"])):
