@@ -32,6 +32,20 @@ set -uo pipefail
 REPO_ROOT="${REPO_ROOT:-/home/ubuntu/ict-trading-bot}"
 cd "$REPO_ROOT" 2>/dev/null || exit 0
 
+# VM-OVERLAY-RESET-WINDOW (2026-12-03): NO CHECKOUT WHERE AN OVERLAY EXISTS. This unit is installed on the TRADER VM too,
+# not only the trainer. There, `git checkout --force` rewrites every overlaid (locally modified) config file with main's
+# un-overlaid copy, and the re-apply that followed came seconds later. MEASURED 2026-12-03: the trader hot-reloaded
+# config/accounts.yaml at 18:45:27Z with main's roster (tlt_pullback_1h back on alpaca_live / alpaca_portfolio, real
+# money, after the 17:44Z overlay demotion) and the overlay landed back at 18:45:32Z. No ict-git-sync tick ran then: its
+# 18:42:12-18:44:28Z tick logged 'reset window check ... window 0'. On that VM ict-git-sync (deploy_pull_restart.sh)
+# already keeps the tree on origin/main every ~5 min, with the overlaid paths protected from its reset. So this script
+# does no git work there (not even the fetch, which would hold the shared lock) and leaves the tree to ict-git-sync. The trainer VM has no overlay and keeps its checkout.
+OVERLAY_DIR="${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}"
+if [ -d "${OVERLAY_DIR}/config" ]; then
+    echo "trainer-git-sync: VM config overlay present (${OVERLAY_DIR}/config): ict-git-sync owns this work tree; no fetch, no checkout"
+    exit 0
+fi
+
 # One shared lock with deploy_pull_restart.sh around the git mutations (MEASURED 2026-11-16 21:53:11Z: the two writers
 # collided on .git/index.lock). Bounded wait; on timeout exit 0 so the next tick retries. No flock / unwritable lock
 # file => run as before.
@@ -43,23 +57,5 @@ fi
 
 git fetch --quiet origin main 2>/dev/null || exit 0
 
-# VM-OVERLAY-FIELD-LEVEL: this checkout rewrites every overlaid config file with main's un-overlaid copy and, unlike
-# deploy_pull_restart.sh, used to leave it that way until the next git-sync tick (MEASURED 2026-12-02: git-sync waited for
-# this lock 08:01:17-08:01:34Z; the 08:01:44Z MES wrong-symbol packages read strategies.yaml in that window). So re-apply the
-# overlay right after, prepared first so it is one atomic rename. Only where an overlay exists (the trader VM); best effort.
-OVERLAY_DIR="${VM_CONFIG_OVERLAY_DIR:-/home/ubuntu/ict-runtime-config/overlay}"
-OVERLAY_PREP_FILE="${OVERLAY_DIR}/../config-overlay-prepared.json"
-OVERLAY_LIVE=0
-if [ -d "${OVERLAY_DIR}/config" ] && [ -f "${REPO_ROOT}/src/config/config_overlay.py" ]; then
-    OVERLAY_LIVE=1
-    rm -f "${OVERLAY_PREP_FILE}" 2>/dev/null
-    /usr/bin/python3 -m src.config.config_overlay prepare --overlay-dir "${OVERLAY_DIR}" --repo-dir "${REPO_ROOT}" \
-        --ref origin/main --out "${OVERLAY_PREP_FILE}" >/dev/null 2>&1 || true
-fi
 git checkout --quiet --force -B main origin/main 2>/dev/null || exit 0
-if [ "${OVERLAY_LIVE}" = "1" ] && [ -f "${REPO_ROOT}/src/config/config_overlay.py" ]; then
-    /usr/bin/python3 -m src.config.config_overlay apply --overlay-dir "${OVERLAY_DIR}" --repo-dir "${REPO_ROOT}" \
-        --prepared "${OVERLAY_PREP_FILE}" >/dev/null 2>&1 || echo "trainer-git-sync: overlay re-apply failed; git-sync re-applies next tick"
-fi
-
 exit 0
