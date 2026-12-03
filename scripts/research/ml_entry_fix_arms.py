@@ -123,7 +123,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import ml_decision_entry as M  # noqa: E402
 
-ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "side_tau_1p5", "side_tau_2", "combo_w49", "combo_w49_btc", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair", "resid_pair_q95"]
+ARMS = ["h8_retrain", "clf_target", "meta_rule_linear", "meta_rule_gbdt", "meta_rule_linear_base", "meta_rule_gbdt_holdout", "xs_rank_ridge", "xs_rank_gbdt", "long_mute", "long_trend_gate", "side_tau_1p5", "side_tau_2", "combo_w49", "combo_w49_btc", "base_regime_cells", "bar_split", "regime_heads", "book_feats", "sl_wide", "ev_calib", "ev_cap3", "sl_wide_retrain", "ev_calib_recent", "sl_xwide_retrain", "sl_xwide_h48_retrain", "rsw_xwide_h48", "volsl_retrain", "rsz_xwide", "lim_xwide", "lim_paired", "lim_fallback", "lim_choose", "fund_feats", "oi_feats", "abstain_state", "mlp_rank", "resid_pair", "resid_pair_q95"]
 CALIB_BLOCKS = 4                      # time blocks of the training window for the cross-fitted calibration map
 EV_TAU = 0.0                          # ev_calib / ev_cap3 trade iff the CALIBRATED expected net R (full cost stack) > 0
 CAP_K = 3
@@ -167,6 +167,34 @@ W2_RULE = {"id": "RULE-RQ20261202-W2-COMBO-W49", "min_n": 3000, "min_delta_r": 0
 #: Same bar as W2 but t >= 2.24 (Sidak k = 2 gate variants against the same base), thresholds fixed before the run.
 W2B_RULE = {"id": "RULE-RQ20261203-W2B-COMBO-BTC", "min_n": 3000, "min_delta_r": 0.03, "min_t": 2.24, "min_folds_better": 6, "min_years_same_sign": 3,
             "fail_delta_r": 0.0068, "fail_k_se": 2.0}
+
+
+#: REGIME-CELL DEV READ (registered 2026-12-03 BEFORE ANY RUN, ML-PRIMARY; manager 12-03a: set the bar against what is material on dev, not the
+#: live -0.70 gap). The REGISTERED BASE book (no arm) on the 8 dev folds, split by the BTC slow-regime cell at the decision bar: bear =
+#: btc_ret720 < 0 AND btc_dist_sma1200 < 0. Question: is the long net R in bear hours materially lower than in non-bear hours, i.e. is the
+#: deficit a slow-regime effect a slow-regime feature could recover? Materiality: the best dev arms lifted LONGS by +0.03..+0.05 R (d5c1-01 /
+#: e2b1-01 gate/rsw), so a gap of +0.05 R is the size that justifies BUILDING a slow-regime arm; a gap below +0.02 R cannot.
+#: PASS iff n_long_bear >= 3000 AND n_long_nonbear >= 3000 AND mean_long_bear < 0 AND gap = mean_nonbear - mean_bear >= +0.05 AND
+#:   gap / se_gap >= 1.645 (ONE-sided: the direction is the registered prediction; at cell se ~0.04-0.05 a two-sided 2.0 would need a gap >= ~0.12, far above the materiality floor) AND gap > 0 in >= 6 of 8 folds AND gap > 0 in >= 3 of 4 years. se_gap = hypot(se_bear, se_nonbear) (week-clustered cells).
+#: FAIL iff both floors met AND (gap + 2 se_gap < +0.02 OR mean_long_bear >= 0). INDETERMINATE otherwise. Shorts and all-side cells are reported, not graded.
+REGIME_DEV_RULE = {"id": "RULE-RQ20261203-DEV-REGIME-CELLS-V1", "min_cell_n": 3000, "pass_gap_r": 0.05, "pass_t": 1.645, "min_folds_pos": 6,
+                   "min_years_pos": 3, "fail_gap_r": 0.02, "fail_k_se": 2.0}
+
+
+def regime_dev_verdict(bear: dict, nonbear: dict, folds_pos: int, years_pos: int, rule: dict = REGIME_DEV_RULE) -> tuple[str, str, dict]:
+    """``bear`` / ``nonbear``: {"n", "mean", "se_wk"} of the base book's LONGS in each cell, pooled over the dev folds."""
+    if min(bear.get("n", 0), nonbear.get("n", 0)) < rule["min_cell_n"] or bear.get("se_wk") is None or nonbear.get("se_wk") is None:
+        return "indeterminate", f"a long cell has n < {rule['min_cell_n']} (bear {bear.get('n')}, nonbear {nonbear.get('n')})", {}
+    gap = nonbear["mean"] - bear["mean"]
+    se_gap = float(np.hypot(bear["se_wk"], nonbear["se_wk"]))
+    t = gap / se_gap if se_gap > 0 else None
+    st = {"gap": gap, "se_gap": se_gap, "t": t, "folds_gap_positive": folds_pos, "years_gap_positive": years_pos}
+    if (bear["mean"] < 0 and gap >= rule["pass_gap_r"] and t is not None and t >= rule["pass_t"]
+            and folds_pos >= rule["min_folds_pos"] and years_pos >= rule["min_years_pos"]):
+        return "pass", f"bear long {bear['mean']:+.4f} vs non-bear {nonbear['mean']:+.4f}; gap {gap:+.4f} t {t:.2f}; folds {folds_pos}; years {years_pos}", st
+    if gap + rule["fail_k_se"] * se_gap < rule["fail_gap_r"] or bear["mean"] >= 0:
+        return "fail", f"gap {gap:+.4f} se {se_gap:.4f}; bear long mean {bear['mean']:+.4f}", st
+    return "indeterminate", f"gap {gap:+.4f} t {t if t is None else round(t, 2)}; folds {folds_pos}; years {years_pos}", st
 
 
 def w_verdict(diffs: dict, folds_better: int, years_same: int, rule: dict = W_RULE) -> tuple[str, str]:
@@ -1249,6 +1277,10 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
                 tk["arm"] = M.policy_bar_topk(test, cl, cs, EV_TAU, CAP_K)
                 tk["control"] = pd.concat([M.policy_bar_topk(test, cl, cs, EV_TAU, CAP_K, rng=rng) for _ in range(DRAWS)], ignore_index=True)
                 tk["calib_uncapped"] = seq.run(cl, cs, tau=EV_TAU)
+        elif arm == "base_regime_cells":
+            tk["arm"] = tk["base"]
+            tk["control"] = tk["base"]
+            info["fold_index"] = fi
         elif arm == "bar_split":
             base = tk["base"]
             w = split_weights(base)
@@ -1265,6 +1297,35 @@ def run_arm(tab: pd.DataFrame, arm: str, alt: pd.DataFrame | None = None, n_jobs
     cat = {k: pd.concat(v, ignore_index=True) for k, v in pooled.items()}
     res = {"arm": arm, "folds": folds, "pooled": {k: M.split_by_side(v) | {"bar_risk": M.bar_risk(v)} for k, v in cat.items()},
            "_series": weekly_series(cat)}
+    if arm == "base_regime_cells":
+        st = dev.drop_duplicates("ts").set_index("ts")[["btc_ret720", "btc_dist_sma1200"]]
+        b = cat["base"].copy()
+        sx = st.reindex(pd.to_datetime(b.ts, utc=True))
+        ok = sx.btc_ret720.notna().to_numpy() & sx.btc_dist_sma1200.notna().to_numpy()
+        b = b.assign(cell=np.where((sx.btc_ret720.to_numpy() < 0) & (sx.btc_dist_sma1200.to_numpy() < 0), "bear", "nonbear"),
+                     wk=pd.to_datetime(b.ts, utc=True).dt.strftime("%G-W%V"), yr=pd.to_datetime(b.ts, utc=True).dt.year)[ok]
+        fold_of = pd.Series(np.searchsorted(np.array([x.value for x in bounds[1:]]), pd.to_datetime(b.ts, utc=True).astype("int64").to_numpy(), side="right"), index=b.index)
+        b = b.assign(fold=fold_of)
+
+        def cell(df):
+            r = df.net_r.to_numpy()
+            return {"n": int(len(r)), "mean": float(r.mean()) if len(r) else None, "se_wk": M._wk_se(r, df.wk.to_numpy())}
+        cells = {sd: {c: cell(b[(b.side == sd) & (b.cell == c)]) for c in ("bear", "nonbear")} for sd in ("long", "short")}
+
+        def gap_pos(col):
+            out = {}
+            for k, g in b[b.side == "long"].groupby(col):
+                lo, hi = g[g.cell == "bear"], g[g.cell == "nonbear"]
+                if len(lo) >= 30 and len(hi) >= 30:
+                    out[str(k)] = float(hi.net_r.mean() - lo.net_r.mean())
+            return out
+        fgap, ygap = gap_pos("fold"), gap_pos("yr")
+        v, why, gstats = regime_dev_verdict(cells["long"]["bear"], cells["long"]["nonbear"], sum(1 for x in fgap.values() if x > 0),
+                                            sum(1 for x in ygap.values() if x > 0))
+        res |= {"cells": cells, "gap_stats": gstats, "fold_gap": fgap, "year_gap": ygap, "rows_without_regime_state": int((~ok).sum()),
+                "verdict": v, "why": why, "n": int((b.side == "long").sum()), "rule": REGIME_DEV_RULE, "control_gates": False,
+                "diffs": {}, "folds_better": sum(1 for x in fgap.values() if x > 0), "n_folds": len(folds), "years_positive": sum(1 for x in ygap.values() if x > 0)}
+        return res
     if arm in ("bar_split", "rsz_xwide"):
         base = cat["base"] if arm == "bar_split" else cat["fixed"]
         w = np.concatenate([e[1] for e in extra])
@@ -1352,7 +1413,7 @@ def build(cache: Path, arm: str) -> tuple[pd.DataFrame, pd.DataFrame | None]:
         lim = lim_labels(cache, syms, tab, fallback=arm == "lim_fallback")
         ok = (fixed["net_long"].notna() & fixed["net_short"].notna() & lim["net_long"].notna() & lim["net_short"].notna()).to_numpy()
         return tab[ok], (fixed[ok], lim[ok])
-    if arm in ("rsw_xwide_h48",) + COMBO_ARMS:
+    if arm in ("rsw_xwide_h48", "base_regime_cells") + COMBO_ARMS:
         tab = pd.concat([tab.reset_index(drop=True), M.regime_columns(cache, syms, tab)[M.REGIME_FEATURES]], axis=1)
         tab = tab.dropna(subset=RSW_STATE).reset_index(drop=True)
     if arm in RESID_ARMS:

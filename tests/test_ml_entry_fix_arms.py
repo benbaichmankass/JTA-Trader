@@ -339,3 +339,43 @@ def test_w_verdict_w2_rule_thresholds():
     assert A.w_verdict(d(5000, 0.025, 2.5, 0.01), 8, 4, A.W2_RULE)[0] == "indeterminate"      # delta below +0.03
     assert A.w_verdict(d(5000, 0.035, 1.9, 0.018), 8, 4, A.W2_RULE)[0] == "indeterminate"     # t below 2.0
     assert A.w_verdict(d(5000, -0.02, -2.0, 0.005), 2, 1, A.W2_RULE)[0] == "fail"
+
+
+def test_base_regime_cells_rule_constants_and_verdict():
+    import numpy as np  # noqa: F401
+    import pandas as pd  # noqa: F401
+    """Regime-cell DEV read (registered 2026-12-03 before any run): bar set against what is material on dev (+0.05 R), not the live gap."""
+    import ml_entry_fix_arms as A
+    r = A.REGIME_DEV_RULE
+    assert r["id"] == "RULE-RQ20261203-DEV-REGIME-CELLS-V1" and r["min_cell_n"] == 3000 and r["pass_gap_r"] == 0.05 and r["fail_gap_r"] == 0.02
+    C = lambda n, m, se: {"n": n, "mean": m, "se_wk": se}   # noqa: E731
+    assert A.regime_dev_verdict(C(5000, -0.08, 0.02), C(6000, 0.0, 0.02), 7, 4)[0] == "pass"
+    assert A.regime_dev_verdict(C(5000, -0.08, 0.02), C(6000, 0.0, 0.02), 5, 4)[0] == "indeterminate"      # folds
+    assert A.regime_dev_verdict(C(5000, -0.08, 0.02), C(6000, 0.0, 0.02), 7, 2)[0] == "indeterminate"      # years
+    assert A.regime_dev_verdict(C(5000, -0.001, 0.002), C(6000, 0.0, 0.002), 4, 2)[0] == "fail"       # gap 0.001 + 2*0.0028 < 0.02: cannot be material
+    assert A.regime_dev_verdict(C(5000, 0.01, 0.02), C(6000, 0.2, 0.02), 8, 4)[0] == "fail"                # bear long >= 0
+    assert A.regime_dev_verdict(C(2999, -0.2, 0.02), C(6000, 0.2, 0.02), 8, 4)[0] == "indeterminate"      # n floor
+
+
+def test_base_regime_cells_end_to_end_on_a_synthetic_dev_table(monkeypatch):
+    import numpy as np
+    import pandas as pd
+    import ml_entry_fix_arms as A
+    n = 600
+    ts = pd.date_range("2024-01-01", periods=n, freq="1h", tz="UTC")
+    bear = (np.arange(n) % 2 == 0)
+    tab = pd.DataFrame({"symbol": "AAAUSDT", "ts": ts, "i": np.arange(n),
+                        "btc_ret720": np.where(bear, -1.0, 1.0), "btc_dist_sma1200": np.where(bear, -1.0, 1.0),
+                        "bars_long": 0, "bars_short": 0, "net_long": np.where(bear, -0.5, 0.5), "net_short": 0.1,
+                        "gross_long": np.where(bear, -0.4, 0.6), "gross_short": 0.2, "cost_long": 0.1, "cost_short": 0.1,
+                        "reason_long": 0, "reason_short": 0})
+    monkeypatch.setattr(A.M, "DEV_FOLDS", ["2024-01-01", "2024-01-13"])
+    monkeypatch.setattr(A.M, "HOLDOUT_START", "2024-01-26")
+    monkeypatch.setattr(A.M, "HORIZON_H", 1)
+    monkeypatch.setattr(A.M, "purge_train", lambda dev, a: dev[dev.ts < a])
+    monkeypatch.setattr(A.M, "fit_predict", lambda train, test, feats, nj: (np.full(len(test), 0.5), np.full(len(test), 0.3)))
+    res = A.run_arm(tab, "base_regime_cells")
+    assert res["arm"] == "base_regime_cells" and "verdict" in res and res["rows_without_regime_state"] == 0
+    lc = res["cells"]["long"]
+    assert lc["bear"]["n"] > 0 and lc["nonbear"]["n"] > 0 and lc["nonbear"]["mean"] > lc["bear"]["mean"]
+    assert res["rule"]["id"] == "RULE-RQ20261203-DEV-REGIME-CELLS-V1"
