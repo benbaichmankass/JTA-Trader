@@ -1,5 +1,5 @@
 id: RQ-20261202-d6b1-01
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -142,18 +142,6 @@ amendments:
   - 'WHAT IT DOES NOT TEST: the served artifact itself (a refit of its recipe is graded), nor the live structure SL (5e04 arm F). A PASS supports keeping the extend-only policy
     live (it already is, operator 2026-11-01 "Extend-only, now"); a FAIL is routed to ML-ENTRY-TP-REVISION as an evidence record against the live extend-only TP, Tier-3, the
     manager''s.'
-grading:
-  attested: RULE-RQ20261101-383f-02-ML-ENTRY-TP-EXTEND-ONLY
-  auto: true
-  decision_rule_id: RULE-RQ20261101-383f-02-ML-ENTRY-TP-EXTEND-ONLY
-  evidence:
-  - research/results/RQ-20261101-383f-02/43724363250.jsonl
-  graded_at: '2026-11-15'
-  grader: scripts/research/queue_grade.py
-  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template confirmatory re-run)'
-  reason: 1 row(s), all measured, all fail
-  rows: 1
-  verdict: fail
 population: 'Frozen ENTRY-v1 served trades 2025-10-01..2026-09-30 over the 60-perp universe: fixed 2-ATR SL vs SL-only structure stop pivot=5, both with the extend-only TP
   policy.'
 levers:
@@ -163,3 +151,17 @@ levers:
   - SL-only structure stop pivot=5
   hypothesised_effect: the tighten-only structure stop cuts the SL-exit losses (18 of 36 live closes) without giving up winners
 last_dispatched_at: '2026-12-02T22:13:03+00:00'
+grading:
+  attested: RULE-RQ20261202-U4-STRUCTURE-SL
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261202-U4-STRUCTURE-SL
+  evidence:
+  - research/results/RQ-20261202-d6b1-01/46966814854.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 2 row(s), all measured, all indeterminate
+  rows: 2
+  verdict: indeterminate

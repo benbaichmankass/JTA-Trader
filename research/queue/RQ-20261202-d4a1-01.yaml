@@ -18,19 +18,6 @@ decision_rule:
 evidence_class:
   holdout: none
   claim: edge
-grading:
-  attested: RULE-RQ-20261128-d3e1-01
-  auto: true
-  awaiting: more_data
-  decision_rule_id: RULE-RQ-20261128-d3e1-01
-  evidence:
-  - research/results/RQ-20261128-d3e1-01/46139511947.jsonl
-  graded_at: '2026-11-28'
-  grader: scripts/research/queue_grade.py
-  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and NOT a kill'
-  reason: 2 row(s), all measured, all indeterminate
-  rows: 2
-  verdict: indeterminate
 id: RQ-20261202-d4a1-01
 intervention_controls:
   best_static:
@@ -123,7 +110,7 @@ run:
   - '{out_dir}'
   inputs:
     research_unit: RQ-20261202-d4a1-01
-status: queued
+status: done
 theme: ml_health
 title: 'ml_entry WIN W4 (side_tau_1p5): does requiring a LONG to clear 1.5 x tau (predicted net R > 0.15; shorts keep 0.10) raise net R per decision over the registered base
   on the dev folds (>= +0.02, t >= 2.24, folds >= 6/8, years >= 3/4)?'
@@ -145,3 +132,17 @@ levers:
   - '0.15'
   hypothesised_effect: the lowest-confidence longs are where gross edge ~ cost, so dropping them raises net R per decision
 last_dispatched_at: '2026-12-02T23:29:05+00:00'
+grading:
+  attested: RULE-RQ20261202-W4-SIDE-TAU-SIDE_TAU_1P5
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261202-W4-SIDE-TAU-SIDE_TAU_1P5
+  evidence:
+  - research/results/RQ-20261202-d4a1-01/46972118816.jsonl
+  graded_at: '2026-12-03'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 2 row(s), all measured, all indeterminate
+  rows: 2
+  verdict: indeterminate
