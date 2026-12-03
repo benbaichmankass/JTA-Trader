@@ -855,7 +855,7 @@ def prior_reads(start: str, end: str, ledger: Path | None = None) -> list[dict]:
 
 
 def uc_verdict(c_star, fwd: dict | None, gate: dict | None, missing_share: float | None, prior: list,
-               bar: dict | None = None) -> tuple[str, str]:
+               bar: dict | None = None, gate_required: bool = True) -> tuple[str, str]:
     """``prior`` reads of the frozen family no longer block the read (HOLDOUT-DEFLATED-REUSE, operator 2026-11-05): they raise the
     bar, which arrives as ``bar`` from the holdout ledger claim."""
     import holdout_lock as HL
@@ -868,7 +868,7 @@ def uc_verdict(c_star, fwd: dict | None, gate: dict | None, missing_share: float
     if missing_share is not None and missing_share > UC_MAX_MISSING_COST:
         return "indeterminate", f"cost model missing for {missing_share:.1%} of U(C) decisions (> {UC_MAX_MISSING_COST:.0%})"
     a_ok = HL.point_ok(fwd["mean_net_r"], fwd.get("se_net_r"), bar)
-    b_ok = bool(gate and gate.get("passed"))
+    b_ok = (not gate_required) or bool(gate and gate.get("passed"))   # gate_required False: arm B is REPORTED, never gating (RQ-20261203-9f3b-01)
     why = (f"arm A forward mean net R {fwd['mean_net_r']:+.4f} at n={n}, {ns} symbols vs a {bar['point_t_min']:.2f}-SE hurdle (read "
            f"{bar['n_tries']} of the family on this window); arm B cost_gate {gate.get('reason') if gate else None}")
     return ("pass" if a_ok and b_ok else "fail"), why
@@ -941,6 +941,9 @@ def universe_costed(args) -> int:
     taken_dev = pd.concat(taken_dev, ignore_index=True)
     rule = choose_c(dev, taken_dev)
     c_star = rule["c_star"]
+    rule_c = c_star                                  # the dev-chosen liquidity C (reported as the secondary universe when C is forced)
+    if getattr(args, "force_c", None) is not None:
+        c_star = float(args.force_c)                  # a population FIXED BEFORE THE RUN (inf = every listed + costed symbol; no liquidity filter)
     prior = prior_reads(args.fwd_start, args.fwd_end, Path(args.ledger) if args.ledger else None)
     res = {"schema": "ml_decision_entry_universe_costed/1", "unit": args.unit, "tau": tau, "c_star": c_star,
            "liquidity_rule": rule, "candidates": cands, "dropped": dropped, "prior_reads_frozen": prior,
@@ -957,6 +960,9 @@ def universe_costed(args) -> int:
         pl, ps = models["long"].predict(fw[feats]), models["short"].predict(fw[feats])
         tk = policy(fw, pl, ps, tau)
         fwd = {**summarize(tk), "universe_size": len(U), "universe": U}
+        if rule_c is not None and rule_c != c_star:      # REPORTED, never gating: the dev-chosen liquidity-filtered universe on the same window
+            U2 = rule["by_c"][str(rule_c)]["universe"]
+            res["secondary_universe"] = {"c": rule_c, "n_symbols": len(U2), **summarize(tk[tk.symbol.isin(U2)])}
         missing = float((~fw.cost_ok).mean()) if len(fw) else None
         # arm B: every opportunity row, better side by prediction, taken iff pred > tau
         side_long = pl >= ps
@@ -982,7 +988,7 @@ def universe_costed(args) -> int:
             # provenance: predict — Booster.predict is the regressed net R of that side, not a probability
             pl2, ps2 = models["long"].predict(s2[feats]), models["short"].predict(s2[feats])
             res["reported"]["impact_sensitivity"][mult_name] = summarize(policy(s2, pl2, ps2, tau))["mean_net_r"]
-    v, why = uc_verdict(c_star, fwd, gate, missing, prior, (claim or {}).get("bar"))
+    v, why = uc_verdict(c_star, fwd, gate, missing, prior, (claim or {}).get("bar"), gate_required=getattr(args, "arm_b_gating", "yes") != "no")
     res.update({"verdict": v, "why": why, "forward": fwd, "arm_b_cost_gate": gate, "cost_missing_share": missing,
                 "holdout_claim": claim, "elapsed_s": round(time.time() - t0)})
     (out / "summary.json").write_text(json.dumps(res, indent=1, default=str) + "\n")
@@ -991,7 +997,7 @@ def universe_costed(args) -> int:
                          f"Bybit-listed c692-01 reference symbols, each re-costed fee {FEE_BPS} + Corwin-Schultz spread + sqrt impact "
                          f"(Q {UC_Q_USD:.0f} USD) + funding {UC_FUND_BPS} bps/8h"),
           "measurement": {k: res[k] for k in ("c_star", "forward", "arm_b_cost_gate", "prior_reads_frozen", "cost_missing_share",
-                                              "holdout_claim") if k in res} | {"dev_by_c": {k: {kk: vv for kk, vv in x.items() if kk != "universe"}
+                                              "holdout_claim", "secondary_universe", "reported") if k in res} | {"dev_by_c": {k: {kk: vv for kk, vv in x.items() if kk != "universe"}
                                                                                      for k, x in rule["by_c"].items()}}}
     (out / "verdict.json").write_text(json.dumps(vj, indent=1, default=str) + "\n")
     print(json.dumps({"verdict": v, "why": why, "c_star": c_star}), flush=True)
@@ -2310,6 +2316,10 @@ def main(argv=None) -> int:
     ap.add_argument("--tsfm-budget-min", dest="tsfm_budget_min", type=float, default=None,
                     help="lever-arms tirex2: stop the forecast pass after this many minutes and record INDETERMINATE (budget-cut)")
     ap.add_argument("--n-jobs", dest="n_jobs", type=int, default=None, help="lever-arms: threads per fit (default LGB_PARAMS n_jobs)")
+    ap.add_argument("--force-c", dest="force_c", type=float, default=None,
+                    help="universe-costed: fix the population (inf = every Bybit-listed symbol with a cost table, no liquidity filter) instead of the dev-chosen C*")
+    ap.add_argument("--arm-b-gating", dest="arm_b_gating", choices=("yes", "no"), default="yes",
+                    help="universe-costed: 'no' reports the v2 cost-gate arm without letting it gate the verdict")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
