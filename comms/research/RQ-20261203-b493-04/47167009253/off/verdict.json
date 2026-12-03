@@ -1,0 +1,753 @@
+{
+  "verdict": "indeterminate",
+  "read_state": "measured",
+  "population": "forming-decision legs ['qqq_pullback_1h', 'spy_pullback_1h', 'gld_pullback_1h', 'tlt_pullback_1d', 'slv_pullback_1d', 'gld_pullback_1d', 'ief_pullback_1d', 'gdx_pullback_1d', 'iaum_pullback_1d'], each re-measured on the forming bar over its record's window (cut to the source's history where shorter, reported per leg)",
+  "n": 185,
+  "note": "a leg could not be measured or did not regenerate faithful",
+  "records": [
+    {
+      "leg": "qqq_pullback_1h",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 7.2188,
+        "n_trades_oos": 51
+      },
+      "window": [
+        "2025-06-02 15:00:00+00:00",
+        "2026-11-11 21:00:00+00:00"
+      ],
+      "requested_window": [
+        "2025-06-02 15:00:00+00:00",
+        "2026-11-11 21:00:00+00:00",
+        528
+      ],
+      "source": "alpaca iex 1Hour + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Hour",
+        "returned": {
+          "bars_first": "2025-06-02 12:00:00+00:00",
+          "bars_last": "2026-11-13 21:00:00+00:00",
+          "m1_first": "2025-06-02 12:42:00+00:00",
+          "m1_last": "2026-11-13 21:57:00+00:00"
+        },
+        "rows": {
+          "bars": 3271,
+          "m1_fetched": 149040,
+          "m1_kept": 149040
+        },
+        "alignment": {
+          "rth": {
+            "hours_compared": 2563,
+            "hours_matched": 2453,
+            "match_share": 0.9571
+          },
+          "all": {
+            "hours_compared": 3271,
+            "hours_matched": 3271,
+            "match_share": 1.0
+          },
+          "chosen": "all"
+        }
+      },
+      "verdict": "pass",
+      "read_state": "measured",
+      "n": 51,
+      "below_n_floor": null,
+      "population": "qqq_pullback_1h: Stage-0 re-measure on the FORMING bar (alpaca iex 1Hour + 1Min (equity_1m_source.build)), window read off the data ['2025-06-02 15:00:00+00:00', '2026-11-11 21:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 7.2188,
+        "n_trades_oos": 51,
+        "folds": 4,
+        "folds_positive": 2,
+        "cost_stack": {
+          "fees": 0.0,
+          "slippage": 5.0,
+          "funding": 0.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-04/47167009253/off/evidence_runs/qqq_pullback_1h__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 51,
+          "max_drawdown_r": 11.4979,
+          "max_drawdown_at_trade": 27,
+          "final_equity_r": 7.2188,
+          "max_equity_r": 13.5354,
+          "worst_trade_r": -1.0832,
+          "best_trade_r": 9.6929,
+          "worst_day_r": -2.1042,
+          "worst_day_date": "2026-10-29",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "forming-bar net_r_oos 7.2188 over n 51 (committed closed-bar record: 7.2188 over n 51); RULE-D1 -> PASS"
+    },
+    {
+      "leg": "spy_pullback_1h",
+      "committed": {
+        "fidelity": "approximate",
+        "omitted_levers": [
+          "skip_hours"
+        ],
+        "net_r_oos": -8.5535,
+        "n_trades_oos": 75
+      },
+      "window": [
+        "2025-11-13 13:00:00+00:00",
+        "2026-11-12 21:00:00+00:00"
+      ],
+      "requested_window": [
+        null,
+        null,
+        365
+      ],
+      "source": "alpaca iex 1Hour + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Hour",
+        "returned": {
+          "bars_first": "2025-11-11 13:00:00+00:00",
+          "bars_last": "2026-11-13 21:00:00+00:00",
+          "m1_first": "2025-11-11 13:09:00+00:00",
+          "m1_last": "2026-11-13 21:55:00+00:00"
+        },
+        "rows": {
+          "bars": 2227,
+          "m1_fetched": 102177,
+          "m1_kept": 102177
+        },
+        "alignment": {
+          "rth": {
+            "hours_compared": 1774,
+            "hours_matched": 1729,
+            "match_share": 0.9746
+          },
+          "all": {
+            "hours_compared": 2227,
+            "hours_matched": 2227,
+            "match_share": 1.0
+          },
+          "chosen": "all"
+        }
+      },
+      "verdict": "indeterminate",
+      "read_state": "measured",
+      "n": 70,
+      "below_n_floor": null,
+      "population": "spy_pullback_1h: Stage-0 re-measure on the FORMING bar (alpaca iex 1Hour + 1Min (equity_1m_source.build)), window read off the data ['2025-11-13 13:00:00+00:00', '2026-11-12 21:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "approximate",
+        "omitted_levers": [
+          "skip_hours"
+        ],
+        "net_r_oos": -10.5025,
+        "n_trades_oos": 70,
+        "folds": 4,
+        "folds_positive": 1,
+        "cost_stack": {
+          "fees": 0.0,
+          "slippage": 5.0,
+          "funding": 0.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-04/47167009253/off/evidence_runs/spy_pullback_1h__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 70,
+          "max_drawdown_r": 23.2427,
+          "max_drawdown_at_trade": 67,
+          "final_equity_r": -10.5025,
+          "max_equity_r": 10.4485,
+          "worst_trade_r": -1.2921,
+          "best_trade_r": 13.6419,
+          "worst_day_r": -2.5137,
+          "worst_day_date": "2025-12-29",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "regenerated record is approximate (omits ['skip_hours'])"
+    },
+    {
+      "leg": "gld_pullback_1h",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 32.8401,
+        "n_trades_oos": 90
+      },
+      "window": [
+        "2025-11-13 13:00:00+00:00",
+        "2026-11-12 21:00:00+00:00"
+      ],
+      "requested_window": [
+        null,
+        null,
+        365
+      ],
+      "source": "alpaca iex 1Hour + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Hour",
+        "returned": {
+          "bars_first": "2025-11-11 13:00:00+00:00",
+          "bars_last": "2026-11-13 21:00:00+00:00",
+          "m1_first": "2025-11-11 13:24:00+00:00",
+          "m1_last": "2026-11-13 21:42:00+00:00"
+        },
+        "rows": {
+          "bars": 2038,
+          "m1_fetched": 83533,
+          "m1_kept": 83533
+        },
+        "alignment": {
+          "rth": {
+            "hours_compared": 1773,
+            "hours_matched": 1707,
+            "match_share": 0.9628
+          },
+          "all": {
+            "hours_compared": 2038,
+            "hours_matched": 2038,
+            "match_share": 1.0
+          },
+          "chosen": "all"
+        }
+      },
+      "verdict": "not_applicable",
+      "read_state": "producer_failed",
+      "n": null,
+      "population": "gld_pullback_1h: regeneration failed -- nothing measured",
+      "note": "build_strategy_evidence exited 2"
+    },
+    {
+      "leg": "tlt_pullback_1d",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -6.9567,
+        "n_trades_oos": 45
+      },
+      "window": [
+        "2020-07-27 00:00:00+00:00",
+        "2026-11-13 00:00:00+00:00"
+      ],
+      "requested_window": [
+        "2020-07-27 00:00:00+00:00",
+        "2026-11-13 00:00:00+00:00",
+        2301
+      ],
+      "source": "alpaca iex 1Day + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Day",
+        "returned": {
+          "bars_first": "2020-07-27 00:00:00+00:00",
+          "bars_last": "2026-11-13 00:00:00+00:00",
+          "m1_first": "2020-07-27 13:43:00+00:00",
+          "m1_last": "2026-11-13 20:59:00+00:00",
+          "daily_first": "2020-07-27",
+          "daily_last": "2026-11-13"
+        },
+        "rows": {
+          "bars": 1585,
+          "m1_fetched": 505940,
+          "m1_kept": 488967,
+          "daily": 1585
+        },
+        "alignment": {
+          "rth": {
+            "days_compared": 1584,
+            "days_matched": 1581,
+            "match_share": 0.9981
+          },
+          "all": {
+            "days_compared": 1584,
+            "days_matched": 912,
+            "match_share": 0.5758
+          },
+          "chosen": "rth"
+        }
+      },
+      "verdict": "fail",
+      "read_state": "measured",
+      "n": 45,
+      "below_n_floor": null,
+      "population": "tlt_pullback_1d: Stage-0 re-measure on the FORMING bar (alpaca iex 1Day + 1Min (equity_1m_source.build)), window read off the data ['2020-07-27 00:00:00+00:00', '2026-11-13 00:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -6.9567,
+        "n_trades_oos": 45,
+        "folds": 8,
+        "folds_positive": 2,
+        "cost_stack": {
+          "fees": 0.0,
+          "slippage": 5.0,
+          "funding": 0.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-04/47167009253/off/evidence_runs/tlt_pullback_1d__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 45,
+          "max_drawdown_r": 11.2304,
+          "max_drawdown_at_trade": 45,
+          "final_equity_r": -6.9567,
+          "max_equity_r": 4.2737,
+          "worst_trade_r": -1.0284,
+          "best_trade_r": 3.4793,
+          "worst_day_r": -1.0284,
+          "worst_day_date": "2026-03-06",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "forming-bar net_r_oos -6.9567 over n 45 (committed closed-bar record: -6.9567 over n 45); RULE-D1 -> FAIL"
+    },
+    {
+      "leg": "slv_pullback_1d",
+      "committed": {
+        "fidelity": "approximate",
+        "omitted_levers": [
+          "trail_decay_stall_bars",
+          "trail_decay_tight_mult"
+        ],
+        "net_r_oos": 3.0026,
+        "n_trades_oos": 10
+      },
+      "window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-13 00:00:00+00:00"
+      ],
+      "requested_window": [
+        null,
+        null,
+        365
+      ],
+      "source": "alpaca iex 1Day + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Day",
+        "returned": {
+          "bars_first": "2025-11-11 00:00:00+00:00",
+          "bars_last": "2026-11-13 00:00:00+00:00",
+          "m1_first": "2025-11-11 14:30:00+00:00",
+          "m1_last": "2026-11-13 20:59:00+00:00",
+          "daily_first": "2025-11-11",
+          "daily_last": "2026-11-13"
+        },
+        "rows": {
+          "bars": 254,
+          "m1_fetched": 91392,
+          "m1_kept": 88242,
+          "daily": 254
+        },
+        "alignment": {
+          "rth": {
+            "days_compared": 254,
+            "days_matched": 254,
+            "match_share": 1.0
+          },
+          "all": {
+            "days_compared": 254,
+            "days_matched": 129,
+            "match_share": 0.5079
+          },
+          "chosen": "rth"
+        }
+      },
+      "verdict": "indeterminate",
+      "read_state": "measured",
+      "n": 1,
+      "below_n_floor": true,
+      "population": "slv_pullback_1d: Stage-0 re-measure on the FORMING bar (alpaca iex 1Day + 1Min (equity_1m_source.build)), window read off the data ['2025-11-13 00:00:00+00:00', '2026-11-13 00:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -0.2438,
+        "n_trades_oos": 1,
+        "folds": 1,
+        "folds_positive": 0,
+        "cost_stack": {
+          "fees": 0.0,
+          "slippage": 5.0,
+          "funding": 0.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-04/47167009253/off/evidence_runs/slv_pullback_1d__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 1,
+          "max_drawdown_r": 0.2438,
+          "max_drawdown_at_trade": 1,
+          "final_equity_r": -0.2438,
+          "max_equity_r": 0.0,
+          "worst_trade_r": -0.2438,
+          "best_trade_r": -0.2438,
+          "worst_day_r": -0.2438,
+          "worst_day_date": "2026-09-24",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "record regenerated faithful, but n 1 < the unit's n floor 10: no RULE-D1 claim (forming-bar net_r_oos -0.2438; committed closed-bar 3.0026 over n 10)"
+    },
+    {
+      "leg": "gld_pullback_1d",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 10.5108,
+        "n_trades_oos": 8
+      },
+      "window": [
+        "2025-05-23 00:00:00+00:00",
+        "2026-11-04 00:00:00+00:00"
+      ],
+      "requested_window": [
+        "2025-05-23 00:00:00+00:00",
+        "2026-11-04 00:00:00+00:00",
+        365
+      ],
+      "source": "alpaca iex 1Day + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Day",
+        "returned": {
+          "bars_first": "2025-05-21 00:00:00+00:00",
+          "bars_last": "2026-11-06 00:00:00+00:00",
+          "m1_first": "2025-05-21 13:30:00+00:00",
+          "m1_last": "2026-11-06 20:59:00+00:00",
+          "daily_first": "2025-05-21",
+          "daily_last": "2026-11-06"
+        },
+        "rows": {
+          "bars": 369,
+          "m1_fetched": 118437,
+          "m1_kept": 117204,
+          "daily": 369
+        },
+        "alignment": {
+          "rth": {
+            "days_compared": 369,
+            "days_matched": 369,
+            "match_share": 1.0
+          },
+          "all": {
+            "days_compared": 369,
+            "days_matched": 263,
+            "match_share": 0.7127
+          },
+          "chosen": "rth"
+        }
+      },
+      "verdict": "indeterminate",
+      "read_state": "measured",
+      "n": 6,
+      "below_n_floor": true,
+      "population": "gld_pullback_1d: Stage-0 re-measure on the FORMING bar (alpaca iex 1Day + 1Min (equity_1m_source.build)), window read off the data ['2025-05-23 00:00:00+00:00', '2026-11-04 00:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 1.0928,
+        "n_trades_oos": 6,
+        "folds": 4,
+        "folds_positive": 2,
+        "cost_stack": {
+          "fees": 0.0,
+          "slippage": 5.0,
+          "funding": 0.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-04/47167009253/off/evidence_runs/gld_pullback_1d__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 6,
+          "max_drawdown_r": 1.1636,
+          "max_drawdown_at_trade": 5,
+          "final_equity_r": 1.0928,
+          "max_equity_r": 1.3509,
+          "worst_trade_r": -1.0147,
+          "best_trade_r": 1.5258,
+          "worst_day_r": -1.0147,
+          "worst_day_date": "2026-08-05",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "record regenerated faithful, but n 6 < the unit's n floor 10: no RULE-D1 claim (forming-bar net_r_oos 1.0928; committed closed-bar 10.5108 over n 8)"
+    },
+    {
+      "leg": "ief_pullback_1d",
+      "committed": {
+        "fidelity": "approximate",
+        "omitted_levers": [
+          "trail_decay_stall_bars",
+          "trail_decay_tight_mult"
+        ],
+        "net_r_oos": 1.0316,
+        "n_trades_oos": 6
+      },
+      "window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-13 00:00:00+00:00"
+      ],
+      "requested_window": [
+        null,
+        null,
+        365
+      ],
+      "source": "alpaca iex 1Day + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Day",
+        "returned": {
+          "bars_first": "2025-11-11 00:00:00+00:00",
+          "bars_last": "2026-11-13 00:00:00+00:00",
+          "m1_first": "2025-11-11 14:30:00+00:00",
+          "m1_last": "2026-11-13 20:59:00+00:00",
+          "daily_first": "2025-11-11",
+          "daily_last": "2026-11-13"
+        },
+        "rows": {
+          "bars": 254,
+          "m1_fetched": 50458,
+          "m1_kept": 50233,
+          "daily": 254
+        },
+        "alignment": {
+          "rth": {
+            "days_compared": 254,
+            "days_matched": 254,
+            "match_share": 1.0
+          },
+          "all": {
+            "days_compared": 254,
+            "days_matched": 226,
+            "match_share": 0.8898
+          },
+          "chosen": "rth"
+        }
+      },
+      "verdict": "indeterminate",
+      "read_state": "measured",
+      "n": 2,
+      "below_n_floor": true,
+      "population": "ief_pullback_1d: Stage-0 re-measure on the FORMING bar (alpaca iex 1Day + 1Min (equity_1m_source.build)), window read off the data ['2025-11-13 00:00:00+00:00', '2026-11-13 00:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": -2.0715,
+        "n_trades_oos": 2,
+        "folds": 2,
+        "folds_positive": 0,
+        "cost_stack": {
+          "fees": 0.0,
+          "slippage": 5.0,
+          "funding": 0.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-04/47167009253/off/evidence_runs/ief_pullback_1d__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 2,
+          "max_drawdown_r": 2.0715,
+          "max_drawdown_at_trade": 2,
+          "final_equity_r": -2.0715,
+          "max_equity_r": 0.0,
+          "worst_trade_r": -1.0381,
+          "best_trade_r": -1.0334,
+          "worst_day_r": -1.0381,
+          "worst_day_date": "2026-10-30",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "record regenerated faithful, but n 2 < the unit's n floor 10: no RULE-D1 claim (forming-bar net_r_oos -2.0715; committed closed-bar 1.0316 over n 6)"
+    },
+    {
+      "leg": "gdx_pullback_1d",
+      "committed": {
+        "fidelity": "approximate",
+        "omitted_levers": [],
+        "net_r_oos": 1.2338,
+        "n_trades_oos": 10
+      },
+      "window": [
+        "2025-11-13 00:00:00+00:00",
+        "2026-11-13 00:00:00+00:00"
+      ],
+      "requested_window": [
+        null,
+        null,
+        365
+      ],
+      "source": "alpaca iex 1Day + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Day",
+        "returned": {
+          "bars_first": "2025-11-11 00:00:00+00:00",
+          "bars_last": "2026-11-13 00:00:00+00:00",
+          "m1_first": "2025-11-11 14:30:00+00:00",
+          "m1_last": "2026-11-13 20:59:00+00:00",
+          "daily_first": "2025-11-11",
+          "daily_last": "2026-11-13"
+        },
+        "rows": {
+          "bars": 254,
+          "m1_fetched": 98321,
+          "m1_kept": 97048,
+          "daily": 254
+        },
+        "alignment": {
+          "rth": {
+            "days_compared": 254,
+            "days_matched": 254,
+            "match_share": 1.0
+          },
+          "all": {
+            "days_compared": 254,
+            "days_matched": 163,
+            "match_share": 0.6417
+          },
+          "chosen": "rth"
+        }
+      },
+      "verdict": "indeterminate",
+      "read_state": "measured",
+      "n": 4,
+      "below_n_floor": true,
+      "population": "gdx_pullback_1d: Stage-0 re-measure on the FORMING bar (alpaca iex 1Day + 1Min (equity_1m_source.build)), window read off the data ['2025-11-13 00:00:00+00:00', '2026-11-13 00:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 0.2551,
+        "n_trades_oos": 4,
+        "folds": 4,
+        "folds_positive": 2,
+        "cost_stack": {
+          "fees": 0.0,
+          "slippage": 5.0,
+          "funding": 0.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-04/47167009253/off/evidence_runs/gdx_pullback_1d__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 4,
+          "max_drawdown_r": 1.0066,
+          "max_drawdown_at_trade": 3,
+          "final_equity_r": 0.2551,
+          "max_equity_r": 0.6628,
+          "worst_trade_r": -1.0066,
+          "best_trade_r": 1.669,
+          "worst_day_r": -1.0066,
+          "worst_day_date": "2026-11-09",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "record regenerated faithful, but n 4 < the unit's n floor 10: no RULE-D1 claim (forming-bar net_r_oos 0.2551; committed closed-bar 1.2338 over n 10)"
+    },
+    {
+      "leg": "iaum_pullback_1d",
+      "committed": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 10.6758,
+        "n_trades_oos": 8
+      },
+      "window": [
+        "2025-05-23 00:00:00+00:00",
+        "2026-11-04 00:00:00+00:00"
+      ],
+      "requested_window": [
+        "2025-05-23 00:00:00+00:00",
+        "2026-11-04 00:00:00+00:00",
+        365
+      ],
+      "source": "alpaca iex 1Day + 1Min (equity_1m_source.build)",
+      "source_meta": {
+        "feed": "iex",
+        "bar_tf": "1Day",
+        "returned": {
+          "bars_first": "2025-05-21 00:00:00+00:00",
+          "bars_last": "2026-11-06 00:00:00+00:00",
+          "m1_first": "2025-05-21 13:36:00+00:00",
+          "m1_last": "2026-11-06 20:59:00+00:00",
+          "daily_first": "2025-05-21",
+          "daily_last": "2026-11-06"
+        },
+        "rows": {
+          "bars": 369,
+          "m1_fetched": 35043,
+          "m1_kept": 35027,
+          "daily": 369
+        },
+        "alignment": {
+          "rth": {
+            "days_compared": 369,
+            "days_matched": 369,
+            "match_share": 1.0
+          },
+          "all": {
+            "days_compared": 369,
+            "days_matched": 368,
+            "match_share": 0.9973
+          },
+          "chosen": "rth"
+        }
+      },
+      "verdict": "indeterminate",
+      "read_state": "measured",
+      "n": 6,
+      "below_n_floor": true,
+      "population": "iaum_pullback_1d: Stage-0 re-measure on the FORMING bar (alpaca iex 1Day + 1Min (equity_1m_source.build)), window read off the data ['2025-05-23 00:00:00+00:00', '2026-11-04 00:00:00+00:00'], net of the harness cost stack",
+      "measurement": {
+        "fidelity": "faithful",
+        "omitted_levers": [],
+        "net_r_oos": 1.2088,
+        "n_trades_oos": 6,
+        "folds": 4,
+        "folds_positive": 2,
+        "cost_stack": {
+          "fees": 0.0,
+          "slippage": 5.0,
+          "funding": 0.0,
+          "unit": "bps_roundtrip (funding: bps per funding window)",
+          "source": "comms/research/RQ-20261203-b493-04/47167009253/off/evidence_runs/iaum_pullback_1d__bt.json"
+        },
+        "path_stats": {
+          "series_location": "source_run (the per-trade rows, in order, with net_r)",
+          "n": 6,
+          "max_drawdown_r": 1.1654,
+          "max_drawdown_at_trade": 5,
+          "final_equity_r": 1.2088,
+          "max_equity_r": 1.4258,
+          "worst_trade_r": -1.0158,
+          "best_trade_r": 1.5743,
+          "worst_day_r": -1.0158,
+          "worst_day_date": "2026-08-05",
+          "trades_without_exit_time": 0,
+          "ordering": "by entry_time ascending; pooled ACROSS folds, so this is the full-window path, not a per-fold one",
+          "not_a_verdict": "Descriptive only. No bar is applied here -- the prop bar is B6's to register, and it must be registered before these numbers are read."
+        }
+      },
+      "note": "record regenerated faithful, but n 6 < the unit's n floor 10: no RULE-D1 claim (forming-bar net_r_oos 1.2088; committed closed-bar 10.6758 over n 8)"
+    }
+  ]
+}
