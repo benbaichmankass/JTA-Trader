@@ -13,6 +13,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import socket
+import struct
+import threading
 from pathlib import Path
 
 import pytest
@@ -156,11 +159,6 @@ def test_local_probe_no_docker_is_inconclusive(lp):
 # --------------------------------------------------------------------------
 # hist_probe: stdlib IB wire protocol against an in-process fake gateway
 # --------------------------------------------------------------------------
-
-
-import socket
-import struct
-import threading
 
 
 def _fake_gateway(mode):
