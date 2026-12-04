@@ -153,6 +153,8 @@ def test_desk_book_carries_the_desks_open_positions_from_the_open_package_read(t
                                                   "side": "long", "timeframe": "1h", "status": "open"}], dec)
     assert [(i["symbol"], i["side"], i["status"]) for i in items] == [("BTCUSDT", "long", "open"), ("SPY", "long", "open")]
     assert items[0]["decision_id"] is None and items[1]["decision_id"] == "DD-20261204T1000Z-scan-1h-SPY-x-1"
+    assert [i["leg"] for i in items] == ["claude_desk_macro", "claude_desk"]       # (c) the leg rides on each item, never null
+    assert (items[0]["entry"], items[0]["sl"], items[0]["tp"]) == (1.0, 0.9, 1.2)   # the live bracket rides on each open item
     t0 = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
     cutoff = datetime.fromtimestamp(t0 + 500 * 3600, tz=timezone.utc)
     p = dsp.build_scan_packet(cutoff=cutoff, tf="1h", universe=[{"symbol": "ETHUSDT", "venue": "bybit", "classes": ["paper"]}],

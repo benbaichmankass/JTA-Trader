@@ -342,6 +342,23 @@ def open_symbols_of(hourly_packet: Optional[dict]) -> Optional[set]:
     return {str(i.get("symbol")) for i in sb.get("items") or [] if i.get("status") == "open" and i.get("symbol")}
 
 
+#: The legs whose open package a macro brief trade's tighten_if / exit_early_if instruction can act on: the desk's own (demo +
+#: real-money alias). A strategy leg (gld_pullback_1d ...) holding the same symbol is a DIFFERENT position.
+DESK_LEGS = ("claude_desk", "claude_desk_macro")
+
+
+def open_desk_positions_of(hourly_packet: Optional[dict]) -> Optional[set]:
+    """``{(symbol, side)}`` of the desk's OWN open packages in the newest hourly scan packet's ``system_book``. An item with no
+    ``leg`` counts (never silence a wake on doubt); an item on a strategy leg does not. None when the book was not read.
+    DESK-INFRA 2026-12-04: the symbol-only ``open_symbols_of`` let gld_pullback_1d SHORT keep a brief's closed claude_desk_macro
+    GLD LONG 'open', so a tighten_if wake posted at 15:09Z for a position closed at 13:12Z."""
+    sb = (hourly_packet or {}).get("system_book") if isinstance(hourly_packet, dict) else None
+    if not isinstance(sb, dict) or sb.get("read_state") != "read":
+        return None
+    return {(str(i.get("symbol")), str(i.get("side") or "").lower()) for i in sb.get("items") or []
+            if i.get("status") == "open" and i.get("symbol") and (not i.get("leg") or i.get("leg") in DESK_LEGS)}
+
+
 def daily_close_ts(symbol: str, bar_time: float) -> float:
     """When a DAILY bar's close is final. Crypto / CME bars are stamped 00:00Z and close 24 h later; a US-equity daily bar
     is stamped at local midnight and its close is the cash-session close (src.runtime.market_hours's table) + 15 min."""
@@ -359,7 +376,8 @@ def daily_close_ts(symbol: str, bar_time: float) -> float:
 
 def detect_brief_conditions(area: str, cfg: Dict[str, Any], now: datetime, briefs: List[dict],
                             daily: Dict[str, Optional[List[dict]]], intraday: Dict[str, Optional[List[dict]]],
-                            tf: str, open_symbols: Optional[set] = None) -> Tuple[List[Dict[str, Any]], List[str]]:
+                            tf: str, open_symbols: Optional[set] = None,
+                            open_positions: Optional[set] = None) -> Tuple[List[Dict[str, Any]], List[str]]:
     """MACRO FOLLOW-THROUGH (operator 2026-12-02 Q2(a)): every machine-checkable ``check`` in a live brief's trade
     ``management`` (watch_for / tighten_if / exit_early_if) is evaluated on bars AFTER the brief's ``info_cutoff_at``:
     ``close_*`` on daily bars whose close is final, ``high_above`` / ``low_below`` on closed ``tf`` bars. A condition fires
@@ -368,6 +386,9 @@ def detect_brief_conditions(area: str, cfg: Dict[str, Any], now: datetime, brief
     ``skip_bracket_levels`` drops an item whose level IS the trade's own stop or TP: the venue bracket acts on those.
     A POSITION item (``tighten_if`` / ``exit_early_if``) fires only when ``open_symbols`` (the open book) holds the symbol;
     ``open_symbols`` None = the book could not be read, and then it fires (never silence a wake on doubt).
+    ``open_positions`` ({(symbol, side)} of the DESK's own open packages, ``open_desk_positions_of``) is the stricter form and
+    wins when given: the instruction is about the brief trade's own position, so it needs an open desk-leg package on the symbol
+    on the trade's side; a strategy leg on the same symbol does not count.
     Returns (firings, unread). Pure given its inputs."""
     blk = (cfg.get("detectors") or {}).get("brief_condition")
     if not isinstance(blk, dict):
@@ -421,8 +442,12 @@ def detect_brief_conditions(area: str, cfg: Dict[str, Any], now: datetime, brief
                     key = f"{sym}|brief_condition|{ck['kind']}|{lvl:g}"
                     if any(o["key"] == key for o in out):
                         continue  # the same condition restated by another brief or group: one firing
-                    if g in POSITION_GROUPS and open_symbols is not None and sym not in open_symbols:
-                        continue  # nothing open on the symbol: a trail/exit instruction has nothing to act on
+                    if g in POSITION_GROUPS:
+                        if open_positions is not None:
+                            if (str(sym), str(p.get("side") or "").lower()) not in open_positions:
+                                continue  # the desk holds nothing on this side of the symbol: nothing for the instruction to act on
+                        elif open_symbols is not None and sym not in open_symbols:
+                            continue  # nothing open on the symbol: a trail/exit instruction has nothing to act on
                     out.append({"kind": "brief_condition", "symbol": sym, "bar": _utc_iso(closed_at), "key": key,
                                 "detail": {"brief_id": b.get("brief_id"), "trade_index": ti, "group": g, "item_index": j,
                                            "signal": it.get("signal"), "check": {"kind": ck["kind"], "level": lvl},
@@ -641,6 +666,19 @@ def trigger_record(f: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, Any]:
     return {"kind": f["kind"], "symbol": f["symbol"], "bar": f["bar"], "detail": detail}
 
 
+def spread_area_symbols(firings: List[Dict[str, Any]], symbols: List[str]) -> None:
+    """A symbol-level firing inside a desk AREA (a level_break / momentum_burst on MES) carried no ``symbols``, so the packet was
+    built on that ONE symbol while the area brief names the whole set (commodities_energy: MGC MHG MES USO SLV, 'is one
+    instrument mispriced against the others'). Give it the area's symbols, the trigger symbol first. Area-level firings that
+    already name their symbols are untouched; an area with no ``symbols`` (macro_followthrough) keeps the single symbol.
+    DESK-INFRA 2026-12-04, DP-20261204T1516Z-scan-15m-MES-level_break."""
+    if not symbols:
+        return
+    for f in firings:
+        if not f.get("symbols") and f.get("symbol"):
+            f["symbols"] = [str(f["symbol"])] + [s for s in symbols if s != str(f["symbol"])]
+
+
 def build_packet(f: Dict[str, Any], cfg: Dict[str, Any], decisions_text: str) -> Tuple[Optional[Path], Optional[str]]:
     """The hourly builder + publisher, on ONE symbol at the trigger timeframe. (stage, None) | (None, why).
     Runs in its own systemd unit when it can (survives a trader restart), else in-process (DESK-TRIGGER-SCAN-TIMEOUT)."""
@@ -845,6 +883,7 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
     if tag:
         for f in firings:
             f["detail"] = dict(f.get("detail") or {}, area=tag["area"])
+        spread_area_symbols(firings, symbols)
     rec.update(firings=len(firings), unread=unread)
     # A desk AREA does not spend a wake the desk cannot act on: a firing whose every symbol's market is closed is held
     # (label `market_closed` once, NOT marked handled), so a still-true condition (a brief's daily close) wakes at the open.
@@ -950,7 +989,8 @@ def area_firings(cfg: Dict[str, Any], now: datetime, bars: Dict[str, Any], bars_
         daily = bars_fn(syms, "1d", 30) if syms else {}
         intra = bars_fn(syms, tf, int(cfg.get("candles", 120))) if syms else {}
         book = open_symbols_of(hourly)
-        f, u = detect_brief_conditions(area, cfg, now, briefs, daily, intra, tf, book)
+        f, u = detect_brief_conditions(area, cfg, now, briefs, daily, intra, tf, book,
+                                       open_positions=open_desk_positions_of(hourly))
         if book is None:
             u.append("hourly_packet system_book (open positions)")
         out += f

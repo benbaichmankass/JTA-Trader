@@ -1,0 +1,107 @@
+# Authored 2026-12-04 by lane ML-PRIMARY (manager 12-04c) from the rule 65ff-05 registered: ONE re-ask of the chosen arm on 2020-10-05..2022-10-04 before any packet.
+# Gates this adds or changes: none.
+id: RQ-20261204-7b1d-01
+title: 'THIRD-WINDOW RE-ASK of RQ-20261016-65ff-05 on trend_donchian_sol_prop: does the hot-vol entry skip VH80 still beat the declared prop leg on the earliest window
+  2020-10-05..2022-10-04, net of the full cost stack, with no re-selection?'
+status: queued
+cadence: once
+theme: regime
+priority: 1
+kind: experiment
+question: '65ff-05 (2022-10-05..2024-10-04) PASSED on trend_donchian_sol_prop as a TRANSFER from the sibling''s 407c-21 pass (best = VH80: dR +4.90 R, dDD -3.15 R,
+  3/4 folds, n(B) 136; VH90 +3.91, VH95 +4.24 4/4 folds), but its own rule graded that a LEAD and prescribed ONE re-ask of the chosen arm on 2020-10-05..2022-10-04
+  23:59 before any packet. DISCLOSED: a sandbox smoke of B vs VH90 on this leg over 2024-10-05..2026-10-04 read FAIL (seen, never graded), and the confirms of the
+  same lever on other legs failed (470a-10 trend_donchian_sol_4h VH95, 64d6-01 ada_pullback_2h VH95). Re-ask the single chosen arm VH80 (--vol-skip-above-pctl=0.8)
+  against the declared leg on 2020-10-05..2022-10-04 23:59: dR >= 2.0 R, no worse drawdown, >= 3 of 4 calendar folds, n(B) >= 39.'
+why_this_matters: 'trend_donchian_sol_prop trades real money (bybit_2, bybit_portfolio) and prop. Evidence for a hot-vol gate on it today is one transfer window that
+  passed (2022-10..2024-10) and one seen smoke window that failed (2024-10..2026-10); this earliest window is the ONLY remaining unread one. PASS -> still a lead
+  with 2 of 3 windows positive and the recent one contradicting: the manager takes the three-window table to the operator, never a config edit from this unit. FAIL
+  -> the lever does not transfer to the prop geometry across windows: honest_negative for this leg and the REGIME-PROGRAM Tier-3 line for it closes. Selection chain
+  disclosed: VH80 was the best of 3 arms on the transfer window.'
+power:
+  expected_n: 100
+  min_detectable_effect: 0.45
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: d=0.45 at alpha 0.05 / power 0.8 needs 39 trades (E35 floor). expected_n=100 is an ESTIMATE from the 65ff-05 window's n(B)=136 over the same 730-day length;
+    SOL traded thinly before 2021 so it may be lower. Below 39 baseline trades the unit grades indeterminate, never FAIL. The 2.0 R bar is a materiality bar, not
+    a significance test; the 3-of-4 fold majority refuses a one-period artifact.
+  feasibility:
+    source: none
+    accrual_basis: Re-measurement on freshly fetched keyless Binance Vision candles over a pinned window; the harness replays history, nothing accrues.
+practice_precedent: 'T2, T8, M4 (docs/reference/trading-and-model-practice-principles.md): a lead found on one window is confirmed on fresh windows under the SAME pre-registered rule with no re-selection; regime-selectivity Rule 2 (walk-forward before Tier-3).'
+evidence_class:
+  holdout: in_sample
+  claim: edge
+decision_rule:
+  id: RULE-RQ20261204-7B1D-SOLPROP-VH80-THIRDWINDOW
+  registered_at: '2026-12-04'
+  registered_before_run: true
+  statistic: 'Per arm, from the harness''s own --json summary (full cost stack: fee + resolved slippage + funding via execution_costs.resolve_cost_policy): total_trades,
+    net_total_r, max_drawdown_r, net_r per fold over FOUR equal calendar spans. Arms: B = leg as declared; VH80 = --vol-skip-above-pctl=0.8 (the single arm chosen
+    by 65ff-05''s rule: the highest dR). dR = net_r(VH80) - net_r(B); dDD = maxDD(VH80) - maxDD(B); fold_wins = folds in which VH80 out-earns B.'
+  rule: 'indeterminate IF n(B) < 39 (underpowered, never FAIL on thin n). PASS iff dR >= 2.0 R AND dDD <= 0 AND fold_wins >= 3 of 4: the gate holds on a third window
+    (still a lead: the seen 2024-10..2026-10 smoke read FAIL). FAIL IF it does not pass with n(B) >= 39. The 2.0 R bar, the drawdown clause, the 3-of-4 majority and
+    the 39 floor are fixed now and not changed after any result.'
+  what_it_does_not_do: Does not mine values (one arm, fixed here). Does not edit config/strategies.yaml, regime_policy.yaml or any roster. A pass is a three-window
+    table for the manager, never a promotion case. Live/paper P&L plays no part. Tests no other axis.
+compute: cpu_light
+value:
+  usd_at_stake_per_month: 250
+  confidence: 0.3
+  bucket: own_losses
+  basis: 'stand-in: real-money/prop leg; a gate that removes a repeatable drag on trend_donchian_sol_prop; estimate, not a measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 30
+  basis: One keyless Binance Vision fetch of ~2300 days and 2 harness passes; GitHub-hosted runner.
+  why_runner: the harness fetches public Binance Vision candles itself and needs no published shard, no trainer data and no GPU; the runner is the only backend whose
+    env carries the harness deps.
+run:
+  command:
+  - python3
+  - scripts/research/exit_lever_ablation.py
+  - --leg
+  - trend_donchian_sol_prop
+  - --arm
+  - B=
+  - --arm
+  - VH80=--vol-skip-above-pctl=0.8
+  - --days
+  - '2300'
+  - --start
+  - '2020-10-05'
+  - --end
+  - 2022-10-04 23:59
+  - --grade
+  - sweep
+  - --baseline
+  - B
+  - --delta-r
+  - '2.0'
+  - --fold-majority
+  - '3'
+  - --n-floor
+  - '39'
+  - --out
+  - '{out_dir}'
+  timeout_minutes: 90
+  inputs:
+    research_unit: RQ-20261204-7b1d-01
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+  note: research/results/RQ-20261204-7b1d-01/<run_id>.jsonl via the batch collector.
+roadmap:
+- L-REGIME
+related:
+- REGIME-PROGRAM
+- RQ-20261016-65ff-05
+- RQ-20261013-407c-21
+- scripts/research/exit_lever_ablation.py
+- .claude/skills/regime-selectivity/SKILL.md
