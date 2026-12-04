@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "UI-supporting backend item 2 (Manager 2026-12-04a). Read path only: GET /api/bot/positions in src/web/api/routers/dashboard.py. MEASURED: when a row's broker read times out inside the 6 s build budget the route returned unrealizedPnl null, source 'unavailable', read_state 'timed_out' with no local mark (the local-mark fallback only ran when the broker answered 'unavailable'), which is the bare '—' the SPA showed on bybit_2 rows (the '(Bybit last)' label is client side). Now a timed-out crypto/equity row (bybit/alpaca, the multi-worker lane that cannot reach an IB socket) gets the local mark-to-market estimate within ONE shared 1.5 s extra budget: source 'markprice_local', provenance 'estimated', read_state STAYS 'timed_out' (the broker did not answer; the number says it is an estimate). IB/prop/unknown rows and rows with no mark stay null as before. No order path, no gate, no write. Tests: tests/test_positions_build_deadline.py (3 new, 6 existing pass)."
+}
