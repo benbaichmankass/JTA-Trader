@@ -69,6 +69,26 @@ CONFIGS = {"A": {"features": OWN + XS, "params": {}}, "B": {"features": OWN, "pa
 BASE_PARAMS = {"n_estimators": 300, "learning_rate": 0.03, "num_leaves": 31, "min_child_samples": 300, "subsample": 0.8,
                "subsample_freq": 1, "colsample_bytree": 0.8, "reg_lambda": 5.0, "random_state": 20261202, "verbose": -1, "n_jobs": 4}
 
+BAR_NAME, BAR_TD = "daily", pd.Timedelta(days=1)
+
+
+def set_bar(mode: str) -> None:
+    """`1h` (ML-ENTRY-NT8-FUTURES-1H): the SAME pooled recipe on Yahoo 1h bars (the history reaches ~730 days), registered windows below, fixed
+    before any 1h run. `daily` restores the RQ-20261202-8839-01 constants exactly (that unit stays reproducible)."""
+    global FAMILY, TRAIN_END, CONFIRM_START, EMBARGO_DAYS, PURGE_DAYS, DEV_FOLDS, MIN_BARS, BAR_NAME, BAR_TD
+    if mode == "1h":
+        FAMILY, BAR_NAME, BAR_TD = "ENTRY-FUT1H", "1h", pd.Timedelta(hours=1)
+        TRAIN_END, CONFIRM_START, EMBARGO_DAYS, PURGE_DAYS = "2025-08-31", "2025-09-15", 7, 2
+        DEV_FOLDS, MIN_BARS = ["2025-01-01", "2025-03-01", "2025-05-01", "2025-07-01"], 8000
+    elif mode == "daily":
+        FAMILY, BAR_NAME, BAR_TD = "ENTRY-FUT", "daily", pd.Timedelta(days=1)
+        TRAIN_END, CONFIRM_START, EMBARGO_DAYS, PURGE_DAYS = "2021-12-31", "2022-02-01", 14, 20
+        DEV_FOLDS = ["2016-01-01", "2017-01-01", "2018-01-01", "2019-01-01", "2020-01-01", "2021-01-01"]
+        MIN_BARS = 750
+    else:
+        raise ValueError(mode)
+
+
 # yahoo ticker -> (nt8 root, $ per 1.0 price unit per contract, tick size in price units, rt exchange+NFA+clearing USD, class)
 # commission: NT8 Free plan $0.80/side = $1.60 RT (MEASURED from NT8's template, nt8-small-account-contracts-2026-11-29.md); exchange+NFA+clearing
 # per micro ~ $0.62 RT for CME index micros and ~$1.00 for other micros (CLAIM, not read -- PROVISIONAL, fixed here before the run).
@@ -94,14 +114,17 @@ def fetch(cache: Path, end_day: str) -> dict[str, pd.DataFrame]:
     cache.mkdir(parents=True, exist_ok=True)
     bars = {}
     for tk in CONTRACTS:
-        p = cache / f"{tk}.csv"
+        p = cache / (f"{tk}.csv" if BAR_NAME == "daily" else f"{tk}.{BAR_NAME}.csv")
         if not p.exists():
-            d = yf.download(tk, start=DATA_START, end=end_day, interval="1d", auto_adjust=False, progress=False)
+            if BAR_NAME == "daily":
+                d = yf.download(tk, start=DATA_START, end=end_day, interval="1d", auto_adjust=False, progress=False)
+            else:
+                d = yf.download(tk, period="730d", interval="1h", auto_adjust=False, progress=False)
             if d is None or len(d) == 0:
                 print(f"[fetch] {tk}: EMPTY", flush=True)
                 continue
             d.columns = [c[0] if isinstance(c, tuple) else c for c in d.columns]
-            d = d.reset_index().rename(columns={"Date": "ts", "Open": "open", "High": "high", "Low": "low", "Close": "close", "Volume": "volume"})
+            d = d.reset_index().rename(columns={"Date": "ts", "Datetime": "ts", "Open": "open", "High": "high", "Low": "low", "Close": "close", "Volume": "volume"})
             d[["ts", "open", "high", "low", "close", "volume"]].to_csv(p, index=False)
         df = pd.read_csv(p, parse_dates=["ts"])
         df["ts"] = pd.to_datetime(df["ts"], utc=True)
@@ -140,7 +163,7 @@ def symbol_rows(tk: str, df: pd.DataFrame) -> pd.DataFrame:
     risk_px = SL_ATR * a
     risk_usd = risk_px * mult
     cost_r = cost_usd_rt(tick, mult, exch) / risk_usd
-    out = {"i": cand, "ts": (df["ts"] + pd.Timedelta(days=1)).to_numpy()[cand], "symbol": tk, "root": root, "klass": klass,
+    out = {"i": cand, "ts": (df["ts"] + BAR_TD).to_numpy()[cand], "symbol": tk, "root": root, "klass": klass,
            "risk_usd": risk_usd, "cost_r": cost_r, "clean": clean}
     for side, nm in ((1, "long"), (-1, "short")):
         px, j, _reason = E.bracket_outcome(o[win], h[win], lo[win], c[win], entry, a, side, SL_ATR, TP_ATR)
@@ -288,6 +311,7 @@ def confirm_stage(tab: pd.DataFrame, sel: dict, unit: str, ledger_dir: Path, end
 
 
 def main_run(a) -> int:
+    set_bar(getattr(a, "bar", "daily"))
     t0 = time.time()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -310,7 +334,7 @@ def main_run(a) -> int:
         c = confirm_stage(tab, d["selected"], a.unit, out / "ledger", end_day, pool)
     row = {"schema_version": 1, "research_unit": a.unit, "read_state": "measured", "verdict": c["verdict"], "note": c["note"], "generated_at": gen,
            "decision_rule": {"id": a.rule_id, "registered_at": a.registered_at, "registered_before_run": True},
-           "population": {"n": c["stats"].get("n"), "description": f"pooled ML ENTRY (both sides) on {len(pool)} NT8 micro-futures contracts, Yahoo continuous daily bars, "
+           "population": {"n": c["stats"].get("n"), "description": f"pooled ML ENTRY (both sides) on {len(pool)} NT8 micro-futures contracts, Yahoo continuous {BAR_NAME} bars, "
                           f"confirming window {CONFIRM_START}..{end_day}, net of each contract's own cost stack"},
            "measurement": {"dev": d, "confirm": c, "runtime_s": round(time.time() - t0, 1)}, "n": c["stats"].get("n"),
            "produced_by": {"tool": "python3 scripts/research/ml_entry_futures.py run", "where": a.where}}
@@ -368,8 +392,29 @@ def self_test() -> int:
         return 0
     d = dev_stage(tab[tab.ts < "2019-12-31"].assign(ts=lambda x: x.ts))  # smoke: runs end to end
     assert "grid" in d
+    _self_test_1h()
     print("self-test OK")
     return 0
+
+
+def _self_test_1h() -> None:
+    """The 1h mode shifts decisions by ONE HOUR (not a day), keeps disjoint registered windows, and restores the daily constants."""
+    rng = np.random.default_rng(1)
+    n = 400
+    idx = pd.date_range("2025-01-01", periods=n, freq="h", tz="UTC")
+    c = 100 * np.exp(np.cumsum(rng.normal(0, 0.003, n)))
+    o = np.r_[c[0], c[:-1]]
+    df = pd.DataFrame({"ts": idx, "open": o, "high": np.maximum(o, c) * 1.001, "low": np.minimum(o, c) * 0.999, "close": c,
+                       "volume": rng.integers(1000, 9000, n).astype(float)})
+    set_bar("1h")
+    try:
+        HL.check_window_disjoint(TRAIN_END, CONFIRM_START)
+        assert FAMILY == "ENTRY-FUT1H" and pd.Timestamp(CONFIRM_START) >= pd.Timestamp(TRAIN_END) + pd.Timedelta(days=EMBARGO_DAYS)
+        t = symbol_rows("ES=F", df)
+        assert len(t) > 100 and (t["ts"].to_numpy() == (df["ts"] + pd.Timedelta(hours=1)).to_numpy()[t["i"].to_numpy()]).all()
+    finally:
+        set_bar("daily")
+    assert FAMILY == "ENTRY-FUT" and TRAIN_END == "2021-12-31" and MIN_BARS == 750   # the 8839-01 unit is unchanged
 
 
 def main(argv=None) -> int:
@@ -379,6 +424,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("run")
     for k in ("--cache", "--out", "--unit", "--where", "--rule-id", "--registered-at"):
         p.add_argument(k, default="")
+    p.add_argument("--bar", choices=["daily", "1h"], default="daily")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
