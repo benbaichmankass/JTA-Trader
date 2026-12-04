@@ -459,7 +459,7 @@ def desk_book_from_records(decisions: Path, outcomes: Path, now: datetime) -> Li
         until = cdr._ts(r["info_cutoff_at"]) + timedelta(seconds=TF_SECONDS.get(pr["timeframe"], 0) * pr["entry"]["good_till_bars"])
         if until > now:
             items.append({"decision_id": r["decision_id"], "order_package_id": None, "symbol": pr["symbol"],
-                          "side": pr["side"], "status": "pending_proposal"})
+                          "side": pr["side"], "status": "pending_proposal", "leg": "claude_desk"})
     return items
 
 
@@ -484,7 +484,7 @@ def desk_open_from_system_book(system_book: Optional[List[dict]], decisions: Opt
         if i.get("leg") in DESK_LEGS and i.get("status") not in (None, "near_signal") and i.get("symbol") and i.get("side"):
             pkg = i.get("order_package_id")
             out.append({"decision_id": by_pkg.get(str(pkg)) if pkg else None, "order_package_id": pkg,
-                        "symbol": i["symbol"], "side": i["side"], "status": "open"})
+                        "symbol": i["symbol"], "side": i["side"], "status": "open", "leg": i.get("leg")})
     return out
 
 
