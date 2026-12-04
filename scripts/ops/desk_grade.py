@@ -180,6 +180,66 @@ def _gradeable(d: dict) -> bool:
     return d.get("pre_cutoff") is False and bool((d.get("training") or {}).get("gate_eligible"))
 
 
+TF_SECONDS = {"1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400}
+RISKED_DAY_LABEL = "net R per risked-day"
+
+
+def scorecard(rows: List[dict]) -> Dict[str, Any]:
+    """DESK-22 / design s4B.2 block (a), the desk per-role scorecard (students dropped, manager 12-04c). One row per (role, action, book); a
+    no_trade row's "outcome" is the baseline bracket, never a desk position, and says so in ``outcome_meaning``.
+
+    ``net_r_per_risked_day`` is labelled exactly that (manager-approved definition 2026-12-04): the SUM of net R over the group's priced
+    decisions divided by the SUM of days each of those positions was open at the desk's declared risk (bars_held x the proposal's bar size,
+    from the outcome row), over the decisions that carry BOTH; ``n_with_hold`` is shown beside it. None = could not look (no priced decision
+    with a hold length), never 0. ``latency_s`` is the median of judged_at - info_cutoff_at over the group's decisions (what the records
+    carry; the bar-close is the cutoff). ``usd_per_decision`` is None by design: dollars are measured per WAKE in the area receipt
+    (usd_per_wake_measured), not per decision. Calibration lives beside it in ``calibration`` (entry_generation) and
+    ``live_review_calibration``; this block does not recompute it."""
+    groups: Dict[tuple, List[dict]] = defaultdict(list)
+    for r in rows:
+        d = r["decision"]
+        groups[(str(d.get("role")), str(d.get("action")), str(d.get("label_source") or "unrecorded"))].append(r)
+    out = []
+    for (role, action, src), rs in sorted(groups.items()):
+        priced = [r for r in rs if r["net_r"] is not None]
+        num = den = 0.0
+        n_hold = 0
+        gbs = []
+        for r in priced:
+            real = [o for o in r["outcomes"] if o.get("kind") == "realised" and o.get("net_r") is not None]
+            use = real or [o for o in r["outcomes"] if o.get("kind") == "replayed" and o.get("net_r") is not None]
+            tf = TF_SECONDS.get(str(((r["decision"].get("proposal") or {}).get("timeframe"))))
+            holds = [o.get("bars_held") for o in use if o.get("bars_held") is not None]
+            if tf and holds:
+                num += r["net_r"]
+                den += statistics.fmean(holds) * tf / 86400.0
+                n_hold += 1
+            gbs += [o["giveback_r"] for o in use if o.get("giveback_r") is not None]
+        lat = []
+        for r in rs:
+            j, c = _ts(r["decision"].get("judged_at")), _ts(r["decision"].get("info_cutoff_at"))
+            if j and c and j >= c:
+                lat.append((j - c).total_seconds())
+        out.append({
+            "role": role, "action": action, "book": src,
+            "population": f"{len(rs)} {role}/{action} decisions labelled {src} on the records read",
+            "outcome_meaning": ("the desk's own proposal, replayed or realised" if action == "propose_entry" else
+                                "the DESK-20 best-baseline bracket the packet offered for this no-trade, NOT a position the desk took: never desk P&L"),
+            "n_decisions": len(rs), "n_priced": len(priced),
+            "net_r_sum": round(sum(r["net_r"] for r in priced), 4) if priced else None,
+            "hit_rate": round(sum(1 for r in priced if r["net_r"] > 0) / len(priced), 4) if priced else None,
+            "net_r_per_risked_day": round(num / den, 4) if den > 0 and n_hold else None,
+            "n_with_hold": n_hold, "risked_days": round(den, 4) if n_hold else None,
+            "giveback_r_mean": round(statistics.fmean(gbs), 4) if gbs else None, "n_giveback": len(gbs),
+            "latency_s_median": round(statistics.median(lat), 1) if lat else None, "n_latency": len(lat),
+            "usd_per_decision": None,
+            "usd_per_decision_reason": "dollars are measured per wake (area receipt usd_per_wake_measured), not per decision",
+        })
+    return {"label": RISKED_DAY_LABEL, "definition": "sum of net R over the group's priced decisions / sum of days each position was open "
+            "(bars_held x the proposal's bar size) at the desk's declared risk; decisions without a hold length are left out of both sums and counted by n_with_hold",
+            "rows": out}
+
+
 def grade(decisions: List[dict], outcomes: List[dict], packets: Path = PACKETS,
           system_trades: Optional[Callable[[datetime, datetime, List[str]], Optional[List[float]]]] = None) -> Dict[str, Any]:
     rows = join(decisions, outcomes)
@@ -245,7 +305,7 @@ def grade(decisions: List[dict], outcomes: List[dict], packets: Path = PACKETS,
     return {"population": pop, "absolute": absolute, "vs_random": vs_random, "system": system,
             "calibration": {"p_hit": p_hit, "confidence_vs_net_r": conf,
                             "optimism_expected_minus_realised": _stats(opt)},
-            "by_confidence": by_conf, "by_skill_sha": by_sha, "promotion_gate": gate}
+            "by_confidence": by_conf, "by_skill_sha": by_sha, "promotion_gate": gate, "scorecard": scorecard(rows)}
 
 
 def render(g: Dict[str, Any], window: str) -> str:
@@ -278,6 +338,19 @@ def render(g: Dict[str, Any], window: str) -> str:
     gt = g["promotion_gate"]
     L += ["", f"**Promotion gate (proposed rule (b)):** {gt['verdict']}" + (f" (failing: {gt['failing']})" if gt["failing"] else "")
           + f". Rule: {gt['rule']}."]
+    sc = g.get("scorecard")
+    if sc:
+        L += ["", f"**Desk scorecard (DESK-22, design s4B.2 block (a)).** `{sc['label']}` = {sc['definition']}.",
+              "", "| role/action | book | n | priced | hit rate | net R sum | net R per risked-day (n with hold) | giveback R (n) | latency s (n) |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for r in sc["rows"]:
+            rd = r["net_r_per_risked_day"]
+            L.append(f"| {r['role']}/{r['action']} | {r['book']} | {r['n_decisions']} | {r['n_priced']} | {r['hit_rate'] if r['hit_rate'] is not None else '—'} "
+                     f"| {r['net_r_sum'] if r['net_r_sum'] is not None else '—'} | {rd if rd is not None else '—'} ({r['n_with_hold']}) "
+                     f"| {r['giveback_r_mean'] if r['giveback_r_mean'] is not None else '—'} ({r['n_giveback']}) "
+                     f"| {r['latency_s_median'] if r['latency_s_median'] is not None else '—'} ({r['n_latency']}) |")
+        L.append("A no_trade row's net R is the best-baseline bracket the packet offered, never a desk position. $ per decision is not measured per decision "
+                 "(area receipt `usd_per_wake_measured`, per wake). Small risked-day totals make the ratio unstable: read n first.")
     return "\n".join(L)
 
 
