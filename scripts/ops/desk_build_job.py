@@ -35,6 +35,12 @@ def run(job_dir: Path) -> dict:
             res["state"] = "timeout"
             break
         row = {"stage": st["name"], "outcome": f"exit {r.returncode}", "wall_s": round(time.monotonic() - t0, 1)}
+        # A stage's stderr was thrown away on exit 0, so a cause the builder logs (e.g. the candle-read
+        # failures added in #31670) could never be read from a successful build. Keep the tail on disk.
+        try:
+            (job_dir / f"{st['name']}.stderr").write_text((r.stderr or "")[-20000:])
+        except OSError:
+            pass
         if r.returncode != 0:
             row["tail"] = (r.stderr or r.stdout).strip()[-160:]
             res["stages"].append(row)
