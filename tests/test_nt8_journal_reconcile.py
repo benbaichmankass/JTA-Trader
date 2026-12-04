@@ -309,19 +309,39 @@ def test_paper_account_fill_is_not_pinged(db, store):
     assert p.sent == []
 
 
-def test_first_fill_ping_survives_the_telegram_policy_and_reaches_the_send_primitive(db, store, monkeypatch):
-    """Through the real send_telegram_direct policy gate: kind nt8_fill is not ledger_only-suppressed."""
-    from src.runtime import notify, telegram_policy
+def test_default_path_is_a_ledger_row_not_a_telegram_message(db, store, tmp_path, monkeypatch):
+    """Default notify: alert-ledger row (suppressed_by_policy, high, wakes the manager); send_telegram_direct untouched."""
+    from src.runtime import alerts_ledger, notify
+    path = tmp_path / "ledger.jsonl"
+    monkeypatch.setattr(alerts_ledger, "ledger_path", lambda: path)
+    monkeypatch.setattr(notify, "send_telegram_direct",
+                        lambda *a, **k: pytest.fail("a new Telegram message was sent"))
     _bracket(store)
     _trade(db)
     _fill_entry(store)
     _legs_working(store)
-    seen = {}
-    monkeypatch.setattr(telegram_policy, "record_suppressed", lambda *a, **k: seen.setdefault("suppressed", a))
-    monkeypatch.setattr(notify, "_send_telegram_direct", lambda *a, **k: seen.setdefault("sent", True) or True,
-                        raising=False)
-    reconcile_nt8_journal(db, cfgs=CFGS, store=store)
-    assert "suppressed" not in seen and seen.get("sent") is True
+    store.record_results([_res("JT2-E", "REJECTED")])           # unknown id: only the fill row is expected
+    r = reconcile_nt8_journal(db, cfgs=CFGS, store=store)
+    assert r["pinged"] == 1
+    reconcile_nt8_journal(db, cfgs=CFGS, store=store)            # idempotent
+    rows = [json.loads(x) for x in path.read_text().splitlines()]
+    fills = [x for x in rows if x["kind"] == "nt8_fill"]
+    assert len(fills) == 1 and fills[0]["priority"] == "high" and fills[0]["delivered"] == "suppressed_by_policy"
+    assert fills[0]["reason"] == "first_fill_manager_path" and "6001.25" in fills[0]["body"]
+    assert alerts_ledger.wakes_manager(fills[0])
+
+
+def test_entry_rejected_alert_is_a_manager_ledger_row_too(store, tmp_path, monkeypatch):
+    from src.runtime import alerts_ledger, notify
+    path = tmp_path / "ledger.jsonl"
+    monkeypatch.setattr(alerts_ledger, "ledger_path", lambda: path)
+    monkeypatch.setattr(notify, "send_telegram_direct", lambda *a, **k: pytest.fail("telegram"))
+    _bracket(store)
+    store.record_results([_res("JT1-E", "REJECTED")])
+    assert post_attention_alerts(store) == 1 and post_attention_alerts(store) == 0
+    row = json.loads(path.read_text().splitlines()[0])
+    assert row["kind"] == "alert" and row["channel"] == "system" and alerts_ledger.wakes_manager(row)
+    assert row["reason"] == "attention_manager_path"
 
 
 def test_decide_is_pure_and_reads_states():

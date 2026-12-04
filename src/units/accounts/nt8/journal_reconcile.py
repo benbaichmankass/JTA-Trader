@@ -15,13 +15,13 @@ NinjaTrader journal rows and, from :meth:`BridgeStore.bracket_view`, writes back
 PnL is left to ``order_monitor._sweep_local_pnl_for_unpriced`` (entry x exit x qty x contract multiplier), the same
 as every other flat-finalise path. The linked order package is closed through the caller's cascade.
 
-Two operator pings come from here, both through ``notify.send_telegram_direct`` with a labelled kind (so
-``config/telegram_policy.yaml`` ledger_only shape rules cannot swallow them), each idempotent in
+Two records come from here, both written to the alert ledger on the manager's path (priority high, so
+``alerts_ledger.wakes_manager`` fires; NO new Telegram message), each idempotent in
 ``BridgeStore.claim_notification``:
 
-* the FIRST-FILL ping for a real-money NinjaTrader entry (symbol, side, qty, average price, and whether the SL and TP
+* the FIRST-FILL record for a real-money NinjaTrader entry (symbol, side, qty, average price, and whether the SL and TP
   are at the venue, from the laptop's own read-back of those two orders);
-* the red-flag poster for money-risk ``nt8_attention`` rows (``entry_rejected`` first among them).
+* the red-flag poster (ledger rows) for money-risk ``nt8_attention`` rows (``entry_rejected`` first among them).
 
 No halting: every row and every ping is contained; a failure is logged and retried on the next sweep.
 """
@@ -122,9 +122,13 @@ def _first_fill_text(row: dict, view: dict, d: dict) -> str:
 
 
 def _default_notify(text: str, *, kind: str, channel: str, dedup_key: str) -> bool:
-    from src.runtime.notify import send_telegram_direct
-    return bool(send_telegram_direct(text, parse_mode=None, kind=kind, channel=channel, priority="high",
-                                     dedup_key=dedup_key))
+    """Record the row on the MANAGER's alert path (the alert ledger, priority high -> ``wakes_manager``): no new
+    Telegram message. A real-money NT8 trade already pings the trades bot at placement (``insert_trade`` ->
+    ``trade_opened``, class real_money -> ``should_send_trade`` sends), so the fill is a ledger row, not a second
+    message (operator 2026-12-04 08:15Z: fill messages are redundant with the trades bot; a digest is coming)."""
+    from src.runtime.telegram_policy import record_suppressed
+    reason = "first_fill_manager_path" if kind == "nt8_fill" else "attention_manager_path"
+    return bool(record_suppressed(kind, text, reason=reason, channel=channel, priority="high", key=dedup_key))
 
 
 def _ping_once(store: Any, key: str, text: str, *, kind: str, channel: str, notify: Callable[..., bool]) -> bool:
@@ -148,7 +152,7 @@ def _ping_once(store: Any, key: str, text: str, *, kind: str, channel: str, noti
 
 def post_attention_alerts(store: Any, *, notify: Callable[..., bool] | None = None,
                           kinds: Iterable[str] = ALERT_KINDS) -> int:
-    """ONE alert per open, money-risk ``nt8_attention`` row (red-flag poster for ``needs_attention()``)."""
+    """ONE ledger row per open, money-risk ``nt8_attention`` row (red-flag poster for ``needs_attention()``)."""
     notify = notify or _default_notify
     sent = 0
     wanted = frozenset(kinds)
