@@ -247,3 +247,32 @@ def test_a_main_review_wins_over_a_sidecar_copy_with_the_same_id():
     main_rv, side_rv = _rv(0, conf=0.8, src="main"), _rv(0, conf=0.8, src="sidecar")
     g = gr.grade([main_rv], [_res(0, delta=0.3)], side_reviews=[side_rv])
     assert "tighten_sl/main" in g["calibration"] and "tighten_sl/sidecar" not in g["calibration"]
+
+
+def test_scorecard_net_r_per_risked_day_is_labelled_split_by_action_and_never_mixes_baselines():
+    """DESK-22 (manager-approved definition 2026-12-04): sum net R / sum days open at the declared risk, n beside it; a no_trade row's
+    outcome is the baseline bracket, never desk P&L."""
+    def dec(i, action, src="live", tf="1h", judged="2026-12-04T10:05:00Z", cut="2026-12-04T10:00:00Z"):
+        return {"decision_id": f"D{i}", "role": "entry_generation", "action": action, "label_source": src, "judged_at": judged,
+                "info_cutoff_at": cut, "proposal": {"timeframe": tf} if action == "propose_entry" else None}
+
+    def out(i, net, bars, gb, kind="replayed"):
+        return {"decision_id": f"D{i}", "kind": kind, "net_r": net, "bars_held": bars, "giveback_r": gb}
+    ds = [dec(1, "propose_entry"), dec(2, "propose_entry", tf="1d"), dec(3, "propose_entry"), dec(4, "no_trade", src="shadow")]
+    os_ = [out(1, 1.0, 24, 0.5), out(2, -0.5, 2, 0.1), out(4, 9.0, 3, 0.0)]      # D3 has no outcome (awaiting); D4 is a baseline
+    sc = dg.scorecard(dg.join(ds, os_))
+    assert sc["label"] == "net R per risked-day"
+    rows = {(r["action"], r["book"]): r for r in sc["rows"]}
+    p = rows[("propose_entry", "live")]
+    assert p["n_decisions"] == 3 and p["n_priced"] == 2 and p["n_with_hold"] == 2
+    assert p["net_r_sum"] == 0.5 and p["hit_rate"] == 0.5
+    assert abs(p["risked_days"] - (24 / 24 + 2.0)) < 1e-9                           # 24 x 1h = 1 day, 2 x 1d = 2 days
+    assert abs(p["net_r_per_risked_day"] - 0.5 / 3.0) < 1e-4
+    assert p["latency_s_median"] == 300.0 and p["n_latency"] == 3 and p["usd_per_decision"] is None
+    b = rows[("no_trade", "shadow")]
+    assert b["net_r_per_risked_day"] is None and b["n_with_hold"] == 0              # no proposal bar size: never a desk R per day
+    assert "NOT a position the desk took" in b["outcome_meaning"]
+    # a group with no priced decision with a hold reads None (could not look), never 0
+    none = dg.scorecard(dg.join([dec(9, "propose_entry")], []))["rows"][0]
+    assert none["net_r_per_risked_day"] is None and none["net_r_sum"] is None
+    assert "scorecard" in dg.grade(ds, os_)
