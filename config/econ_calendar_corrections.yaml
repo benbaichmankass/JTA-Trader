@@ -12,7 +12,17 @@
 #   Consumer Price Index (Dec 2026)  Wed 2027-01-13 08:30 ET   https://www.bls.gov/schedule/news_release/cpi.htm
 #   Producer Price Index (Dec 2026)  Thu 2027-01-14 08:30 ET   https://www.bls.gov/schedule/news_release/ppi.htm
 #   JOLTS (Nov 2026)                 Tue 2027-01-05 10:00 ET   (vendor already right)
+# Same day, primary sources (read 2026-12-04):
+#   FOMC: the Dec 8-9 meeting's MINUTES are released Wed 2026-12-30 (Fed calendar, 3 weeks after the decision), not 2027-01-06 as the
+#     vendor has them; the next meeting is Jan 26-27, 2027 (decision Jan 27). The Dec 9 decision rows (19:00Z / 19:30Z) are right.
+#     https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+#   UMich sentiment: Dec 2026 prelim 12/4, final 12/18; Jan 2027 prelim 1/8, final 1/22 (UMich 'Release Dates 1991 through 2027', last
+#     updated 8/6/2026; the vendor's Dec 4 / Dec 18 / Jan 8 rows are right). The vendor's 5-year inflation-expectation row on
+#     2026-12-25 (Christmas Day) is a placeholder for the Dec 18 final.
+#     https://data.sca.isr.umich.edu/fetchdoc.php?docid=75443
 corrections:
   - {class: nfp, from: "2027-01-01", to: "2027-01-08", source: "https://www.bls.gov/schedule/news_release/empsit.htm"}
   - {class: cpi, from: "2027-01-14", to: "2027-01-13", source: "https://www.bls.gov/schedule/news_release/cpi.htm"}
   - {class: ppi, from: "2027-01-13", to: "2027-01-14", source: "https://www.bls.gov/schedule/news_release/ppi.htm"}
+  - {class: fomc, from: "2027-01-06", to: "2026-12-30", source: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"}
+  - {class: umich, from: "2026-12-25", to: "2026-12-18", source: "https://data.sca.isr.umich.edu/fetchdoc.php?docid=75443"}

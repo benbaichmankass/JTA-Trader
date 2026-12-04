@@ -193,4 +193,7 @@ def test_vendor_release_date_corrections_are_applied_before_events_are_emitted()
     raw = {(e["class"], e["time"]) for e in build_news_config_events(up, as_of="2026-12-04", horizon_days=90, corrections={})}
     assert ("nfp", "2027-01-01T13:30:00Z") in raw
     # the committed file loads and carries the BLS-checked NFP date
-    assert load_corrections().get(("nfp", "2027-01-01")) == "2027-01-08"
+    committed = load_corrections()
+    assert committed.get(("nfp", "2027-01-01")) == "2027-01-08"
+    assert committed.get(("fomc", "2027-01-06")) == "2026-12-30"       # Fed: December minutes Dec 30 (not a Jan 6 meeting)
+    assert committed.get(("umich", "2026-12-25")) == "2026-12-18"      # UMich: December final Dec 18 (Dec 25 is Christmas)
