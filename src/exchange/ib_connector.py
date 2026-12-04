@@ -349,6 +349,11 @@ def _duration_str(timeframe: str, limit: int) -> str:
     if secs <= 86400:
         return f"{secs} S"
     days = (secs // 86400) + 1
+    if days > 365:
+        # IB refuses a day-count durationStr above 365 ("1 Y" and up must be asked in years): the request returns no
+        # data, which the candle route reports as no_data. Measured 2026-12-04 on MES/MGC 1d: limit 240 -> 361 D ->
+        # 240 bars, limit 245 -> 368 D -> 0 bars. Ceil so the span still covers at least *limit* bars.
+        return f"{-(-days // 365)} Y"
     return f"{days} D"
 
 
