@@ -519,3 +519,14 @@ def test_unpaired_recovery_stays_record_only_and_pairing_fails_open(tmp_path):
     (d / "pushed_failures").mkdir(parents=True)
     (d / "pushed_failures" / "x.json").write_text("{not json")
     assert tp.ledger_only_reason("unclassified", "r happened", policy=bad, directory=d) is None
+
+
+def test_paper_trade_action_ask_is_record_only_real_money_still_asks():
+    ask = "🔔 Trade action needs you: avax_pullback_2h (avax_pullback_2h)\n➡️ CLOSE the position\nAccounts: {accts}\nEV vs hold: +0.030R (ev_positive, anecdotal)"
+    for paper in ("bybit_1", "alpaca_paper", "ib_paper", "bybit_portfolio", "bybit_1, bybit_portfolio"):
+        assert _lo("unclassified", ask.format(accts=paper)) == "ledger_only:paper_trade_action_ask", paper
+    for real in ("bybit_2", "breakout_2", "bybit_2, bybit_portfolio", "alpaca_live"):
+        assert _lo("unclassified", ask.format(accts=real)) is None, real
+    assert _lo("unclassified", ask.format(accts="-")) is None   # no account named: send (fail-open)
+    # the decision-ask for an operator no button can carry is a different message and still sends for paper
+    assert _lo("unclassified", "🔔 Trade decision needs you: x (x)\nAccounts: bybit_1") is None
