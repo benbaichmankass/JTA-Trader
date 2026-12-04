@@ -1,0 +1,125 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261204T0537Z-pkg-58b38742cb744308",
+ "reviewed_at": "2026-12-04T05:52:00Z",
+ "order_package_id": "pkg-58b38742cb744308",
+ "trade_id": 9044,
+ "leg": "ml_entry_v2",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-04T04:00:00+00:00",
+  "l0_snapshot_at": "2026-12-04T05:33:16Z"
+ },
+ "info_cutoff_at": "2026-12-04T05:37:50Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 13,
+  "giveback_r": 0.9325,
+  "open_r": -0.4142,
+  "peak_provenance": "estimated",
+  "peak_r": 0.5183,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 64.89428571428572,
+  "tp": 74.48142857142858
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 7,
+  "giveback_r": 0.9325,
+  "open_r": -0.4142,
+  "peak_r": 0.5183,
+  "r_to_stop": 0.5858,
+  "r_to_target": 1.8501
+ },
+ "mechanics": {
+  "verdict": "could_not_look",
+  "evidence": "bybit_1: SOLUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-47f8c5b139b44cb8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; 1 account(s) could not be read",
+  "close_verdict": "could_not_look",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "bybit_1: SOLUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-47f8c5b139b44cb8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "verdict": "could_not_look"
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "no_recommendation",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "could_not_look",
+  "confidence": "anecdote",
+  "evidence_source": "none",
+  "judgement_confidence": null,
+  "reason": "could_not_look: bybit_1 order read timed out (mechanics could_not_look, venue_read_unreachable 1/1), live_vs_backtest null, no Stage-0 record (evidence_missing); table null. Chart is present (open -0.41R, 1R=3.20, stop 64.89 sits 1.29 under the 66.18 since-entry low) and a structure stop near 65.95 would match the sibling e4 SOL package, but without a venue read or table I am not recommending a bracket move; the existing SL/TP stand. Manager: re-wake when the venue read answers."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "mechanics_unread: bybit_1 bybit_orders read_state=timed_out (could_not_look); SOLUSDT netted across 2 packages on bybit_1",
+  "book: mixed \u2014 SOL netted with e4_oi_shock_1h SOL long (-0.54R); crypto longs underwater, shorts green",
+  "would_have: tighten_sl ~65.95 (structure under 66.18 low) if the read answered; not a recommendation",
+  "packet_defect: priced_options evidence_missing 1/1; mechanics venue_read_unreachable 1/1; context_v3.live_vs_backtest context_null 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_1 bybit_orders read_state=timed_out"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": null,
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo-less reviewer)",
+ "session": "session_01AFoLuMbbnHHkjBb2CbKNh7",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "field": "priced_options",
+   "reason": "evidence_missing",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "mechanics",
+   "reason": "venue_read_unreachable",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "context_v3.live_vs_backtest",
+   "reason": "context_null:live_vs_backtest",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "f26a202d151ca56aec1638969cd5bfa7b4f74f12d334413817b30fa1fba06075"
+}

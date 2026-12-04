@@ -1,0 +1,200 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261204T0539Z-pkg-653a708afab74c54",
+ "reviewed_at": "2026-12-04T05:52:00Z",
+ "order_package_id": "pkg-653a708afab74c54",
+ "trade_id": 9066,
+ "leg": "avax_pullback_2h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-04T04:00:00+00:00",
+  "l0_snapshot_at": "2026-12-04T05:33:17Z"
+ },
+ "info_cutoff_at": "2026-12-04T05:39:59Z",
+ "state": {
+  "atr_now_over_entry": 1.1754,
+  "bars_held": 5,
+  "giveback_r": 0.2191,
+  "open_r": 0.3317,
+  "peak_provenance": "estimated",
+  "peak_r": 0.5509,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 6.55757143,
+  "tp": 5.617735
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.1754,
+  "bars_since_peak": 3,
+  "giveback_r": 0.2191,
+  "open_r": 0.3317,
+  "peak_r": 0.5509,
+  "r_to_stop": 1.3317,
+  "r_to_target": 1.5286
+ },
+ "mechanics": {
+  "verdict": "could_not_look",
+  "evidence": "1 account(s) could not be read",
+  "close_verdict": "could_not_look",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "bybit_1: no mismatch found; basis: journal trade 9066 status open; bybit_1 bybit_orders read_state=timed_out",
+    "level_only": false,
+    "verdict": "could_not_look"
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 25,
+   "mean_r": 0.2409,
+   "sd_r": 1.4771,
+   "worst_r": -1.0739,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 25,
+   "mean_r": 0.0693,
+   "sd_r": 0.1964,
+   "worst_r": -0.4034,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 25,
+   "mean_r": -0.0277,
+   "sd_r": 0.1893,
+   "worst_r": -0.4034,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 25,
+   "mean_r": -0.0664,
+   "sd_r": 0.5717,
+   "worst_r": -0.496,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 25,
+   "mean_r": 0.1034,
+   "sd_r": 1.0028,
+   "worst_r": -0.4034,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 25,
+   "mean_r": 0.0243,
+   "sd_r": 0.1492,
+   "worst_r": -0.4034,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 25,
+   "mean_r": 0.2714,
+   "sd_r": 0.019,
+   "worst_r": 0.2379,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261204T0539Z-pkg-653a708afab74c54.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.0305,
+  "worst_case_delta_r": 1.3118,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": null,
+  "reason": "Short +0.33R (peak ~0.55R est), table n=25: close mean +0.2714 (worst +0.2379) vs hold mean +0.2409 (worst -1.0739), p_giveback>half 0.64 vs 0.72; close beats hold on mean AND removes the -1.07R tail (+1.31R worst-case gain), and banking is preferred. Chart agrees: price 6.167 faded from the 6.382 swing high and sits just over the 6.048 since-entry low; 4h ADX 33 trending but 4h lows at 6.24 were reclaimed. Mechanics unread (bybit_1 order read timed out) so routed to operator, not auto-applied."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "mechanics_unread: bybit_1 bybit_orders read_state=timed_out (could_not_look): action routes operator_ask",
+  "judgement: close ev_delta +0.0305R is inside 1 SE (0.2956): decision rests on the tail (worst +0.24 vs -1.07), not on the mean",
+  "book: against \u2014 AVAX short is one of 3 green shorts (AVAX +0.40R, BTC short +0.22R, XRP short +0.02R) against a long crypto-beta book (ETH -0.63, SOL -0.54/-0.43, XRP long -0.26)",
+  "since_entry_measured: chart.since_entry bars=5; peak_provenance estimated: close rests on table + open R",
+  "packet_defect: mechanics venue_read_unreachable 1/1; context_v3.live_vs_backtest context_null 1/1",
+  "tp: exit_plan declared tp_r 50.0 (sentinel) but venue TP 5.6177 present; not a decision input"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "unknown",
+   "evidence": "bybit_1 bybit_orders read_state=timed_out"
+  }
+ ],
+ "disposition": {
+  "route": "operator_ask",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo-less reviewer)",
+ "session": "session_01AFoLuMbbnHHkjBb2CbKNh7",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "field": "mechanics",
+   "reason": "venue_read_unreachable",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "context_v3.live_vs_backtest",
+   "reason": "context_null:live_vs_backtest",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "04a0ed4fc3e21c07bfca31cd26fa9ccc4f9d71709aa4e718e299ca4a7818996a",
+ "forecast": {
+  "thesis": "Short in a 4h uptrend-fade: price is off the 6.382 high and 0.12 over the 6.048 post-entry low. Expect a retest of 6.048 but the table says 72% of comparable holds give back more than half the peak, so bank it now.",
+  "direction": "with_trade",
+  "target_px": 6.048,
+  "p_target": 0.4,
+  "invalidation_px": 6.382,
+  "horizon_bars": 4,
+  "timeframe": "2h",
+  "evidence": [
+   "table: close n=25 mean +0.2714 worst +0.2379 vs hold mean +0.2409 worst -1.0739",
+   "chart.swings.highs 6.382",
+   "chart.since_entry low 6.048",
+   "htf adx 33.4"
+  ]
+ }
+}

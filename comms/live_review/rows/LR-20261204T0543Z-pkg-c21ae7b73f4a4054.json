@@ -1,0 +1,124 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261204T0543Z-pkg-c21ae7b73f4a4054",
+ "reviewed_at": "2026-12-04T05:52:00Z",
+ "order_package_id": "pkg-c21ae7b73f4a4054",
+ "trade_id": null,
+ "leg": "ict_scalp_xrp_15m",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "stall",
+  "level": 32,
+  "l0_snapshot_at": "2026-12-04T05:33:16Z"
+ },
+ "info_cutoff_at": "2026-12-04T05:43:53Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": null,
+  "tp": null
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "verdict": "could_not_look",
+  "evidence": "no account carries this package in the reads (no trade / ticket row): nothing compared",
+  "close_verdict": "could_not_look",
+  "per_account": {}
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "no_recommendation",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "could_not_look",
+  "confidence": "anecdote",
+  "evidence_source": "none",
+  "judgement_confidence": null,
+  "reason": "could_not_look: the packet was built during a diag outage (HTTP 502 on journal, telemetry, positions, bybit_orders): state is entirely null (open_r, sl, tp, bars_held all null), no account carries the package in the reads, chart/htf null. The stall trigger (45 bars held, peak_r 0.09) cannot be judged from an empty packet. Only the other packages' book shows XRP short ict_scalp_xrp_15m at +0.02R. Existing SL/TP stand; re-wake when reads answer."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "mechanics_unread: no account carries this package in the reads (diag 502): nothing compared",
+  "book: could_not_look for this package (own state null); other packets list XRP short ict_scalp_xrp_15m +0.0195R open",
+  "packet_defect: context_v3.chart context_null 1/1; context_v3.htf context_null 1/1; context_v3.live_vs_backtest context_null 1/1; state.open_r context_null 1/1",
+  "leg: packet.leg is \"unknown\"; leg taken from the wake entry (ict_scalp_xrp_15m)",
+  "book_flag: pkg-ddcbbc9354594140 \u2014 XRP long ml_entry (-0.26R) is the opposite side of this XRP short"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "no account read: packet carries no account_bounds"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": null,
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "sonnet-tier (repo-less reviewer)",
+ "session": "session_01AFoLuMbbnHHkjBb2CbKNh7",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "field": "context_v3.chart",
+   "reason": "context_null:chart",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "context_v3.htf",
+   "reason": "context_null:htf",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "context_v3.live_vs_backtest",
+   "reason": "context_null:live_vs_backtest",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "state.open_r",
+   "reason": "context_null:state.open_r",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "4ffcfe577ffd56ced1a82f22b06f646776ad70cedcce2569db5b5fb8520c9b5c"
+}
