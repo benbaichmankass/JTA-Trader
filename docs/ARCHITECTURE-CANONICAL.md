@@ -232,7 +232,12 @@ run), limited to what the venue can trade; per-symbol results never gate. The pe
 (`account_symbols` on `ml_entry` and `claude_desk`) were REMOVED 2026-11-26 (ML-UNIVERSE-RULE): an account's set on a leg is
 derived by `src/config/symbol_sets.py::leg_symbols` from the venue's asset classes (`src/config/venue_capability.py`) and the
 ML population record -- a prop account exactly like any other (the prop-gate population narrowing was retired 2026-12-04, PROP-PARITY-FIX);
-the 2026-11-04 inventory is `docs/audits/2026-11-04-per-symbol-config-inventory.md`. **The authoritative per-cell
+the 2026-11-04 inventory is `docs/audits/2026-11-04-per-symbol-config-inventory.md`. The coordinator's
+`symbol_exchange_routing` drop also keys on venue capability, not on the instrument profile's home exchange
+(SYMBOL-GATE-PURGE 2026-12-04): an IB-homed future reaches a NinjaTrader account, an alpaca-homed ETF IB resolves to
+an STK contract reaches an IB account; a venue that cannot trade the symbol is dropped with that named reason. No account
+or executor carries a symbol allowlist; CI guard `no-account-symbol-gate` (`scripts/ci/check_no_account_symbol_gate.py`)
+refuses one. The 2026-12-04 audit is `docs/audits/2026-12-04-symbol-gate-purge.md`. **The authoritative per-cell
 `execution:`/`enabled:`/`symbols:` matrix is `config/strategies.yaml`,
 surfaced on `/api/bot/strategies` — it is deliberately NOT re-enumerated in
 prose here** (an exhaustive per-cell list in this doc is exactly what drifted
