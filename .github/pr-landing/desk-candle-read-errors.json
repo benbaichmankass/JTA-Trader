@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "changes_landing_machinery",
+  "why": "scripts/ops/desk_scan_packet.py is a producer script (R5/R12 refuse self-land). Logging only: candles_from_api prints the cause (route answered no candles + error/stale, or the exception class/message) to stderr instead of silently returning None; no behaviour change. Lets the next hourly build's result.json stderr show WHY every candle read fails (hourly scan packets since 15:03Z read 0 of 41 daily histories and 0 of 53 near-signal legs)."
+}

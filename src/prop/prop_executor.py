@@ -46,6 +46,7 @@ import logging
 import math
 import os
 import re
+import time
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -846,6 +847,9 @@ def unpriced_closes_from_fills(fills: Sequence[Mapping[str, Any]], account_id: s
     return out
 
 
+REPORT_POST_TIMEOUT_S = 60
+
+
 class LocalApi:
     """The executor's only line to the system: the local FastAPI (§ 3.1).
     ``transport(method, path, body) -> dict`` is injectable for tests."""
@@ -863,7 +867,10 @@ class LocalApi:
                                      headers={"Content-Type": "application/json"})
         if self.token:
             req.add_header("Authorization", f"Bearer {self.token}")
-        with urllib.request.urlopen(req, timeout=15) as resp:  # noqa: S310 (localhost)
+        # PROP-WRITEBACK-TIMEOUT-1204: POST /prop/report was measured at 36-48 s on the web API, so the
+        # write-back gets 60 s; every read keeps 15 s.
+        timeout = REPORT_POST_TIMEOUT_S if (method == "POST" and path == "/api/bot/prop/report") else 15
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (localhost)
             return json.loads(resp.read().decode() or "{}")
 
     def tickets(self, account_id: str) -> List[Dict[str, Any]]:
@@ -1188,12 +1195,16 @@ def _report(res: CycleResult, post: Optional[Callable[[Dict[str, Any]], Any]], b
     (``post is None``) it is recorded as would-post and not sent."""
     entry = {"body": body, "sent": False}
     if post is not None:
+        t0 = time.monotonic()
         try:
             entry["response"] = post(body)
             entry["sent"] = True
         except Exception as exc:  # the cycle keeps going; the alert says so
+            elapsed = time.monotonic() - t0
             entry["error"] = f"{type(exc).__name__}: {exc}"
-            res.alerts.append(f"write-back failed for {body.get('ticket_id') or body.get('kind')}: {entry['error']}")
+            entry["elapsed_s"] = round(elapsed, 1)
+            res.alerts.append(f"write-back failed for {body.get('ticket_id') or body.get('kind')} "
+                              f"after {elapsed:.1f}s: {entry['error']}")
     res.reports.append(entry)
 
 

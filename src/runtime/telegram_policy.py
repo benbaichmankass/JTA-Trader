@@ -181,13 +181,25 @@ _PAPER_MECHANICAL_MARKERS = ("NAKED POSITION", "RE-ARM REFUSED", "PROTECTION UNR
                              "wedge detected", "UNPROTECTED", "unprotected")
 
 
+def _alert_trade_ids(text: str) -> tuple:
+    """Trade ids named anywhere in the alert ("trade 10055", "trade_id=10055", "Trade id: 10055"), sorted and unique."""
+    import re
+
+    plain = re.sub(r"<[^>]+>", "", str(text or ""))
+    return tuple(sorted(set(re.findall(r"\btrade[ _-]?(?:id)?\W{0,3}#?(\d+)", plain, flags=re.I))))
+
+
 def _alert_signature(kind: Optional[str], text: str) -> str:
+    """Episode key: kind + the masked first line + the TRADE IDS the alert names. Masking every number made two trades on the
+    same account/kind one episode (TELEGRAM-ESCALATION-KEY-TOO-COARSE: trade 10055's 2.5-min refusal inherited trade 9035's
+    clock and paged "first seen ~120 min ago")."""
     import hashlib
     import re
 
     first = re.sub(r"<[^>]+>", "", str(text or "")).strip().splitlines()[0] if str(text or "").strip() else ""
     masked = re.sub(r"\d[\d.,]*", "#", first)[:160]   # a number of any size is one token
-    return hashlib.sha256(f"{kind or 'unclassified'}|{masked}".encode()).hexdigest()[:20]
+    ids = ",".join(_alert_trade_ids(text))
+    return hashlib.sha256(f"{kind or 'unclassified'}|{masked}|{ids}".encode()).hexdigest()[:20]
 
 
 def paper_alert_route(kind: Optional[str], text: str, channel: Optional[str], *,
@@ -219,6 +231,10 @@ def paper_alert_route(kind: Optional[str], text: str, channel: Optional[str], *,
         t = float(now if now is not None else _time.time())
         after = float(cfg.get("escalate_after_minutes") or 120) * 60.0
         reset = float(cfg.get("reset_after_hours") or 24) * 3600.0
+        if _alert_trade_ids(text):
+            # a per-trade condition not seen for this long has CLEARED (closed / re-armed): the next sighting is a new
+            # episode. Senders of these repeat at least hourly while broken.
+            reset = min(reset, float(cfg.get("trade_quiet_reset_minutes") or 90) * 60.0)
         d = (directory or _claims_dir()) / "paper_alerts"
         d.mkdir(parents=True, exist_ok=True)
         f = d / f"{_alert_signature(kind, text)}.json"
