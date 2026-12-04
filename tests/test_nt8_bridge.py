@@ -372,3 +372,55 @@ def test_a_stale_held_close_is_retired_not_sent(store, clock):
     assert store.read_back("JT1-MX")["request_status"] == "terminal"
     assert store.forced_releases[0]["action"] == "retired_stale"
     assert any(a["kind"] == "stale_held_close" for a in store.needs_attention())
+
+
+# ── read_queue / GET /api/diag/nt8_queue: a READ-ONLY view sessions can use (NT8 wiring, 2026-12-04) ─────────────────
+
+def test_read_queue_shows_requests_and_results_without_changing_the_queue(store, tmp_path):
+    from src.units.accounts.nt8.bridge_store import read_queue
+
+    base = store.enqueue_bracket(account="Sim101", instrument="MES 12-26", side="BUY", qty=1, sl=5000.0, tp=5100.0,
+                                 trade_id="t-1")
+    store.pending_requests("Sim101", "laptop")          # delivers the entry (the laptop's poll)
+    store.record_results([_res(f"{base}-E", state="Rejected")], host="laptop")
+    before = store.status()["request_counts"]
+    q = read_queue(store.path, account="Sim101")
+    assert q["read_state"] == "read"
+    ids = {r["id"]: r for r in q["requests"]}
+    assert f"{base}-E" in ids and ids[f"{base}-E"]["trade_id"] == "t-1"
+    entry = ids[f"{base}-E"]
+    assert entry["results"] and entry["results"][0]["state"] == "REJECTED"
+    assert entry["delivered_count"] >= 1 and entry["first_delivered_at"]
+    assert q["counts"] == before
+    # reading twice changes nothing: no heartbeat written, nothing re-delivered
+    again = read_queue(store.path, account="Sim101")
+    assert again["counts"] == before
+    assert store.status()["request_counts"] == before
+    assert [h["polls"] for h in again["heartbeats"]] == [h["polls"] for h in q["heartbeats"]]
+    # filters and the population statement
+    assert read_queue(store.path, account="Nope")["requests"] == []
+    assert "limit" in q["population"]
+
+
+def test_read_queue_absent_and_unreadable_are_never_an_empty_queue(tmp_path):
+    from src.units.accounts.nt8.bridge_store import read_queue
+
+    assert read_queue(str(tmp_path / "missing.db"))["read_state"] == "absent"
+    bad = tmp_path / "bad.db"
+    bad.write_text("not a sqlite file")
+    q = read_queue(str(bad))
+    assert q["read_state"] == "could_not_look" and q["why"]
+
+
+def test_diag_nt8_queue_route_needs_the_diag_token(tmp_path, monkeypatch):
+    monkeypatch.setenv("NT8_BRIDGE_DB", str(tmp_path / "nt8.db"))
+    monkeypatch.setenv("DIAG_READ_TOKEN", "dtok")
+    BridgeStore(str(tmp_path / "nt8.db"))
+    from src.web.api import main
+    client = TestClient(main.app, raise_server_exceptions=False)
+    assert client.get("/api/diag/nt8_queue").status_code == 401
+    r = client.get("/api/diag/nt8_queue", headers={"Authorization": "Bearer dtok"})
+    assert r.status_code == 200 and r.json()["read_state"] == "read" and r.json()["requests"] == []
+    # the laptop token is NOT a diag credential
+    monkeypatch.setenv("NT8_BRIDGE_TOKEN", "t0k")
+    assert client.get("/api/diag/nt8_queue", headers={"X-NT8-Bridge-Token": "t0k"}).status_code == 401
