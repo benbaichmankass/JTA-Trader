@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from ml.datasets.families.claude_judgments import (
+    write_consumed,
     FEATURE_COLUMNS,
     JUDGMENT_COLUMNS,
     OUTCOME_COLUMNS,
@@ -331,3 +332,27 @@ def test_forecast_columns_are_rebased_to_r_from_the_mark():
     assert short["fc_target_r"] == -2.0 and short["fc_invalidation_r"] == 0.5   # 120 is against a short from 100
     assert _forecast_cols(None, {}, {}, "long")["fc_p_target"] is None
     assert _forecast_cols(fc, {"sl": 90.0, "tp": 130.0}, {"r_to_stop": None, "r_to_target": 3.0}, "long")["fc_target_r"] is None
+
+
+def test_desk_label_join_names_every_unlabelled_reason_and_writes_consumed(env):
+    """DESK-LABEL-JOIN: unlabelled desk decisions carry a NAMED reason; the build records only what it emitted."""
+    comms, _ = env
+    _write(comms / "desk" / "decisions.jsonl", [
+        _decision("DD-20261027T1000Z-a"), _decision("DD-20261027T1000Z-b"), _decision("DD-20261027T1000Z-c")])
+    _write(comms / "desk" / "outcomes.jsonl", [
+        {"decision_id": "DD-20261027T1000Z-a", "kind": "replayed", "computed_at": "2026-10-28T00:00:00Z",
+         "net_r": 1.2, "provenance": "computed"},
+        {"decision_id": "DD-20261027T1000Z-b", "kind": "not_computable", "computed_at": "2026-10-28T00:00:00Z",
+         "net_r": None, "provenance": "computed", "reason": "watch_note priced by DESK-20, not built yet"},
+    ])
+    b = ClaudeJudgmentsBuilder()
+    rows = list(b.iter_rows(comms_root=comms, db_path=None))
+    rep = population_report(b.last_report)
+    assert [r["judgment_id"] for r in rows] == ["DD-20261027T1000Z-a"]
+    assert rep["desk_not_computable_reasons"] == {"watch_note priced by DESK-20, not built yet": 1}
+    assert rep["excluded_by_reason"]["outcome_pending"] == 1  # no outcome row at all: counted, not hidden
+    path = comms / "desk" / "consumed.jsonl"
+    assert write_consumed(b.last_report, path, "claude_judgments@t") == 1
+    assert write_consumed(b.last_report, path, "claude_judgments@t") == 0  # idempotent per (decision, build)
+    got = [json.loads(line) for line in path.read_text().splitlines()]
+    assert [(g["decision_id"], g["schema_version"]) for g in got] == [("DD-20261027T1000Z-a", 2)]
