@@ -1,32 +1,11 @@
 {
- "bar": "2026-12-04T20:15:00Z",
- "bar_close": "2026-12-04T20:20:00Z",
- "built_at": "2026-12-04T20:22:46Z",
+ "bar": "2026-12-04T20:20:00Z",
+ "bar_close": "2026-12-04T20:25:00Z",
+ "built_at": "2026-12-04T20:27:20Z",
  "closed": false,
  "order_package_id": "pkg-51ef3ffb1b6748e1",
  "packet": {
   "account_bounds": [
-   {
-    "account_class": "paper",
-    "account_id": "alpaca_paper",
-    "apply_paths": [
-     "close",
-     "move_tp",
-     "tighten"
-    ],
-    "evidence": "alpaca_orders: SL 726.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
-    "mechanics": {
-     "by_design": "leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
-     "close_verdict": "match",
-     "evidence": "alpaca_paper: leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
-     "level_only": false,
-     "verdict": "match"
-    },
-    "own_position": true,
-    "read": null,
-    "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "would_apply"
-   },
    {
     "account_class": "paper",
     "account_id": "ib_paper",
@@ -79,18 +58,8 @@
     },
     {
      "direction": "long",
-     "order_package_id": "pkg-591bbbb1b6a44ca8",
-     "symbol": "ADAUSDT"
-    },
-    {
-     "direction": "long",
      "order_package_id": "pkg-5d5da98c1c054fe5",
      "symbol": "TLT"
-    },
-    {
-     "direction": "long",
-     "order_package_id": "pkg-5ed224c04c4144cd",
-     "symbol": "ETHUSDT"
     },
     {
      "direction": "long",
@@ -176,22 +145,10 @@
      0.631
     ],
     [
-     "ADAUSDT",
-     "long",
-     "ml_entry_v2",
-     -0.868
-    ],
-    [
      "TLT",
      "long",
      "tlt_pullback_1d",
      0.481
-    ],
-    [
-     "ETHUSDT",
-     "long",
-     "e4_oi_shock_1h",
-     -0.818
     ],
     [
      "GDX",
@@ -245,7 +202,7 @@
      "XRPUSDT",
      "short",
      "ict_scalp_xrp_15m",
-     1.28
+     1.32
     ],
     [
      "BTCUSDT",
@@ -617,22 +574,15 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "1598082c0f",
+   "head": "f8bc8795c0",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-04T20:23:36Z",
+  "info_cutoff_at": "2026-12-04T20:28:48Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
-   "evidence": "alpaca_paper: leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
+   "evidence": "package sl 707.0 / tp 745.0 agree with every readable account",
    "per_account": {
-    "alpaca_paper": {
-     "by_design": "leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
-     "close_verdict": "match",
-     "evidence": "alpaca_paper: leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
-     "level_only": false,
-     "verdict": "match"
-    },
     "ib_paper": {
      "by_design": null,
      "close_verdict": "match",
@@ -703,25 +653,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261204T2022Z-pkg-51ef3ffb1b6748e1",
+  "review_id": "LR-20261204T2027Z-pkg-51ef3ffb1b6748e1",
   "short_hold": {
-   "atr": 0.8535714285714237,
-   "bar": "2026-12-04T20:15:00Z",
-   "bar_close": "2026-12-04T20:20:00Z",
+   "atr": 0.9482142857142841,
+   "bar": "2026-12-04T20:20:00Z",
+   "bar_close": "2026-12-04T20:25:00Z",
    "entry": 721.93,
-   "mark": 727.645,
-   "minutes_held": 10423.1,
-   "open_r_at_mark": 0.3828,
+   "mark": 726.15,
+   "minutes_held": 10427.7,
+   "open_r_at_mark": 0.2827,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 729.17,
-     "high": 729.775,
-     "low": 729.06,
-     "open": 729.63,
-     "t": "2026-12-04T19:20:00Z"
-    },
     {
      "close": 729.38,
      "high": 729.495,
@@ -798,6 +741,13 @@
      "low": 727.07,
      "open": 727.57,
      "t": "2026-12-04T20:15:00Z"
+    },
+    {
+     "close": 726.15,
+     "high": 728.025,
+     "low": 726.01,
+     "open": 727.825,
+     "t": "2026-12-04T20:20:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -818,7 +768,7 @@
   "trades": [
    {
     "account_id": "alpaca_paper",
-    "status": "open",
+    "status": "closed",
     "trade_id": 8640
    },
    {
@@ -828,25 +778,18 @@
    }
   ]
  },
- "packet_sha": "7cc9a0af2e6a0643e688c40e29b33082e6498b3ab2bd81a9e692c3b72f1d180d",
+ "packet_sha": "3820ef63b8cc336011a0bd705c10ea1ac8bbe7ff1350562b2ac8ce28f995204a",
  "short_hold": {
-  "atr": 0.8535714285714237,
-  "bar": "2026-12-04T20:15:00Z",
-  "bar_close": "2026-12-04T20:20:00Z",
+  "atr": 0.9482142857142841,
+  "bar": "2026-12-04T20:20:00Z",
+  "bar_close": "2026-12-04T20:25:00Z",
   "entry": 721.93,
-  "mark": 727.645,
-  "minutes_held": 10423.1,
-  "open_r_at_mark": 0.3828,
+  "mark": 726.15,
+  "minutes_held": 10427.7,
+  "open_r_at_mark": 0.2827,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 729.17,
-    "high": 729.775,
-    "low": 729.06,
-    "open": 729.63,
-    "t": "2026-12-04T19:20:00Z"
-   },
    {
     "close": 729.38,
     "high": 729.495,
@@ -923,6 +866,13 @@
     "low": 727.07,
     "open": 727.57,
     "t": "2026-12-04T20:15:00Z"
+   },
+   {
+    "close": 726.15,
+    "high": 728.025,
+    "low": 726.01,
+    "open": 727.825,
+    "t": "2026-12-04T20:20:00Z"
    }
   ],
   "risk_per_unit": null,
