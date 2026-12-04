@@ -113,12 +113,18 @@ jobs:
           fi
           MSG="${MSG}
           ${RUN_URL}"
-          # --fail: a rejected send is a FAILED step, not a quiet one.
-          curl -sS --fail --max-time 30 -X POST \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=${MSG}" > /dev/null
-          bash scripts/ops/post_alert.sh alert system high telegram_ok "${MSG}" "research-loss-detector"
+          # TELEGRAM-NOISE-CUT (manager 12-04c: unlanded research runs are a manager/ML item): rc 1 (runs lost, the detector worked)
+          # is a HIGH ledger row the manager acts on; Telegram only when the detector could not look or broke (rc != 1).
+          if [ "${RC}" = "1" ]; then
+            bash scripts/ops/post_alert.sh alert system high suppressed_by_policy "${MSG}" "research-loss-detector"
+          else
+            # --fail: a rejected send is a FAILED step, not a quiet one.
+            curl -sS --fail --max-time 30 -X POST \
+              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${MSG}" > /dev/null
+            bash scripts/ops/post_alert.sh alert system high telegram_ok "${MSG}" "research-loss-detector"
+          fi
 
       - name: Land the receipt on main
         if: always() && steps.detect.outputs.rc != ''
