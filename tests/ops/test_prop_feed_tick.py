@@ -71,6 +71,7 @@ def _tick(tmp_path, repo, base, rc=0, max_failures=3, session="", max_relogins=1
         "STUB_RC": str(rc),
         "STUB_SESSION": session,
         "PROP_FEED_MAX_RELOGINS_PER_DAY": str(max_relogins),
+        "PROP_FEED_FLAG_AFTER_S": "0",   # the legacy contract (flag on entering the backoff); the hold tests set it
         **{k: str(v) for k, v in extra.items()},
     }
     return subprocess.run(["bash", str(TICK)], capture_output=True, text=True, env=env)
@@ -595,3 +596,46 @@ def test_feed_template_timer_is_off_breakout_slots():
     import re as _re
     slot = lambda t: _re.search(r"OnCalendar=\S+ \*:(\d\d)/5", t).group(1)  # noqa: E731
     assert slot(tmr) not in {slot(feed), slot(execu)}
+
+
+def _age_episode(base, seconds, sub="feed"):
+    """Make the backoff episode look ``seconds`` old (rewrite ``since=``)."""
+    import datetime as _dt
+    f = base / sub / "backoff"
+    since = (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    f.write_text("\n".join(f"since={since}" if ln.startswith("since=") else ln for ln in f.read_text().splitlines()) + "\n")
+
+
+def test_a_feed_that_recovers_inside_the_hold_never_pings(tmp_path):
+    """Operator 2026-12-04 ('I only need to get pinged if ... it actually needs me'): a backoff that clears by itself is recorded, not pushed."""
+    repo, base, calls, pings = _setup(tmp_path)
+    for _ in range(3):
+        assert _tick(tmp_path, repo, base, rc=1, PROP_FEED_FLAG_AFTER_S=3600).returncode == 1
+    st = _state(base)
+    assert st["consecutive_failures"] == "3" and st["flagged"] == "0" and _lines(pings) == []
+    _elapse(base)
+    assert _tick(tmp_path, repo, base, rc=0, PROP_FEED_FLAG_AFTER_S=3600).returncode == 0
+    assert _state(base) is None and _lines(pings) == []          # no flag, so no RECOVERED either
+
+
+def test_a_feed_still_down_after_the_hold_pings_once_then_recovers(tmp_path):
+    repo, base, calls, pings = _setup(tmp_path)
+    for _ in range(3):
+        _tick(tmp_path, repo, base, rc=1, PROP_FEED_FLAG_AFTER_S=3600)
+    assert _lines(pings) == []
+    _age_episode(base, 4000)
+    _elapse(base)
+    assert _tick(tmp_path, repo, base, rc=1, PROP_FEED_FLAG_AFTER_S=3600).returncode == 1
+    assert _state(base)["flagged"] == "1" and len(_lines(pings)) == 1 and "BACKING OFF" in _lines(pings)[0]
+    _elapse(base)
+    _tick(tmp_path, repo, base, rc=1, PROP_FEED_FLAG_AFTER_S=3600)
+    assert len(_lines(pings)) == 1                                # still one flag per episode
+    _elapse(base)
+    assert _tick(tmp_path, repo, base, rc=0, PROP_FEED_FLAG_AFTER_S=3600).returncode == 0
+    assert len(_lines(pings)) == 2 and "RECOVERED" in _lines(pings)[1]
+
+
+def test_a_feasibility_stop_pings_at_once_even_with_the_hold(tmp_path):
+    repo, base, calls, pings = _setup(tmp_path)
+    assert _tick(tmp_path, repo, base, rc=4, PROP_FEED_FLAG_AFTER_S=3600).returncode == 4
+    assert _state(base)["flagged"] == "1" and len(_lines(pings)) == 1 and "feasibility stop" in _lines(pings)[0]
