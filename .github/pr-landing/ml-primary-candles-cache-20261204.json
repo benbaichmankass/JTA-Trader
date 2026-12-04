@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "needs_manager_merge",
+  "why": "Read-path fix in src/web/api/routers/candles.py (runtime service code, so Tier-2 by path and held for the manager's merge + deploy). No order path, strategy config, risk cap or roster. Root cause of desk packets built with every candle read failed (DESK-PACKET-DEFECTS-1204): Bybit rate-limited the VM IP (retCode 10006, journal 12:00:45-12:01:17Z) during a wake burst and the route turned each rate-limited read into an empty 200, with the same series fetched once per distinct limit. Fix: one cached series per (symbol, interval) serving any smaller limit, a bar-scaled TTL (10-120 s), failed reads never cached and served as the last good series marked stale (<= 15 min), and a 3 s no-hammer window after a failure. Response gains stale / stale_age_s; wire shape otherwise unchanged. 7 new tests + the 8 existing candle-route tests pass."
+}
