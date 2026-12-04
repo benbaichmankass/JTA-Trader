@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "UI backend item 1 (Manager 2026-12-04a, go as proposed to the UI lane). Read paths only, additive and default-off: GET /api/bot/positions?include_prop=true and GET /api/bot/trades/closed?include_prop=true append prop-journal trades in the SPA's own row shapes (src/prop/prop_wire.py, which reads prop_fills through the existing prop_journal / prop_overview helpers). MEASURED before: positions had no prop rows and trades/closed was the main journal only, so the Overview needed the Prop tab for prop. Each row carries accountClass prop, source prop_journal, stopLoss/takeProfit from the journal bracket, a price-based R marked estimated, pnl and uPnL provenance, null never 0; X-Prop-State header says read / unreadable / first_page_only / not_requested (an unreadable journal is never an empty list). No order path, no gate, no write, no default change (the param defaults to false; market_ws's direct call cannot turn it on). Tests: tests/test_prop_wire.py (7) + prop tracking + positions build deadline: 89 pass."
+}

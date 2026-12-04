@@ -358,8 +358,14 @@ def get_closed_trades(
     account_id: Optional[str] = Query(None, max_length=64),
     include_paper: bool = Query(False),
     include_demo: bool = Query(False),
+    include_prop: bool = Query(False),
 ) -> List[Dict[str, Any]]:
     """Return up to ``limit`` closed (non-backtest) trades, newest first.
+
+    ``include_prop=true`` (UI backend item 1, 2026-12-04) also appends the closed PROP trades from the prop journal in the
+    same row shape (``accountClass: "prop"``, ``source: "prop_journal"``, SL/TP/R and provenance: see
+    :mod:`src.prop.prop_wire`), merged newest-first inside the page. ``X-Prop-State`` says whether the prop journal was
+    read (``read`` | ``unreadable`` | ``not_requested``); an unreadable one never reads as "no prop trades".
 
     Each row carries ``accountClass`` ("paper" | "real_money") plus the
     legacy ``isDemo`` flag so consumers can split paper vs real in their UI.
@@ -450,6 +456,24 @@ def get_closed_trades(
             status_code=503,
             detail={"error": "journal_unavailable", "reason": "unexpected_error"},
         ) from exc
+    prop_state = "not_requested"
+    if include_prop and not account_id and offset > 0:
+        prop_state = "first_page_only"  # merged into offset 0 only: a merged sort cannot be paged by the main journal's offset
+    elif include_prop and not account_id:
+        try:
+            from src.prop import prop_wire
+
+            prop_rows = prop_wire.closed_rows(prop_wire.read_prop_fills(), since)
+            prop_state = "read"
+            if prop_rows:
+                # Merge inside the window the caller asked for: the main page is already offset/limited, so draw the prop
+                # rows that sort into the same span (newest-first) and keep the total honest.
+                total += len(prop_rows)
+                rows = sorted(rows + prop_rows, key=lambda r: r.get("closedAt") or "", reverse=True)[:limit]
+        except Exception:  # noqa: BLE001  # allow-silent: NOT silent — the header says unreadable; the main rows still serve
+            logger.warning("trades_closed: prop journal read failed", exc_info=True)
+            prop_state = "unreadable"
+    response.headers["X-Prop-State"] = prop_state
     response.headers["X-Total-Count"] = str(total)
     response.headers["X-Has-More"] = "true" if (offset + len(rows)) < total else "false"
     return rows
