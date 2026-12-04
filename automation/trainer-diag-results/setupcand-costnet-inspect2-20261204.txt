@@ -1,0 +1,52 @@
+=== trainer-diag-relay result ===
+request: setupcand-costnet-inspect2-20261204
+state: ran
+remote_exit: 141
+run: https://github.com/benbaichmankass/JTA-Trader/actions/runs/47379744200
+=================================
+== v022 rows by label_cost_basis / label_version
+{('harness', None): 5166, ('realized', None): 951}
+columns: ['barrier_touched', 'dayofweek', 'direction', 'entry_price', 'event_source', 'garman_klass_vol', 'holding_bars', 'hour_of_day', 'is_live_trade', 'label', 'label_cost_basis', 'log_return', 'log_return_lag_1', 'log_return_lag_2', 'momentum', 'parkinson_vol', 'r_multiple', 'ret', 'rogers_satchell_vol', 'rolling_log_return_vol', 'signal_vol', 'source', 'symbol', 'timeframe', 'ts', 'vol_bucket', 'won', 'yang_zhang_vol']
+{'dataset_version': None, 'created_utc': None, 'git_sha': None, 'commit_sha': None, 'notes': '', 'label_version': 'triple-barrier-v2-costnet'}
+== v023 rows by label_cost_basis / label_version
+{('harness', None): 5164, ('realized', None): 1495}
+columns: ['barrier_touched', 'dayofweek', 'direction', 'entry_price', 'event_source', 'garman_klass_vol', 'holding_bars', 'hour_of_day', 'is_live_trade', 'label', 'label_cost_basis', 'log_return', 'log_return_lag_1', 'log_return_lag_2', 'momentum', 'parkinson_vol', 'r_multiple', 'ret', 'rogers_satchell_vol', 'rolling_log_return_vol', 'signal_vol', 'source', 'symbol', 'timeframe', 'ts', 'vol_bucket', 'won', 'yang_zhang_vol']
+{'dataset_version': None, 'created_utc': None, 'git_sha': None, 'commit_sha': None, 'notes': '', 'label_version': 'triple-barrier-v2-costnet'}
+== v024 rows by label_cost_basis / label_version
+{('harness', None): 5164, ('realized', None): 1495}
+columns: ['barrier_touched', 'dayofweek', 'direction', 'entry_price', 'event_source', 'garman_klass_vol', 'holding_bars', 'hour_of_day', 'is_live_trade', 'label', 'label_cost_basis', 'log_return', 'log_return_lag_1', 'log_return_lag_2', 'momentum', 'parkinson_vol', 'r_multiple', 'ret', 'rogers_satchell_vol', 'rolling_log_return_vol', 'signal_vol', 'source', 'symbol', 'timeframe', 'ts', 'vol_bucket', 'won', 'yang_zhang_vol']
+{'dataset_version': None, 'created_utc': None, 'git_sha': None, 'commit_sha': None, 'notes': '', 'label_version': 'triple-barrier-v2-costnet'}
+== p2pool-v2 manifest dataset pin
+18:#   python -m ml.datasets build setup_candidates --output-dir datasets-out \
+19:#     --version v020 --source market_raw --symbol-scope all --timeframe all --overwrite -- \
+29:manifest_version: v1
+76:dataset:
+80:  version: v023
+92:  setup-candidates-metalabel-backtest-v1 except: 3-symbol pooled dataset
+98:  features/params to p2pool-v1; the only change is the dataset, v022 = v020 build
+== latest experiment runs of that manifest and their cost_gate.json
+-- ml/experiments-runs/setup-candidates-metalabel-p2pool-v2
+20261029T071408Z
+20261029T073828Z
+20261114T012010Z
+20261115T005954Z
+20261116T012737Z
+20261117T011044Z
+20261118T013417Z
+20261119T002940Z
+20261119T160147Z
+20261119T165545Z
+20261120T013217Z
+20261121T011927Z
+== registry entries for the manifest
+        "family": "setup_candidates",
+      "description": "M23 variant C1: R-AWARE meta-label. Same pooled backtest-train + real live_holdout eval as setup-candidates-metalabel-backtest-v1, but trains on won_r = 1[r_multiple >= r_label_threshold] (a materially-good-trade detector) instead of the binary won (pnl>0), to rank realized-R not just win-probability. Motivated by the exact-R EV gate finding that the won-trained head lifts win-rate but not per-trade R.",
+      "model_id": "setup-candidates-metalabel-backtest-c1-v1",
+      "notes": "M23 Phase-1 variant C1 (docs/research/M23-phase1-variantC-DESIGN-2026-07-17.md),\nfollows the pooled leg + the exact-R EV gate. The ONLY change vs\nsetup-candidates-metalabel-backtest-v1 is the training target: won_r =\n1[r_multiple >= r_label_threshold] (set r_label_threshold at build time), which\nmakes the head a materially-good-trade detector rather than a win/lose\nclassifier. The manifest's own ClassificationEvaluator scores the model on\nwon_r (its own target); the REAL selection gate is scripts/ml/m23_ev_gate.py,\nwhich is independent of the training target \u2014 it scores predict() vs the real\nwin/loss (won) and realized net R (r_multiple), answering \"does selecting\nhigh-P(good) trades beat take-all on net R at usable volume?\". If it clears the\npre-registered gate (beat take-all net R at >= 10% coverage), propose a shadow\nsoak (operator-gated, Tier-3). If it doesn't, that localizes the wall to the\nfeatures/labels present (not the target framing) \u2014 itself an important read.\n",
+    "model_id": "setup-candidates-metalabel-backtest-c1-v1",
+    "model_state_path": "/home/ubuntu/ict-trading-bot/ml/experiments-runs/setup-candidates-metalabel-backtest-c1-v1/20261111T014719Z/model_state.json",
+    "notes": "M23 Phase-1 variant C1 (docs/research/M23-phase1-variantC-DESIGN-2026-07-17.md),\nfollows the pooled leg + the exact-R EV gate. The ONLY change vs\nsetup-candidates-metalabel-backtest-v1 is the training target: won_r =\n1[r_multiple >= r_label_threshold] (set r_label_threshold at build time), which\nmakes the head a materially-good-trade detector rather than a win/lose\nclassifier. The manifest's own ClassificationEvaluator scores the model on\nwon_r (its own target); the REAL selection gate is scripts/ml/m23_ev_gate.py,\nwhich is independent of the training target \u2014 it scores predict() vs the real\nwin/loss (won) and realized net R (r_multiple), answering \"does selecting\nhigh-P(good) trades beat take-all on net R at usable volume?\". If it clears the\npre-registered gate (beat take-all net R at >= 10% coverage), propose a shadow\nsoak (operator-gated, Tier-3). If it doesn't, that localizes the wall to the\nfeatures/labels present (not the target framing) \u2014 itself an important read.\n",
+        "model_state_path": "/home/ubuntu/ict-trading-bot/ml/experiments-runs/setup-candidates-metalabel-backtest-c1-v1/20260719T052837Z/model_state.json",
+        "model_state_path": "/home/ubuntu/ict-trading-bot/ml/experiments-runs/setup-candidates-metalabel-backtest-c1-v1/20260720T013918Z/model_state.json",
+        "model_state_path": "/home/ubuntu/ict-trading-bot/ml/experiments-runs/setup-candidates-metalabel-backtest-c1-v1/20260721T013438Z/model_state.json",
+
