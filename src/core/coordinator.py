@@ -202,22 +202,20 @@ def _instrument_exchange_for(symbol: str) -> Optional[str]:
     return _INSTRUMENT_EXCHANGE_CACHE.get(symbol) or None
 
 
-def _is_ib_stk(symbol: str) -> bool:
-    """True when IBKR resolves *symbol* to a STK contract (fail-safe False)."""
+def _venue_can_trade(symbol: str, venue: str) -> bool:
+    """True when the account's venue can trade *symbol* (``venue_capability.venue_can_trade``; fail-safe False, so an
+    unreadable capability keeps the pre-existing exchange-routing drop rather than widening it)."""
     try:
-        from src.units.accounts.ib_instruments import is_ib_equity_symbol
-        return bool(is_ib_equity_symbol(symbol))
-    except Exception:  # noqa: BLE001
+        from src.config.venue_capability import venue_can_trade
+        return bool(venue_can_trade(symbol, venue))
+    except Exception:  # noqa: BLE001  # allow-silent: False keeps the named symbol_exchange_routing drop
         return False
 
 
 def _nt8_can_trade(symbol: str) -> bool:
-    """True when the NinjaTrader bridge can place *symbol* (a futures symbol with an ``ib:`` FUT spec; fail-safe False)."""
-    try:
-        from src.config.venue_capability import venue_can_trade
-        return bool(venue_can_trade(symbol, "ninjatrader"))
-    except Exception:  # noqa: BLE001  # allow-silent: unresolvable -> not routed to NT8 (the routing gate drops it, named)
-        return False
+    """True when the NinjaTrader bridge can place *symbol* (NT8-FUTURES-ROUTING #31453; now the ninjatrader case of
+    :func:`_venue_can_trade`, which the routing check calls for every venue)."""
+    return _venue_can_trade(symbol, "ninjatrader")
 
 
 _LEG_SCOPE_CACHE: Optional[tuple] = None  # ((strategies.yaml mtime, population-record mtimes), {leg: {account: [symbols]}})
@@ -1376,34 +1374,23 @@ class Coordinator:
                 inst_exchange == "interactive_brokers"
                 or acct_exchange == "interactive_brokers"
             )
-            # IB-PAPER-SILENT-DROP: an IB account may trade an equity/ETF the
-            # instrument profile homes on alpaca when ib_instruments resolves
-            # it to an IBKR STK contract (SPY/QQQ/IWM/TLT/GLD on ib_paper).
-            # Only the IB-account side is relaxed; the strategies roster check
-            # below still decides, and MES/MGC/MHG still never reach a
-            # non-IB account.
-            _ib_stk_on_ib_acct = (
-                acct_exchange == "interactive_brokers"
-                and inst_exchange != "interactive_brokers"
-                and _is_ib_stk(getattr(pkg, "symbol", "") or "")
-            )
-            # NT8-FUTURES-ROUTING (2026-12-04): the CME/COMEX micros are homed
-            # on interactive_brokers in config/instruments.yaml (the IB
-            # connector key), but NinjaTrader accepts the same contracts. A
-            # futures symbol the NT8 bridge can name (venue_capability:
-            # asset class `future` + an `ib:` FUT spec nt8_contract_name
-            # resolves) may reach a ninjatrader account. Only the
-            # ninjatrader-account side is relaxed: alpaca/bybit still never
-            # receive MES, and IB routing is unchanged.
-            _fut_on_nt8_acct = (
-                acct_exchange == "ninjatrader"
-                and inst_exchange == "interactive_brokers"
-                and _nt8_can_trade(getattr(pkg, "symbol", "") or "")
-            )
+            # SYMBOL-GATE-PURGE (operator 2026-12-04, canonical § "An account
+            # configures strategies, never symbols"): the instrument profile's
+            # HOME exchange is not a limit. The only limit is what the
+            # account's VENUE can trade (src/config/venue_capability.py). So a
+            # symbol homed on another exchange still reaches an account whose
+            # venue can trade it: an equity/ETF IB resolves to an STK contract
+            # on ib_paper (IB-PAPER-SILENT-DROP), and a futures contract with
+            # an IB FUT spec on a NinjaTrader account (MGC/MES for
+            # claude_desk_macro on nt8_*; measured 2026-12-04: 346 MGC drops on
+            # ninjatrader in 3 days). Crypto still never reaches IB and futures
+            # still never reach alpaca/bybit, because those venues cannot
+            # trade them -- with this same named reason. This subsumes
+            # NT8-FUTURES-ROUTING (#31453), the ninjatrader special case.
+            _venue_can = _venue_can_trade(getattr(pkg, "symbol", "") or "", acct_exchange)
             if (ib_involved and inst_exchange and acct_exchange
                     and inst_exchange != acct_exchange
-                    and not _ib_stk_on_ib_acct
-                    and not _fut_on_nt8_acct):
+                    and not _venue_can):
                 return (
                     f"symbol_exchange_routing: {pkg.symbol} routes to "
                     f"{inst_exchange}, account is {acct_exchange}"
