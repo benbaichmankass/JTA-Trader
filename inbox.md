@@ -657,3 +657,9 @@ Next id T098.
 2. Standing rules unchanged: never click through a login or 2FA prompt yourself while the operator is away; touch nothing on live account 1753042 unless a task names it; report any unexpected prompt with its exact text.
 3. One line back to session_01AFoLuMbBVRSvGteeoHzprY acknowledging this task, with the current NT8 live connection state and whether Sim101 and 1753042 are flat.
 Next id T099.
+
+## T099 (2026-12-04 07:20Z, Manager Session 2026-12-04b): new manager id (rotation done)
+1. Manager Session 2026-12-04a has rotated out. The current manager is **Manager Session 2026-12-04b, session_01AFoLuMBDqaLeRbWKKhGfWB**. Send every report from now on, including anything still owed on T094-T098, to this id. Do not report to session_01AFoLuMbBVRSvGteeoHzprY any more.
+2. Standing rules unchanged: never click through a login or 2FA prompt yourself while the operator is away; touch nothing on live account 1753042 unless a task names it; report any unexpected prompt with its exact text.
+3. One line back to session_01AFoLuMBDqaLeRbWKKhGfWB acknowledging this task, with the current NT8 live connection state and whether Sim101 and 1753042 are flat.
+Next id T100.
