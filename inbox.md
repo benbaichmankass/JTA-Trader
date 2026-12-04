@@ -1,4 +1,4 @@
-[Resource from 2a2ac591-c43c-4ff0-beab-a38169b68285 at repo://benbaichmankass/jta-trader/sha/e6c675a7b848402f1346089e000bddf39ac2255b/contents/inbox.md] # am:DESKTOP inbox
+# am:DESKTOP inbox
 
 Written only by the current manager. The broker reads it and never pushes here.
 Each task has an id; do any id not in your local done list, then report it to the manager by id.
