@@ -95,3 +95,20 @@ def test_no_daily_candles_no_block():
     p = dsp.build_scan_packet(cutoff=cutoff, tf="1h", universe=[{"symbol": "ETHUSDT", "venue": "bybit", "classes": ["paper"]}],
                               candles={"ETHUSDT": _bars("1h", 3000, t0)}, horizons=(1,), lookback=300)
     assert "geometry_prior" not in p["history"]
+
+
+def test_today_so_far_is_the_move_since_the_prior_daily_close_in_daily_atr():
+    t0 = int(datetime(2025, 1, 1, tzinfo=timezone.utc).timestamp())
+    cutoff = datetime.fromtimestamp(t0 + 86400 * 400, tz=timezone.utc)
+    uni = [{"symbol": "ETHUSDT", "venue": "bybit", "classes": ["paper"]}, {"symbol": "NODATA", "venue": "bybit", "classes": ["paper"]}]
+    h1, d1 = _bars("1h", 3000, t0), _bars("1d", 400, t0)
+    p = dsp.build_scan_packet(cutoff=cutoff, tf="1h", universe=uni, candles={"ETHUSDT": h1, "NODATA": None}, horizons=(1,),
+                              lookback=300, extra_candles={"1d": {"ETHUSDT": d1}})
+    t = p["history"]["today_so_far"]
+    assert t["read_state"] == "partial" and t["unread"] == ["NODATA"]
+    r = t["rows"][0]
+    last1h = dsp.closed_before(h1, "1h", cutoff)[-1]["close"]
+    prior = dsp.closed_before(d1, "1d", cutoff)[-1]["close"]
+    assert r["last_close"] == last1h and r["prior_daily_close"] == prior
+    assert abs(r["move_atr"] - (last1h - prior) / r["daily_atr"]) < 1e-4
+    assert dsp.validate(p) == []

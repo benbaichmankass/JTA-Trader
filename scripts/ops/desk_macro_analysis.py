@@ -210,19 +210,22 @@ def residual_z(c: list[float], cb: list[float], fit: int = 55, recent: int = 5) 
 def part_rv_screen(packet: dict, top: int = 12) -> dict:
     syms = ((packet.get("parts") or {}).get("prices") or {}).get("symbols") or {}
     bench = {k: (syms.get(k) or {}).get("closes_61") for k in ("SPY", "BTCUSDT")}
+    from desk_macro_packet import CASH_LIKE_ETFS   # item 5: ex-distribution drops are not dislocations
+    cash = sorted(s for s, v in syms.items() if s in CASH_LIKE_ETFS and v.get("read_state") == "measured")
     rows = []
     for s, v in syms.items():
         c = v.get("closes_61") if v.get("read_state") == "measured" else None
         b = "BTCUSDT" if s.endswith("USDT") else "SPY"
-        if not c or not bench[b] or s == b:
+        if not c or not bench[b] or s == b or s in CASH_LIKE_ETFS:
             continue
         rz = residual_z(c, bench[b])
         if rz:
             rows.append({"symbol": s, "benchmark": b, **rz})
     if not rows:
-        return {"read_state": "could_not_look", "reason": "no symbol had 61 closes alongside its benchmark"}
+        return {"read_state": "could_not_look", "reason": "no symbol had 61 closes alongside its benchmark", "excluded_cash_like": cash}
     rows.sort(key=lambda r: -abs(r["z"]))
-    return {"read_state": "measured", "population": f"{len(rows)} panel symbols with 61 closes", "method":
+    return {"read_state": "measured", "excluded_cash_like": cash,
+            "population": f"{len(rows)} panel symbols with 61 closes (cash-like ETFs excluded)", "method":
             "5d residual vs benchmark beta fit on the prior 55 daily log returns; z = resid_5d / (sigma sqrt 5)",
             "rich": [r for r in rows if r["z"] > 0][:top], "cheap": [r for r in rows if r["z"] < 0][:top]}
 

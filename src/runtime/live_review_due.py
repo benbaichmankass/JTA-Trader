@@ -519,12 +519,59 @@ def read_direct_rows(root: Optional[str] = None) -> Dict[str, Any]:
         return {"state": "could_not_look", "rows": [], "reason": f"direct_error: {type(exc).__name__}: {exc}"}
 
 
+APPLIED_LOG_REL = os.path.join("runtime_logs", "live_review", "applied.jsonl")
+APPLIED_TAIL_LINES = 4000
+
+
+def read_applied_rows(path: Optional[str] = None, tail: int = APPLIED_TAIL_LINES) -> Dict[str, Any]:
+    """LTR-CLI-APPLY-ROW-WRITEBACK: the VM's own record of every ``live_review_apply.py`` run (``runtime_logs/live_review/applied.jsonl``).
+
+    A CLI apply (e.g. an ops-channel exec) writes ONLY that log, never a row on ``live-review/rows``, so the due index never saw it: the
+    package's judgement_cadence slot stayed open and the next LTR wake re-asked for a review of a package touched minutes earlier
+    (MEASURED 2026-12-03: jobs OPS-20261203T212940Z-exec-aa7422 / OPS-20261203T214926Z-exec-400a4e, then 22:04Z wakes for the same packages).
+    Each record with ``applied: true``, a review_id and a package becomes a minimal review row (``reviewed_at`` = the record's time, source
+    ``applied_log``, trigger event ``cli_apply``) so it counts as that package's last review like any row. A record that did not apply
+    (recommended / refused / deferred) is NOT a review done and is skipped. Only the last ``tail`` lines are read (the log is append-only).
+    Local read, no network. ``state`` read | absent | could_not_look; bad lines are counted."""
+    try:
+        if path is None:
+            from src.utils.paths import repo_root
+            path = os.path.join(repo_root(), APPLIED_LOG_REL)
+        if not os.path.exists(path):
+            return {"state": "absent", "rows": [], "bad_lines": 0}
+        with open(path, "r", encoding="utf-8") as fh:
+            lines = fh.read().splitlines()[-max(1, int(tail)):]
+        rows: List[Dict[str, Any]] = []
+        bad = 0
+        for ln in lines:
+            ln = ln.strip()
+            if not ln:
+                continue
+            try:
+                obj = json.loads(ln)
+            except ValueError:
+                bad += 1
+                continue
+            if not isinstance(obj, dict):
+                bad += 1
+                continue
+            if obj.get("applied") is True and obj.get("review_id") and obj.get("order_package_id") and obj.get("at"):
+                rows.append({"review_id": str(obj["review_id"]), "order_package_id": str(obj["order_package_id"]),
+                             "reviewed_at": str(obj["at"]), "source": "applied_log", "trigger": {"event": "cli_apply"},
+                             "action": obj.get("action")})
+        return {"state": "read", "rows": rows, "bad_lines": bad}
+    except Exception as exc:  # noqa: BLE001  # allow-silent: surfaced as applied_state could_not_look; main+branch+direct stand
+        return {"state": "could_not_look", "rows": [], "bad_lines": 0, "reason": f"applied_error: {type(exc).__name__}: {exc}"}
+
+
 def read_reviews_merged(path: Optional[str] = None,
                         branch: Optional[Callable[[], Dict[str, Any]]] = None,
-                        direct: Optional[Callable[[], Dict[str, Any]]] = None) -> Dict[str, Any]:
-    """:func:`read_reviews` plus the branch rows plus the direct-POST rows (deduped by review_id);
-    ``branch_state``/``branch_added`` and ``direct_state``/``direct_added`` say what it did. A branch or direct
-    read that fails leaves what was read (never blocks a wake)."""
+                        direct: Optional[Callable[[], Dict[str, Any]]] = None,
+                        applied: Optional[Callable[[], Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """:func:`read_reviews` plus the branch rows plus the direct-POST rows plus (only when ``applied`` is given) the CLI-apply log rows
+    (deduped by review_id); ``branch_state``/``branch_added``, ``direct_state``/``direct_added`` and ``applied_state``/``applied_added``
+    say what it did. A branch, direct or applied read that fails leaves what was read (never blocks a wake). ``applied`` is opt-in: only the
+    due computation passes it, so the reviewer packet's ``previous_review`` and attention_watch are unchanged."""
     rv = read_reviews(path)
     br = (branch or read_branch_rows)()
     rv["branch_state"] = br["state"]
@@ -546,6 +593,16 @@ def read_reviews_merged(path: Optional[str] = None,
         rv["rows"] = merged
         if rv["state"] == "absent" and merged:
             rv["state"] = "read"
+    rv["applied_state"], rv["applied_reason"], rv["applied_added"] = "not_requested", None, 0
+    if applied is not None:
+        ar = applied()
+        rv["applied_state"], rv["applied_reason"] = ar["state"], ar.get("reason")
+        if ar["state"] == "read" and rv["state"] != "unreadable":
+            merged = merge_branch_rows(rv["rows"], ar["rows"])
+            rv["applied_added"] = len(merged) - len(rv["rows"])
+            rv["rows"] = merged
+            if rv["state"] == "absent" and merged:
+                rv["state"] = "read"
     return rv
 
 
@@ -1760,7 +1817,8 @@ def live_review_due(db_path: Optional[str] = None,
                     calendar_path: Optional[str] = None,
                     branch: Optional[Callable[[], Dict[str, Any]]] = None,
                     mark_fn: Optional[Callable[[Any], Optional[float]]] = None,
-                    direct: Optional[Callable[[], Dict[str, Any]]] = None) -> Dict[str, Any]:
+                    direct: Optional[Callable[[], Dict[str, Any]]] = None,
+                    applied: Optional[Callable[[], Dict[str, Any]]] = None) -> Dict[str, Any]:
     """The route payload. ``mark_fn`` = the bot-feed mark (``local_pnl.last_mark_price``) the ROUTE supplies for
     prop uPnL estimates; None -> those fields are could_not_look ``no_mark_source_supplied``. Never raises. With the default reviews path the prior-review index also
     holds the rows on ``live-review/rows`` that main lacks (``branch`` overrides that read)."""
@@ -1783,13 +1841,18 @@ def live_review_due(db_path: Optional[str] = None,
     env["thresholds_source"] = CONFIG_REL.replace(os.sep, "/")
 
     t_rv = time.monotonic()
-    if reviews_path is None or branch is not None or direct is not None:
-        rv = read_reviews_merged(reviews_path, branch, direct)
+    if reviews_path is None or branch is not None or direct is not None or applied is not None:
+        # LTR-CLI-APPLY-ROW-WRITEBACK: the CLI-apply log counts as a review done (a test passes `applied`; production reads the VM log)
+        # (an explicit reviews_path is a test / replay fixture: the real VM log is read only when the route supplies no path)
+        rv = read_reviews_merged(reviews_path, branch, direct,
+                                 applied if applied is not None else (read_applied_rows if reviews_path is None else None))
         env["branch_state"], env["branch_reason"] = rv["branch_state"], rv["branch_reason"]
         env["branch_rows_added"] = rv["branch_added"]
         # LTR-DIRECT-ROWS-INVISIBLE: direct-POST reviews count toward dedupe / cadence like any other row
         env["direct_state"], env["direct_reason"] = rv["direct_state"], rv["direct_reason"]
         env["direct_rows_added"] = rv["direct_added"]
+        env["applied_state"], env["applied_reason"] = rv["applied_state"], rv["applied_reason"]
+        env["applied_rows_added"] = rv["applied_added"]
     else:
         rv = read_reviews(reviews_path)
     timings["reviews"] = _ms(t_rv)

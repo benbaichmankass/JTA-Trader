@@ -409,15 +409,24 @@ def part_book(symbols: list[str]) -> dict:
     return out
 
 
+#: DESK-MERGED-SETUP-BUILD item 5: cash-like ETFs pay a distribution that drops the unadjusted close on the ex-date, which a
+#: ranking by move reads as a crash (the BIL / SHV ex-distribution artifact, comparison.md S4). They are EXCLUDED from the move and
+#: relative-value screens and NAMED in the output (`excluded_cash_like`), never silently dropped. They stay in the panel.
+CASH_LIKE_ETFS = frozenset({"BIL", "SHV", "SGOV", "USFR", "TFLO", "ICSH", "MINT", "JPST", "NEAR"})
+
+
 def part_screen(prices: dict, top: int = 10) -> dict:
-    m = {s: v for s, v in (prices.get("symbols") or {}).items() if v.get("read_state") == "measured" and v.get("atr14_pct")}
+    allm = {s: v for s, v in (prices.get("symbols") or {}).items() if v.get("read_state") == "measured" and v.get("atr14_pct")}
+    cash = sorted(s for s in allm if s in CASH_LIKE_ETFS)
+    m = {s: v for s, v in allm.items() if s not in CASH_LIKE_ETFS}
     if not m:
-        return {"read_state": "could_not_look", "reason": "no measured panel symbols"}
+        return {"read_state": "could_not_look", "reason": "no measured panel symbols", "excluded_cash_like": cash}
     z1 = {s: round(v["ret_1d_pct"] / v["atr14_pct"], 3) for s, v in m.items()}
     z5 = {s: round(v["ret_5d_pct"] / v["atr14_pct"], 3) for s, v in m.items()}
     rank = lambda d, rev: [{"symbol": s, "atr_units": d[s]} for s in sorted(d, key=d.get, reverse=rev)[:top]]  # noqa: E731
     wide = sorted(((s, v["range_last_atr"]) for s, v in m.items() if v.get("range_last_atr") is not None), key=lambda x: -x[1])
-    return {"read_state": "measured", "population": f"{len(m)} measured panel symbols",
+    return {"read_state": "measured", "population": f"{len(m)} measured panel symbols (cash-like ETFs excluded: ex-distribution drop)",
+            "excluded_cash_like": cash,
             "up_1d": rank(z1, True), "down_1d": rank(z1, False), "up_5d": rank(z5, True), "down_5d": rank(z5, False),
             "unusual_range": [{"symbol": s, "range_atr": r} for s, r in wide if r >= 1.8][:top]}
 
