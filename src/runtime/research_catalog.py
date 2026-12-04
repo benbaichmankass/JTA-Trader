@@ -513,3 +513,103 @@ def stay_on_top(units: list[dict[str, Any]], since: str | None, now: datetime | 
         "due": {"count": len(due), "items": cap(due)},
         "recentVerdicts": cap(verdicts),
     }
+
+
+# ── pipeline view: last-24h results + the next queued units (UI-RESEARCH-PIPELINE-VIEW) ──────
+_QUEUE_STATES = ("running", "dispatched", "due", "queued")
+
+
+def _backend_label(u: dict[str, Any]) -> str | None:
+    """Where the unit runs, from its own routing + workflow name (never guessed when absent)."""
+    wf = str((u.get("dataUsed") or {}).get("workflow") or "").lower()
+    be = u.get("backend")
+    if "kaggle" in wf:
+        return "kaggle"
+    if "hf" in wf or "hugging" in wf:
+        return "huggingface"
+    if be == "trainer":
+        return "trainer VM"
+    if be == "gpu":
+        return "gpu (kaggle/hf)"
+    if be == "runner":
+        return "github actions"
+    return None
+
+
+def _pipeline_row(u: dict[str, Any]) -> dict[str, Any]:
+    rule = u.get("rule") or {}
+    power = u.get("power") or {}
+    return {
+        "id": u["id"], "title": u.get("title"), "status": u.get("status"), "theme": u.get("theme"),
+        "priority": u.get("priority"), "question": u.get("summary"), "whyItMatters": u.get("whyItMatters"),
+        "decisionRule": {"id": rule.get("id"), "statistic": rule.get("statistic"), "text": rule.get("text"),
+                         "registeredBeforeRun": rule.get("registeredBeforeRun")} if rule else None,
+        "thresholds": {"expectedN": power.get("expectedN"), "minDetectableEffect": power.get("minDetectableEffect"),
+                       "powerState": power.get("state")} if power else None,
+        "data": u.get("dataUsed"), "backend": _backend_label(u), "estMinutes": u.get("estMinutes"),
+        "dueState": u.get("dueState"), "dueReason": u.get("dueReason"), "link": (u.get("links") or {}).get("unit"),
+    }
+
+
+ORDER_META_KEY = "research_queue_order"   # work_store.db `meta` row: JSON list of unit ids, front of the queue first
+
+
+def sort_queue(units: list[dict[str, Any]], order: list[str] | None = None) -> list[dict[str, Any]]:
+    """Queue units in display order: operator-pinned ids first (in their saved order), then the approximation."""
+    rank = {s: i for i, s in enumerate(_QUEUE_STATES)}
+    pin = {uid: i for i, uid in enumerate(order or [])}
+    return sorted((u for u in units if u.get("status") in rank),
+                  key=lambda u: (pin.get(u["id"], len(pin)), rank[u["status"]], u.get("priority") or 9,
+                                 str(u.get("theme") or ""), u["id"]))
+
+
+def move_in_order(ids: list[str], uid: str, direction: str, over: str | None = None) -> list[str]:
+    """``ids`` with ``uid`` moved one step (or beside ``over``, the card's visible neighbour). ValueError on a
+    bad move so the route can answer 404 / 409 instead of writing."""
+    if uid not in ids:
+        raise ValueError("unknown_id")
+    if direction not in ("up", "down"):
+        raise ValueError("bad_direction")
+    out = [i for i in ids if i != uid]
+    if over is not None:
+        if over not in out:
+            raise ValueError("unknown_over")
+        at = out.index(over) + (0 if direction == "up" else 1)
+    else:
+        cur = ids.index(uid)
+        if (direction == "up" and cur == 0) or (direction == "down" and cur == len(ids) - 1):
+            raise ValueError("at_top" if direction == "up" else "at_bottom")
+        at = cur - 1 if direction == "up" else cur + 1
+    out.insert(at, uid)
+    return out
+
+
+def build_pipeline(units: list[dict[str, Any]], *, now: datetime, offset: int = 0, limit: int = 10,
+                   hours: float = 24.0, order: list[str] | None = None) -> dict[str, Any]:
+    """``recent`` = units whose latest result landed in the last ``hours``; ``queue`` = not-yet-resulted units.
+
+    Queue order is an APPROXIMATION of the dispatcher (running, dispatched, due, queued; then YAML priority,
+    theme, id) -- the live order is ``scripts/research/dispatch_queue.fair_order`` (money-first router score),
+    which needs run-time state this projection does not have. ``order_basis`` says so on every payload.
+    """
+    cutoff = now - timedelta(hours=hours)
+    recent = []
+    for u in units:
+        at = _ts(u.get("latestResultAt"))
+        if at is not None and at >= cutoff:
+            recent.append((at, u))
+    recent.sort(key=lambda t: t[0], reverse=True)
+    queue = sort_queue(units, order)
+    page = queue[offset:offset + limit]
+    return {
+        "recent": [{**_pipeline_row(u), "resultAt": _iso(at), "verdict": u.get("verdict"),
+                    "readState": u.get("readState"), "metrics": u.get("metrics"), "resultNote": u.get("resultNote")}
+                   for at, u in recent],
+        "recentWindowHours": hours,
+        "queue": [{**_pipeline_row(u), "position": offset + i + 1} for i, u in enumerate(page)],
+        "queueTotal": len(queue), "offset": offset, "limit": limit, "hasMore": offset + limit < len(queue),
+        "orderPinned": len([u for u in queue if u["id"] in set(order or [])]),
+        "order_basis": "operator-pinned units first (their saved order), then approximate: status (running, "
+                       "dispatched, due, queued), YAML priority 1..3, theme, id; the dispatcher applies the pins "
+                       "on top of dispatch_queue.fair_order",
+    }

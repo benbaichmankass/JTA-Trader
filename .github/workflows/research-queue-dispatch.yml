@@ -262,6 +262,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          DIAG_READ_TOKEN: ${{ secrets.DIAG_READ_TOKEN }}   # operator queue order (UI reorder), read-only
         run: |
           set -euo pipefail
           # Backpressure (manager review 2026-09-29): defer every fire while the
