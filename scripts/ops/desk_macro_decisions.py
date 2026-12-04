@@ -124,11 +124,13 @@ def desk_symbols(path: Path = STRATEGIES) -> set:
         return set()
 
 
-def real_money_symbols(path: Path = STRATEGIES, accounts: dict | None = None):
-    """The symbols the real-money alias leg may trade, read from config (never hard-coded): the leg's ``symbols:`` list
-    plus every future a real-money account rostering the leg can trade (``src.config.venue_capability.LegEligibleSymbols``;
-    nt8_live has no symbols list, so a list-only rule made every futures trade paper_only). Unreadable => empty => every
-    trade paper_only. Set-like: ``sym in real_money_symbols()``."""
+def real_money_symbols(path: Path = STRATEGIES, accounts: dict | None = None, derive: bool | None = None):
+    """The symbols the real-money alias leg may trade, read from config (never hard-coded): every symbol a real-money account
+    rostering the leg can trade by venue capability (``src.config.venue_capability.LegEligibleSymbols``: crypto on bybit_2,
+    equities/ETFs on alpaca_live, futures on nt8_live) plus the leg's declared ``symbols:`` list; with only the declared
+    list when the live roster could not be read. Operator 2026-12-02 ("everything we can trade") and 2026-11-04 (an account
+    configures strategies, never symbols). Unreadable strategies file => empty => every trade paper_only. Set-like:
+    ``sym in real_money_symbols()``."""
     try:
         s = yaml.safe_load(path.read_text()) or {}
         listed = ((s.get("strategies") or s).get(REAL_MONEY_LEG) or {}).get("symbols") or []
@@ -136,16 +138,20 @@ def real_money_symbols(path: Path = STRATEGIES, accounts: dict | None = None):
         return set()
     try:
         from src.config.venue_capability import LegEligibleSymbols
-        return LegEligibleSymbols(REAL_MONEY_LEG, listed, accounts if accounts is not None else _effective_accounts())
-    except Exception:  # allow-silent: no readable accounts => the listed symbols only, exactly the old behaviour
+        if accounts is None:
+            accounts, source = _effective_accounts()
+            derive = source == "live_config" if derive is None else derive
+        return LegEligibleSymbols(REAL_MONEY_LEG, listed, accounts, derive=True if derive is None else derive)
+    except Exception:  # allow-silent: no readable accounts => the declared symbols only, exactly the old behaviour
         return set(listed)
 
 
-def _effective_accounts() -> dict:
-    """accounts.yaml with the rosters overlaid from the live /api/bot/config (the runner's checkout has the in-tree file; the
-    VM serves an overlay), falling back to the in-tree file: ``src.config.accounts_loader.effective_accounts``."""
+def _effective_accounts() -> tuple[dict, str]:
+    """(accounts, source): accounts.yaml with the rosters overlaid from the live /api/bot/config (the runner's checkout has the
+    in-tree file; the VM serves an overlay), source ``live_config`` or ``in_tree_fallback``:
+    ``src.config.accounts_loader.effective_accounts``."""
     from src.config.accounts_loader import effective_accounts, load_accounts_dict
-    return effective_accounts(load_accounts_dict())[0]
+    return effective_accounts(load_accounts_dict())
 
 
 def asset_group(p: dict) -> str:
@@ -483,7 +489,8 @@ def self_test() -> int:
     check("a granted entry under mandates: grants; one under proposed: never does", g1 is True and g2 is False)
     check("the real mandates file reads without raising", mandate_granted() in (True, False))
     rms = real_money_symbols()
-    check("the real-money list is read from config and matches the leg (USO off, GLD on)", "GLD" in rms and "BTCUSDT" in rms and "USO" not in rms)
+    check("the real-money set is read from config: the leg's declared list is always in it (GLD, BTCUSDT)", "GLD" in rms and "BTCUSDT" in rms)
+    check("...and with only the declared list (no live roster) a symbol outside it is not", "MES" not in real_money_symbols(derive=False))
     print("SELF-TEST " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 

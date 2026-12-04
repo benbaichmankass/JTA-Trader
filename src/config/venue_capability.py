@@ -130,21 +130,24 @@ def venue_symbols(symbols: Iterable[str], venue: Optional[str], profiles: Option
 class LegEligibleSymbols:
     """Set-like ("sym in x"): the symbols a desk leg may send to REAL MONEY (``claude_desk_macro``).
 
-    = the leg's declared ``symbols:`` list (unchanged: crypto + the four ETFs the operator approved) PLUS every symbol of
-    ``extra_asset_classes`` (default: futures) that a ``classes`` account (default: real money) which ROSTERS the leg can
-    trade by VENUE capability. The futures half is derived, not listed: NinjaTrader's 1753042 (``nt8_live``) rosters
-    ``claude_desk_macro`` and has no ``symbols:`` list, so a leg list that names no future made every futures macro trade
-    ``paper_only`` (operator 2026-12-04: an unrequested per-symbol gate). The derivation is capability only: the account's
-    ``mode`` (the operator's execution gate) and the per-trade RiskManager decide whether an order goes out, not this set.
+    ``derive=True`` (the live roster was read): every symbol that a ``classes`` account (default: real money) which ROSTERS
+    ``leg`` can trade by VENUE capability (bybit_2 crypto, alpaca_live equities/ETFs, nt8_live futures), plus the leg's
+    declared ``symbols:`` list. ``derive=False`` (the live read failed, so the roster is only the in-tree file): the declared
+    list alone, as before. Operator 2026-12-02 (the desk universe is "everything we can trade") and 2026-11-04 (an account
+    configures strategies, never symbols): a per-symbol real-money list on the leg is the unrequested gate. NinjaTrader's
+    1753042 (``nt8_live``) has no ``symbols:`` list, so a list-only rule made every futures macro trade ``paper_only``.
+    Capability only: the account's ``mode`` (the operator's execution gate) and the per-trade RiskManager decide whether an
+    order goes out, not this set. ``extra_asset_classes`` restricts the derived half (None = every class).
     """
 
     def __init__(self, leg: str, leg_symbols: Iterable[str], accounts_cfg: Mapping[str, Any],
-                 classes: Iterable[str] = ("real_money",), extra_asset_classes: Iterable[str] = ("future",),
-                 profiles: Optional[Mapping[str, Any]] = None) -> None:
+                 classes: Iterable[str] = ("real_money",), extra_asset_classes: Optional[Iterable[str]] = None,
+                 derive: bool = True, profiles: Optional[Mapping[str, Any]] = None) -> None:
         self.leg = leg
         self.listed = frozenset(str(x) for x in leg_symbols)
+        self.derive = bool(derive)
         self._classes = frozenset(classes)
-        self._extra = frozenset(extra_asset_classes)
+        self._extra = None if extra_asset_classes is None else frozenset(extra_asset_classes)
         self._profiles = _profiles() if profiles is None else profiles
         self.venues = sorted({str(a.get("exchange") or "").lower() for a in (accounts_cfg or {}).values()
                               if isinstance(a, dict) and a.get("configured") is not False
@@ -155,9 +158,12 @@ class LegEligibleSymbols:
         s = str(symbol or "")
         if s in self.listed:
             return True
-        if asset_class(s, self._profiles) not in self._extra:
+        if not self.derive:
+            return False
+        cls = asset_class(s, self._profiles)
+        if cls is None or (self._extra is not None and cls not in self._extra):
             return False
         return any(venue_can_trade(s, v, self._profiles) for v in self.venues)
 
     def __bool__(self) -> bool:
-        return bool(self.listed or self.venues)
+        return bool(self.listed or (self.derive and self.venues))

@@ -28,14 +28,27 @@ def test_futures_are_eligible_through_nt8_live_with_no_symbols_list():
     for fut in ("MES", "MGC", "MHG", "MNQ"):
         assert fut in s, fut
     assert s.venues == ["bybit", "ninjatrader"]
+    assert "MES" not in LegEligibleSymbols(LEG, LISTED, ACCTS, derive=False)
 
 
-def test_the_listed_symbols_stay_and_nothing_else_widens():
-    s = LegEligibleSymbols(LEG, LISTED, ACCTS)
+def test_every_class_a_rostering_real_money_venue_can_trade_is_eligible():
+    # operator 2026-12-02 "everything we can trade" / 2026-11-04 "an account configures strategies, never symbols"
+    acc = dict(ACCTS, alpaca_live={"exchange": "alpaca", "account_class": "real_money", "strategies": [LEG]})
+    s = LegEligibleSymbols(LEG, LISTED, acc)
     assert all(x in s for x in LISTED)
-    assert "USO" not in s and "TLT" not in s            # equities: only the leg's own list, no widening
-    assert "DOGEUSDT" not in s                           # crypto outside the list is not widened either
+    assert "USO" in s and "TLT" in s                     # equities/ETFs through alpaca_live (rosters the leg)
+    assert "DOGEUSDT" in s and "MES" in s                # crypto through bybit_2, futures through nt8_live
     assert "" not in s and None not in s
+    # a venue that does not roster the leg adds nothing: no alpaca_live roster -> equities only via the declared list
+    narrow = LegEligibleSymbols(LEG, LISTED, ACCTS)
+    assert "USO" not in narrow and "GLD" in narrow and "MES" in narrow and "DOGEUSDT" in narrow
+
+
+def test_without_the_live_roster_only_the_declared_list_counts():
+    s = LegEligibleSymbols(LEG, LISTED, ACCTS, derive=False)
+    assert all(x in s for x in LISTED)
+    assert "MES" not in s and "USO" not in s and "DOGEUSDT" not in s
+    assert not LegEligibleSymbols(LEG, [], ACCTS, derive=False)
 
 
 def test_a_paper_only_or_non_rostering_account_makes_no_future_eligible():
@@ -61,19 +74,20 @@ def test_intake_and_decisions_use_it_with_the_live_roster_overlay(monkeypatch):
     assert "MES" not in LegEligibleSymbols(LEG, LISTED, in_tree)       # in-tree alone would still hold futures paper-only
     rm = dmd.real_money_symbols(accounts=eff)
     assert "MES" in rm and "BTCUSDT" in rm
+    assert "MES" not in dmd.real_money_symbols(accounts=eff, derive=False)       # live read failed: declared list only
     monkeypatch.setattr("src.config.accounts_loader.effective_accounts", lambda a, fetch=None: (eff, "live_config"))
     rmi = desk_intake._real_money_symbols()
     assert rmi is not None and "MES" in rmi and "GLD" in rmi
     # the decision plan: a futures trade is no longer paper_only for real money (it auto-releases under the mandate);
-    # a symbol outside the set still is
+    # a symbol no rostering venue can trade (an unprofiled non-ticker) still is
     def trade(sym):
         return {"proposal": {"symbol": sym, "venue_class": "future" if sym == "MES" else "etf", "side": "long",
                              "expected_r_net": 0.4}, "judge_prior": 0.6}
-    brief = {"brief_id": "B1", "judged_at": "2026-12-04T08:00:00Z", "trades": [trade("MES"), trade("USO")]}
-    pl = dmd.plan(brief, cal={"calibrated": True}, granted=True, symbols={"MES", "USO"}, rm_symbols=rm)
+    brief = {"brief_id": "B1", "judged_at": "2026-12-04T08:00:00Z", "trades": [trade("MES"), trade("EURUSD=X")]}
+    pl = dmd.plan(brief, cal={"calibrated": True}, granted=True, symbols={"MES", "EURUSD=X"}, rm_symbols=rm)
     by = {r["symbol"]: r["real_money"]["decision"] for r in pl["trades"]}
-    assert by["MES"] == "auto" and by["USO"] == "paper_only", by
-    old = dmd.plan(brief, cal={"calibrated": True}, granted=True, symbols={"MES", "USO"}, rm_symbols=set(LISTED))
+    assert by["MES"] == "auto" and by["EURUSD=X"] == "paper_only", by
+    old = dmd.plan(brief, cal={"calibrated": True}, granted=True, symbols={"MES", "EURUSD=X"}, rm_symbols=set(LISTED))
     assert {r["symbol"]: r["real_money"]["decision"] for r in old["trades"]}["MES"] == "paper_only"   # the list-only rule
 
 

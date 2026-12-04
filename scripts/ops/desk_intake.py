@@ -972,9 +972,11 @@ def macro_entry_expires(brief: Dict[str, Any], trade: Dict[str, Any]) -> Optiona
 
 
 def _real_money_symbols():
-    """What ``claude_desk_macro`` may send to real money: its ``symbols:`` list plus every future a real-money account
-    rostering it can trade by venue capability (``LegEligibleSymbols``; nt8_live has no symbols list, so a list-only rule held
-    no futures trade for real money). Set-like (``sym in x``); None when the leg's list is unreadable (fail closed)."""
+    """What ``claude_desk_macro`` may send to real money: every symbol a real-money account rostering it can trade by venue
+    capability (``LegEligibleSymbols``: crypto on bybit_2, equities/ETFs on alpaca_live, futures on nt8_live) plus the leg's
+    declared ``symbols:``; only the declared list when the live roster could not be read (operator 2026-12-02 "everything we
+    can trade"; 2026-11-04 an account configures strategies, never symbols). Set-like (``sym in x``); None when the leg's list
+    is unreadable (fail closed)."""
     cfg = ((_load_yaml("config/strategies.yaml") or {}).get("strategies") or {}).get(REAL_MONEY_LEG)
     syms = cfg.get("symbols") if isinstance(cfg, dict) else None
     if not isinstance(syms, list):
@@ -982,8 +984,9 @@ def _real_money_symbols():
     try:
         from src.config.accounts_loader import effective_accounts, load_accounts_dict
         from src.config.venue_capability import LegEligibleSymbols
-        return LegEligibleSymbols(REAL_MONEY_LEG, [str(x) for x in syms], effective_accounts(load_accounts_dict())[0])
-    except Exception:  # noqa: BLE001  # allow-silent: no readable accounts => the listed symbols only (the old behaviour)
+        accounts, source = effective_accounts(load_accounts_dict())
+        return LegEligibleSymbols(REAL_MONEY_LEG, [str(x) for x in syms], accounts, derive=source == "live_config")
+    except Exception:  # noqa: BLE001  # allow-silent: no readable accounts => the declared symbols only (the old behaviour)
         return [str(x) for x in syms]
 
 
