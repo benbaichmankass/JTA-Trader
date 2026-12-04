@@ -15,9 +15,9 @@ NinjaTrader journal rows and, from :meth:`BridgeStore.bracket_view`, writes back
 PnL is left to ``order_monitor._sweep_local_pnl_for_unpriced`` (entry x exit x qty x contract multiplier), the same
 as every other flat-finalise path. The linked order package is closed through the caller's cascade.
 
-Two records come from here, both written to the alert ledger on the manager's path (priority high, so
-``alerts_ledger.wakes_manager`` fires; NO new Telegram message), each idempotent in
-``BridgeStore.claim_notification``:
+Two records come from here, each idempotent in ``BridgeStore.claim_notification``. Both are alert-ledger rows on the
+manager's path (priority high, so ``alerts_ledger.wakes_manager`` fires); the first-fill record ALSO sends ONE Telegram
+ping to the operator, for the first-ever real-money fill on the account only (a milestone):
 
 * the FIRST-FILL record for a real-money NinjaTrader entry (symbol, side, qty, average price, and whether the SL and TP
   are at the venue, from the laptop's own read-back of those two orders);
@@ -131,6 +131,13 @@ def _default_notify(text: str, *, kind: str, channel: str, dedup_key: str) -> bo
     return bool(record_suppressed(kind, text, reason=reason, channel=channel, priority="high", key=dedup_key))
 
 
+def _telegram_notify(text: str, *, kind: str, channel: str, dedup_key: str) -> bool:
+    """The ONE operator Telegram message of this module: the first-ever real-money NT8 fill (operator 2026-12-04
+    08:23Z). A labelled kind, so config/telegram_policy.yaml ledger_only shape rules do not swallow it."""
+    from src.runtime import telegram_channels
+    return bool(telegram_channels.send(kind, text, parse_mode=None))
+
+
 def _ping_once(store: Any, key: str, text: str, *, kind: str, channel: str, notify: Callable[..., bool]) -> bool:
     """Send ``text`` once per ``key``. The claim is taken first (so a crash cannot double-send) and released when the
     send fails, so the next sweep retries. Never raises."""
@@ -168,19 +175,20 @@ def post_attention_alerts(store: Any, *, notify: Callable[..., bool] | None = No
 
 def reconcile_nt8_journal(db: Any, *, cfgs: dict | None, store: Any = None,
                           cascade: Callable[..., Any] | None = None, notify: Callable[..., bool] | None = None,
-                          limit: int = 100) -> dict:
+                          telegram: Callable[..., bool] | None = None, limit: int = 100) -> dict:
     """One sweep. ``cfgs`` is ``{account_id: cfg}`` (only ``exchange == "ninjatrader"`` accounts are read).
 
     ``cascade(db, trade_id, close_reason=..., caller=...)`` closes the linked order package (order_monitor's
     ``_cascade_close_linked_package``). Best-effort, never raises; returns counts.
     """
-    out = {"scanned": 0, "entry_filled": 0, "closed": 0, "unfilled": 0, "pinged": 0, "alerts": 0, "waiting": 0,
+    out = {"scanned": 0, "entry_filled": 0, "closed": 0, "unfilled": 0, "pinged": 0, "telegram_first_fill": 0, "alerts": 0, "waiting": 0,
            "errors": 0}
     nt8_accounts = sorted(a for a, c in (cfgs or {}).items()
                           if str((c or {}).get("exchange") or "").lower() == "ninjatrader")
     if not nt8_accounts:
         return out
     notify = notify or _default_notify
+    telegram = telegram or _telegram_notify
     try:
         if store is None:
             from src.units.accounts.nt8.bridge_store import BridgeStore
@@ -242,15 +250,23 @@ def reconcile_nt8_journal(db: Any, *, cfgs: dict | None, store: Any = None,
                 fields["notes"] = dump_capped(notes, 2000)
                 db.update_trade(int(row["id"]), fields)
                 out["entry_filled"] += 1
-            if str(row.get("account_class") or "").lower() == "real_money" and not store.was_notified(
-                    f"first_fill:{base}"):
+            first_ever_key = f"first_ever_fill:{row.get('account_id')}"
+            if str(row.get("account_class") or "").lower() == "real_money" and (
+                    not store.was_notified(f"first_fill:{base}") or not store.was_notified(first_ever_key)):
                 legs = view["legs"]
                 legs_known = all((legs.get(n) or {}).get("state") for n in ("sl", "tp"))
                 age = time.time() - float((legs["entry"] or {}).get("received_at") or 0)
                 if legs_known or age >= LEG_CONFIRM_WAIT_S:
-                    if _ping_once(store, f"first_fill:{base}", _first_fill_text(row, view, d),
-                                  kind="nt8_fill", channel="trades", notify=notify):
+                    text = _first_fill_text(row, view, d)
+                    # (a) the manager's ledger row, one per entry id
+                    if not store.was_notified(f"first_fill:{base}") and _ping_once(
+                            store, f"first_fill:{base}", text, kind="nt8_fill", channel="trades", notify=notify):
                         out["pinged"] += 1
+                    # (b) ONE Telegram ping to the operator, for the first real-money fill ever on the account
+                    # (a milestone; later fills reach the trades bot via insert_trade and the ledger row above)
+                    if not store.was_notified(first_ever_key) and _ping_once(
+                            store, first_ever_key, text, kind="nt8_fill", channel="trades", notify=telegram):
+                        out["telegram_first_fill"] += 1
             if d["action"] == "close":
                 notes = _notes(db.get_trades(filters={"id": int(row["id"])})[0].get("notes")) or notes
                 closed_at = _fill_iso(d.get("t"))

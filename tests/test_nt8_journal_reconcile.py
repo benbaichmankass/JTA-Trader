@@ -80,8 +80,9 @@ def _legs_working(store, base="JT1"):
     store.record_results([_res(f"{base}-SL", "WORKING"), _res(f"{base}-TP", "WORKING")])
 
 
-def _run(db, store, pings, cascade=None):
-    return reconcile_nt8_journal(db, cfgs=CFGS, store=store, cascade=cascade, notify=pings)
+def _run(db, store, pings, cascade=None, tg=None):
+    return reconcile_nt8_journal(db, cfgs=CFGS, store=store, cascade=cascade, notify=pings,
+                                 telegram=tg if tg is not None else Pings())
 
 
 # ------------------------------------------------------------------ (1) entry_rejected attention
@@ -309,13 +310,13 @@ def test_paper_account_fill_is_not_pinged(db, store):
     assert p.sent == []
 
 
-def test_default_path_is_a_ledger_row_not_a_telegram_message(db, store, tmp_path, monkeypatch):
+def test_default_path_is_a_ledger_row_plus_one_first_ever_telegram(db, store, tmp_path, monkeypatch):
     """Default notify: alert-ledger row (suppressed_by_policy, high, wakes the manager); send_telegram_direct untouched."""
     from src.runtime import alerts_ledger, notify
     path = tmp_path / "ledger.jsonl"
     monkeypatch.setattr(alerts_ledger, "ledger_path", lambda: path)
-    monkeypatch.setattr(notify, "send_telegram_direct",
-                        lambda *a, **k: pytest.fail("a new Telegram message was sent"))
+    tg = []
+    monkeypatch.setattr(notify, "send_telegram_direct", lambda text, **k: tg.append((text, k)) or True)
     _bracket(store)
     _trade(db)
     _fill_entry(store)
@@ -329,13 +330,18 @@ def test_default_path_is_a_ledger_row_not_a_telegram_message(db, store, tmp_path
     assert len(fills) == 1 and fills[0]["priority"] == "high" and fills[0]["delivered"] == "suppressed_by_policy"
     assert fills[0]["reason"] == "first_fill_manager_path" and "6001.25" in fills[0]["body"]
     assert alerts_ledger.wakes_manager(fills[0])
+    # and exactly ONE real Telegram message (first-ever fill), labelled so ledger_only rules cannot swallow it
+    # (insert_trade's own OPEN ping from the trades bot also lands in `tg`: that is case B, observed here)
+    fill_msgs = [m for m in tg if m[1].get("kind") == "nt8_fill"]
+    assert any(m[0].startswith("\U0001f7e9 OPEN MES") for m in tg)
+    assert len(fill_msgs) == 1 and "6001.25" in fill_msgs[0][0] and "SL at venue: YES" in fill_msgs[0][0]
 
 
 def test_entry_rejected_alert_is_a_manager_ledger_row_too(store, tmp_path, monkeypatch):
     from src.runtime import alerts_ledger, notify
     path = tmp_path / "ledger.jsonl"
     monkeypatch.setattr(alerts_ledger, "ledger_path", lambda: path)
-    monkeypatch.setattr(notify, "send_telegram_direct", lambda *a, **k: pytest.fail("telegram"))
+    monkeypatch.setattr(notify, "send_telegram_direct", lambda *a, **k: pytest.fail("telegram"))   # ledger-only
     _bracket(store)
     store.record_results([_res("JT1-E", "REJECTED")])
     assert post_attention_alerts(store) == 1 and post_attention_alerts(store) == 0
@@ -351,3 +357,60 @@ def test_decide_is_pure_and_reads_states():
     assert decide(base)["action"] == "wait"
     base["legs"]["entry"] = {"state": None, "filled": None, "request_status": "expired"}
     assert decide(base)["action"] == "unfilled"
+
+
+# ------------------------------------------------------------------ first-ever Telegram ping
+def test_telegram_pings_only_for_the_first_ever_fill_ledger_row_for_both(db, store):
+    _bracket(store, "JT1")
+    _bracket(store, "JT2")
+    _trade(db, "JT1")
+    _trade(db, "JT2")
+    _fill_entry(store, "JT1")
+    _legs_working(store, "JT1")
+    led, tg = Pings(), Pings()
+    _run(db, store, led, tg=tg)
+    _run(db, store, led, tg=tg)
+    assert len(tg.sent) == 1 and tg.sent[0]["key"] == "first_ever_fill:nt8_live" and "MES" in tg.sent[0]["text"]
+    # a second fill later: ledger row yes, Telegram no
+    _fill_entry(store, "JT2", avg="6010.0")
+    _legs_working(store, "JT2")
+    _run(db, store, led, tg=tg)
+    _run(db, store, led, tg=tg)
+    assert len(tg.sent) == 1
+    assert [x["key"] for x in led.sent] == ["first_fill:JT1", "first_fill:JT2"]
+
+
+def test_first_ever_survives_a_restart_a_new_store_object_on_the_same_db(db, store, tmp_path, clock):
+    _bracket(store)
+    _trade(db)
+    _fill_entry(store)
+    _legs_working(store)
+    tg = Pings()
+    _run(db, store, Pings(), tg=tg)
+    again = BridgeStore(str(tmp_path / "nt8.db"), clock=clock)
+    _run(db, again, Pings(), tg=tg)
+    assert len(tg.sent) == 1
+
+
+def test_first_ever_telegram_failure_retries_and_ledger_row_is_still_written(db, store):
+    _bracket(store)
+    _trade(db)
+    _fill_entry(store)
+    _legs_working(store)
+    led, bad = Pings(), Pings(ok=False)
+    _run(db, store, led, tg=bad)
+    assert len(led.sent) == 1 and len(bad.sent) == 1          # ledger written despite the Telegram failure
+    good = Pings()
+    _run(db, store, led, tg=good)
+    _run(db, store, led, tg=good)
+    assert len(good.sent) == 1 and len(led.sent) == 1
+
+
+def test_paper_account_never_pings_telegram(db, store):
+    _bracket(store, account="Sim101")
+    _trade(db, klass="paper")
+    _fill_entry(store)
+    _legs_working(store)
+    tg = Pings()
+    _run(db, store, Pings(), tg=tg)
+    assert tg.sent == []
