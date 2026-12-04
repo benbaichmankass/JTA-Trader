@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "needs_manager_merge",
+  "why": "Fixes a version mismatch in the candidate-only desk-ltr-outcome-baseline-v0 manifest and its lifecycle plan: the trainer's nightly build_trainer_datasets.sh writes datasets as v002 (DATASET_VERSION default) but both files pointed at v001, so the trainer could never resolve the dataset. No code, order path or roster touched; ml/configs is outside the guard's Tier-1 surface, so it is held for the manager's merge."
+}
