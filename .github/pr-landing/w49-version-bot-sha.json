@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "DIAG-VERSION-TELEGRAM-BOT-SHA (Manager 12-03d, Tier 1). /api/diag/version now also reports unit_started_at_by_unit: each of ict-web-api, ict-trader-live and ict-telegram-bot (the ping drainer) with the UTC ISO time systemd last started it (ActiveEnterTimestamp), null = could not look. Read-only diag observability, additive field, no behaviour change. MEASURED gap: on 2026-12-03 whether the telegram bot restarted with #31374 needed a journal read because deployed_sha_by_unit lists only web-api and trader and /api/diag/services gives only active / inactive. It states WHEN a unit restarted, not which sha it runs. Tests: tests/test_diag_unit_started_at.py (4)."
+}
