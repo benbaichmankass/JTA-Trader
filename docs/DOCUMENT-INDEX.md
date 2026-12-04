@@ -1096,6 +1096,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/research/ninjatrader-first-pass-2026-11-29.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/nt8-vm-bridge-design-2026-11-29.md` | architecture | unknown | — | 2026-11-29 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/nt8-golive-list-2026-11-29.md` | evidence | unknown | — | 2026-11-29 | `dir:research-is-measurement / not-assessed` | — |
+| `docs/research/nt8-path-gate-sweep-2026-12-04.md` | evidence | unknown | — | 2026-12-04 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/measure-read-ledger-pbo-design-2026-11-28.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/mgc-sizing-oversize-2026-10-24.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/mgc-trend-1h-walkforward-2026-07-07.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
