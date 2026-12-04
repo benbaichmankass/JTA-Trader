@@ -42,6 +42,7 @@ Write-back is only ever ``POST /api/bot/prop/report`` (→ ``ingest_report``).
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 import re
@@ -59,6 +60,8 @@ from src.prop.platform.base import (
     Position,
     WorkingOrder,
 )
+
+logger = logging.getLogger(__name__)
 
 MODE_ENV = "PROP_EXECUTOR_MODE"
 MODES = ("off", "read_only", "live")
@@ -435,15 +438,29 @@ def _mark_from_raw(p: Position) -> Optional[float]:
 
 
 def open_risk(positions: Sequence[Position], orders: Sequence[WorkingOrder],
-              cfg: ExecutorConfig) -> Tuple[Optional[float], str]:
+              cfg: ExecutorConfig, account_unrealized: Optional[float] = None) -> Tuple[Optional[float], str]:
     """$ the account can still lose to the stops of what is on the terminal:
     open positions (unrealized minus P&L-at-stop) plus resting entry orders
     (their full entry→stop risk). ``(None, state)`` when any leg's stop, size,
     unrealized P&L or contract value cannot be read — an unknown stop can lose
     any amount. States mirror ``compute_rule_distance``'s
-    ``after_open_risk_state``."""
+    ``after_open_risk_state``.
+
+    ``account_unrealized`` (PROP-OPEN-RISK-GUARD, 2026-12-04): the ACCOUNT's open
+    P&L (``AccountSnapshot.unrealized``; on DXtrade REST ``openPl`` or, where the
+    firm omits it, the read ``equity - balance``). velotrade_1's REST position rows
+    carry neither an Open P&L nor a Current Price, so every tick with a position
+    read ``unrealized_unreported`` and the executor placed blind (08:03Z / 08:08Z /
+    10:28Z 2026-12-04) while ``/api/bot/prop/status`` read the same account
+    ``measured``. When a position's own unrealized P&L and mark are both unread,
+    the positions' loss-to-stop is taken at the account level exactly as
+    ``prop_reconcile.compute_rule_distance`` does it: ``account_unrealized -
+    Σ pnl_at_stop`` (all positions; the account figure covers all of them),
+    floored at 0. No account figure either -> still "could not look"."""
     by_venue = {v["venue"].upper(): v for v in cfg.symbols.values()}
     total = 0.0
+    pnl_at_stop_all = 0.0
+    need_account_basis = False
     for p in positions:
         sym = by_venue.get(p.symbol.upper())
         cv, lu = (_f(sym.get("cvpp")), _f(sym.get("lot_units"))) if sym else (None, None)
@@ -454,6 +471,8 @@ def open_risk(positions: Sequence[Position], orders: Sequence[WorkingOrder],
                 return None, "unrealized_unreported"
             return None, "unreadable"
         units = p.quantity * lu
+        pnl_at_stop_all += units * cv * ((p.stop_loss - p.entry_price) if p.side == "long"
+                                         else (p.entry_price - p.stop_loss))
         if p.unrealized_pnl is None:
             # PROP-TICKET-TRUTH-2: the Open P&L cell did not read (velotrade_1's SOL short left
             # every ml_entry ticket `cushion_unknown`). Loss-to-stop needs only the MEASURED
@@ -462,13 +481,19 @@ def open_risk(positions: Sequence[Position], orders: Sequence[WorkingOrder],
             # -> still "could not look" (never an assumed 0).
             mark = _mark_from_raw(p)
             if mark is None:
-                return None, "unrealized_unreported"
+                need_account_basis = True
+                continue
             total += max(0.0, units * cv * ((mark - p.stop_loss) if p.side == "long"
                                             else (p.stop_loss - mark)))
             continue
         pnl_at_stop = units * cv * ((p.stop_loss - p.entry_price) if p.side == "long"
                                     else (p.entry_price - p.stop_loss))
         total += max(0.0, p.unrealized_pnl - pnl_at_stop)
+    if need_account_basis:
+        if account_unrealized is None:
+            return None, "unrealized_unreported"
+        # Account basis replaces the per-position sum (it already covers every position).
+        total = max(0.0, float(account_unrealized) - pnl_at_stop_all)
     for o in orders:
         sym = by_venue.get(o.symbol.upper())
         cv, lu = (_f(sym.get("cvpp")), _f(sym.get("lot_units"))) if sym else (None, None)
@@ -490,10 +515,13 @@ class GuardVerdict:
     # Breach verdicts that did NOT refuse because the account is
     # ``breach_guards: report``: raised as alerts, never silently dropped.
     breach_reports: List[str] = field(default_factory=list)
+    # PROP-OPEN-RISK-GUARD: NOT-YET verdicts (``open_risk_unreadable``). The ticket is
+    # not placed THIS tick and nothing final is recorded: it is decided again next tick.
+    holds: List[str] = field(default_factory=list)
 
     def as_dict(self) -> Dict[str, Any]:
         return {"fits": self.fits, "reasons": self.reasons, "checks": self.checks,
-                "breach_reports": self.breach_reports}
+                "breach_reports": self.breach_reports, "holds": self.holds}
 
 
 def evaluate_guards(*, ticket: Mapping[str, Any], spec: Optional[BracketSpec], facts: Mapping[str, Any],
@@ -621,7 +649,83 @@ def evaluate_guards(*, ticket: Mapping[str, Any], spec: Optional[BracketSpec], f
     if cfg.breach_guards == "report":
         return GuardVerdict(fits=not reasons, reasons=reasons, checks=checks, breach_reports=cushion + breach)
     reasons.extend(breach)
-    return GuardVerdict(fits=not reasons, reasons=reasons, checks=checks, breach_reports=cushion)
+    # PROP-OPEN-RISK-GUARD (operator 2026-12-04 ~11:26Z, "Start now", to: block new prop trades when open
+    # risk is unreadable or when combined stops would breach the firm's floor). ``enforce`` only; ``report``
+    # returned above unchanged. A per-trade refusal, never a halt and never a mode flip.
+    holds: List[str] = []
+    if open_risk_usd is None or eq is None:
+        what = (f"open risk {open_risk_state}" if open_risk_usd is None
+                else "account equity not read this cycle")
+        holds.append(f"{OPEN_RISK_UNREADABLE}: {what} (could not look); breach_guards=enforce never places "
+                     f"blind -- held, decided again next tick")
+    elif risk is not None:
+        fname, fval = binding_floor(cfg, day_start_balance)
+        after = eq - open_risk_usd - risk
+        checks["open_risk_guard"] = {"binding_floor": fname, "floor_usd": round(fval, 2),
+                                     "equity_after_all_stops": round(after, 2)}
+        if after <= fval + cfg.safety_margin_usd:
+            reasons.append(
+                f"{STOP_OUT_BREACH}: equity ${eq:,.2f} - open loss-to-stop ${open_risk_usd:,.2f} - this ticket "
+                f"${risk:,.2f} = ${after:,.2f} <= {fname} ${fval:,.2f} + margin ${cfg.safety_margin_usd:,.2f}"
+                + (f" (smaller size: {facts['open_risk_resize_refused']})"
+                   if facts.get("open_risk_resize_refused") else ""))
+    return GuardVerdict(fits=not reasons and not holds, reasons=reasons, checks=checks,
+                        breach_reports=cushion, holds=holds)
+
+
+#: PROP-OPEN-RISK-GUARD reason names (operator 2026-12-04).
+OPEN_RISK_UNREADABLE = "open_risk_unreadable"
+STOP_OUT_BREACH = "stop_out_would_breach_floor"
+
+
+def binding_floor(cfg: ExecutorConfig, day_start_balance: Optional[float]) -> Tuple[str, float]:
+    """The HIGHER of the firm's static DD floor and (where the ruleset declares a daily limit and the day-start
+    balance is read) the daily-loss floor: the one a combined stop-out would hit first."""
+    floor = cfg.account_size_usd * (1.0 - cfg.max_dd_pct)
+    daily = prop_rule_guards.daily_floor(
+        daily_loss_pct=cfg.daily_loss_pct, day_start_balance=day_start_balance,
+        account_size_usd=cfg.account_size_usd, amount_basis=cfg.daily_loss_amount_basis)
+    if daily is not None and daily > floor:
+        return "daily-loss floor", float(daily)
+    return "static DD floor", float(floor)
+
+
+def fit_to_floor(ticket: Mapping[str, Any], cfg: ExecutorConfig, *, spec: Optional[BracketSpec],
+                 facts: Mapping[str, Any], equity: Optional[float], open_risk_usd: Optional[float],
+                 day_start_balance: Optional[float], max_lots: Optional[float] = None
+                 ) -> Tuple[Optional[BracketSpec], Dict[str, Any]]:
+    """PROP-OPEN-RISK-GUARD step 2, ``enforce`` only: when this ticket's loss-to-stop on top of the open
+    loss-to-stop would take equity to the binding floor (+ margin), cut the SIZE down (venue lot step, never
+    below the firm's minimum lot) until it fits. Returns ``(spec, facts)``: the resized pair, or the inputs
+    unchanged (with ``open_risk_resize_refused`` naming why when no smaller size fits, so the guard's
+    ``stop_out_would_breach_floor`` refusal says it). The size never grows."""
+    facts = dict(facts)
+    risk = _f(facts.get("ticket_risk_usd"))
+    if (cfg.breach_guards == "report" or spec is None or None in (equity, open_risk_usd, risk)
+            or not spec.quantity or spec.quantity <= 0):
+        return spec, facts
+    fname, fval = binding_floor(cfg, day_start_balance)
+    budget = float(equity) - float(open_risk_usd) - fval - cfg.safety_margin_usd
+    if risk < budget - 1e-9:
+        return spec, facts
+    per_lot = risk / float(spec.quantity)
+    if budget <= 0 or per_lot <= 0:
+        facts["open_risk_resize_refused"] = f"no room: ${budget:,.2f} left above the {fname} + margin"
+        return spec, facts
+    # A hair under the budget so the stop distance at the typed prices stays strictly inside it.
+    want = (budget - 0.01) / per_lot
+    if max_lots is not None:
+        want = min(want, float(max_lots))
+    spec2, facts2, why = bracket_from_ticket(ticket, cfg, max_lots=want)
+    r2 = _f(facts2.get("ticket_risk_usd")) if spec2 is not None else None
+    if spec2 is None or r2 is None or r2 >= budget:
+        facts["open_risk_resize_refused"] = (f"${budget:,.2f} of room fits {want:.6g} lots; "
+                                             f"{why or 'the venue minimum lot does not fit'}")
+        return spec, facts
+    facts2["open_risk_resize"] = {"from_lots": spec.quantity, "to_lots": spec2.quantity,
+                                  "risk_usd_before": round(risk, 2), "risk_usd_after": round(r2, 2),
+                                  "room_usd": round(budget, 2), "binding_floor": fname}
+    return spec2, facts2
 
 
 def match_terminal(spec: Mapping[str, Any], positions: Sequence[Position],
@@ -1093,6 +1197,25 @@ def _report(res: CycleResult, post: Optional[Callable[[Dict[str, Any]], Any]], b
     res.reports.append(entry)
 
 
+def _ledger_alert(cfg: ExecutorConfig, ticket: Mapping[str, Any], reason: str, why: str, mode: str) -> None:
+    """ONE row on the alert ledger (the manager's path), NOT Telegram (PROP-OPEN-RISK-GUARD, operator
+    2026-12-04). ``priority: high`` on the ``system`` channel wakes the manager (``alerts_ledger.wakes_manager``);
+    ``delivered: suppressed_by_policy`` says it was deliberately kept off Telegram. Best-effort: a ledger failure
+    is logged by ``alerts_ledger.append`` and changes no trading decision."""
+    try:
+        from src.runtime import alerts_ledger
+        alerts_ledger.append(
+            "prop_alert", "system",
+            f"[prop-executor] {cfg.account_id} {ticket.get('ticket_id')} {ticket.get('symbol')} "
+            f"{ticket.get('direction')}: NOT PLACED ({reason}, mode={mode}) -- {why}",
+            priority="high", dedup_key=f"prop_open_risk_guard:{cfg.account_id}:{ticket.get('ticket_id')}:{reason}",
+            delivered="suppressed_by_policy",
+            extra={"account": cfg.account_id, "ticket_id": str(ticket.get("ticket_id") or ""), "reason": reason,
+                   "policy": "PROP-OPEN-RISK-GUARD: alert ledger only (operator 2026-12-04)"})
+    except Exception:  # noqa: BLE001  # allow-silent: logged; the refusal itself already happened
+        logger.warning("prop_executor: alert-ledger write failed for %s", ticket.get("ticket_id"), exc_info=True)
+
+
 def run_cycle(*, adapter: Any, page: Any, api: Any, cfg: ExecutorConfig, mode: str,
               ledger: IntentLedger, state: ExecutorState, now: Optional[datetime] = None,
               walk_form: bool = False, max_lots: Any = None,
@@ -1507,7 +1630,7 @@ def _run_cycle(*, adapter: Any, page: Any, api: Any, cfg: ExecutorConfig, mode: 
         return res
 
     # 6. guards
-    orisk, ostate = open_risk(positions, orders, cfg)
+    orisk, ostate = open_risk(positions, orders, cfg, account_unrealized=acct.unrealized)
     ml: Optional[float] = None
     ml_refusal = ""
     if isinstance(max_lots, Mapping):  # the watched click: per-venue minimum size
@@ -1530,12 +1653,29 @@ def _run_cycle(*, adapter: Any, page: Any, api: Any, cfg: ExecutorConfig, mode: 
         if busy:
             refusal = (f"{spec.venue_symbol} already has {len(busy)} position(s)/working order(s) "
                        f"on the terminal; one bracket per symbol")
+    if spec is not None and not refusal:
+        # PROP-OPEN-RISK-GUARD: a smaller size when the combined stops would breach (enforce only).
+        spec, facts = fit_to_floor(candidate, cfg, spec=spec, facts=facts, equity=acct.equity,
+                                   open_risk_usd=orisk, day_start_balance=ds, max_lots=ml)
     v = evaluate_guards(ticket=candidate, spec=spec, facts=facts, refusal=refusal, account=acct,
                         day_start_balance=ds, open_risk_usd=orisk, open_risk_state=ostate,
                         cfg=cfg, now=now)
     res.log("guards", ticket_id=candidate["ticket_id"], **v.as_dict(), facts=dict(facts))
-    for b in v.breach_reports:
-        res.alerts.append(f"{candidate['ticket_id']}: reported, placing anyway (breach_guards={cfg.breach_guards}) — {b}")
+    if v.fits:
+        # Only a placement is "placing anyway" (before 2026-12-04 a refused ticket said it too).
+        for b in v.breach_reports:
+            res.alerts.append(f"{candidate['ticket_id']}: reported, placing anyway (breach_guards={cfg.breach_guards}) — {b}")
+    if v.holds and not v.reasons:
+        # PROP-OPEN-RISK-GUARD step 1: NOT placed this tick, nothing final recorded; decided again next tick
+        # until valid_until (an expiry with no attempt is alerted by _alert_unattempted_expiries).
+        why = "; ".join(v.holds)
+        res.log("hold", ticket_id=candidate["ticket_id"], why=why, reason=OPEN_RISK_UNREADABLE)
+        _note_unattempted(state, st, candidate, OPEN_RISK_UNREADABLE, why)
+        if _first_time(state, st, f"{OPEN_RISK_UNREADABLE}_{mode}", candidate["ticket_id"]):
+            _ledger_alert(cfg, candidate, OPEN_RISK_UNREADABLE, why, mode)
+        return res
+    if not v.fits and any(r.startswith(STOP_OUT_BREACH) for r in v.reasons):
+        _ledger_alert(cfg, candidate, STOP_OUT_BREACH, "; ".join(v.reasons), mode)
     if not v.fits:
         if live:
             ledger.record(candidate["ticket_id"], "refused", reasons=v.reasons)
@@ -3418,6 +3558,7 @@ def _reconcile_journal(res: CycleResult, cfg: ExecutorConfig, st: Dict[str, Any]
 __all__ = [
     "MODE_ENV", "MODES", "DEFAULT_MODE", "executor_mode", "ExecutorConfig", "load_config",
     "size_lots", "bracket_from_ticket", "open_risk", "evaluate_guards", "GuardVerdict",
+    "binding_floor", "fit_to_floor", "OPEN_RISK_UNREADABLE", "STOP_OUT_BREACH",
     "match_terminal", "classify_confirmation", "IntentLedger", "ExecutorState",
     "day_start_balance", "trading_day", "run_cycle", "run_round_trip", "run_close_position", "round_to_step", "CycleResult",
 ]
