@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Order-path journal reconcile for NinjaTrader account 1753042 (real money). New monitor sweep (order_monitor run_monitor_tick, no-op unless an account's exchange is ninjatrader) reads the laptop read-backs from the bridge store and writes the trade journal: entry fill price, close on SL/TP/flatten FILLED, entry_unfilled close on a rejected entry, laptop-side close flagged closed_unattributed. BridgeStore raises an entry_rejected attention row; money-risk attention rows post ONE alert each; the first fill of a real-money NT8 entry pings the operator ONCE (symbol, side, qty, avg, SL/TP at venue). Additive table nt8_notified; no config, no gate, no default-off flag. The manager merges; deploy needs the operator OK. Revert: git revert (the new table is additive and idle).",
+  "why": "Rows NT8-JOURNAL-RECONCILE and the first-fill ping: a futures decision must reach a FILLED, PROTECTED, JOURNALED order on nt8_live, and the operator must be told when real money first fills (operator order via the manager, lane BACKLOG-DRAIN-W49)."
+}

@@ -134,3 +134,39 @@ def account_is_demo(cfg: Any) -> bool:
     if isinstance(raw, bool):
         return raw
     return str(raw).strip().lower() in ("true", "1", "yes")
+
+
+_LIVE_CONFIG_BASE = "https://ict-bot.duckdns.org"
+
+
+def effective_accounts(accounts_cfg: Dict[str, Dict[str, Any]], fetch=None):
+    """``(accounts, source)``: the in-tree accounts with each account's ROSTER (``strategies``) overlaid from the live
+    ``GET /api/bot/config``. Read-only tooling runs on a GitHub runner whose checkout holds the in-tree ``accounts.yaml``
+    (``nt8_live: strategies: []``), while the trader serves an overlaid config (``claude_desk_macro`` on it). ``source`` is
+    ``live_config`` or ``in_tree_fallback`` (the read failed or held no accounts: the input is returned unchanged, never an
+    empty answer). ``fetch(path) -> dict`` is injectable for tests. The input is never mutated."""
+    try:
+        if fetch is None:
+            import json
+            import urllib.request
+
+            base = os.environ.get("LIVE_REVIEW_PUBLIC_BASE", _LIVE_CONFIG_BASE)
+
+            def fetch(path: str) -> Any:  # noqa: ANN001
+                with urllib.request.urlopen(f"{base}/{path}", timeout=30) as r:  # noqa: S310 (fixed https base)
+                    return json.loads(r.read().decode())
+        live = fetch("api/bot/config")
+        rows = live.get("accounts") if isinstance(live, dict) else None
+        if isinstance(rows, list):
+            rows = {str(r.get("id") or r.get("account_id")): r for r in rows if isinstance(r, dict)}
+        if not isinstance(rows, dict) or not rows:
+            raise ValueError("no accounts in the live config read")
+        out: Dict[str, Dict[str, Any]] = {k: dict(v) for k, v in accounts_cfg.items() if isinstance(v, dict)}
+        for k, r in rows.items():
+            if not isinstance(r, dict) or not isinstance(r.get("strategies"), list):
+                continue
+            base_cfg = out.setdefault(k, {k2: r.get(k2) for k2 in ("exchange", "account_class") if r.get(k2)})
+            base_cfg["strategies"] = [str(x) for x in r["strategies"]]
+        return out, "live_config"
+    except Exception:  # noqa: BLE001  # allow-silent: the source is returned as in_tree_fallback and named by the caller
+        return accounts_cfg, "in_tree_fallback"
