@@ -202,7 +202,8 @@ def _ping(leg: dict[str, Any], new_sl: float, n_legs: int) -> None:
                              account=leg.get("account_id"),
                              strategy=leg.get("strategy_name") or leg.get("setup_type"),
                              changes=changes,
-                             source=f"manual ({PROVENANCE})")
+                             source=f"manual ({PROVENANCE})",
+                             side=leg.get("direction"), sl_before=leg.get("stop_loss") or leg.get("sl"), sl_after=new_sl)
     except Exception as exc:  # noqa: BLE001 — the amend already landed
         print(f">>> amend-position-sl: trade-update ping failed (amend stands): {exc}")
 

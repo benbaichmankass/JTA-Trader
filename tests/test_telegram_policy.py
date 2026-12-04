@@ -392,8 +392,8 @@ def test_ledger_only_rules_are_in_the_committed_policy():
     names = {r["name"] for r in _pol()["ledger_only"]}
     assert {"digest_no_operator_ask", "ops_ok_receipt", "research_queue_health", "clean_restart",
             "paper_trade_updated", "paper_losing_streak", "paper_trail_stop_unconfirmed"} <= names
-    # the hold-merge governance alarm is NOT silenced by shape
-    assert _lo("unclassified", "🔔 #26973 (x) merged with no recorded approval: tier 2 PR declared landing: \"hold\"") is None
+    # the hold-merge alarm is a ledger row for the manager (operator 2026-12-04 ~13:22Z reversed the 12-02 "not ruled here" call)
+    assert _lo("unclassified", "🔔 #26973 (x) merged with no recorded approval: tier 2 PR declared landing: \"hold\"") == "ledger_only:hold_merge_alarm"
 
 
 def test_digest_with_an_operator_ask_still_sends_and_one_without_is_ledger_only():
@@ -602,3 +602,42 @@ def test_expected_ops_receipts_are_ledger_only_but_failures_still_send(tmp_path)
     wsi = "[WARN] systemd unit FAILED: ict-work-store-import.service (Result=timeout, exit=15)."
     assert tp.ledger_only_reason("unclassified", wsi, policy=pol, directory=d) == "ledger_only:work_store_import_failed"
     assert tp.ledger_only_reason("unclassified", "[WARN] systemd unit FAILED: ict-trader-live.service (Result=exit-code)", policy=pol, directory=d) is None
+
+
+# ── TELEGRAM-NOISE-CUT (operator 2026-12-04): manager-bound classes are ledger-only ─────────────────────────
+
+def test_noise_cut_rules_record_manager_bound_classes_and_still_send_the_rest():
+    hold = ('🔔 #31010 (fix(dispatch): x) merged with no recorded approval: tier 2 PR declared landing: "hold" merged '
+            "with no human APPROVED review recorded (pr-landing-hold-merge-alarm, run 1)")
+    assert _lo("unclassified", hold) == "ledger_only:hold_merge_alarm"
+    assert _lo("alert", "live-review DA-1-tighten_sl-x velotrade_1 tighten_sl: still not confirmed at the venue after 30 min "
+                        "(fill row 449); the executor keeps retrying") == "ledger_only:live_review_unconfirmed"
+    # the 6 h escalation is a different sentence and is sent
+    assert _lo("alert", "live-review DA-1-tighten_sl-x velotrade_1 tighten_sl: STILL unconfirmed at the venue after 6 h (x)") is None
+    assert _lo("alert", "live-review LR-1 bybit_2 close: venue confirmed -- fill closed") == "ledger_only:live_review_flagged_resolved"
+    assert _lo("alert", "live-review LR-1 bybit_2 close: venue apply_failed -- refused") is None
+    assert _lo("unclassified", "🟡 [WARN] EXIT-EVAL RESTART GAP NEAR MISS - the gap was 58.3s") == "ledger_only:exit_eval_near_miss"
+    assert _lo("unclassified", "🔴 [ALERT] EXIT-EVAL RESTART GAP BREACHED - the trader restarted") is None
+    assert _lo("alert", "⚠️ CONFLICTING EXPOSURE: BTCUSDT is held LONG and SHORT at once\nAlert only: nothing is closed or blocked. "
+                        "A live review is queued for the package set.") == "ledger_only:conflicting_exposure_review_queued"
+    assert _lo("alert", "⚠️ CONFLICTING EXPOSURE: BTCUSDT is held LONG and SHORT at once\nno review") is None
+    assert _lo("unclassified", "🔔 🔁 Live↔replay parity (2026-12-03): COULD NOT CHECK 3 of 12") == "ledger_only:parity_could_not_check"
+
+
+def test_db_integrity_warning_is_held_then_sent_once_and_its_recovery_pairs(tmp_path, monkeypatch):
+    pol, d = _pol(), tmp_path / "claims"
+    warn = "[WARN] DB integrity: 1 write-path regression(s) in the last 48h\n• INV-2: 1 recent"
+    _at(monkeypatch, 1_000_000.0)
+    assert tp.ledger_only_reason("unclassified", warn, policy=pol, directory=d) == "ledger_only:db_integrity_held"
+    _at(monkeypatch, 1_000_000.0 + 6 * 3600 + 60)
+    assert tp.ledger_only_reason("unclassified", warn, policy=pol, directory=d) is None      # still firing 6 h on: sent once
+    assert tp.ledger_only_reason("unclassified", warn, policy=pol, directory=d) == "ledger_only:db_integrity_held"
+
+
+def test_needs_you_titles_carry_the_marker_and_paper_asks_still_record_only():
+    from src.runtime import trade_approvals as ta
+    assert ta.NEEDS_YOU == "🙋"
+    paper = ("🙋🔔 Trade action needs you: avax (avax)\n➡️ CLOSE the position\nAccounts: bybit_1\nEV")
+    real = paper.replace("bybit_1", "bybit_2")
+    assert _lo("unclassified", paper) == "ledger_only:paper_trade_action_ask"
+    assert _lo("unclassified", real) is None

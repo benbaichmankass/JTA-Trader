@@ -454,8 +454,8 @@ EVENT_LABELS: dict[str, str] = {
     "health-review-complete":  "🩺 Health review complete",
     "training-start":          "🧠 Training session started",
     "training-complete":       "🧠 Training session complete",
-    "waiting-input":           "⏳ Waiting for your input",
-    "blocker":                 "🛑 Blocked — needs you",
+    "waiting-input":           "🙋⏳ Waiting for your input",
+    "blocker":                 "🙋🛑 Blocked — needs you",
     "merge-review":            "🔎 Merge review",
 }
 

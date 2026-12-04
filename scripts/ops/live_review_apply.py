@@ -640,7 +640,14 @@ def _ping(pkg: Dict[str, Any], account_id: str, level: Optional[float], intent: 
                              strategy=pkg.get("strategy_name"),
                              changes=[f"{what} ({lri.PROVENANCE})",
                                       f"mandate {intent.mandate} · review {intent.review_id}"],
-                             source=f"Claude live review ({intent.review_id or '?'})")
+                             source=f"Claude live review ({intent.review_id or '?'})",
+                             # TELEGRAM-FORMAT-CLARITY: Close / SL tighten|loosen / TP move, with before → after.
+                             side=pkg.get("direction"),
+                             sl_before=pkg.get("sl") if intent.action in ("tighten_sl", "widen_sl") else None,
+                             sl_after=level if intent.action in ("tighten_sl", "widen_sl") else None,
+                             tp_before=pkg.get("tp") if intent.action == "move_tp" else None,
+                             tp_after=level if intent.action == "move_tp" else None,
+                             action="Close" if intent.action == "close" else None)
     except Exception as exc:  # noqa: BLE001 — the amend already landed
         print(f">>> live-review-apply: trade-update ping failed (amend stands): {exc}")
 

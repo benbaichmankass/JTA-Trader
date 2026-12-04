@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -1557,6 +1558,63 @@ def enqueue_trade_open(
         return None
 
 
+_MOVE_RE = re.compile(r"^\s*(SL|TP)\s*→\s*(-?[0-9][0-9.eE+-]*)")
+
+
+def _num(v: Any) -> Optional[float]:
+    try:
+        return None if v is None or isinstance(v, bool) else float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _fmt_level(v: float) -> str:
+    return f"{v:,.8g}"
+
+
+def _move_label(kind: str, side: Any, before: Optional[float], after: float) -> str:
+    """``SL tighten 47,700 → 50,950`` / ``TP loosen …`` / ``SL move → 50,950`` (before or side unknown). A long's SL moves UP
+    to tighten and its TP moves DOWN (closer) to tighten; a short is the mirror. Never a guess: no side or no before = "move"."""
+    if before is None or before == after:
+        return f"{kind} move → {_fmt_level(after)}"
+    s = str(side or "").strip().lower()
+    long_ = s in ("long", "buy")
+    short_ = s in ("short", "sell")
+    if not (long_ or short_):
+        return f"{kind} move {_fmt_level(before)} → {_fmt_level(after)}"
+    up = after > before
+    toward_price = up if (kind == "SL") == long_ else not up   # SL: long up / short down; TP: long down / short up
+    return f"{kind} {'tighten' if toward_price else 'loosen'} {_fmt_level(before)} → {_fmt_level(after)}"
+
+
+def trade_update_action(changes: Sequence[str], *, side: Any = None, sl_before: Any = None, sl_after: Any = None,
+                        tp_before: Any = None, tp_after: Any = None, action: Optional[str] = None) -> Optional[str]:
+    """The ``Action:`` line of a TRADE UPDATED ping (operator 2026-12-04): WHAT the change was — Close · Partial close ·
+    SL tighten|loosen|move · TP tighten|loosen|move — with before → after for a level move. Explicit values win; else the
+    ``SL → x`` / ``TP → x`` text the caller already wrote is parsed (after only, so ``move``). ``None`` when the change is
+    none of these (a flag / refusal): the line is then left out, never invented. Never raises."""
+    try:
+        if action:
+            return str(action)
+        after = {"SL": _num(sl_after), "TP": _num(tp_after)}
+        before = {"SL": _num(sl_before), "TP": _num(tp_before)}
+        for c in changes or []:
+            m = _MOVE_RE.match(str(c))
+            if m and after[m.group(1)] is None:
+                after[m.group(1)] = _num(m.group(2))
+        parts = [_move_label(k, side, before[k], after[k]) for k in ("SL", "TP") if after[k] is not None]
+        if parts:
+            return " · ".join(parts)
+        first = next((str(c).strip().lower() for c in changes or [] if str(c).strip()), "")
+        if first.startswith("partial close"):
+            return "Partial close"
+        if first.startswith("close"):
+            return "Close"
+        return None
+    except Exception:  # noqa: BLE001 -- the action line never blocks the ping
+        return None
+
+
 def enqueue_trade_update(
     *,
     symbol: str,
@@ -1567,6 +1625,12 @@ def enqueue_trade_update(
     package_id: Optional[str] = None,
     source: Optional[str] = None,
     group: Optional[str] = None,
+    side: Any = None,
+    sl_before: Any = None,
+    sl_after: Any = None,
+    tp_before: Any = None,
+    tp_after: Any = None,
+    action: Optional[str] = None,
 ) -> Optional[Path]:
     """``✏️ TRADE UPDATED — <symbol>`` + collapsible "what changed" details.
 
@@ -1578,19 +1642,22 @@ def enqueue_trade_update(
         from src.units.ui.telegram_format import Section, kv_block, render_html
 
         source = normalize(source)
+        act = trade_update_action(changes or [], side=side, sl_before=sl_before, sl_after=sl_after,
+                                  tp_before=tp_before, tp_after=tp_after, action=action)
         title = f"✏️ TRADE UPDATED — {symbol}"
         change_lines = "\n".join(str(c) for c in (changes or [])) or "(no detail)"
         body = render_html(
             header=title,
             sections=[Section(summary="Details", body=(
-                kv_block([("Account", account), ("Strategy", strategy), ("Source", source)])
+                kv_block([("Account", account), ("Strategy", strategy)]
+                         + ([("Action", act)] if act else []) + [("Source", source)])
                 + f"\n\nChanged:\n{change_lines}"
             ))],
         )
         first = " · ".join(str(c).splitlines()[0] for c in (changes or []) if str(c).strip())[:160] or "(no detail)"
         return _enqueue_html_ping(body, kind="trade-update", priority=priority, policy={
             "account": account, "strategy": strategy, "symbol": symbol, "package_id": package_id,
-            "source": source}, digest=f"{symbol} · {account or '—'} · {first}", group=group)
+            "source": source}, digest=f"{symbol} · {account or '—'} · {act or first}", group=group)
     except Exception as exc:  # noqa: BLE001
         logger.warning(
             "execution_diagnostics: trade-update ping build failed "

@@ -505,19 +505,42 @@ jobs:
           if [ "${WF_CONCLUSION}" = "cancelled" ]; then
             HINT="(a 'cancelled' relay run is almost always the job time budget being hit, or a manual cancel — NOT a sibling request preempting it. A long CPU job that needs no VM state belongs on a free GH runner, not the trainer SSH relay — see docs/claude/vm-resource-management.md.)"
           fi
+          # TELEGRAM-NOISE-CUT (operator 2026-12-04 ~13:25Z, "cutting down on the noise from the telegram pings"; 7 failures + 2 cancellations
+          # in the 48 h before, live-review-wake alone 4 in 45 min): the failure is ALWAYS written to the alert ledger (the manager reads it);
+          # Telegram carries it only (a) for a failure, not a cancellation (a cancel is almost always a superseded run), and (b) the FIRST failure
+          # of that workflow in 6 h (a repeat is the same incident). A ledger read that fails sends: never silence on "could not look".
+          QUIET=""
+          if [ "${WF_CONCLUSION}" = "cancelled" ]; then
+            QUIET="a cancelled run (superseded or manual), recorded for the manager"
+          else
+            PRIOR="unknown"
+            if curl -sS --max-time 20 -o /tmp/prior-alerts.json "${BOT_API_BASE:-https://ict-bot.duckdns.org}/api/bot/alerts?since=6h&kind=alert&limit=2000" 2>/dev/null \
+               && grep -q '"read_state"' /tmp/prior-alerts.json; then
+              PRIOR=$(grep -c -F "[RUN failure] ${WF_NAME}" /tmp/prior-alerts.json || true)
+            fi
+            if [ "${PRIOR}" != "unknown" ] && [ "${PRIOR}" -ge 1 ] 2>/dev/null; then
+              QUIET="a repeat failure (already alerted in the last 6 h), recorded for the manager"
+            fi
+          fi
           MSG="🔴 [RUN ${WF_CONCLUSION}] ${WF_NAME}
           ${WF_TITLE}
           A Claude-driven run just concluded '${WF_CONCLUSION}'. If a session is WAITING on this result: STOP waiting — it is dead, not still running.
           ${HINT}
           Next: read the run log / the issue comment, re-diagnose, re-fire — do not keep blocking.
           ${WF_URL}"
-          curl -sS -X POST \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            -d "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=${MSG}" >/dev/null
+          DELIVERED="unknown"
+          if [ -n "${QUIET}" ]; then
+            DELIVERED="suppressed_by_policy"
+            echo "Not sent to Telegram: ${QUIET}."
+          else
+            curl -sS -X POST \
+              "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              -d "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${MSG}" >/dev/null
+          fi
           # ALERT-LEDGER-TO-MANAGER: best-effort ledger write (inline: this job has no checkout). Never a gate.
           if [ -n "${DASHBOARD_API_TOKEN:-}" ]; then
-            LEDGER_BODY="${MSG}" python3 -c 'import json,os;print(json.dumps({"kind":"alert","channel":"system","priority":"high","delivered":"unknown","dedup_key":"run-failure","body":os.environ["LEDGER_BODY"]}))' \
+            LEDGER_BODY="${MSG}" LEDGER_DELIVERED="${DELIVERED}" python3 -c 'import json,os;print(json.dumps({"kind":"alert","channel":"system","priority":"high","delivered":os.environ["LEDGER_DELIVERED"],"dedup_key":"run-failure","body":os.environ["LEDGER_BODY"]}))' \
               | curl -sS --max-time 15 -o /dev/null -H "Authorization: Bearer ${DASHBOARD_API_TOKEN}" -H 'Content-Type: application/json' \
                   -X POST "${BOT_API_BASE:-https://ict-bot.duckdns.org}/api/bot/alerts" -d @- || echo "ledger write failed (ignored)"
           fi
