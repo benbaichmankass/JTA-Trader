@@ -1,5 +1,6 @@
 {
   "tier": 1,
-  "landing": "self",
-  "why": "CI-only dependency cap in requirements-test.txt (opentelemetry-api<1.46). No runtime, config, order-path or producer change; requirements.txt (what the VM installs) is untouched. Fixes the deterministic pytest-run break on every PR (fastapi's OpenTelemetry hook vs opentelemetry-api 1.46.0 get_logger). Proven: 1.46.0 fails tests/test_ops_actions.py::test_api_is_fail_closed locally, 1.45.3 passes the six affected files (106 passed)."
+  "landing": "hold",
+  "hold_reason": "changes_landing_machinery",
+  "why": "CI-only dependency cap in requirements-test.txt (opentelemetry-api<1.46); requirements-test.txt is outside the guard's Tier-1 surface (R5), so it cannot self-land. No runtime, config, order-path or producer change; requirements.txt (what the VM installs) is untouched. Fixes the deterministic pytest-run break on every PR (fastapi's OpenTelemetry hook vs opentelemetry-api 1.46.0 get_logger). Proven: 1.46.0 fails tests/test_ops_actions.py::test_api_is_fail_closed locally, 1.45.3 passes the six affected files (106 passed). Held for the manager's merge."
 }
