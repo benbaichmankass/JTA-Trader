@@ -103,6 +103,10 @@ jobs:
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           [ "$rc" -ne 2 ] || { echo "::error::could not read desk/decisions"; exit 1; }
           python3 scripts/ops/desk_outcomes.py | tee -a "$GITHUB_STEP_SUMMARY"
+          # DESK-20 (2026-12-04): price the unpriced no_trade/watch_note decisions as the baseline bracket (design 8.1). A pricing
+          # failure is a warning, never a stop of the mirror (Prime Directive rule 7); the guard below validates what it wrote.
+          python3 scripts/ops/desk_outcomes.py --price-baseline | tee -a "$GITHUB_STEP_SUMMARY" \
+            || echo "::warning::desk baseline pricing failed (mirror continues)"
           python3 scripts/ci/check_desk_records.py
           if [ -n "$(git status --porcelain comms/desk)" ]; then echo "changed=1" >> "$GITHUB_OUTPUT"; else echo "changed=0" >> "$GITHUB_OUTPUT"; fi
 

@@ -130,6 +130,123 @@ def outcome_row(d: dict, res: dict, now: datetime, policy: str | None) -> dict:
             "cost_policy": policy if res["kind"] == "replayed" else None, "reason": res.get("reason")}
 
 
+BASELINE_MIN_N = 100  # the packet's own n_floor: an alternative priced on fewer pairs is not a baseline pick
+
+
+def baseline_pick(d: dict, packet: dict) -> dict | None:
+    """The bracket a baseline would have taken from this packet (design § 8.1): the packet's own highest-EV
+    ``propose_entry`` alternative by its BASE-RATE net mean R, taken only if that EV is > 0 on n >= BASELINE_MIN_N pairs
+    (point in time: chosen from information the desk had, never by hindsight). None = the baseline stays flat.
+    Raises ValueError when the pick cannot be tied to a (timeframe, horizon) history row (so it is NOT written as 0)."""
+    cands = [a for a in d.get("alternatives") or []
+             if a.get("action") == "propose_entry" and a.get("mean_r") is not None and a.get("symbol") and a.get("side")]
+    cands = [a for a in cands if (a.get("n") or 0) >= BASELINE_MIN_N]
+    if not cands:
+        return None
+    best = max(cands, key=lambda a: a["mean_r"])
+    if best["mean_r"] <= 0:
+        return None
+    rows = [r for r in (packet.get("history") or {}).get("rows") or []
+            if r.get("symbol") == best["symbol"] and r.get("side") == best["side"]
+            and r.get("mean_r") is not None and abs(r["mean_r"] - best["mean_r"]) < 1e-5]
+    if len(rows) != 1:
+        raise ValueError(f"alternative {best['symbol']} {best['side']} mean_r {best['mean_r']} matches {len(rows)} history rows")
+    return {"symbol": best["symbol"], "side": best["side"], "timeframe": rows[0]["timeframe"],
+            "horizon_bars": int(rows[0]["horizon_bars"]), "base_rate_mean_r": best["mean_r"]}
+
+
+def baseline_replay(pick: dict, cutoff: datetime, bars: Sequence[Bar], now: datetime) -> dict | None:
+    """Realised value of the base-rate quantity itself: R = side * (close[t+h] - close[t]) / ATR14[t] - round-trip cost,
+    with t the last bar closed at or before the cutoff (exactly ``desk_scan_packet.base_rates``). None = close[t+h]
+    is not closed yet (retried, never written)."""
+    tf, h = pick["timeframe"], pick["horizon_bars"]
+    sec = dsp.TF_SECONDS[tf]
+    bs = sorted({b["time"]: b for b in bars}.values(), key=lambda b: b["time"])
+    t = max((i for i, b in enumerate(bs) if b["time"] + sec <= cutoff.timestamp()), default=None)
+    if t is None:
+        return {"kind": "not_computable", "reason": "baseline: no closed bar before the cutoff in the candle read"}
+    atr = dsp.atr_series(bs)[t]
+    if not atr or atr <= 0:
+        return {"kind": "not_computable", "reason": "baseline: ATR14 at the cutoff bar is unavailable"}
+    if t + h >= len(bs) or bs[t + h]["time"] + sec > now.timestamp():
+        return None
+    c0, c1 = bs[t]["close"], bs[t + h]["close"]
+    sgn = 1.0 if pick["side"] == "long" else -1.0
+    cost = _cost_fn(pick["symbol"])(entry=c0, exit_price=c1, risk=atr, hold_hours=h * sec / 3600.0)
+    gross = sgn * (c1 - c0) / atr
+    path = bs[t + 1: t + h + 1]
+    exc = [sgn * (b["close"] - c0) / atr for b in path]
+    mfe, mae = max([0.0, *exc]), min([0.0, *exc])
+    return {"kind": "replayed", "net_r": gross - cost, "mae_r": mae, "mfe_r": mfe, "giveback_r": max(0.0, mfe - gross),
+            "bars_held": h, "close_reason": f"baseline_h{h}"}
+
+
+def run_baseline(decisions: Path, outcomes: Path, packets: Path, candles: Callable[[str, str], list[Bar] | None],
+                 now: datetime | None = None) -> dict[str, object]:
+    """DESK-20: price every ``no_trade`` / ``watch_note`` decision whose only outcome is the unpriced not_computable row.
+    The label is the baseline's realised R (``baseline_pick`` + ``baseline_replay``) or an explicit flat 0.0 when the
+    baseline would not have traded. It is APPENDED as a new ``replayed`` row (``DO-<id>-bl``, close_reason baseline_*);
+    the original not_computable row is never edited (append-only)."""
+    if not decisions.exists() or not outcomes.exists():
+        return {"state": "could_not_look", "reason": "decisions or outcomes missing"}
+    now = now or datetime.now(timezone.utc)
+    _memo: dict[tuple[str, str], list[Bar] | None] = {}
+
+    def _candles(sym: str, tf: str) -> list[Bar] | None:  # one candle read per (symbol, timeframe) per run: the live VM serves it
+        if (sym, tf) not in _memo:
+            _memo[(sym, tf)] = candles(sym, tf)
+        return _memo[(sym, tf)]
+
+    prior: dict[str, list[dict]] = {}
+    for _, r, err in cdr._rows(outcomes):
+        if not err and isinstance(r, dict):
+            prior.setdefault(r["decision_id"], []).append(r)
+    new, waiting, skipped = [], [], {}
+    for _, d, err in cdr._rows(decisions):
+        if err or not isinstance(d, dict) or d.get("role") != "entry_generation" or d.get("action") == "propose_entry":
+            continue
+        ocs = prior.get(d["decision_id"]) or []
+        if not ocs or any(o["kind"] == "replayed" for o in ocs) or any(o.get("reason") != NO_TRADE_REASON for o in ocs):
+            continue  # only the unpriced no_trade/watch_note rows (mechanics probes etc. keep their own reason)
+        cutoff = cdr._ts(d["info_cutoff_at"])
+        pf = packets / f"{d['packet_id']}.json"
+        if not pf.exists():
+            skipped["packet_missing"] = skipped.get("packet_missing", 0) + 1
+            continue
+        try:
+            pick = baseline_pick(d, json.loads(pf.read_text()))
+        except ValueError as e:
+            new.append(outcome_row(d, {"kind": "not_computable", "reason": f"baseline: {e}"[:200]}, now, None))
+            new[-1]["outcome_id"] += "-bl"
+            continue
+        if pick is None:
+            res, policy = {"kind": "replayed", "net_r": 0.0, "mae_r": 0.0, "mfe_r": 0.0, "giveback_r": 0.0, "bars_held": 0,
+                           "close_reason": "baseline_flat"}, "baseline stays flat: no alternative with positive base-rate EV on n >= %d; R = 0 by definition, no cost" % BASELINE_MIN_N
+        else:
+            bars = _candles(pick["symbol"], pick["timeframe"])
+            if not bars:
+                waiting.append(d["decision_id"])
+                continue
+            res = baseline_replay(pick, cutoff, bars, now)
+            if res is None:
+                waiting.append(d["decision_id"])
+                continue
+            fee, slip, fund = dsp.cost_policy(pick["symbol"])
+            policy = ("baseline %s %s h%d forward R (desk_scan_packet.base_rates definition); execution_costs.roundtrip_cost_r "
+                      "fee %.2f + slippage %.2f bps rt, funding %.2f bps/window" % (pick["symbol"], pick["side"], pick["horizon_bars"], fee, slip, fund))
+        row = outcome_row(d, res, now, policy)
+        row["outcome_id"] += "-bl"
+        if res["kind"] == "replayed":
+            row["net_of_full_cost_stack"], row["cost_policy"] = True, policy
+        new.append(row)
+    if new:
+        text = outcomes.read_text()
+        sep = "" if text.endswith("\n") else "\n"
+        outcomes.write_text(text + sep + "".join(json.dumps(r, separators=(",", ":")) + "\n" for r in new))
+    return {"state": "ok", "written": len(new), "waiting": waiting, "skipped": skipped,
+            "by_kind": {k: sum(1 for r in new if r["kind"] == k) for k in {r["kind"] for r in new}}}
+
+
 def run(decisions: Path, outcomes: Path, candles: Callable[[str, str], list[Bar] | None],
         now: datetime | None = None) -> dict[str, object]:
     if not decisions.exists():
@@ -187,7 +304,14 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--decisions", type=Path, default=cdr.DECISIONS)
     ap.add_argument("--outcomes", type=Path, default=cdr.OUTCOMES)
+    ap.add_argument("--price-baseline", action="store_true",
+                    help="DESK-20: price the unpriced no_trade/watch_note decisions (baseline bracket, design 8.1)")
+    ap.add_argument("--packets", type=Path, default=cdr.PACKETS)
     a = ap.parse_args(argv)
+    if a.price_baseline:
+        res = run_baseline(a.decisions, a.outcomes, a.packets, lambda s, tf: dsp.candles_from_api([s], tf).get(s))
+        print(json.dumps(res, indent=2))
+        return 0 if res["state"] == "ok" else 2
     res = run(a.decisions, a.outcomes, lambda s, tf: dsp.candles_from_api([s], tf).get(s))
     print(json.dumps(res, indent=2))
     return 0 if res["state"] == "ok" else 2
