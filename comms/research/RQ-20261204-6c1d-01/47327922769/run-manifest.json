@@ -1,0 +1,74 @@
+{
+  "unit": "RQ-20261204-6c1d-01",
+  "run_id": "47327922769",
+  "commit_sha": "f3f2b637ef0e55ea4572d488b57c4a29dcce172b",
+  "run_url": "https://github.com/benbaichmankass/JTA-Trader/actions/runs/47327922769",
+  "timeout_minutes": 120,
+  "runner": {
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_simd": [
+      "avx",
+      "avx2",
+      "avx512_vnni",
+      "avx512bw",
+      "avx512f",
+      "avx512vl",
+      "fma",
+      "sse4_2"
+    ],
+    "cores_logical": 4,
+    "cores_usable": 4,
+    "machine": "x86_64",
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-1020-azure",
+    "image": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_OS": "Linux",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_ENVIRONMENT": "github-hosted"
+    },
+    "python": "3.11.18",
+    "libs": {
+      "lightgbm": "4.6.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.7.2"
+    },
+    "blas": "blas=scipy-openblas 0.3.31.188.0; lapack=scipy-openblas 0.3.31.188.0",
+    "unread": [],
+    "class_id": "64d734f3d768",
+    "read_state": "read"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "argv": [
+        "python3",
+        "scripts/research/ml_entry_futures.py",
+        "run",
+        "--bar",
+        "4h",
+        "--cache",
+        "/tmp/ml_entry_futures_4h",
+        "--out",
+        "comms/research/RQ-20261204-6c1d-01/47327922769",
+        "--unit",
+        "RQ-20261204-6c1d-01",
+        "--where",
+        "research-script-run",
+        "--rule-id",
+        "RULE-RQ20261204-6c1d-01-ENTRY-NT8-FUTURES-4H-POOLED",
+        "--registered-at",
+        "2026-12-04"
+      ],
+      "log": "comms/research/RQ-20261204-6c1d-01/47327922769/logs/cmd-0.log",
+      "exit_code": 0,
+      "peak_rss_mb": 273.6,
+      "seconds": 12.3
+    }
+  ],
+  "all_ok": true,
+  "holdout_claims": 0
+}
