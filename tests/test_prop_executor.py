@@ -782,6 +782,28 @@ def test_sl_tp_differs_reports_amend(env):
 def test_write_back_failure_is_an_alert_not_a_crash(env):
     res = run(FakeAdapter(), FakeApi([], fail_post=True), env)
     assert any("write-back failed" in a for a in res.alerts)
+    assert any("write-back failed" in a and "s:" in a for a in res.alerts)  # elapsed seconds in the alert
+
+
+def test_report_post_gets_60s_reads_keep_15s(monkeypatch):
+    import urllib.request
+    from src.prop import prop_executor as pe
+    seen = {}
+
+    class R:
+        def read(self): return b"{}"
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fake(req, timeout=None):
+        seen[req.full_url.rsplit("/api", 1)[1].split("?")[0] + req.get_method()] = timeout
+        return R()
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    api = pe.LocalApi()
+    api.post_report({"kind": "x"})
+    api._transport("GET", "/api/bot/prop/tickets?account_id=a", None)
+    assert seen["/bot/prop/reportPOST"] == 60 and seen["/bot/prop/ticketsGET"] == 15
 
 
 def test_not_submitted_attempt_is_retryable_not_confirmed(env):
