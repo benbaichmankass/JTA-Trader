@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-04T15:50:00Z",
- "bar_close": "2026-12-04T15:55:00Z",
- "built_at": "2026-12-04T15:56:41Z",
+ "bar": "2026-12-04T16:00:00Z",
+ "bar_close": "2026-12-04T16:05:00Z",
+ "built_at": "2026-12-04T16:08:12Z",
  "closed": false,
  "order_package_id": "pkg-51ef3ffb1b6748e1",
  "packet": {
@@ -9,23 +9,17 @@
    {
     "account_class": "paper",
     "account_id": "alpaca_paper",
-    "apply_paths": [
-     "close",
-     "move_tp",
-     "tighten"
-    ],
-    "evidence": "alpaca_orders: SL 726.0 / TP 745.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "evidence": "alpaca_orders read failed: diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
     "mechanics": {
-     "by_design": "leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
-     "close_verdict": "match",
-     "evidence": "alpaca_paper: leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
+     "by_design": null,
+     "close_verdict": "could_not_look",
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8640 status open; alpaca_orders read failed: diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     },
-    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "would_apply"
+    "read_if_amend": "unknown"
    },
    {
     "account_class": "paper",
@@ -79,6 +73,11 @@
     },
     {
      "direction": "long",
+     "order_package_id": "pkg-54da0f76741e4b6f",
+     "symbol": "SPYM"
+    },
+    {
+     "direction": "long",
      "order_package_id": "pkg-591bbbb1b6a44ca8",
      "symbol": "ADAUSDT"
     },
@@ -89,15 +88,35 @@
     },
     {
      "direction": "long",
+     "order_package_id": "pkg-7178a5ec721347de",
+     "symbol": "TQQQ"
+    },
+    {
+     "direction": "long",
      "order_package_id": "pkg-727bbb57f4a84391",
      "symbol": "BTCUSDT"
+    },
+    {
+     "direction": "long",
+     "order_package_id": "pkg-900a6ceea7384af3",
+     "symbol": "QQQ"
+    },
+    {
+     "direction": "long",
+     "order_package_id": "pkg-c02e2397fdef4489",
+     "symbol": "USO"
     }
    ],
    "direction": "long",
    "funding": {
     "state": "not_applicable"
    },
-   "news": null,
+   "news": {
+    "adjustment": -0.002385,
+    "decision": "neutral",
+    "ts": "2026-12-04T16:08:15.383299+00:00",
+    "veto": false
+   },
    "previous_review": {
     "action": "tighten_sl",
     "forecast": {
@@ -127,19 +146,19 @@
      "SLV",
      "short",
      "slv_pullback_1d",
-     -0.0436
+     -0.12
     ],
     [
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.357
+     0.386
     ],
     [
      "BTCUSDT",
      "long",
      "ml_entry_v2",
-     0.289
+     0.259
     ],
     [
      "XLU",
@@ -157,13 +176,13 @@
      "AVAXUSDT",
      "short",
      "avax_pullback_2h",
-     0.266
+     0.29
     ],
     [
      "ETHUSDT",
      "short",
      "ml_entry_v2",
-     0.0823
+     0.152
     ],
     [
      "BTCUSDT",
@@ -172,76 +191,100 @@
      null
     ],
     [
+     "SPYM",
+     "long",
+     "ml_entry",
+     -0.0923
+    ],
+    [
      "ADAUSDT",
      "long",
      "ml_entry_v2",
-     -0.138
+     -0.217
     ],
     [
      "TLT",
      "long",
      "tlt_pullback_1d",
-     0.582
+     0.614
     ],
     [
      "ETHUSDT",
      "long",
      "e4_oi_shock_1h",
-     -0.165
+     -0.248
     ],
     [
      "GDX",
      "short",
      "gdx_pullback_1d",
-     -0.549
+     -0.607
     ],
     [
      "IAUM",
      "short",
      "iaum_pullback_1d",
-     -0.0618
+     -0.142
+    ],
+    [
+     "TQQQ",
+     "long",
+     "ml_entry",
+     -0.0358
     ],
     [
      "BTCUSDT",
      "long",
      "e4_oi_shock_1h",
-     0.0071
+     -0.034
     ],
     [
      "GLD",
      "short",
      "gld_pullback_1d",
-     -0.08
+     -0.15
+    ],
+    [
+     "QQQ",
+     "long",
+     "ml_entry",
+     0.0469
     ],
     [
      "MGC",
      "short",
      "mgc_pullback_1d",
-     -0.125
+     -0.16
+    ],
+    [
+     "USO",
+     "long",
+     "ml_entry",
+     -0.0038
     ],
     [
      "SLV",
      "short",
      "slv_pullback_1d",
-     -0.0541
+     -0.13
     ],
     [
      "XRPUSDT",
      "short",
      "ict_scalp_xrp_15m",
-     0.622
+     0.659
     ],
     [
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     0.37
+     0.396
     ],
     [
      "ETHUSDT",
      "short",
      "ict_scalp_eth_15m",
-     -0.102
+     -0.0393
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -606,21 +649,21 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "837e45a204",
+   "head": "a234005619",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-04T15:56:50Z",
+  "info_cutoff_at": "2026-12-04T16:09:14Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
-   "evidence": "alpaca_paper: leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
+   "evidence": "1 account(s) could not be read",
    "per_account": {
     "alpaca_paper": {
-     "by_design": "leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
-     "close_verdict": "match",
-     "evidence": "alpaca_paper: leg applied floor 726 (live-review apply; package SL 707 not moved by design)",
+     "by_design": null,
+     "close_verdict": "could_not_look",
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8640 status open; alpaca_orders read failed: diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
      "level_only": false,
-     "verdict": "match"
+     "verdict": "could_not_look"
     },
     "ib_paper": {
      "by_design": null,
@@ -633,6 +676,10 @@
    "verdict": "match"
   },
   "missing_inputs": [
+   {
+    "field": "read:alpaca_orders",
+    "reason": "diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP"
+   },
    {
     "field": "regime.atr_now_over_entry",
     "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
@@ -654,10 +701,6 @@
     "reason": "evidence_missing: no committed Stage-0 evidence record comms/strategy_evidence/claude_desk.json (build: scripts/ops/build_strategy_evidence.py --strategy <leg>)"
    },
    {
-    "field": "context.news",
-    "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
-   },
-   {
     "field": "desk_handoff",
     "reason": "opening desk row 'DMB-20261127T1350Z/T4' not found"
    }
@@ -670,6 +713,12 @@
      "denominator": 1,
      "field": "priced_options",
      "reason": "could_not_price"
+    },
+    {
+     "count": 1,
+     "denominator": 2,
+     "field": "mechanics",
+     "reason": "venue_read_unreachable"
     },
     {
      "count": 1,
@@ -692,32 +741,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261204T1556Z-pkg-51ef3ffb1b6748e1",
+  "review_id": "LR-20261204T1608Z-pkg-51ef3ffb1b6748e1",
   "short_hold": {
-   "atr": 1.8246428571428623,
-   "bar": "2026-12-04T15:50:00Z",
-   "bar_close": "2026-12-04T15:55:00Z",
+   "atr": 1.5892857142857062,
+   "bar": "2026-12-04T16:00:00Z",
+   "bar_close": "2026-12-04T16:05:00Z",
    "entry": 721.93,
-   "mark": 731.06,
-   "minutes_held": 10157.0,
-   "open_r_at_mark": 0.6115,
+   "mark": 730.13,
+   "minutes_held": 10168.6,
+   "open_r_at_mark": 0.5492,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 732.23,
-     "high": 734.01,
-     "low": 732.17,
-     "open": 732.975,
-     "t": "2026-12-04T14:55:00Z"
-    },
-    {
-     "close": 731.27,
-     "high": 732.44,
-     "low": 731.27,
-     "open": 732.39,
-     "t": "2026-12-04T15:00:00Z"
-    },
     {
      "close": 729.45,
      "high": 731.25,
@@ -787,6 +822,20 @@
      "low": 730.04,
      "open": 730.25,
      "t": "2026-12-04T15:50:00Z"
+    },
+    {
+     "close": 730.095,
+     "high": 731.81,
+     "low": 730.09,
+     "open": 731.205,
+     "t": "2026-12-04T15:55:00Z"
+    },
+    {
+     "close": 730.13,
+     "high": 730.69,
+     "low": 729.85,
+     "open": 729.85,
+     "t": "2026-12-04T16:00:00Z"
     }
    ],
    "risk_per_unit": null,
@@ -817,32 +866,18 @@
    }
   ]
  },
- "packet_sha": "aac2d508ac44bd69501ee70ba1df5a5dad0bdab084a80589531104b54ad98c96",
+ "packet_sha": "59af8912ee089eb2098127c40ae9364e9d088332543612d3d80f61e0838eba49",
  "short_hold": {
-  "atr": 1.8246428571428623,
-  "bar": "2026-12-04T15:50:00Z",
-  "bar_close": "2026-12-04T15:55:00Z",
+  "atr": 1.5892857142857062,
+  "bar": "2026-12-04T16:00:00Z",
+  "bar_close": "2026-12-04T16:05:00Z",
   "entry": 721.93,
-  "mark": 731.06,
-  "minutes_held": 10157.0,
-  "open_r_at_mark": 0.6115,
+  "mark": 730.13,
+  "minutes_held": 10168.6,
+  "open_r_at_mark": 0.5492,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 732.23,
-    "high": 734.01,
-    "low": 732.17,
-    "open": 732.975,
-    "t": "2026-12-04T14:55:00Z"
-   },
-   {
-    "close": 731.27,
-    "high": 732.44,
-    "low": 731.27,
-    "open": 732.39,
-    "t": "2026-12-04T15:00:00Z"
-   },
    {
     "close": 729.45,
     "high": 731.25,
@@ -912,6 +947,20 @@
     "low": 730.04,
     "open": 730.25,
     "t": "2026-12-04T15:50:00Z"
+   },
+   {
+    "close": 730.095,
+    "high": 731.81,
+    "low": 730.09,
+    "open": 731.205,
+    "t": "2026-12-04T15:55:00Z"
+   },
+   {
+    "close": 730.13,
+    "high": 730.69,
+    "low": 729.85,
+    "open": 729.85,
+    "t": "2026-12-04T16:00:00Z"
    }
   ],
   "risk_per_unit": null,
