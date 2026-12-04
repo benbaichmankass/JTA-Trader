@@ -630,8 +630,8 @@ def test_a_leg_with_no_trail_still_applies_an_approved_sl_floor():
     meta.sl_floor used to be dropped by the 'leg declares no trail_mult/atr_stop_mult' skip."""
     leg = {"timeframe": "1d"}                                     # no trail_mult / atr_stop_mult
     c = bars([(101, 97, 98)], start=T0 - timedelta(hours=1), forming=(99, 97, 98))
-    kw = dict(leg=leg, direction="long", entry=100, initial_sl=90, signal_time=T0, resting_sl=90,
-              candles=c, now=T0 + timedelta(minutes=20), price_step=0.01)
+    kw = {"leg": leg, "direction": "long", "entry": 100, "initial_sl": 90, "signal_time": T0, "resting_sl": 90,
+          "candles": c, "now": T0 + timedelta(minutes=20), "price_step": 0.01}
     p = pt.plan_trail(**kw, sl_floor=95.0)
     assert p.action == "tighten" and p.sl == pytest.approx(95.0) and p.detail["source"] == "sl_floor_no_trail"
     assert pt.plan_trail(**kw).action == "skip"                   # no floor: unchanged skip
