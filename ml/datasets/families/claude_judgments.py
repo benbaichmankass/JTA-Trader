@@ -763,6 +763,8 @@ class ClaudeJudgmentsBuilder(DatasetBuilder):
                 emitted[row["kind"]] += 1
                 if str(row["kind"]).startswith("desk_"):
                     self.last_report.setdefault("desk_emitted_ids", []).append(row["judgment_id"])
+                elif row["kind"] == "ltr_review":
+                    self.last_report.setdefault("ltr_emitted_ids", []).append(row["judgment_id"])
                 yield row
         self.last_report["emitted"] = sum(emitted.values())
         self.last_report["emitted_by_kind"] = dict(emitted)
@@ -808,6 +810,24 @@ def write_consumed(report: Mapping[str, Any], consumed_path: Path, build_id: str
     return len(rows)
 
 
+def write_consumed_ltr(report: Mapping[str, Any], consumed_path: Path, build_id: str, now: datetime | None = None) -> int:
+    """DESK-21: the live-review twin of ``write_consumed``: one ``comms/live_review/consumed.jsonl`` row per review_id this
+    build emitted ({review_id, dataset_build_id, consumed_at}), so the learning ledger's H3 can read this source instead of
+    reporting could_not_look. Idempotent per (review_id, build_id); returns rows written."""
+    now = now or datetime.now(timezone.utc)
+    ids = list(dict.fromkeys(report.get("ltr_emitted_ids", [])))
+    consumed_path = Path(consumed_path)
+    seen = {(r.get("review_id"), r.get("dataset_build_id")) for r in _read_jsonl(consumed_path)} if consumed_path.exists() else set()
+    rows = [{"review_id": i, "dataset_build_id": build_id, "consumed_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+            for i in ids if (i, build_id) not in seen]
+    if rows:
+        consumed_path.parent.mkdir(parents=True, exist_ok=True)
+        with consumed_path.open("a", encoding="utf-8") as fh:
+            for r in rows:
+                fh.write(json.dumps(r, sort_keys=True) + "\n")
+    return len(rows)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="claude_judgments population report (no dataset written)")
     ap.add_argument("--comms-root", type=Path, default=Path("comms"))
@@ -824,7 +844,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.write_consumed:
         bid = "claude_judgments_join_read@" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%MZ")
         n = write_consumed(b.last_report, a.comms_root / "desk" / "consumed.jsonl", bid)
-        print(json.dumps({"status": "consumed_written", "dataset_build_id": bid, "rows": n}), file=sys.stderr)
+        nl = write_consumed_ltr(b.last_report, a.comms_root / "live_review" / "consumed.jsonl", bid)
+        print(json.dumps({"status": "consumed_written", "dataset_build_id": bid, "rows": n, "live_review_rows": nl}), file=sys.stderr)
     print(json.dumps(population_report(b.last_report), indent=2, sort_keys=True))
     return 0
 

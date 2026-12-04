@@ -14,6 +14,7 @@ from ml.datasets.families.claude_judgments import (
     ClaudeJudgmentsBuilder,
     population_report,
     write_consumed,
+    write_consumed_ltr,
 )
 from ml.datasets.registry import get_builder, list_families
 
@@ -382,3 +383,19 @@ def test_desk_baseline_label_is_tagged_so_it_is_never_averaged_with_proposal_r(e
     rows, _ = _run(comms, None)
     by = {r["judgment_id"]: r["outcome_source"] for r in rows}
     assert by == {"DD-20261027T1000Z-a": "desk_outcomes:baseline", "DD-20261027T1000Z-b": "desk_outcomes:replayed"}
+
+
+def test_ltr_consumed_ledger_records_emitted_review_ids_idempotently(env):
+    """DESK-21: the live-review twin of the desk consumed ledger, so the learning ledger's H3 can read this source."""
+    comms, db = env
+    _write(comms / "live_review" / "reviews.jsonl", [_review("LR-20261025T1616Z-pkg-1", 1), _review("LR-20261025T1616Z-pkg-2", 2)])
+    _journal(db, [_trade(1, pnl=20.0), _trade(2, pnl=20000.0)])  # pkg-2 is an implausible label: excluded, so NOT consumed
+    b = ClaudeJudgmentsBuilder()
+    rows = list(b.iter_rows(comms_root=comms, db_path=db, include_t1=True))
+    assert [r["judgment_id"] for r in rows] == ["LR-20261025T1616Z-pkg-1"]
+    path = comms / "live_review" / "consumed.jsonl"
+    assert write_consumed_ltr(b.last_report, path, "build-a") == 1
+    assert write_consumed_ltr(b.last_report, path, "build-a") == 0          # idempotent per (review_id, build)
+    assert write_consumed_ltr(b.last_report, path, "build-b") == 1          # a new build records its own read
+    got = [json.loads(x) for x in path.read_text().splitlines()]
+    assert {(g["review_id"], g["dataset_build_id"]) for g in got} == {("LR-20261025T1616Z-pkg-1", "build-a"), ("LR-20261025T1616Z-pkg-1", "build-b")}
