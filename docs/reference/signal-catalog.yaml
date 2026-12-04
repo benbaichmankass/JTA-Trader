@@ -3699,6 +3699,22 @@ inputs:
   health:
     state: unmeasured
     detail: unmeasured
+- id: ml_feature.leg
+  name: leg
+  family: ml
+  kind: ml_feature
+  definition: the strategy leg id the reviewed or desk-proposed trade belongs to (live-review row 'leg'; 'claude_desk' for desk decisions); categorical bucket key of the offline desk-ltr-outcome-baseline-v0 per-leg mean
+  source: comms/live_review/reviews.jsonl and comms/desk/decisions.jsonl via the claude_judgments dataset family
+  read_at:
+  - ml/datasets/families/claude_judgments.py:123
+  timeframe: 'per manifest dataset.timeframe: all'
+  freshness: decision-time (written with the review or decision row); no look-ahead
+  live_scored: no. offline candidate baseline only (desk-ltr-outcome-baseline-v0, target_deployment_stage candidate); never order-influencing
+  used_by:
+  - see ml_models[].features
+  health:
+    state: build_time_only
+    detail: 'generic: ml/datasets/audit.py:_audit_feature via scripts/ops/run_training_cycle.sh; first claude_judgments training run 2026-12-04 (DESK-LABEL-JOIN)'
 - id: ml_feature.log_return
   name: log_return
   family: ml

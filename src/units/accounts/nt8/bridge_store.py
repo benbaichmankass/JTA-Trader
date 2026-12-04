@@ -80,6 +80,7 @@ DEFAULT_HEARTBEAT_STALE_S = 120
 
 # data-wiring: enrichment sidecar (nt8_bridge.db) -- the VM<->laptop order queue and the laptop's read-backs; the trade truth stays in trade_journal.db (journal rows written by execute_pkg; reconcile from these read-backs is row NT8-JOURNAL-RECONCILE). New store, nothing to backfill.
 # data-wiring: enrichment sidecar (nt8_bridge.db), NT8-LAPTOP-SCRIPTS -- nt8_host_state / nt8_equity are the laptop's latest self-report (live connection state; NT8's own read of account cash / net liq / buying power), one row per host / (host, account), overwritten each poll; the venue (NT8) is the truth and no other store holds these. nt8_codes holds a relayed sign-in code for <= 3 min, single use. Nothing to backfill: latest-value tables, empty until the first poll.
+# data-wiring: enrichment sidecar (nt8_bridge.db), NT8-JOURNAL-RECONCILE -- nt8_notified is the idempotency ledger for operator pings (first fill per entry, one alert per attention row); a key is written only when its ping went out, nothing else holds it. Nothing to backfill.
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS nt8_requests (
     id TEXT PRIMARY KEY,
@@ -130,6 +131,10 @@ CREATE TABLE IF NOT EXISTS nt8_attention (
     resolved_at REAL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ux_nt8_att_open ON nt8_attention(request_id, kind) WHERE resolved_at IS NULL;
+CREATE TABLE IF NOT EXISTS nt8_notified (
+    key TEXT PRIMARY KEY,            -- e.g. first_fill:<base> / attn:<seq>: one operator ping per key, ever
+    at REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS nt8_host_state (
     host TEXT PRIMARY KEY,
     live_state TEXT NOT NULL,        -- one of LIVE_STATES (the laptop's nt8-live-state.txt, sent on every poll)
@@ -184,6 +189,109 @@ def _num(v: Any) -> float:
 def new_base_id() -> str:
     """A short, OIF-safe base id (letters/digits only): ``J`` + 11 hex."""
     return "J" + uuid.uuid4().hex[:11].upper()
+
+
+_QUEUE_READ_MAX = 500
+_PAYLOAD_FIELDS = ("action", "instrument", "side", "qty", "quantity", "order_type", "type", "limit", "limit_price",
+                   "stop", "stop_price", "tif", "oco", "orderid", "valid_until")
+
+
+def read_queue(path: str | None = None, *, account: str | None = None, status: str | None = None,
+               trade_id: str | None = None, limit: int = 100, clock=time.time) -> dict:
+    """A READ-ONLY view of the bridge queue for the diag surface (NT8 wiring: sessions could not see a request reach the
+    venue). Opens the DB with ``mode=ro`` and only SELECTs: unlike ``pending_requests`` it never marks a request
+    delivered, never records a heartbeat and never releases a close, so reading it cannot change the queue.
+
+    Shape: ``read_state`` (``read`` | ``absent`` when the DB file does not exist | ``could_not_look`` with ``why``),
+    ``counts`` (``<account>:<status>``), ``heartbeats``, ``hosts``, ``equity``, ``attention_open``, ``requests`` (newest
+    first, each with its stored RESULT lines under ``results``) and ``results_without_request`` (newest RESULT lines
+    whose id matches none of the listed requests). A request's ``payload`` is the order fields only."""
+    import os as _os
+
+    now = clock()
+    out: dict[str, Any] = {"as_of": _iso(now), "read_state": "could_not_look", "requests": [], "counts": {}}
+    try:
+        if path is None:
+            from src.utils.paths import nt8_bridge_db_path
+            path = nt8_bridge_db_path()
+        if not _os.path.exists(path):
+            out["read_state"] = "absent"
+            return out
+        lim = max(1, min(int(limit), _QUEUE_READ_MAX))
+        c = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
+        c.row_factory = sqlite3.Row
+        try:
+            c.execute("PRAGMA query_only=ON")
+            where, args = [], []
+            for col, val in (("account", account), ("status", status), ("trade_id", trade_id)):
+                if val:
+                    where.append(f"{col} = ?")
+                    args.append(val)
+            sql = ("SELECT * FROM nt8_requests" + (" WHERE " + " AND ".join(where) if where else "")
+                   + " ORDER BY created_at DESC LIMIT ?")
+            reqs = c.execute(sql, (*args, lim)).fetchall()
+            ids = [r["id"] for r in reqs]
+            res_by: dict[str, list[dict]] = {}
+            if ids:
+                marks = ",".join("?" * len(ids))
+                for r in c.execute(f"SELECT * FROM nt8_results WHERE id IN ({marks}) ORDER BY received_at", ids):
+                    res_by.setdefault(r["id"], []).append(_result_row(r))
+            for r in reqs:
+                try:
+                    pl = json.loads(r["payload"])
+                    pl = {k: pl[k] for k in _PAYLOAD_FIELDS if isinstance(pl, dict) and k in pl}
+                except (TypeError, ValueError):
+                    pl = None
+                out["requests"].append({
+                    "id": r["id"], "account": r["account"], "trade_id": r["trade_id"], "role": r["role"],
+                    "parent_id": r["parent_id"], "target_id": r["target_id"], "status": r["status"],
+                    "created_at": _iso(r["created_at"]),
+                    "released_at": _iso(r["released_at"]) if r["released_at"] else None,
+                    "first_delivered_at": _iso(r["first_delivered_at"]) if r["first_delivered_at"] else None,
+                    "last_delivered_at": _iso(r["last_delivered_at"]) if r["last_delivered_at"] else None,
+                    "delivered_count": r["delivered_count"],
+                    "terminal_at": _iso(r["terminal_at"]) if r["terminal_at"] else None,
+                    "terminal_reason": r["terminal_reason"], "payload": pl,
+                    "results": res_by.get(r["id"], [])})
+            out["results_without_request"] = [
+                _result_row(r) for r in c.execute(
+                    "SELECT * FROM nt8_results WHERE id NOT IN (SELECT id FROM nt8_requests) "
+                    "ORDER BY received_at DESC LIMIT ?", (min(lim, 50),))]
+            out["counts"] = {f"{r['account']}:{r['status']}": r["n"] for r in c.execute(
+                "SELECT account, status, COUNT(*) n FROM nt8_requests GROUP BY account, status")}
+            out["results_stored"] = c.execute("SELECT COUNT(*) FROM nt8_results").fetchone()[0]
+            out["heartbeats"] = [{"host": r["host"], "account": r["account"], "last_seen": _iso(r["last_seen"]),
+                                  "age_s": round(now - r["last_seen"], 1), "polls": r["polls"]}
+                                 for r in c.execute("SELECT * FROM nt8_heartbeat ORDER BY last_seen DESC")]
+            out["hosts"] = [{"host": r["host"], "live_state": r["live_state"],
+                             "live_state_since": _iso(r["live_state_since"]), "last_seen": _iso(r["last_seen"]),
+                             "age_s": round(now - r["last_seen"], 1)}
+                            for r in c.execute("SELECT * FROM nt8_host_state ORDER BY last_seen DESC")]
+            out["equity"] = [{"host": r["host"], "account": r["account"], "cash": r["cash"], "net_liq": r["net_liq"],
+                              "buying_power": r["buying_power"], "source": r["source"],
+                              "reported_at": _iso(r["reported_at"])}
+                             for r in c.execute("SELECT * FROM nt8_equity ORDER BY account, host")]
+            out["attention_open"] = [{"kind": r["kind"], "request_id": r["request_id"], "at": _iso(r["at"]),
+                                      "detail": r["detail"]}
+                                     for r in c.execute("SELECT * FROM nt8_attention WHERE resolved_at IS NULL "
+                                                        "ORDER BY seq")]
+        finally:
+            c.close()
+        out["read_state"] = "read"
+        out["population"] = (f"newest {len(out['requests'])} request(s) (limit {lim}"
+                             + (f", account={account}" if account else "") + (f", status={status}" if status else "")
+                             + (f", trade_id={trade_id}" if trade_id else "") + "); counts cover every request")
+    except Exception as exc:  # allow-silent: reported as read_state could_not_look with the reason, never as an empty queue
+        out["read_state"] = "could_not_look"
+        out["why"] = f"{type(exc).__name__}: {exc}"[:240]
+    return out
+
+
+def _result_row(r: sqlite3.Row) -> dict:
+    raw = str(r["raw"] or "")
+    return {"id": r["id"], "t": r["t"], "event": r["event"], "state": r["state"], "filled": r["filled"],
+            "avg": r["avg"], "host": r["host"], "received_at": _iso(r["received_at"]),
+            "raw": raw[:400] + ("..." if len(raw) > 400 else "")}
 
 
 class BridgeStore:
@@ -614,6 +722,11 @@ class BridgeStore:
                           " status='held' AND role IN ('sl','tp')", (self._clock(), rid))
             else:
                 self._retire_children(c, rid, f"parent_{state.lower()}")
+                if state == "REJECTED":
+                    # NT8-JOURNAL-RECONCILE: the ENTRY never opened (its held SL/TP are retired above); say so,
+                    # with the laptop's RESULT line (incl. any 'reason' it sent), so the operator is not left
+                    # with a quiet queue and a journal row that still reads open.
+                    self._attention(c, rid, "entry_rejected", json.dumps(res, sort_keys=True))
         elif role in ("sl", "tp") and state == "REJECTED":
             self._attention(c, rid, "exit_leg_rejected",
                             "a protective leg was rejected at NT8: the position may be unprotected")
@@ -750,9 +863,11 @@ class BridgeStore:
         now = self._clock()
         out: list[dict] = []
         with self._conn() as c:
-            for r in c.execute("SELECT * FROM nt8_attention WHERE resolved_at IS NULL ORDER BY seq"):
+            for r in c.execute("SELECT a.*, q.account AS account FROM nt8_attention a LEFT JOIN nt8_requests q"
+                               " ON q.id = a.request_id WHERE a.resolved_at IS NULL ORDER BY a.seq"):
                 out.append({"kind": r["kind"], "request_id": r["request_id"], "at": _iso(r["at"]),
-                            "detail": r["detail"], "source": "recorded"})
+                            "detail": r["detail"], "source": "recorded", "seq": r["seq"],
+                            "account": r["account"]})
             for r in c.execute("SELECT r.id, r.first_delivered_at FROM nt8_requests r WHERE r.status='delivered'"
                                " AND r.first_delivered_at < ? AND NOT EXISTS (SELECT 1 FROM nt8_results x"
                                " WHERE x.id = r.id)", (now - no_result_s,)):
@@ -771,6 +886,57 @@ class BridgeStore:
                                           f"{'never' if hb is None else _iso(hb)}",
                                 "source": "computed"})
         return out
+
+    def raise_attention(self, request_id: str | None, kind: str, detail: str) -> None:
+        """Record one open needs-attention row (idempotent per request + kind while it is open)."""
+        with self._conn() as c:
+            self._attention(c, request_id, kind, detail)
+
+    def claim_notification(self, key: str) -> bool:
+        """True exactly once per ``key`` (the first caller); False for every later call. Idempotency for pings."""
+        with self._conn() as c:
+            cur = c.execute("INSERT OR IGNORE INTO nt8_notified(key, at) VALUES (?,?)", (key, self._clock()))
+            return cur.rowcount == 1
+
+    def was_notified(self, key: str) -> bool:
+        with self._conn() as c:
+            return c.execute("SELECT 1 FROM nt8_notified WHERE key=?", (key,)).fetchone() is not None
+
+    def release_notification(self, key: str) -> None:
+        """Forget a claim whose ping could not be sent, so the next sweep tries again."""
+        with self._conn() as c:
+            c.execute("DELETE FROM nt8_notified WHERE key=?", (key,))
+
+    def bracket_view(self, base_id: str) -> dict:
+        """Everything the journal reconcile needs about one bracket, from the laptop read-backs.
+
+        ``{"known": bool, "account", "legs": {"entry"|"sl"|"tp"|"close": leg}}`` where a leg is
+        ``{"id", "request_status", "terminal_reason", "state", "filled", "avg", "t", "received_at"}`` or ``None``
+        when no such request was ever queued. ``state`` is ``None`` (never ``""`` / 0) when nothing read back yet.
+        """
+        ids = {"entry": f"{base_id}-E", "sl": f"{base_id}-SL", "tp": f"{base_id}-TP", "close": f"{base_id}-MX"}
+        legs: dict[str, dict | None] = {}
+        account = None
+        with self._conn() as c:
+            for name, oid in ids.items():
+                req = c.execute("SELECT account, status, terminal_reason FROM nt8_requests WHERE id=?",
+                                (oid,)).fetchone()
+                if req is None:
+                    legs[name] = None
+                    continue
+                account = account or req["account"]
+                # A FILLED read-back is final: a later non-fill line (a stale re-post) must not hide it.
+                res = c.execute("SELECT t, state, filled, avg, received_at FROM nt8_results WHERE id=? AND"
+                                " state='FILLED' ORDER BY received_at ASC, rowid ASC LIMIT 1", (oid,)).fetchone()
+                if res is None:
+                    res = c.execute("SELECT t, state, filled, avg, received_at FROM nt8_results WHERE id=? AND"
+                                    " state != '' ORDER BY received_at DESC, rowid DESC LIMIT 1", (oid,)).fetchone()
+                legs[name] = {"id": oid, "request_status": req["status"], "terminal_reason": req["terminal_reason"],
+                              "state": res["state"] if res else None,
+                              "filled": _num(res["filled"]) if res else None,
+                              "avg": (_num(res["avg"]) or None) if res else None,
+                              "t": res["t"] if res else None, "received_at": res["received_at"] if res else None}
+        return {"known": legs["entry"] is not None, "account": account, "legs": legs}
 
     def resolve_attention(self, request_id: str | None, kind: str) -> int:
         with self._conn() as c:

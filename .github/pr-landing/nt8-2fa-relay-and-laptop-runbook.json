@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Operator-alert path for the NinjaTrader laptop sign-in code (src/bot, src/web/api/routers). The System (trader) bot now also accepts /nt8code (same bridge_store code store: valid_code, single use, 3-min TTL, never logged or echoed); the needs_code alert text names the System bot; a malformed /nt8code message is deleted too. Plus a docs-only runbook (docs/runbooks/nt8-live-unattended-laptop.md). Deploy = restart ict-telegram-bot and ict-web-api. Revert: git revert.",
+  "why": "Row NT8-2FA-CODE-RELAY defect: the alert arrived on the System bot but /nt8code sent there was silently dropped. Lane BACKLOG-DRAIN-W49."
+}

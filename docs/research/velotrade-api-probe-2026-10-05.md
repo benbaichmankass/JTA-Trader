@@ -100,3 +100,18 @@ Six dispatches of the read-only actions, five probe versions. Runs 1–5 returne
 | 6 | #16616 | **everything read** | fixed (v5, #16613, VM checkout d48b69634) |
 
 Merged ≠ deployed ≠ observed: the probe changes merged as #16581, #16591, #16597, #16609, #16613; the VM checkout carried v5 (`git_sha_on_disk d48b69634`, `/api/diag/version`) before dispatch; the observation is run 37311474412 (issue #16616). The system-action `velotrade-api-probe` remains on the allowlist; it is read-only by construction (§ top).
+
+## 5. Addendum 2026-12-04 — ADAUSD, AVAXUSD, BNBUSD, DOGEUSD (lane VELOTRADE-ADA)
+
+Lane VELOTRADE-ADA (dispatched by Manager Session 2026-12-04b on the operator's words of 2026-12-04 ~09:12Z: *"I don't know why we're not trading the ADA on VeloTrade. If it exists there, then we need to get that fixed so that we can trade it there as well."*). Why: the velotrade_1 ml_entry ADA ticket `pkg-f97193effe774bb4` expired 09:03:55Z unattempted ("ADAUSDT: venue cannot trade it: no routing entry for this account"): `velotrade_routing.yaml` had no ADAUSDT entry and `prop_platforms.yaml` velotrade_1 `executor.lots` had no ADAUSD spec.
+
+Same read-only probe (`scripts/prop/velotrade_api_probe.py`, its symbol list widened in-process; login + GET + logout, no `/orders`), run on the VM through the ops channel: jobs `OPS-20261204T091651Z-exec-c051da` (account-scoped rows) and `OPS-20261204T091740Z-exec-fcecf0` (global rows), 09:16–09:17Z. Population: the one velotrade_1 account; `account_model: positionBased`. **Positive control:** the BTCUSD row matched § 1 exactly (lotSize 1, multiplier 1, priceIncrement 0.01, quantityIncrement 0.001, min 0.001).
+
+| symbol | `tradingStatus` | `lotSize` | `multiplier` | `minOrderSize` | `minOrderSizeIncrement` / `quantityIncrement` | `priceIncrement` |
+|---|---|---|---|---|---|---|
+| ADAUSD | FULL | 1 | 1 | 10 | 10 | 0.00001 |
+| AVAXUSD | FULL | 1 | 1 | 0.1 | 0.1 | 0.01 |
+| BNBUSD | FULL | 1 | 1 | 0.01 | 0.01 | 0.01 |
+| DOGEUSD | FULL | — (not read) | — | 100 | 100 | — |
+
+The slashed spellings (`ADA/USD`, …) returned no row. ADA, AVAX and BNB are on velotrade_1's roster (= bybit_2's: crypto union ADA/AVAX/BNB/BTC/ETH/SOL/XRP per `/api/bot/config` 09:15Z); DOGE is not, so it was not configured. The routing + lots values for ADA/AVAX/BNB were applied as a VM config overlay (manager skill § "Config changes go direct on the VM"); the VM change ledger records the job.

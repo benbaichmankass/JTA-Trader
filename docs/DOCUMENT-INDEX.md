@@ -324,6 +324,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/audits/2026-11-06-workflow-prune.md` | evidence | unknown | — | never | `dir:audits-are-measurement / not-assessed` | — |
 | `docs/audits/2026-11-12-ui-spec-gap-audit.md` | evidence | unknown | — | never | `dir:audits-are-measurement / not-assessed` | — |
 | `docs/audits/2026-11-19-deep-system-audit.md` | evidence | unknown | — | never | `dir:audits-are-measurement / not-assessed` | — |
+| `docs/audits/2026-12-04-symbol-gate-purge.md` | evidence | live | — | 2026-12-04 | `dir:audits-are-measurement / read:SYMBOL-GATE-PURGE-lane-authored-and-measured-it-2026-12-04` | inventory of account/executor symbol gates (operator 2026-12-04); goes historical once PROP-PARITY-FIX empties the guard's PENDING ratchet |
 | `docs/audits/M1-comms-audit-2026-05-07-fresh.md` | evidence | unknown | — | never | `dir:audits-are-measurement / not-assessed` | — |
 | `docs/audits/M1-comms-audit-followups-fresh.md` | evidence | unknown | — | never | `dir:audits-are-measurement / not-assessed` | — |
 | `docs/audits/amend-parity-2026-10-25.md` | evidence | unknown | — | never | `dir:audits-are-measurement / not-assessed` | — |
@@ -1096,6 +1097,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/research/ninjatrader-first-pass-2026-11-29.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/nt8-vm-bridge-design-2026-11-29.md` | architecture | unknown | — | 2026-11-29 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/nt8-golive-list-2026-11-29.md` | evidence | unknown | — | 2026-11-29 | `dir:research-is-measurement / not-assessed` | — |
+| `docs/research/nt8-path-gate-sweep-2026-12-04.md` | evidence | unknown | — | 2026-12-04 | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/measure-read-ledger-pbo-design-2026-11-28.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/mgc-sizing-oversize-2026-10-24.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
 | `docs/research/mgc-trend-1h-walkforward-2026-07-07.md` | evidence | unknown | — | never | `dir:research-is-measurement / not-assessed` | — |
@@ -1369,6 +1371,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/runbooks/strategy-testing.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |
 | `docs/runbooks/tradeify-integration.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |
 | `docs/runbooks/nt8-e2e-live-roundtrip-2026-12-02.md` | instruction | live | — | 2026-12-02 | `dir:runbooks-are-procedures-to-consult / read:NT8-VM-BALANCE-READER-lane-authored-it-2026-12-02-from-operator-instruction` | NinjaTrader end-to-end test (T084 items 1-8) and the one real-money MES round-trip order spec |
+| `docs/runbooks/nt8-live-unattended-laptop.md` | instruction | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | NinjaTrader laptop: what must be true for an order on 1753042 to fill unattended, as discrete checkable broker tasks |
 | `docs/runbooks/trainer-backtest.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |
 | `docs/runbooks/training-vm.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |
 | `docs/runbooks/webapp-https-caddy.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |

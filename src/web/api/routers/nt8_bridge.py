@@ -75,8 +75,8 @@ def _now() -> str:
 
 def _alert_text(host: str, state: str, prev: str | None) -> str:
     if state == "needs_code":
-        ask = ("NinjaTrader is asking for a sign-in code. Send it with /nt8code <code> to the Claude bot within "
-               "3 minutes; the laptop types it in.")
+        ask = ("NinjaTrader is asking for a sign-in code. Reply in THIS chat with /nt8code <code> "
+               "(the System bot; the Claude bot accepts it too) within 3 minutes; the laptop types it in.")
     else:
         ask = ("NinjaTrader's live sign-in needs a person (a prompt the scripts cannot answer). The laptop leaves "
                "the window open; see nt8-needs-human.txt on the laptop.")

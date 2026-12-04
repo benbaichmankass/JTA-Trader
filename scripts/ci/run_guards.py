@@ -192,6 +192,26 @@ GUARDS: List[Dict[str, Any]] = [
         ],
     },
     {
+        # SYMBOL-GATE-PURGE (2026-12-04): an account or executor never carries a
+        # symbol allowlist (canonical § "An account configures strategies, never
+        # symbols"). BLOCKING with the operator's permission, 2026-12-04 ~06:25Z
+        # (popup relayed by Manager Session 2026-12-04a), verbatim: "Blocking
+        # (Recommended)". It refuses a PR, never an order. Its PENDING ratchet
+        # empties as PROP-PARITY-FIX removes the prop list.
+        "name": "no-account-symbol-gate",
+        "when": {"globs": [
+            "config/**/*.yaml",
+            "src/**/*.py",
+            "scripts/prop/**/*.py",
+            "scripts/ops/**/*.py",
+            "scripts/ci/check_no_account_symbol_gate.py",
+        ]},
+        "steps": [
+            ["python3", "scripts/ci/check_no_account_symbol_gate.py", "--self-test"],
+            ["python3", "scripts/ci/check_no_account_symbol_gate.py"],
+        ],
+    },
+    {
         # BL-20260909-UNKNOWN-STRATEGY-PRIORITY — the arbitration fallback must
         # sit strictly BELOW every mapped priority (R1) and every enabled
         # execution:live leg must have a DEFAULT_PRIORITIES row (R2). Until

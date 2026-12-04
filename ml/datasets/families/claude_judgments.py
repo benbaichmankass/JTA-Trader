@@ -103,6 +103,11 @@ from ..metadata import LeakageStatus
 # (MEASURED 2026-10-26 on main: 8 of 24 rows have info_cutoff_at 8 s after it).
 _JUDGED_ROUNDING_S = 60
 
+# A realised label beyond this many R is a unit / risk-denominator defect, never a trade result (MEASURED 2026-12-04 on
+# main: 41 of 842 live-review rows were 2 micro-futures packages at +39 and +4,937 R, pnl_provenance estimated). Such a
+# row is EXCLUDED BY NAME (`label_implausible_r`), counted in the population report, and filed -- never trained on.
+MAX_PLAUSIBLE_ABS_R = 25.0
+
 # Actions whose unapplied realised path is the hold path itself.
 _HOLD_LIKE = frozenset({"hold", "no_recommendation", "flag_mechanics", "file_hypothesis"})
 
@@ -436,6 +441,9 @@ class ClaudeJudgmentsBuilder(DatasetBuilder):
             if net_r is None:
                 excluded["outcome_no_net_r"] += 1
                 continue
+            if abs(net_r) > MAX_PLAUSIBLE_ABS_R:
+                excluded["label_implausible_r"] += 1
+                continue
             timing = "T0" if (closed_at is None or cutoff < closed_at) else "T1"
             if timing == "T1" and not include_t1:
                 excluded["t1_outcome_visible"] += 1
@@ -551,6 +559,10 @@ class ClaudeJudgmentsBuilder(DatasetBuilder):
             chosen = realised or replayed
             if chosen is None:
                 excluded["outcome_pending" if not ocs else "outcome_not_computable"] += 1
+                if ocs:
+                    # DESK-LABEL-JOIN: every unlabelled desk decision carries a NAMED reason (never a bare drop).
+                    why = str((ocs[-1].get("reason") or "unstated"))[:90]
+                    self.last_report.setdefault("desk_not_computable_reasons", Counter())[why] += 1
                 continue
             computed_at = _parse_ts(chosen.get("computed_at"))
             if computed_at is not None and computed_at <= cutoff:
@@ -608,7 +620,10 @@ class ClaudeJudgmentsBuilder(DatasetBuilder):
                 "exit_reason": chosen.get("close_reason"),
                 "pnl_provenance": chosen.get("provenance"),
                 "cost_source": chosen.get("cost_policy"),
-                "outcome_source": f"desk_outcomes:{chosen.get('kind')}",
+                # a no_trade/watch_note baseline label (ATR-normalised horizon R, DESK-20) is a different unit from a proposal's
+                # planned-risk R: tag it so a consumer never averages the two as one quantity
+                "outcome_source": ("desk_outcomes:baseline" if str(chosen.get("close_reason") or "").startswith("baseline_")
+                                   else f"desk_outcomes:{chosen.get('kind')}"),
                 "cf_source": "pending_desk_20",
             }
 
@@ -651,6 +666,9 @@ class ClaudeJudgmentsBuilder(DatasetBuilder):
                 continue
             if jr["net_r"] is None:
                 excluded["outcome_no_net_r"] += 1
+                continue
+            if abs(jr["net_r"]) > MAX_PLAUSIBLE_ABS_R:
+                excluded["label_implausible_r"] += 1
                 continue
             closed_at = _parse_ts(jr["closed_at"])
             timing = "T0" if (closed_at is None or cutoff < closed_at) else "T1"
@@ -743,6 +761,8 @@ class ClaudeJudgmentsBuilder(DatasetBuilder):
                     self._grade_rows(comms_root, journal, excluded, as_of, holdout, include_t1)):
             for row in gen:
                 emitted[row["kind"]] += 1
+                if str(row["kind"]).startswith("desk_"):
+                    self.last_report.setdefault("desk_emitted_ids", []).append(row["judgment_id"])
                 yield row
         self.last_report["emitted"] = sum(emitted.values())
         self.last_report["emitted_by_kind"] = dict(emitted)
@@ -764,7 +784,28 @@ def population_report(report: Mapping[str, Any]) -> dict[str, Any]:
         "excluded_by_reason": dict(report.get("excluded", {})),
         "partition_ok": n_in == n_ex + report.get("emitted", 0),
         "journal": report.get("journal"),
+        "desk_not_computable_reasons": dict(report.get("desk_not_computable_reasons", {})),
     }
+
+
+def write_consumed(report: Mapping[str, Any], consumed_path: Path, build_id: str, now: datetime | None = None) -> int:
+    """DESK-LABEL-JOIN: append one comms/desk/consumed.jsonl row per desk decision this build emitted
+    (schema desk_decision.schema.json `consumed`). Idempotent per (decision_id, build_id); returns rows written."""
+    now = now or datetime.now(timezone.utc)
+    ids = list(dict.fromkeys(report.get("desk_emitted_ids", [])))
+    seen: set[tuple[str, str]] = set()
+    consumed_path = Path(consumed_path)
+    if consumed_path.exists():
+        for r in _read_jsonl(consumed_path):
+            seen.add((r.get("decision_id"), r.get("dataset_build_id")))
+    rows = [{"schema_version": 2, "decision_id": i, "dataset_build_id": build_id,
+             "consumed_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+            for i in ids if (i, build_id) not in seen]
+    if rows:
+        with consumed_path.open("a", encoding="utf-8") as fh:
+            for r in rows:
+                fh.write(json.dumps(r, sort_keys=True) + "\n")
+    return len(rows)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -773,11 +814,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--db-path", type=Path, default=None)
     ap.add_argument("--holdout-days", type=int, default=0)
     ap.add_argument("--include-t1", action="store_true")
+    ap.add_argument("--write-consumed", action="store_true",
+                    help="append the emitted desk decision_ids to <comms-root>/desk/consumed.jsonl (DESK-LABEL-JOIN)")
     a = ap.parse_args(argv)
     b = ClaudeJudgmentsBuilder()
     for _ in b.iter_rows(comms_root=a.comms_root, db_path=a.db_path,
                          holdout_days=a.holdout_days, include_t1=a.include_t1):
         pass
+    if a.write_consumed:
+        bid = "claude_judgments_join_read@" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%MZ")
+        n = write_consumed(b.last_report, a.comms_root / "desk" / "consumed.jsonl", bid)
+        print(json.dumps({"status": "consumed_written", "dataset_build_id": bid, "rows": n}), file=sys.stderr)
     print(json.dumps(population_report(b.last_report), indent=2, sort_keys=True))
     return 0
 

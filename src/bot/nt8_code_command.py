@@ -9,6 +9,10 @@ Flow: the laptop's login script sees a code prompt -> reports ``live_state=needs
 bridge store (``BridgeStore.put_code``: 3-minute TTL, single use) -> the login script collects it with
 ``GET /api/bot/nt8/code`` and types it. The SPA entry field is row NT8-2FA-CODE-RELAY.
 
+Registered on BOTH operator bots (NT8-2FA-CODE-RELAY, 2026-12-04): the Claude decision bot and the System (trader)
+bot, because the needs_code alert goes out on SYSTEM and a /nt8code sent to the bot that carried the alert was
+silently dropped when only the Claude bot had the handler. Both write the same bridge store.
+
 Rules: the auth predicate is the bot's own (``claude_decision_bot._is_authorised``, passed in, never re-derived);
 the code is NEVER logged or echoed; the operator's message carrying it is deleted from the chat (best effort) so it
 does not sit in history. Its own module (not ``operator_commands``) so the MI-92 trader-bot exclusion and that
@@ -55,7 +59,13 @@ def build_nt8code_handler(is_authorised: Callable[[Update], bool]) -> Callable[.
         from src.units.accounts.nt8.bridge_store import BridgeStore
 
         if not BridgeStore.valid_code(code):
-            await update.message.reply_text(_USAGE)
+            # The refused text may still hold a real code with extra words around it: delete it too (best
+            # effort), and never echo any of it back.
+            try:
+                await update.message.delete()
+            except Exception:  # noqa: BLE001  # allow-silent: a bot may lack delete rights in a chat
+                pass
+            await update.effective_chat.send_message(_USAGE)
             return
         try:
             out = await asyncio.to_thread(_put, code)

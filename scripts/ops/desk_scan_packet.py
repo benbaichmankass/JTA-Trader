@@ -17,7 +17,9 @@ when asked (--out / --write). Tier 1.
 WHAT EACH BLOCK IS, AND WHERE IT COMES FROM
 * universe   -- the UNION pull list (src.config.symbol_sets.resolve_symbols mode UNION) over every
                account that trades; one full-tier row per symbol (venue = the first account in
-               accounts.yaml order that pulls it; tradable_by = every account class that pulls it).
+               accounts.yaml order that pulls it; tradable_by = every account class that has a rostered
+               strategy and whose VENUE can trade the symbol: src.config.venue_capability, NOT the accounts'
+               `symbols:` pull lists, which are an additive data-pull list and decide nothing about what trades).
                Light-tier rows (venue-listed, not pulled) come from an injected listing; there is no
                reachable venue-listing source from a session today (Bybit's public API is geo-blocked
                here), so live packets name `universe.light_tier` in missing_inputs instead of
@@ -70,6 +72,7 @@ for _p in (REPO, REPO / "scripts" / "ci", REPO / "scripts" / "ops", REPO / "scri
         sys.path.insert(0, str(_p))
 
 import check_desk_records as cdr  # noqa: E402  (the schema, the guard, the feature projection)
+
 from src.runtime import execution_costs as xc  # noqa: E402
 
 GENERATOR = "scripts/ops/desk_scan_packet.py"
@@ -101,8 +104,60 @@ def _r6(x: Optional[float]) -> Optional[float]:
 
 # ----------------------------------------------------------------------------- universe (the pull lists)
 
-def pulled_universe(accounts_cfg: Dict[str, dict], strategies_cfg: Dict[str, Any]) -> List[dict]:
-    """[{symbol, venue, classes}] in accounts.yaml order: the UNION fetch set the tick uses."""
+ACCOUNT_CLASSES = ("real_money", "prop", "paper", "soak")
+
+
+def _tradable_by_venue(symbol: str, accounts_cfg: Dict[str, dict]) -> Dict[str, str]:
+    """{account class: the exchange of the FIRST rostered account of that class whose venue can trade ``symbol``} in
+    accounts.yaml order. The account ROSTERS a strategy (an explicit empty roster opts the account out, as in
+    src/main.py::_resolve_tick_symbols; no roster key = every strategy) and its venue can trade the symbol's asset class
+    (``src.config.venue_capability.venue_can_trade``). An account's ``symbols:`` list is a data-pull list and plays no
+    part: an account configures strategies, never symbols (operator 2026-11-04)."""
+    from src.config.venue_capability import venue_can_trade
+
+    out: Dict[str, str] = {}
+    for a in accounts_cfg.values():
+        if not isinstance(a, dict) or a.get("configured") is False:
+            continue
+        roster = a.get("strategies")
+        if roster is not None and len(roster) == 0:
+            continue
+        cls = a.get("account_class")
+        if cls in ACCOUNT_CLASSES and cls not in out and venue_can_trade(symbol, a.get("exchange")):
+            out[cls] = str(a.get("exchange") or "").lower()
+    return out
+
+
+def tradable_classes(symbol: str, accounts_cfg: Dict[str, dict]) -> List[str]:
+    """Account classes (accounts.yaml order, no repeats) that could TRADE ``symbol`` (``_tradable_by_venue``).
+    Operator 2026-12-04: nt8_live (real money, roster claude_desk_macro, no ``symbols:``) was missing, so every micro
+    future read ['paper']."""
+    return list(_tradable_by_venue(symbol, accounts_cfg))
+
+
+def trading_venue(symbol: str, accounts_cfg: Dict[str, dict], fallback: str) -> str:
+    """The venue the desk should read for ``symbol``: the exchange of the real-money account that can trade it
+    (MES -> ninjatrader, not the instrument profile's interactive_brokers data venue), else ``fallback`` (the profile's
+    exchange, or the first pulling account's) when no real-money account can trade it."""
+    return _tradable_by_venue(symbol, accounts_cfg).get("real_money") or fallback
+
+
+def effective_accounts(accounts_cfg: Dict[str, dict], fetch=None) -> Tuple[Dict[str, dict], str]:
+    """(accounts, source): the in-tree rosters overlaid from the live ``/api/bot/config`` (``in_tree_fallback`` when that
+    read fails, printed by ``main``). The builder runs on a GitHub runner whose checkout has the in-tree accounts.yaml
+    (nt8_live ``strategies: []``) while the VM serves an overlay (claude_desk_macro): see
+    ``src.config.accounts_loader.effective_accounts``."""
+    from src.config.accounts_loader import effective_accounts as _eff
+
+    return _eff(accounts_cfg, fetch)
+
+
+def pulled_universe(accounts_cfg: Dict[str, dict], strategies_cfg: Dict[str, Any],
+                    roster_cfg: Optional[Dict[str, dict]] = None) -> List[dict]:
+    """[{symbol, venue, classes}] in accounts.yaml order: the UNION fetch set the tick uses. ``classes`` (-> the packet's
+    ``tradable_by``) comes from venue capability over the rostered accounts (``tradable_classes``), not from which
+    accounts pull the symbol; ``roster_cfg`` is the effective account config for that (default: ``accounts_cfg``)."""
+    roster_cfg = accounts_cfg if roster_cfg is None else roster_cfg
     from src.config.symbol_sets import UNION, resolve_symbols, tick_strategies_cfg
     strategies_cfg = tick_strategies_cfg(strategies_cfg)   # the tick's STATIC set: pool_scored legs' populations are scored from their snapshot
 
@@ -122,18 +177,20 @@ def pulled_universe(accounts_cfg: Dict[str, dict], strategies_cfg: Dict[str, Any
                                    strategies_cfg=strategies_cfg, exchange=a.get("exchange"), account_id=acct):
             # The venue is where the symbol ROUTES (its instrument profile: SPY -> alpaca even though ib_paper pulls
             # it first in accounts.yaml order); an unprofiled symbol keeps the first pulling account's exchange.
-            r = rows.setdefault(sym, {"symbol": sym, "venue": profiled.get(sym) or a.get("exchange") or "unknown",
-                                      "classes": []})
-            cls = a.get("account_class")
-            if cls in ("real_money", "prop", "paper", "soak") and cls not in r["classes"]:
-                r["classes"].append(cls)
+            rows.setdefault(sym, {"symbol": sym, "venue": profiled.get(sym) or a.get("exchange") or "unknown",
+                                  "classes": []})
+    for r in rows.values():
+        r["classes"] = tradable_classes(r["symbol"], roster_cfg)
+        r["venue"] = trading_venue(r["symbol"], roster_cfg, r["venue"])
     return list(rows.values())
 
 
-def requested_outside_pull_lists(universe: List[dict], requested: List[str]) -> List[dict]:
+def requested_outside_pull_lists(universe: List[dict], requested: List[str],
+                                 roster_cfg: Optional[Dict[str, dict]] = None) -> List[dict]:
     """Rows for symbols the caller NAMED (--symbols) that no account pulls: an area trigger on XLV/XLK/SMH/XLF/XLE (config/desk_areas.yaml
     us_etf) named a symbol outside every pull list, the universe came out empty and the guard refused the packet (DESK-AREA-COMMODITIES-BUILD-FAILING).
-    A named symbol is part of the scan; its venue is its instrument profile's exchange (``unknown`` when unprofiled) and it carries no account class."""
+    A named symbol is part of the scan; its venue is its instrument profile's exchange (``unknown`` when unprofiled) and its
+    account classes come from venue capability (``tradable_classes``) when ``roster_cfg`` is given, else none."""
     have = {u["symbol"] for u in universe}
     try:
         from src.core.profile_loader import load_instrument_profiles
@@ -144,7 +201,9 @@ def requested_outside_pull_lists(universe: List[dict], requested: List[str]) -> 
     for sym in requested:
         if sym not in have:
             have.add(sym)
-            out.append({"symbol": sym, "venue": profiled.get(sym) or "unknown", "classes": []})
+            venue = profiled.get(sym) or "unknown"
+            out.append({"symbol": sym, "venue": trading_venue(sym, roster_cfg, venue) if roster_cfg else venue,
+                        "classes": tradable_classes(sym, roster_cfg) if roster_cfg else []})
     return out
 
 
@@ -753,11 +812,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     cutoff = (datetime.fromisoformat(a.as_of.replace("Z", "+00:00")) if historical
               else datetime.now(timezone.utc).replace(second=0, microsecond=0))
     acc, strat = _load_cfg()
-    uni = pulled_universe(acc, strat)
+    eff, tradable_source = effective_accounts(acc)
+    uni = pulled_universe(acc, strat, eff)
+    print(f"tradable_by source: {tradable_source}", file=sys.stderr)
     if a.symbols:
         keep = set(a.symbols.split(","))
         uni = [u for u in uni if u["symbol"] in keep]
-        uni += requested_outside_pull_lists(uni, [x for x in a.symbols.split(",") if x])
+        uni += requested_outside_pull_lists(uni, [x for x in a.symbols.split(",") if x], eff)
     syms = [u["symbol"] for u in uni]
     candles = candles_from_dir(a.candles_dir, syms, tf) if a.candles_dir else candles_from_api(syms, tf)
     xh = {} if a.extra_timeframes == "none" else {

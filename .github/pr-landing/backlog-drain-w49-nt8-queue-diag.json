@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Read-only diag route GET /api/diag/nt8_queue (src/web/api/routers/diag.py) plus a read-only reader read_queue in src/units/accounts/nt8/bridge_store.py. Opens the bridge DB mode=ro and only SELECTs; changes no queue state, no order path, no gate. Operator order ~08:03Z via Manager 12-04b (NinjaTrader lane, item 2: a package reaching the venue must be visible to us). Held for the manager's merge; no automerge request.",
+  "why": "GET /api/bot/nt8/requests needs the laptop token and is the laptop's heartbeat that marks work delivered, so sessions could not see the queue; this gives them a read-only view with the RESULT lines."
+}
