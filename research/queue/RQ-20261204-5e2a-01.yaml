@@ -1,0 +1,98 @@
+cadence: once
+compute: cpu_light
+decision_rule:
+  baseline: 'matched placebo entries: same symbol and side as the real decision, entry bar drawn uniformly from the same ISO week excluding the real decision bar
+    +-2 bars, K = 20 per package, run through the SAME exit policy (the package bracket in R units from entry, plus the desk close-early rule priced from comms/live_review/outcomes.jsonl
+    state tables as of the review time)'
+  id: RULE-RQ20261204-5e2a-01-ENTRY-VS-DESK-EXIT
+  min_n: 150
+  registered_at: '2026-12-04'
+  registered_before_run: true
+  routing: ENTRY_ADDS_VALUE -> the entry stays and the exit stack is the lever (hand to the live-review lane); ENTRY_NO_VALUE -> the ml_entry redesign lane (ML-ENTRY-REDESIGN)
+    treats entry quality, not exits, as the problem; INDETERMINATE -> keep accruing. Nothing here changes a roster, config or order path.
+  rule: Read ONCE, at the first grading read after n >= 150 closed priced packages. ENTRY_ADDS_VALUE iff the one-sided 95% LB of mean d_entry > 0. ENTRY_NO_VALUE
+    iff n >= 150 and mean d_entry <= 0. INDETERMINATE otherwise (mean > 0 with LB <= 0, could_not_price > 40%, or read_state not measured). Per-symbol and per-side
+    cuts are REPORTED, never gating. A subsequent read of the same packages is a new claim and must raise the bar by the family read count.
+  statistic: 'per closed ml_entry package on bybit_2 (bybit_portfolio mirror reported, never gating; one row per ORDER PACKAGE): d_entry = realised net R - mean placebo
+    net R under the same exits; secondary decomposition (REPORTED): d_exit = realised - hold-replay (untouched bracket) via scripts/research/live_review_counterfactual.py
+    (packages with replay_mismatch or hold_replay_unresolved are counted as could_not_price, never zeroed, and the fraction must be <= 40%); week-clustered standard
+    error on the mean of d_entry'
+  what_it_does_not_do: Changes no config, roster, exit rule, desk mandate or order path; spec only until the manager clears compute after the 12-09 18:00Z reset (the
+    harness is cpu_light and runs on free GitHub CPU).
+evidence_class:
+  claim: edge
+  holdout: out_of_time
+id: RQ-20261204-5e2a-01
+intervention_controls:
+  not_applicable: an entry-size meta-label, not an in-trade action; the matched random control is check (c) and the take-all baseline is the hold-equivalent.
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  book: money
+  consumer: ML-ENTRY-ALL-ACCOUNTS
+  decision: which of ENTRY quality vs the exit stack is the ml_entry problem; no demotion, no roster change
+  legs:
+  - ml_entry
+  - xrp_pullback_2h
+  - trend_donchian_eth_4h
+  - trend_donchian_xrp_4h
+  - ada_pullback_2h
+  - trend_donchian_sol_prop
+power:
+  alpha: 0.05
+  basis: 'ESTIMATE: n = (1.645+0.84)^2 x 1.05^2 / 0.21^2 = 154 for a one-sided 5 percent test at 80 percent power; averaging K=20 placebos per package removes most
+    placebo noise, so sd(d_entry) is close to the realised-R sd (about 1.06 on the live monitor, n 103). Live monitor held 103 closed packages on 2026-12-03; accrual
+    is a few per day on bybit_2 (ESTIMATE, verify at the read), so n = 150 is reached in about 2-3 weeks. The read is underpowered for effects below about 0.2 R:
+    INDETERMINATE is the likely outcome for a small true edge, and this is stated, not hidden.'
+  design: one_sample
+  effect_units: R
+  expected_n: 150
+  feasibility:
+    accrual_basis: Live closed packages accrue in journal trades; the live monitor (src/runtime/ml_entry_live_monitor.py) already counts them.
+    source: none
+  min_detectable_effect: 0.21
+  power: 0.8
+  sd: 1.05
+practice_precedent: 'M5, M10 (docs/reference/trading-and-model-practice-principles.md): a challenger confirmed on fresh, forward data against the live model, paired
+  on the same decisions, sample size fixed before any data accrues and read once'
+priority: 2
+question: On closed ml_entry order packages on bybit_2 (net R from src/runtime/net_r_label.net_r_for_trade, pnl_basis_v1, realised exits INCLUDING the live-review
+  close-early calls that were applied), is the paired mean of (realised net R minus the mean net R of K=20 placebo entries run through the same exit policy) above
+  zero, with the entry value measured separately from the exit effect?
+related:
+- RQ-20261203-9f3b-01
+- RQ-20261203-f2a1-01
+roadmap:
+- L-ML-LIVE
+routing:
+  basis: one batched diag-relay pull of overlay_shadow + trades pages, then the join script
+  est_minutes: 10
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 0.5
+  why_runner: 'Not a runner job: the inputs are live runtime logs read through the diag relay, joined session-locally (as /ml-review C11 does).'
+run:
+  command: null
+  inputs:
+    research_unit: RQ-20261204-5e2a-01
+  note: 'SPEC ONLY. Run session-local after the manager clears compute (post 12-09 18:00Z reset): pull journal trades pages and comms/live_review/outcomes.jsonl in
+    one batched diag relay; the placebo replay harness (a thin wrapper over live_review_counterfactual.py replay functions) is authored at run time and committed
+    with the result.'
+  workflow: session-local
+status: queued
+theme: ml_health
+title: 'ml_entry ENTRY-vs-DESK-EXIT: net of the exits actually applied (desk close-early rule), does the ml_entry entry signal beat matched placebo entries run through
+  the SAME exits?'
+value:
+  basis: 'manager 12-03d DESK-OPS flag 2026-12-04: separates entry quality from the desk exit rule.'
+  bucket: ai_trader
+  confidence: 0.3
+  usd_at_stake_per_month: 200
+why_this_matters: 'Manager 12-03d DESK-OPS flag 2026-12-04 ~02:10Z: ml_entry keeps opening bybit_2 crypto longs that the live-review priced table says to close within
+  ~2 bars (BTC long 00:02Z @52863 closed 02:12Z @52571 ~-0.12R; table n=109, close -0.169R vs hold -0.439R in the pullback state; XRP long 00:04Z closed +0.31R, close
+  +0.077 vs hold +0.046, n=58). Question: is the entry signal adding value net of the exits we actually apply, or does the desk rule merely cap losses on entries
+  with no edge? Prior art: live monitor n 103, mean -0.314 R (pnl_basis_v1); live-gap decomposition found the entry loss ordinary window variation plus a long-side
+  tail; population widening (9f3b-01) FAIL at -0.396 R; 5e2a-01 isolates ENTRY quality from the exit stack, which none of those did.'
