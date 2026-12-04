@@ -40,7 +40,8 @@ def get(symbol="SOLUSDT", interval="1h", limit=200):
 
 
 def test_one_wide_series_serves_every_smaller_limit(monkeypatch):
-    f = Fetcher(); monkeypatch.setattr(C, "_fetch_candles", f)
+    f = Fetcher()
+    monkeypatch.setattr(C, "_fetch_candles", f)
     big = get(limit=1000)
     for lim in (200, 120, 60, 30):
         r = get(limit=lim)
@@ -49,26 +50,32 @@ def test_one_wide_series_serves_every_smaller_limit(monkeypatch):
 
 
 def test_a_narrow_first_read_widens_once_then_serves_all(monkeypatch):
-    f = Fetcher(); monkeypatch.setattr(C, "_fetch_candles", f)
+    f = Fetcher()
+    monkeypatch.setattr(C, "_fetch_candles", f)
     get(limit=30)
     get(limit=1000)
     get(limit=120)
     get(limit=1000)
-    assert [c[2] for c in f.calls] == [200, 1000], f.calls   # first read fetches the 200 floor; one widening; then no more
+    assert [c[2] for c in f.calls] == [200, 1000], f.calls   # first read fetches the 200 floor, then one widening, then no more
 
 
 def test_ttl_scales_with_the_bar(monkeypatch, _clean):
     assert C._ttl_s("1m") == 10.0 and C._ttl_s("5m") == 30.0 and C._ttl_s("1h") == 120.0 and C._ttl_s("1d") == 120.0
-    f = Fetcher(); monkeypatch.setattr(C, "_fetch_candles", f)
-    get(interval="5m"); _clean["t"] += 29; get(interval="5m")
+    f = Fetcher()
+    monkeypatch.setattr(C, "_fetch_candles", f)
+    get(interval="5m")
+    _clean["t"] += 29
+    get(interval="5m")
     assert len(f.calls) == 1
-    _clean["t"] += 2; get(interval="5m")
+    _clean["t"] += 2
+    get(interval="5m")
     assert len(f.calls) == 2                      # past 30 s: refetched
 
 
 @pytest.mark.parametrize("mode", [True, "raise"])
 def test_a_failed_read_serves_the_last_good_series_marked_stale(monkeypatch, _clean, mode):
-    f = Fetcher(); monkeypatch.setattr(C, "_fetch_candles", f)
+    f = Fetcher()
+    monkeypatch.setattr(C, "_fetch_candles", f)
     good = get(interval="5m", limit=50)
     assert good["stale"] is False and good["count"] == 50
     f.fail = mode
@@ -79,7 +86,8 @@ def test_a_failed_read_serves_the_last_good_series_marked_stale(monkeypatch, _cl
 
 
 def test_stale_series_expires_and_a_failure_is_never_cached_as_data(monkeypatch, _clean):
-    f = Fetcher(); monkeypatch.setattr(C, "_fetch_candles", f)
+    f = Fetcher()
+    monkeypatch.setattr(C, "_fetch_candles", f)
     get(interval="1h", limit=50)
     f.fail = True
     _clean["t"] += C._STALE_MAX_S + 1
@@ -94,7 +102,9 @@ def test_stale_series_expires_and_a_failure_is_never_cached_as_data(monkeypatch,
 
 
 def test_first_ever_failure_returns_empty_without_hammering(monkeypatch, _clean):
-    f = Fetcher(fail="raise"); monkeypatch.setattr(C, "_fetch_candles", f)
+    f = Fetcher(fail="raise")
+    monkeypatch.setattr(C, "_fetch_candles", f)
     assert get()["count"] == 0
-    get(); get()
+    get()
+    get()
     assert len(f.calls) == 1
