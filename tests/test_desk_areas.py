@@ -324,6 +324,31 @@ def test_position_items_fire_only_on_an_open_symbol_and_an_unread_book_never_sil
     assert det.open_symbols_of({"system_book": {"read_state": "could_not_look"}}) is None
 
 
+def test_position_items_need_the_desks_own_position_on_the_trades_side_not_a_strategy_leg():
+    """DESK-INFRA 2026-12-04: gld_pullback_1d SHORT kept a brief's closed claude_desk_macro GLD LONG 'open' and a tighten_if
+    wake posted for a position that was already closed."""
+    h = int(datetime(2026, 12, 2, 21, 0, tzinfo=timezone.utc).timestamp())
+    intra = {"ETHUSDT": [{"time": h, "open": 1650, "high": 1655, "low": 1590.0, "close": 1610}]}
+    now = datetime(2026, 12, 2, 22, 1, tzinfo=timezone.utc)
+    side = BRIEF["trades"][0]["proposal"]["side"]
+    other = "short" if side == "long" else "long"
+
+    def run(positions):
+        return det.detect_brief_conditions("macro_followthrough", _cfg("macro_followthrough"), now, [BRIEF],
+                                           {"ETHUSDT": []}, intra, "1h", {"ETHUSDT"}, open_positions=positions)[0]
+    assert run({("ETHUSDT", side)}) and len(run({("ETHUSDT", side)})) == 1      # the desk holds this side: fires
+    assert run({("ETHUSDT", other)}) == []                                      # only the opposite side open: nothing to act on
+    assert run(set()) == []                                                      # nothing open
+    assert len(run(None)) == 1                                                   # could not look: never silence on doubt
+    hourly = {"system_book": {"read_state": "read", "items": [
+        {"symbol": "GLD", "status": "open", "leg": "gld_pullback_1d", "side": "short"},
+        {"symbol": "GLD", "status": "closed", "leg": "claude_desk_macro", "side": "long"},
+        {"symbol": "SPY", "status": "open", "leg": "claude_desk", "side": "long"},
+        {"symbol": "XLU", "status": "open", "side": "Long"}]}}
+    assert det.open_desk_positions_of(hourly) == {("SPY", "long"), ("XLU", "long")}
+    assert det.open_desk_positions_of({"system_book": {"read_state": "could_not_look"}}) is None
+
+
 def test_the_same_condition_restated_by_two_briefs_is_one_firing():
     d0 = int(datetime(2026, 12, 2, tzinfo=timezone.utc).timestamp())
     again = dict(copy.deepcopy(BRIEF), brief_id="DMB-20261202T2000Z", info_cutoff_at="2026-12-02T20:00:00Z")
