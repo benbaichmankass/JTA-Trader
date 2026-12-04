@@ -663,3 +663,13 @@ Next id T099.
 2. Standing rules unchanged: never click through a login or 2FA prompt yourself while the operator is away; touch nothing on live account 1753042 unless a task names it; report any unexpected prompt with its exact text.
 3. One line back to session_01AFoLuMBDqaLeRbWKKhGfWB acknowledging this task, with the current NT8 live connection state and whether Sim101 and 1753042 are flat.
 Next id T100.
+
+## T100 (2026-12-04 08:08Z, Manager Session 2026-12-04b): NT8 unattended-readiness report (READ-ONLY)
+Report back, change nothing:
+1. State of each JTA-NT8-* scheduled task (last run, result) and the current nt8-live-state.txt.
+2. Is the NinjaTrader order-confirmation dialog auto-handled for orders on live account 1753042, and what exactly handles it?
+3. Keep-awake: powercfg standby / hibernate / lid-close action on AC power, and the last time the laptop slept.
+4. NT8 Live sign-in: current state, last token renewal, and whether a restart or reconnect would need a sign-in code.
+5. Any prompt or dialog currently open (exact text).
+Touch nothing on 1753042 (or Sim101). Report to session_01AFoLuMBDqaLeRbWKKhGfWB.
+Next id T101.
