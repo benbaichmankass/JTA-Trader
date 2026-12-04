@@ -625,14 +625,18 @@ def exit_plan_block(p: Optional[dict], meta: dict, entry: Optional[float], sl: O
     """What HOLD actually does: the strategy's own brackets and declared exit levers (copied, never inferred)."""
     eps = {k: v for k, v in _json((p or {}).get("exit_plan_state")).items()
            if k in ("stop", "targets", "trailing_stop", "final_trailing", "time_decay_minutes", "residual_qty")}
-    return {"entry": _sig(entry), "sl_now": _sig(sl), "tp_now": _sig(tp),
+    # DESK-PACKET-DEFECTS-1204 (b): the journaled `stop` is the ENTRY stop (47700 on pkg-532c4f1006794ae0 while the live stop was
+    # 49500), and a reader took it for the current one. It is relabelled `stop_at_entry`; `stop_now` is the live level.
+    if "stop" in eps:
+        eps["stop_at_entry"] = eps.pop("stop")
+    return {"entry": _sig(entry), "sl_now": _sig(sl), "stop_now": _sig(sl), "tp_now": _sig(tp),
             "sl_initial": _sig(meta.get("sl_initial") or meta.get("initial_sl")),
             "declared": {k: meta[k] for k in EXIT_META_KEYS if k in meta},
             "exit_plan_state": eps or None,
             # exit_plan_state is journaled ONCE at entry (coordinator) and nothing updates it: after a BE ratchet,
             # trail or live-review tighten its stop is the ENTRY stop (ict_scalp_sol_5m pkg-1114b329: stop 90.3367 vs
             # package sl 89.2959, MECH-FOLLOWUPS-1105). sl_now / the account reads are the live levels.
-            "exit_plan_state_note": "entry-time snapshot, not updated when the stop moves; trust sl_now"}
+            "exit_plan_state_note": "entry-time snapshot (its stop is stop_at_entry), not updated when the stop moves; the live stop is stop_now / sl_now"}
 
 
 def live_vs_backtest_block(s: "Snapshot", leg: str) -> Optional[dict]:
@@ -707,7 +711,16 @@ def _package_view(s: Snapshot, pkg: str) -> dict:
     # ~2h on a prop-leg risk that did not apply). It is kept apart and shown as ``suppressed_accounts``.
     tickets = [t for t in own if str(t.get("status") or "").lower() != "suppressed"]
     suppressed = [t for t in own if str(t.get("status") or "").lower() == "suppressed"]
-    return {"package": p, "trades": trade_rows, "telemetry": tel, "tickets": tickets, "suppressed_tickets": suppressed}
+    # DESK-PACKET-DEFECTS-1204 (a): a prop leg that already CLOSED (ticket status `closed`) while the package is still open carries no
+    # exposure any more, so listing it in accounts/account_bounds made the mechanics read try (and fail) to reach a venue that
+    # holds nothing (pkg-532c4f1006794ae0: velotrade_1 closed 14:48Z, packet read venue_read_unreachable 1/3). It is kept apart and
+    # shown as ``closed_accounts``. Only while the package is open: a closed package's closed legs are its story and stay.
+    closed_legs: List[dict] = []
+    if (p or {}).get("status") == "open":
+        closed_legs = [t for t in tickets if str(t.get("status") or "").lower() == "closed"]
+        tickets = [t for t in tickets if str(t.get("status") or "").lower() != "closed"]
+    return {"package": p, "trades": trade_rows, "telemetry": tel, "tickets": tickets, "suppressed_tickets": suppressed,
+            "closed_tickets": closed_legs}
 
 
 def _accounts_for(view: dict, cfg: Dict[str, dict]) -> List[dict]:
@@ -1565,6 +1578,9 @@ def build_packet(pkg: str, s: Snapshot, now: datetime, *, write_tables: bool = F
         **({"suppressed_accounts": [{"account_id": t.get("account_id"), "status": t.get("status"),
                                      "reason": str(t.get("close_reason") or t.get("message") or "suppressed at entry")[:120]}
                                     for t in view["suppressed_tickets"]]} if view.get("suppressed_tickets") else {}),
+        **({"closed_accounts": [{"account_id": t.get("account_id"), "status": t.get("status"),
+                                 "reason": "prop leg closed while the package is still open: no exposure, not read"}
+                                for t in view["closed_tickets"]]} if view.get("closed_tickets") else {}),
         **({"desk_handoff": handoff} if handoff is not None else {}),
         "features_at_review": {"atr_now_over_entry": atr_ratio, "bars_since_peak": tel.get("bars_since_peak") if tel else pos_r.get("barsSincePeak"),
                                "giveback_r": giveback, "open_r": open_r, "peak_r": peak_r,

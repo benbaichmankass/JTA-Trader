@@ -885,6 +885,33 @@ def test_a_suppressed_prop_ticket_is_not_an_account_and_is_listed_apart():
     assert sorted(t["account_id"] for t in view["suppressed_tickets"]) == ["tradeify_1", "velotrade_1"]
 
 
+def test_a_closed_prop_leg_of_an_open_package_is_not_an_account_and_is_listed_apart():
+    """DESK-PACKET-DEFECTS-1204 (a): pkg-532c4f1006794ae0 kept velotrade_1 (ticket closed 14:48Z) in scope, so the mechanics read
+    tried to reach a venue holding nothing (venue_read_unreachable 1/3)."""
+    pkg = "pkg-cl"
+    s = L.Snapshot()
+    s.packages[pkg] = {"order_package_id": pkg, "status": "open", "direction": "long"}
+    s.trades = [{"id": 1, "order_package_id": pkg, "account_id": "bybit_2", "status": "open"}]
+    s.reads["prop_tickets"] = {"tickets": [
+        {"order_package_id": pkg, "ticket_id": "T1", "account_id": "velotrade_1", "status": "closed"},
+        {"order_package_id": pkg, "ticket_id": "T2", "account_id": "breakout_2", "status": "open"}]}
+    view = L._package_view(s, pkg)
+    assert sorted(a["account_id"] for a in L._accounts_for(view, {})) == ["breakout_2", "bybit_2"]
+    assert [t["account_id"] for t in view["closed_tickets"]] == ["velotrade_1"]
+    # a CLOSED package keeps its closed legs: they are its story
+    s.packages[pkg]["status"] = "closed"
+    view2 = L._package_view(s, pkg)
+    assert view2["closed_tickets"] == [] and "velotrade_1" in [t["account_id"] for t in view2["tickets"]]
+
+
+def test_exit_plan_labels_the_entry_stop_and_shows_the_live_stop():
+    """DESK-PACKET-DEFECTS-1204 (b): the journaled `stop` (47700) is the entry snapshot; the live stop was 49500."""
+    blk = L.exit_plan_block({"exit_plan_state": json.dumps({"stop": 47700.0, "targets": [55200.0]})}, {}, 50422.4, 49500.0, 55200.0)
+    assert blk["stop_now"] == 49500.0 and blk["sl_now"] == 49500.0
+    assert blk["exit_plan_state"]["stop_at_entry"] == 47700.0 and "stop" not in blk["exit_plan_state"]
+    assert "stop_at_entry" in blk["exit_plan_state_note"]
+
+
 def test_price_returns_a_named_state_when_the_outcomes_stdout_is_not_json(monkeypatch):
     """LR wake 2026-11-06T01:56Z: an exit-0 outcomes run with non-JSON stdout raised out of the builder (could_not_build)."""
     monkeypatch.setattr(L, "LTR_CORPUS_DIR", L.LTR_CORPUS_DIR)
