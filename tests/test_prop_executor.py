@@ -114,27 +114,31 @@ def test_a_ticket_with_room_fits():
     assert v.checks["ticket_risk_usd"] == 1.0  # 0.5 lots x 1 unit x |120-118| x 1.0
 
 
-def test_static_dd_at_the_measured_24_dollar_cushion_is_reported_and_placed():
-    # GATE-PROP-RISK-CUSHION: MAKE REPORT-ONLY (operator 2026-11-12): cushion findings are REPORTED, never refused.
-    # Balance ~$4,724 on 2026-09-27: floor $4,700, cushion $24. A flat-$75 ticket (37.5 SOL at a $2 stop) now fits,
-    # and the static-DD and risk-gate findings are in breach_reports (an enforce account; before: a refusal).
+def test_static_dd_at_the_measured_24_dollar_cushion_is_refused_on_enforce():
+    # PROP-OPEN-RISK-GUARD (operator 2026-12-04 "Start now"; superseding GATE-PROP-RISK-CUSHION's report-only for
+    # this case on an ENFORCE account). Balance ~$4,724: floor $4,700, cushion $24. A flat-$75 ticket (37.5 SOL at a
+    # $2 stop) would take a stop-out to $4,649: refused with the numbers. The cushion findings are still reported.
     v = guards(t=ticket(qty=37.5), account=acct(4724.0, 4724.0), ds=4724.0)
-    assert v.fits, v.reasons
-    assert any(r.startswith("static DD") for r in v.breach_reports)
-    assert any(r.startswith("risk gate: exceeds_cushion") for r in v.breach_reports)
+    assert not v.fits and not v.holds
+    r = [x for x in v.reasons if x.startswith(pe.STOP_OUT_BREACH)]
+    assert r and "$4,649.00" in r[0] and "static DD floor $4,700.00" in r[0], v.reasons
+    assert any(x.startswith("static DD") for x in v.breach_reports)
     assert v.checks["cushion_report_only"] == v.breach_reports
 
 
 def test_static_dd_margin_is_applied():
     # equity 4725, risk 20 → after 4705 <= 4700 + 5
     v = guards(t=ticket(qty=10.0), account=acct(4725.0, 4725.0), ds=4725.0)
-    assert any(r.startswith("static DD") for r in v.breach_reports) and v.fits
+    assert not v.fits and any(r.startswith(pe.STOP_OUT_BREACH) for r in v.reasons)
+    # one cent of room above floor + margin fits
+    assert guards(t=ticket(qty=10.0), account=acct(4725.01, 4725.01), ds=4725.01).fits
 
 
-def test_daily_loss_is_reported():
-    # day start 5200 → floor 5044; equity 5060 - risk 20 = 5040
+def test_daily_loss_floor_refuses_where_the_ruleset_declares_one():
+    # day start 5200 → floor 5044 (binding, above the 4700 static floor); equity 5060 - risk 20 = 5040
     v = guards(t=ticket(qty=10.0), account=acct(5060.0, 5060.0), ds=5200.0)
-    assert v.fits and any(r.startswith("daily loss") for r in v.breach_reports)
+    assert not v.fits
+    assert any(r.startswith(pe.STOP_OUT_BREACH) and "daily-loss floor $5,044.00" in r for r in v.reasons), v.reasons
 
 
 def test_daily_loss_unknown_day_start_is_reported():
@@ -143,22 +147,82 @@ def test_daily_loss_unknown_day_start_is_reported():
 
 
 def test_open_risk_counts_against_the_cushion():
-    # 4760 - 55 open - 2 ticket = 4703 <= 4700 + 5 margin → refused
+    # 4760 - 55 open - 2 ticket = 4703 <= 4700 + 5 margin → refused (combined stop-out breaches)
     v = guards(t=ticket(qty=1.0), account=acct(4760.0, 4760.0), ds=4760.0, orisk=55.0, ostate="measured")
-    assert v.fits and any(r.startswith("static DD") for r in v.breach_reports)
+    assert not v.fits and any(r.startswith(pe.STOP_OUT_BREACH) and "open loss-to-stop $55.00" in r
+                              for r in v.reasons), v.reasons
     v2 = guards(t=ticket(qty=1.0), account=acct(4760.0, 4760.0), ds=4760.0, orisk=0.0)
     assert v2.fits
 
 
 @pytest.mark.parametrize("state", ["stop_unknown", "unrealized_unreported", "unreadable"])
-def test_open_risk_could_not_look_is_reported(state):
+def test_open_risk_could_not_look_holds_on_enforce(state):
+    # PROP-OPEN-RISK-GUARD step 1: never placed blind; a HOLD (decided again next tick), not a final refusal.
     v = guards(orisk=None, ostate=state)
-    assert v.fits and any(state in r for r in v.breach_reports)
+    assert not v.fits and not v.reasons
+    assert v.holds and v.holds[0].startswith(pe.OPEN_RISK_UNREADABLE) and state in v.holds[0]
+    assert any(state in r for r in v.breach_reports)
 
 
-def test_account_not_read_is_reported():
+@pytest.mark.parametrize("state", ["stop_unknown", "unrealized_unreported", "unreadable"])
+def test_open_risk_could_not_look_is_still_only_reported_on_report(state):
+    v = guards(orisk=None, ostate=state, c=cfg(breach_guards="report"))
+    assert v.fits and not v.holds and any(state in r for r in v.breach_reports)
+
+
+def test_account_not_read_holds_on_enforce():
     v = guards(account=AccountSnapshot(balance=None, equity=None))
-    assert v.fits and any("could not look" in r for r in v.breach_reports)
+    assert not v.fits and not v.reasons and "equity not read" in v.holds[0]
+    assert any("could not look" in r for r in v.breach_reports)
+
+
+def test_open_risk_takes_the_account_basis_when_rows_carry_no_pnl_or_mark():
+    """velotrade_1 2026-12-04: REST rows carry no Open P&L and no Current Price, so open risk read
+    ``unrealized_unreported`` while /prop/status read ``measured`` off equity - balance - Σ pnl_at_stop."""
+    c = cfg(symbols={"SOLUSDT": {"venue": "SOLUSD", "cvpp": 1.0, "lot_units": 1.0, "min_lots": 0.01, "lot_step": 0.01},
+                     "BTCUSDT": {"venue": "BTCUSD", "cvpp": 1.0, "lot_units": 1.0, "min_lots": 0.001,
+                                 "lot_step": 0.001}})
+    btc = Position(symbol="BTCUSD", side="long", quantity=0.018, entry_price=93000.0, stop_loss=90500.0,
+                   unrealized_pnl=None, raw={})
+    sol = Position(symbol="SOLUSD", side="short", quantity=17.8, entry_price=140.0, stop_loss=142.0,
+                   unrealized_pnl=None, raw={})
+    assert pe.open_risk([btc, sol], [], c) == (None, "unrealized_unreported")       # no account figure: could not look
+    # pnl_at_stop: BTC 0.018*(90500-93000) = -45.0; SOL 17.8*(140-142) = -35.6. Account open P&L -10 →
+    # loss to the stops = -10 - (-80.6) = 70.6
+    assert pe.open_risk([btc, sol], [], c, account_unrealized=-10.0) == (70.6, "measured")
+    # an open profit adds to what a stop-out gives back: +500 open → 580.6 to the stops
+    assert pe.open_risk([btc, sol], [], c, account_unrealized=500.0) == (580.6, "measured")
+    # a stop already in profit (BTC long, stop 94000: +18 at the stop) never reads as negative risk
+    locked = Position(symbol="BTCUSD", side="long", quantity=0.018, entry_price=93000.0, stop_loss=94000.0,
+                      unrealized_pnl=None, raw={})
+    assert pe.open_risk([locked], [], c, account_unrealized=10.0) == (0.0, "measured")
+    # a resting order still adds its entry→stop risk on top
+    o = WorkingOrder(symbol="SOLUSD", side="long", quantity=1.0, price=119.0, stop_loss=117.0)
+    assert pe.open_risk([btc], [o], c, account_unrealized=0.0) == (47.0, "measured")
+
+
+def test_fit_to_floor_resizes_down_to_fit_or_names_why_not():
+    c = cfg()
+    t = ticket(qty=37.5)                                           # $75 at a $2 stop
+    spec, facts, _ = pe.bracket_from_ticket(t, c)
+    # room: 4724 - 0 - 4700 - 5 = $19 → 9.49 lots ($18.98)
+    s2, f2 = pe.fit_to_floor(t, c, spec=spec, facts=facts, equity=4724.0, open_risk_usd=0.0, day_start_balance=4724.0)
+    assert s2.quantity == 9.49 and f2["ticket_risk_usd"] == 18.98 and f2["open_risk_resize"]["from_lots"] == 37.5
+    assert pe.evaluate_guards(ticket=t, spec=s2, facts=f2, refusal="", account=acct(4724.0, 4724.0),
+                              day_start_balance=4724.0, open_risk_usd=0.0, open_risk_state="no_open_positions",
+                              cfg=c, now=NOW).fits
+    # no room → unchanged + named; the guard refuses with it
+    s3, f3 = pe.fit_to_floor(t, c, spec=spec, facts=facts, equity=4705.0, open_risk_usd=0.0, day_start_balance=4705.0)
+    assert s3 is spec and "no room" in f3["open_risk_resize_refused"]
+    # the room fits less than the firm's minimum lot → refused, never rounded up
+    big = cfg(symbols={"SOLUSDT": {"venue": "SOLUSD", "cvpp": 1.0, "lot_units": 1.0, "min_lots": 5.0, "lot_step": 0.01}})
+    sb, fb, _ = pe.bracket_from_ticket(t, big)
+    s4, f4 = pe.fit_to_floor(t, big, spec=sb, facts=fb, equity=4710.0, open_risk_usd=0.0, day_start_balance=4710.0)
+    assert s4 is sb and "minimum" in f4["open_risk_resize_refused"]
+    # report mode: untouched
+    s5, f5 = pe.fit_to_floor(t, cfg(breach_guards="report"), spec=spec, facts=facts, equity=4724.0,
+                             open_risk_usd=0.0, day_start_balance=4724.0)
+    assert s5 is spec and "open_risk_resize" not in f5
 
 
 def test_risk_gate_enforce_cap_refuses_above_flat_75():
@@ -566,15 +630,52 @@ def test_guard_refusal_reports_skipped_with_the_reason(env):
     assert ad.calls == []
 
 
-def test_a_cushion_breach_on_an_enforce_account_is_placed_and_alerted(env):
-    # GATE-PROP-RISK-CUSHION: MAKE REPORT-ONLY (operator 2026-11-12): the $24-cushion ticket is placed, and the
-    # static-DD finding reaches the operator as an alert naming its cause.
-    ad = FakeAdapter(account=acct(4724.0, 4724.0), after_submit=([], [_o(quantity=37.5)]))
+@pytest.fixture
+def alert_ledger(tmp_path, monkeypatch):
+    p = tmp_path / "alerts_ledger.jsonl"
+    monkeypatch.setenv("ALERTS_LEDGER_PATH", str(p))
+
+    def rows():
+        return [json.loads(x) for x in p.read_text().splitlines()] if p.exists() else []
+    return rows
+
+
+def test_a_combined_breach_on_an_enforce_account_is_resized_to_fit_and_placed(env, alert_ledger):
+    # PROP-OPEN-RISK-GUARD step 2: the $24-cushion account, a $75 ticket → cut to the $19 of room (9.49 lots).
+    ad = FakeAdapter(account=acct(4724.0, 4724.0), after_submit=([], [_o(quantity=9.49)]))
     env[1].save({"day": pe.trading_day(NOW), "day_start_captured": 4724.0})
     api = FakeApi([ticket(qty=37.5)])
     res = run(ad, api, env)
     assert ("place_bracket", "prop-manual-aaa", True) in ad.calls
-    assert any("placing anyway (breach_guards=enforce)" in a and "static DD" in a for a in res.alerts)
+    g = [a for a in res.actions if a["what"] == "guards"][0]
+    assert g["fits"] and g["facts"]["open_risk_resize"]["to_lots"] == 9.49
+    assert alert_ledger() == []
+
+
+def test_a_combined_breach_with_no_room_is_refused_with_the_numbers(env, alert_ledger):
+    ad = FakeAdapter(account=acct(4705.0, 4705.0), after_submit=([], [_o(quantity=37.5)]))
+    env[1].save({"day": pe.trading_day(NOW), "day_start_captured": 4705.0})
+    api = FakeApi([ticket(qty=37.5)])
+    res = run(ad, api, env)
+    assert not [c for c in ad.calls if c[0] == "place_bracket"]
+    skip = [p for p in api.posts if p.get("status") == "skipped"][0]
+    assert pe.STOP_OUT_BREACH in skip["reason"] and "$4,630.00" in skip["reason"] and "no room" in skip["reason"]
+    assert env[0].state("prop-manual-aaa") == "refused"
+    assert not any("placing anyway" in a for a in res.alerts)
+    rows = alert_ledger()
+    assert len(rows) == 1 and rows[0]["reason"] == pe.STOP_OUT_BREACH and rows[0]["priority"] == "high"
+    assert rows[0]["delivered"] == "suppressed_by_policy" and rows[0]["channel"] == "system"
+
+
+def test_a_ticket_that_fits_is_placed_with_measured_open_risk(env, alert_ledger):
+    ad, api = FakeAdapter(after_submit=([], [_o()])), FakeApi([ticket()])
+    res = run(ad, api, env)
+    assert ("place_bracket", "prop-manual-aaa", True) in ad.calls
+    g = [a for a in res.actions if a["what"] == "guards"][0]
+    assert g["fits"] and g["holds"] == [] and g["checks"]["open_risk_state"] == "no_open_positions"
+    # day start 5000 x (1 - 3%) = 4850 sits above the 4700 static floor, so the daily floor binds
+    assert g["checks"]["open_risk_guard"]["binding_floor"] == "daily-loss floor"
+    assert alert_ledger() == []
 
 
 def test_expired_ticket_reports_skipped_expired(env):
@@ -5178,30 +5279,48 @@ def test_the_posted_positions_grade_in_inv_prop_positions(env):
     assert r.verdict == si.PASS and r.n == 1, r
 
 
-def test_velotrade_unreadable_snapshot_cushion_unknown_is_placed_and_labelled(env):
-    """PROP-TICKET-TRUTH / ML-ENTRY-PROP-BASELINE, live 2026-11-11 20:03Z and 11-12 08:02Z: velotrade_1 SKIPPED
-    both ml_entry ETH long tickets on the risk gate (cushion_unknown + open risk unrealized_unreported) because
-    the account-status snapshot was unreadable, while the same tickets FILLED on tradeify_1.
+def test_unreadable_snapshot_on_enforce_holds_with_one_ledger_alert_and_retries(env, alert_ledger):
+    """PROP-OPEN-RISK-GUARD step 1 (operator 2026-12-04 "Start now"; supersedes, for ENFORCE accounts, the
+    2026-11-12 GATE-PROP-RISK-CUSHION report-only placement of a could-not-look cushion). Unreadable snapshot:
+    NOT placed, nothing final recorded (no skipped report, no ledger state), ONE alert-ledger row (not a
+    Telegram alert line), and the next tick decides again -- and places once the read comes back."""
+    blind = AccountSnapshot(balance=None, equity=None, unrealized=None, realized_today=None)
+    ad = FakeAdapter(account=blind, after_submit=([], [_o(quantity=10.0)]))
+    api = FakeApi([ticket(qty=10.0)])
+    for _ in range(3):
+        res = run(ad, api, env)
+        assert not [c for c in ad.calls if c[0] == "place_bracket"]
+        assert not api.posts and env[0].state("prop-manual-aaa") is None
+        assert any(a["what"] == "hold" and a.get("reason") == pe.OPEN_RISK_UNREADABLE for a in res.actions)
+        assert not any("placing anyway" in a for a in res.alerts)
+    rows = alert_ledger()
+    assert len(rows) == 1 and rows[0]["reason"] == pe.OPEN_RISK_UNREADABLE and rows[0]["ticket_id"] == "prop-manual-aaa"
+    # the read comes back: the same ticket is placed
+    ad.account = acct()
+    run(ad, api, env)
+    assert ("place_bracket", "prop-manual-aaa", True) in ad.calls
 
-    GATE-PROP-RISK-CUSHION: MAKE REPORT-ONLY (operator 2026-11-12 13:08Z decisions page, Gates tab): a
-    could-not-look cushion labels and alerts; the ticket is placed."""
-    # Snapshot unreadable: no balance/equity, no unrealized P&L reported.
+
+def test_unreadable_snapshot_on_report_is_placed_and_labelled_as_before(tmp_path, alert_ledger):
+    """breach_guards=report keeps today's behaviour (GATE-PROP-RISK-CUSHION, 2026-11-12): placed + alerted."""
+    ledger, state = pe.IntentLedger(tmp_path / "l.jsonl"), pe.ExecutorState(tmp_path)
+    state.save({"day": pe.trading_day(NOW), "day_start_captured": 5000.0})
     ad = FakeAdapter(account=AccountSnapshot(balance=None, equity=None, unrealized=None, realized_today=None),
                      after_submit=([], [_o(quantity=10.0)]))
     api = FakeApi([ticket(qty=10.0)])
-    res = run(ad, api, env)
-    assert ("place_bracket", "prop-manual-aaa", True) in ad.calls          # placed, not skipped
-    assert not [p for p in api.posts if p.get("status") == "skipped"]
+    res = pe.run_cycle(adapter=ad, page=None, api=api, cfg=cfg(breach_guards="report"), mode="live",
+                       ledger=ledger, state=state, now=NOW)
+    assert ("place_bracket", "prop-manual-aaa", True) in ad.calls
     alerts = " ".join(res.alerts)
-    assert "placing anyway" in alerts
-    assert "cushion_unknown" in alerts and "could not look" in alerts      # the named label
+    assert "placing anyway" in alerts and "cushion_unknown" in alerts and "could not look" in alerts
+    assert alert_ledger() == []
 
 
 def test_velotrade_unreadable_snapshot_guard_level_label():
-    """Guard-level twin: an unreadable account plus open risk ``unrealized_unreported`` fits, and carries the
-    ``cushion_unknown`` grade and both could-not-look causes as report-only findings."""
+    """Guard-level twin: an unreadable account plus open risk ``unrealized_unreported`` HOLDS on enforce
+    (PROP-OPEN-RISK-GUARD), and still carries the ``cushion_unknown`` grade and both could-not-look causes."""
     v = guards(account=AccountSnapshot(balance=None, equity=None, unrealized=None, realized_today=None),
                orisk=None, ostate="unrealized_unreported")
-    assert v.fits and not v.reasons
+    assert not v.fits and not v.reasons and v.holds[0].startswith(pe.OPEN_RISK_UNREADABLE)
     rep = " ".join(v.breach_reports)
     assert "cushion_unknown" in rep and "unrealized_unreported" in rep and "account:" in rep
