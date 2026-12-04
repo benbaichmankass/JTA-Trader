@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Order path (src/core/coordinator.py balance fallback + new src/units/accounts/nt8/sizing_fallback.py). For a ninjatrader account whose laptop equity report is stale (older than 600 s) or unreadable, the coordinator now sizes from the LAST balance the laptop ever reported instead of raising sizing_failed; a laptop that never reported still refuses. Sizing is unchanged in effect: NT8 futures size to ONE contract with no cap for any positive balance (MIN-ONE-UNIT, operator 2026-12-02, popup 'No cap: any affordable 1 lot'), the venue arbitrates affordability. One manager-path alert-ledger row per account per hour, no Telegram. Operator order via Manager 12-04b (decision D, approved ~08:31Z). The execution gates (accounts.yaml mode, strategies.yaml execution), per-trade RiskManager and the daily DD switch are untouched. Held for the manager's merge; no automerge request.",
+  "why": "A stale laptop equity report refused every NT8 order although the balance cannot change the one-contract size; the operator said the trader should run even when signed out."
+}

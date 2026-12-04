@@ -1267,6 +1267,16 @@ class Coordinator:
                 cached = getattr(acc, "cached_balance_usd", None)
                 if cached is not None:
                     return float(cached)
+                if str(getattr(acc, "exchange", "") or "").lower() == "ninjatrader":
+                    # NT8 futures size to ONE contract with no cap whatever the balance, and the venue arbitrates
+                    # affordability, so a stale/unreadable laptop equity report must not refuse the order (operator
+                    # 2026-12-04): size from the last balance the laptop ever reported and note it once an hour on the
+                    # manager's path. A laptop that never reported still refuses below.
+                    from src.units.accounts.nt8 import sizing_fallback as _nt8_fb
+                    _lk = _nt8_fb.last_known_equity(acc.name)
+                    if _lk is not None:
+                        _nt8_fb.note_stale_sizing(acc.name, _lk, error=live_balance_errors.get(acc.name))
+                        return float(_lk["value"])
                 # Non-prop sibling of the prop refusal: still refuses,
                 # still never sizes off a guess — only the message changes, and
                 # it now states what this branch actually knows instead of
