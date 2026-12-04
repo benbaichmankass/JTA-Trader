@@ -138,9 +138,9 @@ def test_live_opens_and_closes_are_handed_to_the_digest_inbox_not_sent_directly(
     enqueued with its digest line and group so the drainer's batcher can send several as ONE message; nothing is sent directly."""
     import json
 
-    from src.runtime import execution_diagnostics as xd
+    from src.runtime import ping_inbox
 
-    monkeypatch.setattr(xd, "PENDING_PINGS_DIR", tmp_path / "pings")
+    monkeypatch.setattr(ping_inbox, "PENDING_PINGS_DIR", tmp_path / "pings")
     direct: list[str] = []
     monkeypatch.setattr("src.runtime.notify.send_telegram_direct", lambda *a, **k: direct.append("direct"))
     from src.runtime import telegram_policy
@@ -160,6 +160,6 @@ def test_live_opens_and_closes_are_handed_to_the_digest_inbox_not_sent_directly(
 
 def test_other_kinds_and_a_failed_hand_off_still_send_directly(monkeypatch: pytest.MonkeyPatch) -> None:
     assert trade_events._enqueue_for_digest("trade_updated", "✏️ UPDATE X") is False      # not a digest kind
-    from src.runtime import execution_diagnostics as xd
-    monkeypatch.setattr(xd, "_enqueue_html_ping", lambda *a, **k: None)                     # the inbox write failed
+    from src.runtime import ping_inbox
+    monkeypatch.setattr(ping_inbox, "enqueue", lambda *a, **k: None)                        # the inbox write failed
     assert trade_events._enqueue_for_digest("trade_opened", "🟩 OPEN X LONG") is False
