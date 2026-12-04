@@ -1,5 +1,7 @@
 {
-  "tier": 1,
-  "landing": "self",
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "UI backend item 3 (Manager 2026-12-04a): new read route GET /api/bot/desk/pending-orders (approved desk/macro limits not yet filled). Held because the pr-landing guard treats every src/** path as Tier-2 by name (R5: only src/console_connector/** is Tier 1), so a read-only route change under src/ cannot self-land; the content itself is read-only (no order path, no gate, no write). First pushed as a Tier 1 self-land by mistake.",
   "why": "UI backend item 3 (Manager 2026-12-04a; row UI-MACRO-PENDING-ORDERS). One NEW read-only route, GET /api/bot/desk/pending-orders (src/web/api/routers/desk_pending_orders.py over src/runtime/desk_pending_orders.py): approved desk / macro limit orders not yet filled, from the accepted-proposals queue joined by decision_id to the journal's order packages. States pending / filled / expired / unknown; a row is never pending when the journal could not be read (unknown, packages_read_state could_not_look); read_state could_not_look gives rows null, never an empty list. Reads only (queue file + journal SELECT, never created); no order path, no gate, no write, does not touch desk_intake.py (the Tier-2 file that writes the queue). Docs: api-tier-policy row + coverage 229 of 229, bot-api-reference row. Tests: tests/test_desk_pending_orders.py (6) + test_check_api_tier_policy (34 pass)."
 }
