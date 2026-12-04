@@ -161,7 +161,7 @@
           "items": {"type": ["array", "null"], "items": {"type": "object", "additionalProperties": false,
             "required": ["decision_id", "order_package_id", "symbol", "side", "status"],
             "properties": {
-              "decision_id": {"type": "string", "pattern": "^DD-[0-9]{8}T[0-9]{4}Z-.+$"},
+              "decision_id": {"type": ["string", "null"], "pattern": "^DD-[0-9]{8}T[0-9]{4}Z-.+$"},
               "order_package_id": {"type": ["string", "null"]},
               "symbol": {"type": "string", "minLength": 1},
               "side": {"type": "string", "enum_ref": "side"},

@@ -137,3 +137,27 @@ def test_calendar_extras_reads_the_next_bar_and_leaves_unmapped_symbols_could_no
     assert dsp.validate(p) == []
     assert dsp.calendar_extras(["ETHUSDT"], cutoff, "1h", cal={"symbol_event_classes": {"ETH": ["nfp"]}, "events": []}) == {
         "ETHUSDT": {"calendar": []}}                                          # mapped and nothing dated: read, empty
+
+
+def test_desk_book_carries_the_desks_open_positions_from_the_open_package_read(tmp_path):
+    """DESK-INFRA 2026-12-04: desk_book held only pending proposals, so an open claude_desk_macro BTC long (a brief release, no
+    propose_entry row) was absent and a fresh wake could not see the desk already held it."""
+    from datetime import timedelta
+    sb = [{"order_package_id": "pkg-532c", "leg": "claude_desk_macro", "symbol": "BTCUSDT", "side": "long", "timeframe": "1d",
+           "status": "open", "bars_to_signal": None, "entry": 1.0, "sl": 0.9, "tp": 1.2},
+          {"order_package_id": "pkg-abc", "leg": "gld_pullback_1d", "symbol": "GLD", "side": "short", "timeframe": "1d",
+           "status": "open", "bars_to_signal": None, "entry": 1.0, "sl": 1.1, "tp": 0.8}]
+    dec = tmp_path / "decisions.jsonl"
+    dec.write_text('{"action": "propose_entry", "decision_id": "DD-20261204T1000Z-scan-1h-SPY-x-1", "order_package_id": "pkg-spy"}\n')
+    items = dsp.desk_open_from_system_book(sb + [{"order_package_id": "pkg-spy", "leg": "claude_desk", "symbol": "SPY",
+                                                  "side": "long", "timeframe": "1h", "status": "open"}], dec)
+    assert [(i["symbol"], i["side"], i["status"]) for i in items] == [("BTCUSDT", "long", "open"), ("SPY", "long", "open")]
+    assert items[0]["decision_id"] is None and items[1]["decision_id"] == "DD-20261204T1000Z-scan-1h-SPY-x-1"
+    t0 = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
+    cutoff = datetime.fromtimestamp(t0 + 500 * 3600, tz=timezone.utc)
+    p = dsp.build_scan_packet(cutoff=cutoff, tf="1h", universe=[{"symbol": "ETHUSDT", "venue": "bybit", "classes": ["paper"]}],
+                              candles={"ETHUSDT": _bars("1h", 600, t0)}, horizons=(4,), lookback=300, system_book=sb,
+                              desk_book=items, near_signals=[], built_at=cutoff + timedelta(seconds=30))
+    assert dsp.validate(p) == []                       # a null decision_id on an open item conforms
+    assert [i["order_package_id"] for i in p["desk_book"]["items"]] == ["pkg-532c", "pkg-spy"]
+    assert p["features_at_review"]["n_desk_open"] == 2

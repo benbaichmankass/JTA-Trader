@@ -498,6 +498,31 @@ def calendar_extras(symbols: Iterable[str], cutoff: datetime, tf: str, cal: Opti
         return {}
 
 
+#: The legs whose open packages ARE the desk's own positions (the demo leg and the real-money alias). Same set as
+#: src.runtime.desk_event_trigger.DESK_LEGS (kept literal here: this module does not import the runtime).
+DESK_LEGS = ("claude_desk", "claude_desk_macro")
+
+
+def desk_open_from_system_book(system_book: Optional[List[dict]], decisions: Optional[Path] = None) -> List[dict]:
+    """The desk's OPEN positions, taken from the strategies' open-package read: every system_book item on a desk leg (status not
+    near_signal). DESK-INFRA 2026-12-04: ``desk_book`` held only pending proposals, so a macro-brief release (claude_desk_macro,
+    no propose_entry row) was absent from it and a fresh wake could not see the desk already held the BTC long; DESK-BRIEF.md's
+    'skip a symbol+side the desk_book already holds' rule never saw it. ``decision_id`` is the propose_entry row that carries the
+    package when one exists, else null (a brief release has no DD- id)."""
+    by_pkg: Dict[str, str] = {}
+    if decisions is not None and decisions.exists():
+        for _, r, err in cdr._rows(decisions):
+            if not err and isinstance(r, dict) and r.get("action") == "propose_entry" and r.get("order_package_id"):
+                by_pkg[str(r["order_package_id"])] = str(r.get("decision_id"))
+    out = []
+    for i in system_book or []:
+        if i.get("leg") in DESK_LEGS and i.get("status") not in (None, "near_signal") and i.get("symbol") and i.get("side"):
+            pkg = i.get("order_package_id")
+            out.append({"decision_id": by_pkg.get(str(pkg)) if pkg else None, "order_package_id": pkg,
+                        "symbol": i["symbol"], "side": i["side"], "status": "open"})
+    return out
+
+
 # ----------------------------------------------------------------------------- the packet
 
 def _missing_block(missing: List[str], key: str, why: str) -> None:
@@ -887,10 +912,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"desk_scan_packet: system book read failed: {exc}", file=sys.stderr)
             sb_why = f"BOOK UNREADABLE: could not import/run the positions read: {type(exc).__name__}: {str(exc)[:120]}"
     db = None if historical else desk_book_from_records(a.decisions or cdr.DECISIONS, cdr.OUTCOMES, cutoff)
+    db_why = None
+    if db is not None:
+        if sb is None:  # the desk's open positions come from the open-package read: without it the desk book is half-known
+            db, db_why = None, "desk open positions unreadable (the open-package read failed or was skipped)"
+        else:
+            db = db + desk_open_from_system_book(sb, a.decisions or cdr.DECISIONS)
     unread = ({"system_book": "not reconstructed point in time (historical mode)",
                "desk_book": "not reconstructed point in time (historical mode)"} if historical
               else {"system_book": "skipped (--no-system-book)"} if a.no_system_book
               else {"system_book": sb_why} if sb_why else None)
+    if db_why:
+        unread = {**(unread or {}), "desk_book": db_why}
     p = build_scan_packet(cutoff=cutoff, tf=tf, universe=uni, candles=candles, horizons=horizons,
                           lookback=a.lookback, system_book=sb, near_signals=ns, desk_book=db, unread_why=unread,
                           near_signals_why=ns_why, near_signals_scope=ns_scope, near_signals_state=ns_state,
