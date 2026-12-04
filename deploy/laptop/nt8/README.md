@@ -39,7 +39,7 @@ stays open and `nt8-needs-human.txt` says what it asks for.
 - **A Google page asking for an e-mail or password** is **never** filled with this credential. The script sets
   `needs_human` instead.
 - **Code field (2FA, e-mail or authenticator):** the script sets `live_state=needs_code`, and the VM pings you **once**.
-  Send the code to the Claude bot in Telegram with **`/nt8code 123456`**. The bot deletes your message, and the VM
+  Reply with **`/nt8code 123456`** in the System bot chat where the alert arrived (the Claude bot accepts it too). The bot deletes your message, and the VM
   holds the code for 3 minutes for one use. The laptop collects it, types it, checks that the prompt moved on, and
   then drops it. A field in the web app is planned for after the reset (row `NT8-2FA-CODE-RELAY`).
 - **Anything else:** the script sets `needs_human`, and the VM pings you once an hour at most.
