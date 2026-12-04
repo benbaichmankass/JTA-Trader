@@ -5,11 +5,15 @@ Read-only. Source: the accepted-proposals queue (``runtime_logs/desk/accepted_pr
 
 Row state, never inferred from a missing read:
 
-* ``pending``  the entry window is open (acceptance + ``good_till_bars`` x timeframe) and NO package carries the decision yet,
+* ``accepted`` the entry window is open (acceptance + ``good_till_bars`` x timeframe) and NO package carries the decision yet
+  (queued for the leg, waiting for its limit to touch; the UI lane's contract word for it),
 * ``filled``   a package carries it (``package_status`` and ``linked_trade_id`` say how far it got),
 * ``expired``  the window passed with no package,
 * ``unknown``  the window could not be read, or the journal could not be read (``packages_read_state`` says which): a row is
-  NEVER called pending when we could not look for its package.
+  NEVER called accepted when we could not look for its package.
+
+``held`` (waiting on the operator) and ``working`` / ``withdrawn`` are not derivable from the queue and are not emitted. Keys follow the
+UI contract of 2026-12-04 (snake_case); ``qty`` / ``notional`` are null (the RiskManager sizes at entry).
 
 Fields a row does not carry are ``null`` (render a dash), never 0. ``accounts`` are the accounts that roster the leg the row
 trades through (config), i.e. where an entry would be placed. Nothing here changes a queue, an order or a gate.
@@ -98,6 +102,12 @@ def _approved_at(row: Dict[str, Any]) -> Optional[str]:
     return ap.get("decided_at") or ap.get("approved_at") or ap.get("at") or row.get("released_at") or row.get("at")
 
 
+def _approval_quote(row: Dict[str, Any]) -> Optional[str]:
+    ap = row.get("approval") if isinstance(row.get("approval"), dict) else {}
+    q = ap.get("quote") or ap.get("operator_quote") or ap.get("how") or ap.get("kind")
+    return str(q)[:200] if q else None
+
+
 def build_row(row: Dict[str, Any], *, packages: Optional[Dict[str, List[Dict[str, Any]]]], now: datetime,
               accounts_by_leg: Dict[str, List[str]]) -> Dict[str, Any]:
     from src.units.strategies import claude_desk as cd
@@ -114,20 +124,24 @@ def build_row(row: Dict[str, Any], *, packages: Optional[Dict[str, List[Dict[str
     elif packages is None or exp is None:
         state = "unknown"
     else:
-        state = "expired" if now >= exp else "pending"
+        state = "expired" if now >= exp else "accepted"
     top = pkgs[0] if pkgs else {}
     return {
-        "decision_id": did, "state": state, "leg": leg, "book": "real_money" if real else "desk",
+        "id": did, "decision_id": did, "state": state, "leg": leg, "book": "real_money" if real else "desk",
+        "source": "macro_desk" if (row.get("source") == "desk_macro" or real) else "scan_desk",
+        "packet_id": row.get("packet_id"), "brief_id": row.get("brief_id"), "intent_id": row.get("intent_id"),
         "symbol": cd.norm_symbol(p.get("symbol")) or None, "side": p.get("side"),
-        "entryType": entry.get("type"), "limit": _level(entry), "sl": _level(p.get("stop")), "tp": _level(p.get("tp")),
+        "order_type": entry.get("type"), "limit_price": _level(entry),
+        "stop_loss": _level(p.get("stop")), "take_profit": _level(p.get("tp")),
+        "qty": None, "notional": None,
         "accounts": accounts_by_leg.get(leg) if accounts_by_leg else None,
-        "approvedAt": _approved_at(row), "goodTill": exp.isoformat() if exp else None,
-        "goodTillBars": entry.get("good_till_bars"), "timeframe": p.get("timeframe"),
-        "source": row.get("source") or "desk", "briefId": row.get("brief_id"), "intentId": row.get("intent_id"),
-        "mechanicsProbe": bool(row.get("mechanics_probe")),
-        "packageStatus": top.get("status") if pkgs else None,
-        "linkedTradeId": top.get("linked_trade_id") if pkgs else None,
-        "packageCount": len(pkgs) if pkgs is not None else None,
+        "approved_at": _approved_at(row), "approval_quote": _approval_quote(row),
+        "good_till": exp.isoformat() if exp else None, "good_till_bars": entry.get("good_till_bars"), "timeframe": p.get("timeframe"),
+        "mechanics_probe": bool(row.get("mechanics_probe")),
+        "order_package_id": (top.get("order_package_id") or top.get("id")) if pkgs else None,
+        "package_status": top.get("status") if pkgs else None,
+        "linked_trade_id": top.get("linked_trade_id") if pkgs else None,
+        "package_count": len(pkgs) if pkgs is not None else None,
     }
 
 
@@ -138,10 +152,11 @@ def read_pending(*, include_resolved: bool = False, now: Optional[datetime] = No
     out: Dict[str, Any] = {
         "as_of": now.isoformat(), "read_state": "could_not_look", "packages_read_state": None, "rows": None, "counts": None,
         "population": ("every row of the accepted-proposals queue (desk and real-money macro legs) joined by decision_id to the "
-                       "journal's order packages; default response = pending + unknown only"),
+                       "journal's order packages; default response = accepted + unknown only"),
     }
     queue = _read_queue(queue_path)
     if queue is None:
+        out["why"] = "the accepted-proposals queue could not be read"
         return out
     packages = packages_fn()
     out["packages_read_state"] = "read" if packages is not None else "could_not_look"
@@ -153,10 +168,10 @@ def read_pending(*, include_resolved: bool = False, now: Optional[datetime] = No
     out["counts"] = counts
     cutoff = (now - timedelta(hours=RESOLVED_KEEP_H)).isoformat()
     if include_resolved:
-        rows = [r for r in rows if r["state"] in ("pending", "unknown") or (r.get("goodTill") or r.get("approvedAt") or "") >= cutoff]
+        rows = [r for r in rows if r["state"] in ("accepted", "unknown") or (r.get("good_till") or r.get("approved_at") or "") >= cutoff]
     else:
-        rows = [r for r in rows if r["state"] in ("pending", "unknown")]
-    rows.sort(key=lambda r: (r["state"] != "pending", r.get("goodTill") or "9999"))
+        rows = [r for r in rows if r["state"] in ("accepted", "unknown")]
+    rows.sort(key=lambda r: (r["state"] != "accepted", r.get("good_till") or "9999"))
     out["rows"] = rows
-    out["read_state"] = "read"
+    out["read_state"] = "read" if rows else "empty"
     return out

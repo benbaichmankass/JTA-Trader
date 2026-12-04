@@ -1,10 +1,11 @@
 """``GET /api/bot/desk/pending-orders`` -- approved desk / macro limit orders not yet filled (UI backend item 3, 2026-12-04; row
 UI-MACRO-PENDING-ORDERS). Tier-1 read, no session. Logic and the state vocabulary: :mod:`src.runtime.desk_pending_orders`.
 
-Query: ``include_resolved`` (default false: pending + unknown only; true adds filled / expired rows from the last 24 h).
-Payload ``{as_of, read_state, packages_read_state, counts, rows, population}``. ``read_state`` is ``read`` or ``could_not_look``
-(``rows`` is then null, never an empty list); ``packages_read_state`` says whether the journal join could be made, and a row is
-never reported ``pending`` without it (``unknown``). A field a row does not carry is null: render a dash, never 0.
+Query: ``include_resolved`` (default false: accepted + unknown only; true adds filled / expired rows from the last 24 h).
+Payload ``{as_of, read_state, why?, packages_read_state, counts, rows, population}``. ``read_state`` is ``read`` / ``empty`` (no rows) /
+``could_not_look`` (``rows`` null, never an empty list); ``packages_read_state`` says whether the journal join could be made, and a row is
+never reported ``accepted`` without it (``unknown``). Keys are the UI contract's (snake_case: ``limit_price``, ``stop_loss``, ``take_profit``,
+``approved_at``, ``approval_quote``, ``good_till``, ``order_package_id``). A field a row does not carry is null: render a dash, never 0.
 """
 from __future__ import annotations
 
