@@ -1,0 +1,107 @@
+cadence: once
+compute: cpu_long
+decision_rule:
+  id: RULE-RQ20261204-6c1d-01-ENTRY-NT8-FUTURES-4H-POOLED
+  min_n: 100 pooled decisions
+  registered_at: '2026-12-04'
+  registered_before_run: true
+  rule: 'INDETERMINATE IF confirm n < 100. FAIL IF no (config, tau) cell has dev OOF n >= 200 with mean net R > 0 (the confirming window is not read). Else PASS IF
+    ALL of: (a) pooled confirm mean net R >= holdout_lock deflated point bar for the family ENTRY-FUT4H read count N (N = 1: mean >= 0) x iid se; (b) mean - 1.2816
+    x month-clustered se > 0; (c) the selected dev OOF mean net R > 0. FAIL otherwise. A PASS writes nothing to any roster or population record by itself. Thresholds,
+    windows, population (the 13 CONTRACTS of the harness, bar floor MIN_BARS 1800 4h bars) and the cost table never change after any result.'
+  statistic: 'scripts/research/ml_entry_futures.py run --bar 4h: POOLED mean net R per taken decision (both sides) on the confirming window 2025-09-15..last complete
+    month (2026-11-30), n, n_symbols, iid se, month-clustered se, net of each contract''s own cost stack. Dev stage: purged expanding walk-forward, 4 folds (test
+    starts 2025-01-01, 03-01, 05-01, 07-01; last fold to 2025-08-31) on dates <= 2025-08-31 ONLY; fixed grid CONFIGS A,B x tau 0.05/0.10/0.15/0.20 (8 draws); selection
+    = max pooled dev OOF mean net R subject to n >= 200 and mean > 0. Reported, never gating: per-contract n and mean, by class, by month, share long, gross vs cost
+    R, account-fit subset, roll-gap dropped share.'
+  what_it_does_not_do: 'No sizing, no config change, no roster change, no order, no account change, no promotion. A PASS is a Stage-0 record; promotion and any comms/ml_universe
+    write are separate Tier-3 decisions. DECLARED: Yahoo continuous front-month contracts, unadjusted (roll-gap filter, not back-adjustment); 4h bars are a UTC-boundary
+    resample of Yahoo 1h; costs provisional (exchange fees CLAIM); both sides traded; the confirming window overlaps dates other models have seen on these markets;
+    the 1h exploratory dev-stage read (2026-12-04, recorded on row ML-ENTRY-NT8-FUTURES-1H) was seen BEFORE this rule was registered, the 4h dev stage and the confirm
+    window were NOT run.'
+evidence_class:
+  claim: edge
+  holdout: out_of_time
+id: RQ-20261204-6c1d-01
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  consumer: ML-ENTRY-NT8-FUTURES
+  decision: whether a pooled futures ml_entry is proposed as a held Tier-3 roster/serve PR for the NT8 accounts (nt8_sim first); a FAIL closes the bar-size axis (daily,
+    1h, 4h) for this recipe
+  legs:
+  - ml_entry
+population: The 13 contracts of scripts/research/ml_entry_futures.py::CONTRACTS with >= 750 Yahoo daily bars at the run date, no other filter.
+power:
+  alpha: 0.1
+  basis: 'ESTIMATE: the confirm window holds 24,453 4h decision rows over 14.5 months; the number TAKEN (tau, one position per symbol, 10-bar time stop) is unknown
+    before the run, ~300-600 by the daily and 1h runs. With sd ~1.3 R per trade, a month-clustered one-sided 90% bound > 0 at n = 400 detects a mean of about +0.1
+    R (80% power). P(PASS) ADVICE ONLY: about 0.03. The evidence is against it: daily gross -0.002, 1h dev gross -0.10 to +0.002, and a PASS needs gross above ~0.062
+    R/trade of cost plus a positive deflated bar. A FAIL is the expected outcome and closes the NT8 bar-size axis (daily, 1h, 4h) for this recipe.'
+  design: one_sample
+  effect_units: R
+  expected_n: 400
+  feasibility:
+    accrual_basis: Replays Yahoo public 1h history (~730 d, fetched by the run and resampled to 4h); nothing accrues.
+    source: none
+  min_detectable_effect: 0.1
+  power: 0.8
+  sd: 1.3
+practice_precedent: 'T1, M6, M13 (docs/reference/trading-and-model-practice-principles.md): unlimited iteration on the dev walk-forward (not claimed) then ONE claimed
+  confirming read on dates after the training end plus embargo, graded at the deflated holdout_lock bar; sibling of RQ-20261105-e9a1-02 (ml_entry_eq, equities) and
+  RQ-20261104-a41f-01 (pooled test, per-symbol results never gate).'
+priority: 1
+question: Daily bars (RQ-20261202-8839-01) FAILED with gross -0.0019 vs cost 0.0251 R/trade; an exploratory 1h dev-stage read (not a registered unit, confirm window
+  never read) was negative with cost 0.095 R/trade. At 4h bars the same recipe pays a cost of about 0.062 R/trade (MEASURED mean over the 47,979 4h decision rows
+  of the registered population, outcomes not inspected). Does the pooled model find a gross edge above that cost on disjoint out-of-time data?
+related:
+- RQ-20261202-8839-01
+roadmap:
+- L-ML-LIVE
+routing:
+  basis: INFERRED (13 downloads + ~100k rows x 16 fits); not yet measured.
+  est_minutes: 30
+  needs_gpu: false
+  needs_trainer_resident_data: false
+  peak_memory_gb: 4.0
+  why_runner: Keyless public Yahoo daily bars + 16 small LightGBM fits; 4 vCPU runner.
+run:
+  command:
+  - python3
+  - scripts/research/ml_entry_futures.py
+  - run
+  - --bar
+  - 4h
+  - --cache
+  - /tmp/ml_entry_futures_4h
+  - --out
+  - '{out_dir}'
+  - --unit
+  - '{unit}'
+  - --where
+  - research-script-run
+  - --rule-id
+  - RULE-RQ20261204-6c1d-01-ENTRY-NT8-FUTURES-4H-POOLED
+  - --registered-at
+  - '2026-12-04'
+  inputs:
+    research_unit: RQ-20261204-6c1d-01
+  timeout_minutes: 120
+  workflow: research-script-run.yml
+status: queued
+theme: ml_health
+title: 'ENTRY on NinjaTrader futures, POOLED, 4h bars: does the same pooled both-side ML entry model (8839-01 recipe, config/tau chosen by a registered dev walk-forward
+  on dates <= 2025-08-31), refit once and scored ONCE on 2025-09-15..last complete month, reach pooled mean net R per decision above the deflated bar with a month-clustered
+  lower bound > 0, over the registered 13 NT8 micro contracts, net of each contract''s own commission + exchange fees + tick slippage?'
+value:
+  basis: 'stand-in: the operator top priority (an ML decision maker for the NT8 book); not a P&L measurement.'
+  bucket: ai_trader
+  confidence: 0.2
+  usd_at_stake_per_month: 60
+why_this_matters: 'Operator 2026-12-04 ~08:12Z (verbatim, via Manager 12-04b): "We do have, we''re working on an ML entry model. That should be also something that
+  the ML lane is prioritizing this week. As those results come in, and we need to keep that moving." ML-ENTRY-NT8-FUTURES-1H (row): the 1h variant is dead on this
+  data (cost/gross). 4h is the next point on the cost axis the evidence points at: cost R falls as the stop (2 ATR) widens. Data is Yahoo 1h resampled to 4h (~730
+  d reach), so this is a SHORT confirming window and is underpowered; stated below.'
