@@ -74,8 +74,6 @@ narrowing one can strand a leg or blind a position check.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from typing import Any, Dict, Iterable, Mapping, Optional, Sequence
 
 #: Declared ``symbols:`` only — the pre-E42 behaviour.

@@ -90,7 +90,6 @@ work? 1–2 clean trades; an instrument, not a decision surface) → *Gate 2* �
 `alpaca_live`+`alpaca_portfolio`; real money; the mirror's net-of-cost window is the DEMOTION signal).
 
 - **Prop accounts run the same strategies as the regular crypto real-money account; the prop gate is RETIRED** (operator, 2026-12-04, binding): *"We removed the prop gate, to be replaced with possible higher confidence thresholds for trades if backtesting supports it"*. A prop roster = bybit_2's, each leg on the symbols its venue can trade; no `comms/prop_survival/<leg>.json` record is needed (those stay as history). Higher prop confidence thresholds are a FUTURE item, only if backtesting supports them. Stated once in OPERATING-PLAN § 2 "Prop accounts trade what bybit_2 trades"; point at it. Live prop trades count as Stage-1 soak trades.
-  firm's DD limits (`comms/prop_survival/<leg>.json`); never a lower bar (`prop-roster-gate-guard`). Live prop trades count as Stage-1 soak trades.
 - ⚠️ **The soak is MECHANICAL — 1–2 clean trades, never a sample size, never a date** (operator, 2026-10-15, binding): *"A soak is a
   mechanical verification that was already proven in backtesting, and nothing needs to soak for more than one or two trades."* Stated ONCE, in
   [`docs/plans/OPERATING-PLAN-2026-09-21.md`](docs/plans/OPERATING-PLAN-2026-09-21.md) § 2 "The soak is MECHANICAL" — point at it, never
