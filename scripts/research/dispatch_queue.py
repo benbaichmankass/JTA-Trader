@@ -776,6 +776,45 @@ def fair_order(jobs: List[Any], now: datetime, themes_doc: Dict[str, Any],
         used[th] += 1
     return out + rest
 
+BOT_ORDER_URL = "https://ict-bot.duckdns.org/api/bot/research/pipeline/order"
+
+
+def operator_order(token: Optional[str] = None, fetch: Any = None) -> Optional[List[str]]:
+    """The operator's pinned unit order from the bot (UI reorder), or None when it could not be read.
+
+    Authenticated with the existing DIAG_READ_TOKEN Actions secret (X-Diag-Token). Never raises: a failed read is
+    logged and the caller keeps ``fair_order`` unchanged (UI-RESEARCH-PIPELINE-VIEW)."""
+    token = token if token is not None else os.environ.get("DIAG_READ_TOKEN", "")
+    if not token:
+        print("::warning::research-queue: DIAG_READ_TOKEN unset -- operator queue order NOT applied; fair_order unchanged.",
+              file=sys.stderr)
+        return None
+    try:
+        if fetch is None:
+            import urllib.request
+            req = urllib.request.Request(BOT_ORDER_URL, headers={"X-Diag-Token": token})
+            with urllib.request.urlopen(req, timeout=15) as r:  # noqa: S310  # fixed https URL
+                doc = json.loads(r.read().decode())
+        else:
+            doc = fetch()
+        order = doc.get("order") if isinstance(doc, dict) else None
+        if doc.get("read_state") != "read" or not isinstance(order, list):
+            raise ValueError(f"read_state={doc.get('read_state')!r}")
+        return [str(x) for x in order]
+    except Exception as exc:  # noqa: BLE001  # allow-silent: logged; fair_order unchanged
+        print(f"::warning::research-queue: could not read the operator queue order ({type(exc).__name__}: {exc}); "
+              "fair_order unchanged this cycle.", file=sys.stderr)
+        return None
+
+
+def apply_operator_order(jobs: List[Any], order: Optional[List[str]]) -> List[Any]:
+    """Pinned units first, in the operator's order; everything else keeps its fair_order position (stable)."""
+    if not order:
+        return jobs
+    pin = {uid: i for i, uid in enumerate(order)}
+    return sorted(jobs, key=lambda j: pin.get(j.id, len(pin)))
+
+
 def due_within(entry: Dict[str, Any], now: datetime, hours: float = 0.0) -> bool:
     """Would the dispatcher fire this unit at ``now + hours``? The ONE due rule
     (`_is_due`), exposed so the refill (`queue_replenish.runnable`) and the alarm
@@ -1634,6 +1673,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"::error::research-queue: COULD NOT READ research/THEMES.yaml — {exc}. Falling back "
               "to id order; this is a broken scheduler, not a quiet one.", file=sys.stderr)
 
+    if args.fire:
+        _pins = operator_order()
+        if _pins:
+            jobs = apply_operator_order(jobs, _pins)
+            print(f"research-queue: operator queue order applied ({len(_pins)} pinned unit(s)).", file=sys.stderr)
     decisions: List[Dict[str, Any]] = []
     floor_max_inflight: Optional[int] = None   # set only when the starvation floor lifts a block (see cycle_cap)
     # Backpressure is read ONCE per cycle, then every successful fire counts

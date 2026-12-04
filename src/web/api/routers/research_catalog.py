@@ -28,12 +28,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from src.runtime import rd_registry as rdr
 from src.runtime import research_catalog as rc
 from src.runtime import research_runs as rr
 from src.utils.paths import repo_root
+from src.web.api.auth import require_session
 from src.web.api._swr import SWRCache
 
 logger = logging.getLogger(__name__)
@@ -59,6 +60,101 @@ def _get() -> dict[str, Any]:
 
 def _csv(values: list[str] | None) -> list[str]:
     return [p for v in (values or []) for p in v.split(",") if p]
+
+
+def _saved_order() -> list[str] | None:
+    """The operator's pinned order from work_store.db ``meta``; None = could not look (never an empty pin list)."""
+    import json
+    from src.runtime import work_read
+    store = work_read.local_store()
+    if store is None:
+        return None
+    row = store.meta_get(rc.ORDER_META_KEY)
+    if row is None:
+        return []
+    val = row.get("value")
+    val = json.loads(val) if isinstance(val, str) else val
+    return [str(x) for x in val] if isinstance(val, list) else []
+
+
+def _pipeline(offset: int, limit: int) -> dict[str, Any]:
+    cat = _get()
+    try:
+        order = _saved_order()
+    except Exception as exc:  # noqa: BLE001  # allow-silent: surfaced as orderReadState, queue falls back to unpinned
+        logger.warning("research order read failed: %s", exc)
+        order = None
+    out = rc.build_pipeline(cat["units"], now=datetime.now(timezone.utc), offset=offset, limit=limit, order=order or [])
+    out["orderReadState"] = "could_not_look" if order is None else "read"
+    return {**out, "read_state": "partial" if cat["readErrors"] else "read", "readErrors": cat["readErrors"],
+            "generatedAt": cat.get("generatedAt"),
+            "population": "every research/queue unit (incl. blocked/); recent = latest result in the last 24h"}
+
+
+@router.get("/pipeline")
+def get_pipeline(offset: int = Query(0, ge=0), limit: int = Query(10, ge=1, le=100)) -> dict[str, Any]:
+    """Last-24h research results + the next queued units with full detail (UI-RESEARCH-PIPELINE-VIEW)."""
+    try:
+        return _pipeline(offset, limit)
+    except Exception as exc:  # noqa: BLE001  # allow-silent: surfaced as read_state could_not_look
+        logger.warning("research pipeline build failed: %s", exc)
+        return {"read_state": "could_not_look", "reason": type(exc).__name__, "recent": None, "queue": None}
+
+
+@router.get("/pipeline/order")
+def get_pipeline_order(request: Request) -> dict[str, Any]:
+    """The operator's pinned queue order, for the dispatcher (Actions; X-Diag-Token). ``order: null`` = could not look."""
+    from src.web.api.routers.diag import _require_diag_token
+    _require_diag_token(request)
+    try:
+        order = _saved_order()
+    except Exception as exc:  # noqa: BLE001  # allow-silent: surfaced as read_state could_not_look
+        logger.warning("research order read failed: %s", exc)
+        order = None
+    return {"read_state": "could_not_look" if order is None else "read", "order": order}
+
+
+@router.post("/pipeline/reorder")
+async def post_pipeline_reorder(request: Request, _session: dict = Depends(require_session)) -> Any:  # noqa: B008
+    """Move one queued unit up/down (operator session). Writes the pinned order to work_store.db ``meta``."""
+    import json
+    from fastapi.concurrency import run_in_threadpool
+    from fastapi.responses import JSONResponse
+    from src.runtime import work_read
+    from src.web.api.auth import SESSION_ACTOR
+
+    def err(code: int, error: str, detail: str = "") -> JSONResponse:
+        return JSONResponse({"accepted": False, "error": error, "detail": detail}, status_code=code)
+    try:
+        body = await request.json()
+    except (ValueError, TypeError):
+        return err(400, "bad_body", "body is not JSON")
+    uid, direction, over = (body.get("id"), body.get("direction"), body.get("over")) if isinstance(body, dict) else (None,) * 3
+    if not isinstance(uid, str) or direction not in ("up", "down") or (over is not None and not isinstance(over, str)):
+        return err(400, "bad_body", "need id (unit id), direction up|down, optional over (unit id)")
+
+    def _move() -> Any:
+        store = work_read.local_store()
+        if store is None:
+            raise FileNotFoundError("work store is absent on this host")
+        cat = _get()
+        pinned = _saved_order() or []
+        ids = [u["id"] for u in rc.sort_queue(cat["units"], pinned)]
+        try:
+            new = rc.move_in_order(ids, uid, direction, over)
+        except ValueError as exc:
+            return str(exc)
+        store.meta_set(rc.ORDER_META_KEY, json.dumps(new), by=SESSION_ACTOR)
+        return new
+
+    try:
+        res = await run_in_threadpool(_move)
+    except Exception as exc:  # noqa: BLE001  # allow-silent: logged and returned as 503 -- a move that did not land is refused loudly
+        logger.error("research reorder failed: %s", exc)
+        return err(503, "write_failed", type(exc).__name__)
+    if isinstance(res, str):
+        return err({"unknown_id": 404, "unknown_over": 404}.get(res, 409 if res.startswith("at_") else 400), res)
+    return {"accepted": True, "id": uid, "direction": direction, "pinned": len(res), "order": res[:25]}
 
 
 @router.get("/catalog")
