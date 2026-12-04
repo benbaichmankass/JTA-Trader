@@ -1111,6 +1111,9 @@ async def _build_positions(effective_include: bool) -> list[dict[str, Any]]:
             "stopLoss": float(r[7]) if r[7] is not None else None,
             "takeProfit": float(r[8]) if r[8] is not None else None,
             "pattern": r[9] if r[9] else None,
+            # The same value under the name the SPA's position model reads (UI backend contract 2026-12-04: "/positions rows have
+            # strategy:null on ALL rows"): trades.strategy_name was only ever sent as ``pattern``. Additive; null stays null.
+            "strategy": r[9] if r[9] else None,
             # The order package this leg belongs to (POSITIONS-API-ORDER-PACKAGE-ID): siblings on other books share it,
             # so a consumer matches them exactly instead of on leg + symbol + side. null = the row carries none.
             "orderPackageId": (r[13] or None) if len(r) > 13 else None,

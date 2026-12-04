@@ -188,3 +188,12 @@ def test_a_stuck_local_mark_cannot_hold_the_build(monkeypatch):
     assert took < 2.0
     assert out[0]["unrealizedPnl"] is None and out[0]["unrealizedPnlReadState"] == "timed_out"
     assert slow  # silence the unused name
+
+
+def test_a_row_carries_its_strategy_under_both_names(monkeypatch):
+    async def fast(fn, *args):
+        return 1.0, "broker"
+
+    monkeypatch.setattr(dash, "run_account_read", fast)
+    out = asyncio.run(dash._build_positions(True))
+    assert out[0]["pattern"] == "p" and out[0]["strategy"] == "p"       # ROW's strategy_name is "p"
