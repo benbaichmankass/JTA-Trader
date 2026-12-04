@@ -1,0 +1,117 @@
+=== trainer-diag-relay result ===
+request: mlprimary-liveness2-20261204
+state: ran
+remote_exit: 0
+run: https://github.com/benbaichmankass/JTA-Trader/actions/runs/47291437004
+=================================
+== lifecycle_state
+{
+ "baseline-execution-quality/drift_check": {
+  "last_attempt_ts": "2026-11-07T21:20:02.723012+00:00",
+  "consecutive_failures": 0,
+  "red_flagged": false,
+  "last_skip_reason": null,
+  "last_ok_ts": "2026-11-07T21:20:02.723012+00:00",
+  "last_verdict": "no_change"
+ },
+ "baseline-execution-quality/labelled_decay": {
+  "last_attempt_ts": "2026-11-07T21:20:06.142165+00:00",
+  "consecutive_failures": 0,
+  "red_flagged": false,
+  "last_skip_reason": null,
+  "last_ok_ts": "2026-11-07T21:20:06.142165+00:00"
+ },
+ "baseline-execution-quality/update": {
+  "last_attempt_ts": "2026-11-07T21:20:18.995400+00:00",
+  "consecutive_failures": 0,
+  "red_flagged": false,
+  "last_skip_reason": null,
+  "last_ok_ts": "2026-11-07T21:20:18.995400+00:00"
+ },
+ "baseline-prop-mission-policy/drift_check": {
+  "last_attempt_ts": "2026-11-07T21:20:23.189572+00:00",
+  "consecutive_failures": 0,
+  "red_flagged": false,
+  "last_skip_reason": null,
+  "last_ok_ts": "2026-11-07T21:20:23.189572+00:00",
+  "last_verdict": null
+ },
+ "baseline-prop-mission-policy/labelled_decay": {
+  "last_attempt_ts": "2026-11-07T21:20:26.544442+00:00",
+  "consecutive_failures": 0,
+  "red_flagged": false,
+  "last_skip_reason": null,
+  "last_ok_ts": "2026-11-07T21:20:26.544442+00:00"
+ },
+ "baseline-prop-mission-policy/update": {
+  "last_attempt_ts": "2026-11-07T21:20:39.492191+00:00",
+  "consecutive_failures": 0,
+  "red_flagged": false,
+  "last_skip_reason": null,
+  "last_ok_ts": "2026-11-07T21:20:39.492191+00:00"
+ },
+ "baseline-re
+== lifecycle_results tail
+{"ts": "2026-12-04T03:20:31.043954+00:00", "plan_id": "mes-regime-5m-lgbm-v2", "model_id": "mes-regime-5m-lgbm-v2", "job": "serve_parity", "kind": "retest", "trigger": "calendar", "provenance": "MEASURED", "cadence_provenance": "ESTIMATED", "cadence_days": 7, "status": "ok", "rc": 0, "result": null, "output_tail": "ek                          miss=0     {'2': 559, '1': 552, '3': 523, '0': 278, '4': 250, '6': 12}\n    rolling_log_return_vol             pres=100.0%  mean=0.00063677  std=0.00037867
+{"ts": "2026-12-04T03:20:36.733374+00:00", "plan_id": "mes-regime-5m-lgbm-v2", "model_id": "mes-regime-5m-lgbm-v2", "job": "update", "kind": "update", "trigger": "calendar", "provenance": "MEASURED", "cadence_provenance": "ESTIMATED", "cadence_days": 7, "status": "ok", "rc": 0, "result": {"detail": "score-distribution drift KS = 0.0593 (\u2264 0.2), PSI = 0.0391 (\u2264 0.25)", "name": "drift_clean", "required": false, "status": "pass", "threshold": 0.2, "value": 0.05930640471184395}, "output_ta
+{"ts": "2026-12-04T03:20:54.944079+00:00", "plan_id": "mes-regime-5m", "model_id": "mes-regime-5m-baseline-v1", "job": "labelled_decay", "kind": "retest", "trigger": "calendar", "provenance": "MEASURED", "cadence_provenance": "ESTIMATED", "cadence_days": 7, "status": "ok", "rc": 0, "result": null, "output_tail": "[]\nshadow_log_skip lineno=37548 err=json: Expecting ',' delimiter: line 1 column 450 (char 449)\nshadow_log_skip lineno=37552 err=json: Expecting property name enclosed in double quote
+{"ts": "2026-12-04T03:21:12.177823+00:00", "plan_id": "mes-regime-5m", "model_id": "mes-regime-5m-baseline-v1", "job": "serve_parity", "kind": "retest", "trigger": "calendar", "provenance": "MEASURED", "cadence_provenance": "ESTIMATED", "cadence_days": 7, "status": "ok", "rc": 0, "result": null, "output_tail": "week                          miss=0     {'2': 559, '1': 552, '3': 523, '0': 278, '4': 250, '6': 12}\n    rolling_log_return_vol             pres=100.0%  mean=0.00063677  std=0.00037867  
+{"ts": "2026-12-04T03:21:15.350545+00:00", "plan_id": "mes-regime-5m", "model_id": "mes-regime-5m-baseline-v1", "job": "update", "kind": "update", "trigger": "calendar", "provenance": "MEASURED", "cadence_provenance": "ESTIMATED", "cadence_days": 7, "status": "ok", "rc": 0, "result": {"detail": "score-distribution drift KS = 0.4072 (\u2264 0.2), PSI = 1.0438 (\u2264 0.25)", "name": "drift_clean", "required": false, "status": "fail", "threshold": 0.2, "value": 0.407234251208934}, "output_tail": "
+{"ts": "2026-12-04T03:21:32.180575+00:00", "kind": "pass_summary", "provenance": "MEASURED", "plans": 25, "due": 13, "ran": 12, "ok": 12, "failed": 0, "skipped": 0, "red_flags": 0, "deferred_note": "jobs beyond --max-jobs real runs wait for the next pass"}
+== cycle_progress
+{
+  "date": "2026-12-04",
+  "head_sha": "bc19c5d24a",
+  "started_at": "2026-12-04T01:49:27.534942+00:00",
+  "updated_at": "2026-12-04T01:49:42.868823+00:00",
+  "status": "complete",
+  "manifests": {
+    "ml/configs/conviction-meta-v1.yaml": {
+      "status": "done",
+      "started_at": "2026-12-04T01:49:36.339800+00:00",
+      "finished_at": "2026-12-04T01:49:39.525665+00:00",
+      "rc": null,
+      "model_id": null
+    },
+    "ml/configs/mes-execution-quality.yaml": {
+      "status": "skipped",
+      "started_at": "2026-12-04T01:49:39.640980+00:00",
+      "finished_at": "2026-12-04T01:49:39.937029+00:00",
+      "rc": null,
+      "model_id": null
+    },
+    "ml/configs/setup-candidates-metalabel-p2pool-v2.yaml": {
+      "status": "done",
+      "started_at": "2026-12-04T01:49:40.022651+00:00",
+      "finished_at": "2026-12-04T01:49:42.519061+00:00",
+      "rc": null,
+      "model_id": null
+    }
+  }
+}
+== registry summary
+n_models 100 {'candidate': 100}
+by dataset family {'market_features': 74, 'market_sequences': 1, 'conviction_meta': 4, 'corpus_panel': 1, 'execution_quality': 1, 'setup_labels': 3, 'trade_outcomes': 4, 'account_context': 1, 'setup_candidates': 10, 'setup_labels_audit': 1}
+created_or_transitioned_last_7d 24
+('btc-regime-15m-baseline-v1', 'candidate', 'market_features', '2026-05-22', '2026-12-04')
+('conviction-meta-v1', 'candidate', 'conviction_meta', '2026-06-16', '2026-12-04')
+('setup-candidates-metalabel-p2pool-v2', 'candidate', 'setup_candidates', '2026-10-29', '2026-12-04')
+('btc-regime-15m-lgbm-fc-pcv-v2', 'candidate', 'market_features', '2026-07-21', '2026-12-03')
+('btc-regime-15m-lgbm-v2', 'candidate', 'market_features', '2026-05-26', '2026-12-03')
+('btc-regime-15m-lgbm-yz-v1', 'candidate', 'market_features', '2026-06-05', '2026-12-03')
+('btc-regime-1h-lgbm-v2', 'candidate', 'market_features', '2026-05-28', '2026-12-03')
+('btc-regime-1h-lgbm-yz-v1', 'candidate', 'market_features', '2026-06-05', '2026-12-03')
+('btc-regime-5m-baseline-v1', 'candidate', 'market_features', '2026-05-22', '2026-12-03')
+('btc-regime-5m-lgbm-v2', 'candidate', 'market_features', '2026-05-26', '2026-12-03')
+('eth-regime-5m-lgbm-v1', 'candidate', 'market_features', '2026-06-28', '2026-12-03')
+('mes-regime-15m-baseline-v1', 'candidate', 'market_features', '2026-05-22', '2026-12-03')
+('mes-regime-1d-lgbm-v2', 'candidate', 'market_features', '2026-05-30', '2026-12-03')
+('mes-regime-5m-baseline-v1', 'candidate', 'market_features', '2026-05-22', '2026-12-03')
+('mes-regime-5m-lgbm-v2', 'candidate', 'market_features', '2026-05-28', '2026-12-03')
+claude_judgments/desk-family models: []
+== dataset_builds for desk families
+98
+{"ts": "2026-12-04T01:48:56+00:00", "status": "building", "family": "market_features", "symbol": "SOLUSDT", "timeframe": "1h"}
+{"ts": "2026-12-04T01:49:27+00:00", "status": "ok", "family": "market_features", "row_count": 43800, "dataset_dir": "/home/ubuntu/ict-trading-bot/datasets-out/market_features/SOLUSDT/1h/v002"}
+{"ts":"2026-12-04T01:49:27+00:00","status":"build_end","overall_rc":0,"augmentation_degraded":false,"augmentation_degraded_reason":""}
+
