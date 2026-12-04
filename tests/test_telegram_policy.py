@@ -668,3 +668,18 @@ def test_paper_by_design_refusal_and_paper_ghost_are_record_only_real_money_stil
     ps = "[CRITICAL] alpaca_partial_stop_coverage → detected: {a}/TQQQ: position 1050.0 carries a resting stop for only 0.0"
     assert _lo2("unclassified", ps.format(a="alpaca_paper")) == "ledger_only:paper_partial_stop_coverage"
     assert _lo2("unclassified", ps.format(a="alpaca_live")) is None
+
+
+def test_first_seen_is_per_trade_id_and_resets_when_the_condition_clears(tmp_path):
+    def t(n):
+        return f"🟡 [WARN] test_paper/TQQQ trade {n}: re-arm refused (flat) — x"
+
+    after = _pol()["paper_alerts"]["escalate_after_minutes"] * 60
+    assert _route(t(9035), now=0, d=tmp_path) == tp.PAPER_ALERT_MANAGER
+    # a different trade on the same account+kind does NOT inherit 9035's clock
+    assert _route(t(10055), now=after + 1, d=tmp_path) == tp.PAPER_ALERT_MANAGER
+    # 9035 was quiet for > the quiet window (cleared): a new episode, not an escalation
+    assert _route(t(9035), now=after + 1, d=tmp_path) == tp.PAPER_ALERT_MANAGER
+    # a genuinely persisting failure (re-fired hourly) still escalates once
+    routes = [_route(t(777), now=i * 3600.0, d=tmp_path / "p") for i in range(0, 4)]
+    assert routes.count(tp.PAPER_ALERT_ESCALATE) == 1 and routes[0] == tp.PAPER_ALERT_MANAGER
