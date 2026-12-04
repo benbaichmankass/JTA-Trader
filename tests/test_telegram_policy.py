@@ -641,3 +641,9 @@ def test_needs_you_titles_carry_the_marker_and_paper_asks_still_record_only():
     real = paper.replace("bybit_1", "bybit_2")
     assert _lo("unclassified", paper) == "ledger_only:paper_trade_action_ask"
     assert _lo("unclassified", real) is None
+
+
+def test_unfilled_expiry_is_not_an_execution_failure_ping():
+    ex = "⚠️ Order execution failed\nAccount: bybit_2\nSymbol: QQQ | Side: buy\nReason: {r}"
+    assert _lo("execution_alert", ex.format(r="desk proposal DMB-1/T3#real_money: expired_unfilled")) == "ledger_only:unfilled_expiry_not_failure"
+    assert _lo("execution_alert", ex.format(r="insufficient margin")) is None
