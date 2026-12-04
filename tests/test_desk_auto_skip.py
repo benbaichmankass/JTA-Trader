@@ -283,11 +283,11 @@ def test_the_scored_pass_skips_below_threshold_off_by_default_and_the_canary_wak
     global cfg_for
     old = cfg_for
     try:
-        cfg_for = lambda c: dict(c, wake_score={"enabled": True, "theta_net_r": 0.0, "canary_every": 0})   # noqa: E731
+        cfg_for = lambda c: dict(c, wake_score={"enabled": True, "theta_net_r": 0.0, "canary_every": 0})
         res, labels, seen, http = _pass(tmp_path / "on", _trig_packet(), monkeypatch)
         assert res["state"] == "auto_skipped" and http.posts == [] and seen[0]["label_source"] == "auto"
         assert next(x for x in labels if x["disposition"] == "auto_skipped")["reason"] == A.TRIGGER_REASON
-        cfg_for = lambda c: dict(c, wake_score={"enabled": True, "canary_every": 1})                       # noqa: E731
+        cfg_for = lambda c: dict(c, wake_score={"enabled": True, "canary_every": 1})
         res, labels, seen, http = _pass(tmp_path / "canary", _trig_packet(), monkeypatch)
         assert res["state"] == "posted" and next(x for x in labels if x["disposition"] == "posted")["wake_score_canary"] is True
         cfg_for = old
