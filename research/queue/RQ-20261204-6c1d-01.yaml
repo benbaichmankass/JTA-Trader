@@ -91,7 +91,7 @@ run:
     research_unit: RQ-20261204-6c1d-01
   timeout_minutes: 120
   workflow: research-script-run.yml
-status: queued
+status: done
 theme: ml_health
 title: 'ENTRY on NinjaTrader futures, POOLED, 4h bars: does the same pooled both-side ML entry model (8839-01 recipe, config/tau chosen by a registered dev walk-forward
   on dates <= 2025-08-31), refit once and scored ONCE on 2025-09-15..last complete month, reach pooled mean net R per decision above the deflated bar with a month-clustered
@@ -106,3 +106,16 @@ why_this_matters: 'Operator 2026-12-04 ~08:12Z (verbatim, via Manager 12-04b): "
   data (cost/gross). 4h is the next point on the cost axis the evidence points at: cost R falls as the stop (2 ATR) widens. Data is Yahoo 1h resampled to 4h (~730
   d reach), so this is a SHORT confirming window and is underpowered; stated below.'
 last_dispatched_at: '2026-12-04T11:50:47+00:00'
+grading:
+  attested: RULE-RQ20261204-6c1d-01-ENTRY-NT8-FUTURES-4H-POOLED
+  auto: true
+  decision_rule_id: RULE-RQ20261204-6c1d-01-ENTRY-NT8-FUTURES-4H-POOLED
+  evidence:
+  - research/results/RQ-20261204-6c1d-01/47327922769.jsonl
+  graded_at: '2026-12-04'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
