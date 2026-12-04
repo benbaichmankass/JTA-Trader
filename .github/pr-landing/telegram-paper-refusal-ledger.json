@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Notification routing only (config/telegram_policy.yaml, two ledger_only rules + a test); changes no trading behaviour. A paper-only 'ALL accounts failed to dispatch' whose reason is the by-design symbol_held_by_* refusal, and a paper alpaca_partial_stop_coverage alert, are recorded in the alert ledger instead of pushed; real-money and prop accounts still page. Operator 2026-12-04 ~15:05Z (\"notifications I don't need to get\") via Manager 12-04c. Read at call time on the VM after git-sync, no restart. Held for the manager's merge; split out of #31582 so it lands first.",
+  "why": "slv_pullback_1d on alpaca_paper is refused every minute because ml_entry already holds SLV; each refusal reached Telegram."
+}

@@ -653,3 +653,18 @@ def test_vm_write_receipt_is_log_only_but_the_needs_ok_ask_and_failures_still_pi
     assert _lo("system_action", "✅🛠 VM action taken: exec: x\njob OPS-1") == "ledger_only:vm_write_receipt"
     assert _lo("unclassified", "🙋🛠 Ops action needs your OK (Tier 2): exec: x") is None
     assert _lo("system_action", "🔴 ops job OPS-1 FAILED: exec") is None
+
+
+def _lo2(kind, text):
+    return tp.ledger_only_reason(kind, text, "system", policy=_pol())
+
+
+def test_paper_by_design_refusal_and_paper_ghost_are_record_only_real_money_still_pages():
+    af = "{p}🚨 ALL accounts failed to dispatch\nStrategy: s | Symbol: SLV | Side: sell\nAccounts attempted: 1 | Trades placed: 0\nFailures:\n  • {a}: {r}"
+    for p in ("", "🔔 "):   # the drainer prefixes 🔔
+        assert _lo2("unclassified", af.format(p=p, a="alpaca_paper", r="symbol_held_by_ml_entry_leg")) == "ledger_only:paper_all_failed_by_design"
+        assert _lo2("unclassified", af.format(p=p, a="bybit_2", r="symbol_held_by_ml_entry_leg")) is None
+        assert _lo2("unclassified", af.format(p=p, a="alpaca_paper", r="insufficient margin")) is None
+    ps = "[CRITICAL] alpaca_partial_stop_coverage → detected: {a}/TQQQ: position 1050.0 carries a resting stop for only 0.0"
+    assert _lo2("unclassified", ps.format(a="alpaca_paper")) == "ledger_only:paper_partial_stop_coverage"
+    assert _lo2("unclassified", ps.format(a="alpaca_live")) is None
