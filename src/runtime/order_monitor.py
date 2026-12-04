@@ -4754,6 +4754,22 @@ def _resolve_reset_suspect_row(db, r, *, aid: str, sym: str, canonical: str,
     return True
 
 
+def _options_row_leg_symbols(cfg: Any, row: Any) -> List[str]:
+    """OCC leg symbols recorded on an options-expression row (``notes.options.legs[].symbol``, upper-cased); ``[]`` for any other account or a
+    row with no recorded legs (the old behaviour then applies). OPTIONS-FILLED-ENTRY-ORPHANED (2026-12-03): such a row is keyed by the UNDERLYING
+    (``GDX``) while the venue holds its legs under OCC symbols, so a plain (symbol, side) match against the venue snapshot can never find it.
+    Never raises."""
+    try:
+        from src.units.accounts.options_overlay import account_expresses_options
+        if not account_expresses_options(dict(cfg or {})):
+            return []
+        opts = _decode_notes(row["notes"] if "notes" in row.keys() else None).get("options")
+        legs = opts.get("legs") if isinstance(opts, dict) else None
+        return sorted({str(leg.get("symbol")).upper() for leg in (legs or []) if isinstance(leg, dict) and leg.get("symbol")})
+    except Exception:  # noqa: BLE001  # allow-silent: no leg match is the pre-existing behaviour, never a new failure
+        return []
+
+
 def _reconcile_orphan_exchange_positions(db) -> Dict[str, int]:
     """Reverse reconciler — finds Bybit positions with no journal row.
 
@@ -4979,6 +4995,17 @@ def _reconcile_orphan_exchange_positions(db) -> Dict[str, int]:
                 else:
                     journal_qty[_k] = (journal_qty.get(_k) or 0.0) + _q
 
+        # OPTIONS-FILLED-ENTRY-ORPHANED: an options-expression row's contracts are held at the venue under their OCC symbols, not under the
+        # row's underlying. Index each open row's recorded legs; a position that IS a leg of an open row is "known" (never adopted as an orphan).
+        _options_legs_by_row: Dict[int, List[str]] = {}
+        for _r in open_rows:
+            _legs = _options_row_leg_symbols(cfg, _r)
+            if _legs:
+                _options_legs_by_row[int(_r["id"])] = _legs
+                for _ls in _legs:
+                    known.add((_ls, "long"))
+                    known.add((_ls, "short"))
+
         # Build the set of exchange-side (symbol, canonical_side) pairs
         # ONCE so both the adopt pass and the close-on-disappear pass
         # can use it without re-canonicalising.
@@ -4990,6 +5017,7 @@ def _reconcile_orphan_exchange_positions(db) -> Dict[str, int]:
                    "sell": "short", "short": "short"}.get(_side_raw)
             if _sym and _cs:
                 exchange_positions.add((_sym, _cs))
+        _exchange_symbols_upper = {str(_s).upper() for (_s, _c) in exchange_positions}
 
         # Close-on-disappear pass: every adopted_orphan row whose
         # (symbol, direction) is NOT in the current exchange positions
@@ -5225,6 +5253,14 @@ def _reconcile_orphan_exchange_positions(db) -> Dict[str, int]:
                         _RESET_SUSPECT_ROWS.pop(tid_int, None)
                     if _verdict == "present":
                         _set_reset_suspect_marker(db, tid_int, None)
+                    continue
+                _row_legs = _options_legs_by_row.get(tid_int)
+                if _row_legs and any(_l in _exchange_symbols_upper for _l in _row_legs):
+                    # OPTIONS-FILLED-ENTRY-ORPHANED: a leg of this options row is still open at the venue, so the row is PRESENT. The plain
+                    # (underlying, side) match below can never find it, and the per-symbol read of the UNDERLYING is a 404 (the legs are OCC
+                    # symbols): without this the row was closed `exchange_flat_reconciled` ~90 s after its entry filled while its legs were open.
+                    _PENDING_SNAPSHOT_DISAPPEAR_CONFIRM.pop(tid_int, None)
+                    summary["options_legs_present"] = summary.get("options_legs_present", 0) + 1
                     continue
                 if (sym, canonical) in exchange_positions:
                     # Still open on the exchange — clear any pending arming.
