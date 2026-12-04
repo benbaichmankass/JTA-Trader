@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Real-money eligibility of the desk's macro alias leg (claude_desk_macro) for FUTURES: src/config/venue_capability.py::LegEligibleSymbols, used by scripts/ops/desk_macro_decisions.py::real_money_symbols and scripts/ops/desk_intake.py::_real_money_symbols. The leg's symbols: list is unchanged (crypto + SPY QQQ IWM GLD); additionally every future that a real-money account rostering the leg can trade by VENUE capability is eligible, so nt8_live (no symbols list) stops being invisible. No widening of crypto or equities; accounts.yaml mode (the operator's execution gate) and the per-trade RiskManager are untouched. Operator order via Manager 12-04b (NinjaTrader lane). Stacked on #31505 (branch backlog-drain-w49-tradable-by). Held for the manager's merge; no automerge request.",
+  "why": "A list-only rule made every futures macro trade paper_only for real money even though nt8_live rosters claude_desk_macro; the operator called the paper-only labelling an unrequested gate."
+}

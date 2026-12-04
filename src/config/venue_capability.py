@@ -125,3 +125,39 @@ def venue_symbols(symbols: Iterable[str], venue: Optional[str], profiles: Option
     """``symbols`` (order kept) that *venue* can trade."""
     profiles = _profiles() if profiles is None else profiles
     return [s for s in symbols if venue_can_trade(s, venue, profiles)]
+
+
+class LegEligibleSymbols:
+    """Set-like ("sym in x"): the symbols a desk leg may send to REAL MONEY (``claude_desk_macro``).
+
+    = the leg's declared ``symbols:`` list (unchanged: crypto + the four ETFs the operator approved) PLUS every symbol of
+    ``extra_asset_classes`` (default: futures) that a ``classes`` account (default: real money) which ROSTERS the leg can
+    trade by VENUE capability. The futures half is derived, not listed: NinjaTrader's 1753042 (``nt8_live``) rosters
+    ``claude_desk_macro`` and has no ``symbols:`` list, so a leg list that names no future made every futures macro trade
+    ``paper_only`` (operator 2026-12-04: an unrequested per-symbol gate). The derivation is capability only: the account's
+    ``mode`` (the operator's execution gate) and the per-trade RiskManager decide whether an order goes out, not this set.
+    """
+
+    def __init__(self, leg: str, leg_symbols: Iterable[str], accounts_cfg: Mapping[str, Any],
+                 classes: Iterable[str] = ("real_money",), extra_asset_classes: Iterable[str] = ("future",),
+                 profiles: Optional[Mapping[str, Any]] = None) -> None:
+        self.leg = leg
+        self.listed = frozenset(str(x) for x in leg_symbols)
+        self._classes = frozenset(classes)
+        self._extra = frozenset(extra_asset_classes)
+        self._profiles = _profiles() if profiles is None else profiles
+        self.venues = sorted({str(a.get("exchange") or "").lower() for a in (accounts_cfg or {}).values()
+                              if isinstance(a, dict) and a.get("configured") is not False
+                              and a.get("account_class") in self._classes
+                              and leg in [str(x) for x in (a.get("strategies") or [])]} - {""})
+
+    def __contains__(self, symbol: object) -> bool:
+        s = str(symbol or "")
+        if s in self.listed:
+            return True
+        if asset_class(s, self._profiles) not in self._extra:
+            return False
+        return any(venue_can_trade(s, v, self._profiles) for v in self.venues)
+
+    def __bool__(self) -> bool:
+        return bool(self.listed or self.venues)

@@ -971,10 +971,20 @@ def macro_entry_expires(brief: Dict[str, Any], trade: Dict[str, Any]) -> Optiona
     return judged + timedelta(days=math.ceil(gt * 7 / 5) + 1)
 
 
-def _real_money_symbols() -> Optional[List[str]]:
+def _real_money_symbols():
+    """What ``claude_desk_macro`` may send to real money: its ``symbols:`` list plus every future a real-money account
+    rostering it can trade by venue capability (``LegEligibleSymbols``; nt8_live has no symbols list, so a list-only rule held
+    no futures trade for real money). Set-like (``sym in x``); None when the leg's list is unreadable (fail closed)."""
     cfg = ((_load_yaml("config/strategies.yaml") or {}).get("strategies") or {}).get(REAL_MONEY_LEG)
     syms = cfg.get("symbols") if isinstance(cfg, dict) else None
-    return [str(x) for x in syms] if isinstance(syms, list) else None
+    if not isinstance(syms, list):
+        return None
+    try:
+        from src.config.accounts_loader import effective_accounts, load_accounts_dict
+        from src.config.venue_capability import LegEligibleSymbols
+        return LegEligibleSymbols(REAL_MONEY_LEG, [str(x) for x in syms], effective_accounts(load_accounts_dict())[0])
+    except Exception:  # noqa: BLE001  # allow-silent: no readable accounts => the listed symbols only (the old behaviour)
+        return [str(x) for x in syms]
 
 
 def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *, now: datetime, apply: bool,

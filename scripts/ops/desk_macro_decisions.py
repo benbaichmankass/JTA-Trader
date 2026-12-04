@@ -124,13 +124,28 @@ def desk_symbols(path: Path = STRATEGIES) -> set:
         return set()
 
 
-def real_money_symbols(path: Path = STRATEGIES) -> set:
-    """The real-money alias leg's symbols, read from config (never hard-coded). Unreadable => empty => every trade paper_only."""
+def real_money_symbols(path: Path = STRATEGIES, accounts: dict | None = None):
+    """The symbols the real-money alias leg may trade, read from config (never hard-coded): the leg's ``symbols:`` list
+    plus every future a real-money account rostering the leg can trade (``src.config.venue_capability.LegEligibleSymbols``;
+    nt8_live has no symbols list, so a list-only rule made every futures trade paper_only). Unreadable => empty => every
+    trade paper_only. Set-like: ``sym in real_money_symbols()``."""
     try:
         s = yaml.safe_load(path.read_text()) or {}
-        return set(((s.get("strategies") or s).get(REAL_MONEY_LEG) or {}).get("symbols") or [])
+        listed = ((s.get("strategies") or s).get(REAL_MONEY_LEG) or {}).get("symbols") or []
     except (OSError, yaml.YAMLError, AttributeError):  # allow-silent: an unreadable roster offers no real money (paper only)
         return set()
+    try:
+        from src.config.venue_capability import LegEligibleSymbols
+        return LegEligibleSymbols(REAL_MONEY_LEG, listed, accounts if accounts is not None else _effective_accounts())
+    except Exception:  # allow-silent: no readable accounts => the listed symbols only, exactly the old behaviour
+        return set(listed)
+
+
+def _effective_accounts() -> dict:
+    """accounts.yaml with the rosters overlaid from the live /api/bot/config (the runner's checkout has the in-tree file; the
+    VM serves an overlay), falling back to the in-tree file: ``src.config.accounts_loader.effective_accounts``."""
+    from src.config.accounts_loader import effective_accounts, load_accounts_dict
+    return effective_accounts(load_accounts_dict())[0]
 
 
 def asset_group(p: dict) -> str:
