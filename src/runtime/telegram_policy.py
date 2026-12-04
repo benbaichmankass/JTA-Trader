@@ -254,7 +254,72 @@ _LEDGER_ONLY_NEVER_KINDS = frozenset({"decision", "claude_ping", "red_flag", "sy
 _REAL_MONEY_CLASSES = frozenset({"real_money", "prop"})
 
 
+def deploy_window_path() -> Path:
+    """``runtime_logs/deploy_restart_window.json``, written by scripts/deploy_pull_restart.sh just before it restarts a unit."""
+    if os.environ.get("DEPLOY_RESTART_WINDOW_FILE"):
+        return Path(os.environ["DEPLOY_RESTART_WINDOW_FILE"])
+    return Path(__file__).resolve().parents[2] / "runtime_logs" / "deploy_restart_window.json"
+
+
+def in_deploy_window(window_s: float, *, now: Optional[float] = None, path: Optional[Path] = None) -> bool:
+    """True when ict-git-sync's deploy script restarted a unit within the last ``window_s`` seconds. An unreadable or
+    absent marker is False (outside a deploy: the alert pages). Never raises."""
+    import json as _json
+    import time as _time
+
+    try:
+        at = float(_json.loads((path or deploy_window_path()).read_text()).get("at"))
+        age = float(now if now is not None else _time.time()) - at
+        return 0.0 <= age <= float(window_s)
+    except Exception:  # noqa: BLE001 -- no readable marker means no known deploy: the alert is sent
+        return False
+
+
+def _pair_marker(name: str, directory: Optional[Path] = None) -> Path:
+    return (directory or _claims_dir()) / "pushed_failures" / f"{name}.json"
+
+
 def ledger_only_reason(kind: Optional[str], text: str, channel: Optional[str] = None, *,
+                       policy: Optional[Mapping] = None,
+                       accounts: Optional[Mapping] = None,
+                       directory: Optional[Path] = None) -> Optional[str]:
+    """``None`` (send) or ``"ledger_only:<rule name>"``: the shape rules (``_ledger_only_rules``) plus recovery pairing
+    (config ``recovery_pairs``). A failure that is going to be PUSHED leaves a marker and its recovery is pushed too
+    (marker consumed); a recovery whose failure was only recorded (a deploy-window restart) is recorded only. Never raises."""
+    import json as _json
+    import re
+    import time as _time
+
+    reason = _ledger_only_rules(kind, text, channel, policy=policy, accounts=accounts)
+    try:
+        pol = load_policy() if policy is None else policy
+        pairs = pol.get("recovery_pairs") or []
+        if not pairs:
+            return reason
+        head = re.sub(r"<[^>]+>", "", str(text or "")).strip()
+        for pr in pairs:
+            if not isinstance(pr, Mapping) or not pr.get("name"):
+                continue
+            m = _pair_marker(str(pr["name"]), directory)
+            if pr.get("recovery_contains") and str(pr["recovery_contains"]) in head:
+                st = _json.loads(m.read_text()) if m.exists() else None
+                max_age = float(pr.get("max_age_hours") or 24) * 3600.0
+                if st and _time.time() - float(st.get("at") or 0) <= max_age:
+                    m.unlink(missing_ok=True)
+                    return None   # its failure reached Telegram: the operator is told it cleared
+                return f"ledger_only:recovery_unpaired:{pr['name']}"
+            if pr.get("failure_contains") and str(pr["failure_contains"]) in head and reason is None:
+                m.parent.mkdir(parents=True, exist_ok=True)
+                tmp = m.with_suffix(".tmp")
+                tmp.write_text(_json.dumps({"at": _time.time()}))
+                tmp.replace(m)
+        return reason
+    except Exception as exc:  # noqa: BLE001 -- a broken pairing over-sends, never silences
+        logger.warning("telegram_policy: recovery pairing failed (%s) - sending", exc)
+        return reason
+
+
+def _ledger_only_rules(kind: Optional[str], text: str, channel: Optional[str] = None, *,
                        policy: Optional[Mapping] = None,
                        accounts: Optional[Mapping] = None) -> Optional[str]:
     """``None`` (send) or ``"ledger_only:<rule name>"`` (record, do not send). Never raises.
@@ -295,6 +360,8 @@ def ledger_only_reason(kind: Optional[str], text: str, channel: Optional[str] = 
             unless = r.get("unless_contains")
             if unless is not None and str(unless) in head:
                 continue
+            if r.get("in_deploy_window_s") is not None and not in_deploy_window(float(r["in_deploy_window_s"])):
+                continue   # outside a known git-sync deploy restart: this failure pages
             if r.get("real_money_only"):
                 named = accounts_named(head, accounts)
                 if not named or any(account_class(a, accounts) in _REAL_MONEY_CLASSES for a in named):

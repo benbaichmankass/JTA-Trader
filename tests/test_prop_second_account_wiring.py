@@ -38,11 +38,12 @@ def test_second_account_never_inherits_the_global_live():
     assert pe.executor_mode({"PROP_EXECUTOR_MODE_TRADEIFY_1": "live"}, "breakout_1") == "read_only"
 
 
-def test_symbol_override_is_per_account():
-    ex = {"enabled_venue_symbols": []}
-    env = {"PROP_EXECUTOR_SYMBOLS": "SOLUSD"}
-    assert pe.enabled_venues(ex, env=env) == ["SOLUSD"]
-    assert pe.enabled_venues(ex, env=env, account_id="tradeify_1") == []
+def test_symbol_override_env_is_retired():
+    # PROP-PARITY-FIX 2026-12-04: PROP_EXECUTOR_SYMBOLS* no longer widens or narrows anything.
+    ex = {"enabled_venue_symbols": [], "lots": {"ETHUSD": {}}}
+    env = {"PROP_EXECUTOR_SYMBOLS": "SOLUSD", "PROP_EXECUTOR_SYMBOLS_TRADEIFY_1": "SOLUSD"}
+    assert pe.enabled_venues(ex, env=env) == ["ETHUSD"]
+    assert pe.enabled_venues(ex, env=env, account_id="tradeify_1") == ["ETHUSD"]
 
 
 def test_tick_resolves_mode_for_its_own_account():
@@ -76,7 +77,7 @@ def test_breakout_config_is_unchanged_by_the_refactor():
     assert c.account_size_usd == float(rules["account_size_usd"])
     assert c.daily_reset_utc == str(rules["limits"].get("daily_loss_reset_utc") or "00:30")
     assert c.risk_cap_usd == 75.0
-    assert c.enabled_venue_symbols == ["ETHUSD", "SOLUSD"]       # B5 (2026-10-01): ETHUSD joined
+    assert c.enabled_venue_symbols == ["ADAUSD", "ETHUSD", "SOLUSD", "XRPUSD"]   # PROP-PARITY-FIX 2026-12-04: no symbol allowlist; tradable = measured lots
     assert "SOLUSDT" in c.symbols and c.symbols["SOLUSDT"]["venue"] == "SOLUSD"
 
 
@@ -126,7 +127,7 @@ def test_tradeify_platform_entry_never_points_at_breakout():
     # (2026-10-03, verbatim "Allow, all 3 symbols"). Any change to this list
     # must be a deliberate, reviewed edit. The executor still acts only under
     # PROP_EXECUTOR_MODE_TRADEIFY_1=live on the VM.
-    assert ex["enabled_venue_symbols"] == ["ETHUSD", "SOLUSD", "XRPUSD"]
+    assert "enabled_venue_symbols" not in ex   # PROP-PARITY-FIX 2026-12-04: no symbol allowlist; tradable = measured lots
     assert ex["lots"] == {
         "ETHUSD": {"lot_units": 1, "lot_step": 0.01, "min_lots": 0.01, "price_step": 0.001},
         "SOLUSD": {"lot_units": 1, "lot_step": 0.01, "min_lots": 0.01, "price_step": 0.001},

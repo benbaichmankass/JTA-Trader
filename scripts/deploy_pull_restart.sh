@@ -1145,6 +1145,10 @@ for unit in "${ICT_UNITS[@]}"; do
         echo ">>>   skip ${unit} (Type=oneshot: its own timer runs it on the new code; not restarted inside the deploy loop)"
         continue
     fi
+    # DEPLOY-WINDOW: tell the Telegram policy a deploy restart is under way (src/runtime/telegram_policy.py::in_deploy_window),
+    # so a web-api wedge / prop write-back failure raised by THIS restart is recorded, not pushed. Best-effort.
+    printf '{"at": %s, "unit": "%s", "sha": "%s"}\n' "$(date +%s)" "${unit}" "${POST_SYNC_HEAD}" \
+        > "${REPO_DIR}/runtime_logs/deploy_restart_window.json" 2>&- || true
     if "${SYSTEMCTL[@]}" restart ${RESTART_FLAGS[@]+"${RESTART_FLAGS[@]}"} "${unit}"; then
         echo ">>>   restarted ${unit}${RESTART_MODE}"
         RESTARTED_UNITS+=("${unit}")

@@ -45,7 +45,9 @@ def test_tradeify_goes_live_with_the_eth_sol_roster_at_half_percent():
     # comms/prop_survival/v2/). `symbols:` keeps SOLUSDT (additive pull list, not a gate). REVERT: re-add sol_prop here.
     # 2026-11-05 (Tier-3, operator 'Pull from prop (Recommended)', row PROP-PULL-ETHPROP): trend_donchian_eth_prop pulled (RQ-20261031-422a-01 FAIL); roster is an explicit []. REVERT: re-add eth_prop here.
     assert t["strategies"] == ["trend_donchian_eth_4h", "trend_donchian_sol_4h", "ml_entry"]  # +ml_entry 2026-11-08 ML-ENTRY-PROP-BASELINE;  # 2026-11-05 ~21:05Z (Tier-3, operator "Baseline at min size (Rec.)" + "Both now, waive both"): min-size BASELINE roster. REVERT: [].
-    assert t["symbols"] == ["ETHUSDT", "SOLUSDT"]
+    # PROP-PARITY-FIX 2026-12-04 (operator: "We removed the prop gate"): ml_entry trades bybit_2's set here, so the pull list
+    # carries it; a symbol the venue has no lots/routing for is dropped at the prop executor with a visible reason.
+    assert t["symbols"] == ["ETHUSDT", "SOLUSDT", "BTCUSDT", "XRPUSDT", "ADAUSDT"]
     assert t["risk"]["risk_pct"] == 0.005
     assert t["risk"]["max_dd_pct"] == 0.06 and t["risk"]["daily_loss_pct"] == 0.03
     assert t["backtest_ruleset"] == "prop_rulesets/tradeify_247_1step.yaml"
@@ -116,9 +118,10 @@ def test_tradeify_routes_through_its_own_map():
     tpath = REPO / "config" / "prop_rulesets" / "tradeify_247_1step.yaml"
     assert routing_path_for(str(tpath)).name == "tradeify_routing.yaml"
     r = yaml.safe_load((REPO / "config" / "prop_rulesets" / "tradeify_routing.yaml").read_text())
-    # The routing map may name more symbols than the roster trades (XRPUSDT stays
-    # mapped after its leg was dropped); every symbol the account pulls must be mapped.
-    assert set(ACCOUNTS["tradeify_1"]["symbols"]) <= set(r["symbols"])
+    # The routing map names the symbols the venue can take (XRPUSDT stays mapped after its leg was dropped). Since
+    # PROP-PARITY-FIX (2026-12-04) the pull list carries ml_entry's whole set; a symbol the venue cannot take
+    # (BTCUSDT / ADAUSDT on tradeify: no lots, no mapping) is dropped by the executor with a visible reason.
+    assert {"ETHUSDT", "SOLUSDT", "XRPUSDT"} <= set(r["symbols"])
 
 
 # ── tickets: the runtime account_cfg shape (FLAT, as the coordinator builds it) ──

@@ -10,8 +10,9 @@ isn't trading all symbols, they should be able to accept any symbols on the brok
   configuration: a crypto perp venue trades crypto, Alpaca trades US equities/ETFs, IB trades futures and the US
   equities/ETFs our IB connector resolves to a STK contract (src/units/accounts/ib_instruments.py), NinjaTrader trades
   the futures our NT8 bridge resolves to a front contract (src/units/accounts/nt8/client.py);
-* a prop account additionally trades only the population its prop superset gate scored (``comms/prop_survival/<leg>.json
-  ::symbols``; OPERATING-PLAN § 2, prop legs clear a superset), the existing gate, read as data.
+* a prop account is no different (PROP-PARITY-FIX; operator 2026-12-04, verbatim: "We removed the prop gate, to be
+  replaced with possible higher confidence thresholds for trades if backtesting supports it"). The former narrowing to
+  ``comms/prop_survival/<leg>.json::symbols`` is retired; those records stay as history.
 
 There is no per-account symbol map. Per-trade ``RiskManager`` refusals are unchanged.
 

@@ -65,10 +65,10 @@ CODE_ROOTS = ("src", "scripts/prop", "scripts/ops")
 #: Longer string constants are messages/prose (a refusal text naming the old key), not keys or env names.
 MAX_CONST_LEN = 80
 
-#: (path, name) -> owner. Present on main 2026-12-04; removed by lane PROP-PARITY-FIX (session_01AFoLuJAy8FYeZ3f47ZXN35),
-#: which owns the prop executor's per-account list. MUST SHRINK; a stale entry fails.
+#: (path, name) -> owner. Surviving NAMES after PROP-PARITY-FIX (#31463, 2026-12-04) stopped reading the per-account list:
+#: the field is now DERIVED from executor.lots, the env name is dead. Rename + delete: row SYMBOL-GATE-RATCHET-PRUNE.
+#: MUST SHRINK; a stale entry fails. (The config key itself was removed by #31463.)
 PENDING: Dict[Tuple[str, str], str] = {
-    ("config/prop_platforms.yaml", "enabled_venue_symbols"): "PROP-PARITY-FIX",
     ("src/prop/prop_executor.py", "enabled_venue_symbols"): "PROP-PARITY-FIX",
     ("src/prop/prop_executor.py", "PROP_EXECUTOR_SYMBOLS"): "PROP-PARITY-FIX",
     ("src/prop/prop_executor.py", "symbol_not_enabled"): "PROP-PARITY-FIX",
@@ -225,11 +225,12 @@ def self_test() -> int:
               f"scan: unlisted code hit must fail: {findings}")
         check(any(f.startswith("[stale-pending]") for f in findings), "scan: absent PENDING entries must be stale")
         check(not any("config/accounts.yaml" in f for f in findings), "scan: the pull list must never be a finding")
-    # Positive control over the REAL tree: the known live gate is SEEN (a scan that finds nothing proves nothing).
+    # Positive control over the REAL tree: every listed hit is SEEN (a scan that finds nothing proves nothing), and
+    # at least one listed hit exists, so this control is never vacuous (EXEMPT always holds the tripwire constant).
     _, matched = scan(REPO)
-    check(("config/prop_platforms.yaml", "enabled_venue_symbols") in matched
-          or ("config/prop_platforms.yaml", "enabled_venue_symbols") not in PENDING,
-          "real tree: the known enabled_venue_symbols hit must be seen while it is PENDING")
+    listed = list(PENDING) + list(EXEMPT)
+    check(bool(listed) and all(k in matched for k in listed),
+          f"real tree: listed hits not seen: {[k for k in listed if k not in matched]}")
     if fails:
         for f in fails:
             print(f"SELF-TEST FAIL: {f}")

@@ -67,3 +67,11 @@ data-pull list that never filters orders · **(—)** not account-level / not a 
 * **Docs:** `docs/ARCHITECTURE-CANONICAL.md` (the routing sentence). The prop wording in canonical rule 3 and
   `venue_capability.py`'s docstring ("a prop account additionally trades only the population its prop superset gate
   scored") belongs to PROP-PARITY-FIX's change.
+
+## Update 2026-12-04 ~07:50Z
+
+PROP-PARITY-FIX (#31463, merged 25785afdf2) removed #1's config key and stopped reading it, along with the `PROP_EXECUTOR_SYMBOLS*`
+env (#2) and the `prop_population` narrowing (#3). The executor's tradable set is now derived from the account's
+`executor.lots` keys, which are measured venue specs (class b). The guard's `PENDING` entry for the config key was pruned. The surviving names (a derived field
+called `enabled_venue_symbols`, dead `SYMBOLS_ENV`, the `symbol_not_enabled` reason token) are renamed under row
+`SYMBOL-GATE-RATCHET-PRUNE`.

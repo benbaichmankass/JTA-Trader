@@ -38,7 +38,7 @@ def test_velotrade_1_is_live_with_the_fit_roster():
     # 2026-10-29 (Tier-3, operator): sol_prop pulled (V2 prop gate). REVERT: re-add it here.
     # 2026-11-05 (Tier-3, operator 'Pull from prop (Recommended)', row PROP-PULL-ETHPROP): trend_donchian_eth_prop pulled (RQ-20261031-422a-01 FAIL); roster is an explicit []. REVERT: re-add eth_prop here.
     assert a["strategies"] == ["trend_donchian_eth_4h", "trend_donchian_sol_4h", "ml_entry"]  # +ml_entry 2026-11-08 ML-ENTRY-PROP-BASELINE;  # 2026-11-05 ~21:05Z (Tier-3, operator "Baseline at min size (Rec.)" + "Both now, waive both"): min-size BASELINE roster. REVERT: [].
-    assert a["symbols"] == ["ETHUSDT", "SOLUSDT"]
+    assert a["symbols"] == ["ETHUSDT", "SOLUSDT", "BTCUSDT", "XRPUSDT", "ADAUSDT"]   # PROP-PARITY-FIX pull list
     assert a["exchange"] == "breakout" and a["type"] == "prop" and a["account_class"] == "prop"
     assert a["backtest_ruleset"] == "prop_rulesets/velotrade_classic_1step.yaml"
     assert a["account_size_usd"] == 5000
@@ -64,7 +64,7 @@ def test_platform_entry_points_at_velotrade_and_enables_nothing():
     assert v["login_url"] == "https://dx.velotrade.com/dxsca-web"
     assert (v["username_env"], v["password_env"]) == ("VELOTRADE_DX_USERNAME", "VELOTRADE_DX_PASSWORD")
     ex = v["executor"]
-    assert ex["enabled_venue_symbols"] == ["ETHUSD", "SOLUSD"]   # VELOTRADE-GOLIVE
+    assert "enabled_venue_symbols" not in ex   # PROP-PARITY-FIX 2026-12-04: no symbol allowlist; tradable = measured lots
     # lots are the REST-measured specs (#16616); they arm nothing on their own
     assert set(ex["lots"]) == {"ETHUSD", "SOLUSD", "XRPUSD", "BTCUSD"}
     assert ex["watched_click_max_lots"] == {}
@@ -113,11 +113,10 @@ def test_executor_config_reads_velotrades_numbers():
     assert c.risk_cap_usd == 50.0   # ruleset sizing.flat.max_risk_usd moved with risk_pct
     assert c.daily_loss_reset_basis == "max_balance_equity"
     assert c.daily_loss_amount_basis == "day_start_balance"   # 4% of the day-start value, not of size
-    assert c.enabled_venue_symbols == ["ETHUSD", "SOLUSD"]
+    assert c.enabled_venue_symbols == ["BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD"]   # PROP-PARITY-FIX 2026-12-04: no symbol allowlist; tradable = measured lots
     assert {s: v["venue"] for s, v in c.symbols.items()} == {
-        "ETHUSDT": "ETHUSD", "SOLUSDT": "SOLUSD", "XRPUSDT": "XRPUSD"}
-    # Measured lots now reach the executor; enabled_venue_symbols (empty)
-    # is what keeps every symbol from being acted on.
+        "ETHUSDT": "ETHUSD", "SOLUSDT": "SOLUSD", "XRPUSDT": "XRPUSD", "BTCUSDT": "BTCUSD"}
+    # Measured lots reach the executor; ADAUSD has none, so ADA is not tradable on velotrade_1.
     assert all(v["lot_units"] == 1 for v in c.symbols.values())
 
 

@@ -27,7 +27,9 @@ def _accts():
 _ML_ENTRY_BEFORE = {"bybit_2": ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT"],
                     "bybit_portfolio": ["BTCUSDT", "ETHUSDT", "XRPUSDT", "ADAUSDT", "SOLUSDT"]}
 # The other rostered books' sets (the retired account_symbols map's values, now derived: ML-UNIVERSE-RULE 2026-11-26).
-_ML_ENTRY_OTHER = {"tradeify_1": ["ETHUSDT", "SOLUSDT"], "velotrade_1": ["ETHUSDT", "SOLUSDT"],
+# PROP-PARITY-FIX (operator 2026-12-04, "We removed the prop gate"): a prop book trades bybit_2's set, its venue permitting.
+_ML_ENTRY_OTHER = {"tradeify_1": _ML_ENTRY_BEFORE["bybit_2"], "velotrade_1": _ML_ENTRY_BEFORE["bybit_2"],
+                   "breakout_2": _ML_ENTRY_BEFORE["bybit_2"],
                    "alpaca_paper": ["SPY", "QQQ", "IWM", "TLT", "IEF", "SLV", "USO", "GDX", "TQQQ", "QLD", "SPYM", "IAUM", "SCHA"]}
 
 
