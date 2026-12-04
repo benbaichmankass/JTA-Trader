@@ -1324,7 +1324,9 @@ PROP_STATE_PROVENANCE = "prop_ticket_mark"
 
 
 def prop_ticket_state(view: dict, meta: dict, direction: Optional[str], bars: List[dict],
-                      sl: Optional[float], tp: Optional[float]) -> Tuple[Optional[dict], Optional[str]]:
+                      sl: Optional[float], tp: Optional[float], mark_bars: Optional[List[dict]] = None,
+                      mark_tf: Optional[str] = None, now: Optional[datetime] = None,
+                      bars_tf: Optional[str] = None) -> Tuple[Optional[dict], Optional[str]]:
     """State for a package open ONLY through prop tickets (row LTR-PROP-PACKET-OPEN-R).
 
     The prop executor, not the trader's exit loop, runs these positions, so there is no position_telemetry row and no
@@ -1332,7 +1334,12 @@ def prop_ticket_state(view: dict, meta: dict, direction: Optional[str], bars: Li
     inputs exist: the FILLED prop ticket (entry, side, open time), the declared signal-time risk
     (``r_provenance.declared_initial_risk``, the same 1R ``conflicting_exposure.open_r`` uses, else |ticket entry -
     ticket stop|), and the closed bars this packet already fetched. The mark is the LAST CLOSED bar's close, so the state
-    is ESTIMATED (provenance ``prop_ticket_mark``), never MEASURED. Returns ``(state, None)`` or ``(None, why)``."""
+    is ESTIMATED (provenance ``prop_ticket_mark``), never MEASURED. Returns ``(state, None)`` or ``(None, why)``.
+
+    DESK-PACKET-DEFECTS-1204 (a): the mark used to be the last closed bar of the PACKAGE's own timeframe, so a 1d/4h macro
+    package was marked against a close up to a day old (BTC macro packet: 52,825.6 vs a ~50.7k market). ``mark_bars`` are the
+    freshest closed bars the caller fetched (5m); when present the mark is THEIR last close and the state names its source and
+    age (``mark_bar_tf``, ``mark_age_s``); otherwise it falls back to ``bars`` and says so, with the age when it can be computed."""
     tickets = [t for t in view.get("tickets") or [] if str(t.get("status") or "").lower() == "filled"]
     if not tickets:
         return None, "no filled prop ticket for this package"
@@ -1355,7 +1362,12 @@ def prop_ticket_state(view: dict, meta: dict, direction: Optional[str], bars: Li
     if not bars or opened is None:
         return None, "no closed candles (or no ticket open time) to mark the prop position against"
     held = [c for c in bars if c["time"] >= opened - 1]
-    mark = bars[-1]["close"]
+    if mark_bars:
+        mark, mark_src_tf, mark_close = mark_bars[-1]["close"], (mark_tf or "5m"), mark_bars[-1]["time"] + TF_SECONDS.get(mark_tf or "5m", 300)
+    else:
+        mark, mark_src_tf = bars[-1]["close"], (bars_tf or "package_tf")
+        mark_close = bars[-1]["time"] + TF_SECONDS.get(bars_tf or "", 0) if bars_tf in TF_SECONDS else None
+    mark_age_s = None if (now is None or mark_close is None) else max(0, int(now.timestamp() - mark_close))
     open_r = round((mark - entry) * sign / risk, 3)
     if held:
         best = max(c["high"] for c in held) if sign > 0 else min(c["low"] for c in held)
@@ -1368,7 +1380,8 @@ def prop_ticket_state(view: dict, meta: dict, direction: Optional[str], bars: Li
         "open_r": open_r, "peak_r": peak_r, "giveback_r": round(peak_r - open_r, 3), "bars_held": len(held),
         "r_to_stop": None if cur_sl is None else round((mark - cur_sl) * sign / risk, 3),
         "r_to_target": None if cur_tp is None else round((cur_tp - mark) * sign / risk, 3),
-        "mark": mark, "entry": entry, "risk_per_unit": risk, "risk_basis": risk_basis,
+        "mark": mark, "mark_bar_tf": mark_src_tf, "mark_age_s": mark_age_s,
+        "entry": entry, "risk_per_unit": risk, "risk_basis": risk_basis,
         "ticket_id": t.get("ticket_id"), "account_id": t.get("account_id"),
         "provenance": PROP_STATE_PROVENANCE, "measurement": "estimated",
     }, None
@@ -1456,13 +1469,22 @@ def build_packet(pkg: str, s: Snapshot, now: datetime, *, write_tables: bool = F
     prop_st: Optional[dict] = None
     r_to_stop_v, r_to_target_v = tv("r_to_stop", "rToStop"), tv("r_to_target", "rToTarget")
     if open_r is None and view.get("tickets"):
-        prop_st, prop_why = prop_ticket_state(view, meta, direction, bars, sl, tp)
+        mark_bars: List[dict] = []
+        if symbol:
+            try:
+                mark_bars = _closed_bars((_candles(s, symbol, "5m", limit=12) or {}).get("candles") or [], "5m", now)
+            except Exception:  # noqa: BLE001  # allow-silent: falls back to the package-timeframe mark, which the state labels
+                mark_bars = []
+        prop_st, prop_why = prop_ticket_state(view, meta, direction, bars, sl, tp, mark_bars=mark_bars, mark_tf="5m",
+                                              now=now, bars_tf=tf)
         if prop_st is not None:
             open_r, peak_r, giveback = prop_st["open_r"], prop_st["peak_r"], prop_st["giveback_r"]
-            bars_held, provenance = prop_st["bars_held"], PROP_STATE_PROVENANCE
+            # state.peak_provenance is the schema enum measured|estimated|fabricated|unverified; the prop-ticket detail stays
+            # on prop_ticket_state.provenance (it used to be written here and failed live-review-records-guard)
+            bars_held, provenance = prop_st["bars_held"], "estimated"
             r_to_stop_v, r_to_target_v = prop_st["r_to_stop"], prop_st["r_to_target"]
-            miss("state.open_r", f"ESTIMATED from prop ticket {prop_st['ticket_id']} + last closed {tf} bar close "
-                                 f"(risk basis {prop_st['risk_basis']}); not a venue mark")
+            miss("state.open_r", f"ESTIMATED from prop ticket {prop_st['ticket_id']} + last closed {prop_st['mark_bar_tf']} bar close "
+                                 f"(age {prop_st['mark_age_s']} s; risk basis {prop_st['risk_basis']}); not a venue mark")
         else:
             miss("state.open_r", f"no position_telemetry/positions row, and the prop-ticket derivation failed: {prop_why}")
     elif open_r is None:
@@ -1546,8 +1568,9 @@ def build_packet(pkg: str, s: Snapshot, now: datetime, *, write_tables: bool = F
         **({"desk_handoff": handoff} if handoff is not None else {}),
         "features_at_review": {"atr_now_over_entry": atr_ratio, "bars_since_peak": tel.get("bars_since_peak") if tel else pos_r.get("barsSincePeak"),
                                "giveback_r": giveback, "open_r": open_r, "peak_r": peak_r,
-                               "r_to_stop": r_to_stop_v, "r_to_target": r_to_target_v,
-                               **({"prop_ticket_state": prop_st} if prop_st is not None else {})},
+                               "r_to_stop": r_to_stop_v, "r_to_target": r_to_target_v},
+        # features_at_review is {name: number|null} by schema; the prop-ticket estimate detail is its own packet key
+        **({"prop_ticket_state": prop_st} if prop_st is not None else {}),
         "generator": s.get("generator") or {"state": "not_checked"},
         "info_cutoff_at": cutoff,
         "leg": leg,

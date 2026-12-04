@@ -1034,15 +1034,16 @@ def _prop_only_snapshot(direction="short", entry=1768.52, sl=1850.50464286, tp=1
 def test_prop_only_package_gets_an_estimated_open_r_from_the_ticket():
     s, pkg, now = _prop_only_snapshot()
     p = L.build_packet(pkg, s, now, price=False)
-    st, f = p["state"], p["features_at_review"]
+    st, f, pts = p["state"], p["features_at_review"], p["prop_ticket_state"]
     # short from 1768.52, mark = last CLOSED close 1755.0 (the forming bar's 1601 is ignored), 1R = 81.9846
     assert st["open_r"] == round((1755.0 - 1768.52) * -1 / 81.9846, 3)
     # peak: lowest low of the held closed bars = 1740 - 30 = 1710
     assert st["peak_r"] == round((1710.0 - 1768.52) * -1 / 81.9846, 3)
     assert st["giveback_r"] == round(st["peak_r"] - st["open_r"], 3)
     assert st["bars_held"] == 2      # bars OPENED after the 00:02:51Z fill (the 00:00Z bar holds pre-fill prices); since_entry's rule
-    assert st["peak_provenance"] == "prop_ticket_mark"
-    assert f["prop_ticket_state"]["measurement"] == "estimated" and f["prop_ticket_state"]["risk_basis"] == "declared_initial_risk"
+    assert st["peak_provenance"] == "estimated"      # the schema enum; the prop-ticket detail rides on prop_ticket_state
+    assert pts["provenance"] == "prop_ticket_mark" and pts["measurement"] == "estimated" and pts["risk_basis"] == "declared_initial_risk"
+    assert pts["mark_bar_tf"] == "4h"                # no 5m series in this snapshot: the mark falls back to the package timeframe, and says so
     assert f["r_to_stop"] == round((1755.0 - 1850.50464286) * -1 / 81.9846, 3)
     assert f["r_to_target"] == round((1593.43652 - 1755.0) * -1 / 81.9846, 3)
     # the gap is closed, and the estimate is still SAID (never passed off as measured)
@@ -1059,7 +1060,7 @@ def test_prop_only_long_and_ticket_risk_fallback():
     s.packages[pkg]["meta"] = json.dumps(meta)
     p = L.build_packet(pkg, s, now, price=False)
     assert p["state"]["open_r"] == round((1725.0 - 1700.0) / 50.0, 3)
-    assert p["features_at_review"]["prop_ticket_state"]["risk_basis"] == "ticket_entry_to_stop"
+    assert p["prop_ticket_state"]["risk_basis"] == "ticket_entry_to_stop"
 
 
 def test_an_unfilled_prop_ticket_keeps_open_r_null_with_the_reason():
@@ -1243,3 +1244,33 @@ def test_every_account_verdict_carries_evidence():
         assert a["evidence"]
     # a prop/other account with nothing compared is could_not_look, never 'match' on null evidence
     assert all(a["verdict"] != "match" or "basis" in a["evidence"] or a["evidence"] for a in per.values())
+
+
+# ── DESK-PACKET-DEFECTS-1204 (a): schema-valid prop state + a FRESH mark ──
+
+def test_prop_packet_state_and_features_are_schema_valid():
+    """peak_provenance is the schema enum and features_at_review is {name: number|null}: the dict and the 'prop_ticket_mark'
+    value used to fail live-review-records-guard on every prop review row."""
+    schema = json.loads((REPO / "comms/schema/live_review.schema.json").read_text())
+    s, pkg, now = _prop_only_snapshot()
+    p = L.build_packet(pkg, s, now, price=False)
+    assert p["state"]["peak_provenance"] in schema["enums"]["peak_provenance"]
+    assert all(v is None or isinstance(v, (int, float)) for v in p["features_at_review"].values()), p["features_at_review"]
+    assert isinstance(p["prop_ticket_state"], dict)
+
+
+def test_prop_mark_uses_the_freshest_closed_bar_not_a_day_old_package_close():
+    """The BTC macro packet marked a 1d package against the last closed 1d bar (52,825.6 vs a ~50.7k market)."""
+    s, pkg, now = _prop_only_snapshot()          # now 12:30Z; last closed 4h close 1755.0 (12:00Z)
+    t_last = int(now.timestamp()) - 300 - 300    # a 5m bar that closed 5 min before `now`
+    s.candles["ETHUSDT|5m"] = {"candles": [
+        {"time": t_last - 300, "open": 1700.0, "high": 1702.0, "low": 1698.0, "close": 1701.0},
+        {"time": t_last, "open": 1701.0, "high": 1704.0, "low": 1699.0, "close": 1703.5},
+        {"time": int(now.timestamp()) - 120, "open": 1703.5, "high": 1710.0, "low": 1690.0, "close": 1650.0},   # still forming
+    ]}
+    p = L.build_packet(pkg, s, now, price=False)
+    pts = p["prop_ticket_state"]
+    assert pts["mark"] == 1703.5 and pts["mark_bar_tf"] == "5m" and pts["mark_age_s"] == 300
+    assert p["state"]["open_r"] == round((1703.5 - 1768.52) * -1 / 81.9846, 3)      # short, marked at the 5m close, not 1755
+    note = [m for m in p["missing_inputs"] if m["field"] == "state.open_r"][0]["reason"]
+    assert "5m" in note and "age 300 s" in note
