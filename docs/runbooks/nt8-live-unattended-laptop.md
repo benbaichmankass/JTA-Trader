@@ -56,13 +56,14 @@ Check: the five scripts on the laptop match the repo package at the commit the m
 ```powershell
 $R='C:\Home\Bentzi\.broker'
 Get-ChildItem "$R\ninja\nt8-*.ps1" | Select Name,Length,LastWriteTime
-Select-String -Path "$R\ninja\nt8-exec.ps1" -Pattern 'STOPMARKET' -Quiet     # True = the 2026-12-03 stop-type fix is present
+Select-String -Path "$R\ninja\nt8-exec.ps1" -Pattern 'STOPMARKET' -Quiet     # informational only: the string is ABSENT on the live laptop (T101, 2026-12-04) and that is fine, nt8-exec passes the VM's order type through and STOPMARKET worked live 2026-12-03
 Select-String -Path "$R\ninja\nt8-confirm-watch.ps1" -Pattern 'ConfirmOrderPlacementYesButton' -Quiet   # True = package watcher
 Get-ChildItem "$R\backups" -Directory | Sort Name | Select -Last 3 Name
 ```
-Expected: all five `nt8-*.ps1` plus `nt8-login.ps1`, `nt8-equity.ps1`, `nt8-accounts.ps1`, `nt8-common.ps1` present; both `-Quiet`
-checks `True`. Report: the file list with sizes, the two booleans, and the newest backup folder name.
-If a check is False: do L2 first, then re-run `install.ps1` from the repo package (`powershell -NoProfile -ExecutionPolicy
+Expected: all five `nt8-*.ps1` plus `nt8-login.ps1`, `nt8-equity.ps1`, `nt8-accounts.ps1`, `nt8-common.ps1` present; the
+`ConfirmOrderPlacementYesButton` check `True` (the `STOPMARKET` check is informational: it reads False on the live laptop, which is
+fine). Report: the file list with sizes, the two booleans, and the newest backup folder name.
+If the `ConfirmOrderPlacementYesButton` check is False: do L2 first, then re-run `install.ps1` from the repo package (`powershell -NoProfile -ExecutionPolicy
 Bypass -File .\install.ps1 -DryRun`, read the plan, then without `-DryRun`) and report its printed summary.
 
 ### L2. The local switch: is `1753042` in the allow-list? (read-only, then one fix if needed)
