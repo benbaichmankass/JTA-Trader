@@ -126,15 +126,16 @@ MAX_RELOGINS="${PROP_FEED_MAX_RELOGINS_PER_DAY:-12}"
 TIMEOUT_S="${PROP_FEED_TIMEOUT_S:-150}"
 BACKOFF_BASE_S="${PROP_FEED_BACKOFF_BASE_S:-300}"
 BACKOFF_CAP_S="${PROP_FEED_BACKOFF_CAP_S:-7200}"
+FLAG_AFTER_S="${PROP_FEED_FLAG_AFTER_S:-3600}"   # how long an episode must last before the operator is pinged (0 = ping on entering the backoff, as before)
 # systemd timers fire within AccuracySec (default 1 min) of their slot, so a
 # next attempt due within this many seconds counts as due now.
 BACKOFF_SLACK_S="${PROP_FEED_BACKOFF_SLACK_S:-60}"
-for v in MAX_FAILURES MAX_RELOGINS BACKOFF_BASE_S BACKOFF_CAP_S BACKOFF_SLACK_S; do
+for v in MAX_FAILURES MAX_RELOGINS BACKOFF_BASE_S BACKOFF_CAP_S BACKOFF_SLACK_S FLAG_AFTER_S; do
     case "${!v}" in ''|*[!0-9]*) log "${v}='${!v}' is not a plain integer; using the default"
         case "${v}" in
             MAX_FAILURES) MAX_FAILURES=3 ;; MAX_RELOGINS) MAX_RELOGINS=12 ;;
             BACKOFF_BASE_S) BACKOFF_BASE_S=300 ;; BACKOFF_CAP_S) BACKOFF_CAP_S=7200 ;;
-            BACKOFF_SLACK_S) BACKOFF_SLACK_S=60 ;;
+            BACKOFF_SLACK_S) BACKOFF_SLACK_S=60 ;; FLAG_AFTER_S) FLAG_AFTER_S=3600 ;;
         esac ;;
     esac
 done
@@ -207,6 +208,21 @@ red_flag() {
     if [ "${BO_FLAGGED}" = "1" ]; then
         log "red flag already raised at ${BO_FLAGGED_AT:-?} for this episode; not pinging again"
         return 0
+    fi
+    # HOLD THEN ESCALATE (operator 2026-12-04: "I only need to get pinged if ... we try fixing it and ... it actually needs me"): a feed that
+    # backs off and recovers by itself (the usual 5-15 min of a timed-out read) is recorded, not pushed. The ping goes out only once the episode
+    # has lasted FLAG_AFTER_S (this function is re-entered on every real attempt, so the first attempt after that raises it), or at once for a
+    # feasibility stop (rc 4: challenge / CAPTCHA / 2FA / login rejected / no creds), which only the operator can clear.
+    if [ "${rc}" != "4" ] && [ "${FLAG_AFTER_S}" -gt 0 ] && [ -n "${BO_SINCE}" ]; then
+        local since_epoch age_s
+        since_epoch="$(date -u -d "${BO_SINCE}" +%s 2>/dev/null || echo "")"
+        if [ -n "${since_epoch}" ]; then
+            age_s=$(( $(date -u +%s) - since_epoch ))
+            if [ "${age_s}" -lt "${FLAG_AFTER_S}" ]; then
+                log "backing off ${age_s}s (< ${FLAG_AFTER_S}s): recorded, not pinging yet: ${reason} (exit ${rc})"
+                return 0
+            fi
+        fi
     fi
     BO_FLAGGED=1
     BO_FLAGGED_AT="$(iso "$(date -u +%s)")"

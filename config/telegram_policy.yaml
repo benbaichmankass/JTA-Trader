@@ -155,6 +155,20 @@ ledger_only:
   - {name: web_api_wedge_in_deploy, contains: "ict-web-api wedge detected", in_deploy_window_s: 150}
   - {name: prop_writeback_failed_in_deploy, contains: "write-back failed for", in_deploy_window_s: 150}
 
+  # HOLD THEN ESCALATE (TELEGRAM-OPERATOR-PINGS-FIX; operator 2026-12-04 ~08:15Z verbatim: "I'm still getting lots of errors about sign-ins with the prop
+  # accounts and other types of things that are not things I need to get pinged on, because those are alerts that you need to get and handle, and I only
+  # need to get pinged if ... we try fixing it and ... it actually needs me"; 08:23Z: "I only need the information if you aren't able to handle it yourself").
+  # A rule with `escalate_after_min` RECORDS the failure (the manager sees it in the ledger) and stays silent; the SAME failure still firing that many minutes
+  # after its first sighting is sent ONCE (src/runtime/telegram_policy.py::_hold_then_escalate); `reset_after_hours` ends an episode that stopped firing.
+  # Only on senders that REPEAT while broken. ROLLBACK: delete the rules and push; no restart (read at call time).
+  - {name: prop_writeback_failed_held, contains: "write-back failed for", escalate_after_min: 120, reset_after_hours: 3}
+  - {name: prop_breach_unreported_held, contains: "reported, placing anyway", escalate_after_min: 360, reset_after_hours: 3}
+  # The trader watchdog's restart receipt: its [ACTION] line says the autoheal handled it; if it did not, "Autoheal restart FAILED / returned rc" (Manual
+  # intervention required) and the heartbeat red flag still send.
+  - {name: autoheal_dispatched_ok, startswith: "[ACTION] Autoheal dispatched"}
+  # A failed work-store import is the manager's to fix (operator 2026-12-04 via Manager 12-04b, example (e)); the ledger row wakes the manager path.
+  - {name: work_store_import_failed, contains: "systemd unit FAILED: ict-work-store-import"}
+
 # (c) RECOVERY PAIRING: a failure that is PUSHED leaves a marker; its recovery is then pushed too (marker consumed), so the operator never sees a failure with
 # no resolution. A recovery whose failure was only recorded (the deploy window, or a rule above) stays record-only (`recovery_ok`). Matched on message text.
 recovery_pairs:

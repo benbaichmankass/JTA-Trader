@@ -496,7 +496,8 @@ def test_wedge_and_writeback_are_record_only_inside_a_deploy_window_only(tmp_pat
     assert tp.ledger_only_reason("unclassified", WRITEBACK, policy=pol, directory=d) == "ledger_only:prop_writeback_failed_in_deploy"
     monkeypatch.setenv("DEPLOY_RESTART_WINDOW_FILE", str(_marker(tmp_path, 400)))   # outside a deploy: pages
     assert tp.ledger_only_reason("unclassified", WEDGE, policy=pol, directory=d) is None
-    assert tp.ledger_only_reason("unclassified", WRITEBACK, policy=pol, directory=d) is None
+    # outside a deploy the write-back failure is HELD (recorded, escalated only if it keeps firing), no longer paged at once
+    assert tp.ledger_only_reason("unclassified", WRITEBACK, policy=pol, directory=d) == "ledger_only:prop_writeback_failed_held"
 
 
 def test_recovery_follows_its_failure(tmp_path, monkeypatch):
@@ -530,3 +531,74 @@ def test_paper_trade_action_ask_is_record_only_real_money_still_asks():
     assert _lo("unclassified", ask.format(accts="-")) is None   # no account named: send (fail-open)
     # the decision-ask for an operator no button can carry is a different message and still sends for paper
     assert _lo("unclassified", "🔔 Trade decision needs you: x (x)\nAccounts: bybit_1") is None
+
+
+# ── HOLD THEN ESCALATE (TELEGRAM-OPERATOR-PINGS-FIX) ──────────────────────────────────────────────────────
+
+PROP_WB = '• [prop-executor] velotrade_1: 3 alert(s), exit 0. First: {"alert": "write-back failed for account_status: TimeoutError: timed out"}'
+
+
+def _at(monkeypatch, t):
+    import time as _time
+    monkeypatch.setattr(_time, "time", lambda: t)
+
+
+def test_a_held_failure_is_recorded_then_sent_once_if_it_keeps_firing(tmp_path, monkeypatch):
+    pol, d = _pol(), tmp_path / "claims"
+    monkeypatch.setenv("DEPLOY_RESTART_WINDOW_FILE", str(tmp_path / "absent.json"))
+    t0 = 1_000_000.0
+    for dt, want in [(0, "ledger_only:prop_writeback_failed_held"), (30 * 60, "ledger_only:prop_writeback_failed_held"),
+                     (119 * 60, "ledger_only:prop_writeback_failed_held"), (121 * 60, None),      # past 120 min: sent ONCE
+                     (125 * 60, "ledger_only:prop_writeback_failed_held"), (200 * 60, "ledger_only:prop_writeback_failed_held")]:
+        _at(monkeypatch, t0 + dt)
+        assert tp.ledger_only_reason("unclassified", PROP_WB, policy=pol, directory=d) == want, dt
+
+
+def test_a_held_failure_that_stops_firing_starts_a_new_episode(tmp_path, monkeypatch):
+    pol, d = _pol(), tmp_path / "claims"
+    monkeypatch.setenv("DEPLOY_RESTART_WINDOW_FILE", str(tmp_path / "absent.json"))
+    _at(monkeypatch, 1_000_000.0)
+    assert tp.ledger_only_reason("unclassified", PROP_WB, policy=pol, directory=d)
+    _at(monkeypatch, 1_000_000.0 + 4 * 3600)           # silent for > reset_after_hours (3 h): a fresh episode, held again
+    assert tp.ledger_only_reason("unclassified", PROP_WB, policy=pol, directory=d) == "ledger_only:prop_writeback_failed_held"
+    _at(monkeypatch, 1_000_000.0 + 4 * 3600 + 60)
+    assert tp.ledger_only_reason("unclassified", PROP_WB, policy=pol, directory=d) == "ledger_only:prop_writeback_failed_held"
+
+
+def test_two_accounts_have_separate_hold_clocks(tmp_path, monkeypatch):
+    pol, d = _pol(), tmp_path / "claims"
+    monkeypatch.setenv("DEPLOY_RESTART_WINDOW_FILE", str(tmp_path / "absent.json"))
+    other = PROP_WB.replace("velotrade_1", "tradeify_1")
+    _at(monkeypatch, 1_000_000.0)
+    assert tp.ledger_only_reason("unclassified", PROP_WB, policy=pol, directory=d)
+    _at(monkeypatch, 1_000_000.0 + 121 * 60)
+    assert tp.ledger_only_reason("unclassified", other, policy=pol, directory=d) == "ledger_only:prop_writeback_failed_held"   # its own first sighting
+    assert tp.ledger_only_reason("unclassified", PROP_WB, policy=pol, directory=d) is None                                     # the old one escalates
+
+
+def test_a_recovery_clears_the_hold_clock(tmp_path):
+    pol, d = _pol(), tmp_path / "claims"
+    rule = {"name": "r", "escalate_after_min": 10, "pair": "pp"}
+    pol = dict(pol, ledger_only=[rule], recovery_pairs=[{"name": "pp", "failure_contains": "down", "recovery_contains": "up"}])
+    assert tp._hold_then_escalate(rule, None, "feed down", now=0.0, directory=d) is False
+    assert tp.ledger_only_reason("unclassified", "feed up", policy=pol, directory=d) == "ledger_only:recovery_unpaired:pp"
+    assert not list((d / "holds").glob("r__*.json"))
+    assert tp._hold_then_escalate(rule, None, "feed down", now=3600.0, directory=d) is False   # a new episode, not 60 min in
+
+
+def test_hold_fails_open_when_the_store_is_unwritable(tmp_path):
+    f = tmp_path / "claims"
+    f.write_text("a file, not a directory")
+    assert tp._hold_then_escalate({"name": "r", "escalate_after_min": 10}, None, "x", now=0.0, directory=f) is True
+
+
+def test_expected_ops_receipts_are_ledger_only_but_failures_still_send(tmp_path):
+    pol, d = _pol(), tmp_path / "claims"
+    ok = "[ACTION] Autoheal dispatched: systemctl restart ict-trader-live.service (2026-12-04 00:10:09 UTC)\nTrigger: heartbeat stale 7m"
+    assert tp.ledger_only_reason("unclassified", ok, policy=pol, directory=d) == "ledger_only:autoheal_dispatched_ok"
+    for bad in ("[CRITICAL] Autoheal restart FAILED to dispatch (2026-12-04)\nManual intervention required.",
+                "[CRITICAL] Autoheal restart returned rc=1 (2026-12-04)"):
+        assert tp.ledger_only_reason("unclassified", bad, policy=pol, directory=d) is None
+    wsi = "[WARN] systemd unit FAILED: ict-work-store-import.service (Result=timeout, exit=15)."
+    assert tp.ledger_only_reason("unclassified", wsi, policy=pol, directory=d) == "ledger_only:work_store_import_failed"
+    assert tp.ledger_only_reason("unclassified", "[WARN] systemd unit FAILED: ict-trader-live.service (Result=exit-code)", policy=pol, directory=d) is None

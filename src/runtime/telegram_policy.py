@@ -279,6 +279,71 @@ def _pair_marker(name: str, directory: Optional[Path] = None) -> Path:
     return (directory or _claims_dir()) / "pushed_failures" / f"{name}.json"
 
 
+def _hold_signature(kind: Optional[str], text: str) -> str:
+    """Like ``_alert_signature`` but a number that is part of an identifier (velotrade_1, ict-3) stays, so two accounts
+    do not share one hold clock; only standalone numbers (counts, ages, timestamps) are masked."""
+    import hashlib
+    import re
+
+    first = re.sub(r"<[^>]+>", "", str(text or "")).strip().splitlines()[0] if str(text or "").strip() else ""
+    masked = re.sub(r"(?<![\w-])\d[\d.,:]*", "#", first)[:160]
+    return hashlib.sha256(f"{kind or 'unclassified'}|{masked}".encode()).hexdigest()[:20]
+
+
+def _hold_dir(directory: Optional[Path] = None) -> Path:
+    return (directory or _claims_dir()) / "holds"
+
+
+def _hold_then_escalate(rule: Mapping, kind: Optional[str], text: str, *, now: Optional[float] = None,
+                        directory: Optional[Path] = None) -> bool:
+    """HOLD THEN ESCALATE (operator 2026-12-04: "I only need the information if you aren't able to handle it yourself"). A
+    rule with ``escalate_after_min`` records the failure (the manager sees it in the ledger) and stays silent while it clears
+    on its own or the manager fixes it; the SAME failure (``_hold_signature``) still firing that many minutes after its first
+    sighting returns True ONCE, and the caller sends it. A recovery (``recovery_pairs``) clears the clock, and a failure not
+    seen for ``reset_after_hours`` (default 24) starts a new episode. Needs the failure to RECUR: use it only on a sender that
+    repeats while it is broken. Never raises: any failure answers True (send)."""
+    import json as _json
+    import time as _time
+
+    try:
+        t = float(now if now is not None else _time.time())
+        after = float(rule["escalate_after_min"]) * 60.0
+        reset = float(rule.get("reset_after_hours") or 24) * 3600.0
+        d = _hold_dir(directory)
+        d.mkdir(parents=True, exist_ok=True)
+        f = d / f"{rule['name']}__{_hold_signature(kind, text)}.json"
+        st = _json.loads(f.read_text()) if f.exists() else {}
+        if not st or st.get("last") is None or t - float(st["last"]) > reset:
+            st = {"first": t, "last": t, "flagged": False, "n": 1}
+            send = False
+        else:
+            st["last"], st["n"] = t, int(st.get("n") or 0) + 1
+            first = float(st["first"]) if st.get("first") is not None else t
+            send = bool(not st.get("flagged") and t - first >= after)
+            if send:
+                st["flagged"] = True
+        tmp = f.with_suffix(".tmp")
+        tmp.write_text(_json.dumps(st))
+        tmp.replace(f)
+        return send
+    except Exception as exc:  # noqa: BLE001 -- a broken hold store over-sends, never silences
+        logger.warning("telegram_policy: hold-then-escalate failed (%s) - sending", exc)
+        return True
+
+
+def _clear_holds(pair_name: str, pol: Mapping, directory: Optional[Path] = None) -> None:
+    """A recovery of ``recovery_pairs`` entry ``pair_name``: drop the hold clock of every rule that names it in ``pair``.
+    (Per pair, not per account: a recovery for one account restarts the clock for its sibling too, which only delays an escalation.)"""
+    try:
+        d = _hold_dir(directory)
+        for r in pol.get("ledger_only") or []:
+            if isinstance(r, Mapping) and r.get("pair") == pair_name and r.get("name"):
+                for f in d.glob(f"{r['name']}__*.json"):
+                    f.unlink(missing_ok=True)
+    except Exception as exc:  # noqa: BLE001 -- an uncleared clock only escalates earlier than needed
+        logger.warning("telegram_policy: clearing holds failed (%s)", exc)
+
+
 def ledger_only_reason(kind: Optional[str], text: str, channel: Optional[str] = None, *,
                        policy: Optional[Mapping] = None,
                        accounts: Optional[Mapping] = None,
@@ -290,7 +355,11 @@ def ledger_only_reason(kind: Optional[str], text: str, channel: Optional[str] = 
     import re
     import time as _time
 
-    reason = _ledger_only_rules(kind, text, channel, policy=policy, accounts=accounts)
+    rule = _match_ledger_rule(kind, text, channel, policy=policy, accounts=accounts)
+    reason = f"ledger_only:{rule['name']}" if rule else None
+    if rule is not None and rule.get("escalate_after_min") is not None:
+        if _hold_then_escalate(rule, kind, text, directory=directory):
+            reason = None   # still failing after the manager's window: this one is sent (the pairing below then marks it)
     try:
         pol = load_policy() if policy is None else policy
         pairs = pol.get("recovery_pairs") or []
@@ -302,6 +371,7 @@ def ledger_only_reason(kind: Optional[str], text: str, channel: Optional[str] = 
                 continue
             m = _pair_marker(str(pr["name"]), directory)
             if pr.get("recovery_contains") and str(pr["recovery_contains"]) in head:
+                _clear_holds(str(pr["name"]), pol, directory)   # it recovered on its own: the hold clock restarts at the next failure
                 st = _json.loads(m.read_text()) if m.exists() else None
                 max_age = float(pr.get("max_age_hours") or 24) * 3600.0
                 if st and _time.time() - float(st.get("at") or 0) <= max_age:
@@ -322,13 +392,22 @@ def ledger_only_reason(kind: Optional[str], text: str, channel: Optional[str] = 
 def _ledger_only_rules(kind: Optional[str], text: str, channel: Optional[str] = None, *,
                        policy: Optional[Mapping] = None,
                        accounts: Optional[Mapping] = None) -> Optional[str]:
-    """``None`` (send) or ``"ledger_only:<rule name>"`` (record, do not send). Never raises.
+    """``None`` (send) or ``"ledger_only:<rule name>"`` (record, do not send). Never raises (see ``_match_ledger_rule``)."""
+    r = _match_ledger_rule(kind, text, channel, policy=policy, accounts=accounts)
+    return f"ledger_only:{r['name']}" if r else None
+
+
+def _match_ledger_rule(kind: Optional[str], text: str, channel: Optional[str] = None, *,
+                       policy: Optional[Mapping] = None,
+                       accounts: Optional[Mapping] = None) -> Optional[Mapping]:
+    """The first ``ledger_only`` rule that matches (record, do not send), else ``None`` (send). Never raises.
 
     A rule is a mapping with ``name`` and one matcher: ``startswith`` | ``contains`` | ``regex`` (applied to the
     text with HTML tags stripped). Optional: ``unless_contains`` (a message holding it is sent), ``kinds`` (the
     rule applies only to these ledger kinds, and may name a kind in the never-list), ``real_money_only: true``
     (send when the message names a real-money or prop account, or names none; suppress when it names only
-    testing-paper / portfolio-mirror accounts)."""
+    testing-paper / portfolio-mirror accounts), ``escalate_after_min`` (HOLD THEN ESCALATE, see ``_hold_then_escalate``: the
+    rule records the message, but the same failure still firing that many minutes after its first sighting is sent ONCE)."""
     import re
 
     try:
@@ -366,7 +445,7 @@ def _ledger_only_rules(kind: Optional[str], text: str, channel: Optional[str] = 
                 named = accounts_named(head, accounts)
                 if not named or any(account_class(a, accounts) in _REAL_MONEY_CLASSES for a in named):
                     continue
-            return f"ledger_only:{r['name']}"
+            return r
         return None
     except Exception as exc:  # noqa: BLE001 -- a broken rule over-sends, never silences
         logger.warning("telegram_policy: ledger_only rule failed (%s) — sending", exc)

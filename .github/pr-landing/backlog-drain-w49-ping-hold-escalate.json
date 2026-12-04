@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Notification routing only (src/runtime/telegram_policy.py, config/telegram_policy.yaml, scripts/ops/prop_feed_tick.sh): a ledger_only rule may carry escalate_after_min (HOLD THEN ESCALATE: record the failure, send it once only if it is still firing after the window), plus rules for prop write-back failures (120 min), prop 'placing anyway' reports (360 min), the autoheal-dispatched receipt and the work-store-import unit failure (record only); the prop feed's BACKING OFF red flag waits PROP_FEED_FLAG_AFTER_S (3600 s) unless it is a feasibility stop. Changes no order path, gate or trading behaviour; fail-open (any error sends). Operator 2026-12-04 08:15Z/08:23Z via Manager 12-04b (row TELEGRAM-OPERATOR-PINGS-FIX). Held for the manager's merge; no automerge request.",
+  "why": "The operator gets pinged on prop sign-in / write-back timeouts and other failures the system recovers from or the manager handles; they want to hear only when it could not be handled."
+}
