@@ -81,7 +81,7 @@ SWING_BARS = 20
 DEFAULT_HORIZONS = (1, 4, 12, 48)
 DEFAULT_LOOKBACK = 3000       # bars of history behind the base rates
 # DESK-MULTI-TIMEFRAME-ROWS (merged-desk item 1): base-rate rows ALSO on 4h and 1d bars, so a hold of hours to ~5 days has
-# a row it can be priced on (cost falls from ~0.2 R at 1h to ~0.01-0.04 R). Horizons are in bars of THAT timeframe:
+# a row it can be priced on (cost falls with the timeframe, MEASURED 2026-12-04 on live candles, mean cost per hold, 5 symbols: 1h 0.10-0.34 R, 4h 0.05-0.28 R, 1d 0.03-0.09 R). Horizons are in bars of THAT timeframe:
 # 4h x 3/6/12/30 = 12 h / 1 d / 2 d / 5 d; 1d x 1/2/5 = 1 / 2 / 5 days. Context, not a signal (d35c-01).
 EXTRA_TIMEFRAMES: Dict[str, Tuple[int, ...]] = {"4h": (3, 6, 12, 30), "1d": (1, 2, 5)}
 N_FLOOR = 100                 # stated on the packet; below it a row is thin, not hidden
