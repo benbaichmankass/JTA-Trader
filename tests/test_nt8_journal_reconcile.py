@@ -316,9 +316,6 @@ def test_default_path_is_a_ledger_row_plus_one_first_ever_telegram(db, store, tm
     path = tmp_path / "ledger.jsonl"
     monkeypatch.setattr(alerts_ledger, "ledger_path", lambda: path)
     tg = []
-    from src.runtime import ping_inbox
-    inbox = tmp_path / "pings"
-    monkeypatch.setattr(ping_inbox, "PENDING_PINGS_DIR", inbox)
     monkeypatch.setattr(notify, "send_telegram_direct", lambda text, **k: tg.append((text, k)) or True)
     _bracket(store)
     _trade(db)
@@ -336,11 +333,7 @@ def test_default_path_is_a_ledger_row_plus_one_first_ever_telegram(db, store, tm
     # and exactly ONE real Telegram message (first-ever fill), labelled so ledger_only rules cannot swallow it
     # (insert_trade's own OPEN ping from the trades bot also lands in `tg`: that is case B, observed here)
     fill_msgs = [m for m in tg if m[1].get("kind") == "nt8_fill"]
-    # TELEGRAM-OPERATOR-PINGS-FIX: insert_trade's OPEN line is no longer sent directly; it is written to the ping inbox for the
-    # drainer's batcher (several opens in two minutes arrive as ONE digest), so it is asserted there, not in `tg`.
-    opened = [json.loads(f.read_text()) for f in sorted(inbox.glob("*trade_opened.json"))]
-    assert len(opened) == 1 and opened[0]["digest"].startswith("MES") and opened[0]["channel"] == "trades"
-    assert not any(m[0].startswith("\U0001f7e9 OPEN") for m in tg)
+    assert any(m[0].startswith("\U0001f7e9 OPEN MES") for m in tg)
     assert len(fill_msgs) == 1 and "6001.25" in fill_msgs[0][0] and "SL at venue: YES" in fill_msgs[0][0]
 
 

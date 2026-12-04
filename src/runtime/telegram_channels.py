@@ -134,7 +134,6 @@ SENDERS: Final[dict[str, tuple[str, ...]]] = {
     "scripts/research/research_watchdog.py": ("alert",),   # RESEARCH-WATCHDOG escalations/resolutions -> SYSTEM (direct sendMessage)
     # TRADES
     "src/runtime/mobile_push/trade_events.py": ("trade_opened", "trade_closed", "trade_updated"),
-    "src/runtime/ping_inbox.py": ("trade_opened", "trade_closed"),   # TELEGRAM-OPERATOR-PINGS-FIX: the journal observer's OPEN / CLOSE lines, written to the inbox for the batcher
     "src/runtime/execution_diagnostics.py": (
         "trade-open", "trade-close", "trade-update", "demotrade", "execution_alert"),
     "scripts/ops/amend_position_sl.py": ("trade-update",),   # AMEND-SL-ACTION: one SL-moved ping via enqueue_trade_update

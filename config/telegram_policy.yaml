@@ -173,6 +173,9 @@ ledger_only:
   - {name: exit_eval_near_miss, contains: "EXIT-EVAL RESTART GAP NEAR MISS"}   # NOT a breach; a BREACHED line still sends
   - {name: conflicting_exposure_review_queued, kinds: [alert], regex: '(?s)^⚠️ CONFLICTING EXPOSURE.*A live review is queued'}   # alert-only, the review is already acting on it
   - {name: parity_could_not_check, startswith: "🔔 🔁 Live↔replay parity"}   # daily parity digest: pipeline rows are filed by the sender; the manager reads the ledger
+  # VM-WRITE RECEIPTS (operator popup 2026-12-04 ~13:42Z, verbatim choice "Log only (Recommended)", relayed by Manager 12-04c; SUPERSEDES the 2026-11-12 grant 4a):
+  # the "✅🛠 VM action taken" receipt is recorded in the alert ledger / dashboard, not pushed. An ask that needs the operator's OK ("🙋🛠 Ops action needs your OK") still pings.
+  - {name: vm_write_receipt, kinds: [system_action], startswith: "✅🛠 VM action taken"}
   - {name: unfilled_expiry_not_failure, kinds: [alert, execution_alert], regex: '(?s)Order execution failed.*expired_unfilled'}   # an unfilled limit expiring is not an execution failure (manager 12-04c)
   - {name: db_integrity_held, contains: "[WARN] DB integrity:", escalate_after_min: 360, reset_after_hours: 24, pair: db_integrity}   # a write-path regression the manager fixes; sent once if still firing 6 h later
   # The trader watchdog's restart receipt: its [ACTION] line says the autoheal handled it; if it did not, "Autoheal restart FAILED / returned rc" (Manual

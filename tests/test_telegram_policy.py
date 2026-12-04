@@ -647,3 +647,9 @@ def test_unfilled_expiry_is_not_an_execution_failure_ping():
     ex = "⚠️ Order execution failed\nAccount: bybit_2\nSymbol: QQQ | Side: buy\nReason: {r}"
     assert _lo("execution_alert", ex.format(r="desk proposal DMB-1/T3#real_money: expired_unfilled")) == "ledger_only:unfilled_expiry_not_failure"
     assert _lo("execution_alert", ex.format(r="insufficient margin")) is None
+
+
+def test_vm_write_receipt_is_log_only_but_the_needs_ok_ask_and_failures_still_ping():
+    assert _lo("system_action", "✅🛠 VM action taken: exec: x\njob OPS-1") == "ledger_only:vm_write_receipt"
+    assert _lo("unclassified", "🙋🛠 Ops action needs your OK (Tier 2): exec: x") is None
+    assert _lo("system_action", "🔴 ops job OPS-1 FAILED: exec") is None

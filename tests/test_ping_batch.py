@@ -191,19 +191,3 @@ def test_the_channel_delivery_labels_the_ledger_row_with_the_pings_own_kind(monk
     monkeypatch.setattr(tc, "channel_route", lambda ch: type("R", (), {"deliverable": True, "isolated": True, "token": "t", "chat_id": "c"})())
     ok = asyncio.run(cn._deliver_via_channel({"channel": "trades", "kind": "trade-update", "priority": "normal"}, "x", "HTML", "n"))
     assert ok is True and seen["kind"] == "trade-update" and seen["channel"] == "trades" and seen["priority"] == "normal"
-
-
-def test_live_opens_and_closes_batch_inside_a_two_minute_window_and_a_lone_one_waits_it_out():
-    """TELEGRAM-OPERATOR-PINGS-FIX: 08:02:51 / 08:03:13 / 08:03:51 opens are one digest; the 30 s default window would have sent three."""
-    assert pb.window_for("trade_opened") == 120.0 and pb.window_for("trade-update") == pb.WINDOW_S
-    inside = pb.plan([E("a", "trade_opened", age=100, digest="SOLUSDT LONG [live] 1.6 @ 66.97"), E("b", "trade_opened", age=78, digest="XRPUSDT LONG [live] 129.6 @ 0.83"),
-                      E("c", "trade_opened", age=40, digest="ADAUSDT LONG [live] 814 @ 0.14")], T0)
-    assert inside["hold"] == ["a", "b", "c"] and inside["batches"] == []                  # the oldest has not reached 120 s
-    due = pb.plan([E("a", "trade_opened", age=125, digest="SOLUSDT LONG"), E("b", "trade_opened", age=100, digest="XRPUSDT LONG"),
-                   E("c", "trade_opened", age=60, digest="ADAUSDT LONG")], T0)
-    d = due["batches"][0]["payload"]
-    assert [b["names"] for b in due["batches"]] == [["a", "b", "c"]] and d["kind"] == "trade_opened" and "TRADES OPENED — 3" in d["body"]
-    solo = pb.plan([E("z", "trade_closed", age=121, digest="BTCUSDT LONG")], T0)
-    assert solo["send_now"] == ["z"] and solo["batches"] == []                            # a lone close goes out unchanged
-    assert pb.plan([E("u", "trade-update", age=31), E("v", "trade-update", age=31)], T0)["batches"]   # the update window is unchanged (30 s)
-    assert pb.plan([E("h", "trade_opened", age=500, priority="high", digest="X")], T0)["send_now"] == ["h"]   # never held
