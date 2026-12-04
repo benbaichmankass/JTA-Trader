@@ -1,4 +1,4 @@
-# am:DESKTOP inbox
+[Resource from 2a2ac591-c43c-4ff0-beab-a38169b68285 at repo://benbaichmankass/jta-trader/sha/e6c675a7b848402f1346089e000bddf39ac2255b/contents/inbox.md] # am:DESKTOP inbox
 
 Written only by the current manager. The broker reads it and never pushes here.
 Each task has an id; do any id not in your local done list, then report it to the manager by id.
@@ -691,3 +691,8 @@ L12 retry across VM restarts: from "$R\nt8-bridge.log" every line from today con
 L13 bundle: one block with live_state, the L2 keys, the L7 marker, the three attention files' existence (nt8-needs-human.txt, nt8-confirm-other.txt, nt8-bridge-flag.txt) and the last 5 lines of the results log.
 Report to session_01AFoLuMBDqaLeRbWKKhGfWB.
 Next id T102.
+
+
+## T102 (2026-12-04 12:10Z, Manager Session 2026-12-04c): manager rotation, report to the new session
+The manager rotated. Manager Session 2026-12-04b (session_01AFoLuMBDqaLeRbWKKhGfWB) is stood down; the manager is now Manager Session 2026-12-04c, session_01AFoLuHsiYkuP4dNYZXDraM. Send every report from now on, including any still owed for T100/T101, to session_01AFoLuHsiYkuP4dNYZXDraM. No other action; touches no account. Acknowledge with one line naming T102.
+Next id T103.
