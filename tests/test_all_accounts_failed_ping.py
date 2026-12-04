@@ -81,25 +81,31 @@ class TestEnqueueAllAccountsFailed:
         assert "bybit_2: RuntimeError: Bybit ErrCode 170131" in body
         assert "bybit_3: zero_balance" in body
 
-    def test_a_pure_affordability_refusal_round_is_downgraded_not_paged(self, pings_dir, monkeypatch):
+    def test_a_pure_affordability_refusal_round_is_recorded_not_pushed(self, pings_dir, monkeypatch):
         """2026-11-16: 19 of 25 'ALL accounts failed' pages were alpaca_live refusing with sized_qty=0 at ~$195 balance
-        / $54 available (cash tied up). Downgraded to a low-priority info line; the ring row still lands with route."""
-        rows = []
+        / $54 available. 2026-12-04 (operator, verbatim: "this one has been coming in once a minute and I really don't
+        need to see it at all"): no ping file at all; the ring row lands with route and the alerts ledger holds it."""
+        rows, ledger = [], []
         monkeypatch.setattr(
             "src.runtime.execution_diagnostics._append_operator_alert",
             lambda kind, priority, body, extra=None: rows.append((kind, priority, extra)),
         )
+        monkeypatch.setattr(
+            "src.runtime.alerts_ledger.append",
+            lambda kind, channel, body, **kw: ledger.append((kind, channel, kw.get("delivered"), kw.get("extra"))) or True,
+        )
         refused = ("risk_refused: sized_qty=0 with balance=194.60 available_usd=54.45 total_account_usd=n/a "
                    "direction=long market_type=spot")
-        enqueue_all_accounts_failed_dispatch(
+        path = enqueue_all_accounts_failed_dispatch(
             strategy="ml_entry_eq_struct", symbol="SVXY", side="buy",
             results=[{"name": "alpaca_live", "trade_id": None, "error": refused},
                      {"name": "alpaca_portfolio", "trade_id": None, "error": refused}],
         )
-        (evt,) = _read_payloads(pings_dir)
-        assert evt["priority"] == "low"
-        assert "🚨" not in evt["body"] and "affordability" in evt["body"]
-        assert rows == [("all_accounts_failed", "low", {"route": "affordability_downgrade"})]
+        assert path is None
+        assert _read_payloads(pings_dir) == []                      # nothing queued for Telegram
+        assert rows == [("all_accounts_failed", "low", {"route": "affordability_record_only"})]
+        assert ledger == [("all_accounts_failed", "system", "suppressed_by_policy",
+                           {"reason": "affordability_record_only"})]
 
     def test_a_real_failure_next_to_an_affordability_refusal_still_pages(self, pings_dir):
         refused = "risk_refused: sized_qty=0 with balance=194.60 available_usd=54.45 direction=long"

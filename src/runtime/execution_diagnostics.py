@@ -1086,10 +1086,23 @@ def enqueue_all_accounts_failed_dispatch(
             f"Accounts attempted: {attempted} | Trades placed: {placed}\n"
             "Failures:\n" + "\n".join(lines) + held_note
         )[:1024]
-        _append_operator_alert(
-            "all_accounts_failed", priority, body,
-            extra={"route": "affordability_downgrade"} if affordability_only else None,
-        )
+        if affordability_only:
+            # RECORDED, NOT PUSHED (operator 2026-12-04 ~04:35Z, verbatim: "this one has been coming in once a minute and I
+            # really don't need to see it at all"). The ping file below is read by the drainer's own-bot path, which has
+            # no policy and no ledger row, so this class could not be silenced from config. It is kept in the operator-alert
+            # ring (page rate stays measurable) and in the alerts ledger as suppressed_by_policy, and never queued.
+            _append_operator_alert("all_accounts_failed", priority, body,
+                                   extra={"route": "affordability_record_only"})
+            try:
+                from src.runtime import alerts_ledger
+
+                alerts_ledger.append("all_accounts_failed", "system", body, priority=priority,
+                                     delivered="suppressed_by_policy",
+                                     extra={"reason": "affordability_record_only"})
+            except Exception as exc:  # noqa: BLE001  # allow-silent: the ring row above already holds the record
+                logger.warning("execution_diagnostics: affordability ledger row not written: %s", exc)
+            return None
+        _append_operator_alert("all_accounts_failed", priority, body)
         payload = {"priority": priority, "body": body}
         PENDING_PINGS_DIR.mkdir(parents=True, exist_ok=True)
         name = f"{int(uuid.uuid4().int % 10**12):012d}-allfail.json"
