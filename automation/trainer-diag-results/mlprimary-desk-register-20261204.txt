@@ -1,0 +1,41 @@
+=== trainer-diag-relay result ===
+request: mlprimary-desk-register-20261204
+state: ran
+remote_exit: 0
+run: https://github.com/benbaichmankass/JTA-Trader/actions/runs/47321752645
+=================================
+== start
+Fri Dec  4 11:09:28 UTC 2026
+== head
+2ce1749a60 chore(research-queue): liveness receipt for run 47313376631 (#31556)
+== manifest version on trainer
+7:manifest_version: v1
+19:  version: v002
+-rw-r--r-- 1 ubuntu ubuntu 54719 Dec  4 11:02 comms/desk/consumed.jsonl
+   567 comms/desk/outcomes.jsonl
+   306 comms/desk/consumed.jsonl
+   873 total
+== build claude_judgments v002 (same args as the nightly build, db=data/trade_journal.db)
+{"status": "claude_judgments_population", "n_source_rows": 2655, "sources": {"ltr_review": 930, "desk": 311, "blind_grade": 707, "revealed_grade": 707}, "n_emitted_joined": 1788, "emitted_by_kind": {"ltr_review": 813, "desk_entry_generation": 280, "blind_grade": 695}, "n_excluded": 867, "excluded_by_reason": {"t1_outcome_visible": 703, "label_implausible_r": 65, "no_trade_id": 59, "outcome_pending": 9, "outcome_not_computable": 27, "never_train:mechanics_probe": 3, "never_train:auto_skip": 1}, "partition_ok": true, "journal": "read", "desk_not_computable_reasons": {"baseline: alternative SLV s
+wrote dataset under datasets-out/claude_judgments/all/all/v002
+== train desk-ltr-outcome-baseline-v0
+{"status": "heavy_lock_acquired", "label": "ml:train"}
+{
+  "experiment_dir": "ml/experiments-runs/desk-ltr-outcome-baseline-v0/20261204T110956Z",
+  "metrics": {
+    "cost_gate_applicable": 0.0,
+    "cost_gate_enforced": 1.0,
+    "cost_gate_passed": 0.0,
+    "cost_net_n_trials": 1.0,
+    "mae": 1.4709265530199542,
+    "mse": 4.689031891744844,
+    "n_eval": 358.0
+  },
+  "model_id": "desk-ltr-outcome-baseline-v0",
+  "registered": true
+}
+== registry
+desk-ltr-outcome-baseline-v0 2026-12-04T11:09:56 candidate {'cost_gate_applicable': 0.0, 'cost_gate_enforced': 1.0, 'cost_gate_passed': 0.0, 'cost_net_n_trials': 1.0, 'mae': 1.4709265530199542, 'mse': 4.689031891744844, 'n_eval': 358.0}
+== end
+Fri Dec  4 11:09:57 UTC 2026
+
