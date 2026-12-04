@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
+import time
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
@@ -224,19 +226,57 @@ def closed_rows(fills: List[Dict[str, Any]], since_iso: Optional[str] = None) ->
     return rows
 
 
-def open_rows() -> List[Dict[str, Any]]:
-    """Open prop trades in the position shape, from the one overview builder (so uPnL sources match the Prop tab)."""
-    from src.prop.prop_overview import build_overview
+#: Open prop trades are cached briefly: the SPA polls /positions every few seconds and the journal + snapshot reads below are
+#: per-account. (MEASURED 2026-12-04: the first version reused ``build_overview``, which takes 15-30 s on the live API, so the
+#: positions route's 6 s budget always expired and every call said ``unreadable``.)
+OPEN_CACHE_S = 15.0
+_OPEN_CACHE: Dict[str, Any] = {"at": 0.0, "rows": None}
+_OPEN_LOCK = threading.Lock()
 
-    ov = build_overview("7d")
-    brackets: Dict[Any, Dict[str, Any]] = {}
-    try:
-        for f in read_prop_fills(limit_per_account=200):
-            if f.get("trade_state") == "open" and f.get("bracket"):
-                brackets[f.get("id")] = f["bracket"]
-    except Exception:  # noqa: BLE001  # allow-silent: the overview's own sl/tp still render; bracketReadState says what is known
-        logger.warning("prop_wire: bracket join for open trades failed", exc_info=True)
-    return [open_wire_row(r, brackets.get(r.get("id"))) for r in (ov.get("open_trades") or [])]
+
+def _build_open_rows() -> List[Dict[str, Any]]:
+    """Open prop trades, built LEAN: the fills journal + each account's latest status snapshot only (no rule-distance, no equity
+    roll-up, no closed-trade statistics). The uPnL source order is the Prop tab's own (``prop_overview._trade_unrealized``)."""
+    from src.config.accounts_loader import load_accounts_dict
+    from src.prop import prop_journal
+    from src.prop import prop_overview as po
+    from src.prop.prop_reconcile import _status_freshness
+
+    fills: List[Dict[str, Any]] = []
+    acct_rows: List[Dict[str, Any]] = []
+    for aid in po.prop_account_ids(load_accounts_dict()):
+        snap = prop_journal.latest_account_status(aid) or {}
+        _age, fresh = _status_freshness(snap)
+        ur = snap.get("unrealized")
+        acct_rows.append({"account_id": aid, "_unrealized_raw": float(ur) if isinstance(ur, (int, float)) and not isinstance(ur, bool) else None,
+                          "status_freshness": fresh, "_venue_positions": po._venue_positions(snap, fresh),
+                          "reported_at": snap.get("reported_at")})
+        fills.extend(prop_journal.list_fills(account_id=aid, limit=200))
+    po.annotate_trade_state(fills)
+    po.attach_trade_brackets(fills, opener_lookup=lambda a, t, e: prop_journal.get_opening_fill(a, t, e))
+    open_fills, _closed = po.split_fills(fills)
+    brackets = {f.get("id"): f["bracket"] for f in fills if f.get("trade_state") == "open" and f.get("bracket")}
+    out: List[Dict[str, Any]] = []
+    for f in open_fills:
+        u = po._trade_unrealized(f, acct_rows, open_fills)
+        row = {"id": f.get("id"), "account_id": f.get("account_id"), "symbol": f.get("symbol"), "side": f.get("direction"),
+               "qty": f.get("qty"), "entry_price": f.get("entry_price"), "sl": f.get("sl"), "tp": f.get("tp"),
+               "ticket_id": f.get("ticket_id"), "opened_at": f.get("opened_at") or f.get("reported_at"), "status": f.get("status"), **u}
+        out.append(open_wire_row(row, brackets.get(f.get("id"))))
+    return out
+
+
+def open_rows(*, now: Optional[float] = None) -> List[Dict[str, Any]]:
+    """Open prop trades in the position shape (cached ``OPEN_CACHE_S``). Raises on a read fault: the route turns that into
+    ``unreadable``, never into an empty list that reads as "no prop trades"."""
+    t = time.monotonic() if now is None else now
+    with _OPEN_LOCK:
+        if _OPEN_CACHE["rows"] is not None and t - float(_OPEN_CACHE["at"]) < OPEN_CACHE_S:
+            return list(_OPEN_CACHE["rows"])
+    rows = _build_open_rows()
+    with _OPEN_LOCK:
+        _OPEN_CACHE.update(at=time.monotonic() if now is None else now, rows=rows)
+    return list(rows)
 
 
 def merge_into_closed_page(rows: List[Dict[str, Any]], total: int, *, limit: int, offset: int, since: Optional[str], wanted: bool):
