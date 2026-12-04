@@ -881,6 +881,7 @@ def _r_block(rec: dict[str, Any] | None) -> dict[str, Any] | None:
 async def get_positions(
     include_paper: bool = Query(False),
     include_demo: bool = Query(False),
+    include_prop: bool = Query(False),
     response: Response = None,  # type: ignore[assignment]  # FastAPI injects it; direct callers (market_ws) pass nothing
 ) -> list[dict[str, Any]]:
     """Open positions (real-money by default). Each row carries
@@ -902,8 +903,27 @@ async def get_positions(
         bool(effective_include), lambda: _build_positions(bool(effective_include)))
     if response is not None:
         response.headers.update(snapshot_headers(age_s, state))
+    # UI backend item 1 (2026-12-04): ``include_prop=true`` appends the open PROP trades (prop journal) in this shape, with
+    # SL/TP, R and the uPnL source. ``is True``: a direct caller (market_ws) passes nothing and would get the Query default
+    # object, which is truthy. Outside the SWR snapshot (its key is the paper flag) and bounded, so it can never hold the build.
+    prop_state = "not_requested"
+    if include_prop is True:
+        try:
+            from src.prop import prop_wire
+
+            prop_rows = await asyncio.wait_for(asyncio.to_thread(prop_wire.open_rows), timeout=PROP_OPEN_BUDGET_S)
+            rows = list(rows) + prop_rows
+            prop_state = "read"
+        except Exception:  # noqa: BLE001  # allow-silent: NOT silent — the header says unreadable; the main rows still serve
+            logger.warning("positions: prop open trades unreadable", exc_info=True)
+            prop_state = "unreadable"
+    if response is not None:
+        response.headers["X-Prop-State"] = prop_state
     return rows
 
+
+#: Hard bound on the prop open-trades read behind ``include_prop`` (a thread: a stuck read is abandoned, not awaited).
+PROP_OPEN_BUDGET_S = 6.0
 
 _POSITIONS_SWR = SWRCache(name="positions", fresh_s=1.0, stale_s=120.0)
 
