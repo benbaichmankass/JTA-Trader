@@ -1,0 +1,110 @@
+=== trainer-diag-relay result ===
+request: mlprimary-liveness-20261204
+state: ran
+remote_exit: 1
+run: https://github.com/benbaichmankass/JTA-Trader/actions/runs/47287087677
+=================================
+== now
+Fri Dec  4 07:25:01 UTC 2026
+== cycle service
+inactive
+active
+Fri 2026-12-04 07:26:01 UTC 1min 0s left   Fri 2026-12-04 07:11:01 UTC 14min ago    ict-trainer-git-sync.timer                       ict-trainer-git-sync.service
+Fri 2026-12-04 07:26:47 UTC 1min 45s left  Fri 2026-12-04 07:24:47 UTC 14s ago      ict-trainer-publish.timer                        ict-trainer-publish.service
+Fri 2026-12-04 07:30:30 UTC 5min left      Fri 2026-12-04 07:15:30 UTC 9min ago     ict-trainer-forecast.timer                       ict-trainer-forecast.service
+Fri 2026-12-04 08:00:00 UTC 34min left     Thu 2026-12-03 08:00:01 UTC 23h ago      ict-trainer-catchup.timer                        ict-trainer-catchup.service
+Fri 2026-12-04 09:20:00 UTC 1h 54min left  Fri 2026-12-04 03:20:01 UTC 4h 5min ago  ict-trainer-lifecycle.timer                      ict-trainer-lifecycle.service
+== last cycle log lines
+publish.jsonl
+db_pulls.jsonl
+heavy_lock_holder.json
+lifecycle_results.jsonl
+lifecycle_state.json
+calibration.jsonl
+cycle_progress_2026-12-04.json
+dataset_audit.jsonl
+== registry
+[
+  {
+    "code_revision": "af9a5ecee6bc8e7cbc9edb2507fb883099286200",
+    "created_at": "2026-07-02T06:10:58.897539+00:00",
+    "history": [
+      {
+        "at": "2026-07-02T06:10:58.897539+00:00",
+        "by": "experiments-runner",
+        "from_status": null,
+        "reason": "initial registration",
+        "to_status": "candidate"
+      }
+    ],
+    "manifest": {
+      "dataset": {
+        "family": "market_features",
+        "symbol_scope": "BTCUSDT",
+        "timeframe": "15m",
+        "version": "v903"
+      },
+      "description": "M19 T0.1 confirm CONTROL: BTCUSDT 15m regime head base-only under PURGED walk-forward CV (dataset v003).",
+      "evaluator": "ml.evaluators.multiclass_classification.MulticlassClassificationEvaluator",
+      "evaluator_config": {
+        "embargo_fraction": 0.01,
+        "label_horizon": 5,
+        "min_train_fraction": 0.5,
+        "n_folds": 5,
+        "split_strategy": "purged_walk_forward",
+        "target_column": "regime_label",
+        "time_column": "ts"
+      },
+      "manifest_version": "v1",
+      "model_family": "classification_lightgbm",
+      "model_id": "btc-c1-base-v903",
+      "notes": "M19 T0.1 confirm CONTROL: BTCUSDT 15m regime head base-only under PURGED walk-forward CV (dataset v003).\nM19 T0.1 follow-up. Candidate/offline \u2014 never order-influencing. Leakage gate forbids forward_log_return / forward_log_return_vol / regime_label.\n",
+      "target_deployment_stage": "candidate",
+      "trainer": "ml.trainers.lightgbm_multiclass.LightGBMMulticlassTrainer",
+      "trainer_config": {
+        "categorical_columns": [
+          "vol_bucket",
+          "hour_of_day",
+          "dayofweek"
+        ],
+        "class_weight": {
+          "range": 1.0,
+          "volatile": 28.0
+        },
+        "feature_columns": [
+          "vol_bucket",
+          "rolling_log_return_vol",
+          "log_return",
+          "log_return_lag_1",
+          "log_return_lag_2",
+          "hour_of_day",
+          "dayofweek"
+        ],
+        "freeze_regime_spec": true,
+        "lgbm_params": {
+          "bagging_fraction": 0.9,
+          "bagging_freq": 5,
+          "feature_fraction": 0.9,
+          "learning_rate": 0.05,
+          "min_data_in_leaf": 50,
+          "num_leaves": 31
+        },
+        "n_iter": 200,
+        "sample_weight": {
+          "half_life_days": 60,
+          "time_column": "ts"
+        },
+== registry mtimes
+total 44
+drwxrwxr-x 2 ubuntu ubuntu  4096 2026-11-12 19:14 __pycache__
+-rw-r--r-- 1 ubuntu ubuntu 25639 2026-11-12 18:36 model_registry.py
+-rw-rw-r-- 1 ubuntu ubuntu  7834 2026-05-14 19:33 reconcile.py
+-rw-rw-r-- 1 ubuntu ubuntu   319 2026-05-11 15:52 __init__.py
+== desk dataset family built?
+total 4444804
+drwxr-xr-x 1021 ubuntu ubuntu      20480 Dec  4 07:23 etf_history
+-rw-r--r--    1 ubuntu ubuntu  207449153 Dec  4 04:51 signal_audit.jsonl
+-rw-r--r--    1 ubuntu ubuntu 3878739968 Dec  4 04:29 trade_journal.db
+-rw-r--r--    1 ubuntu ubuntu     908756 Dec  4 03:27 USO_1h.csv
+0
+
