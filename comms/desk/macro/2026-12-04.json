@@ -1,0 +1,909 @@
+{
+ "schema": "desk_macro_brief/1",
+ "brief_id": "DMB-20261204T1333Z",
+ "judged_at": "2026-12-04T13:33:58Z",
+ "info_cutoff_at": "2026-12-04T13:33:30Z",
+ "model": "opus-tier",
+ "skill_sha": "trading-desk-7b",
+ "supersedes": "DMB-20261203T1927Z",
+ "packet_path": "comms/desk/macro/packets/20261204T1314Z.json",
+ "packet_sha": "8a777b25126e75c8d6ece1be0ef5c53f542560ce426d99be418b24ed9d5ff509",
+ "fetch_paths": [],
+ "analysis_paths": [
+  "comms/desk/macro/packets/analysis-20261204T131529Z.json",
+  "comms/desk/macro/packets/analysis-20261204T131730Z.json"
+ ],
+ "sources": [
+  {
+   "source_id": "S1",
+   "kind": "packet",
+   "ref": "comms/desk/macro/packets/20261204T1314Z.json",
+   "retrieved_at": "2026-12-04T13:14:14Z",
+   "content_sha256": "8a777b25126e75c8d6ece1be0ef5c53f542560ce426d99be418b24ed9d5ff509",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S2",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261204T131529Z.json",
+   "retrieved_at": "2026-12-04T13:15:29Z",
+   "content_sha256": "9fd28ae4b11828dc20174893733a52272e99fc0c46636010528c7f2f4cc042f1",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S3",
+   "kind": "web",
+   "ref": "https://www.cnbc.com/2026/12/03/jobs-report-november-2026-expectation.html",
+   "query": "November 2026 jobs report consensus",
+   "retrieved_at": "2026-12-04T13:13:00Z",
+   "summary": "NFP consensus +86k (Dow Jones), FactSet 90k, unemployment 4.1%, AHE +0.3% m/m / 3.0% y/y; ADP Nov +76k.",
+   "content_sha256": "0bee3225d9b5e1f0c42251443f825ab32a5af9bd8aded081ccd8eaaa2c345659",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S4",
+   "kind": "web",
+   "ref": "https://247wallst.com/investing/2026/11/07/odds-of-a-december-rate-hike-jump-to-77-after-a-blowout-jobs-report/",
+   "query": "Fed December 2026 hike odds FedWatch",
+   "retrieved_at": "2026-12-04T13:15:00Z",
+   "summary": "CME FedWatch Dec-9 25bp HIKE odds 76.8% on 2026-11-06 (latest found; no fresher read). Fed hiked Sep 16, held Oct 28 (2 dissents for a hike).",
+   "content_sha256": "e9ae122a826f749482a5ad5f463e0bd8883d6373c6b655d2edf351d92664e3ce",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S5",
+   "kind": "web",
+   "ref": "https://continuumeconomics.com/a/709c624a/preview-due-december-10-us-november-cpi-gasoline-to-slip-but-core-rate-to-remain-firm",
+   "query": "November 2026 CPI forecast consensus",
+   "retrieved_at": "2026-12-04T13:16:00Z",
+   "summary": "Continuum: Nov CPI headline unchanged (gasoline down), core +0.3% (0.28 unrounded); y/y 3.9% / core 3.0%. Single forecaster, not a consensus.",
+   "content_sha256": "dc7b78507c83c5eb0e4a072dc8d28a8132b514bda07f63328d1aee2f947e562e",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S6",
+   "kind": "api",
+   "ref": "https://www.okx.com/api/v5/market/ticker (BTC/XAU/XAG-USDT-SWAP) + /api/bot diag exchange_positions",
+   "retrieved_at": "2026-12-04T13:10:58Z",
+   "summary": "BTC ~51.9-52.1k; XAU 3642.6, XAG 43.68 (24h -2.5% / -6%); GLD 332.97 / SLV 39.31 marks; gold position closed 13:12Z.",
+   "content_sha256": "608e8c740d8da309e52e0f986475d58ad8214fc7393e8dc2e74a4a6dd1453dac",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S7",
+   "kind": "web",
+   "ref": "https://www.bls.gov/news.release/empsit.nr0.htm",
+   "query": "November 2026 jobs report results",
+   "retrieved_at": "2026-12-04T13:33:30Z",
+   "summary": "BLS Nov 2026: nonfarm payrolls -6k (consensus 86-90k); Sep revised +60k->+3k, Oct +165k->+144k (-78k combined); unemployment 4.0% (cons 4.1%); AHE +0.2% m/m (cons 0.3%), 3.0% y/y. A large downside miss: dovish for a Fed priced to hike Dec 9.",
+   "content_sha256": "100694b317486fbffb9a0155673d50266ad278bc560528c5af29a87ff6104f1d",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S8",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261204T131730Z.json",
+   "retrieved_at": "2026-12-04T13:17:30Z",
+   "content_sha256": "aa9bbe842c75ba24fee662398003c8cb4ca01ac866d5d7fa9f65da1a95a432da",
+   "influence": "supporting"
+  }
+ ],
+ "regime": {
+  "call": "risk_off",
+  "axes": {
+   "growth": -1,
+   "inflation": 1,
+   "liquidity": -1,
+   "vol": 1
+  },
+  "confidence": 0.45,
+  "basis": "S1/S6: BTC -10.3% d/d to ~52k (20d -22.6%), silver -6% and gold -2.5% in 24h; S4: Fed priced to hike Dec 9; S7 NFP."
+ },
+ "tilts": [
+  {
+   "asset": "MGC",
+   "tilt": 1,
+   "horizon_days": 5,
+   "confidence": 0.2,
+   "source_ids": [
+    "S4",
+    "S7"
+   ],
+   "basis": "payroll miss lowers hike odds; no measured edge"
+  }
+ ],
+ "calendar": [
+  {
+   "event_key": "US_NFP_2026-12-04",
+   "at": "2026-12-04T13:30:00Z",
+   "class": "scheduled.macro.nfp",
+   "source_ids": [
+    "S1",
+    "S3",
+    "S7"
+   ]
+  },
+  {
+   "event_key": "US_FOMC_2026-12-09",
+   "at": "2026-12-09T19:00:00Z",
+   "class": "scheduled.macro.rate_decision",
+   "source_ids": [
+    "S1",
+    "S4"
+   ]
+  },
+  {
+   "event_key": "US_CPI_2026-12-10",
+   "at": "2026-12-10T13:30:00Z",
+   "class": "scheduled.macro.cpi",
+   "source_ids": [
+    "S1",
+    "S5"
+   ]
+  }
+ ],
+ "events": [],
+ "forecasts": [
+  {
+   "forecast_id": "F-core_cpi_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-core-cpi-mom-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "CPILFESL",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.296256,
+    "unit": "% m/m"
+   },
+   "own_point": 0.273985,
+   "interval": {
+    "lo": 0.149771,
+    "hi": 0.398199,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CPILFESL (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261204T131529Z"
+   },
+   "consensus": 0.2,
+   "own_minus_consensus": 0.073985,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": 0.763355,
+   "consensus_note": "packet calendar consensus (S1); in-run cross-check S5 (Continuum: headline 0.0, core 0.3/0.28 unrounded, a single forecaster); Bigdata.com credits exhausted, consensus chain fell through to the packet calendar + open web"
+  },
+  {
+   "forecast_id": "F-cpi_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-cpi-mom-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "CPIAUCSL",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.350285,
+    "unit": "% m/m"
+   },
+   "own_point": 0.300926,
+   "interval": {
+    "lo": 0.036715,
+    "hi": 0.565137,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CPIAUCSL (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261204T131529Z"
+   },
+   "consensus": 0.0,
+   "own_minus_consensus": 0.300926,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": 1.459692,
+   "consensus_note": "packet calendar consensus (S1); in-run cross-check S5 (Continuum: headline 0.0, core 0.3/0.28 unrounded, a single forecaster); Bigdata.com credits exhausted, consensus chain fell through to the packet calendar + open web"
+  }
+ ],
+ "informs": [
+  {
+   "leg": "claude_desk_macro",
+   "action": "note",
+   "until": "2026-12-11T00:00:00Z",
+   "note": "Held: BTCUSDT long (bybit_2/bybit_portfolio/velotrade_1) and XLU long (alpaca_live/alpaca_portfolio): management only, no new entry (one position per symbol). SLV/GLD closed 13:12Z on the GLD stop print.",
+   "source_ids": [
+    "S6"
+   ]
+  }
+ ],
+ "no_trade_reason": null,
+ "notes": {
+  "micro_futures_decisions": {
+   "MES": "long: proposed-not-released (expected_r_net -0.05; geometry prior could_not_look; no non-prior edge)",
+   "MNQ": "long: proposed-not-released (expected_r_net -0.05; geometry prior could_not_look; no non-prior edge)",
+   "MYM": "long: proposed-not-released (expected_r_net -0.05; geometry prior could_not_look; no non-prior edge)",
+   "M2K": "long: proposed-not-released (expected_r_net -0.05; geometry prior could_not_look; no non-prior edge)",
+   "MGC": "long: proposed-not-released (expected_r_net -0.05; geometry prior could_not_look; no non-prior edge)",
+   "MHG": "short: proposed-not-released (expected_r_net -0.05; geometry prior could_not_look; no non-prior edge)"
+  },
+  "held_positions_management": {
+   "BTCUSDT": "Long from 50,409 (bybit_2), SL 47,700 / TP 55,200 on bybit_2+bybit_portfolio. velotrade_1 prop leg: operator 12:17Z override = tight profit-banking stop with a manual ratchet (floor 50,950 written; venue step pending the #31590 deploy). Ratchet behind the 1h swing low after NFP; never loosen.",
+   "XLU": "Long 44.65, SL 43.8 / TP 45.9. tighten_if daily close > 45.29 (stop to entry). A strong NFP/hawkish rates hurt utilities: watch a daily close < 44.2.",
+   "SLV_GLD": "Closed 13:12Z (GLD mark 332.97 < 333.5 stop, OKX-confirmed), together, per the plan; no re-entry today."
+  },
+  "nt8_live_capacity": "nt8_live day_start_equity reads $190.61 on /api/bot/config (13:09Z): a 1-lot micro may fail margin at the venue if ever released.",
+  "consensus_chain": "Bigdata.com: credits exhausted (failed). Free/open web: NFP (S3 CNBC), Fed odds (S4, stale 2026-11-06), CPI (S5 Continuum, single forecaster). Calendar consensus from the packet (S1).",
+  "data_gaps": "cot part stale (7/7 rows); prices partial 195/196; no fresh FedWatch read; no Dec-4 dated BTC flow/liquidation or metals-driver article found; CPI event study verdict no_edge_at_tested_horizons.",
+  "record": "desk_macro_outcomes --summary: n_replayed 11, hit 0.545, mean net +0.564R, Brier(judge_prior) 0.327; gap_trades n 0.",
+  "nfp_print": "BLS Nov 2026: nonfarm payrolls -6k (consensus 86-90k); Sep revised +60k->+3k, Oct +165k->+144k (-78k combined); unemployment 4.0% (cons 4.1%); AHE +0.2% m/m (cons 0.3%), 3.0% y/y. A large downside miss: dovish for a Fed priced to hike Dec 9.",
+  "resolved_forecast_nfp": "Yesterday's F-nfp (own 138.7k, interval -11.7..289.1, vs consensus 90k) resolved at -6k: below both the own point and consensus, just outside the 80% interval. AHE nowcast 0.25 vs consensus 0.3 vs actual 0.2: own closer.",
+  "candidate_prior_gap": "desk_macro_analysis --candidates returned could_not_look for all 12 micro-future candidates: 0 daily bars from the fetch path for MES MNQ MYM M2K MGC MHG (the packet panel has 119 bars each, so the candidate fetch path, not the data, is the gap)."
+ },
+ "training": {
+  "train_eligible": true,
+  "gate_eligible": false,
+  "label_clean_from": "2026-06-30"
+ },
+ "trades": [
+  {
+   "proposal": {
+    "symbol": "MES",
+    "venue_class": "futures_nt8",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 7415.5,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 7187.4803,
+     "basis": "1.5 x daily ATR14 below entry"
+    },
+    "tp": {
+     "level": 7719.5263,
+     "basis": "2.0 x daily ATR14 above entry",
+     "p_hit": 0.35
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MES long 1.5/2.0 ATR, 5 days. Macro lean after NFP -6k vs 86-90k consensus with -78k revisions and AHE 0.2% (S7): a Fed priced to hike Dec 9 (S4, Polymarket ~94%) is now less likely to, which favours index relief and gold, and weak hiring is a growth negative for copper; own core-CPI nowcast still above consensus (gap_z +0.76, S2) is the counter-risk. Own-history geometry could not be priced (candidate prior could_not_look: 0 daily futures bars in the fetch, S8), so p_hit 0.35 is a judgement default. The geometry prior is NOT EV evidence (operator 12-04) and the packet's CPI event study shows no edge at tested horizons, so expected R net of cost is set to -0.05 (cost, no measured edge): PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.35,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close below 7301.4901 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S4",
+    "S7",
+    "S8"
+   ],
+   "management": {
+    "design": "Limit long at the prior daily close, stop 1.5 ATR, TP 2 ATR; a swing into FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Repricing of the Dec 9 hike after the payroll miss; CPI on Dec 10 resolves it.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 7187.4803",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 7187.4803
+      }
+     },
+     {
+      "signal": "daily extreme through TP 7719.5263",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 7719.5263
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 7567.5132: stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 7567.5132
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "Fed still hikes Dec 9 with a hawkish dot plot despite the payroll miss",
+      "source_ids": [
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A hawkish Dec 9 FOMC (hike plus higher dots) or a hot core CPI (>= 0.4) on Dec 10."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 7301.4901 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 7301.4901
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "MNQ",
+    "venue_class": "futures_nt8",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 27656.5,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 26317.6257,
+     "basis": "1.5 x daily ATR14 below entry"
+    },
+    "tp": {
+     "level": 29441.6657,
+     "basis": "2.0 x daily ATR14 above entry",
+     "p_hit": 0.35
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MNQ long 1.5/2.0 ATR, 5 days. Macro lean after NFP -6k vs 86-90k consensus with -78k revisions and AHE 0.2% (S7): a Fed priced to hike Dec 9 (S4, Polymarket ~94%) is now less likely to, which favours index relief and gold, and weak hiring is a growth negative for copper; own core-CPI nowcast still above consensus (gap_z +0.76, S2) is the counter-risk. Own-history geometry could not be priced (candidate prior could_not_look: 0 daily futures bars in the fetch, S8), so p_hit 0.35 is a judgement default. The geometry prior is NOT EV evidence (operator 12-04) and the packet's CPI event study shows no edge at tested horizons, so expected R net of cost is set to -0.05 (cost, no measured edge): PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.35,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close below 26987.0629 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S4",
+    "S7",
+    "S8"
+   ],
+   "management": {
+    "design": "Limit long at the prior daily close, stop 1.5 ATR, TP 2 ATR; a swing into FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Repricing of the Dec 9 hike after the payroll miss; CPI on Dec 10 resolves it.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 26317.6257",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 26317.6257
+      }
+     },
+     {
+      "signal": "daily extreme through TP 29441.6657",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 29441.6657
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 28549.0829: stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 28549.0829
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "Fed still hikes Dec 9 with a hawkish dot plot despite the payroll miss",
+      "source_ids": [
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A hawkish Dec 9 FOMC (hike plus higher dots) or a hot core CPI (>= 0.4) on Dec 10."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 26987.0629 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 26987.0629
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "MYM",
+    "venue_class": "futures_nt8",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 51238.0,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 49906.51,
+     "basis": "1.5 x daily ATR14 below entry"
+    },
+    "tp": {
+     "level": 53013.32,
+     "basis": "2.0 x daily ATR14 above entry",
+     "p_hit": 0.35
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MYM long 1.5/2.0 ATR, 5 days. Macro lean after NFP -6k vs 86-90k consensus with -78k revisions and AHE 0.2% (S7): a Fed priced to hike Dec 9 (S4, Polymarket ~94%) is now less likely to, which favours index relief and gold, and weak hiring is a growth negative for copper; own core-CPI nowcast still above consensus (gap_z +0.76, S2) is the counter-risk. Own-history geometry could not be priced (candidate prior could_not_look: 0 daily futures bars in the fetch, S8), so p_hit 0.35 is a judgement default. The geometry prior is NOT EV evidence (operator 12-04) and the packet's CPI event study shows no edge at tested horizons, so expected R net of cost is set to -0.05 (cost, no measured edge): PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.35,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close below 50572.255 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S4",
+    "S7",
+    "S8"
+   ],
+   "management": {
+    "design": "Limit long at the prior daily close, stop 1.5 ATR, TP 2 ATR; a swing into FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Repricing of the Dec 9 hike after the payroll miss; CPI on Dec 10 resolves it.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 49906.51",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 49906.51
+      }
+     },
+     {
+      "signal": "daily extreme through TP 53013.32",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 53013.32
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 52125.66: stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 52125.66
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "Fed still hikes Dec 9 with a hawkish dot plot despite the payroll miss",
+      "source_ids": [
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A hawkish Dec 9 FOMC (hike plus higher dots) or a hot core CPI (>= 0.4) on Dec 10."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 50572.255 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 50572.255
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "M2K",
+    "venue_class": "futures_nt8",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 2782.6,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 2696.0535,
+     "basis": "1.5 x daily ATR14 below entry"
+    },
+    "tp": {
+     "level": 2897.9954,
+     "basis": "2.0 x daily ATR14 above entry",
+     "p_hit": 0.35
+    },
+    "expected_r_net": -0.05,
+    "thesis": "M2K long 1.5/2.0 ATR, 5 days. Macro lean after NFP -6k vs 86-90k consensus with -78k revisions and AHE 0.2% (S7): a Fed priced to hike Dec 9 (S4, Polymarket ~94%) is now less likely to, which favours index relief and gold, and weak hiring is a growth negative for copper; own core-CPI nowcast still above consensus (gap_z +0.76, S2) is the counter-risk. Own-history geometry could not be priced (candidate prior could_not_look: 0 daily futures bars in the fetch, S8), so p_hit 0.35 is a judgement default. The geometry prior is NOT EV evidence (operator 12-04) and the packet's CPI event study shows no edge at tested horizons, so expected R net of cost is set to -0.05 (cost, no measured edge): PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.35,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close below 2739.3267 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S4",
+    "S7",
+    "S8"
+   ],
+   "management": {
+    "design": "Limit long at the prior daily close, stop 1.5 ATR, TP 2 ATR; a swing into FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Repricing of the Dec 9 hike after the payroll miss; CPI on Dec 10 resolves it.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 2696.0535",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 2696.0535
+      }
+     },
+     {
+      "signal": "daily extreme through TP 2897.9954",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 2897.9954
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 2840.2977: stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 2840.2977
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "Fed still hikes Dec 9 with a hawkish dot plot despite the payroll miss",
+      "source_ids": [
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A hawkish Dec 9 FOMC (hike plus higher dots) or a hot core CPI (>= 0.4) on Dec 10."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 2739.3267 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 2739.3267
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "MGC",
+    "venue_class": "futures_nt8",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 3770.9,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 3599.2743,
+     "basis": "1.5 x daily ATR14 below entry"
+    },
+    "tp": {
+     "level": 3999.7343,
+     "basis": "2.0 x daily ATR14 above entry",
+     "p_hit": 0.35
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MGC long 1.5/2.0 ATR, 5 days. Macro lean after NFP -6k vs 86-90k consensus with -78k revisions and AHE 0.2% (S7): a Fed priced to hike Dec 9 (S4, Polymarket ~94%) is now less likely to, which favours index relief and gold, and weak hiring is a growth negative for copper; own core-CPI nowcast still above consensus (gap_z +0.76, S2) is the counter-risk. Own-history geometry could not be priced (candidate prior could_not_look: 0 daily futures bars in the fetch, S8), so p_hit 0.35 is a judgement default. The geometry prior is NOT EV evidence (operator 12-04) and the packet's CPI event study shows no edge at tested horizons, so expected R net of cost is set to -0.05 (cost, no measured edge): PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.35,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close below 3685.0872 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S4",
+    "S7",
+    "S8"
+   ],
+   "management": {
+    "design": "Limit long at the prior daily close, stop 1.5 ATR, TP 2 ATR; a swing into FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Repricing of the Dec 9 hike after the payroll miss; CPI on Dec 10 resolves it.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 3599.2743",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 3599.2743
+      }
+     },
+     {
+      "signal": "daily extreme through TP 3999.7343",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 3999.7343
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 3885.3171: stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 3885.3171
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "Fed still hikes Dec 9 with a hawkish dot plot despite the payroll miss",
+      "source_ids": [
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A hawkish Dec 9 FOMC (hike plus higher dots) or a hot core CPI (>= 0.4) on Dec 10."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 3685.0872 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 3685.0872
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "MHG",
+    "venue_class": "futures_nt8",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 5.6955,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 5.972,
+     "basis": "1.5 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 5.3269,
+     "basis": "2.0 x daily ATR14 below entry",
+     "p_hit": 0.35
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MHG short 1.5/2.0 ATR, 5 days. Macro lean after NFP -6k vs 86-90k consensus with -78k revisions and AHE 0.2% (S7): a Fed priced to hike Dec 9 (S4, Polymarket ~94%) is now less likely to, which favours index relief and gold, and weak hiring is a growth negative for copper; own core-CPI nowcast still above consensus (gap_z +0.76, S2) is the counter-risk. Own-history geometry could not be priced (candidate prior could_not_look: 0 daily futures bars in the fetch, S8), so p_hit 0.35 is a judgement default. The geometry prior is NOT EV evidence (operator 12-04) and the packet's CPI event study shows no edge at tested horizons, so expected R net of cost is set to -0.05 (cost, no measured edge): PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.35,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close above 5.8337 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S4",
+    "S7",
+    "S8"
+   ],
+   "management": {
+    "design": "Limit short at the prior daily close, stop 1.5 ATR, TP 2 ATR; a swing into FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Repricing of the Dec 9 hike after the payroll miss; CPI on Dec 10 resolves it.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 5.972",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 5.972
+      }
+     },
+     {
+      "signal": "daily extreme through TP 5.3269",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 5.3269
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 5.5112: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 5.5112
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "Fed still hikes Dec 9 with a hawkish dot plot despite the payroll miss",
+      "source_ids": [
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A hawkish Dec 9 FOMC (hike plus higher dots) or a hot core CPI (>= 0.4) on Dec 10."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 5.8337 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 5.8337
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  }
+ ]
+}
