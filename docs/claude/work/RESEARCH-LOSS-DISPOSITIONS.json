@@ -78,5 +78,17 @@
     "disposition": "cancelled_by_design",
     "reason": "am-policy-arm run 45488242811 (unit RQ-20261124-a3b0-02, class tighten_early) was cancelled before it started: lane ML-PRIMARY deliberately dropped the AM v3 a3b0 units and classes in commit 1d65b0272 (2026-11-24T21:39Z) because the AM-V2-ITER2 action-value units RQ-20261124-c7e3-01..04 (PR #28633) superseded them. The unit no longer exists on main, so there is no result to land and nothing to re-dispatch; the question it asked is carried by the c7e3 series (c7e3-05..09). Known non-loss.",
     "ref": "AM-V2-STAGE-B-POLICY-ARM"
+  },
+  "46308907599": {
+    "disposition": "superseded_by_rerun",
+    "reason": "m20-exit-lever-sweep run 46308907599 (unit RQ-20261030-027, leg mgc_trend_1h) died 2026-11-29 in scripts/research/m20_holdout.py clip_fold (fe None on the open-ended last fold -> TypeError in the 'Sweep this leg' step; the corpus and research_result jobs then failed with 'no verdicts.json'). Fixed by 56ca330e64 (#30586, 2026-11-30, pinned by tests/test_m20_holdout.py::test_clip_fold); the unit was re-armed 2026-12-03 and re-ran to success as runs 47175564076 and 47176891328, whose result rows landed in research/results/RQ-20261030-027/ and graded not_replicated. The question was answered by the re-run; the failed run holds no result. Known non-loss.",
+    "ref": "M20-HOLDOUT-CLIP-FOLD-NONE",
+    "unit": "RQ-20261030-027"
+  },
+  "46308382634": {
+    "disposition": "superseded_by_rerun",
+    "reason": "m20-exit-lever-sweep run 46308382634 (unit RQ-20261030-027, leg mgc_trend_1h) died 2026-11-29 in scripts/research/m20_holdout.py clip_fold (fe None on the open-ended last fold -> TypeError in the 'Sweep this leg' step; the corpus and research_result jobs then failed with 'no verdicts.json'). Fixed by 56ca330e64 (#30586, 2026-11-30, pinned by tests/test_m20_holdout.py::test_clip_fold); the unit was re-armed 2026-12-03 and re-ran to success as runs 47175564076 and 47176891328, whose result rows landed in research/results/RQ-20261030-027/ and graded not_replicated. The question was answered by the re-run; the failed run holds no result. Known non-loss.",
+    "ref": "M20-HOLDOUT-CLIP-FOLD-NONE",
+    "unit": "RQ-20261030-027"
   }
 }
