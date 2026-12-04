@@ -238,3 +238,60 @@ def test_a_failed_compile_wakes_not_skips(tmp_path, monkeypatch):
     monkeypatch.setattr(A, "compile_row", lambda *a, **k: (_ for _ in ()).throw(ValueError("refused")))
     res, labels, seen, http = _pass(tmp_path, _packet(), monkeypatch)
     assert res["state"] == "posted" and seen == [None]
+
+
+# ───────────────────── DESK-WAKE-THRESHOLD: the trigger-scoped wake score ─────────────────────
+def _trig_packet(own=(-0.3, -0.1), other=0.8, near_gap=True):
+    """A 15m ETHUSDT trigger packet: own-symbol 15m rows `own`, plus a positive 4h drift row on ETHUSDT and a positive 15m row on another symbol."""
+    p = _packet(means=own)
+    p["meta"]["packet_id"] = "DP-20261026T0900Z-scan-15m-ETHUSDT-atr_burst"
+    p["meta"]["trigger"] = {"kind": "atr_burst", "symbol": "ETHUSDT", "bar": "b", "detail": {}}
+    for r in p["history"]["rows"]:
+        r["timeframe"] = "15m"
+    base = p["history"]["rows"][0]
+    p["history"]["rows"] += [dict(base, timeframe="4h", mean_r=other), dict(base, symbol="SOLUSDT", mean_r=other)]
+    if near_gap:
+        p["meta"]["missing_inputs"].append("system_book.near_signals: 27 of 272 unread")
+    p["features_at_review"] = cdr.project_scan_features(p)
+    return p
+
+
+def test_the_plain_rule_wakes_on_a_drift_row_but_the_trigger_score_does_not():
+    p = _trig_packet()
+    assert A.assess(p)["skip"] is False                       # a positive 4h / other-symbol row keeps the all-rows rule awake
+    a = A.assess_trigger(p)
+    assert a["skip"] is True and a["rows"] == 2 and a["best_mean_r"] == -0.1 and a["reason"] == A.TRIGGER_REASON
+
+
+def test_a_net_positive_own_row_or_a_real_defect_still_wakes():
+    assert A.assess_trigger(_trig_packet(own=(-0.3, 0.05)))["skip"] is False
+    assert A.assess_trigger(_trig_packet(), theta=-0.2)["skip"] is False                  # theta is the declared bar, not a hidden constant
+    p = _trig_packet()
+    p["meta"]["missing_inputs"].append("history.15m.ETHUSDT: not read")
+    assert A.assess_trigger(p)["skip"] is False                                           # a gap on its own rows is a defect
+    p = _trig_packet()
+    del p["meta"]["trigger"]
+    assert A.assess_trigger(p)["skip"] is False                                           # no trigger scope: doubt wakes
+
+
+def test_canary_is_deterministic_and_about_one_in_n():
+    hits = sum(A.canary(f"ETHUSDT|atr_burst|{i}", 20) for i in range(4000))
+    assert 130 < hits < 270 and A.canary("k", 20) == A.canary("k", 20) and not A.canary("k", 0)
+
+
+def test_the_scored_pass_skips_below_threshold_off_by_default_and_the_canary_wakes(tmp_path, monkeypatch):
+    global cfg_for
+    old = cfg_for
+    try:
+        cfg_for = lambda c: dict(c, wake_score={"enabled": True, "theta_net_r": 0.0, "canary_every": 0})   # noqa: E731
+        res, labels, seen, http = _pass(tmp_path / "on", _trig_packet(), monkeypatch)
+        assert res["state"] == "auto_skipped" and http.posts == [] and seen[0]["label_source"] == "auto"
+        assert next(x for x in labels if x["disposition"] == "auto_skipped")["reason"] == A.TRIGGER_REASON
+        cfg_for = lambda c: dict(c, wake_score={"enabled": True, "canary_every": 1})                       # noqa: E731
+        res, labels, seen, http = _pass(tmp_path / "canary", _trig_packet(), monkeypatch)
+        assert res["state"] == "posted" and next(x for x in labels if x["disposition"] == "posted")["wake_score_canary"] is True
+        cfg_for = old
+        res, labels, seen, http = _pass(tmp_path / "off", _trig_packet(), monkeypatch)                     # no wake_score block: unchanged
+        assert res["state"] == "posted"
+    finally:
+        cfg_for = old
