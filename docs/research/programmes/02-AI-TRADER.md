@@ -26,6 +26,22 @@
   family-level AUC can come from leg base rates through the leg one-hots (the M23 P1 trap), so it is not evidence of a
   within-leg confidence signal (9d20-02 found none within leg).
 
+## Re-plan entry 2026-12-04 (lane ML-PRIMARY, manager 12-04c: "recipe exhausted is a planning gap, not idle") — crypto ml_entry, week of 2026-12-10 (SPEC ONLY, no unit authored)
+
+**State at 2026-12-04 (all from committed records; re-run, do not quote).** Every one-factor lever on the registered ml_entry recipe has been read and none clears its bar: W1 (own-symbol long trend gate, out of time 2025-10..2026-10, `RQ-20261202-e1a3-01`) delta +0.0079 R/decision se 0.0199 t 0.40; W3 (BTC-168 gate, same run) +0.0171 se 0.0206 t 0.83; W2 / W2B combos (`RQ-20261202-d5c1-01`, `RQ-20261203-e2b1-01`) and W4 side tau (`RQ-20261202-d4a1-01`) all INDETERMINATE; the post-only limit entry through a prints-based fill model (`RQ-20261129-6602-03`, 4,804 readable decisions, fill rate 64%) FAIL, delta about 0.0001 R/decision at every queue assumption. The plan's own dev-fold numbers (this file, PR1202 header) say why: the recipe nets about +0.003 R/decision on the 8 dev folds with gross about 0.07 and cost about 0.066, i.e. the decision edge is almost exactly its cost, so levers that act on selection (trend gate, tau) or cost (limit entry) have a margin of a few thousandths to move.
+
+**The planning question this leaves:** which recipe FAMILY has a gross edge per decision materially above the 0.066 R round-trip cost, rather than another one-factor nudge on a recipe whose gross edge is about equal to it. Each candidate below is a hypothesis to be diagnosed and pre-registered at the 12-10 review (value-ranked there), with the baseline it must beat net of the full cost stack on data disjoint from the window that suggested it. None is authored; none is a lead.
+
+| # | family | what changes | diagnosis to run first (cheap, from existing records) | baseline it must beat |
+|---|---|---|---|---|
+| 1 | **hold / decision cadence** | decide less often on longer bars (4h / 1d crypto, not the 1h decisions whose cost is 0.066 R each) so gross per decision can exceed a fixed cost | gross R per decision and cost per decision by decision bar size from the existing arms (`bar_split`, `h8_retrain`, the xwide H48 arms): does gross grow faster than cost with bar size? (the NT8 4h futures unit `RQ-20261204-6c1d-01` failed on THAT population, so this is a crypto-pooled question, not a repeat) | the registered 1h recipe and a matched always-long / drift book at the same bar size, net of cost |
+| 2 | **exits** | a predictive TP / path-dependent exit instead of the fixed SL 4 / TP 6 bracket (TP doctrine, ARCHITECTURE-CANONICAL) | win-rate and R by exit reason on the dev folds; how much of the gross edge is given back before TP | the registered bracket on the same decisions |
+| 3 | **labels** | train on the exit actually used (net-of-cost label at that bracket) instead of a label that ignores the bracket | label-vs-realised agreement on the dev folds | the registered label, same features and bracket |
+| 4 | **selectivity** | fewer, higher-confidence decisions (the cost is per decision, so abstention raises net per decision if the kept set's gross rises) | gross R per decision by predicted-score decile on the dev folds: is the top decile's gross above 0.066 R? | the take-all book and a matched-random thinning to the same count |
+| 5 | **features** | only if 1-4 name a gap a feature could close; the feature arms read so far (funding, open interest, book, regime heads) were all <= +0.004 | none until a gap is named | the registered feature set |
+
+**Order and rule shape (for the review to fix, not fixed here):** run diagnoses 1 and 4 first (both are a re-cut of records that already exist, no new fetch); author a unit only where the diagnosis shows gross per decision above cost on the dev folds; any PASS earns ONE out-of-time read on a window disjoint from the diagnosing folds before any proposal (OPERATING-PLAN § 2: a number measured only over the grading window never promotes). **Does not change** any served model, config, roster or the running ml_entry (operator: ml_entry keeps running unchanged).
+
 ## Plan entry 2026-12-04 (lane ML-PRIMARY, for Manager 12-04c) — NT8 pooled ML entry, week of 2026-12-10 (spec only, NO unit authored)
 
 **Where it stands (MEASURED, population: the 13 CME micro contracts of `scripts/research/ml_entry_futures.py`, one recipe, net of each contract's own cost stack).**
