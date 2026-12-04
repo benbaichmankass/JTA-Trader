@@ -748,7 +748,13 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
         # DESK-WAKE-SKIP-ALL-NEGATIVE: an all-negative packet with no could-not-look part is landed with an automatic no_trade row in the SAME
         # commit and does NOT wake the desk; doubt (any defect, any failure) wakes as before.
         from src.runtime import desk_auto_skip as _skip
-        auto = _skip.prepare(stage, ptr, now)
+        ws = cfg.get("wake_score") if isinstance(cfg.get("wake_score"), dict) else {}
+        # DESK-WAKE-THRESHOLD (default OFF; values via the VM overlay): a crypto trigger packet whose own symbol has no net-positive row at the
+        # trigger timeframe is landed with its auto row and does not wake, except a deterministic 1-in-`canary_every` sample that wakes to keep
+        # the miss rate measured. near_signal firings and desk AREAS keep the plain all-rows rule.
+        scored = bool(ws.get("enabled")) and not tag.get("area") and chosen["kind"] != "near_signal"
+        canary_wake = scored and _skip.canary(chosen["key"], int(ws.get("canary_every", 20)))
+        auto = _skip.prepare(stage, ptr, now, theta=(float(ws.get("theta_net_r", 0.0)) if scored and not canary_wake else None))
         if auto is not None:
             sha, ccode = (commit_fn or dpw.commit_packet)(stage, ptr["packet_id"], auth, http, pointer_path=TRIGGER_POINTER,
                                                           decision_row=auto["row"])
@@ -758,7 +764,7 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
             a = auto["assessment"]
             state["auto_skips"] = ([w for w in state.get("auto_skips") or [] if (_parse(w.get("at")) or now) > now - timedelta(days=2)]
                                    + [{"at": now.isoformat(), "symbol": chosen["symbol"], "packet_id": ptr["packet_id"]}])
-            label("auto_skipped", packet_id=ptr["packet_id"], commit=sha, reason=_skip.REASON, rows=a["rows"], ml_not_read=a["ml_not_read"],
+            label("auto_skipped", packet_id=ptr["packet_id"], commit=sha, reason=a.get("reason") or _skip.REASON, rows=a["rows"], ml_not_read=a["ml_not_read"],
                   best_mean_r=a["best_mean_r"], decision_id=auto["row"]["decision_id"], **extra)
             return done("auto_skipped", fired=chosen["key"], packet_id=ptr["packet_id"], commit=sha, decision_id=auto["row"]["decision_id"])
         if sha is None:
@@ -785,6 +791,8 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
             return done("could_not_post", fired=chosen["key"], packet_id=ptr["packet_id"], http_code=pcode)
         state["wakes"] = ([w for w in state.get("wakes") or [] if (_parse(w.get("at")) or now) > now - timedelta(days=2)]
                           + [{"at": now.isoformat(), "symbol": chosen["symbol"], "packet_id": ptr["packet_id"]}])
+        if canary_wake:
+            extra = {**extra, "wake_score_canary": True}
         label("posted", packet_id=ptr["packet_id"], commit=sha, **extra)
         return done("posted", fired=chosen["key"], packet_id=ptr["packet_id"], commit=sha,
                     latency_s=round((now_fn() - now).total_seconds(), 1), **extra)
