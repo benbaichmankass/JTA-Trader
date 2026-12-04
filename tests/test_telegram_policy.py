@@ -15,7 +15,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from src.runtime import telegram_channels, telegram_policy as tp
+from src.runtime import telegram_channels
+from src.runtime import telegram_policy as tp
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -458,3 +459,74 @@ def test_send_telegram_direct_records_a_ledger_only_message_instead_of_sending(m
     rows = [json.loads(x) for x in tp.suppressed_log_path().read_text().splitlines()]
     assert rows[-1]["reason"] == "ledger_only:research_queue_health"
     assert notify.send_telegram_direct("🚨 an alert that must send") is True and len(sent) == 1
+
+
+# ── DEPLOY-WINDOW + RECOVERY PAIRING (operator 2026-12-04 via Manager 2026-12-04a, "(b) + (c)") ──────────────────
+
+WEDGE = "[WARN] ict-web-api wedge detected (05:44:03 UTC)\nHealth endpoint not responding."
+RECOVERED = "[OK] ict-web-api recovered (05:46:05 UTC)\nHealth endpoint responding again."
+WRITEBACK = "prop-executor velotrade_1: 3 alert(s)\nwrite-back failed for account_status: TimeoutError"
+
+
+def _pol():
+    return tp.load_policy(REPO / "config" / "telegram_policy.yaml")
+
+
+def _marker(tmp_path, age_s):
+    import time
+
+    f = tmp_path / "deploy_restart_window.json"
+    f.write_text(json.dumps({"at": time.time() - age_s, "unit": "ict-web-api.service"}))
+    return f
+
+
+def test_in_deploy_window(tmp_path):
+    assert tp.in_deploy_window(150, path=_marker(tmp_path, 20))
+    assert not tp.in_deploy_window(150, path=_marker(tmp_path, 400))
+    assert not tp.in_deploy_window(150, path=tmp_path / "absent.json")        # no marker: not a deploy
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    assert not tp.in_deploy_window(150, path=bad)
+
+
+def test_wedge_and_writeback_are_record_only_inside_a_deploy_window_only(tmp_path, monkeypatch):
+    pol, d = _pol(), tmp_path / "claims"
+    monkeypatch.setenv("DEPLOY_RESTART_WINDOW_FILE", str(_marker(tmp_path, 20)))
+    assert tp.ledger_only_reason("unclassified", WEDGE, policy=pol, directory=d) == "ledger_only:web_api_wedge_in_deploy"
+    assert tp.ledger_only_reason("unclassified", WRITEBACK, policy=pol, directory=d) == "ledger_only:prop_writeback_failed_in_deploy"
+    monkeypatch.setenv("DEPLOY_RESTART_WINDOW_FILE", str(_marker(tmp_path, 400)))   # outside a deploy: pages
+    assert tp.ledger_only_reason("unclassified", WEDGE, policy=pol, directory=d) is None
+    assert tp.ledger_only_reason("unclassified", WRITEBACK, policy=pol, directory=d) is None
+
+
+def test_recovery_follows_its_failure(tmp_path, monkeypatch):
+    pol, d = _pol(), tmp_path / "claims"
+    # failure recorded in a deploy window -> its recovery is recorded too
+    monkeypatch.setenv("DEPLOY_RESTART_WINDOW_FILE", str(_marker(tmp_path, 20)))
+    assert tp.ledger_only_reason("unclassified", WEDGE, policy=pol, directory=d)
+    assert tp.ledger_only_reason("unclassified", RECOVERED, policy=pol, directory=d)
+    # failure PUSHED (no deploy) -> its recovery is pushed once, then the pairing is spent
+    monkeypatch.setenv("DEPLOY_RESTART_WINDOW_FILE", str(tmp_path / "absent.json"))
+    assert tp.ledger_only_reason("unclassified", WEDGE, policy=pol, directory=d) is None
+    assert tp.ledger_only_reason("unclassified", RECOVERED, policy=pol, directory=d) is None
+    assert tp.ledger_only_reason("unclassified", RECOVERED, policy=pol, directory=d) == "ledger_only:recovery_unpaired:web_api_wedge"
+
+
+def test_unpaired_recovery_stays_record_only_and_pairing_fails_open(tmp_path):
+    pol, d = _pol(), tmp_path / "claims"
+    assert tp.ledger_only_reason("unclassified", "[OK] Something else recovered", policy=pol, directory=d) == "ledger_only:recovery_ok"
+    bad = dict(pol, recovery_pairs=[{"name": "x", "failure_contains": "f", "recovery_contains": "r"}])
+    (d / "pushed_failures").mkdir(parents=True)
+    (d / "pushed_failures" / "x.json").write_text("{not json")
+    assert tp.ledger_only_reason("unclassified", "r happened", policy=bad, directory=d) is None
+
+
+def test_paper_trade_action_ask_is_record_only_real_money_still_asks():
+    ask = "🔔 Trade action needs you: avax_pullback_2h (avax_pullback_2h)\n➡️ CLOSE the position\nAccounts: {accts}\nEV vs hold: +0.030R (ev_positive, anecdotal)"
+    for paper in ("bybit_1", "alpaca_paper", "ib_paper", "bybit_portfolio", "bybit_1, bybit_portfolio"):
+        assert _lo("unclassified", ask.format(accts=paper)) == "ledger_only:paper_trade_action_ask", paper
+    for real in ("bybit_2", "breakout_2", "bybit_2, bybit_portfolio", "alpaca_live"):
+        assert _lo("unclassified", ask.format(accts=real)) is None, real
+    assert _lo("unclassified", ask.format(accts="-")) is None   # no account named: send (fail-open)
+    # the decision-ask for an operator no button can carry is a different message and still sends for paper
+    assert _lo("unclassified", "🔔 Trade decision needs you: x (x)\nAccounts: bybit_1") is None

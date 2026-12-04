@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Telegram routing only (src/runtime/telegram_policy.py, config/telegram_policy.yaml) plus a one-line marker write in scripts/deploy_pull_restart.sh; changes no trading behaviour. Operator decision 2026-12-04 relayed by Manager 2026-12-04a: (b) a web-api wedge or prop write-back failure inside a git-sync deploy restart window is record-only, outside a deploy it still pages; (c) a failure that WAS pushed has its recovery pushed too. Held for the manager's merge round; no automerge request.",
+  "why": "Stops expected deploy-restart alerts reaching the operator while keeping every real outage page and guaranteeing a pushed failure is never left without its recovery."
+}

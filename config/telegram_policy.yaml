@@ -138,8 +138,26 @@ ledger_only:
   # MEASURED 24h before (operator-alert ring, ~20.7 h): 260 affordability refusals, 20 stuck-strategy "informational - no action", 9 SL exits seen by the reconciler.
   - {name: affordability_refusal, contains: "No account could size this signal"}
   - {name: stuck_strategy_info, contains: "Stuck-strategy watchdog (informational"}
-  - {name: recovery_ok, regex: '^\[OK\] .*recovered'}
+  - {name: recovery_ok, regex: '^\[OK\] .*recovered'}   # the UNPAIRED fallback; a recovery whose failure was pushed is sent by `recovery_pairs` below
   - {name: close_wedge_cleared, startswith: "✅ Close wedge CLEARED"}
   - {name: paper_reconciler_exit, regex: '(Stop-loss|Take-profit) exit detected by reconciler|Broker close detected by reconciler', real_money_only: true}
   - {name: paper_stuck_sweep, contains: "Stuck linked-package sweep fired", real_money_only: true}
   - {name: paper_demo_trade, contains: "🧪 DEMO · ", real_money_only: true}
+  # PAPER-TRADE-ASK (operator "Especially for paper testing accounts", via Manager 2026-12-04a, approved 06:00Z): the live-review "Trade action needs you"
+  # Approve/Reject ask (src/runtime/trade_approvals.py::render) is record-only when it names ONLY testing-paper or portfolio-mirror accounts
+  # (bybit_1, alpaca_paper, ib_paper, *_portfolio). Real-money and prop asks still go to the operator. The ask stays in the approvals store
+  # until it expires (the SPA console lists it); it just stops pushing. ROLLBACK: delete this rule and push.
+  - {name: paper_trade_action_ask, startswith: "🔔 Trade action needs you", real_money_only: true}
+
+  # DEPLOY-WINDOW (operator 2026-12-04 via Manager 2026-12-04a, decision "(b) + (c)"): a web-api wedge or a prop write-back failure that falls inside a
+  # known git-sync deploy restart window (the deploy script wrote runtime_logs/deploy_restart_window.json at most `in_deploy_window_s` seconds ago; the
+  # service is back within ~90 s) is EXPECTED behaviour: recorded, not pushed. Outside a deploy both still page. ROLLBACK: delete the two rules and push.
+  - {name: web_api_wedge_in_deploy, contains: "ict-web-api wedge detected", in_deploy_window_s: 150}
+  - {name: prop_writeback_failed_in_deploy, contains: "write-back failed for", in_deploy_window_s: 150}
+
+# (c) RECOVERY PAIRING: a failure that is PUSHED leaves a marker; its recovery is then pushed too (marker consumed), so the operator never sees a failure with
+# no resolution. A recovery whose failure was only recorded (the deploy window, or a rule above) stays record-only (`recovery_ok`). Matched on message text.
+recovery_pairs:
+  - {name: web_api_wedge, failure_contains: "ict-web-api wedge detected", recovery_contains: "ict-web-api recovered"}
+  - {name: trader_heartbeat, failure_contains: "Trader heartbeat stale", recovery_contains: "Trader heartbeat recovered"}
+  - {name: db_integrity, failure_contains: "[WARN] DB integrity:", recovery_contains: "[OK] DB integrity: recovered"}
