@@ -75,7 +75,11 @@ CAL_MIN_N = 30          # replayed brief trades before judge_prior counts as cal
 CAL_SKILL = 0.9         # judge_prior Brier must be <= 0.9 x the base-rate Brier (hit_rate * (1 - hit_rate))
 HC_PRIOR = 0.55         # high confidence: P(TP before SL) at least this
 HC_ER = 0.10            # ... and expected net R at least this
-PAPER_CLASSES = ("perp", "etf", "equity", "future")
+# futures_nt8 is a paper class: the paper queue (desk_intake.macro_classify) admits a trade by SYMBOL on the claude_desk leg's list and
+# never reads venue_class, and the leg's builder places it on whichever rostering paper account (ib_paper for the micro futures) trades
+# that symbol. It was missing here, so every micro-future trade showed paper "not_routable" in the email even when the symbol is on
+# the leg's list and routes (DESK-INFRA 2026-12-04, brief DMB-20261204T1333Z: MES/MGC/MHG).
+PAPER_CLASSES = ("perp", "etf", "equity", "future", "futures_nt8")
 DECISIONS = ("approve", "reject")
 
 
@@ -420,7 +424,9 @@ def self_test() -> int:
     check("a symbol off the real-money list is paper_only and still routes on paper",
           pl0["trades"][0]["real_money"]["decision"] == "paper_only" and pl0["trades"][0]["paper"]["route"] == "auto")
     check("paper is auto for a routable symbol", pl0["trades"][0]["paper"]["route"] == "auto")
-    check("futures_nt8 is not routable on paper (read-only)", pl0["trades"][3]["paper"]["route"] == "not_routable")
+    check("futures_nt8 on a leg symbol routes on paper like any class (intake keys on the symbol)", pl0["trades"][3]["paper"]["route"] == "auto")
+    pl_off = plan(b, cal={"calibrated": False, "reason": "n"}, granted=False, symbols={"USO", "BTCUSDT", "ETHUSDT"}, rm_symbols=rm)
+    check("futures_nt8 off the leg's symbols is not routable on paper", pl_off["trades"][3]["paper"]["route"] == "not_routable")
     pl1 = plan(b, cal=cal_yes, granted=True, symbols=syms, rm_symbols=rm)
     check("granted => every real-money-eligible trade is auto", [r["real_money"]["decision"] for r in pl1["trades"]][1:] == ["auto"] * 3)
     check("paper_only stays paper_only even when granted", pl1["trades"][0]["real_money"]["decision"] == "paper_only")

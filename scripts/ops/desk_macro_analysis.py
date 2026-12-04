@@ -231,6 +231,9 @@ def part_rv_screen(packet: dict, top: int = 12) -> dict:
 
 
 # --------------------------------------------------------------------------------------------------------------- priors
+FUTURES_DAILY_SAFE_LIMIT = 240
+
+
 def fetch_daily(symbol: str, limit: int = 1000, retry_pause_s: float = 11.0) -> list[dict]:
     """Daily bars; ONE delayed retry of an empty answer (under load the web API's Alpaca path cools down and its 10 s cache
     serves the empty result, the same class desk_macro_packet.part_prices retries)."""
@@ -242,9 +245,16 @@ def fetch_daily(symbol: str, limit: int = 1000, retry_pause_s: float = 11.0) -> 
         r.raise_for_status()
         bars = r.json().get("candles") or []
         if bars or attempt:
-            return bars
+            break
         time.sleep(retry_pause_s)
-    return []
+    if not bars and limit > FUTURES_DAILY_SAFE_LIMIT:
+        # IB futures daily history: the connector asks for 1.5 x limit days and IB refuses a day duration above 365 D, so any
+        # limit over 243 returns no_data for MES/MGC/MHG (measured 2026-12-04: 240 -> 240 bars, 245 -> 0; ETFs 1000 -> 1000).
+        # A shorter ask is the same symbol's real history; root fix is src/exchange/ib_connector.py::_duration_str.
+        r = requests.get(API, params={"symbol": symbol, "interval": "1d", "limit": FUTURES_DAILY_SAFE_LIMIT}, timeout=90)
+        r.raise_for_status()
+        bars = r.json().get("candles") or []
+    return bars
 
 
 def _atr_series(h, lo, c, n=14):
