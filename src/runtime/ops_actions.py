@@ -307,6 +307,37 @@ def _v_exec(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
     return {"cmd": cmd, "timeout_s": t}, errs
 
 
+#: ``exec-readonly``: a command whose read-only property is ENFORCED by the sandbox, not promised by a label or a content check
+#: (a heuristic cannot tell: MEASURED 2026-12-04, ``looks_mutating`` flagged 0 of 13 write-labelled commands, which write through python3).
+EXEC_READONLY_MAX_TIMEOUT_S = 300
+#: PROVEN on the live VM by ``scripts/ops/exec_readonly_probe.sh`` (job OPS-20261204T052227Z-exec-a5d223, systemd 249, candidate B):
+#: a write into the repo, /home, /etc and the data dir is refused (read-only filesystem); a private /tmp is writable and discarded;
+#: the repo and the unit journal are readable; the mode-600 secrets file is NOT readable; the trader's processes CANNOT be signalled;
+#: external network is blocked while the local web API answers. (Candidate A, ``User=ubuntu``, could read the secrets and signal the
+#: trader, so it is NOT used.) Not proven by the probe, fail-closed if the unit refuses them: the resource bounds at the end.
+EXEC_READONLY_PROPS = (
+    "ProtectSystem=strict", "ProtectHome=read-only", "PrivateTmp=yes", "NoNewPrivileges=yes", "PrivateDevices=yes",
+    "IPAddressDeny=any", "IPAddressAllow=localhost", "DynamicUser=yes",
+    "SupplementaryGroups=ubuntu adm systemd-journal",
+    "MemoryMax=2G", "TasksMax=256",
+)
+
+
+def _v_exec_readonly(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
+    clean, errs = _v_exec(p)
+    clean["timeout_s"] = min(int(clean["timeout_s"]), EXEC_READONLY_MAX_TIMEOUT_S)
+    return clean, errs
+
+
+def exec_readonly_argv(cmd: str, timeout_s: int) -> List[str]:
+    """The ``systemd-run`` argv that runs *cmd* in the read-only sandbox (a unit that cannot be created is a failed job, never an
+    unsandboxed run). ``bash -c``, not ``-lc``: the transient user has no home or login environment."""
+    props: List[str] = []
+    for prop in (*EXEC_READONLY_PROPS, f"RuntimeMaxSec={int(timeout_s)}", f"WorkingDirectory={ROOT}"):
+        props += ["-p", prop]
+    return [*_sudo(), "systemd-run", "--pipe", "--wait", "--quiet", "--collect", *props, "bash", "-c", cmd]
+
+
 def _v_directed(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
     """A directed_action/v1 record minus id / created_at / directed_by / operator_quote (filled at run time, so a
     record approved minutes later is not born stale). Validated with the VM's own ``directed_actions.problems``."""
@@ -514,6 +545,11 @@ REGISTRY: Dict[str, OpsAction] = {a.name: a for a in (
     OpsAction("exec", 2, "any command on the live VM (actions and configuration, never through the repo)",
               _v_exec, "run_exec", EXEC_MAX_TIMEOUT_S, "bash -lc <cmd> as the ops runner, cwd = the trader tree",
               ledger="exec", durable_default="pending"),
+    OpsAction("exec-readonly", 1, "a READ-ONLY command on the live VM, in an enforced read-only sandbox",
+              _v_exec_readonly, "run_exec_readonly", EXEC_READONLY_MAX_TIMEOUT_S,
+              "systemd-run, DynamicUser, ProtectSystem=strict, no external network, cannot read secrets or signal the trader "
+              "(proven on this VM by scripts/ops/exec_readonly_probe.sh); no approval card because it cannot write",
+              ledger="never"),
     OpsAction("ledger-backfill", 1, "the VM change ledger (VM-CHANGE-LEDGER): a change made outside the channel",
               _v_ledger_backfill, "run_ledger_backfill", 30,
               "appends one backfill record to <ops>/ledger.jsonl; touches nothing else on the VM"),
@@ -1003,6 +1039,13 @@ def run_exec(job: Dict[str, Any]) -> Dict[str, Any]:
     return _script(["bash", "-lc", p["cmd"]], {}, int(p["timeout_s"]))
 
 
+def run_exec_readonly(job: Dict[str, Any]) -> Dict[str, Any]:
+    p = job["params"]
+    res = _script(exec_readonly_argv(p["cmd"], int(p["timeout_s"])), {}, int(p["timeout_s"]) + 20)
+    res["sandbox"] = "systemd-run DynamicUser ProtectSystem=strict no-external-network (exec-readonly)"
+    return res
+
+
 #: Where set_env.sh writes each symbolic env_file (its own case statement).
 ENV_FILE_PATHS = {"shared": ROOT / ".env", "web-api": Path("/etc/ict-trader/web-api.env")}
 
@@ -1211,6 +1254,7 @@ RUNNERS: Dict[str, Runner] = {
     "run_send_ping": run_send_ping,
     "run_report": run_report,
     "run_exec": run_exec,
+    "run_exec_readonly": run_exec_readonly,
     "run_ledger_backfill": run_ledger_backfill,
     "run_ledger_fold": run_ledger_fold,
     "run_stage_token_rotation": run_stage_token_rotation,

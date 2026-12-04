@@ -340,3 +340,39 @@ def test_api_submit_and_read(client):
     assert client.post("/api/bot/ops/actions", json=body("set-account-mode"), headers=h).status_code == 403
     assert client.post("/api/bot/ops/actions", json=body("nope"), headers=h).status_code == 404
     assert client.get("/api/bot/ops/jobs/OPS-20261112T060000Z-sync-now-000000", headers=h).status_code == 404
+
+
+# ─────────────────────────────────────────────────────────────── exec-readonly (decision (A), 2026-12-04)
+
+def test_exec_readonly_is_tier1_runs_at_once_and_caps_its_timeout(root):
+    job = ops.submit(body("exec-readonly", {"cmd": "cat CLAUDE.md | head -3", "timeout_s": 3600}), root=root, now=T0)
+    assert job["state"] == ops.QUEUED and job["tier"] == 1 and job["authority"] == "tier1_autorun"   # no Approve card
+    assert job["params"]["timeout_s"] == ops.EXEC_READONLY_MAX_TIMEOUT_S == 300
+    assert ops.REGISTRY["exec-readonly"].ledger == "never"
+    assert ops.REGISTRY["exec"].tier == 2     # the unsandboxed exec still needs the operator
+
+
+def test_exec_readonly_argv_carries_every_proven_sandbox_property_and_runs_bash_c():
+    argv = ops.exec_readonly_argv("ls /home/ubuntu", 60)
+    props = [argv[i + 1] for i, a in enumerate(argv) if a == "-p"]
+    for need in ("ProtectSystem=strict", "ProtectHome=read-only", "PrivateTmp=yes", "NoNewPrivileges=yes", "IPAddressDeny=any",
+                 "IPAddressAllow=localhost", "DynamicUser=yes", "SupplementaryGroups=ubuntu adm systemd-journal", "RuntimeMaxSec=60"):
+        assert need in props, need
+    assert "User=ubuntu" not in props and not any(p.startswith("User=") for p in props)   # the probe: running as ubuntu reads secrets
+    assert "systemd-run" in argv and argv[-3:] == ["bash", "-c", "ls /home/ubuntu"]
+    assert "--wait" in argv and "--pipe" in argv
+
+
+def test_exec_readonly_runs_the_command_through_the_sandbox_argv_only(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(ops, "_script", lambda argv, env, t: seen.update(argv=argv, t=t) or {"exit": 0, "stdout_tail": "ok"})
+    out = ops.run_exec_readonly({"params": {"cmd": "echo hi", "timeout_s": 30}})
+    assert seen["argv"][-3:] == ["bash", "-c", "echo hi"] and "ProtectSystem=strict" in seen["argv"] and seen["t"] == 50
+    assert out["exit"] == 0 and "exec-readonly" in out["sandbox"]
+
+
+def test_exec_readonly_rejects_an_empty_command_and_unknown_params(root):
+    with pytest.raises(ops.OpsError):
+        ops.submit(body("exec-readonly", {"cmd": "  "}), root=root, now=T0)
+    with pytest.raises(ops.OpsError):
+        ops.submit(body("exec-readonly", {"cmd": "ls", "writes": True}), root=root, now=T0)
