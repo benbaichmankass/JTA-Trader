@@ -2,7 +2,7 @@
 
 > **Doc status:** `live` · category `evidence` · last verified `2026-12-04` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md)
 
-**Gates this adds or changes:** none added. The CI check `no-account-symbol-gate` is REPORT-ONLY until the operator OKs making it blocking.
+**Gates this adds or changes:** no-account-symbol-gate, blocking (CI only; it refuses a PR, never an order). Operator 2026-12-04 ~06:25Z, verbatim: *"Blocking (Recommended)"*.
 The trade path loses one gate: the coordinator's `symbol_exchange_routing` drop now keys on venue capability instead of the
 instrument profile's home exchange.
 
@@ -57,7 +57,7 @@ data-pull list that never filters orders · **(—)** not account-level / not a 
   wherever the venue can trade it. A venue-incapable symbol is dropped with a named reason. The MGC→`nt8_sim` case fails
   on the old code. The existing `tests/test_ib_paper_etf_dispatch.py` still passes.
 * **Guard:** `scripts/ci/check_no_account_symbol_gate.py`, registered as `no-account-symbol-gate` in `scripts/ci/run_guards.py`
-  (report-only until the operator OKs blocking). It extends the existing guards rather than duplicating them: `symbol-resolver-guard` and
+  (blocking; operator 2026-12-04 "Blocking (Recommended)"). It extends the existing guards rather than duplicating them: `symbol-resolver-guard` and
   `roster-symbol-reachability` own the pull list's readers and the roster's reachability; this one refuses the
   allowlist NAME anywhere in config or runtime code. Its `PENDING` ratchet lists the six #1/#2 hits PROP-PARITY-FIX is
   removing. A stale entry fails, so the list must be emptied when that PR lands.
