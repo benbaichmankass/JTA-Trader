@@ -1,0 +1,419 @@
+{
+ "account_bounds": [],
+ "assembled_by": "generator scripts/ops/live_review_packet.py",
+ "context": {
+  "calendar": {
+   "events_next_24h": [],
+   "state": "no_event_classes_for_symbol"
+  },
+  "correlated_open_packages": [
+   {
+    "direction": "long",
+    "order_package_id": "pkg-0f71717632284556",
+    "symbol": "TLT"
+   },
+   {
+    "direction": "long",
+    "order_package_id": "pkg-1da16e927cf842e1",
+    "symbol": "BTCUSDT"
+   },
+   {
+    "direction": "long",
+    "order_package_id": "pkg-237c66ee2c864f76",
+    "symbol": "XLU"
+   },
+   {
+    "direction": "long",
+    "order_package_id": "pkg-532c4f1006794ae0",
+    "symbol": "BTCUSDT"
+   },
+   {
+    "direction": "long",
+    "order_package_id": "pkg-591bbbb1b6a44ca8",
+    "symbol": "ADAUSDT"
+   },
+   {
+    "direction": "long",
+    "order_package_id": "pkg-5ed224c04c4144cd",
+    "symbol": "ETHUSDT"
+   },
+   {
+    "direction": "long",
+    "order_package_id": "pkg-727bbb57f4a84391",
+    "symbol": "BTCUSDT"
+   }
+  ],
+  "direction": "long",
+  "funding": {
+   "state": "not_applicable"
+  },
+  "news": null,
+  "previous_review": {
+   "action": "hold",
+   "forecast": {
+    "direction": "with_trade",
+    "evidence": [
+     "context.previous_review.forecast",
+     "chart.swings: low 445.79 high 479.88",
+     "exit_plan: SL 435 / TP 500",
+     "htf 1w trending ADX 29.7"
+    ],
+    "horizon_bars": 4,
+    "invalidation_px": 435.0,
+    "p_target": 0.35,
+    "target_px": 479.88,
+    "thesis": "Daily range still intact: holds above the 445.8 swing low and retests the 479.9 swing high before the 500 TP; below 435 the thesis is wrong.",
+    "timeframe": "1d"
+   },
+   "reason": "Previous review (15:16Z) forecast target 479.88 / invalidation 435: neither touched (daily high since 462.27, low 449.55), horizon 5 1d still running, so I carry it forward. Long from 458.72, last close 455.04 (about -0.16R by price, open_r not measured), inside the 445.8 low / 479.9 high daily range; SL 435 under the 445.8 swing low and TP 500 beyond 479.9 already express the view. Nothing in th\u2026",
+   "review_id": "LR-20261203T2021Z-pkg-2b1aab9145b44015",
+   "reviewed_at": "2026-12-03T20:36:20Z",
+   "route": null
+  },
+  "symbol": "SMH"
+ },
+ "context_v3": {
+  "book": [
+   [
+    "SLV",
+    "short",
+    "slv_pullback_1d",
+    0.034
+   ],
+   [
+    "TLT",
+    "long",
+    "tlt_pullback_1d",
+    0.331
+   ],
+   [
+    "BTCUSDT",
+    "long",
+    "ml_entry_v2",
+    0.391
+   ],
+   [
+    "XLU",
+    "long",
+    "claude_desk_macro",
+    null
+   ],
+   [
+    "AVAXUSDT",
+    "short",
+    "avax_pullback_2h",
+    0.141
+   ],
+   [
+    "ETHUSDT",
+    "short",
+    "ml_entry_v2",
+    0.0164
+   ],
+   [
+    "BTCUSDT",
+    "long",
+    "claude_desk_macro",
+    null
+   ],
+   [
+    "ADAUSDT",
+    "long",
+    "ml_entry_v2",
+    0.0789
+   ],
+   [
+    "TLT",
+    "long",
+    "tlt_pullback_1d",
+    0.553
+   ],
+   [
+    "ETHUSDT",
+    "long",
+    "e4_oi_shock_1h",
+    -0.0866
+   ],
+   [
+    "GDX",
+    "short",
+    "gdx_pullback_1d",
+    -0.492
+   ],
+   [
+    "IAUM",
+    "short",
+    "iaum_pullback_1d",
+    0.0124
+   ],
+   [
+    "BTCUSDT",
+    "long",
+    "e4_oi_shock_1h",
+    0.144
+   ],
+   [
+    "GLD",
+    "short",
+    "gld_pullback_1d",
+    0.0006
+   ],
+   [
+    "MGC",
+    "short",
+    "mgc_pullback_1d",
+    -0.13
+   ],
+   [
+    "SLV",
+    "short",
+    "slv_pullback_1d",
+    0.0229
+   ],
+   [
+    "XRPUSDT",
+    "short",
+    "ict_scalp_xrp_15m",
+    0.466
+   ],
+   [
+    "BTCUSDT",
+    "short",
+    "trend_donchian_1h",
+    0.284
+   ],
+   [
+    "ETHUSDT",
+    "short",
+    "ict_scalp_eth_15m",
+    -0.19
+   ]
+  ],
+  "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
+  "chart": null,
+  "exit_plan": {
+   "declared": {
+    "timeframe": "1d"
+   },
+   "entry": 458.72,
+   "exit_plan_state": {
+    "final_trailing": null,
+    "residual_qty": 0.0,
+    "stop": {
+     "price": 435.0,
+     "qty": 1.0
+    },
+    "targets": [
+     {
+      "kind": "final",
+      "price": 500.0,
+      "qty": 1.0,
+      "qty_pct": 1.0,
+      "reach_r": 1.7403
+     }
+    ],
+    "time_decay_minutes": null,
+    "trailing_stop": null
+   },
+   "exit_plan_state_note": "entry-time snapshot, not updated when the stop moves; trust sl_now",
+   "sl_initial": null,
+   "sl_now": 435.0,
+   "tp_now": 500.0
+  },
+  "htf": null,
+  "live_vs_backtest": {
+   "read_state": "read",
+   "rows": [
+    {
+     "backtest_expectancy_r": null,
+     "backtest_n": 0,
+     "book": "realMoney",
+     "closed": 0,
+     "live_r": null,
+     "r_trades": 0,
+     "verdict": "NO_BACKTEST",
+     "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
+    },
+    {
+     "backtest_expectancy_r": null,
+     "backtest_n": 0,
+     "book": "mirror",
+     "closed": 0,
+     "live_r": null,
+     "r_trades": 0,
+     "verdict": "NO_BACKTEST",
+     "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
+    }
+   ]
+  }
+ },
+ "cost": {
+  "basis": null
+ },
+ "desk_handoff": {
+  "chain_length": 2,
+  "chain_tail": [
+   {
+    "action": "hold",
+    "forecast": {
+     "direction": "with_trade",
+     "horizon_bars": 5,
+     "invalidation_px": 435.0,
+     "p_target": 0.4,
+     "target_px": 479.88,
+     "timeframe": "1d"
+    },
+    "reason": "No previous review. Long from 458.72, price 455.0 (1d), inside the 445.8 low / 479.9 high range; SL 435 sits below the 445.8 swing low and TP 500 beyond 479.9 resistance, so the strategy's own bracket already expresses my view. Confirm desk thesis; no open R measured.",
+    "review_id": "LR-20261203T1504Z-pkg-2b1aab9145b44015",
+    "reviewed_at": "2026-12-03T15:16:13Z",
+    "verdict": "confirm"
+   },
+   {
+    "action": "hold",
+    "forecast": {
+     "direction": "with_trade",
+     "horizon_bars": 4,
+     "invalidation_px": 435.0,
+     "p_target": 0.35,
+     "target_px": 479.88,
+     "timeframe": "1d"
+    },
+    "reason": "Previous review (15:16Z) forecast target 479.88 / invalidation 435: neither touched (daily high since 462.27, low 449.55), horizon 5 1d still running, so I carry it forward. Long from 458.72, last close 455.04 (about -0.16R by price, open_r not measured), inside the 445.8 low / 479.9 high daily range; SL 435 under the 445.8 swing low and TP 500 beyond 479.9 already express the view. Nothing in the packet beats the bracket.",
+    "review_id": "LR-20261203T2021Z-pkg-2b1aab9145b44015",
+    "reviewed_at": "2026-12-03T20:36:20Z",
+    "verdict": "confirm"
+   }
+  ],
+  "instruction": "CONFIRM, REVISE (with a reason) or EXIT this position against the opening thesis and the newest view in the chain; copy prior_decision_id into handoff.prior_decision_id.",
+  "missing": [
+   "opening desk row 'DMB-20261202T1817Z/T2' not found"
+  ],
+  "opening": null,
+  "prior_decision_id": "LR-20261203T2021Z-pkg-2b1aab9145b44015",
+  "protocol": "DESK-HANDOFF-PROTOCOL",
+  "read_state": "could_not_look"
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "generator": {
+  "head": "bef57792e7",
+  "state": "current"
+ },
+ "info_cutoff_at": "2026-12-04T15:05:50Z",
+ "leg": "claude_desk",
+ "mechanics": {
+  "close_verdict": "could_not_look",
+  "evidence": "no account carries this package in the reads (no trade / ticket row): nothing compared",
+  "per_account": {},
+  "verdict": "could_not_look"
+ },
+ "missing_inputs": [
+  {
+   "field": "read:trades@0",
+   "reason": "diag journal?table=trades&limit=1000&offset=0: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' m"
+  },
+  {
+   "field": "regime.atr_now_over_entry",
+   "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
+  },
+  {
+   "field": "regime.trend_now",
+   "reason": "fewer than 30 closed bars, or the detector could not be imported"
+  },
+  {
+   "field": "state.open_r",
+   "reason": "no position_telemetry row for this package (telemetry covers the donchian/pullback family) and no /api/bot/positions row"
+  },
+  {
+   "field": "regime.vol_now",
+   "reason": "calm/volatile buckets use frozen edges held only in the VM model registry; not reachable read-only from a session"
+  },
+  {
+   "field": "regime.cell_entry",
+   "reason": "entry meta regime=None vol_regime=None: not both known"
+  },
+  {
+   "field": "priced_options",
+   "reason": "evidence_missing: no committed Stage-0 evidence record comms/strategy_evidence/claude_desk.json (build: scripts/ops/build_strategy_evidence.py --strategy <leg>)"
+  },
+  {
+   "field": "context.news",
+   "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
+  },
+  {
+   "field": "context_v3.chart",
+   "reason": "no closed candles on the leg timeframe (route unreachable or timeframe unrecorded)"
+  },
+  {
+   "field": "context_v3.htf",
+   "reason": "no closed candles on the higher timeframe '1w'"
+  },
+  {
+   "field": "desk_handoff",
+   "reason": "opening desk row 'DMB-20261202T1817Z/T2' not found"
+  }
+ ],
+ "order_package_id": "pkg-2b1aab9145b44015",
+ "packet_health": {
+  "defects": [
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "priced_options",
+    "reason": "could_not_price"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "context_v3.chart",
+    "reason": "context_null:chart"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "context_v3.htf",
+    "reason": "context_null:htf"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "state.open_r",
+    "reason": "context_null:state.open_r"
+   }
+  ],
+  "status": "could_not_look"
+ },
+ "packet_version": 3,
+ "priced_options": null,
+ "priced_options_state": "could_not_price",
+ "regime": {
+  "adx_now": null,
+  "atr_now_over_entry": null,
+  "cell_entry": null,
+  "cell_now": null,
+  "timeframe": "1d",
+  "timeframe_source": "meta",
+  "trend_now": null
+ },
+ "review_id": "LR-20261204T1505Z-pkg-2b1aab9145b44015",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 435.0,
+  "tp": 500.0
+ },
+ "trades": []
+}
