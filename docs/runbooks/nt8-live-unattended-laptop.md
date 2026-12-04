@@ -1,6 +1,6 @@
 # NinjaTrader laptop: what must be true for an order on 1753042 to fill with nobody there
 
-> **Doc status:** `live` · category `instruction` · last verified `2026-12-04` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md)
+> **Doc status:** `unknown` · category `instruction` · last verified `never` · registered in [`docs/DOCUMENT-INDEX.md`](../DOCUMENT-INDEX.md)
 
 **Gates this adds or changes:** none. This is a checklist of existing settings and a set of read-only checks. It removes no
 gate and adds none. Lane `BACKLOG-DRAIN-W49`, rows `NT8-UNATTENDED-EXECUTION` and `NT8-2FA-CODE-RELAY`.

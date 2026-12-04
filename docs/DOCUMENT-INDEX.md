@@ -1371,7 +1371,7 @@ real top-level `docs/*.md` and fails if the population builder cannot see it.
 | `docs/runbooks/strategy-testing.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |
 | `docs/runbooks/tradeify-integration.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |
 | `docs/runbooks/nt8-e2e-live-roundtrip-2026-12-02.md` | instruction | live | — | 2026-12-02 | `dir:runbooks-are-procedures-to-consult / read:NT8-VM-BALANCE-READER-lane-authored-it-2026-12-02-from-operator-instruction` | NinjaTrader end-to-end test (T084 items 1-8) and the one real-money MES round-trip order spec |
-| `docs/runbooks/nt8-live-unattended-laptop.md` | instruction | live | — | 2026-12-04 | `dir:runbooks-are-procedures-to-consult / read:BACKLOG-DRAIN-W49-lane-authored-it-2026-12-04-from-operator-instruction` | NinjaTrader laptop: what must be true for an order on 1753042 to fill unattended, as discrete checkable broker tasks |
+| `docs/runbooks/nt8-live-unattended-laptop.md` | instruction | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | NinjaTrader laptop: what must be true for an order on 1753042 to fill unattended, as discrete checkable broker tasks |
 | `docs/runbooks/trainer-backtest.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |
 | `docs/runbooks/training-vm.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |
 | `docs/runbooks/webapp-https-caddy.md` | lookup | unknown | — | never | `dir:runbooks-are-procedures-to-consult / not-assessed` | — |
