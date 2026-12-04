@@ -107,16 +107,15 @@ def _r6(x: Optional[float]) -> Optional[float]:
 ACCOUNT_CLASSES = ("real_money", "prop", "paper", "soak")
 
 
-def tradable_classes(symbol: str, accounts_cfg: Dict[str, dict]) -> List[str]:
-    """Account classes (accounts.yaml order, no repeats) that could TRADE ``symbol``: the account ROSTERS a strategy
-    (an explicit empty roster opts the account out, as in src/main.py::_resolve_tick_symbols; no roster key = every
-    strategy) and its venue can trade the symbol's asset class (``src.config.venue_capability.venue_can_trade``).
-    An account's ``symbols:`` list is a data-pull list and plays no part: an account configures strategies, never
-    symbols (operator 2026-11-04). Operator 2026-12-04: nt8_live (real money, roster claude_desk_macro, no
-    ``symbols:``) was missing, so every micro future read ['paper']."""
+def _tradable_by_venue(symbol: str, accounts_cfg: Dict[str, dict]) -> Dict[str, str]:
+    """{account class: the exchange of the FIRST rostered account of that class whose venue can trade ``symbol``} in
+    accounts.yaml order. The account ROSTERS a strategy (an explicit empty roster opts the account out, as in
+    src/main.py::_resolve_tick_symbols; no roster key = every strategy) and its venue can trade the symbol's asset class
+    (``src.config.venue_capability.venue_can_trade``). An account's ``symbols:`` list is a data-pull list and plays no
+    part: an account configures strategies, never symbols (operator 2026-11-04)."""
     from src.config.venue_capability import venue_can_trade
 
-    out: List[str] = []
+    out: Dict[str, str] = {}
     for a in accounts_cfg.values():
         if not isinstance(a, dict) or a.get("configured") is False:
             continue
@@ -125,8 +124,22 @@ def tradable_classes(symbol: str, accounts_cfg: Dict[str, dict]) -> List[str]:
             continue
         cls = a.get("account_class")
         if cls in ACCOUNT_CLASSES and cls not in out and venue_can_trade(symbol, a.get("exchange")):
-            out.append(cls)
+            out[cls] = str(a.get("exchange") or "").lower()
     return out
+
+
+def tradable_classes(symbol: str, accounts_cfg: Dict[str, dict]) -> List[str]:
+    """Account classes (accounts.yaml order, no repeats) that could TRADE ``symbol`` (``_tradable_by_venue``).
+    Operator 2026-12-04: nt8_live (real money, roster claude_desk_macro, no ``symbols:``) was missing, so every micro
+    future read ['paper']."""
+    return list(_tradable_by_venue(symbol, accounts_cfg))
+
+
+def trading_venue(symbol: str, accounts_cfg: Dict[str, dict], fallback: str) -> str:
+    """The venue the desk should read for ``symbol``: the exchange of the real-money account that can trade it
+    (MES -> ninjatrader, not the instrument profile's interactive_brokers data venue), else ``fallback`` (the profile's
+    exchange, or the first pulling account's) when no real-money account can trade it."""
+    return _tradable_by_venue(symbol, accounts_cfg).get("real_money") or fallback
 
 
 def effective_accounts(accounts_cfg: Dict[str, dict], fetch=None) -> Tuple[Dict[str, dict], str]:
@@ -168,6 +181,7 @@ def pulled_universe(accounts_cfg: Dict[str, dict], strategies_cfg: Dict[str, Any
                                   "classes": []})
     for r in rows.values():
         r["classes"] = tradable_classes(r["symbol"], roster_cfg)
+        r["venue"] = trading_venue(r["symbol"], roster_cfg, r["venue"])
     return list(rows.values())
 
 
@@ -187,7 +201,8 @@ def requested_outside_pull_lists(universe: List[dict], requested: List[str],
     for sym in requested:
         if sym not in have:
             have.add(sym)
-            out.append({"symbol": sym, "venue": profiled.get(sym) or "unknown",
+            venue = profiled.get(sym) or "unknown"
+            out.append({"symbol": sym, "venue": trading_venue(sym, roster_cfg, venue) if roster_cfg else venue,
                         "classes": tradable_classes(sym, roster_cfg) if roster_cfg else []})
     return out
 
