@@ -163,6 +163,12 @@ ledger_only:
   # Only on senders that REPEAT while broken. ROLLBACK: delete the rules and push; no restart (read at call time).
   - {name: prop_writeback_failed_held, contains: "write-back failed for", escalate_after_min: 120, reset_after_hours: 3}
   - {name: prop_breach_unreported_held, contains: "reported, placing anyway", escalate_after_min: 360, reset_after_hours: 3}
+  # PAPER BY-DESIGN REFUSALS AND GHOSTS (operator 2026-12-04 ~15:05Z, pasting repeats of "ALL accounts failed to dispatch ... slv_pullback_1d ... alpaca_paper:
+  # symbol_held_by_ml_entry_leg": "notifications I don't need to get"; manager 12-04c): a paper-only "ALL accounts failed" whose reason is a by-design single-account
+  # refusal (symbol_held_by_*), and a paper partial-stop-coverage alert, are recorded in the alert ledger; real-money and prop accounts (or none named) still page.
+  # Not anchored at the start: the drainer prefixes the message with 🔔. ROLLBACK: delete the two rules and push; no restart (read at call time).
+  - {name: paper_all_failed_by_design, regex: '(?s)🚨 ALL accounts failed to dispatch.*symbol_held_by_', real_money_only: true}
+  - {name: paper_partial_stop_coverage, contains: "alpaca_partial_stop_coverage", real_money_only: true}
   # The trader watchdog's restart receipt: its [ACTION] line says the autoheal handled it; if it did not, "Autoheal restart FAILED / returned rc" (Manual
   # intervention required) and the heartbeat red flag still send.
   - {name: autoheal_dispatched_ok, startswith: "[ACTION] Autoheal dispatched"}
