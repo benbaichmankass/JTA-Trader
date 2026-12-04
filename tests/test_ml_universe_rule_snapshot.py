@@ -48,15 +48,15 @@ def test_venue_capability_is_by_asset_class():
     assert not VC.venue_can_trade("AAXJ", "interactive_brokers") and VC.venue_can_trade("AAXJ", "alpaca")   # IB: STK-resolved only
 
 
-def test_prop_account_takes_only_the_prop_gate_population(tmp_path, monkeypatch):
-    (tmp_path / "legx.json").write_text(json.dumps({"symbols": ["ETHUSDT"]}))
-    monkeypatch.setattr(SS, "PROP_SURVIVAL_DIR", tmp_path)
+def test_prop_account_trades_like_any_other_account(tmp_path, monkeypatch):
+    """PROP-PARITY-FIX (operator 2026-12-04: "We removed the prop gate"): a prop account's set is the leg's symbols its
+    venue can trade, exactly like a regular account -- a comms/prop_survival record no longer narrows it."""
     monkeypatch.setattr(SS, "_account", lambda a: {"exchange": "breakout", "account_class": "prop"} if a == "p" else
                         {"exchange": "bybit", "account_class": "paper"})
     cfg = {"symbols": ["BTCUSDT", "ETHUSDT", "SPY"]}
-    assert SS.leg_symbols(cfg, "p", leg="legx") == ["ETHUSDT"]
-    assert SS.leg_symbols(cfg, "q", leg="legx") == ["BTCUSDT", "ETHUSDT"]
-    assert SS.leg_symbols(cfg, "p", leg="no_record") == ["BTCUSDT", "ETHUSDT"]   # no structured record: not narrowed
+    assert SS.leg_symbols(cfg, "p", leg="no_record") == ["BTCUSDT", "ETHUSDT"]
+    assert SS.leg_symbols(cfg, "p", leg="no_record") == SS.leg_symbols(cfg, "q", leg="no_record")
+    assert not hasattr(SS, "prop_population")
 
 
 def test_an_unreadable_account_never_narrows(monkeypatch):
