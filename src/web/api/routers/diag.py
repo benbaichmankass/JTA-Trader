@@ -2793,6 +2793,12 @@ def _deployed_sha_by_unit() -> dict[str, str | None]:
 
 _UNIT_CONFIG_PROPS = ("FragmentPath", "DropInPaths", "ActiveEnterTimestamp", "NeedDaemonReload")
 
+#: DIAG-VERSION-TELEGRAM-BOT-SHA: the units whose own start time /api/diag/version reports. The telegram bot runs the ping drainer
+#: (src/bot/cloud_notifier.py), so "did it restart on this deploy" is a start-time question; only the web-api and the trader have a
+#: running-sha marker, so no sha is claimed for the others.
+TELEGRAM_BOT_UNIT = "ict-telegram-bot.service"
+VERSION_STARTED_UNITS = (WEB_API_UNIT, TRADER_UNIT, TELEGRAM_BOT_UNIT)
+
 
 def _parse_systemd_ts(value: str) -> datetime | None:
     """``Thu 2026-11-12 10:20:54 UTC`` -> aware datetime; None when empty/unparseable."""
@@ -2804,6 +2810,22 @@ def _parse_systemd_ts(value: str) -> datetime | None:
         return datetime.strptime(f"{parts[1]} {parts[2]}", "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
     except ValueError:
         return None
+
+
+def _unit_started_at(units: list[str], show: Any = None) -> dict[str, str | None]:
+    """Per unit, the time systemd last started it (``ActiveEnterTimestamp``) as a UTC ISO string, or None = could not look (no systemctl, a
+    timeout, a unit never started, another time zone, an unparseable value). Three-way, never a guess; never raises."""
+    show = show or _systemctl_show
+    try:
+        shown = show(list(units), ("ActiveEnterTimestamp",)) or {}
+    except Exception as exc:  # noqa: BLE001  # allow-silent: every unit reads None = could not look
+        logger.debug("unit_started_at: systemctl read failed: %s", exc)
+        return {u: None for u in units}
+    out: dict[str, str | None] = {}
+    for unit in units:
+        ts = _parse_systemd_ts((shown.get(unit) or {}).get("ActiveEnterTimestamp", ""))
+        out[unit] = ts.isoformat() if ts else None
+    return out
 
 
 def _unit_config_pending(units: list[str],
@@ -2957,6 +2979,9 @@ def get_version(request: Request) -> dict[str, Any]:
         },
         "unit_config_pending_by_unit": unit_cfg,
         "deployed_sha_by_unit": _deployed_sha_by_unit(),
+        # DIAG-VERSION-TELEGRAM-BOT-SHA: when systemd last started each unit (None = could not look); the telegram bot is listed here because it
+        # runs the ping drainer and has no running-sha marker of its own.
+        "unit_started_at_by_unit": _unit_started_at(list(VERSION_STARTED_UNITS)),
         "captured_at": datetime.now(timezone.utc).isoformat(),
     }
 
