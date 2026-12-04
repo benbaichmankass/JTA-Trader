@@ -65,6 +65,7 @@ EVENT_CHANNEL: Final[dict[str, str]] = {
     "trade_opened": TRADES,          # mobile_push/trade_events (journal observer)
     "trade_closed": TRADES,
     "trade_updated": TRADES,
+    "nt8_fill": TRADES,              # nt8/journal_reconcile: first fill of a real-money NinjaTrader entry (NT8-JOURNAL-RECONCILE)
     "trade-open": TRADES,            # execution_diagnostics.enqueue_trade_*
     "trade-close": TRADES,
     "trade-update": TRADES,
@@ -123,7 +124,8 @@ SENDERS: Final[dict[str, tuple[str, ...]]] = {
     "src/bot/cloud_notifier.py": ("execution_alert", "trade-open", "claude_ping"),
     "src/bot/claude_bridge.py": ("claude_ping", "command_reply"),
     "src/bot/nt8_code_command.py": ("command_reply",),   # /nt8code acknowledgement (NT8-LAPTOP-SCRIPTS)
-    "src/web/api/routers/nt8_bridge.py": ("alert",),    # NT8 live sign-in needs_human/needs_code -> SYSTEM (NT8-LAPTOP-SCRIPTS)
+    "src/units/accounts/nt8/journal_reconcile.py": ("nt8_fill", "alert"),   # first-fill ping + money-risk attention alerts (NT8-JOURNAL-RECONCILE)
+    "src/web/api/routers/nt8_bridge.py": ("alert",),   # NT8 live sign-in needs_human/needs_code -> SYSTEM (NT8-LAPTOP-SCRIPTS)
     "src/units/ui/telegram_format.py": ("alert",),
     "src/utils/log_redact.py": ("alert",),
     "src/config/config_overlay.py": ("alert",),   # malformed VM config overlay alert (VM-OVERLAY-FIELD-LEVEL)
