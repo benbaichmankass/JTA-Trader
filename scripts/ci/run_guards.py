@@ -2344,29 +2344,9 @@ GUARDS: List[Dict[str, Any]] = [
             ["python3", "scripts/ci/check_same_symbol_allocation.py"],
         ],
     },
-    {
-        "name": "prop-roster-gate-guard",
-        # Operator 2026-10-15 ("Yes, 1, 2 and 3a"; "the prop accounts should have a higher bar to clear
-        # because of the DD limits"): a leg added to an `account_class: prop` roster needs a Stage-1 soak
-        # (bybit_1/alpaca_paper roster or a SOAK-stage1 contract) AND a comms/prop_survival/<leg>.json
-        # record, ON TOP of what roster-promotion-evidence-guard already demands of every risk-bearing
-        # roster. Diff-scoped + roster-membership keyed; demotion free; the two pre-rule legs are
-        # grandfathered BY NAME with a due date inside the script.
-        "when": {"globs": [
-            "config/accounts.yaml",
-            "docs/claude/work/SOAKS.json",
-            "comms/prop_survival/**",
-            "scripts/ci/check_prop_roster_gate.py",
-        ]},
-        "steps": [
-            ["python3", "scripts/ci/check_prop_roster_gate.py", "--self-test"],
-            {
-                "argv": ["python3", "scripts/ci/check_prop_roster_gate.py",
-                         "--base", "origin/{base_ref}"],
-                "pr_only": True,
-            },
-        ],
-    },
+    # prop-roster-gate-guard RETIRED 2026-12-04 (operator, verbatim: "We removed the prop gate, to be replaced with
+    # possible higher confidence thresholds for trades if backtesting supports it"). A prop roster add now needs
+    # what any risk-bearing roster add needs (roster-promotion-evidence-guard); no comms/prop_survival record.
     {
         "name": "strategy-status-guard",
         # Operator 2026-10-28 ("Adopt; build it this week", relayed by the manager): three statuses —
