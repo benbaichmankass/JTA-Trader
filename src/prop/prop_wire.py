@@ -27,6 +27,10 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
+# collapsed-state: unverified — "unverified" here is the P&L / uPnL provenance word (measured | unverified) of a PROP trade's own figure,
+# carried beside a null number; it is not the R-basis state (r_provenance.r_state), which this module never reads. A figure with no venue
+# basis is "unverified", a missing one is null: the two are not collapsed.
+
 SOURCE = "prop_journal"
 _SIDE = {"buy": "buy", "sell": "sell", "long": "buy", "short": "sell"}
 _DIRECTION = {"buy": "long", "sell": "short"}
@@ -233,3 +237,24 @@ def open_rows() -> List[Dict[str, Any]]:
     except Exception:  # noqa: BLE001  # allow-silent: the overview's own sl/tp still render; bracketReadState says what is known
         logger.warning("prop_wire: bracket join for open trades failed", exc_info=True)
     return [open_wire_row(r, brackets.get(r.get("id"))) for r in (ov.get("open_trades") or [])]
+
+
+def merge_into_closed_page(rows: List[Dict[str, Any]], total: int, *, limit: int, offset: int, since: Optional[str], wanted: bool):
+    """``(rows, total, prop_state)`` for ``GET /api/bot/trades/closed?include_prop=``.
+
+    ``prop_state``: ``not_requested`` (``wanted`` false) · ``first_page_only`` (offset > 0: a merged sort cannot be paged by the main
+    journal's offset, so prop rows ride on page one only) · ``read`` (merged; ``total`` counts them) · ``unreadable`` (the prop journal
+    could not be read: the main rows serve unchanged, and this is never an empty list). Never raises."""
+    if not wanted:
+        return rows, total, "not_requested"
+    if offset > 0:
+        return rows, total, "first_page_only"
+    try:
+        prop_rows = closed_rows(read_prop_fills(), since)
+    except Exception:  # noqa: BLE001  # allow-silent: NOT silent: the state says unreadable and the main rows still serve
+        logger.warning("prop_wire: prop journal read failed", exc_info=True)
+        return rows, total, "unreadable"
+    if not prop_rows:
+        return rows, total, "read"
+    merged = sorted(rows + prop_rows, key=lambda r: r.get("closedAt") or "", reverse=True)[:limit]
+    return merged, total + len(prop_rows), "read"

@@ -6,6 +6,7 @@ import json
 
 from fastapi import Response
 
+# collapsed-state: unverified — these tests pin the prop P&L provenance word (measured | unverified), not the R-basis r_state.
 from src.prop import prop_wire
 from src.prop.prop_overview import annotate_trade_state, attach_trade_brackets
 
@@ -125,3 +126,18 @@ def test_positions_route_include_prop_appends_rows_and_a_failed_read_is_a_header
     resp = Response()      # not asked: untouched, and a direct caller's default object never turns it on
     out = asyncio.run(dash.get_positions(include_paper=False, include_demo=False, response=resp))
     assert [r["id"] for r in out] == ["1"] and resp.headers["X-Prop-State"] == "not_requested"
+
+
+def test_closed_page_merge_states_and_paging(monkeypatch):
+    main = [{"id": "1", "closedAt": "2026-12-04T00:00:00+00:00"}]
+    monkeypatch.setattr(prop_wire, "read_prop_fills", lambda: _fills())
+    assert prop_wire.merge_into_closed_page(main, 1, limit=200, offset=0, since=None, wanted=False) == (main, 1, "not_requested")
+    assert prop_wire.merge_into_closed_page(main, 1, limit=200, offset=50, since=None, wanted=True) == (main, 1, "first_page_only")
+    rows, total, state = prop_wire.merge_into_closed_page(main, 1, limit=200, offset=0, since=None, wanted=True)
+    assert state == "read" and total == 2 and [r["id"] for r in rows] == ["prop-11", "1"]     # newest first across both
+    rows, total, state = prop_wire.merge_into_closed_page(main, 1, limit=1, offset=0, since=None, wanted=True)
+    assert len(rows) == 1 and total == 2                                                         # the limit cap stays
+    def boom():
+        raise RuntimeError("locked")
+    monkeypatch.setattr(prop_wire, "read_prop_fills", boom)
+    assert prop_wire.merge_into_closed_page(main, 1, limit=200, offset=0, since=None, wanted=True) == (main, 1, "unreadable")
