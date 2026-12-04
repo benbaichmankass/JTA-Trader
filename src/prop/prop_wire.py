@@ -29,6 +29,28 @@ logger = logging.getLogger(__name__)
 
 SOURCE = "prop_journal"
 _SIDE = {"buy": "buy", "sell": "sell", "long": "buy", "short": "sell"}
+_DIRECTION = {"buy": "long", "sell": "short"}
+#: The Prop tab's own uPnL states -> the SPA's three-value source vocabulary (UI contract 2026-12-04); the detail rides in
+#: ``unrealizedPnlState``.
+_UPNL_SOURCE = {"venue_snapshot": "broker", "venue_position": "broker", "mark_estimate": "estimate", "not_reported": "unavailable"}
+
+
+def _asset_class(symbol: Any) -> Optional[str]:
+    try:
+        from src.web.api._asset_class import asset_class_for_symbol
+
+        return asset_class_for_symbol(symbol)
+    except Exception:  # noqa: BLE001  # allow-silent: a missing bucket is null, the row still serves
+        return None
+
+
+def _close_label(reason: Optional[str]) -> Optional[str]:
+    try:
+        from src.web.api.close_reasons import close_reason_label
+
+        return close_reason_label(reason) if reason else None
+    except Exception:  # noqa: BLE001  # allow-silent: a missing label is null
+        return None
 
 
 def _side(direction: Any) -> str:
@@ -87,8 +109,12 @@ def closed_wire_row(fill: Dict[str, Any]) -> Dict[str, Any]:
         "accountClass": "prop",
         "isDemo": False,
         "symbol": fill.get("symbol"),
+        "assetClass": _asset_class(fill.get("symbol")),
         "side": side,
+        "direction": _DIRECTION.get(side),
         "pattern": None,
+        "strategy": None,
+        "orderPackageId": None,
         "qty": _num(fill.get("qty")),
         "entryPrice": entry,
         "exitPrice": exit_,
@@ -99,6 +125,7 @@ def closed_wire_row(fill: Dict[str, Any]) -> Dict[str, Any]:
         "closedAt": fill.get("closed_at") or fill.get("reported_at"),
         "closeReason": reason if reason in ("tp", "sl", "manual") else ("other" if reason else None),
         "closeReasonRaw": reason,
+        "closeReasonLabel": _close_label(reason),
         "stopLoss": final_sl,
         "takeProfit": _num(br.get("final_tp")),
         "entryStopLoss": entry_sl,
@@ -107,6 +134,7 @@ def closed_wire_row(fill: Dict[str, Any]) -> Dict[str, Any]:
         "bracketAmendments": br.get("n_amendments"),
         "rMultiple": r,
         "rProvenance": "estimated" if r is not None else None,
+        "r": {"closedR": r, "rProvenance": "estimated"} if r is not None else None,
         "ticketId": fill.get("ticket_id"),
     }
 
@@ -134,11 +162,17 @@ def open_wire_row(row: Dict[str, Any], bracket: Optional[Dict[str, Any]] = None)
         "source": SOURCE,
         "account": row.get("account_id"),
         "symbol": row.get("symbol"),
+        "assetClass": _asset_class(row.get("symbol")),
         "side": side,
+        "direction": _DIRECTION.get(side),
         "qty": _num(row.get("qty")),
         "entryPrice": entry,
+        "orderPackageId": None,
+        "strategy": None,
         "unrealizedPnl": upnl,
-        "unrealizedPnlSource": row.get("unrealized_state") or "not_reported",
+        # broker | estimate | unavailable: what the SPA labels. The Prop tab's own state keeps its detail beside it.
+        "unrealizedPnlSource": _UPNL_SOURCE.get(row.get("unrealized_state") or "not_reported", "unavailable"),
+        "unrealizedPnlState": row.get("unrealized_state") or "not_reported",
         "unrealizedPnlReadState": "read" if upnl is not None else "not_reported",
         "unrealizedPnlProvenance": row.get("unrealized_provenance") or "unverified",
         "openedAt": row.get("opened_at"),
@@ -160,7 +194,11 @@ def read_prop_fills(limit_per_account: int = 500) -> List[Dict[str, Any]]:
     route turns that into a header, never into an empty list that reads as "no prop trades"."""
     from src.config.accounts_loader import load_accounts_dict
     from src.prop import prop_journal
-    from src.prop.prop_overview import annotate_trade_state, attach_trade_brackets, prop_account_ids
+    from src.prop.prop_overview import (
+        annotate_trade_state,
+        attach_trade_brackets,
+        prop_account_ids,
+    )
 
     fills: List[Dict[str, Any]] = []
     for aid in prop_account_ids(load_accounts_dict()):

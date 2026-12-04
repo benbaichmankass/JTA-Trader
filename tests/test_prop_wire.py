@@ -33,7 +33,9 @@ def test_closed_row_carries_bracket_r_and_provenance():
     assert row["entryStopLoss"] == 1450.0 and row["bracketReadState"] == "measured"
     assert row["rMultiple"] == 2.0 and row["rProvenance"] == "estimated"      # (1600-1500)/(1500-1450): the OPENING stop
     assert row["realizedPnl"] == 36.0 and row["pnlProvenance"] == "measured"
-    assert row["closeReason"] == "manual"
+    assert row["closeReason"] == "manual" and row["closeReasonLabel"]
+    assert row["direction"] == "long" and row["side"] == "buy" and row["assetClass"] and row["orderPackageId"] is None
+    assert row["r"] == {"closedR": 2.0, "rProvenance": "estimated"}
 
 
 def test_closed_row_with_no_levels_has_null_r_and_a_named_read_state_never_zero():
@@ -57,6 +59,13 @@ def test_pnl_without_a_venue_basis_is_unverified_and_no_pnl_is_null():
     assert row["realizedPnl"] is None and row["pnlProvenance"] is None
 
 
+def test_venue_states_map_to_broker():
+    for state in ("venue_snapshot", "venue_position"):
+        row = prop_wire.open_wire_row({"id": 1, "account_id": "a", "symbol": "X", "side": "long", "entry_price": 1.0,
+                                       "unrealized_pnl": 3.0, "unrealized_state": state, "unrealized_provenance": "measured"})
+        assert row["unrealizedPnlSource"] == "broker" and row["unrealizedPnlProvenance"] == "measured"
+
+
 def test_short_r_and_since_filter():
     assert prop_wire.closed_r_multiple("sell", 100.0, 90.0, 105.0) == 2.0
     assert prop_wire.closed_r_multiple("sell", 100.0, 110.0, 105.0) == -2.0
@@ -72,7 +81,8 @@ def test_open_row_has_one_upnl_with_its_source_and_r_from_the_mark():
         {"final_sl": 89.5, "final_tp": 80.0, "read_state": "measured"})
     assert row["id"] == "prop-5" and row["side"] == "sell" and row["accountClass"] == "prop"
     assert row["stopLoss"] == 89.5 and row["takeProfit"] == 80.0                # the journal's amended stop wins
-    assert row["unrealizedPnl"] == -4.2 and row["unrealizedPnlSource"] == "mark_estimate"
+    assert row["unrealizedPnl"] == -4.2 and row["unrealizedPnlSource"] == "estimate" and row["unrealizedPnlState"] == "mark_estimate"
+    assert row["direction"] == "short" and row["assetClass"] and row["orderPackageId"] is None
     assert row["unrealizedPnlProvenance"] == "estimated" and row["unrealizedPnlReadState"] == "read"
     assert row["r"]["openR"] == round((87.64 - 88.0) / (89.5 - 87.64), 4) and row["r"]["rProvenance"] == "estimated"
     # a stop moved past entry (locked profit) leaves no risk distance: R is null, never a negative or zero stand-in
@@ -84,7 +94,7 @@ def test_open_row_has_one_upnl_with_its_source_and_r_from_the_mark():
 def test_open_row_without_a_number_says_not_reported_not_zero():
     row = prop_wire.open_wire_row({"id": 6, "account_id": "a", "symbol": "X", "side": "long", "entry_price": 1.0,
                                    "unrealized_pnl": None, "unrealized_state": "not_reported"})
-    assert row["unrealizedPnl"] is None and row["unrealizedPnlReadState"] == "not_reported"
+    assert row["unrealizedPnl"] is None and row["unrealizedPnlReadState"] == "not_reported" and row["unrealizedPnlSource"] == "unavailable"
     assert row["stopLoss"] is None and row["r"] is None
 
 
