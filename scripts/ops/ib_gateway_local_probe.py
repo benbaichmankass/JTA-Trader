@@ -47,15 +47,27 @@ AFFIRMATIVE silence -- the clock answered, the historical request got neither
 bars, an end marker nor an error inside ``HIST_TIMEOUT_S`` -- reads as wedged.
 Any connect, protocol or error-reply outcome is "no verdict" and never drives a
 restart: an error reply means the gateway IS answering requests.
+
+"Proven encoding" latch: the wire encoding was written from the IB API protocol,
+so a request the Gateway silently drops would look exactly like the wedge. Until
+this host has seen ONE successful historical reply (bars or an end marker) the
+probe never calls silence a wedge: it reports ``hist=unproven`` and stays
+healthy. The first success is written to ``runtime_logs/ib_hist_probe_proven.json``
+(override ``IB_HIST_PROBE_PROVEN``). The "N consecutive" half is the watchdog's own
+``--restart-after`` streak: a wedge verdict only restarts after that many
+consecutive wedged checks.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import socket
 import struct
 import subprocess
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import List, Optional, Tuple
 
 CONTAINER = "ib-gateway"
@@ -219,10 +231,43 @@ def hist_probe(host: str = HIST_HOST, port: int = HIST_PORT,
                 pass
 
 
+def _proven_path() -> Path:
+    override = os.environ.get("IB_HIST_PROBE_PROVEN")
+    if override:
+        return Path(override)
+    return Path(__file__).resolve().parents[2] / "runtime_logs" / "ib_hist_probe_proven.json"
+
+
+def _is_proven() -> bool:
+    try:
+        return bool(json.loads(_proven_path().read_text(encoding="utf-8")).get("first_ok_ts"))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def _mark_proven() -> None:
+    """Record the first successful historical reply; never raises."""
+    if _is_proven():
+        return
+    try:
+        path = _proven_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "first_ok_ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        }), encoding="utf-8")
+    except OSError:
+        pass
+
+
 def _healthy_checked(reason: str) -> dict:
     """Healthy by the logs; confirm historical data answers before saying so."""
     state, detail = hist_probe()
+    if state == "ok":
+        _mark_proven()
     if state == "silent":
+        if not _is_proven():
+            return _healthy(f"{reason}; hist=unproven ({detail}; no historical reply has "
+                            "ever succeeded on this host, so silence is not trusted yet)")
         return _wedged("historical-data wedge: " + detail)
     return _healthy(f"{reason}; hist={state}")
 

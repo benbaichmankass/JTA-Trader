@@ -257,15 +257,31 @@ def test_hist_probe_connection_refused_is_no_verdict(lp):
     assert m.hist_probe(port=port, hist_timeout_s=0.5)[0] == "no_verdict"
 
 
-def test_local_probe_silent_history_is_wedged_and_other_states_are_not(lp):
+def test_local_probe_silent_history_is_wedged_only_once_the_encoding_is_proven(lp, tmp_path):
+    lp._proven_path = lambda: tmp_path / "proven.json"
     lp._docker = _fake_docker(logs="normal line")
+    lp.hist_probe = lambda *a, **k: ("silent", "no reply in 25s")
+    # Never proven on this host: silence is NOT a wedge (could be a bad request).
+    snap = lp.diagnose()["results"][0]
+    assert snap["net_liquidation"] == 1 and "hist=unproven" in snap["note"]
+    # A success latches the proof ...
+    lp.hist_probe = lambda *a, **k: ("ok", "historical reply msg 108")
+    assert lp.diagnose()["results"][0]["net_liquidation"] == 1
+    assert (tmp_path / "proven.json").exists()
+    # ... and from then on silence reads as the wedge.
     lp.hist_probe = lambda *a, **k: ("silent", "no reply in 25s")
     snap = lp.diagnose()["results"][0]
     assert snap["connected"] is True and snap["net_liquidation"] is None
     assert "historical-data wedge" in snap["error"]
-    for st in ("ok", "answered_error", "no_verdict"):
+
+
+def test_local_probe_error_reply_and_no_verdict_never_latch_or_wedge(lp, tmp_path):
+    lp._proven_path = lambda: tmp_path / "proven.json"
+    lp._docker = _fake_docker(logs="normal line")
+    for st in ("answered_error", "no_verdict"):
         lp.hist_probe = lambda *a, st=st, **k: (st, "x")
         assert lp.diagnose()["results"][0]["net_liquidation"] == 1
+    assert not (tmp_path / "proven.json").exists()
 
 
 def test_local_probe_recent_login_skips_the_history_probe(lp):
