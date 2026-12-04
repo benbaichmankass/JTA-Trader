@@ -1,0 +1,154 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261204T1600Z-pkg-532c4f1006794ae0",
+ "reviewed_at": "2026-12-04T16:06:00Z",
+ "order_package_id": "pkg-532c4f1006794ae0",
+ "trade_id": 9966,
+ "leg": "claude_desk_macro",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-04T16:00:00+00:00",
+  "l0_snapshot_at": "2026-12-04T16:00:00+00:00"
+ },
+ "info_cutoff_at": "2026-12-04T16:00:52Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": 0.2671,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 49500.0,
+  "tp": 55200.0
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.2671,
+  "peak_r": null,
+  "r_to_stop": 0.6059,
+  "r_to_target": 1.4878
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "velotrade_1: no filled prop ticket for this package (ticket closed); venue positions 0 BTCUSDT: nothing compared; 1 account(s) could not be read",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 9966 status open; bybit_orders: SL 49500.0 / TP 55200.0, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 9967 status open; bybit_orders: SL 49500.0 / TP 55200.0, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Cadence 16:00Z. Macro BTC long entry 50,422.4 (1R on the ORIGINAL 47,700 stop = 2,722), stop 49,500 since 15:13:50Z, TP 55,200. My venue read 16:02Z (bybit_open_orders): PartialStopLoss 49,500 + PartialTakeProfit 55,200 Untriggered, full qty on bybit_2 (0.001) and bybit_portfolio (0.498): brackets confirmed. Mark OKX 1h 16:00Z 51,149.6 = +0.27R vs entry on the original risk. 15:00Z 1h swept to 50,712 and closed 51,118; 15:21Z 5m sweep of 50,946 reclaimed; the 50k base holds, no structure break against the trade. Operator BE rule (BE+costs 50,550 'if up enough') NOT met: trigger is BTC >= 53,144 (+1R) or a 4h close > 52,736; a BE stop now would sit ~600 under the mark inside today's 50.07-50.7k lows. HOLD; stop and TP unchanged. No priced table (evidence_missing)."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "cadence: judgement_cadence 16:00Z (ltr-wake 7416761814)",
+  "mark: OKX BTC-USDT-SWAP 1h 16:00Z 51149.6; open_r DERIVED on the original 2722 risk (packet open_r null)",
+  "venue_read_own: bybit_open_orders 16:02Z SL 49500 / TP 55200 Untriggered both legs (packet mechanics venue_read_unreachable is velotrade_1, whose leg closed 14:48Z)",
+  "be_rule: move both to 50550 when BTC >= 53144 or 4h close > 52736; not met",
+  "packet_defect: exit_plan_state.stop still 47700 (entry snapshot; sl_now 49500)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "hold; bybit_open_orders 16:02Z SL 49500 / TP 55200 Untriggered qty 0.001"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "hold; bybit_open_orders 16:02Z SL 49500 / TP 55200 Untriggered qty 0.498"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "evidence_missing"
+  },
+  {
+   "count": 1,
+   "denominator": 3,
+   "field": "mechanics",
+   "reason": "venue_read_unreachable"
+  },
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "state.open_r",
+   "reason": "context_null:state.open_r"
+  }
+ ],
+ "packet_sha": "ef8f8fd7e00099ab35cbf4e7b840332c20f692fd91282a89a96fd03b90db9acb",
+ "forecast": {
+  "thesis": "BTC holds the 50k base and extends toward 55.2k within the macro horizon; a break below 50k ends the long.",
+  "direction": "with_trade",
+  "target_px": 55200.0,
+  "p_target": 0.3,
+  "invalidation_px": 49500.0,
+  "horizon_bars": 24,
+  "timeframe": "4h",
+  "evidence": [
+   "OKX 1h 16:00Z 51149.6",
+   "15:00Z 1h low 50712 close 51118",
+   "bybit SL 49500 / TP 55200 both legs 16:02Z"
+  ]
+ }
+}
