@@ -123,11 +123,12 @@ class ExecutorConfig:
     # RiskManager and the ticket caveat read. ``report`` = the static-DD /
     # daily-loss / cushion-exceeded verdicts are alerts, not refusals.
     breach_guards: str = "enforce"
-    # Venue symbols the executor may act on (manager 2026-09-28: SOL-only
-    # go-live until symbol switching lands). A ticket for any other venue is
-    # SKIPPED (`symbol_not_enabled`) before the form is touched: never a
-    # refusal, never a latch count. None = no filter (programmatic use);
-    # load_config reads the YAML and a missing key enables NOTHING.
+    # Venue symbols the executor may act on = the symbols this account's VENUE can trade: those with a MEASURED
+    # ``executor.lots`` entry (PROP-PARITY-FIX 2026-12-04; operator: "accounts only configure strategies, not
+    # symbols"). DERIVED by load_config, never configured: the old ``enabled_venue_symbols`` allowlist and the
+    # ``PROP_EXECUTOR_SYMBOLS*`` env override are retired. A ticket for a venue with no lots entry is SKIPPED
+    # (`symbol_not_enabled`, reason "venue cannot trade") before the form is touched: never a refusal, never a
+    # latch count. None = no filter (programmatic use).
     enabled_venue_symbols: Optional[List[str]] = None
     # Firm rules declared in the ruleset's ``limits:`` (src/prop/prop_rule_guards.py).
     # Empty / None = not declared = the pre-existing behaviour (breakout.yaml).
@@ -140,23 +141,28 @@ class ExecutorConfig:
     daily_loss_reset_basis: Optional[str] = None
 
 
+#: RETIRED 2026-12-04 (PROP-PARITY-FIX): no longer read. Kept as a name so a stale VM env line can be reported.
 SYMBOLS_ENV = "PROP_EXECUTOR_SYMBOLS"
 
 
 def symbols_env_for(account_id: str = PRIMARY_ACCOUNT) -> str:
-    """Per-account like :func:`mode_env_for`: ``PROP_EXECUTOR_SYMBOLS`` for
-    ``breakout_1``, ``PROP_EXECUTOR_SYMBOLS_<ACCOUNT>`` for any other."""
+    """The retired per-account override's env name (``PROP_EXECUTOR_SYMBOLS`` for ``breakout_1``,
+    ``PROP_EXECUTOR_SYMBOLS_<ACCOUNT>`` otherwise). Not read by anything that decides a trade."""
     return SYMBOLS_ENV if account_id == PRIMARY_ACCOUNT else f"{SYMBOLS_ENV}_{_env_suffix(account_id)}"
+
+
+VENUE_CANNOT_TRADE = "venue cannot trade it: no measured executor.lots entry for this account"
 
 
 def enabled_venues(ex: Mapping[str, Any], env: Optional[Mapping[str, str]] = None,
                    account_id: str = PRIMARY_ACCOUNT) -> List[str]:
-    """``PROP_EXECUTOR_SYMBOLS`` (comma-separated; per account, see
-    :func:`symbols_env_for`) when set, else ``executor.enabled_venue_symbols``;
-    missing = [] (fail closed)."""
-    raw = (env if env is not None else os.environ).get(symbols_env_for(account_id))
-    vals = raw.split(",") if raw is not None and raw.strip() else (ex.get("enabled_venue_symbols") or [])
-    return sorted({str(v).strip().upper() for v in vals if str(v).strip()})
+    """The venue symbols this account's venue can trade: every ``executor.lots`` entry (a MEASURED contract spec).
+
+    PROP-PARITY-FIX (operator 2026-12-04, verbatim: "accounts only configure strategies, not symbols"): there is no
+    account-level symbol allowlist. ``enabled_venue_symbols`` and ``PROP_EXECUTOR_SYMBOLS*`` are ignored (``env`` and
+    ``account_id`` are accepted for callers and unused). No lots entry = the venue cannot be sized = cannot trade.
+    """
+    return sorted({str(v).strip().upper() for v in (ex.get("lots") or {}) if str(v).strip()})
 
 
 def rule_paths_for(account_id: str) -> Tuple[Path, Path]:
@@ -1371,7 +1377,8 @@ def _run_cycle(*, adapter: Any, page: Any, api: Any, cfg: ExecutorConfig, mode: 
             # ...but its EXPIRY is not silent: nothing was attempted, so when the
             # validity runs out the operator is told once (BREAKOUT-NOATTEMPT).
             _note_unattempted(state, st, t, "symbol_not_enabled",
-                              f"{venue} not in executor.enabled_venue_symbols")
+                              f"{venue or t.get('symbol')}: "
+                              + (VENUE_CANNOT_TRADE if venue else "venue cannot trade it: no routing entry for this account"))
             continue
         awaiting = (seen.get(t["ticket_id"]) or {}).get("state") == AWAIT_REST_STATE
         vu = _parse_ts(t.get("valid_until"))
@@ -1731,7 +1738,7 @@ def run_round_trip(*, adapter: Any, page: Any, api: Any, cfg: ExecutorConfig, le
     # exactly the D1-D7 measurement a symbol must pass BEFORE it joins the list (PROP-ETH-DOM B4), so
     # gating it on that list made the measurement impossible.
     if arm and cfg.enabled_venue_symbols is not None and venue not in cfg.enabled_venue_symbols:
-        return stop(f"{venue} is not in executor.enabled_venue_symbols {cfg.enabled_venue_symbols}")
+        return stop(f"{venue}: {VENUE_CANNOT_TRADE} (tradable: {cfg.enabled_venue_symbols})")
     if not _f(sym.get("lot_units")) or not _f(sym.get("lot_step")):
         return stop(f"lot size for {venue} is not declared (executor.lots; unmeasured)")
     if cap is None:
@@ -1957,7 +1964,7 @@ def run_close_position(*, adapter: Any, page: Any, api: Any, cfg: ExecutorConfig
         return res
 
     if cfg.enabled_venue_symbols is not None and venue not in cfg.enabled_venue_symbols:
-        return stop(f"{venue} is not in executor.enabled_venue_symbols {cfg.enabled_venue_symbols}")
+        return stop(f"{venue}: {VENUE_CANNOT_TRADE} (tradable: {cfg.enabled_venue_symbols})")
     try:
         acct = adapter.read_account(page)
         positions = adapter.read_positions(page)

@@ -33,7 +33,12 @@ symbols:
     dxtrade_symbol: XRPUSD          # UNCONFIRMED on Velotrade's terminal
     dxtrade_api_symbol: XRPUSD      # MEASURED over REST (#16616)
     contract_value_usd_per_point: 1.0
+  BTCUSDT:                          # PROP-PARITY-FIX 2026-12-04: ml_entry trades BTC on bybit_2
+    dxtrade_symbol: BTCUSD          # UNCONFIRMED on Velotrade's terminal
+    dxtrade_api_symbol: BTCUSD      # MEASURED over REST (#16616: lotSize 1, multiplier 1; docs/research/velotrade-api-probe-2026-10-05.md § 1)
+    contract_value_usd_per_point: 1.0
 symbol_map:
+  BTCUSDT: BTCUSD
   ETHUSDT: ETHUSD
   SOLUSDT: SOLUSD
   XRPUSDT: XRPUSD

@@ -2205,17 +2205,18 @@ def test_a_skipped_symbol_does_not_block_the_next_enabled_ticket(env):
     assert [c[1] for c in ad.calls if c[0] == "place_bracket"] == ["prop-sol"]
 
 
-def test_enabled_venues_env_overrides_config_and_missing_enables_nothing():
-    assert pe.enabled_venues({"enabled_venue_symbols": ["SOLUSD"]}, env={}) == ["SOLUSD"]
-    assert pe.enabled_venues({"enabled_venue_symbols": ["SOLUSD"]}, env={"PROP_EXECUTOR_SYMBOLS": "solusd, ethusd"}) \
-        == ["ETHUSD", "SOLUSD"]
+def test_enabled_venues_is_the_measured_lots_table_and_ignores_any_allowlist():
+    # PROP-PARITY-FIX (operator 2026-12-04: "accounts only configure strategies, not symbols"): no allowlist, no env override.
+    assert pe.enabled_venues({"enabled_venue_symbols": ["SOLUSD"]}, env={}) == []
+    assert pe.enabled_venues({"lots": {"solusd": {}, "ETHUSD": {}}, "enabled_venue_symbols": ["SOLUSD"]},
+                             env={"PROP_EXECUTOR_SYMBOLS": "SOLUSD"}) == ["ETHUSD", "SOLUSD"]
     assert pe.enabled_venues({}, env={}) == []
 
 
 def test_the_real_config_enables_sol_and_eth():
     # PROP-ETH-DOM B5 (2026-10-01): ETHUSD joins with every spec measured.
     c = pe.load_config("breakout_1")
-    assert c.enabled_venue_symbols == ["ETHUSD", "SOLUSD"]
+    assert c.enabled_venue_symbols == ["ADAUSD", "ETHUSD", "SOLUSD", "XRPUSD"]   # PROP-PARITY-FIX 2026-12-04: no symbol allowlist; tradable = measured lots
     eth = c.symbols["ETHUSDT"]
     assert eth == {"venue": "ETHUSD", "cvpp": 1.0, "lot_units": 1, "min_lots": 0.01, "lot_step": 0.01,
                    "price_step": 0.01}
@@ -2235,7 +2236,7 @@ def test_an_armed_round_trip_refuses_a_non_enabled_venue_before_any_read(env):
     ad = FakeAdapter()
     res = pe.run_round_trip(adapter=ad, page=None, api=FakeApi(), cfg=_eth_not_enabled(), ledger=ledger,
                             venue_symbol="ETHUSD", arm=True)
-    assert res.halted and "enabled_venue_symbols" in res.halted
+    assert res.halted and "venue cannot trade" in res.halted
     assert ad.calls == []
 
 
@@ -2245,7 +2246,7 @@ def test_a_dry_round_trip_walks_a_non_enabled_venue_and_submits_nothing(env):
     ad = FakeAdapter()
     res = pe.run_round_trip(adapter=ad, page=None, api=FakeApi(), cfg=_eth_not_enabled(), ledger=ledger,
                             venue_symbol="ETHUSD", arm=False)
-    assert not (res.halted and "enabled_venue_symbols" in res.halted)
+    assert not (res.halted and "venue cannot trade" in res.halted)
     assert [c for c in ad.calls if c[0] == "place_bracket"], ad.calls
     assert all(c[2] is False for c in ad.calls if c[0] in ("place_bracket", "flatten"))
 
