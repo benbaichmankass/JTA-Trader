@@ -211,6 +211,15 @@ def _is_ib_stk(symbol: str) -> bool:
         return False
 
 
+def _nt8_can_trade(symbol: str) -> bool:
+    """True when the NinjaTrader bridge can place *symbol* (a futures symbol with an ``ib:`` FUT spec; fail-safe False)."""
+    try:
+        from src.config.venue_capability import venue_can_trade
+        return bool(venue_can_trade(symbol, "ninjatrader"))
+    except Exception:  # noqa: BLE001  # allow-silent: unresolvable -> not routed to NT8 (the routing gate drops it, named)
+        return False
+
+
 _LEG_SCOPE_CACHE: Optional[tuple] = None  # ((strategies.yaml mtime, population-record mtimes), {leg: {account: [symbols]}})
 
 
@@ -1379,9 +1388,23 @@ class Coordinator:
                 and inst_exchange != "interactive_brokers"
                 and _is_ib_stk(getattr(pkg, "symbol", "") or "")
             )
+            # NT8-FUTURES-ROUTING (2026-12-04): the CME/COMEX micros are homed
+            # on interactive_brokers in config/instruments.yaml (the IB
+            # connector key), but NinjaTrader accepts the same contracts. A
+            # futures symbol the NT8 bridge can name (venue_capability:
+            # asset class `future` + an `ib:` FUT spec nt8_contract_name
+            # resolves) may reach a ninjatrader account. Only the
+            # ninjatrader-account side is relaxed: alpaca/bybit still never
+            # receive MES, and IB routing is unchanged.
+            _fut_on_nt8_acct = (
+                acct_exchange == "ninjatrader"
+                and inst_exchange == "interactive_brokers"
+                and _nt8_can_trade(getattr(pkg, "symbol", "") or "")
+            )
             if (ib_involved and inst_exchange and acct_exchange
                     and inst_exchange != acct_exchange
-                    and not _ib_stk_on_ib_acct):
+                    and not _ib_stk_on_ib_acct
+                    and not _fut_on_nt8_acct):
                 return (
                     f"symbol_exchange_routing: {pkg.symbol} routes to "
                     f"{inst_exchange}, account is {acct_exchange}"

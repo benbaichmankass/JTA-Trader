@@ -65,6 +65,7 @@ MACRO = REPO / "comms" / "macro"
 OUT_DIR = REPO / "comms" / "desk" / "macro" / "packets"
 API = "https://ict-bot.duckdns.org/api/bot/candles"
 TRADABLE_API = "https://ict-bot.duckdns.org/api/bot/tradable"
+CONFIG_API = "https://ict-bot.duckdns.org/api/bot/config"
 FETCH_SCHEMA = "desk_macro_fetch/1"
 # venue_class (the brief's proposal field) -> the exchange names that can fill it (accounts.yaml `exchange:`)
 VENUE_EXCHANGES = {"perp": ("bybit", "breakout"), "etf": ("alpaca",), "equity": ("alpaca",), "future": ("interactive_brokers",),
@@ -76,7 +77,10 @@ VENUE_EXCHANGES = {"perp": ("bybit", "breakout"), "etf": ("alpaca",), "equity": 
 # with `exchange: ninjatrader` rosters the symbol (no such account today). The listing is a CLAIM from NinjaTrader's pricing page
 # (docs/research/ninjatrader-first-pass-2026-11-29.md section 2) until proof P2 reads the instrument list inside the account.
 NT8_EXCHANGE = "ninjatrader"
-NT8_FUTURES = {"MES": "CME Micro E-mini S&P 500", "MGC": "COMEX Micro Gold", "MHG": "COMEX Micro Copper"}
+# NT8-FUTURES-ROUTING (2026-12-04): MNQ / MYM / M2K added -- claude_desk_macro's live symbol list carries them and no packet did, so
+# they were never decided. Each resolves to an NT8 front-month name through nt8_contract_name (config/instruments.yaml `ib:` FUT spec).
+NT8_FUTURES = {"MES": "CME Micro E-mini S&P 500", "MNQ": "CME Micro E-mini Nasdaq-100", "MYM": "CBOT Micro E-mini Dow",
+               "M2K": "CME Micro E-mini Russell 2000", "MGC": "COMEX Micro Gold", "MHG": "COMEX Micro Copper"}
 NT8_LISTING_BASIS = "claim: ninjatrader-first-pass-2026-11-29.md s2 (NinjaTrader pricing page); proof P2 pending"
 VISION = "https://data.binance.vision/data/futures/um/daily/metrics/{s}/{s}-metrics-{d}.zip"
 VISION_PREMIUM = "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/{s}/1h/{s}-1h-{d}.zip"
@@ -115,8 +119,39 @@ def universe() -> list[str]:
     return sorted(out | set(NT8_FUTURES))
 
 
-def rostered_on() -> dict[str, list[str]]:
-    """symbol -> sorted exchanges whose account rosters trade it (config evidence of venue tradability)."""
+def live_config(timeout: float = 60.0) -> dict:
+    """The trader's EFFECTIVE config from /api/bot/config: accounts + strategies AFTER the VM overlay
+    (src/config/config_overlay.py). The repo files are not the live roster: NT8-FUTURES-ROUTING 2026-12-04 found nt8_sim /
+    nt8_live rostering claude_desk_macro live while the repo copy says ``strategies: []``."""
+    import requests
+    r = requests.get(CONFIG_API, timeout=timeout)
+    r.raise_for_status()
+    doc = r.json() or {}
+    if not isinstance(doc.get("accounts"), list) or not isinstance(doc.get("strategies"), dict):
+        raise ValueError(f"{CONFIG_API}: no accounts list / strategies map in the answer")
+    return doc
+
+
+def roster_from_config(doc: dict) -> dict[str, list[str]]:
+    """symbol -> sorted exchanges, from an /api/bot/config answer: every account's rostered legs, each leg's ``symbols:`` cut to what
+    the account's venue can trade (venue_capability.venue_symbols, the rule leg_symbols applies). A ``yaml_mode: dry_run`` account
+    still counts: it is rostered, and the account gate (not tradability) decides whether it sends."""
+    from src.config.venue_capability import VENUE_ASSET_CLASSES, venue_symbols
+    strat, out = doc.get("strategies") or {}, {}
+    for a in doc.get("accounts") or []:
+        ex = str((a or {}).get("exchange") or "").lower() if isinstance(a, dict) else ""
+        if not ex:
+            continue
+        for leg in a.get("strategies") or []:
+            syms = [str(x) for x in ((strat.get(leg) or {}).get("symbols") or [])]
+            for sym in (venue_symbols(syms, ex) if ex in VENUE_ASSET_CLASSES else syms):
+                out.setdefault(sym, set()).add(ex)
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def rostered_on_repo() -> dict[str, list[str]]:
+    """symbol -> sorted exchanges from the files this checkout reads (load_accounts_dict + strategies.yaml). On the VM that is the
+    overlay-merged copy; in a cloud lane it is the bare repo copy, which is NOT the live roster (the fallback only)."""
     from src.config.accounts_loader import load_accounts_dict
     from src.config.symbol_sets import leg_symbols
     strat, out = _strategies(), {}
@@ -127,6 +162,23 @@ def rostered_on() -> dict[str, list[str]]:
             for sym in leg_symbols(strat.get(leg) or {}, acct, leg=leg) or []:
                 out.setdefault(sym, set()).add(str(a["exchange"]))
     return {k: sorted(v) for k, v in out.items()}
+
+
+#: where the last rostered_on() answer came from (part_tradability publishes a fallback in the roster read_state).
+ROSTER_SOURCE: dict = {"source": None}
+
+
+def rostered_on(config_fn: Callable[[], dict] | None = None) -> dict[str, list[str]]:
+    """symbol -> sorted exchanges whose account rosters trade it (config evidence of venue tradability). Reads the LIVE effective
+    roster (/api/bot/config, overlay-merged) first; only when that cannot be read does it fall back to this checkout's files, and
+    says so in ROSTER_SOURCE (B2 of NT8-FUTURES-ROUTING: the bare repo copy made futures_nt8 permanently read-only)."""
+    try:
+        out = roster_from_config((config_fn or live_config)())
+        ROSTER_SOURCE.update(source="live", detail=CONFIG_API)
+        return out
+    except Exception as exc:  # noqa: BLE001  # allow-silent: falls back to the checkout's files and names the fallback in ROSTER_SOURCE
+        ROSTER_SOURCE.update(source="repo_fallback", detail=f"{CONFIG_API} unreadable ({type(exc).__name__}): checkout files used")
+        return rostered_on_repo()
 
 
 # ----------------------------------------------------------------------------------------------------------------- prices
@@ -466,9 +518,10 @@ def tradable_api(symbols: list[str], sleep=None) -> dict:
 
 def part_tradability(symbols: list[str], api: Callable[[list[str]], dict] = tradable_api,
                      roster: Callable[[], dict] = rostered_on) -> dict:
+    ROSTER_SOURCE.update(source=None, detail=None)
     try:
         ro = roster()
-        ro_state = "measured"
+        ro_state = "measured" if ROSTER_SOURCE.get("source") != "repo_fallback" else f"partial: {ROSTER_SOURCE.get('detail')}"
     except Exception as exc:  # noqa: BLE001  # allow-silent: roster evidence could_not_look with the reason
         ro, ro_state = {}, f"could_not_look: {type(exc).__name__}"
     try:
