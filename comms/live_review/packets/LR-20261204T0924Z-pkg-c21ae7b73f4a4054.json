@@ -1,0 +1,624 @@
+{
+ "account_bounds": [
+  {
+   "account_class": "paper",
+   "account_id": "bybit_1",
+   "evidence": "bybit_orders read failed: diag bybit_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP ",
+   "mechanics": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "bybit_1: no mismatch found; basis: journal trade 9151 status open; bybit_orders read failed: diag bybit_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP ",
+    "level_only": false,
+    "verdict": "could_not_look"
+   },
+   "read": null,
+   "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
+   "read_if_amend": "unknown"
+  }
+ ],
+ "assembled_by": "generator scripts/ops/live_review_packet.py",
+ "context": {
+  "calendar": {
+   "events_next_24h": [],
+   "state": "no_event_classes_for_symbol"
+  },
+  "correlated_open_packages": [
+   {
+    "direction": "short",
+    "order_package_id": "pkg-2e6c0dfcf0e442c2",
+    "symbol": "AVAXUSDT"
+   },
+   {
+    "direction": "short",
+    "order_package_id": "pkg-9dcbe9a968ef470a",
+    "symbol": "MGC"
+   },
+   {
+    "direction": "short",
+    "order_package_id": "pkg-e88e6b0c100b4bed",
+    "symbol": "BTCUSDT"
+   }
+  ],
+  "direction": "short",
+  "funding": null,
+  "news": null,
+  "previous_review": {
+   "action": "no_recommendation",
+   "forecast": null,
+   "reason": "could_not_look: the packet was built during a diag outage (HTTP 502 on journal, telemetry, positions, bybit_orders): state is entirely null (open_r, sl, tp, bars_held all null), no account carries the package in the reads, chart/htf null. The stall trigger (45 bars held, peak_r 0.09) cannot be judged from an empty packet. Only the other packages' book shows XRP short ict_scalp_xrp_15m at +0.02R. \u2026",
+   "review_id": "LR-20261204T0543Z-pkg-c21ae7b73f4a4054",
+   "reviewed_at": "2026-12-04T05:52:00Z",
+   "route": null
+  },
+  "symbol": "XRPUSDT"
+ },
+ "context_v3": {
+  "book": [
+   [
+    "BTCUSDT",
+    "long",
+    "ml_entry_v2",
+    null
+   ],
+   [
+    "XLU",
+    "long",
+    "claude_desk_macro",
+    null
+   ],
+   [
+    "AVAXUSDT",
+    "short",
+    "avax_pullback_2h",
+    null
+   ],
+   [
+    "SOLUSDT",
+    "long",
+    "e4_oi_shock_1h",
+    null
+   ],
+   [
+    "BTCUSDT",
+    "long",
+    "claude_desk_macro",
+    null
+   ],
+   [
+    "SOLUSDT",
+    "long",
+    "ml_entry_v2",
+    null
+   ],
+   [
+    "ADAUSDT",
+    "long",
+    "ml_entry_v2",
+    null
+   ],
+   [
+    "MGC",
+    "short",
+    "mgc_pullback_1d",
+    null
+   ],
+   [
+    "SLV",
+    "long",
+    "claude_desk_macro",
+    null
+   ],
+   [
+    "SOLUSDT",
+    "long",
+    "ml_entry",
+    null
+   ],
+   [
+    "TQQQ",
+    "long",
+    "ml_entry",
+    null
+   ],
+   [
+    "GLD",
+    "long",
+    "claude_desk_macro",
+    null
+   ],
+   [
+    "XRPUSDT",
+    "long",
+    "ml_entry",
+    null
+   ],
+   [
+    "BTCUSDT",
+    "short",
+    "trend_donchian_1h",
+    null
+   ],
+   [
+    "ADAUSDT",
+    "long",
+    "ml_entry",
+    null
+   ],
+   [
+    "SLV",
+    "long",
+    "ml_entry",
+    null
+   ]
+  ],
+  "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
+  "chart": {
+   "atr": 0.00963571,
+   "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
+   "bars_ohlc": [
+    [
+     1796361300,
+     0.8391,
+     0.8447,
+     0.8374,
+     0.8444
+    ],
+    [
+     1796362200,
+     0.8444,
+     0.8448,
+     0.839,
+     0.8404
+    ],
+    [
+     1796363100,
+     0.8404,
+     0.8419,
+     0.8308,
+     0.8336
+    ],
+    [
+     1796364000,
+     0.8336,
+     0.8397,
+     0.8309,
+     0.8392
+    ],
+    [
+     1796364900,
+     0.8392,
+     0.8418,
+     0.8364,
+     0.8387
+    ],
+    [
+     1796365800,
+     0.8387,
+     0.8537,
+     0.8387,
+     0.8522
+    ],
+    [
+     1796366700,
+     0.8522,
+     0.8523,
+     0.8398,
+     0.8444
+    ],
+    [
+     1796367600,
+     0.8444,
+     0.8444,
+     0.8353,
+     0.8361
+    ],
+    [
+     1796368500,
+     0.8361,
+     0.8424,
+     0.8356,
+     0.8399
+    ],
+    [
+     1796369400,
+     0.8399,
+     0.844,
+     0.8368,
+     0.8371
+    ],
+    [
+     1796370300,
+     0.8371,
+     0.8379,
+     0.8223,
+     0.8299
+    ],
+    [
+     1796371200,
+     0.8299,
+     0.8312,
+     0.8256,
+     0.827
+    ],
+    [
+     1796372100,
+     0.827,
+     0.8279,
+     0.819,
+     0.8199
+    ],
+    [
+     1796373000,
+     0.8199,
+     0.8339,
+     0.8179,
+     0.8244
+    ],
+    [
+     1796373900,
+     0.8244,
+     0.826,
+     0.8192,
+     0.8248
+    ],
+    [
+     1796374800,
+     0.8248,
+     0.8274,
+     0.8213,
+     0.8228
+    ]
+   ],
+   "last_close": 0.8228,
+   "since_entry": {
+    "bars": 59,
+    "high": 0.8809,
+    "high_dist_atr": 6.03,
+    "low": 0.8179,
+    "low_dist_atr": -0.51
+   },
+   "swings": {
+    "highs": [
+     {
+      "bars_ago": 2,
+      "dist_atr": 1.15,
+      "px": 0.8339
+     },
+     {
+      "bars_ago": 10,
+      "dist_atr": 3.21,
+      "px": 0.8537
+     },
+     {
+      "bars_ago": 14,
+      "dist_atr": 2.28,
+      "px": 0.8448
+     }
+    ],
+    "lows": [
+     {
+      "bars_ago": 2,
+      "dist_atr": -0.51,
+      "px": 0.8179
+     },
+     {
+      "bars_ago": 8,
+      "dist_atr": 1.3,
+      "px": 0.8353
+     },
+     {
+      "bars_ago": 13,
+      "dist_atr": 0.83,
+      "px": 0.8308
+     }
+    ]
+   },
+   "timeframe": "15m"
+  },
+  "exit_plan": {
+   "declared": {
+    "atr": 0.008099999999999996,
+    "timeframe": "15m"
+   },
+   "entry": 0.8416,
+   "exit_plan_state": {
+    "final_trailing": null,
+    "residual_qty": 0.0,
+    "stop": {
+     "price": 0.89662,
+     "qty": 1.0
+    },
+    "targets": [
+     {
+      "kind": "final",
+      "price": 0.75907,
+      "qty": 1.0,
+      "qty_pct": 1.0,
+      "reach_r": 1.5
+     }
+    ],
+    "time_decay_minutes": null,
+    "trailing_stop": null
+   },
+   "exit_plan_state_note": "entry-time snapshot, not updated when the stop moves; trust sl_now",
+   "sl_initial": null,
+   "sl_now": 0.89662,
+   "tp_now": 0.75907
+  },
+  "htf": {
+   "adx_now": 36.2,
+   "atr": 0.0169714,
+   "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
+   "bars_ohlc": [
+    [
+     1796346000,
+     0.8632,
+     0.8729,
+     0.8545,
+     0.8553
+    ],
+    [
+     1796349600,
+     0.8553,
+     0.8575,
+     0.8475,
+     0.8496
+    ],
+    [
+     1796353200,
+     0.8496,
+     0.8604,
+     0.8491,
+     0.8501
+    ],
+    [
+     1796356800,
+     0.8501,
+     0.8506,
+     0.8406,
+     0.841
+    ],
+    [
+     1796360400,
+     0.841,
+     0.8448,
+     0.8308,
+     0.8336
+    ],
+    [
+     1796364000,
+     0.8336,
+     0.8537,
+     0.8309,
+     0.8444
+    ],
+    [
+     1796367600,
+     0.8444,
+     0.8444,
+     0.8223,
+     0.8299
+    ],
+    [
+     1796371200,
+     0.8299,
+     0.8339,
+     0.8179,
+     0.8248
+    ]
+   ],
+   "last_close": 0.8248,
+   "swings": {
+    "highs": [
+     {
+      "bars_ago": 2,
+      "dist_atr": 1.7,
+      "px": 0.8537
+     },
+     {
+      "bars_ago": 7,
+      "dist_atr": 2.83,
+      "px": 0.8729
+     },
+     {
+      "bars_ago": 11,
+      "dist_atr": 3.31,
+      "px": 0.8809
+     }
+    ],
+    "lows": [
+     {
+      "bars_ago": 13,
+      "dist_atr": 0.6,
+      "px": 0.8349
+     },
+     {
+      "bars_ago": 20,
+      "dist_atr": 1.53,
+      "px": 0.8508
+     },
+     {
+      "bars_ago": 33,
+      "dist_atr": 5.82,
+      "px": 0.9235
+     }
+    ]
+   },
+   "timeframe": "1h",
+   "trend_now": "trending"
+  },
+  "live_vs_backtest": null
+ },
+ "cost": {
+  "basis": null
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.1896,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "generator": {
+  "head": "0bb508f17f",
+  "state": "current"
+ },
+ "info_cutoff_at": "2026-12-04T09:24:48Z",
+ "leg": "ict_scalp_xrp_15m",
+ "mechanics": {
+  "close_verdict": "could_not_look",
+  "evidence": "1 account(s) could not be read",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "bybit_1: no mismatch found; basis: journal trade 9151 status open; bybit_orders read failed: diag bybit_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP ",
+    "level_only": false,
+    "verdict": "could_not_look"
+   }
+  },
+  "verdict": "could_not_look"
+ },
+ "missing_inputs": [
+  {
+   "field": "read:prop_tickets",
+   "reason": "HTTP Error 502: Bad Gateway"
+  },
+  {
+   "field": "read:prop_status:breakout_2",
+   "reason": "HTTP Error 502: Bad Gateway"
+  },
+  {
+   "field": "read:prop_status:velotrade_1",
+   "reason": "HTTP Error 502: Bad Gateway"
+  },
+  {
+   "field": "read:perf_recent",
+   "reason": "HTTP Error 502: Bad Gateway"
+  },
+  {
+   "field": "read:positions",
+   "reason": "HTTP Error 502: Bad Gateway"
+  },
+  {
+   "field": "read:prop_status:tradeify_1",
+   "reason": "HTTP Error 502: Bad Gateway"
+  },
+  {
+   "field": "read:ib_orders",
+   "reason": "diag ib_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and"
+  },
+  {
+   "field": "read:alpaca_orders",
+   "reason": "diag alpaca_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP"
+  },
+  {
+   "field": "read:bybit_orders",
+   "reason": "diag bybit_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP "
+  },
+  {
+   "field": "read:telemetry",
+   "reason": "diag position_telemetry?limit=300: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web"
+  },
+  {
+   "field": "read:news",
+   "reason": "HTTP Error 502: Bad Gateway"
+  },
+  {
+   "field": "state.open_r",
+   "reason": "no position_telemetry row for this package (telemetry covers the donchian/pullback family) and no /api/bot/positions row"
+  },
+  {
+   "field": "regime.vol_now",
+   "reason": "calm/volatile buckets use frozen edges held only in the VM model registry; not reachable read-only from a session"
+  },
+  {
+   "field": "regime.cell_entry",
+   "reason": "entry meta regime='trending' vol_regime='unknown': not both known"
+  },
+  {
+   "field": "priced_options",
+   "reason": "open_r/peak_r/atr_stop_mult not available for this package"
+  },
+  {
+   "field": "context.funding",
+   "reason": "Bybit public funding API is geo-blocked from session networks and no read-only diag route carries funding_now; needs a diag route"
+  },
+  {
+   "field": "context.news",
+   "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
+  },
+  {
+   "field": "context_v3.live_vs_backtest",
+   "reason": "api/bot/performance/recent not read"
+  },
+  {
+   "field": "context.live_vs_backtest",
+   "reason": "per-leg live-vs-backtest read failed (api/bot/performance/recent); see context_v3"
+  }
+ ],
+ "order_package_id": "pkg-c21ae7b73f4a4054",
+ "packet_health": {
+  "defects": [
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "priced_options",
+    "reason": "could_not_price"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "mechanics",
+    "reason": "venue_read_unreachable"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "context_v3.live_vs_backtest",
+    "reason": "context_null:live_vs_backtest"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "state.open_r",
+    "reason": "context_null:state.open_r"
+   }
+  ],
+  "status": "could_not_look"
+ },
+ "packet_version": 3,
+ "priced_options": null,
+ "priced_options_state": "could_not_price",
+ "regime": {
+  "adx_now": 19.8422,
+  "atr_now_over_entry": 1.1896,
+  "cell_entry": null,
+  "cell_now": null,
+  "timeframe": "15m",
+  "timeframe_source": "meta",
+  "trend_now": "chop"
+ },
+ "review_id": "LR-20261204T0924Z-pkg-c21ae7b73f4a4054",
+ "state": {
+  "atr_now_over_entry": 1.1896,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.89662,
+  "tp": 0.75907
+ },
+ "trades": [
+  {
+   "account_id": "bybit_1",
+   "status": "open",
+   "trade_id": 9151
+  }
+ ]
+}
