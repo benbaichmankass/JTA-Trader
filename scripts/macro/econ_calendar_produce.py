@@ -230,8 +230,31 @@ def consensus_state(row: dict, reference_iso: Optional[str]) -> str:
     return "not_yet_published" if (t - ref).total_seconds() > CONSENSUS_HORIZON_DAYS * 86400 else "missing_within_horizon"
 
 
+CORRECTIONS_PATH = Path(__file__).resolve().parents[2] / "config" / "econ_calendar_corrections.yaml"
+
+
+def load_corrections(path: Path = CORRECTIONS_PATH) -> dict[tuple[str, str], str]:
+    """``{(news class, vendor day): right day}`` from config/econ_calendar_corrections.yaml. A missing or unreadable file is no
+    corrections (the producer keeps the vendor's dates, as before); a malformed entry is skipped."""
+    try:
+        import yaml
+        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError, ImportError):
+        return {}
+    except Exception:  # noqa: BLE001  # allow-silent: an unparseable corrections file leaves the vendor dates untouched
+        return {}
+    out: dict[tuple[str, str], str] = {}
+    for c in (doc.get("corrections") or []) if isinstance(doc, dict) else []:
+        try:
+            out[(str(c["class"]), str(c["from"])[:10])] = str(c["to"])[:10]
+        except (KeyError, TypeError):
+            continue
+    return out
+
+
 def build_news_config_events(
-    upcoming: list[dict], *, as_of: str, horizon_days: int = 45, min_impact: float = 0.5
+    upcoming: list[dict], *, as_of: str, horizon_days: int = 45, min_impact: float = 0.5,
+    corrections: Optional[dict] = None,
 ) -> list[dict]:
     """Forward events for ``config/economic_calendar.yaml`` — the ``{class, time,
     impact}`` rows the news-influence layer reads (``src/news/news_events.py``).
@@ -250,6 +273,7 @@ def build_news_config_events(
     seen: set[tuple] = set()
     out: list[dict] = []
     shadow_at: dict[tuple, dict] = {}
+    corr = load_corrections() if corrections is None else corrections
     for r in upcoming:
         cls = KIND_TO_NEWS_CLASS.get(str(r.get("kind")))
         shadow = False
@@ -265,6 +289,9 @@ def build_news_config_events(
             continue
         ts = r.get("scheduled_at")
         day = str(r.get("scheduled_for", ""))[:10]
+        fixed = (corr.get((cls, day)) if corr else None)
+        if fixed and isinstance(ts, str) and ts[:10] == day:
+            ts, day = fixed + ts[10:], fixed        # vendor placeholder date -> the issuer's own date (time of day kept)
         try:
             d = _dt.date.fromisoformat(day)
         except ValueError:

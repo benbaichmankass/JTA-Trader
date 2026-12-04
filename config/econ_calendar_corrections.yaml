@@ -1,0 +1,18 @@
+# Release-date corrections applied by scripts/macro/econ_calendar_produce.py::build_news_config_events to the vendor
+# (Bigdata / FXStreet) rows BEFORE they become config/economic_calendar.yaml events. That events list is regenerated daily and is never
+# hand-edited; a vendor placeholder date is corrected HERE, once, against the issuer's own schedule, with its source.
+#
+# One entry = a news class and the vendor's wrong DAY (UTC date of the row's scheduled_for) -> the right day. The time of day is kept.
+# An entry applies only to a row on exactly that class + that day, so it goes quiet by itself once the vendor corrects the row.
+# Delete an entry when the vendor's date is right (or once it is in the past).
+#
+# 2026-12-04 (DESK-INFRA, Manager 12-04c): FXStreet carried the first-Friday placeholder for the December jobs report (Jan 1, a holiday)
+# and had CPI / PPI one day off. BLS schedule, read 2026-12-04:
+#   Employment Situation (Dec 2026)  Fri 2027-01-08 08:30 ET   https://www.bls.gov/schedule/news_release/empsit.htm
+#   Consumer Price Index (Dec 2026)  Wed 2027-01-13 08:30 ET   https://www.bls.gov/schedule/news_release/cpi.htm
+#   Producer Price Index (Dec 2026)  Thu 2027-01-14 08:30 ET   https://www.bls.gov/schedule/news_release/ppi.htm
+#   JOLTS (Nov 2026)                 Tue 2027-01-05 10:00 ET   (vendor already right)
+corrections:
+  - {class: nfp, from: "2027-01-01", to: "2027-01-08", source: "https://www.bls.gov/schedule/news_release/empsit.htm"}
+  - {class: cpi, from: "2027-01-14", to: "2027-01-13", source: "https://www.bls.gov/schedule/news_release/cpi.htm"}
+  - {class: ppi, from: "2027-01-13", to: "2027-01-14", source: "https://www.bls.gov/schedule/news_release/ppi.htm"}

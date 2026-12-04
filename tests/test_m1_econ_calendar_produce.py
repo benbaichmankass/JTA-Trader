@@ -176,3 +176,21 @@ def test_upcoming_json_carries_consensus_state_and_config_events_are_unchanged(t
     d = json.loads(up.read_text())
     assert d["consensus_horizon_days"] == 7 and sum(d["consensus_states"].values()) == d["count"]
     assert all(e["consensus_state"] in ("published", "not_yet_published", "missing_within_horizon", "could_not_look") for e in d["events"])
+
+
+def test_vendor_release_date_corrections_are_applied_before_events_are_emitted():
+    """DESK-INFRA 2026-12-04: FXStreet carried nfp on 2027-01-01 (a holiday) and cpi/ppi a day off; BLS's own dates win."""
+    from scripts.macro.econ_calendar_produce import load_corrections
+    def row(kind, day):
+        return {"kind": kind, "impact_score": 0.9, "scheduled_for": day, "scheduled_at": f"{day}T13:30:00Z"}
+    up = [row("nfp", "2027-01-01"), row("cpi_mom", "2027-01-14"), row("ppi_mom", "2027-01-13"), row("nfp", "2027-02-05")]
+    corr = {("nfp", "2027-01-01"): "2027-01-08", ("cpi", "2027-01-14"): "2027-01-13", ("ppi", "2027-01-13"): "2027-01-14"}
+    got = {(e["class"], e["time"]) for e in build_news_config_events(up, as_of="2026-12-04", horizon_days=90, corrections=corr)}
+    assert ("nfp", "2027-01-08T13:30:00Z") in got and ("nfp", "2027-01-01T13:30:00Z") not in got
+    assert ("cpi", "2027-01-13T13:30:00Z") in got and ("ppi", "2027-01-14T13:30:00Z") in got   # swapped days, no chaining
+    assert ("nfp", "2027-02-05T13:30:00Z") in got                                                  # an uncorrected row is untouched
+    # no corrections -> the vendor's dates, exactly as before
+    raw = {(e["class"], e["time"]) for e in build_news_config_events(up, as_of="2026-12-04", horizon_days=90, corrections={})}
+    assert ("nfp", "2027-01-01T13:30:00Z") in raw
+    # the committed file loads and carries the BLS-checked NFP date
+    assert load_corrections().get(("nfp", "2027-01-01")) == "2027-01-08"
