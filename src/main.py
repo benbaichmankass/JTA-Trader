@@ -1147,6 +1147,10 @@ def _per_symbol_client(symbol: str, settings: dict):
         return None
 
 
+# The main loop's current tick number, read by the per-symbol progress beat.
+_TICK_STATE: dict = {"n": None}
+
+
 def run_one_tick(settings: dict, exchange_client, telegram_client) -> dict:
     """Run a single pipeline tick across the configured symbol(s).
 
@@ -1163,6 +1167,13 @@ def run_one_tick(settings: dict, exchange_client, telegram_client) -> dict:
     primary = settings.get("SYMBOL", settings.get("symbol", "BTCUSDT"))
     results = {}
     for sym in symbols:
+        # Mid-tick liveness (TRADER-STALL-20261204-IB-THREAD). The tick-start
+        # beat alone cannot tell a SLOW tick from a WEDGED one: on 2026-12-04 a
+        # congested IB thread cost every IB call 29s, one tick ran ~8 min while
+        # still finishing symbols, and the watchdog killed a live process. A
+        # beat per symbol keeps the heartbeat honest about progress; a symbol
+        # that never returns still stops it, which is what the watchdog is for.
+        write_heartbeat(status="tick_progress", tick=_TICK_STATE.get("n"))
         per = dict(settings)
         per["SYMBOL"] = sym
         ex = _exchange_for_symbol(sym)
@@ -1419,6 +1430,7 @@ def main() -> None:
     last_tick_status = "starting"
     while True:
         tick_count += 1
+        _TICK_STATE["n"] = tick_count
         tick_started_epoch = time.time()
         # Refresh the heartbeat at tick-START, before any work. The IBKR
         # restart-loop incident (2026-06-05) showed why "write only after

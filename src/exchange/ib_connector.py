@@ -27,6 +27,7 @@ import contextlib
 import logging
 import os
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as _FutureTimeout
 from typing import Any, Optional
 
@@ -177,6 +178,102 @@ def consume_queue_timeout() -> bool:
     hit = bool(getattr(_QUEUE_TIMEOUT_TLS, "hit", False))
     _QUEUE_TIMEOUT_TLS.hit = False
     return hit
+
+
+# --- Bounded dispatch onto the pinned thread (TRADER-STALL-20261204-IB-THREAD) --
+#
+# WHY (live incident 2026-12-04 00:03-00:10Z, MEASURED from the trader journal):
+# from 00:03:08 (Error 162, a reqHistoricalData cancelled on its own 8s cap)
+# until the watchdog restart at 00:10:09, EVERY IB fetch in the process came
+# back as a 29.0s queue timeout -- 30 of them, none succeeded. The main tick was
+# never wedged: it kept logging and finishing symbols, but each IB call cost the
+# full 29s (regime_bar MES/5m on every symbol, MES/MGC/MHG strategies), one tick
+# crawled for 8 minutes, and the tick-start heartbeat went stale.
+#
+# Two defects made one slow request permanent:
+#   1. A caller that gave up NEVER CANCELLED its future. The abandoned request
+#      stayed queued on the single worker and later ran in full (up to the
+#      usage-lock wait + connect + the 8s request), so every timed-out caller
+#      left work behind. Once arrivals outpace the worker the queue can never
+#      drain -- congestion collapse, cleared only by the restart.
+#   2. Every caller re-paid the full 29s even while the worker was visibly
+#      stuck on a request older than the timeout itself.
+#
+# The fix keeps every timeout as it was (BL-20260816 criterion 2: no shorter
+# timeout) and changes only what a caller does around the wait:
+#   * on timeout the future is cancelled, so a request nobody is waiting for is
+#     never sent to the venue;
+#   * while the worker has been on ONE request for at least the queue timeout,
+#     a new caller fails fast with the same outcome it would have had 29s later
+#     (None + the queue-timeout flag, so the per-pass monitor breaker still
+#     trips). Contained per item and retried on the next call: nothing halts,
+#     and the gate clears by itself the moment the in-flight request returns.
+_INFLIGHT_LOCK = threading.Lock()
+_INFLIGHT: dict = {"started": None, "label": None}
+_FAST_FAIL_LOG: dict = {"last": 0.0, "suppressed": 0}
+_FAST_FAIL_LOG_EVERY_S = 30.0
+
+
+class PinnedThreadStuck(_FutureTimeout):
+    """Fast-fail: the pinned worker is stuck, so no wait was attempted."""
+
+
+def _run_tracked(label: str, fn, *args):
+    """Run *fn* on the pinned worker, recording when the current request began."""
+    with _INFLIGHT_LOCK:
+        _INFLIGHT["started"] = time.monotonic()
+        _INFLIGHT["label"] = label
+    try:
+        return fn(*args)
+    finally:
+        with _INFLIGHT_LOCK:
+            _INFLIGHT["started"] = None
+            _INFLIGHT["label"] = None
+
+
+def pinned_thread_stuck() -> Optional[tuple]:
+    """``(label, age_s)`` when the pinned worker has been on one request for at
+    least the queue timeout, else None. Never raises."""
+    with _INFLIGHT_LOCK:
+        started = _INFLIGHT["started"]
+        label = _INFLIGHT["label"]
+    if started is None:
+        return None
+    age = time.monotonic() - started
+    if age >= _IB_FETCH_QUEUE_TIMEOUT_S:
+        return (label, age)
+    return None
+
+
+def _call_pinned(label: str, timeout: float, fn, *args):
+    """Run *fn* on the pinned thread; never wait longer than *timeout*.
+
+    Raises ``_FutureTimeout`` both on a real wait timeout (after cancelling the
+    future so the abandoned request never runs) and on a fast-fail while the
+    worker is stuck, so callers keep their existing timeout handling.
+    """
+    stuck = pinned_thread_stuck()
+    if stuck is not None:
+        now = time.monotonic()
+        if now - _FAST_FAIL_LOG["last"] >= _FAST_FAIL_LOG_EVERY_S:
+            logger.warning(
+                "IB pinned thread stuck on %s for %.1fs (>= the %.1fs queue "
+                "timeout) -- failing %s fast instead of queueing behind it "
+                "(%d more fast-fails since the last line)",
+                stuck[0], stuck[1], _IB_FETCH_QUEUE_TIMEOUT_S, label,
+                _FAST_FAIL_LOG["suppressed"],
+            )
+            _FAST_FAIL_LOG["last"] = now
+            _FAST_FAIL_LOG["suppressed"] = 0
+        else:
+            _FAST_FAIL_LOG["suppressed"] += 1
+        raise PinnedThreadStuck()
+    future = _IB_FETCH_EXECUTOR.submit(_run_tracked, label, fn, *args)
+    try:
+        return future.result(timeout=timeout)
+    except _FutureTimeout:
+        future.cancel()  # a queued request nobody waits for must never run
+        raise
 
 
 def _on_ib_fetch_thread() -> bool:
@@ -330,10 +427,15 @@ class IBMarketData:
         if _on_ib_fetch_thread():
             return self._get_ohlcv_pinned(symbol, timeframe, limit)
         try:
-            future = _IB_FETCH_EXECUTOR.submit(
-                self._get_ohlcv_pinned, symbol, timeframe, limit
+            return _call_pinned(
+                f"get_ohlcv {symbol}/{timeframe}", _IB_FETCH_QUEUE_TIMEOUT_S,
+                self._get_ohlcv_pinned, symbol, timeframe, limit,
             )
-            return future.result(timeout=_IB_FETCH_QUEUE_TIMEOUT_S)
+        except PinnedThreadStuck:
+            # Same outcome as a 29s queue timeout, reached without the wait;
+            # _call_pinned already logged it (rate-limited).
+            _mark_queue_timeout()
+            return None
         except _FutureTimeout:
             # Degrade exactly like a venue timeout: the caller already handles
             # None. Distinct message so a queue starvation is never read as a
@@ -543,9 +645,9 @@ def _ib_get_ohlcv_at(self, symbol: str, timeframe: str, limit: int, since: int,
     if _on_ib_fetch_thread():
         return _ib_get_ohlcv_at_pinned(self, symbol, timeframe, limit, since, anchor_price, anchor_ms, info)
     try:
-        fut = _IB_FETCH_EXECUTOR.submit(_ib_get_ohlcv_at_pinned, self, symbol, timeframe, limit, since,
-                                        anchor_price, anchor_ms, info)
-        return fut.result(timeout=_IB_FETCH_QUEUE_TIMEOUT_S * 2)
+        return _call_pinned(f"get_ohlcv_at {symbol}/{timeframe}", _IB_FETCH_QUEUE_TIMEOUT_S * 2,
+                            _ib_get_ohlcv_at_pinned, self, symbol, timeframe, limit, since,
+                            anchor_price, anchor_ms, info)
     except Exception as exc:  # noqa: BLE001  # allow-silent: never raise into the builder; outcome=error names it
         info["error"] = f"{type(exc).__name__}: {exc}"[:200]
         return None, info
