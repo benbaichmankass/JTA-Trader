@@ -1,5 +1,7 @@
 {
-  "tier": 1,
-  "landing": "self",
-  "why": "DIAG-VERSION-TELEGRAM-BOT-SHA (Manager 12-03d, Tier 1). /api/diag/version now also reports unit_started_at_by_unit: each of ict-web-api, ict-trader-live and ict-telegram-bot (the ping drainer) with the UTC ISO time systemd last started it (ActiveEnterTimestamp), null = could not look. Read-only diag observability, additive field, no behaviour change. MEASURED gap: on 2026-12-03 whether the telegram bot restarted with #31374 needed a journal read because deployed_sha_by_unit lists only web-api and trader and /api/diag/services gives only active / inactive. It states WHEN a unit restarted, not which sha it runs. Tests: tests/test_diag_unit_started_at.py (4)."
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "DIAG-VERSION-TELEGRAM-BOT-SHA (Manager 12-03d). src/web/api/routers/diag.py is a named Tier-2 path, so the pr-landing guard refuses a Tier-1 self-land (R5); held for the manager's merge. Content is read-only diag observability, an additive field: /api/diag/version now also reports unit_started_at_by_unit, each of ict-web-api, ict-trader-live and ict-telegram-bot (the ping drainer) with the UTC ISO time systemd last started it (ActiveEnterTimestamp), null = could not look (no systemctl, timeout, never started, another zone). It states WHEN a unit restarted, not which sha it runs. No gate, no order path, no behaviour change; takes effect at the web-api restart.",
+  "why": "MEASURED gap: on 2026-12-03 whether the telegram bot restarted with #31374 needed a journal read (deployed_sha_by_unit lists only web-api and trader; /api/diag/services gives only active / inactive). Tests: tests/test_diag_unit_started_at.py (4) + the existing diag tests (44 pass)."
 }
