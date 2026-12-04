@@ -246,6 +246,20 @@ def plan_trail(*, leg: Mapping[str, Any], direction: str, entry: float, initial_
         # chandelier (as the harness arm does); it needs only the stop mult for ATR.
         trail_mult = trail_mult or 1.0
     if not trail_mult or not stop_mult or trail_mult <= 0 or stop_mult <= 0:
+        # PROP-FLOOR-NO-TRAIL (2026-12-04, velotrade_1 BTC claude_desk_macro pkg-532c4f1006794ae0): a leg with no
+        # trail still owns an APPROVED stop floor (meta.sl_floor, already through this account's own
+        # RiskManager.approve_amend). Returning "skip" here dropped it silently while live_review_apply reported
+        # "applied". The floor reads no candles, so it goes through the SAME tighten path as any trail step
+        # (venue-quote buffer, bounded rollout, re-read), exactly like the bad-feed floor branch.
+        floor = _f(sl_floor)
+        if floor is not None and floor > 0 and tightens(direction, resting_sl, floor, price_step):
+            px = (float(candles["close"].iloc[-1])
+                  if candles is not None and len(candles) and "close" in candles else None)
+            if px is not None and ((direction == "long" and floor >= px) or (direction == "short" and floor <= px)):
+                return TrailPlan("skip", f"sl_floor {floor} is through the current price {px} (leg declares no "
+                                         "trail_mult/atr_stop_mult)", detail={"sl_floor": floor})
+            return TrailPlan("tighten", "sl_floor applied (leg declares no trail_mult/atr_stop_mult)", sl=floor,
+                             detail={"sl_floor": floor, "source": "sl_floor_no_trail"})
         return TrailPlan("skip", "leg declares no trail_mult/atr_stop_mult")
     risk = abs(entry - initial_sl)
     if risk <= 0:
