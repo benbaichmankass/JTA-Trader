@@ -141,3 +141,61 @@ def test_closed_page_merge_states_and_paging(monkeypatch):
         raise RuntimeError("locked")
     monkeypatch.setattr(prop_wire, "read_prop_fills", boom)
     assert prop_wire.merge_into_closed_page(main, 1, limit=200, offset=0, since=None, wanted=True) == (main, 1, "unreadable")
+
+
+# ── the lean open-trades build (the first version reused build_overview: 15-30 s live, always over the route's 6 s budget) ──────
+def _patch_journal(monkeypatch, fills, status=None):
+    from src.prop import prop_journal, prop_overview
+
+    monkeypatch.setattr(prop_wire, "_OPEN_CACHE", {"at": 0.0, "rows": None})
+    monkeypatch.setattr("src.config.accounts_loader.load_accounts_dict", lambda *a, **k: {"velotrade_1": {"exchange": "prop"}})
+    monkeypatch.setattr(prop_overview, "prop_account_ids", lambda accounts: ["velotrade_1"])
+    monkeypatch.setattr(prop_journal, "latest_account_status", lambda aid: status)
+    monkeypatch.setattr(prop_journal, "list_fills", lambda **k: [dict(f) for f in fills])
+    monkeypatch.setattr(prop_journal, "get_opening_fill", lambda a, t, e: None)
+
+    def boom(*a, **k):
+        raise AssertionError("build_overview must not run on the positions path")
+
+    monkeypatch.setattr(prop_overview, "build_overview", boom)
+
+
+def test_open_rows_are_built_lean_with_the_journal_bracket_and_the_snapshot_upnl(monkeypatch):
+    opener = {"id": 20, "account_id": "velotrade_1", "ticket_id": "T9", "symbol": "SOLUSDT", "direction": "short", "qty": 6.82,
+              "entry_price": 87.64, "status": "open", "sl": 89.5, "tp": 80.0, "opened_at": "2026-12-04T03:00:00+00:00"}
+    from src.prop import prop_overview
+
+    monkeypatch.setattr(prop_overview, "_mark_estimate", lambda f: None)
+    _patch_journal(monkeypatch, [opener], status={"unrealized": -4.2, "reported_at": "2026-12-04T05:00:00+00:00", "equity": 5000.0})
+    monkeypatch.setattr("src.prop.prop_reconcile._status_freshness", lambda snap: (0.2, "ok"))
+    (row,) = prop_wire.open_rows()
+    assert row["id"] == "prop-20" and row["accountClass"] == "prop" and row["side"] == "sell" and row["direction"] == "short"
+    assert row["stopLoss"] == 89.5 and row["takeProfit"] == 80.0 and row["bracketReadState"] == "measured"
+    # the account's only open trade + a fresh snapshot: the venue's number, measured, source "broker"
+    assert row["unrealizedPnl"] == -4.2 and row["unrealizedPnlSource"] == "broker" and row["unrealizedPnlProvenance"] == "measured"
+
+
+def test_open_rows_with_no_open_trade_is_an_empty_read_and_a_closed_trade_is_not_listed(monkeypatch):
+    closed = {"id": 31, "account_id": "velotrade_1", "ticket_id": "T1", "symbol": "ETHUSDT", "direction": "long", "status": "closed",
+              "entry_price": 1.0, "exit_price": 2.0}
+    opener = {"id": 30, "account_id": "velotrade_1", "ticket_id": "T1", "symbol": "ETHUSDT", "direction": "long", "status": "open"}
+    _patch_journal(monkeypatch, [closed, opener])
+    monkeypatch.setattr("src.prop.prop_reconcile._status_freshness", lambda snap: (None, "absent"))
+    assert prop_wire.open_rows() == []
+
+
+def test_open_rows_are_cached_briefly_and_a_read_fault_propagates(monkeypatch):
+    calls = []
+    monkeypatch.setattr(prop_wire, "_OPEN_CACHE", {"at": 0.0, "rows": None})
+    monkeypatch.setattr(prop_wire, "_build_open_rows", lambda: calls.append(1) or [{"id": "prop-1"}])
+    assert prop_wire.open_rows(now=100.0) == [{"id": "prop-1"}] and prop_wire.open_rows(now=110.0) == [{"id": "prop-1"}]
+    assert len(calls) == 1                                                       # inside OPEN_CACHE_S
+    prop_wire.open_rows(now=120.0)
+    assert len(calls) == 2                                                       # expired
+    monkeypatch.setattr(prop_wire, "_OPEN_CACHE", {"at": 0.0, "rows": None})
+    def boom():
+        raise RuntimeError("locked")
+    monkeypatch.setattr(prop_wire, "_build_open_rows", boom)
+    import pytest
+    with pytest.raises(RuntimeError):
+        prop_wire.open_rows(now=500.0)
