@@ -1,0 +1,137 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261204T1130Z-pkg-baae3359210d46b1",
+ "reviewed_at": "2026-12-04T11:37:00Z",
+ "order_package_id": "pkg-baae3359210d46b1",
+ "trade_id": 9367,
+ "leg": "claude_desk_macro",
+ "accounts": [
+  "alpaca_portfolio"
+ ],
+ "trigger": {
+  "event": "calendar",
+  "level": "nfp@2026-12-04T13:30:00+00:00",
+  "l0_snapshot_at": "2026-12-04T11:30:01.978210+00:00"
+ },
+ "info_cutoff_at": "2026-12-04T11:30:53Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 333.5,
+  "tp": 359.0
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 333.5 / tp 359.0 agree with every readable account",
+  "per_account": {
+   "alpaca_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "alpaca_portfolio: no mismatch found; basis: journal trade 9367 status open; alpaca_orders: SL 333.5 / TP 359.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "NFP 13:30Z calendar trigger; SLV+GLD are managed as ONE gold position. Macro GLD long (DMB-20261203T1927Z/T2) entry 343.86, SL 333.5 / TP 359; only alpaca_portfolio holds it (alpaca_live trade 9366 exchange_rejected). Alpaca mark 334.87 at 11:34Z (OKX XAU 3663.3 x 0.09143 = 334.9 agrees) = about -0.87R, 1.37 above the stop. No priced table (evidence_missing). Handoff invalidation: daily close below 333.5 (not fired) or NFP AHE >= 0.4% (pending 13:30Z). HOLD now; close with SLV on a real print below a stop or a strong AHE."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "calendar: nfp 2026-12-04T13:30Z impact 0.9 within the next bar",
+  "mark: Alpaca positions 11:34Z GLD 334.87; OKX XAU-USDT-SWAP 3663.3 x 0.09143 = 334.9",
+  "correlated exposure: GLD + SLV (pkg-acb508009657405b) are one gold-beta bet, decided together",
+  "accounts: alpaca_live trade 9366 exchange_rejected, so only alpaca_portfolio carries the package",
+  "macro_handoff:exit_early_if[0]: not_fired - no daily close below 333.5",
+  "macro_handoff:thesis_invalidated_by: not_checkable yet - NFP AHE prints 13:30Z",
+  "macro_handoff:tighten_if[0]: not_fired - no daily close above 351.5",
+  "packet_defect: priced_options evidence_missing 1/1",
+  "packet_defect: state.open_r context_null 1/1"
+ ],
+ "account_reads": [
+  {
+   "account_id": "alpaca_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "hold: nothing to apply; mechanics match (journal trade 9367)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuNHKiZgns5cZtVgu6Z",
+ "prompt_sha": null,
+ "skill_sha": "87c7f74fa6f640fd726fabb0260eec471c7fe788",
+ "packet_defects": [
+  {
+   "field": "priced_options",
+   "reason": "evidence_missing",
+   "count": 1,
+   "denominator": 1
+  },
+  {
+   "field": "state.open_r",
+   "reason": "context_null:state.open_r",
+   "count": 1,
+   "denominator": 1
+  }
+ ],
+ "packet_sha": "ad8a3043ec9155e748645a5d5239aba05eb88515e1122dccead1c24e36a9e979",
+ "forecast": {
+  "thesis": "GLD holds 333.5 through NFP; gold stabilises after a 2.5% slide",
+  "direction": "with_trade",
+  "target_px": 359.0,
+  "p_target": 0.15,
+  "invalidation_px": 333.5,
+  "horizon_bars": 8,
+  "timeframe": "1d",
+  "evidence": [
+   "Alpaca mark 334.87 11:34Z",
+   "OKX XAU 3663.3 11:34Z"
+  ]
+ }
+}
