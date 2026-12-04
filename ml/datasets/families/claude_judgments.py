@@ -103,6 +103,11 @@ from ..metadata import LeakageStatus
 # (MEASURED 2026-10-26 on main: 8 of 24 rows have info_cutoff_at 8 s after it).
 _JUDGED_ROUNDING_S = 60
 
+# A realised label beyond this many R is a unit / risk-denominator defect, never a trade result (MEASURED 2026-12-04 on
+# main: 41 of 842 live-review rows were 2 micro-futures packages at +39 and +4,937 R, pnl_provenance estimated). Such a
+# row is EXCLUDED BY NAME (`label_implausible_r`), counted in the population report, and filed -- never trained on.
+MAX_PLAUSIBLE_ABS_R = 25.0
+
 # Actions whose unapplied realised path is the hold path itself.
 _HOLD_LIKE = frozenset({"hold", "no_recommendation", "flag_mechanics", "file_hypothesis"})
 
@@ -436,6 +441,9 @@ class ClaudeJudgmentsBuilder(DatasetBuilder):
             if net_r is None:
                 excluded["outcome_no_net_r"] += 1
                 continue
+            if abs(net_r) > MAX_PLAUSIBLE_ABS_R:
+                excluded["label_implausible_r"] += 1
+                continue
             timing = "T0" if (closed_at is None or cutoff < closed_at) else "T1"
             if timing == "T1" and not include_t1:
                 excluded["t1_outcome_visible"] += 1
@@ -655,6 +663,9 @@ class ClaudeJudgmentsBuilder(DatasetBuilder):
                 continue
             if jr["net_r"] is None:
                 excluded["outcome_no_net_r"] += 1
+                continue
+            if abs(jr["net_r"]) > MAX_PLAUSIBLE_ABS_R:
+                excluded["label_implausible_r"] += 1
                 continue
             closed_at = _parse_ts(jr["closed_at"])
             timing = "T0" if (closed_at is None or cutoff < closed_at) else "T1"
