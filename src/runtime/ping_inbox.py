@@ -20,10 +20,14 @@ logger = logging.getLogger(__name__)
 PENDING_PINGS_DIR = runtime_logs_dir() / "pending_pings"
 
 
-def enqueue(body: str, *, kind: str, channel: str, priority: str = "normal", parse_mode: Optional[str] = "HTML",
+def enqueue(body: str, *, kind: str, priority: str = "normal", parse_mode: Optional[str] = "HTML",
             digest: Optional[str] = None, group: Optional[str] = None) -> Optional[Path]:
-    """Atomically write one ping file; the path, or ``None`` when it could not be written (the caller then sends directly). Never raises."""
+    """Atomically write one ping file; the path, or ``None`` when it could not be written (the caller then sends directly). The channel
+    is the one routing table's (``telegram_channels.channel_for``). Never raises."""
     try:
+        from src.runtime.telegram_channels import channel_for
+
+        channel = channel_for(kind)
         payload = {"priority": priority, "body": body, "parse_mode": parse_mode, "kind": kind, "channel": channel}
         if digest:   # TELEGRAM-BATCH-DIGEST: the ONE line this event gets inside a batched digest (src/runtime/ping_batch.py)
             payload["digest"] = str(digest)[:300]

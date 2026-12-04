@@ -118,11 +118,10 @@ def _enqueue_for_digest(kind: str, text: str) -> bool:
         import html as _html
         import re as _re
 
-        from src.runtime import ping_inbox, telegram_channels
+        from src.runtime import ping_inbox
 
         line = _re.sub(r"^\S+ (?:OPEN|CLOSE) ", "", text, count=1)   # the digest header carries the emoji and the verb
-        return ping_inbox.enqueue(_html.escape(text), kind=kind, channel=telegram_channels.channel_for(kind),
-                                  digest=line, group=kind) is not None
+        return ping_inbox.enqueue(_html.escape(text), kind=kind, digest=line, group=kind) is not None
     except Exception as exc:  # noqa: BLE001 -- a failed hand-off sends directly
         logger.warning("trade_events: digest enqueue failed (%s): %s", kind, exc)
         return False
