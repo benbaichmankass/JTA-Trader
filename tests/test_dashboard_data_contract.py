@@ -229,6 +229,7 @@ def test_positions_returns_open_trade_against_canonical_schema(
         "stopLoss": None,
         "takeProfit": None,
         "pattern": None,
+        "strategy": None,  # 2026-12-04: the same value under the name the SPA's position model reads (UI backend contract)
         "orderPackageId": None,  # POSITIONS-API-ORDER-PACKAGE-ID: the row carries no package
         "isDemo": False,  # 2026-06-04 reporting-cleanup
         "accountClass": "real_money",  # account_class convention (2026-06-15)

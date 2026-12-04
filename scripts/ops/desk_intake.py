@@ -934,12 +934,20 @@ def _all_approvals() -> Dict[Tuple[str, str], Dict[str, Any]]:
     return merged_approvals(macro_approvals(), vm_macro_decisions())
 
 
+#: venue_class -> the exchanges whose claude_desk_macro accounts carry it. NT8-FUTURES-ROUTING (2026-12-04): every non-perp used to
+#: map to alpaca, so a futures trade named the alpaca accounts (which cannot trade it) and never nt8_live / nt8_sim (its paper twin).
+#: Futures go to NinjaTrader (the only futures venue rostering the leg); IB stays listed for `future` so an IB account that rosters
+#: the leg later is named too. Anything else (etf / equity) stays alpaca, unchanged.
+REAL_MONEY_VENUE_EXCHANGES = {"perp": ("bybit",), "future": ("ninjatrader", "interactive_brokers"),
+                              "futures_nt8": ("ninjatrader",)}
+
+
 def real_money_accounts(accounts_doc: Any, venue_class: Optional[str]) -> List[str]:
-    """Accounts rostering claude_desk_macro on the venue that trades this class (bybit for a perp, alpaca otherwise)."""
+    """Accounts rostering claude_desk_macro on the venue that trades this class (REAL_MONEY_VENUE_EXCHANGES; alpaca otherwise)."""
     acc = _accounts(accounts_doc) or {}
-    ex = "bybit" if venue_class == "perp" else "alpaca"
+    exs = REAL_MONEY_VENUE_EXCHANGES.get(str(venue_class or ""), ("alpaca",))
     return sorted(k for k, v in acc.items() if isinstance(v, dict) and REAL_MONEY_LEG in (v.get("strategies") or [])
-                  and str(v.get("exchange") or "") == ex)
+                  and str(v.get("exchange") or "").lower() in exs)
 
 
 def _offer_macro(brief: Dict[str, Any], index: int, *, accounts: List[str], expires_at: datetime,

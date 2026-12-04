@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "FIX for #31448 (UI backend item 1), found by the post-deploy check at 05:46Z: GET /api/bot/positions?include_prop=true answered X-Prop-State: unreadable on every call (3 of 3). MEASURED cause: src/prop/prop_wire.py open_rows() reused prop_overview.build_overview, which takes 15-30 s on the live API (3 timed calls: 15.5 s, 30.0 s, 26.9 s), so the route's 6 s budget always expired. Now a LEAN build: only the fills journal (limit 200 per account) + each account's latest status snapshot, with the Prop tab's own uPnL source order (prop_overview._trade_unrealized): no rule-distance, no equity roll-up, no closed-trade stats. Cached 15 s (the SPA polls every few seconds); a read fault still raises so the route says unreadable, never an empty list. Read-only; no order path, no gate. Held because the pr-landing guard treats every src/** path as Tier-2 by name.",
+  "why": "tests/test_prop_wire.py (+3, 12 pass): the lean build never calls build_overview; journal bracket + snapshot uPnL (source broker, measured); no open trade -> an empty read and a closed trade not listed; cache hit inside 15 s, expiry after, fault propagates. collapsed-state guard clean locally. Post-deploy: positions?include_prop=true -> X-Prop-State read and a time well under 6 s."
+}
