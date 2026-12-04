@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier2_order_path",
+  "hold_text": "Prop executor trail (src/prop/prop_trail.py): an approved meta.sl_floor on a leg with no trail_mult/atr_stop_mult was dropped by an early 'skip' while live_review_apply / directed_action reported applied. MEASURED 2026-12-04: velotrade_1 BTC pkg-532c4f1006794ae0, floor written 12:07:24Z, executor tick 12:08:23Z logged trail_plan skip with resting_sl 47700. The fix routes the floor through the existing tighten path (quote buffer, bounded rollout, re-read), tighten-only and never through price. Manager 12-04c merges (Tier 2). Revert: git revert.",
+  "why": "Let approved prop stop floors reach the venue on non-trailing legs (operator 2026-12-04 ~12:17Z: tight, profit-banking stop on velotrade_1 BTC via active management)."
+}
