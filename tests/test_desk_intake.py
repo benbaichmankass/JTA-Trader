@@ -81,7 +81,8 @@ def run(tmp_path, rows, *, apply_fn=None, mandates=GATED, now=T0, leg=False, fla
 
 def log(tmp_path):
     p = tmp_path / "intake.jsonl"
-    return [json.loads(x) for x in p.read_text().splitlines()] if p.exists() else []
+    # the scan real-money disposition (book real_money, DESK-SCAN-RM-ROUTE) is covered by tests/test_desk_scan_real_money.py
+    return [r for r in (json.loads(x) for x in p.read_text().splitlines()) if r.get("book") != "real_money"] if p.exists() else []
 
 
 def seeded(tmp_path):

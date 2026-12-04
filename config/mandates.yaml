@@ -129,7 +129,8 @@ mandates:
   # calibration / high-confidence precondition: every macro-brief trade on the leg's list goes to the broker without a
   # per-trade approval, and the operator is pinged like any other trade.
   - id: MD-MACRO-BRIEF-ENTRY
-    grants: real-money entries from the daily macro brief's trades on the claude_desk_macro leg, released without a per-trade operator approval
+    grants: real-money entries from the daily macro brief's trades AND from the desk's scan proposals (hourly scans and trigger/area wakes, source desk_scan) on the claude_desk_macro real-money book, released without a per-trade operator approval
+    sources: [desk_macro, desk_scan]
     direction: add_risk
     proposed_by: lane MACRO-BRIEF-TO-EXECUTION (design docs/research/macro-brief-to-execution-2026-11-29.md s6)
     proposed_at: '2026-11-29'
@@ -140,20 +141,27 @@ mandates:
       "And one more unrelated thing, I want to set all of the desk decisions to automate it. I don't want to. I should
       get pinged like for all other trading decisions, but we're ready to let that go fully live, and those don't need
       my approval anymore before being sent to the broker." Supersedes, for the release step only, the 2026-11-29
-      per-trade approval ("Grant it, per-trade approval (Recommended)").
+      per-trade approval ("Grant it, per-trade approval (Recommended)"). WIDENED 2026-12-04 to the desk's scan proposals
+      (source desk_scan), same rule: operator popup answers to Manager Session 2026-12-04b
+      (session_01AFoLuMBDqaLeRbWKKhGfWB), verbatim: ~08:31Z "Yes, scan desk to real money (Recommended)" and ~08:50Z
+      "Grant: cover scan desk too (Recommended)". Symbol eligibility follows the operator's rules "an account
+      configures strategies, never symbols" (2026-11-04) and "it should be trading everything we can" (2026-12-02):
+      any symbol a real-money account rostering claude_desk_macro can trade by venue capability (#31514).
     scope: >-
-      Macro-brief trades (head briefs in comms/desk/macro/) on the claude_desk_macro real-money leg (its
-      config/strategies.yaml symbols), each account's own RiskManager sizing. Released by scripts/ops/desk_intake.py
+      Macro-brief trades (head briefs in comms/desk/macro/) and desk scan proposals (source desk_scan, released by
+      run_scan_real_money) on the claude_desk_macro real-money leg (symbols any of its real-money accounts can trade
+      by venue capability), each account's own RiskManager sizing. Released by scripts/ops/desk_intake.py
       run_real_money_holds into the real_money book of the accepted-proposal queue, the same row an operator approval
       writes. No new order path.
     fires_when:
       - a NEW trade of a head macro brief, first seen within MACRO_STALE_S of its judged_at (a stale trade is refused)
       - the trade carries BOTH brackets (desk_intake.brackets_problem is None)
       - its expected_r_net (the brief's expected R after the full cost stack) is a finite number > 0 (operator 2026-12-03 ~13:23Z, threshold answer "Positive EV net of costs", row MACRO-RELEASE-EV-THRESHOLD); anything else is logged not_released with the reason, kept for grading, never placed; a missing value never releases
-      - its symbol is on claude_desk_macro's config/strategies.yaml symbol list
+      - a real-money account rostering claude_desk_macro can trade its symbol by venue capability (2026-12-04, #31514; the declared list is only the fallback when the live roster read fails)
       - the leg holds no open package on the symbol and no earlier release on it is pending in its entry window (MACRO-ONE-POSITION-PER-SYMBOL); an unreadable journal releases nothing that pass
       - of several trades on one symbol waiting at once, only the best by the brief's own ranking (judge_prior, then expected_r_net) is released; the others are logged not_released with the reason
-    never: [size a trade from the brief, release a trade without both brackets or off the leg's symbol list, release a second position on a symbol the leg holds, release a stale trade, bypass an account's per-trade risk limit / sizing cap / exposure cap / daily-DD switch, release a paper (demo-floor) row into real money, write mode or execution]
+      - SCAN PROPOSALS (2026-12-04): a NEW scan propose_entry (source desk_scan) is released by the same rule (finite expected_r_net > 0, both brackets, a real-money venue can trade the symbol, one position per symbol, best of competing, not stale), recorded as a #real_money line in intake.jsonl; the paper claude_desk leg and DESK-13 are unchanged
+    never: [size a trade from the brief, release a trade without both brackets or on a symbol no real-money account of the leg can trade, release a second position on a symbol the leg holds, release a stale trade, bypass an account's per-trade risk limit / sizing cap / exposure cap / daily-DD switch, release a paper (demo-floor) row into real money, write mode or execution]
     notify: >-
       ONE info ping per released real-money trade ("MACRO DESK — auto-released to real money: <symbol> <side>
       entry/SL/TP, brief <id>"); fills alert through the normal trade-open ping

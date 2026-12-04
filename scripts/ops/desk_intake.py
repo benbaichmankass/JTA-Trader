@@ -28,6 +28,11 @@ and NO gate:
   BOTH brackets are required on every proposal (operator 2026-10-26: *"every trade always must have
   BOTH brackets"*); a missing one is refused ``both_brackets_required``.
 
+Real money (DESK-SCAN-RM-ROUTE, operator 2026-12-04b, verbatim "Yes, scan desk to real money (Recommended)"): the paper route above is
+unchanged (DESK-13: demo accounts only), and a ``propose_entry`` that passes the macro brief's release rule is ALSO written to the
+``real_money`` book that ``claude_desk_macro`` trades (:func:`run_scan_real_money`); every such row gets one ``#real_money`` line in
+``intake.jsonl`` (released / not released with the reason / paper only / held for the mandate / waiting on the journal).
+
 Why the rows watcher and not a new endpoint (DESK-4 design choice): the watcher already fetches a
 branch into a private ref namespace inside the live trader and hands rows to the apply with a
 seed-on-first-start, dedupe and retry contract; desk rows already land on a protected append-only
@@ -355,8 +360,13 @@ def run_pass(ref: str, *, apply: bool = True, git: Git = _git,
              mandates_fn: Callable[[], Optional[Dict[str, Any]]] = lambda: _load_yaml("config/mandates.yaml"),
              leg_fn: Callable[[], bool] = _leg_rostered, flag_fn: Callable[[str], None] = _flag,
              accounts_fn: Callable[[], Any] = _load_accounts,
-             symbols_fn: Callable[[], Optional[List[str]]] = _leg_symbols) -> Dict[str, Any]:
-    """Every new decision row at ``ref`` -> one recorded disposition. Returns the status written."""
+             symbols_fn: Callable[[], Optional[List[str]]] = _leg_symbols,
+             rm_symbols_fn: Callable[[], Any] = lambda: _real_money_symbols(),
+             packages_fn: Callable[[], Optional[Dict[str, List[Dict[str, Any]]]]] = lambda: rm_packages(),
+             ping_fn: Optional[Callable[..., None]] = None) -> Dict[str, Any]:
+    """Every new decision row at ``ref`` -> one recorded disposition. Returns the status written. A new scan
+    ``propose_entry`` also gets ONE real-money disposition (DESK-SCAN-RM-ROUTE, :func:`run_scan_real_money`); the paper
+    disposition above it is unchanged."""
     d = logs or log_dir()
     state_path, status_path, log_path = d / "intake_state.json", d / "intake_status.json", d / "intake.jsonl"
     accepted_path, pk_dir = d / "accepted_proposals.jsonl", d / "packets"
@@ -388,6 +398,7 @@ def run_pass(ref: str, *, apply: bool = True, git: Git = _git,
     gate, leg, leg_syms = entry_gate(mandates_fn(), accounts_doc), None, None
     carrying = carrying_accounts(accounts_doc)
     worst, handled = 0, set()
+    rm_cands: List[Dict[str, Any]] = []
     for row in new:
         did = row["decision_id"]
         if did in handled:  # the same decision_id twice on the branch: handled once
@@ -411,6 +422,7 @@ def run_pass(ref: str, *, apply: bool = True, git: Git = _git,
             except (ValueError, OSError):
                 packet = None
         judged = _ts(row.get("judged_at"))
+        problems: List[str] = []
         if packet is None and pid:
             verdict, detail, plan = "could_not_look", f"packet {pid} unreadable at {ref[:12]}", None
         elif judged and (first - judged).total_seconds() > STALE_S:
@@ -423,6 +435,11 @@ def run_pass(ref: str, *, apply: bool = True, git: Git = _git,
                                              leg_symbols=leg_syms, carrying=carrying)
         if verdict == "dispatch" and row.get("intent_id") in intents:
             verdict, detail, plan = "refused", f"duplicate_intent:{row.get('intent_id')}", None
+        if row.get("action") == "propose_entry" and verdict != "could_not_look":
+            # DESK-SCAN-RM-ROUTE: whatever the paper verdict, a scan proposal is judged ONCE for the real-money book.
+            rm_cands.append({"row": row, "first_seen_at": first.isoformat(),
+                             "problems": problems,
+                             "stale": detail if str(detail).startswith("stale_decision") else None})
         rec.update(verdict=verdict, detail=detail)
         if verdict == "dispatch" and plan is not None:
             if not apply:
@@ -476,10 +493,22 @@ def run_pass(ref: str, *, apply: bool = True, git: Git = _git,
         seen.add(did)
         _append(log_path, rec)
         dfeed.append_feed(dfeed.feed_row(row, packet, verdict=rec.get("verdict"), detail=rec.get("detail"), seen_at=first.isoformat()))
+    rm_counts: Dict[str, int] = {}
+    if rm_cands or state.get("rm_scan_pending"):
+        try:
+            rm_counts = run_scan_real_money(
+                rm_cands, now=seen_at, apply=apply, log_path=log_path, accepted_path=accepted_path,
+                auto=auto_release_mandate(mandates_fn()), rm_symbols_fn=rm_symbols_fn, packages_fn=packages_fn,
+                accounts_doc=accounts_doc, state=state, ping_fn=ping_fn)
+        except Exception as exc:  # noqa: BLE001 -- contained: the paper path above never depends on the real-money one
+            rm_counts = {"scan_real_money_error": 1}
+            print(f">>> desk-intake: scan real-money pass failed: {type(exc).__name__}: {exc}")
+        if rm_counts.get("scan_release_waiting"):
+            worst = max(worst, 3)
     if apply:
         state.update(seen=sorted(seen), intents=sorted(intents), pending=pending)
         _write_json(state_path, state)
-    status.update(pending=len(pending), exit=worst, entry_gate=gate)
+    status.update(pending=len(pending), exit=worst, entry_gate=gate, scan_real_money=rm_counts)
     _write_json(status_path, status)
     return status
 
@@ -690,9 +719,16 @@ def ev_release_check(brief: Dict[str, Any], i: int) -> Tuple[bool, str]:
     """(releasable, reason) for trade ``i`` of ``brief`` under the EV threshold. Pure; unreadable = not releasable."""
     try:
         t = (brief.get("trades") or [])[i]
-        er = _num(((t.get("proposal") if isinstance(t, dict) else None) or {}).get("expected_r_net"))
+        prop = t.get("proposal") if isinstance(t, dict) else None
     except (AttributeError, IndexError, TypeError):
-        er = None
+        prop = None
+    return proposal_ev_check(prop)
+
+
+def proposal_ev_check(prop: Any) -> Tuple[bool, str]:
+    """(releasable, reason) for ONE proposal under the EV threshold (a macro brief trade and a scan decision share it:
+    DESK-SCAN-RM-ROUTE reuses it unchanged, so the scan release is never looser than the macro one). Pure."""
+    er = _num((prop if isinstance(prop, dict) else {}).get("expected_r_net"))
     if er is None:
         return False, "ev_threshold: expected_r_net missing or not a finite number (a missing value never releases)"
     if er <= EV_RELEASE_FLOOR:
@@ -1111,6 +1147,206 @@ def _release_row(b: Dict[str, Any], i: int, trade: Dict[str, Any], prop: Optiona
         "source": MACRO_SOURCE, "brief_id": b.get("brief_id"), "proposal": macro_proposal(prop),
         "management": trade.get("management"),
         "approval": approval}
+
+
+# --------------------------------------------------------------------------- scan desk -> real money (DESK-SCAN-RM-ROUTE)
+#: Operator popup answer relayed verbatim by Manager Session 2026-12-04b (~08:31Z): "Yes, scan desk to real money
+#: (Recommended)" (NinjaTrader account 1753042, nt8_live, must trade everything the desk can tell it to trade). A scan
+#: proposal (hourly scan, event-trigger wake or area wake: all one intake) that passes the SAME release rule as a macro
+#: brief trade is ALSO written to the ``real_money`` book, the row claude_desk_macro already trades on every real-money
+#: account that rosters it (by VENUE capability: the leg's ``_real_money_symbols``) and on their mirrors. The paper row is
+#: unchanged and DESK-13 (demo accounts only) still governs the paper leg claude_desk. The rule, mirrored from the macro path
+#: and never looser: both brackets (brackets_problem), a row that validates against its packet, not stale, the symbol
+#: tradable by a real-money venue (else paper only), ``expected_r_net`` finite and > 0 (proposal_ev_check, the macro
+#: brief's own EV rule), one position per symbol on the real-money leg (symbol_occupancy) and, among several proposals on
+#: one symbol in a pass, only the best by judge_prior then expected_r_net. The macro path has no evidence-provenance check
+#: (only the EV rule), so none is invented here; the judge is told in DESK-BRIEF that the geometry prior is context only.
+#: AUTHORIZATION: MD-MACRO-BRIEF-ENTRY is granted for macro-brief trades. A scan release needs that entry GRANTED and carrying
+#: ``sources: [..., desk_scan]`` (the operator's popup above, transcribed into the entry by the manager's held PR; a lane never
+#: writes it). Without it the scan proposal is recorded ``scan_held_mandate_scope`` and nothing reaches real money.
+SCAN_SOURCE = "desk_scan"
+V_SCAN_RELEASED = "scan_auto_released_real_money"
+V_SCAN_NOT_RELEASED = "scan_not_released"
+V_SCAN_PAPER_ONLY = "scan_paper_only"
+V_SCAN_HELD = "scan_held_mandate_scope"
+V_SCAN_WAIT = "scan_release_waiting"
+
+
+def auto_release_covers_scan(mandate: Optional[Dict[str, Any]]) -> bool:
+    """True when the GRANTED MD-MACRO-BRIEF-ENTRY entry lists ``desk_scan`` under ``sources``. Pure."""
+    return isinstance(mandate, dict) and SCAN_SOURCE in [str(x) for x in (mandate.get("sources") or [])]
+
+
+def scan_rank(row: Dict[str, Any]) -> Tuple[float, float]:
+    """(judge_prior, expected_r_net) of a scan row; a missing number ranks last (the macro brief's own ranking). Pure."""
+    jp = _num(row.get("judge_prior"))
+    er = _num((row.get("proposal") or {}).get("expected_r_net")) if isinstance(row.get("proposal"), dict) else None
+    return (jp if jp is not None else -math.inf, er if er is not None else -math.inf)
+
+
+def scan_rm_classify(row: Dict[str, Any], *, problems: List[str], stale: Optional[str], rm_symbols: Any,
+                     auto: Optional[Dict[str, Any]]) -> Optional[Tuple[str, str]]:
+    """(verdict, detail) for a scan ``propose_entry`` row's real-money release BEFORE the one-position check, or None when it
+    passes every static rule (the caller then checks occupancy). verdict in scan_not_released | scan_paper_only |
+    scan_held_mandate_scope. Pure. Order: probe, stale, validity, brackets, venue, EV, authorization."""
+    prop = row.get("proposal")
+    if cdr.desk_write.is_probe(row):
+        return V_SCAN_NOT_RELEASED, "mechanics_probe: a probe never reaches real money"
+    if stale:
+        return V_SCAN_NOT_RELEASED, stale
+    if problems:
+        return V_SCAN_NOT_RELEASED, "invalid_row: " + "; ".join(problems[:3])
+    why = brackets_problem(prop)
+    if why:
+        return V_SCAN_NOT_RELEASED, why
+    sym = str((prop or {}).get("symbol") or "")
+    if rm_symbols is None or sym not in rm_symbols:
+        return V_SCAN_PAPER_ONLY, f"no_real_money_venue_for:{sym} (paper only)"
+    ok, ev_why = proposal_ev_check(prop)
+    if not ok:
+        return V_SCAN_NOT_RELEASED, ev_why
+    if auto is None:
+        return V_SCAN_HELD, f"{AUTO_MANDATE_ID} not granted: held, never released without it"
+    if not auto_release_covers_scan(auto):
+        return V_SCAN_HELD, (f"{AUTO_MANDATE_ID} is granted for macro-brief trades only (no `sources: [desk_scan]`): "
+                             "held, not released")
+    return None
+
+
+def scan_real_money_accounts(accounts_doc: Any, symbol: str) -> List[str]:
+    """Accounts rostering claude_desk_macro whose venue can trade ``symbol`` (the ping's account list). Pure given the doc."""
+    try:
+        from src.config.venue_capability import venue_can_trade
+    except Exception:  # noqa: BLE001  # allow-silent: naming only
+        return []
+    acc = _accounts(accounts_doc) or {}
+    return sorted(k for k, v in acc.items() if isinstance(v, dict) and REAL_MONEY_LEG in (v.get("strategies") or [])
+                  and venue_can_trade(symbol, str(v.get("exchange") or "").lower()))
+
+
+def _ping_scan_release(row: Dict[str, Any], accounts: List[str]) -> None:
+    """ONE info ping per auto-released scan trade (TRADES channel). Never raises."""
+    try:
+        from src.runtime.execution_diagnostics import enqueue_trade_update
+        p = row.get("proposal") or {}
+        line = (f"SCAN DESK — auto-released to real money: {p.get('symbol')} {p.get('side')} entry "
+                f"{(p.get('entry') or {}).get('type')} {(p.get('entry') or {}).get('level')} / SL "
+                f"{(p.get('stop') or {}).get('level')} / TP {(p.get('tp') or {}).get('level')}, decision "
+                f"{row.get('decision_id')} ({AUTO_MANDATE_ID})")
+        enqueue_trade_update(symbol=str(p.get("symbol") or "?"), account=", ".join(accounts) or None,
+                             strategy=REAL_MONEY_LEG, changes=[line], source="desk")
+    except Exception as exc:  # noqa: BLE001 -- observability never blocks the release
+        print(f">>> desk-intake: scan auto-release ping failed: {exc}")
+
+
+def scan_release_row(row: Dict[str, Any], now: datetime, auto: Dict[str, Any]) -> Dict[str, Any]:
+    """The ``real_money`` queue row of a released scan proposal: the SAME shape the macro release writes, so claude_desk_macro
+    trades it unchanged. The entry window runs from the release. Pure."""
+    did = str(row["decision_id"])
+    return {"at": now.isoformat(), "decision_id": f"{did}#{REAL_MONEY_BOOK}",
+            "intent_id": f"{row.get('intent_id') or did}-RM", "book": REAL_MONEY_BOOK, "source": SCAN_SOURCE,
+            "packet_id": row.get("packet_id"), "packet_sha": row.get("packet_sha"), "scan_decision_id": did,
+            "proposal": row.get("proposal"),
+            "approval": {"at": now.isoformat(), "by": "mandate", "source": "mandate", "mandate": AUTO_MANDATE_ID,
+                         "decision": "approve", "quote": str(auto.get("source") or "")[:400]}}
+
+
+def run_scan_real_money(cands: List[Dict[str, Any]], *, now: datetime, apply: bool, log_path: Path, accepted_path: Path,
+                        auto: Optional[Dict[str, Any]], rm_symbols_fn: Callable[[], Any],
+                        packages_fn: Callable[[], Optional[Dict[str, List[Dict[str, Any]]]]], accounts_doc: Any,
+                        state: Dict[str, Any], ping_fn: Optional[Callable[..., None]] = None) -> Dict[str, int]:
+    """One recorded real-money disposition per scan ``propose_entry`` candidate (``{"row", "problems", "stale",
+    "first_seen_at"}``), in the SAME intake.jsonl as the paper one (book real_money, source desk_scan). Releases the best per
+    symbol; an unreadable journal waits and is retried (state["rm_scan_pending"]) until RETRY_WINDOW_S, never silently.
+    Mutates ``state`` (rm_scan_pending, rm_scan_done, released). Idempotent per decision id."""
+    counts: Dict[str, int] = {}
+    done: List[str] = list(state.get("rm_scan_done") or [])
+    pending: Dict[str, Any] = state.setdefault("rm_scan_pending", {})
+
+    def log(did: str, verdict: str, detail: str, row: Dict[str, Any]) -> None:
+        counts[verdict] = counts.get(verdict, 0) + 1
+        if apply:
+            _append(log_path, {"decision_id": f"{did}#{REAL_MONEY_BOOK}", "source": SCAN_SOURCE, "book": REAL_MONEY_BOOK,
+                               "role": "entry_generation", "action": "propose_entry", "intent_id": row.get("intent_id"),
+                               "seen_at": now.isoformat(), "verdict": verdict, "detail": detail})
+
+    try:
+        rm_symbols = rm_symbols_fn()
+    except Exception:  # noqa: BLE001 -- unreadable = no real-money venue known (fail closed, named)
+        rm_symbols = None
+    queued_ids = set()
+    try:
+        for ln in accepted_path.read_text().splitlines():
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            if isinstance(r, dict) and r.get("book") == REAL_MONEY_BOOK:
+                queued_ids.add(str(r.get("decision_id")))
+    except OSError:
+        pass
+    work = list(cands) + [dict(p, retry=True) for p in pending.values() if isinstance(p, dict) and p.get("row")]
+    ready: List[Dict[str, Any]] = []
+    seen_ids = set(done)
+    for c in work:
+        row = c["row"]
+        did = str(row.get("decision_id") or "")
+        if not did or did in seen_ids:
+            continue
+        seen_ids.add(did)
+        if f"{did}#{REAL_MONEY_BOOK}" in queued_ids:   # idempotent: a release already in the queue is never written twice
+            pending.pop(did, None)
+            done.append(did)
+            continue
+        first = _ts(c.get("first_seen_at")) or now
+        if c.get("retry") and (now - first).total_seconds() >= RETRY_WINDOW_S:
+            pending.pop(did, None)
+            done.append(did)
+            log(did, V_SCAN_NOT_RELEASED, f"expired: the real-money journal stayed unreadable for {RETRY_WINDOW_S // 60} min", row)
+            continue
+        early = scan_rm_classify(row, problems=c.get("problems") or [], stale=c.get("stale"), rm_symbols=rm_symbols, auto=auto)
+        if early is not None:
+            pending.pop(did, None)
+            done.append(did)
+            log(did, early[0], early[1], row)
+        else:
+            ready.append(dict(c, first_seen_at=first.isoformat()))
+    ready.sort(key=lambda c: (tuple(-x for x in scan_rank(c["row"])), str(c["row"].get("decision_id"))))
+    packages = packages_fn() if ready else None
+    released = {**(state.get("released") or {}), **rows_pending_release(accepted_path, now)}
+    occ = symbol_occupancy(packages, released, now) if ready else None
+    taken: Dict[str, str] = {}
+    for c in ready:
+        row = c["row"]
+        did = str(row["decision_id"])
+        prop = row.get("proposal") or {}
+        sym = cd_leg.norm_symbol(prop.get("symbol"))
+        if occ is None:
+            if apply:
+                pending[did] = {"row": row, "problems": [], "stale": None, "first_seen_at": c["first_seen_at"]}
+            log(did, V_SCAN_WAIT, f"journal unreadable ({RM_PACKAGES_ERROR or 'could not look'}): could not check one position "
+                                  "per symbol; retried every pass", row)
+            continue
+        pending.pop(did, None)
+        done.append(did)
+        if sym in taken:
+            log(did, V_SCAN_NOT_RELEASED, f"competing_trade_ranked_lower: {taken[sym]} released on {sym}", row)
+        elif occ.get(sym):
+            log(did, V_SCAN_NOT_RELEASED, f"one_position_per_symbol: {sym} already held ({occ[sym]}); a repeat idea is managed "
+                                          "on the open trade, never a second entry", row)
+        else:
+            taken[sym] = did
+            if apply and auto is not None:
+                _append(accepted_path, scan_release_row(row, now, auto))
+                exp = cd_leg.expires_at({"at": now.isoformat(), "proposal": prop}) or now
+                state.setdefault("released", {})[f"{did}#{REAL_MONEY_BOOK}"] = {
+                    "symbol": prop.get("symbol"), "released_at": now.isoformat(), "expires_at": exp.isoformat()}
+                (ping_fn or _ping_scan_release)(row, scan_real_money_accounts(accounts_doc, str(prop.get("symbol") or "")))
+            log(did, V_SCAN_RELEASED, f"{AUTO_MANDATE_ID}: released to {REAL_MONEY_LEG} (judge_prior {scan_rank(row)[0]}, "
+                                      f"expected_r_net {scan_rank(row)[1]})", row)
+    if apply:
+        state["rm_scan_done"] = done[-2000:]
+    return counts
 
 
 def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,

@@ -1,0 +1,32 @@
+# Desk -> ML liveness baseline (operator ML focus 2026-12-04; manager 12-04b; row DESK-LABEL-JOIN).
+# NOT a distillation student: the CJ-5 student manifests stay gated on CJ-4 (docs/plans/ml-claude-distillation-DESIGN.md).
+# This is the cheapest proof that live-review (LTR) and desk rows reach a training run end to end, and it sets the
+# naive floor any later student must beat: the per-`leg` mean realised net R over the claude_judgments dataset.
+# Candidate only -- never order-influencing, never a gate: the target is the realised outcome label, features are
+# decision-time (`leg`), reviewer outputs are not used.
+manifest_version: v1
+model_id: desk-ltr-outcome-baseline-v0
+model_family: regression_baseline
+trainer: ml.trainers.per_strategy_winrate.PerStrategyWinRateTrainer
+trainer_config:
+  target_column: label_net_r
+  feature_column: leg
+  target_kind: numeric_mean
+dataset:
+  family: claude_judgments
+  symbol_scope: all
+  timeframe: all
+  version: v001
+evaluator: ml.evaluators.regression.RegressionEvaluator
+evaluator_config:
+  target_column: label_net_r
+  metrics: [mse, mae]
+  split_strategy: time_aware_holdout
+  time_column: judged_at
+  holdout_fraction: 0.2
+target_deployment_stage: candidate
+notes: |
+  Per-`leg` mean realised net R (live-review rows joined to journal/outcome net R, desk rows to replayed net R) with a
+  time-aware holdout on the latest 20 percent by `judged_at`. A naive floor, not a model of edge: it can only say which
+  leg's reviewed trades did better on average. Leakage discipline: features are `leg` only (decision-time); every
+  reviewer output (grade, p_win, expected_r, action, confidence) is excluded.

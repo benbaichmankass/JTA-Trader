@@ -104,6 +104,18 @@ def test_futures_are_real_money_via_nt8_live_with_no_symbols_list():
     assert uni["MGC"]["classes"] == ["paper", "real_money"]
 
 
+def test_the_universe_venue_is_the_real_money_venue_that_trades_it_not_the_data_venue():
+    """Manager 12-04b: MES's row read interactive_brokers (the pull/profile venue) beside tradable_by real_money, which can
+    mislead the desk; the label is the venue of the real-money account that can trade it (ninjatrader)."""
+    uni = {u["symbol"]: u for u in m.pulled_universe(ACCTS, STRATS)}
+    assert uni["MES"]["venue"] == "ninjatrader" and uni["MGC"]["venue"] == "ninjatrader"
+    assert uni["BTCUSDT"]["venue"] == "bybit"
+    # no real-money account can trade it -> the pulling account's venue is kept (SPY: alpaca_live rosters nothing)
+    assert m.trading_venue("SPY", ACCTS, "alpaca") == "alpaca"
+    req = m.requested_outside_pull_lists([], ["MNQ"], ACCTS)
+    assert req[0]["venue"] == "ninjatrader" and req[0]["classes"] == ["paper", "real_money"]
+
+
 def test_crypto_is_real_money_via_bybit_2_and_prop_via_breakout():
     assert m.tradable_classes("BTCUSDT", ACCTS) == ["paper", "real_money", "prop"]
 
