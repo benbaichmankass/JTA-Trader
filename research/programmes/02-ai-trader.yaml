@@ -943,7 +943,8 @@ nodes:
     - unit: RQ-20261016-65ff-03
       verdict: pass
     authoring_route: '2026-11-17 lane ML-ITERATION-REFILL-20261117 (docs/research/authoring-queue-triage-2026-11-17.md): Tier-3 action (`REGIME-PROGRAM`) -- eth_pullback_2h regime gate confirmed on a disjoint window: write the packet'
-    needs_authoring: 'RQ-20261016-65ff-03 CONFIRMED the first-window regime gate on eth_pullback_2h on a disjoint
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- the Tier-3 packet note for this node was written 2026-10-26 (REGIME-PROGRAM note, research-SLO authoring lane): two windows clear the registered bar (dR +4.35 and +7.92 R) but eth_pullback_2h is on NO account roster on main, so there is no live book a flip would change; recommendation recorded: no flip, a confirmed two-window lead IF the leg re-enters a roster (the hour block is a session effect, not a regime cell) (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: 'RQ-20261016-65ff-03 CONFIRMED the first-window regime gate on eth_pullback_2h on a disjoint
       window. Not another backtest: prepare the regime-selectivity Tier-3 PACKET as a note on REGIME-PROGRAM (both
       windows'' numbers, the account_compat_matrix, the exact strategies.yaml line it would change) for the manager;
       the operator flips. A data-backed Tier-3 call may be taken under the 2026-09-27 standing authorization only
@@ -960,7 +961,8 @@ nodes:
     - unit: RQ-20261016-65ff-04
       verdict: pass
     authoring_route: '2026-11-17 lane ML-ITERATION-REFILL-20261117 (docs/research/authoring-queue-triage-2026-11-17.md): Tier-3 action (`REGIME-PROGRAM`) -- trend_donchian_sol, same'
-    needs_authoring: 'RQ-20261016-65ff-04 CONFIRMED the first-window regime gate on trend_donchian_sol on a disjoint
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- the Tier-3 packet note for this node was written 2026-10-26 (REGIME-PROGRAM note, research-SLO authoring lane): trend_donchian_sol VH90 (vol_skip_above_pctl 0.9) cleared both windows (dR +11.36 on 2024-10..2026-10, +5.65 on 2022-10..2024-10); the routed twin trend_donchian_sol_prop is covered by RQ-20261016-65ff-05 in the same note. A flip remains the operator''s / a data-backed Tier-3 call, not authoring work (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: 'RQ-20261016-65ff-04 CONFIRMED the first-window regime gate on trend_donchian_sol on a disjoint
       window. Not another backtest: prepare the regime-selectivity Tier-3 PACKET as a note on REGIME-PROGRAM (both
       windows'' numbers, the account_compat_matrix, the exact strategies.yaml line it would change) for the manager;
       the operator flips. A data-backed Tier-3 call may be taken under the 2026-09-27 standing authorization only
@@ -2349,7 +2351,8 @@ nodes:
     value: {usd_at_stake_per_month: 300, confidence: 0.3}
     after: []
     authoring_blocked: '2026-11-17 lane ML-ITERATION-REFILL-20261117 (docs/research/authoring-queue-triage-2026-11-17.md): blocked on `ML-P1-COSTNET-REBUILD` -- the node says BUILD-GATED'
-    needs_authoring: 'BUILD-GATED (programme review 2026-10-28). PR #20869 (cost-net labels + an enforced cost gate) refuses all 9 setup-candidates metalabel heads, but the refusal reason is eval_not_cost_net: the 7 setup_candidates datasets are frozen GROSS builds (triple-barrier-v1, 2026-06-06..08-04) and the cycle never rebuilds them (trainer-vm-diag #20864/#20865, MEASURED by that lane). So the refusal is NOT a measured loss of edge; it is an unread question. When PI-20261028-V8KBRR5H-0004 (rebuild the setup_candidates datasets cost-net) lands, author ONE unit: the 9 heads retrained on the cost-net build, graded by ml/promotion/cost_gate.py (strictly beat take-all, take-none, matched-random and the incumbent on net R per opportunity, every eval row cost-net), denominator 9 heads with the deflated Sharpe reported. PASS on >= 1 head -> a shadow candidate under the mechanical 1-2 prediction soak; FAIL on all 9 -> the M23 setup-metalabel line is closed for this feature set (gross-label history explains the old shadow scores) and capacity moves to the in-trade label line (P2-desk-checkin-exit-head, P1-Q11). Do not author before the rebuild: a re-run on gross rows only reproduces the refusal.'
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- the build gate is met and the head fails its cost gate: setup_candidates all/all v022/v023/v024 are cost-net (rows stamped harness/realized, none unstamped), the live manifest setup-candidates-metalabel-p2pool-v2 is pinned to v023, and its newest runs'' cost_gate.json (eval_cost_bases {realized: 434}, enforced) REFUSES it: candidate -0.0035 R/opp <= take-none 0.0 (take-all -0.415, matched-random -0.0746, n 434, taken 78); three iterations also ran (RQ-20261101-78fc-02 indeterminate, RQ-20261119-3e98-01 fail, RQ-20261119-2780-04 indeterminate); 8 of the 9 heads the node named are RETIRED manifests. The M23 setup-metalabel line is closed for this feature set; PI-20261028-V8KBRR5H-0004 closed done 2026-12-04 (the authoring queue still listed this node as build-gated; it is closed, its text kept below).'
+    authoring_closed_ask: 'BUILD-GATED (programme review 2026-10-28). PR #20869 (cost-net labels + an enforced cost gate) refuses all 9 setup-candidates metalabel heads, but the refusal reason is eval_not_cost_net: the 7 setup_candidates datasets are frozen GROSS builds (triple-barrier-v1, 2026-06-06..08-04) and the cycle never rebuilds them (trainer-vm-diag #20864/#20865, MEASURED by that lane). So the refusal is NOT a measured loss of edge; it is an unread question. When PI-20261028-V8KBRR5H-0004 (rebuild the setup_candidates datasets cost-net) lands, author ONE unit: the 9 heads retrained on the cost-net build, graded by ml/promotion/cost_gate.py (strictly beat take-all, take-none, matched-random and the incumbent on net R per opportunity, every eval row cost-net), denominator 9 heads with the deflated Sharpe reported. PASS on >= 1 head -> a shadow candidate under the mechanical 1-2 prediction soak; FAIL on all 9 -> the M23 setup-metalabel line is closed for this feature set (gross-label history explains the old shadow scores) and capacity moves to the in-trade label line (P2-desk-checkin-exit-head, P1-Q11). Do not author before the rebuild: a re-run on gross rows only reproduces the refusal.'
   - id: P2-desk-checkin-exit-head
     goal: G4
     theme: ml_health
@@ -2670,7 +2673,8 @@ nodes:
     roadmap: [L-ML-LIVE]
     value: {usd_at_stake_per_month: 400, confidence: 0.3}
     after: []
-    needs_authoring: >-
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- authored and run 2026-12-02 as RQ-20261202-e1a3-01 (W1 + W3 in one unit, run 46962403488): INDETERMINATE, W1 own-symbol delta +0.0079 R/decision se 0.0199 t 0.40, n_kept 10653 of 12148 on 2025-10-01..2026-10-31 (muted 1849 of 3643 base longs) (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: >-
       RANK 1 (fastest data-backed path to a winning ml_entry this week; no retrain). OUT-OF-TIME read of the long trend gate on the FROZEN
       served v1: mute a LONG unless the symbol's trailing 72 h return is > 0 (the d3e1-01 definition, unchanged), shorts unchanged, on
       2025-10-01..2026-10-31 (disjoint from the dev folds where d3e1-01 measured +0.019 R/decision, and from November 2026, the window
@@ -2691,7 +2695,8 @@ nodes:
     roadmap: [L-ML-LIVE]
     value: {usd_at_stake_per_month: 400, confidence: 0.2}
     after: []
-    needs_authoring: >-
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- authored and run as RQ-20261202-d5c1-01 (combo_w49) and RQ-20261203-e2b1-01 (combo_w49_btc, W2B): both INDETERMINATE (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: >-
       RANK 2. COMBINATION arm on the registered dev folds: long_trend_gate + rsw_xwide_h48 bracket + lim_paired entry composed in ONE new
       arm (combo_w49) of scripts/research/ml_entry_fix_arms.py; each component is an existing arm, so the build is composition only. RULE
       (the LEVER rule d3e1-01 used, raised): PASS iff n >= 3000 AND delta(arm - base) >= +0.03 R/decision AND t >= 2 AND folds_better >= 6
@@ -2710,7 +2715,8 @@ nodes:
     roadmap: [L-ML-LIVE]
     value: {usd_at_stake_per_month: 200, confidence: 0.15}
     after: []
-    needs_authoring: >-
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- graded in the same run as W1, RQ-20261202-e1a3-01: W3 BTC-168 delta +0.0171 R/decision se 0.0206 t 0.83, INDETERMINATE (mute agreement with W1 0.653 of rows) (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: >-
       RANK 3. The same out-of-time read as W1 with the MARKET trend instead of the symbol's: mute longs unless BTC's trailing 168 h return
       is > 0. Fixed now, before W1 is read; graded in the same run as W1 with Bonferroni over 2 (t >= 2.24). Decision: which state variable
       the Tier-3 gate uses if both pass (the higher delta; a tie goes to the symbol's own trend, already computed). Pre-mortem: BTC trend and
@@ -2726,7 +2732,8 @@ nodes:
     roadmap: [L-ML-LIVE]
     value: {usd_at_stake_per_month: 150, confidence: 0.15}
     after: []
-    needs_authoring: >-
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- authored and run as RQ-20261202-d4a1-01 (side_tau_1p5): INDETERMINATE (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: >-
       RANK 4. Side-asymmetric selectivity on the dev folds: the long side's tau at 1.5x and 2x the short side's (tau 0.10), one new arm
       (side_tau) of ml_entry_fix_arms.py with two pre-declared doses; the LEVER rule of W2 at +0.02, Bonferroni over 2. Decision: whether
       the long side trades less rather than being gated by trend. Pre-mortem: a higher long tau keeps the most confident longs, which in a
