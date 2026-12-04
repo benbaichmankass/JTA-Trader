@@ -1,0 +1,195 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261204T2202Z-pkg-083a4fe061494458",
+ "reviewed_at": "2026-12-04T22:05:00Z",
+ "order_package_id": "pkg-083a4fe061494458",
+ "trade_id": 10290,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio",
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-04T22:02:00+00:00",
+  "l0_snapshot_at": "2026-12-04T22:02:31Z"
+ },
+ "info_cutoff_at": "2026-12-04T22:02:31Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 2,
+  "giveback_r": 0.3971,
+  "open_r": -0.3114,
+  "peak_provenance": "estimated",
+  "peak_r": 0.0857,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 46389.385714285716,
+  "tp": 52321.92142857143
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": 0.3971,
+  "open_r": -0.3114,
+  "peak_r": 0.0857,
+  "r_to_stop": 0.6886,
+  "r_to_target": 1.8114
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 46389.385714285716 / tp 52321.92142857143 agree with every readable account",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10290 status open; bybit_orders: SL 46389.4 / TP 52321.9, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10291 status open; bybit_orders: SL 46389.4 / TP 52321.9, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-a2b649678e30 status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 129,
+   "mean_r": -0.6704,
+   "sd_r": 0.7768,
+   "worst_r": -1.1269,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 129,
+   "mean_r": -0.5533,
+   "sd_r": 0.2166,
+   "worst_r": -1.4103,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 129,
+   "mean_r": -0.5974,
+   "sd_r": 0.2499,
+   "worst_r": -1.4103,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 129,
+   "mean_r": -0.6157,
+   "sd_r": 0.4438,
+   "worst_r": -1.4103,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 129,
+   "mean_r": -0.3717,
+   "sd_r": 0.0215,
+   "worst_r": -0.4361,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261204T2202Z-pkg-083a4fe061494458.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.2987,
+  "worst_case_delta_r": 0.6908,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.65,
+  "reason": "Cadence 22:02Z. ml_entry BTC long entry 48,762.4, SL 46,389.4 / TP 52,321.9 (1R=2,373), bars_held 2, open_r -0.31 (peak +0.09, gave back 0.40R). BTC has made lower 1h highs since the 50k break (19:00Z 49,700 -> 20:00Z 48,949 -> 21:00Z 48,873 -> 22:00Z 48,410) with lows 47,456/47,778/47,866; the 1h trend is down and the long sits under every recent high. Table (ml_entry pullback cell, n=129, corpus 907 trades, net): hold mean -0.6704R (worst -1.1269, 85% gave back >half) vs close -0.3717R (worst -0.4361): close better by 0.299R, SE 0.0686 (~4.4 SE), worst case +0.691R. Tighten atr:1.0 (-0.5533R) is better than hold but worse than close. Caveats: i.i.d. n=129 pooled over 5 symbols; stop fills flatter tightens, not closes. Close all three legs (bybit_2 real money, bybit_portfolio mirror, velotrade_1 prop: also protects velotrade's thin DD cushion)."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "cadence: judgement_cadence 22:02Z (ltr-wake 7425456001)",
+  "market: OKX BTC 1h 22:00Z close 48,156.2; lower highs since 19:00Z",
+  "book: system also holds trend_donchian_1h BTC shorts; macro BTC long stopped 18:02Z",
+  "prop: velotrade_1 balance 4,697.87; loss at stop ~$38; DD cushion thin (ADA ticket 20:02Z warned $48.14 left)",
+  "bybit_2 daily DD switch tripped 20:03Z (new entries refused; closes unaffected)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 46389.4 / TP 52321.9, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "unknown",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 46389.4 / TP 52321.9, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "d242084371ef499b3c18ab11d904a7b355431ea87e46dbe74d26141efa092400",
+ "forecast": {
+  "thesis": "BTC 1h trend is down after the 50k break; the long is more likely to reach its 46,389 stop than its 52,322 target from here.",
+  "direction": "against_trade",
+  "target_px": 46389.385714285716,
+  "p_target": 0.6,
+  "invalidation_px": 49700.0,
+  "horizon_bars": 12,
+  "timeframe": "1h",
+  "evidence": [
+   "1h highs 49,700 / 48,949 / 48,873 / 48,410",
+   "table hold -0.670R vs close -0.372R n=129",
+   "open_r -0.31, peak +0.09"
+  ]
+ }
+}
