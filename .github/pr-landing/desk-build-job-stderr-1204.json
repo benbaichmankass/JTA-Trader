@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "changes_landing_machinery",
+  "why": "scripts/ops/desk_build_job.py is the desk build runner (producer script, R5/R12 refuse self-land). It discarded a stage's stderr on exit 0, so the candle-read failure causes logged by #31670 were unreadable on every successful hourly build. Now writes <job_dir>/<stage>.stderr (last 20 KB). No behaviour change to stages or result.json."
+}
