@@ -519,7 +519,9 @@ def desk_open_from_system_book(system_book: Optional[List[dict]], decisions: Opt
         if i.get("leg") in DESK_LEGS and i.get("status") not in (None, "near_signal") and i.get("symbol") and i.get("side"):
             pkg = i.get("order_package_id")
             out.append({"decision_id": by_pkg.get(str(pkg)) if pkg else None, "order_package_id": pkg,
-                        "symbol": i["symbol"], "side": i["side"], "status": "open", "leg": i.get("leg")})
+                        "symbol": i["symbol"], "side": i["side"], "status": "open", "leg": i.get("leg"),
+                        # the live bracket (system_book carries it): without sl a wake could not see the desk's own stop (BTC 49,500)
+                        "entry": i.get("entry"), "sl": i.get("sl"), "tp": i.get("tp")})
     return out
 
 
@@ -755,9 +757,9 @@ def mask_packet(p: dict) -> Tuple[dict, dict]:
             it["symbol"] = alias.get(sym, "ASSET_XX")
             if book == "system_book":
                 it["order_package_id"] = None if it["status"] == "near_signal" else "masked"
-                for k in ("entry", "sl", "tp"):
-                    if it[k] is not None and scale.get(sym):
-                        it[k] = _r6(it[k] * scale[sym])
+            for k in ("entry", "sl", "tp"):          # desk_book open items carry the live bracket too: the same price scale
+                if it.get(k) is not None and scale.get(sym):
+                    it[k] = _r6(it[k] * scale[sym])
     m["meta"]["missing_inputs"] = miss
     m["history"]["population"] = "masked: up to the lookback of closed bars before the cutoff"
     m["features_at_review"] = cdr.project_scan_features(m)
