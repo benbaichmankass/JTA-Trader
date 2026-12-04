@@ -671,7 +671,9 @@ def test_paper_by_design_refusal_and_paper_ghost_are_record_only_real_money_stil
 
 
 def test_first_seen_is_per_trade_id_and_resets_when_the_condition_clears(tmp_path):
-    t = lambda n: f"🟡 [WARN] test_paper/TQQQ trade {n}: re-arm refused (flat) — x"
+    def t(n):
+        return f"🟡 [WARN] test_paper/TQQQ trade {n}: re-arm refused (flat) — x"
+
     after = _pol()["paper_alerts"]["escalate_after_minutes"] * 60
     assert _route(t(9035), now=0, d=tmp_path) == tp.PAPER_ALERT_MANAGER
     # a different trade on the same account+kind does NOT inherit 9035's clock
