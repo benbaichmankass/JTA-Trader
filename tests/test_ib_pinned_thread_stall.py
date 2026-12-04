@@ -3,9 +3,11 @@
 Live incident 2026-12-04 00:03-00:10Z (MEASURED, trader journal): after one
 reqHistoricalData was cancelled on its 8s cap, every IB fetch in the process
 came back as a 29.0s pinned-thread queue timeout until the watchdog restart.
-Callers that gave up never cancelled their futures, so each abandoned request
-still ran on the single worker later; the queue never drained, every IB call
-cost the full 29s, one tick ran ~8 min, and the tick-start heartbeat went stale.
+The worker was stuck in one request that never returned (a Gateway-side wedge,
+cleared only by a Gateway restart; row IB-GATEWAY-HISTDATA-20261204). Callers
+that gave up never cancelled their futures, so more requests queued behind it;
+every IB call cost the full 29s, one tick ran ~8 min, and the tick-start
+heartbeat went stale.
 
 These tests reproduce that shape with a worker held on one request and assert:
   * a caller that gives up leaves nothing behind (its request never reaches the venue);

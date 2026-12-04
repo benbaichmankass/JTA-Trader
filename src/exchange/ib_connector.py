@@ -190,12 +190,16 @@ def consume_queue_timeout() -> bool:
 # full 29s (regime_bar MES/5m on every symbol, MES/MGC/MHG strategies), one tick
 # crawled for 8 minutes, and the tick-start heartbeat went stale.
 #
-# Two defects made one slow request permanent:
-#   1. A caller that gave up NEVER CANCELLED its future. The abandoned request
-#      stayed queued on the single worker and later ran in full (up to the
-#      usage-lock wait + connect + the 8s request), so every timed-out caller
-#      left work behind. Once arrivals outpace the worker the queue can never
-#      drain -- congestion collapse, cleared only by the restart.
+# MEASURED AFTERWARDS (row IB-GATEWAY-HISTDATA-20261204): the pinned worker
+# was stuck in ONE request that never returned -- a Gateway-side wedge that
+# began after the Gateway closed the market-data socket at 00:00:19Z. It
+# survived three trader restarts and cleared only on a Gateway restart
+# (00:39Z). Where inside ib_insync that call blocks is unproven.
+#
+# Two trader-side defects turned that one stuck request into a stalled tick:
+#   1. A caller that gave up NEVER CANCELLED its future, so every timed-out
+#      caller left another request queued behind the stuck one (each would
+#      later run in full: usage-lock wait + connect + the 8s request).
 #   2. Every caller re-paid the full 29s even while the worker was visibly
 #      stuck on a request older than the timeout itself.
 #
