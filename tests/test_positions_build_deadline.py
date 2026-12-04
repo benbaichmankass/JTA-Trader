@@ -122,3 +122,78 @@ def test_parallel_rows_overlap_inside_one_budget(monkeypatch):
     out = asyncio.run(dash._build_positions(True))
     assert time.monotonic() - t0 < 1.0  # 5 x 0.5 s side by side, not 2.5 s in line
     assert all(r["unrealizedPnlReadState"] == "read" for r in out)
+
+
+def _slow_broker(monkeypatch):
+    monkeypatch.setattr(dash, "POSITIONS_BUILD_BUDGET_S", 0.2)
+
+    async def slow(fn, *args):
+        await asyncio.sleep(5)
+        return 1.0, "broker"
+
+    monkeypatch.setattr(dash, "run_account_read", slow)
+    return slow
+
+
+def test_a_timed_out_bybit_row_gets_a_local_mark_estimate_and_keeps_timed_out(monkeypatch):
+    """The SPA showed "—" for a bybit_2 row whose broker read timed out: now it carries an estimate, labelled as one."""
+    monkeypatch.setattr(dash, "_account_exchanges", lambda: {"bybit_1": "bybit"})
+    slow = _slow_broker(monkeypatch)
+
+    async def parallel(fn, *args):
+        if fn is dash._local_mark_for_row:
+            return -0.99, "markprice_local"
+        return await slow(fn, *args)
+
+    monkeypatch.setattr(dash, "run_account_read_parallel", parallel)
+    out = asyncio.run(dash._build_positions(True))
+    assert out[0]["unrealizedPnl"] == -0.99
+    assert out[0]["unrealizedPnlSource"] == "markprice_local"
+    assert out[0]["unrealizedPnlReadState"] == "timed_out"  # the broker did not answer: say so
+    assert out[0]["unrealizedPnlProvenance"] == "estimated"
+
+
+def test_a_timed_out_row_with_no_local_mark_stays_null(monkeypatch):
+    monkeypatch.setattr(dash, "_account_exchanges", lambda: {"bybit_1": "bybit"})
+    slow = _slow_broker(monkeypatch)
+
+    async def parallel(fn, *args):
+        if fn is dash._local_mark_for_row:
+            return None, "unavailable"
+        return await slow(fn, *args)
+
+    monkeypatch.setattr(dash, "run_account_read_parallel", parallel)
+    out = asyncio.run(dash._build_positions(True))
+    assert out[0]["unrealizedPnl"] is None and out[0]["unrealizedPnlSource"] == "unavailable"
+    assert out[0]["unrealizedPnlReadState"] == "timed_out"
+
+
+def test_a_stuck_local_mark_cannot_hold_the_build(monkeypatch):
+    monkeypatch.setattr(dash, "_account_exchanges", lambda: {"bybit_1": "bybit"})
+    monkeypatch.setattr(dash, "LOCAL_MARK_AFTER_TIMEOUT_S", 0.2)
+    slow = _slow_broker(monkeypatch)
+
+    async def parallel(fn, *args):
+        await asyncio.sleep(5)
+        return 1.0, "x"
+
+    monkeypatch.setattr(dash, "run_account_read_parallel", parallel)
+
+    async def go():
+        t0 = time.monotonic()
+        out = await dash._build_positions(True)
+        return out, time.monotonic() - t0
+
+    out, took = asyncio.run(go())
+    assert took < 2.0
+    assert out[0]["unrealizedPnl"] is None and out[0]["unrealizedPnlReadState"] == "timed_out"
+    assert slow  # silence the unused name
+
+
+def test_a_row_carries_its_strategy_under_both_names(monkeypatch):
+    async def fast(fn, *args):
+        return 1.0, "broker"
+
+    monkeypatch.setattr(dash, "run_account_read", fast)
+    out = asyncio.run(dash._build_positions(True))
+    assert out[0]["pattern"] == "p" and out[0]["strategy"] == "p"       # ROW's strategy_name is "p"

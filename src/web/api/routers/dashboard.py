@@ -1002,6 +1002,43 @@ async def _bounded_row_pnl(key: tuple, args: tuple, remaining_s: float,
     return upnl, upnl_source, "read"
 
 
+#: A row whose broker read timed out gets a cheap local mark instead of a bare null, within ONE shared extra budget.
+#: Crypto/equity rows only (``_PARALLEL_LANE_EXCHANGES``): their mark is a plain candle read that cannot reach an IB
+#: socket. The read state stays ``timed_out``: the broker did not answer, the number is an estimate and says so.
+LOCAL_MARK_AFTER_TIMEOUT_S = 1.5
+
+
+def _local_mark_for_row(symbol: Any, direction: Any, entry_price: Any, qty: Any) -> tuple[Any, str]:
+    return _local_unrealised_for_trade(symbol=symbol, direction=direction, entry_price=entry_price, qty=qty)
+
+
+async def _local_marks_for_timed_out(rows: list[Any]) -> dict[str, tuple[Any, str]]:
+    """``{row id: (upnl, "markprice_local")}`` for the timed-out rows that a local mark could price, else absent.
+
+    One shared deadline for the whole set (never one wait per row); any failure leaves the row's null as it was."""
+    if not rows:
+        return {}
+
+    async def one(r: Any) -> tuple[str, tuple[Any, str]]:
+        try:
+            return str(r[0]), await run_account_read_parallel(_local_mark_for_row, r[2], r[3], r[5], r[4])
+        except Exception:  # noqa: BLE001  # allow-silent: a failed estimate leaves the honest null (read_state already says timed_out)
+            return str(r[0]), (None, "unavailable")
+
+    tasks = [asyncio.ensure_future(one(r)) for r in rows]
+    done, pending = await asyncio.wait(tasks, timeout=LOCAL_MARK_AFTER_TIMEOUT_S)
+    for t in pending:
+        t.cancel()
+    out: dict[str, tuple[Any, str]] = {}
+    for t in done:
+        if t.cancelled() or t.exception() is not None:
+            continue
+        rid, (upnl, source) = t.result()
+        if upnl is not None:
+            out[rid] = (upnl, source)
+    return out
+
+
 async def _build_positions(effective_include: bool) -> list[dict[str, Any]]:
     # Offload the blocking sqlite read to a worker thread so it never runs on
     # uvicorn's event loop (this route stays async for the awaited broker read
@@ -1026,6 +1063,11 @@ async def _build_positions(effective_include: bool) -> list[dict[str, Any]]:
         ))
         for r in rows
     }
+    resolved = {k: await f for k, f in pending.items()}
+    marks = await _local_marks_for_timed_out([
+        r for r in rows
+        if resolved[str(r[0])][2] == "timed_out" and exchanges.get(str(r[1]), "") in _PARALLEL_LANE_EXCHANGES
+    ]) if any(v[2] == "timed_out" for v in resolved.values()) else {}
     for r in rows:
         # Offloaded to the dedicated single-worker account-read executor
         # (BL-20260706-IBCONCURRENCY): both the broker-truth read and its
@@ -1043,7 +1085,9 @@ async def _build_positions(effective_include: bool) -> list[dict[str, Any]]:
         # of $0.00. The client-side candle fallback was multiplier-blind for
         # futures (MGC=10× / MHG=2500×); this is computed where the canonical
         # contract_value_usd lives. Marked with a distinct source.
-        upnl, upnl_source, upnl_read_state = await pending[str(r[0])]
+        upnl, upnl_source, upnl_read_state = resolved[str(r[0])]
+        if str(r[0]) in marks:
+            upnl, upnl_source = marks[str(r[0])]  # broker did not answer in time: an estimate, read_state stays timed_out
         # Options-expression rows carry a structure block in notes.options
         # (legs / strikes / defined risk). Surface it as a nested ``options``
         # object so the SPA can render the spread; null for a
@@ -1087,6 +1131,9 @@ async def _build_positions(effective_include: bool) -> list[dict[str, Any]]:
             "stopLoss": float(r[7]) if r[7] is not None else None,
             "takeProfit": float(r[8]) if r[8] is not None else None,
             "pattern": r[9] if r[9] else None,
+            # The same value under the name the SPA's position model reads (UI backend contract 2026-12-04: "/positions rows have
+            # strategy:null on ALL rows"): trades.strategy_name was only ever sent as ``pattern``. Additive; null stays null.
+            "strategy": r[9] if r[9] else None,
             # The order package this leg belongs to (POSITIONS-API-ORDER-PACKAGE-ID): siblings on other books share it,
             # so a consumer matches them exactly instead of on leg + symbol + side. null = the row carries none.
             "orderPackageId": (r[13] or None) if len(r) > 13 else None,
