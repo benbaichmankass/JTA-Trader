@@ -291,6 +291,22 @@ async def _drain_one_ping_dir(context, chat_id: str, pings_dir: str,
                 pass
             continue
 
+        # DRAINER-POLICY (2026-12-04, operator: "I just don't want to keep getting alerts about valid expected behavior ...
+        # especially for paper testing accounts"): a ping with no channel is delivered on THIS bot below, which used to bypass
+        # config/telegram_policy.yaml and the alert ledger entirely (the "No account could size this signal" push, once a
+        # minute, was invisible to both; MEASURED: zero ledger rows). It now gets the same two decisions as
+        # notify.send_telegram_direct, and a row in the ledger either way.
+        # Only the trader's OWN inbox: the Claude/bridge inbox and the legacy twin carry the manager's and the bridge's pings.
+        own_inbox = deliver_only_older_than_s is None and discard_older_than_s is None
+        gated = _policy_gate(payload, body, text, name) if own_inbox else text
+        if gated is None:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+            continue
+        text = gated
+
         # TELEGRAM-CHANNELS (2026-10-11): split an oversized body into <=4096
         # parts delivered in order (resume after a partial failure); a repeated
         # non-length 4xx -> .broken + ONE red flag on SYSTEM. Before this a
@@ -309,10 +325,53 @@ async def _drain_one_ping_dir(context, chat_id: str, pings_dir: str,
         if outcome != "sent":
             continue
 
+        _ledger_sent(payload, body)
         try:
             os.unlink(path)
         except OSError:
             pass
+
+
+def _ping_kind(payload: dict, name: str) -> str | None:
+    """The ping's own ``kind`` label, else None (an unlabelled ping is ``unclassified`` in the ledger)."""
+    return str(payload.get("kind") or "") or None
+
+
+def _policy_gate(payload: dict, body: str, text: str, name: str) -> str | None:
+    """``None`` = RECORD, NOT PUSH (config/telegram_policy.yaml: ``ledger_only`` shape rules, then the paper-only-alert route;
+    the ledger row is written here); else the text to send (a paper-only alert still firing after the manager's window is
+    sent ONCE, flagged, as notify does). The paper route is STATEFUL, so it is asked exactly once. Fails open: any error
+    returns the text unchanged (send)."""
+    try:
+        from src.runtime import telegram_policy as _tp
+
+        kind = _ping_kind(payload, name)
+        prio = str(payload.get("priority") or "") or None
+        lo = _tp.ledger_only_reason(kind, text, "system")
+        if lo:
+            _tp.record_suppressed(kind or "unclassified", body, reason=lo, channel="system", priority=prio)
+            return None
+        route = _tp.paper_alert_route(kind, text, "system")
+        if route == _tp.PAPER_ALERT_MANAGER:
+            _tp.record_suppressed(kind or "unclassified", body, reason="paper_alert_to_manager", channel="system", priority="high")
+            return None
+        if route == _tp.PAPER_ALERT_ESCALATE:
+            mins = float(((_tp.load_policy().get("paper_alerts") or {}).get("escalate_after_minutes")) or 120)
+            return _tp.escalation_text(text, mins)
+    except Exception as exc:  # noqa: BLE001  # allow-silent: a broken policy over-sends, never silences (same contract as notify)
+        logger.warning("ping inbox: policy check failed for %s (%s) - sending", name, exc)
+    return text
+
+
+def _ledger_sent(payload: dict, body: str) -> None:
+    """One ledger row for a ping this bot delivered (best-effort; never changes what was sent)."""
+    try:
+        from src.runtime import alerts_ledger
+
+        alerts_ledger.append(str(payload.get("kind") or "unclassified"), "system", body,
+                             priority=str(payload.get("priority") or "") or None, delivered="telegram_ok")
+    except Exception as exc:  # noqa: BLE001  # allow-silent: the ledger is a best-effort side-write; the ping is already delivered
+        logger.warning("ping inbox: delivered-ping ledger row not written: %s", exc)
 
 
 def _ledger_batched(members: list, key: str, channel: str) -> None:
