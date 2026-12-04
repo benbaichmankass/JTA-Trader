@@ -673,3 +673,21 @@ Report back, change nothing:
 5. Any prompt or dialog currently open (exact text).
 Touch nothing on 1753042 (or Sim101). Report to session_01AFoLuMBDqaLeRbWKKhGfWB.
 Next id T101.
+
+## T101 (2026-12-04 08:30Z, Manager Session 2026-12-04b): NT8 live unattended checklist L1-L13 (READ-ONLY)
+Report only; change NOTHING on 1753042 or Sim101; never print or report any password, token, sign-in code or NT8 user-name digits. Run in normal PowerShell as the Windows user that runs NinjaTrader; $R='C:\Home\Bentzi\.broker'. Report each item as the lines asked, labelled L1..L13. (Source: docs/runbooks/nt8-live-unattended-laptop.md, PR #31510.)
+L1 package: Get-ChildItem "$R\ninja\nt8-*.ps1" | Select Name,Length,LastWriteTime; Select-String "$R\ninja\nt8-exec.ps1" 'STOPMARKET' -Quiet; Select-String "$R\ninja\nt8-confirm-watch.ps1" 'ConfirmOrderPlacementYesButton' -Quiet; newest 3 folders of "$R\backups". Expect both booleans True.
+L2 allow-list: Get-Content -Raw "$R\ninja\nt8-accounts.json". Expect keys Sim101 and 1753042, each {}. Report the content (no secrets).
+L3 bridge: [bool][Environment]::GetEnvironmentVariable('JTA_NT8_BRIDGE_TOKEN','User') (boolean only); Get-Content "$R\nt8-bridge.log" -Tail 30; Test-Path "$R\nt8-bridge-flag.txt" (expect False); count of powershell processes whose command line matches nt8-bridge (expect 1).
+L4 equity: names and LastWriteTime (not contents) of the files in the NT8 user dir's jta-equity folder (under OneDrive\*\NinjaTrader 8 or Documents\NinjaTrader 8); expect files for 1753042 and Sim101, each under 60 s old; Test-Path of bin\Custom\AddOns\JtaEquityWriter.cs.
+L5 tasks: for JTA-NT8-Ensure, -Bridge, -Exec, -ConfirmWatch, -PopupWatch report Exists, State, LastTaskResult (expect Running for Bridge, Exec, ConfirmWatch, PopupWatch).
+L6 connection: Get-Process NinjaTrader (Id, StartTime); TCP connect test to 127.0.0.1:36973; contents and LastWriteTime of "$R\nt8-live-state.txt" (expect connected, under 15 min old); tail 15 of "$R\nt8-ensure.log"; Test-Path "$R\nt8-needs-human.txt"; whether account 1753042 is visible in NT8 Control Center, Accounts tab.
+L7 confirm dialog: Test-Path and contents of "$R\nt8-confirm-disabled.txt"; tail 20 of "$R\nt8-confirm.log"; Test-Path and full text of "$R\nt8-confirm-other.txt" (the text 'LIVE confirm without a matching VM request' is a failure; report it verbatim).
+L8 keep-awake: powercfg /q SCHEME_CURRENT SUB_SLEEP STANDBYIDLE; same for SUB_SLEEP HIBERNATEIDLE, SUB_BUTTONS LIDACTION, SUB_DISK DISKIDLE; report the 'Current AC Power Setting Index' of each (expect 0x00000000) and the output of powercfg /requests. LID CLOSE ACTION is the unknown we most need.
+L9 auto-logon: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon: AutoAdminLogon value and whether DefaultUserName is set (booleans); do not read DefaultPassword.
+L10 autostart: triggers of JTA-NT8-Ensure (types only); Test-Path "$env:USERPROFILE\.jta\nt8-cred.xml" (do not open it); Test-Path 'C:\Program Files\NinjaTrader 8\bin\NinjaTrader.exe'.
+L11 2FA: no action; report only the lines containing 'login:' from the tail of "$R\nt8-ensure.log" and whether nt8-live-state.txt ever read needs_code today.
+L12 retry across VM restarts: from "$R\nt8-bridge.log" every line from today containing 502, 'Bad Gateway', 'backoff' or 'error', with timestamps, and whether the next poll after each succeeded (VM web-api restarted ~07:32Z, 07:47Z, 08:15Z+); report whether any request or result was lost (any results file left unsent in the laptop queue folder: names and ages only).
+L13 bundle: one block with live_state, the L2 keys, the L7 marker, the three attention files' existence (nt8-needs-human.txt, nt8-confirm-other.txt, nt8-bridge-flag.txt) and the last 5 lines of the results log.
+Report to session_01AFoLuMBDqaLeRbWKKhGfWB.
+Next id T102.
