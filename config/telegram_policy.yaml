@@ -128,3 +128,18 @@ ledger_only:
   - {name: paper_trade_updated, contains: "TRADE UPDATED", real_money_only: true}
   - {name: paper_losing_streak, regex: '(has lost money on \d+ consecutive trading days|is no longer on a losing streak)', real_money_only: true}
   - {name: paper_trail_stop_unconfirmed, contains: "Alpaca trail stop NOT confirmed", real_money_only: true}
+
+  # DRAINER-POLICY (operator 2026-12-04 ~04:40Z, verbatim: "the way the system is working is fine, and I don't want to change it, I just don't want to keep
+  # getting alerts about valid expected behavior" / "Especially for paper testing accounts" / "Just do it"; relayed by Manager 2026-12-04a). These are the
+  # EXPECTED-BEHAVIOUR classes: recorded in the alert ledger (suppressed_by_policy), never pushed. They take effect on the channel-less pings only because the
+  # drainer now applies this policy (src/bot/cloud_notifier.py::_policy_gate). Real-money and prop accounts keep their routing: a `real_money_only` rule sends
+  # when the message names a real-money or prop account. A real mechanical failure on a paper account (no SL/TP, orphan, monitor blind, broken connection)
+  # is exempt from the paper-alert route by telegram_policy._PAPER_MECHANICAL_MARKERS. ROLLBACK: delete a rule and push; no restart (read at call time).
+  # MEASURED 24h before (operator-alert ring, ~20.7 h): 260 affordability refusals, 20 stuck-strategy "informational - no action", 9 SL exits seen by the reconciler.
+  - {name: affordability_refusal, contains: "No account could size this signal"}
+  - {name: stuck_strategy_info, contains: "Stuck-strategy watchdog (informational"}
+  - {name: recovery_ok, regex: '^\[OK\] .*recovered'}
+  - {name: close_wedge_cleared, startswith: "✅ Close wedge CLEARED"}
+  - {name: paper_reconciler_exit, regex: '(Stop-loss|Take-profit) exit detected by reconciler|Broker close detected by reconciler', real_money_only: true}
+  - {name: paper_stuck_sweep, contains: "Stuck linked-package sweep fired", real_money_only: true}
+  - {name: paper_demo_trade, contains: "🧪 DEMO · ", real_money_only: true}

@@ -173,6 +173,14 @@ _ALERT_MARKER = ("🔴", "🟡", "🟠", "⚠️", "⚠", "🚨", "❌", "‼️
                  "WARN", "ERROR", "CRITICAL")
 
 
+#: A paper-only alert that is a real MECHANICAL failure always pages (operator 2026-12-04, "Default for paper: record-only unless it is
+#: a real mechanical failure, e.g. a position without SL/TP at the venue, an orphan, or a broken connection"). Shapes of the senders in
+#: execution_diagnostics / the watchdogs; extended (never narrowed) by ``paper_alerts.always_send_contains`` in the policy file.
+_PAPER_MECHANICAL_MARKERS = ("NAKED POSITION", "RE-ARM REFUSED", "PROTECTION UNREADABLE", "ORPHAN TRADE CREATED", "MONITOR BLIND",
+                             "Position CLOSE failing", "Position CLOSE wedged", "Close wedge CHANGED", "heartbeat stale",
+                             "wedge detected", "UNPROTECTED", "unprotected")
+
+
 def _alert_signature(kind: Optional[str], text: str) -> str:
     import hashlib
     import re
@@ -205,6 +213,9 @@ def paper_alert_route(kind: Optional[str], text: str, channel: Optional[str], *,
         named = accounts_named(text, accounts)
         if not named or any(account_class(a, accounts) != TESTING_PAPER for a in named):
             return PAPER_ALERT_SEND
+        markers = tuple(_PAPER_MECHANICAL_MARKERS) + tuple(str(x) for x in (cfg.get("always_send_contains") or []))
+        if any(m and m in head for m in markers):
+            return PAPER_ALERT_SEND   # a real mechanical failure on a paper account: never record-only
         t = float(now if now is not None else _time.time())
         after = float(cfg.get("escalate_after_minutes") or 120) * 60.0
         reset = float(cfg.get("reset_after_hours") or 24) * 3600.0
