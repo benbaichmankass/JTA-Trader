@@ -801,7 +801,11 @@ def candles_from_api(symbols: Iterable[str], tf: str, limit: int = 1000) -> Dict
         try:
             d = _public(f"api/bot/candles?symbol={s}&interval={tf}&limit={limit}")
             out[s] = d.get("candles") or None if not d.get("error") else None
-        except Exception:  # allow-silent: named in missing_inputs
+            if out[s] is None:
+                print(f"desk_scan_packet: candle read {s} {tf} limit={limit}: route answered with no candles "
+                      f"(error={str(d.get('error'))[:100]!r} stale={d.get('stale')})", file=sys.stderr)
+        except Exception as exc:  # the pair stays unread (named in missing_inputs); the cause is logged, never silent
+            print(f"desk_scan_packet: candle read {s} {tf} limit={limit} FAILED: {type(exc).__name__}: {str(exc)[:120]}", file=sys.stderr)
             out[s] = None
     return out
 
