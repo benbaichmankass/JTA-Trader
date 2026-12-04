@@ -102,7 +102,7 @@ def test_prop_is_its_own_class_not_folded_into_real_money_or_paper(monkeypatch) 
     routing = ROLLUP._funding_by_leg()
     assert ROLLUP._leg_funding("trend_donchian_eth_prop", routing) == "paper", (
         "trend_donchian_eth_prop graded money-at-risk again -- it was pulled from every prop roster "
-        "2026-11-05 (PROP-PULL-ETHPROP); a re-add is Tier-3 and must clear prop-roster-gate-guard")
+        "2026-11-05 (PROP-PULL-ETHPROP); a re-add is Tier-3 (the prop gate was retired 2026-12-04)")
     # ANCHOR RESTORED 2026-10-05: trend_donchian_sol_prop left tradeify_1 (#16598, RQ-20261005-807
     # FAIL alone) and was re-added the same day as part of the ETH+SOL book (Tier-3, data-backed:
     # RQ-20261005-902 INACTIVITY_SAFE_IMPROVEMENT, PR #16624), so it routes to a prop account again.
