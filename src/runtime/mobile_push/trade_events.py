@@ -108,6 +108,25 @@ def format_trade_event_message(kind: str, payload: dict[str, Any]) -> str:
     )
 
 
+def _enqueue_for_digest(kind: str, text: str) -> bool:
+    """Hand a live OPEN / CLOSE line to the ping inbox so the drainer's batcher (``src/runtime/ping_batch.py``) can send several of them as ONE
+    digest (operator 2026-12-04: individual trade pings "are supposed to come in as a digest"). True when it was enqueued; False (and the caller
+    sends it directly, exactly as before) for any other kind or when the enqueue fails, so a trade line is never dropped by this path."""
+    if kind not in ("trade_opened", "trade_closed"):
+        return False
+    try:
+        import html as _html
+        import re as _re
+
+        from src.runtime.execution_diagnostics import _enqueue_html_ping
+
+        line = _re.sub(r"^\S+ (?:OPEN|CLOSE) ", "", text, count=1)   # the digest header carries the emoji and the verb
+        return _enqueue_html_ping(_html.escape(text), kind=kind, priority="normal", digest=line, group=kind) is not None
+    except Exception as exc:  # noqa: BLE001 -- a failed hand-off sends directly
+        logger.warning("trade_events: digest enqueue failed (%s): %s", kind, exc)
+        return False
+
+
 def _send_telegram(kind: str, payload: dict[str, Any]) -> None:
     """Telegram line for a trade event. Best-effort; runs on a worker thread."""
     try:
@@ -126,6 +145,8 @@ def _send_telegram(kind: str, payload: dict[str, Any]) -> None:
             return
         if d.note:
             text = f"{text} · {d.note}"
+        if _enqueue_for_digest(kind, text):
+            return   # TELEGRAM-OPERATOR-PINGS-FIX: the drainer sends it, grouped with the other opens / closes of the same minutes
         telegram_channels.send(
             kind,
             text,

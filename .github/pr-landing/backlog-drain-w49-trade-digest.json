@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Notification routing only (src/runtime/ping_batch.py, src/runtime/mobile_push/trade_events.py): the journal observer's live OPEN / CLOSE lines (kinds trade_opened / trade_closed, real-money and prop trades) are handed to the ping inbox with a digest line, and the drainer's batcher sends several as ONE message inside a 120 s window (a lone one goes out unchanged after the window). The policy decision (should_send_trade) is unchanged and runs first; a failed hand-off sends directly as before, so a trade line is never dropped. Changes no order path, gate, sizing or trading behaviour. Operator 2026-12-04 ~08:15Z via Manager 12-04b (row TELEGRAM-OPERATOR-PINGS-FIX). Stacked on #31568. Held for the manager's merge; no automerge request.",
+  "why": "A desk release or a review opens 3-4 real-money trades within minutes and each arrives as its own Telegram message; the operator asked for them as a digest."
+}

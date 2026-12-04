@@ -75,6 +75,8 @@ def test_telegram_send_fires_unconditionally(monkeypatch: pytest.MonkeyPatch) ->
         "src.runtime.notify.send_telegram_direct",
         lambda *a, **k: sent.append("called"),
     )
+    # the digest hand-off (TELEGRAM-OPERATOR-PINGS-FIX) is off here: this pins the DIRECT send, which is also the fallback when the hand-off fails
+    monkeypatch.setattr(trade_events, "_enqueue_for_digest", lambda *a, **k: False)
 
     trade_events.notify_trade_event("trade_opened", {"symbol": "MES"})
     # off-thread send window — the TELEGRAM-TRIM policy read (accounts.yaml) runs on
@@ -129,3 +131,35 @@ def test_close_alert_keeps_a_journal_pnl_and_never_labels_it_est(monkeypatch, tm
     p = _close_payload(monkeypatch, tmp_path, 2700.0)
     assert p["pnl"] == 2700.0 and p["pnl_estimated"] is False
     assert " est" not in trade_events.format_trade_event_message(trade_events.TRADE_CLOSED, p)
+
+
+def test_live_opens_and_closes_are_handed_to_the_digest_inbox_not_sent_directly(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    """TELEGRAM-OPERATOR-PINGS-FIX (operator 2026-12-04: individual trade pings "are supposed to come in as a digest"): a trade_opened / trade_closed line is
+    enqueued with its digest line and group so the drainer's batcher can send several as ONE message; nothing is sent directly."""
+    import json
+
+    from src.runtime import execution_diagnostics as xd
+
+    monkeypatch.setattr(xd, "PENDING_PINGS_DIR", tmp_path / "pings")
+    direct: list[str] = []
+    monkeypatch.setattr("src.runtime.notify.send_telegram_direct", lambda *a, **k: direct.append("direct"))
+    from src.runtime import telegram_policy
+    monkeypatch.setattr(telegram_policy, "should_send_trade", lambda *a, **k: telegram_policy.TradeDecision(True, "", ""))
+
+    trade_events._send_telegram("trade_opened", {"symbol": "BTCUSDT", "side": "buy", "account": "bybit_2", "strategy": "ml_entry", "qty": 0.001,
+                                                 "entry_price": 50000.0, "sl": 49000.0, "tp": 52000.0})
+    trade_events._send_telegram("trade_closed", {"symbol": "BTCUSDT", "side": "buy", "account": "bybit_2", "strategy": "ml_entry", "pnl": 1.0,
+                                                 "exit_reason": "tp"})
+    files = sorted((tmp_path / "pings").glob("*.json"))
+    assert len(files) == 2 and direct == []
+    by_kind = {json.loads(f.read_text())["kind"]: json.loads(f.read_text()) for f in files}
+    o = by_kind["trade_opened"]
+    assert o["channel"] == "trades" and o["group"] == "trade_opened" and o["digest"].startswith("BTCUSDT") and "OPEN" not in o["digest"]
+    assert by_kind["trade_closed"]["digest"].startswith("BTCUSDT") and "CLOSE" not in by_kind["trade_closed"]["digest"]
+
+
+def test_other_kinds_and_a_failed_hand_off_still_send_directly(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert trade_events._enqueue_for_digest("trade_updated", "✏️ UPDATE X") is False      # not a digest kind
+    from src.runtime import execution_diagnostics as xd
+    monkeypatch.setattr(xd, "_enqueue_html_ping", lambda *a, **k: None)                     # the inbox write failed
+    assert trade_events._enqueue_for_digest("trade_opened", "🟩 OPEN X LONG") is False

@@ -18,17 +18,24 @@ Every original stays visible: the drainer ledgers each member as ``batched`` wit
 """
 from __future__ import annotations
 
-import html
 import hashlib
-from typing import Any, Dict, List
+import html
+from typing import Any, Dict, List, Optional
 
 WINDOW_S = 30.0
-BATCH_KINDS = ("trade-update", "trade-open", "trade-close")
+#: TELEGRAM-OPERATOR-PINGS-FIX (operator 2026-12-04 ~08:15Z: "I'm still getting individual trade pings for, like, when the macro desk just opened now,
+#: like 3 or 4 trades ... Those are supposed to come in as a digest"): the journal observer's live OPEN / CLOSE lines (kinds ``trade_opened`` /
+#: ``trade_closed``, one per real-money / prop trade) now ride the same batcher, with a longer window because a desk release or a review opens its trades
+#: tens of seconds apart (08:02:51, 08:03:13, 08:03:51 today). A kind not listed here uses ``WINDOW_S``.
+WINDOW_BY_KIND = {"trade_opened": 120.0, "trade_closed": 120.0}
+BATCH_KINDS = ("trade-update", "trade-open", "trade-close", "trade_opened", "trade_closed")
 NEVER_HELD_PRIORITIES = ("high", "critical", "urgent")
 _HEADERS = {
     "trade-update": "✏️ TRADE UPDATED — {n} changes",
     "trade-open": "🟢 TRADES OPENED — {n}",
     "trade-close": "🔴 TRADES CLOSED — {n}",
+    "trade_opened": "🟩 TRADES OPENED — {n}",
+    "trade_closed": "🔴 TRADES CLOSED — {n}",
 }
 
 
@@ -56,7 +63,12 @@ def digest_payload(kind: str, members: List[Dict[str, Any]]) -> Dict[str, Any]:
     return {"priority": "normal", "body": body, "parse_mode": "HTML", "kind": kind, "channel": "trades"}
 
 
-def plan(entries: List[Dict[str, Any]], now: float, window_s: float = WINDOW_S) -> Dict[str, Any]:
+def window_for(kind: str, window_s: Optional[float] = None) -> float:
+    """The hold window of ``kind``: an explicit ``window_s`` wins (tests), else its ``WINDOW_BY_KIND`` entry, else ``WINDOW_S``."""
+    return float(window_s) if window_s is not None else float(WINDOW_BY_KIND.get(kind, WINDOW_S))
+
+
+def plan(entries: List[Dict[str, Any]], now: float, window_s: Optional[float] = None) -> Dict[str, Any]:
     """``entries`` = [{name, payload, mtime}] (oldest first). Returns
     ``{"send_now": [names], "hold": [names], "batches": [{"key", "names", "payload"}]}``. ``send_now`` keeps the entries' order. Pure; never raises."""
     send_now: List[str] = []
@@ -80,7 +92,7 @@ def plan(entries: List[Dict[str, Any]], now: float, window_s: float = WINDOW_S) 
     for k in order:
         mem = groups[k]
         oldest = min(m["mtime"] for m in mem)
-        if now - oldest < window_s:
+        if now - oldest < window_for(mem[0]["payload"]["kind"], window_s):
             hold += [m["name"] for m in mem]
         elif len(mem) == 1:
             send_now.append(mem[0]["name"])
@@ -96,4 +108,4 @@ def plan(entries: List[Dict[str, Any]], now: float, window_s: float = WINDOW_S) 
     return {"send_now": send_now, "hold": hold, "batches": batches}
 
 
-__all__ = ["WINDOW_S", "BATCH_KINDS", "plan", "never_held", "digest_payload"]
+__all__ = ["WINDOW_S", "WINDOW_BY_KIND", "BATCH_KINDS", "plan", "never_held", "digest_payload", "window_for"]
