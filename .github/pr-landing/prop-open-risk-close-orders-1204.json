@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "why": "src/prop/prop_executor.py open_risk(): a REST venue (velotrade_1) lists the open position's own protective CLOSE STOP/LIMIT children among the working orders; they carry no stop of their own, so open_risk read them as entries with an unknown stop and returned stop_unknown, refusing EVERY new prop ticket while any position was open (21:03Z and 21:08Z 2026-12-04, BTCUSD long open since 20:03Z). Skips only an order the venue marks positionEffect CLOSE on a symbol that has an open position. breach_guards untouched; anything unmarked or without a matching position is still counted and still refuses when unknown."
+}

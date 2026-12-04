@@ -495,7 +495,16 @@ def open_risk(positions: Sequence[Position], orders: Sequence[WorkingOrder],
             return None, "unrealized_unreported"
         # Account basis replaces the per-position sum (it already covers every position).
         total = max(0.0, float(account_unrealized) - pnl_at_stop_all)
+    open_syms = {p.symbol.upper() for p in positions}
     for o in orders:
+        # PROP-OPEN-RISK-CLOSE-ORDERS (2026-12-04): a REST venue (velotrade_1) lists the open position's own
+        # protective CLOSE STOP / CLOSE LIMIT children among the working orders. They are not entries: their risk
+        # is the position's loss-to-stop, counted above, and they carry no stop of their own, so counting them as
+        # entries returned ``stop_unknown`` and refused every ticket while any position was open. Only an order the
+        # venue marks CLOSE on a symbol that HAS an open position is skipped; a CLOSE order with no position, or
+        # any order the venue does not mark (the browser adapters), is still counted as an entry.
+        if (o.raw or {}).get("positionEffect") == "CLOSE" and o.symbol.upper() in open_syms:
+            continue
         sym = by_venue.get(o.symbol.upper())
         cv, lu = (_f(sym.get("cvpp")), _f(sym.get("lot_units"))) if sym else (None, None)
         if o.stop_loss is None:
