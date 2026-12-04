@@ -1,0 +1,335 @@
+{
+ "account_bounds": [
+  {
+   "account_class": "paper",
+   "account_id": "alpaca_paper",
+   "evidence": "alpaca_orders read failed: diag alpaca_open_orders: exit 3 (ict-bot.duckdns.org -> answered_500. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
+   "mechanics": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "alpaca_paper: no mismatch found; basis: no ticket or trade row on this account; alpaca_orders read failed: diag alpaca_open_orders: exit 3 (ict-bot.duckdns.org -> answered_500. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
+    "level_only": false,
+    "verdict": "could_not_look"
+   },
+   "read": null,
+   "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
+   "read_if_amend": "unknown"
+  }
+ ],
+ "assembled_by": "generator scripts/ops/live_review_packet.py",
+ "context": {
+  "calendar": {
+   "events_next_24h": [],
+   "state": "no_event_classes_for_symbol"
+  },
+  "correlated_open_packages": [],
+  "direction": "long",
+  "funding": {
+   "state": "not_applicable"
+  },
+  "news": {
+   "adjustment": -0.048064,
+   "decision": "neutral",
+   "ts": "2026-12-04T18:59:11.171298+00:00",
+   "veto": false
+  },
+  "previous_review": null,
+  "symbol": "QQQ"
+ },
+ "context_v3": {
+  "book": [
+   [
+    "TLT",
+    "long",
+    "tlt_pullback_1d",
+    0.276
+   ],
+   [
+    "BTCUSDT",
+    "long",
+    "ml_entry_v2",
+    -0.535
+   ],
+   [
+    "AVAXUSDT",
+    "short",
+    "avax_pullback_2h",
+    0.42
+   ],
+   [
+    "ETHUSDT",
+    "short",
+    "ml_entry_v2",
+    0.462
+   ],
+   [
+    "ADAUSDT",
+    "long",
+    "ml_entry_v2",
+    -0.611
+   ],
+   [
+    "TLT",
+    "long",
+    "tlt_pullback_1d",
+    0.492
+   ],
+   [
+    "ETHUSDT",
+    "long",
+    "e4_oi_shock_1h",
+    -0.617
+   ],
+   [
+    "GDX",
+    "short",
+    "gdx_pullback_1d",
+    -0.683
+   ],
+   [
+    "IAUM",
+    "short",
+    "iaum_pullback_1d",
+    -0.21
+   ],
+   [
+    "GLD",
+    "short",
+    "gld_pullback_1d",
+    -0.276
+   ],
+   [
+    "MGC",
+    "short",
+    "mgc_pullback_1d",
+    -0.331
+   ],
+   [
+    "SLV",
+    "short",
+    "slv_pullback_1d",
+    -0.0772
+   ],
+   [
+    "USO",
+    "long",
+    "ml_entry",
+    0.637
+   ],
+   [
+    "SLV",
+    "short",
+    "slv_pullback_1d",
+    -0.222
+   ],
+   [
+    "XRPUSDT",
+    "short",
+    "ict_scalp_xrp_15m",
+    1.06
+   ],
+   [
+    "BTCUSDT",
+    "short",
+    "trend_donchian_1h",
+    1.07
+   ],
+   [
+    "ETHUSDT",
+    "short",
+    "ict_scalp_eth_15m",
+    0.194
+   ]
+  ],
+  "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
+  "chart": null,
+  "exit_plan": {
+   "declared": {},
+   "entry": 655.67,
+   "exit_plan_state": null,
+   "exit_plan_state_note": "entry-time snapshot (its stop is stop_at_entry), not updated when the stop moves; the live stop is stop_now / sl_now",
+   "sl_initial": null,
+   "sl_now": 647.149,
+   "stop_now": 647.149,
+   "tp_now": null
+  },
+  "htf": null,
+  "live_vs_backtest": null
+ },
+ "cost": {
+  "basis": null
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 2,
+  "giveback_r": 0.4489,
+  "open_r": 0.0434,
+  "peak_r": 0.4923,
+  "r_to_stop": 1.0434,
+  "r_to_target": 1.3407
+ },
+ "generator": {
+  "head": "4bd3110072",
+  "state": "current"
+ },
+ "info_cutoff_at": "2026-12-04T19:06:34Z",
+ "leg": "ml_entry",
+ "mechanics": {
+  "close_verdict": "could_not_look",
+  "evidence": "1 account(s) could not be read",
+  "per_account": {
+   "alpaca_paper": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "alpaca_paper: no mismatch found; basis: no ticket or trade row on this account; alpaca_orders read failed: diag alpaca_open_orders: exit 3 (ict-bot.duckdns.org -> answered_500. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
+    "level_only": false,
+    "verdict": "could_not_look"
+   }
+  },
+  "verdict": "could_not_look"
+ },
+ "missing_inputs": [
+  {
+   "field": "state.sl/tp",
+   "reason": "order_packages row not in the paged journal read; falling back to the trade row"
+  },
+  {
+   "field": "state.sl",
+   "reason": "derived from telemetry entry +/- risk_per_unit (initial stop), not the live stop"
+  },
+  {
+   "field": "read:prop_status:breakout_2",
+   "reason": "HTTP Error 500: Internal Server Error"
+  },
+  {
+   "field": "read:prop_status:velotrade_1",
+   "reason": "HTTP Error 500: Internal Server Error"
+  },
+  {
+   "field": "read:prop_status:tradeify_1",
+   "reason": "HTTP Error 500: Internal Server Error"
+  },
+  {
+   "field": "read:perf_recent",
+   "reason": "HTTP Error 500: Internal Server Error"
+  },
+  {
+   "field": "read:alpaca_orders",
+   "reason": "diag alpaca_open_orders: exit 3 (ict-bot.duckdns.org -> answered_500. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP"
+  },
+  {
+   "field": "read:ib_orders",
+   "reason": "diag ib_open_orders: exit 3 (ict-bot.duckdns.org -> answered_500. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and"
+  },
+  {
+   "field": "read:bybit_orders",
+   "reason": "diag bybit_open_orders: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP "
+  },
+  {
+   "field": "read:order_packages@0",
+   "reason": "diag journal?table=order_packages&limit=150&offset=0: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_con"
+  },
+  {
+   "field": "read:trades@0",
+   "reason": "diag journal?table=trades&limit=1000&offset=0: exit 3 (ict-bot.duckdns.org -> answered_502. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' m"
+  },
+  {
+   "field": "regime.atr_now_over_entry",
+   "reason": "package timeframe not recorded in meta"
+  },
+  {
+   "field": "regime.trend_now",
+   "reason": "package timeframe not recorded in meta"
+  },
+  {
+   "field": "regime.vol_now",
+   "reason": "calm/volatile buckets use frozen edges held only in the VM model registry; not reachable read-only from a session"
+  },
+  {
+   "field": "regime.cell_entry",
+   "reason": "entry meta regime=None vol_regime=None: not both known"
+  },
+  {
+   "field": "priced_options",
+   "reason": "open_r/peak_r/atr_stop_mult not available for this package"
+  },
+  {
+   "field": "context_v3.chart",
+   "reason": "no closed candles on the leg timeframe (route unreachable or timeframe unrecorded)"
+  },
+  {
+   "field": "context_v3.htf",
+   "reason": "no higher timeframe mapped for None"
+  },
+  {
+   "field": "context_v3.live_vs_backtest",
+   "reason": "api/bot/performance/recent not read"
+  },
+  {
+   "field": "context.live_vs_backtest",
+   "reason": "per-leg live-vs-backtest read failed (api/bot/performance/recent); see context_v3"
+  }
+ ],
+ "order_package_id": "pkg-900a6ceea7384af3",
+ "packet_health": {
+  "defects": [
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "priced_options",
+    "reason": "could_not_price"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "mechanics",
+    "reason": "venue_read_unreachable"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "context_v3.chart",
+    "reason": "context_null:chart"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "context_v3.htf",
+    "reason": "context_null:htf"
+   },
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "context_v3.live_vs_backtest",
+    "reason": "context_null:live_vs_backtest"
+   }
+  ],
+  "status": "could_not_look"
+ },
+ "packet_version": 3,
+ "priced_options": null,
+ "priced_options_state": "could_not_price",
+ "regime": {
+  "adx_now": null,
+  "atr_now_over_entry": null,
+  "cell_entry": null,
+  "cell_now": null,
+  "timeframe": null,
+  "timeframe_source": null,
+  "trend_now": null
+ },
+ "review_id": "LR-20261204T1906Z-pkg-900a6ceea7384af3",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 3,
+  "giveback_r": 0.4489,
+  "open_r": 0.0434,
+  "peak_provenance": "estimated",
+  "peak_r": 0.4923,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 647.14928571,
+  "tp": null
+ },
+ "trades": []
+}
