@@ -841,6 +841,12 @@ def main():
     application.add_handler(CommandHandler("start", cmd_start))
     application.add_handler(CommandHandler("menu", cmd_menu))
 
+    # NT8-2FA-CODE-RELAY: the needs_code alert is delivered by THIS (System) bot, so /nt8code must work here too.
+    # Handler only: NOT added to the command menu (_COMMAND_SURFACE stays the two openers).
+    from src.bot.nt8_code_command import install_nt8code_command
+
+    install_nt8code_command(application, is_authorised=is_authorised)
+
     # ⚠️ NO install_operator_commands(...) HERE — see the note above
     # `_MENU_OPENERS`. `/status` and `/decisions` are registered on
     # `src.bot.claude_decision_bot` instead, which is the bot the operator

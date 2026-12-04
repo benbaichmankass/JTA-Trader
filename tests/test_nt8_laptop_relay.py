@@ -285,7 +285,58 @@ def test_nt8code_bad_input_gets_usage(monkeypatch, tmp_path):
     from src.bot.nt8_code_command import build_nt8code_handler
     upd = _update()
     _run(build_nt8code_handler(lambda u: True)(upd, MagicMock(args=[])))
-    assert "Usage" in upd.message.reply_text.call_args.args[0]
+    assert "Usage" in upd.effective_chat.send_message.call_args.args[0]
+
+
+def test_nt8code_malformed_is_refused_deleted_and_never_echoed(monkeypatch, tmp_path, caplog):
+    monkeypatch.setenv("NT8_BRIDGE_DB", str(tmp_path / "nt8.db"))
+    from src.bot.nt8_code_command import build_nt8code_handler
+    upd = _update()
+    with caplog.at_level(logging.DEBUG):
+        _run(build_nt8code_handler(lambda u: True)(upd, MagicMock(args=["424242.", "Any", "dummy", "works"])))
+    upd.message.delete.assert_awaited()  # a real code buried in extra words must not stay in history
+    assert "Usage" in upd.effective_chat.send_message.call_args.args[0]
+    assert "424242" not in upd.effective_chat.send_message.call_args.args[0]
+    assert not any("424242" in r.getMessage() for r in caplog.records)
+    assert BridgeStore(str(tmp_path / "nt8.db")).code_pending() is False
+
+
+def test_alert_text_names_the_bot_the_alert_arrives_on():
+    from src.web.api.routers.nt8_bridge import _alert_text
+    t = _alert_text("LAPTOP", "needs_code", None)
+    assert "System bot" in t and "/nt8code" in t
+
+
+def test_system_bot_registers_nt8code_and_relays_to_the_get_code_route(monkeypatch, tmp_path):
+    """The alert is sent on SYSTEM (kind alert). A /nt8code to that bot must be accepted (not dropped), refuse bad
+    input without echo, and the code must come back ONCE from GET /api/bot/nt8/code while needs_code."""
+    import src.bot.telegram_query_bot as tq
+    src = open(tq.__file__).read()
+    assert "install_nt8code_command(application, is_authorised=is_authorised)" in src
+    from src.runtime.telegram_channels import SYSTEM, channel_for
+    assert channel_for("alert") == SYSTEM
+    monkeypatch.setenv("NT8_BRIDGE_DB", str(tmp_path / "nt8.db"))
+    monkeypatch.setattr(tq, "TELEGRAM_CHAT_ID", "777")
+    from src.bot.nt8_code_command import build_nt8code_handler
+    h = build_nt8code_handler(tq.is_authorised)
+    bad = _update("777")
+    _run(h(bad, MagicMock(args=["no way!"])))
+    assert "Usage" in bad.effective_chat.send_message.call_args.args[0]
+    other = _update("999")
+    _run(h(other, MagicMock(args=["123456"])))
+    assert other.message.reply_text.call_args.args[0] == "⛔ Unauthorised."
+    st = BridgeStore(str(tmp_path / "nt8.db"))
+    st.record_host_state("LAPTOP", "needs_code")
+    ok = _update("777")
+    _run(h(ok, MagicMock(args=["515151"])))
+    ok.message.delete.assert_awaited()
+    monkeypatch.setenv("NT8_BRIDGE_TOKEN", "tok")
+    from src.web.api import main
+    api = TestClient(main.app, raise_server_exceptions=False)
+    H = {"X-NT8-Bridge-Token": "tok"}
+    g = api.get("/api/bot/nt8/code?host=LAPTOP&live_state=needs_code", headers=H)
+    assert g.status_code == 200 and g.json()["code"] == "515151"
+    assert api.get("/api/bot/nt8/code?host=LAPTOP&live_state=needs_code", headers=H).json()["code"] is None
 
 
 def test_nt8code_is_on_the_claude_bot_menu_not_the_trader_bot():
