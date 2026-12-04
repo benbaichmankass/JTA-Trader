@@ -75,8 +75,13 @@ BAR_NAME, BAR_TD = "daily", pd.Timedelta(days=1)
 def set_bar(mode: str) -> None:
     """`1h` (ML-ENTRY-NT8-FUTURES-1H): the SAME pooled recipe on Yahoo 1h bars (the history reaches ~730 days), registered windows below, fixed
     before any 1h run. `daily` restores the RQ-20261202-8839-01 constants exactly (that unit stays reproducible)."""
-    global FAMILY, TRAIN_END, CONFIRM_START, EMBARGO_DAYS, PURGE_DAYS, DEV_FOLDS, MIN_BARS, BAR_NAME, BAR_TD
-    if mode == "1h":
+    global FAMILY, TRAIN_END, CONFIRM_START, EMBARGO_DAYS, PURGE_DAYS, DEV_FOLDS, MIN_BARS, BAR_NAME, BAR_TD, MIN_OOF_N
+    MIN_OOF_N = 300
+    if mode == "4h":   # ML-ENTRY-NT8-FUTURES-4H: Yahoo 1h bars resampled to 4h; fewer bars so a lower registered OOF floor
+        FAMILY, BAR_NAME, BAR_TD = "ENTRY-FUT4H", "4h", pd.Timedelta(hours=4)
+        TRAIN_END, CONFIRM_START, EMBARGO_DAYS, PURGE_DAYS = "2025-08-31", "2025-09-15", 7, 8
+        DEV_FOLDS, MIN_BARS, MIN_OOF_N = ["2025-01-01", "2025-03-01", "2025-05-01", "2025-07-01"], 1800, 200
+    elif mode == "1h":
         FAMILY, BAR_NAME, BAR_TD = "ENTRY-FUT1H", "1h", pd.Timedelta(hours=1)
         TRAIN_END, CONFIRM_START, EMBARGO_DAYS, PURGE_DAYS = "2025-08-31", "2025-09-15", 7, 2
         DEV_FOLDS, MIN_BARS = ["2025-01-01", "2025-03-01", "2025-05-01", "2025-07-01"], 8000
@@ -109,12 +114,20 @@ def cost_usd_rt(tick: float, mult: float, exch: float) -> float:
     return COMMISSION_RT + exch + 2 * SLIP_TICKS * tick * mult
 
 
+def to_4h(df: pd.DataFrame) -> pd.DataFrame:
+    """Resample 1h bars to 4h on UTC 4h boundaries (open first, high max, low min, close last, volume sum); empty bars dropped."""
+    g = df.set_index("ts").resample("4h", label="left", closed="left")
+    o = pd.DataFrame({"open": g["open"].first(), "high": g["high"].max(), "low": g["low"].min(), "close": g["close"].last(),
+                      "volume": g["volume"].sum()}).dropna(subset=["open", "close"])
+    return o.reset_index()
+
+
 def fetch(cache: Path, end_day: str) -> dict[str, pd.DataFrame]:
     import yfinance as yf
     cache.mkdir(parents=True, exist_ok=True)
     bars = {}
     for tk in CONTRACTS:
-        p = cache / (f"{tk}.csv" if BAR_NAME == "daily" else f"{tk}.{BAR_NAME}.csv")
+        p = cache / (f"{tk}.csv" if BAR_NAME == "daily" else f"{tk}.1h.csv")  # the 4h mode resamples the same 1h cache
         if not p.exists():
             if BAR_NAME == "daily":
                 d = yf.download(tk, start=DATA_START, end=end_day, interval="1d", auto_adjust=False, progress=False)
@@ -128,6 +141,8 @@ def fetch(cache: Path, end_day: str) -> dict[str, pd.DataFrame]:
             d[["ts", "open", "high", "low", "close", "volume"]].to_csv(p, index=False)
         df = pd.read_csv(p, parse_dates=["ts"])
         df["ts"] = pd.to_datetime(df["ts"], utc=True)
+        if BAR_NAME == "4h":
+            df = to_4h(df)
         bars[tk] = df.dropna(subset=["open", "high", "low", "close"]).query("close > 0 and high >= low").reset_index(drop=True)
     return bars
 
@@ -261,7 +276,7 @@ def dev_stage(tab: pd.DataFrame) -> dict:
             grid[f"{cfg}|{tau}"] = st
             if st["n"] >= MIN_OOF_N and st["mean_net_r"] is not None and st["mean_net_r"] > 0 and (sel is None or st["mean_net_r"] > sel["mean_net_r"]):
                 sel = {"key": f"{cfg}|{tau}", "config": cfg, "tau": tau, **st}
-    return {"grid": grid, "selected": sel, "n_selection_draws": len(grid), "selection_rule": REGISTERED_SELECTION}
+    return {"grid": grid, "selected": sel, "n_selection_draws": len(grid), "selection_rule": f"max pooled dev out-of-fold mean net R over (config, tau) subject to >= {MIN_OOF_N} OOF trades and mean > 0; none -> FAIL(no selectable cell)"}
 
 
 REGISTERED_SELECTION = (f"max pooled dev out-of-fold mean net R over (config, tau) subject to >= {MIN_OOF_N} OOF trades and mean > 0; none -> FAIL(no selectable cell)")
@@ -414,7 +429,18 @@ def _self_test_1h() -> None:
         assert len(t) > 100 and (t["ts"].to_numpy() == (df["ts"] + pd.Timedelta(hours=1)).to_numpy()[t["i"].to_numpy()]).all()
     finally:
         set_bar("daily")
-    assert FAMILY == "ENTRY-FUT" and TRAIN_END == "2021-12-31" and MIN_BARS == 750   # the 8839-01 unit is unchanged
+    assert FAMILY == "ENTRY-FUT" and TRAIN_END == "2021-12-31" and MIN_BARS == 750 and MIN_OOF_N == 300   # the 8839-01 unit is unchanged
+    # 4h: a resample of the 1h bars (open first, close last, 4 source bars each) and a FOUR-hour decision shift
+    r1 = pd.DataFrame({"ts": idx, "open": o, "high": df["high"], "low": df["low"], "close": c, "volume": df["volume"]})
+    r4 = to_4h(r1)
+    assert len(r4) == n // 4 and abs(r4["open"].iloc[1] - r1["open"].iloc[4]) < 1e-12 and abs(r4["close"].iloc[1] - r1["close"].iloc[7]) < 1e-12
+    set_bar("4h")
+    try:
+        t4 = symbol_rows("ES=F", r4.assign(volume=r4["volume"]))
+        assert FAMILY == "ENTRY-FUT4H" and MIN_OOF_N == 200 and (t4["ts"].to_numpy() == (r4["ts"] + pd.Timedelta(hours=4)).to_numpy()[t4["i"].to_numpy()]).all()
+    finally:
+        set_bar("daily")
+    assert MIN_OOF_N == 300
 
 
 def main(argv=None) -> int:
@@ -424,7 +450,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("run")
     for k in ("--cache", "--out", "--unit", "--where", "--rule-id", "--registered-at"):
         p.add_argument(k, default="")
-    p.add_argument("--bar", choices=["daily", "1h"], default="daily")
+    p.add_argument("--bar", choices=["daily", "1h", "4h"], default="daily")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
