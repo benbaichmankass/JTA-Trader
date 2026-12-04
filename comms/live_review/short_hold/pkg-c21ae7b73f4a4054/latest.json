@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-04T02:40:00Z",
- "bar_close": "2026-12-04T02:45:00Z",
- "built_at": "2026-12-04T02:45:01Z",
+ "bar": "2026-12-04T02:45:00Z",
+ "bar_close": "2026-12-04T02:50:00Z",
+ "built_at": "2026-12-04T02:50:03Z",
  "closed": false,
  "order_package_id": "pkg-c21ae7b73f4a4054",
  "packet": {
@@ -41,6 +41,11 @@
      "direction": "short",
      "order_package_id": "pkg-653a708afab74c54",
      "symbol": "AVAXUSDT"
+    },
+    {
+     "direction": "short",
+     "order_package_id": "pkg-9dcbe9a968ef470a",
+     "symbol": "MGC"
     }
    ],
    "direction": "short",
@@ -55,13 +60,13 @@
      "SOLUSDT",
      "long",
      "ml_entry",
-     0.397
+     0.431
     ],
     [
      "ETHUSDT",
      "long",
      "ml_entry_v2",
-     -0.377
+     -0.337
     ],
     [
      "TLT",
@@ -85,7 +90,7 @@
      "SOLUSDT",
      "long",
      "e4_oi_shock_1h",
-     -0.203
+     -0.155
     ],
     [
      null,
@@ -97,7 +102,7 @@
      "SOLUSDT",
      "long",
      "ml_entry_v2",
-     -0.224
+     -0.193
     ],
     [
      "TLT",
@@ -115,13 +120,19 @@
      "AVAXUSDT",
      "short",
      "avax_pullback_2h",
-     0.231
+     0.204
     ],
     [
      "ADAUSDT",
      "long",
      "ml_entry_v2",
-     0.559
+     0.574
+    ],
+    [
+     "MGC",
+     "short",
+     "mgc_pullback_1d",
+     0.0
     ],
     [
      "SLV",
@@ -142,16 +153,10 @@
      null
     ],
     [
-     "MGC",
-     "long",
-     "mgc_trend_1h",
-     1.31
-    ],
-    [
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     0.166
+     0.142
     ],
     [
      "SLV",
@@ -487,18 +492,18 @@
   },
   "features_at_review": {
    "atr_now_over_entry": 0.8439,
-   "bars_since_peak": 29,
-   "giveback_r": 0.241,
-   "open_r": -0.1471,
+   "bars_since_peak": 30,
+   "giveback_r": 0.2818,
+   "open_r": -0.1879,
    "peak_r": 0.0939,
-   "r_to_stop": 0.8529,
-   "r_to_target": 1.5851
+   "r_to_stop": 0.8121,
+   "r_to_target": 1.6258
   },
   "generator": {
    "head": "182c42a300",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-04T02:45:08Z",
+  "info_cutoff_at": "2026-12-04T02:50:10Z",
   "leg": "ict_scalp_xrp_15m",
   "mechanics": {
    "close_verdict": "match",
@@ -560,7 +565,7 @@
    "candles": "/home/ubuntu/ict-trading-bot/comms/research/RQ-20261027-8b01-01/40498212318/candles/XRPUSDT_15m_419d.csv",
    "condition_used": {
     "asked": "state",
-    "bars_held": 33,
+    "bars_held": 34,
     "mfe_floor_r": 0.0939,
     "n_comparable": 12,
     "n_per_cell": {
@@ -568,7 +573,7 @@
      "hold": 12,
      "tighten": 12
     },
-    "open_r": -0.1471,
+    "open_r": -0.1879,
     "used": "pullback"
    },
    "corpus": "comms/strategy_evidence/runs/2026-10-28/ict_scalp_xrp_15m__trades.jsonl",
@@ -676,7 +681,7 @@
     ]
    },
    "read_state": "insufficient_n",
-   "source": "comms/live_review/tables/LR-20261204T0245Z-pkg-c21ae7b73f4a4054.json"
+   "source": "comms/live_review/tables/LR-20261204T0250Z-pkg-c21ae7b73f4a4054.json"
   },
   "priced_options_state": "priced",
   "regime": {
@@ -688,25 +693,18 @@
    "timeframe_source": "meta",
    "trend_now": "chop"
   },
-  "review_id": "LR-20261204T0245Z-pkg-c21ae7b73f4a4054",
+  "review_id": "LR-20261204T0250Z-pkg-c21ae7b73f4a4054",
   "short_hold": {
-   "atr": 0.0033714285714285808,
-   "bar": "2026-12-04T02:40:00Z",
-   "bar_close": "2026-12-04T02:45:00Z",
+   "atr": 0.003335714285714299,
+   "bar": "2026-12-04T02:45:00Z",
+   "bar_close": "2026-12-04T02:50:00Z",
    "entry": 0.8416,
-   "mark": 0.8487,
-   "minutes_held": 504.7,
-   "open_r_at_mark": -0.1258,
+   "mark": 0.8514,
+   "minutes_held": 509.8,
+   "open_r_at_mark": -0.1737,
    "r_unit": "risk_per_unit",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 0.8569,
-     "high": 0.8614,
-     "low": 0.8568,
-     "open": 0.8613,
-     "t": "2026-12-04T01:45:00Z"
-    },
     {
      "close": 0.8581,
      "high": 0.859,
@@ -783,6 +781,13 @@
      "low": 0.8479,
      "open": 0.8487,
      "t": "2026-12-04T02:40:00Z"
+    },
+    {
+     "close": 0.8514,
+     "high": 0.8516,
+     "low": 0.8479,
+     "open": 0.8487,
+     "t": "2026-12-04T02:45:00Z"
     }
    ],
    "risk_per_unit": 0.05642,
@@ -790,9 +795,9 @@
   },
   "state": {
    "atr_now_over_entry": 0.8439,
-   "bars_held": 33,
-   "giveback_r": 0.241,
-   "open_r": -0.1471,
+   "bars_held": 34,
+   "giveback_r": 0.2818,
+   "open_r": -0.1879,
    "peak_provenance": "estimated",
    "peak_r": 0.0939,
    "regime_cell_entry": null,
@@ -808,25 +813,18 @@
    }
   ]
  },
- "packet_sha": "d1c941133e528f87945693497f6a672f4520f2dc5794aa4deaf5de8b009a9691",
+ "packet_sha": "3946c7e409d530c1354a017509995d0aa7eaa59af3066d4a7e52774ae5686d85",
  "short_hold": {
-  "atr": 0.0033714285714285808,
-  "bar": "2026-12-04T02:40:00Z",
-  "bar_close": "2026-12-04T02:45:00Z",
+  "atr": 0.003335714285714299,
+  "bar": "2026-12-04T02:45:00Z",
+  "bar_close": "2026-12-04T02:50:00Z",
   "entry": 0.8416,
-  "mark": 0.8487,
-  "minutes_held": 504.7,
-  "open_r_at_mark": -0.1258,
+  "mark": 0.8514,
+  "minutes_held": 509.8,
+  "open_r_at_mark": -0.1737,
   "r_unit": "risk_per_unit",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 0.8569,
-    "high": 0.8614,
-    "low": 0.8568,
-    "open": 0.8613,
-    "t": "2026-12-04T01:45:00Z"
-   },
    {
     "close": 0.8581,
     "high": 0.859,
@@ -903,6 +901,13 @@
     "low": 0.8479,
     "open": 0.8487,
     "t": "2026-12-04T02:40:00Z"
+   },
+   {
+    "close": 0.8514,
+    "high": 0.8516,
+    "low": 0.8479,
+    "open": 0.8487,
+    "t": "2026-12-04T02:45:00Z"
    }
   ],
   "risk_per_unit": 0.05642,
@@ -1026,15 +1031,15 @@
   "read_state": "insufficient_n",
   "state": {
    "atr_stop_mult": 6.792593,
-   "bars_held": 33,
+   "bars_held": 34,
    "condition": "pullback",
    "condition_asked": "state",
    "dist_to_stop_atr": null,
    "dist_to_target_atr": null,
-   "open_r": -0.1471,
+   "open_r": -0.1879,
    "peak_r": 0.0939,
    "side": "short"
   }
  },
- "table_path": "comms/live_review/tables/LR-20261204T0245Z-pkg-c21ae7b73f4a4054.json"
+ "table_path": "comms/live_review/tables/LR-20261204T0250Z-pkg-c21ae7b73f4a4054.json"
 }
