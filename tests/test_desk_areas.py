@@ -365,3 +365,16 @@ def test_a_brief_condition_marker_says_whether_it_is_an_entry_cue_or_a_position_
     entry["trigger"]["detail"]["group"] = "watch_for"
     body = det.render_marker(entry, WED)
     assert "entry cue" in body and "area `macro_followthrough`" in body
+
+
+def test_a_symbol_level_area_firing_builds_its_packet_on_the_whole_area():
+    """DESK-INFRA 2026-12-04: a MES level_break in commodities_energy built a MES-only packet; the area brief names five symbols."""
+    area = ["MGC", "MHG", "MES", "USO", "SLV"]
+    f_sym = {"kind": "level_break", "symbol": "MES", "bar": "b", "key": "k"}
+    f_area = {"kind": "schedule", "symbol": "AREA", "symbols": ["MGC", "MES"], "bar": "b", "key": "k2"}
+    det.spread_area_symbols([f_sym, f_area], area)
+    assert f_sym["symbols"] == ["MES", "MGC", "MHG", "USO", "SLV"]    # trigger symbol first, then the rest of the area
+    assert f_area["symbols"] == ["MGC", "MES"]                         # an area-level firing keeps the symbols it named
+    g = {"kind": "brief_condition", "symbol": "GLD", "bar": "b", "key": "k3"}
+    det.spread_area_symbols([g], [])                                   # an area with no symbols list (macro_followthrough)
+    assert "symbols" not in g

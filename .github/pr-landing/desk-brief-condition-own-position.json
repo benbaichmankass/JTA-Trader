@@ -1,5 +1,5 @@
 {
   "tier": 2,
   "landing": "hold",
-  "why": "src/runtime/desk_event_trigger.py is the live desk wake trigger on the trader VM (the self-land guard cannot vouch for src/runtime). The change only makes a brief's tighten_if / exit_early_if wake require the desk's own open position on the trade's side; it places no order and changes no config. Held for the manager's merge and the trader restart."
+  "why": "src/runtime/desk_event_trigger.py is the live desk wake trigger on the trader VM (the self-land guard cannot vouch for src/runtime). Two read-path fixes, no order placed and no config changed: (1) a brief's tighten_if / exit_early_if wake needs the desk's own open position on the trade's side; (2) a symbol-level firing inside a desk area builds its packet on the whole area's symbols, not the trigger symbol alone. Held for the manager's merge and the trader restart."
 }

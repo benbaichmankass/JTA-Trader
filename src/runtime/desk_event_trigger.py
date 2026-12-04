@@ -666,6 +666,19 @@ def trigger_record(f: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, Any]:
     return {"kind": f["kind"], "symbol": f["symbol"], "bar": f["bar"], "detail": detail}
 
 
+def spread_area_symbols(firings: List[Dict[str, Any]], symbols: List[str]) -> None:
+    """A symbol-level firing inside a desk AREA (a level_break / momentum_burst on MES) carried no ``symbols``, so the packet was
+    built on that ONE symbol while the area brief names the whole set (commodities_energy: MGC MHG MES USO SLV, 'is one
+    instrument mispriced against the others'). Give it the area's symbols, the trigger symbol first. Area-level firings that
+    already name their symbols are untouched; an area with no ``symbols`` (macro_followthrough) keeps the single symbol.
+    DESK-INFRA 2026-12-04, DP-20261204T1516Z-scan-15m-MES-level_break."""
+    if not symbols:
+        return
+    for f in firings:
+        if not f.get("symbols") and f.get("symbol"):
+            f["symbols"] = [str(f["symbol"])] + [s for s in symbols if s != str(f["symbol"])]
+
+
 def build_packet(f: Dict[str, Any], cfg: Dict[str, Any], decisions_text: str) -> Tuple[Optional[Path], Optional[str]]:
     """The hourly builder + publisher, on ONE symbol at the trigger timeframe. (stage, None) | (None, why).
     Runs in its own systemd unit when it can (survives a trader restart), else in-process (DESK-TRIGGER-SCAN-TIMEOUT)."""
@@ -870,6 +883,7 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
     if tag:
         for f in firings:
             f["detail"] = dict(f.get("detail") or {}, area=tag["area"])
+        spread_area_symbols(firings, symbols)
     rec.update(firings=len(firings), unread=unread)
     # A desk AREA does not spend a wake the desk cannot act on: a firing whose every symbol's market is closed is held
     # (label `market_closed` once, NOT marked handled), so a still-true condition (a brief's daily close) wakes at the open.
