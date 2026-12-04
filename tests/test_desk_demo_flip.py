@@ -28,6 +28,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = json.loads(cdr.DECISION_SCHEMA.read_text())
 NOW = datetime(2026, 10, 26, 9, 6, tzinfo=timezone.utc)
 MANDATES = yaml.safe_load((ROOT / "config/mandates.yaml").read_text())
+# These tests are about the PAPER demo-flip package. MD-MACRO-BRIEF-ENTRY now also covers scan proposals (operator grant
+# 2026-12-04, sources: [..., desk_scan]), which would add a real_money queue row beside the paper one; the scan real-money route
+# has its own file (tests/test_desk_scan_real_money.py), so pin the mandate WITHOUT scan coverage here: the paper leg's
+# behaviour must not depend on a mandate edit.
+for _m in MANDATES.get("mandates") or []:
+    if isinstance(_m, dict) and _m.get("id") == "MD-MACRO-BRIEF-ENTRY":
+        _m["sources"] = [x for x in (_m.get("sources") or []) if x != "desk_scan"]
 ACCOUNTS = yaml.safe_load((ROOT / "config/accounts.yaml").read_text())
 LIVE_SCOPE = {"enabled": True, "execution": "live", "symbols": ["ETHUSDT"]}
 DRAFT = {"action": "propose_entry", "session": "s", "confidence": "suggestive", "basis": "ev_positive", "judge_prior": 0.4,
