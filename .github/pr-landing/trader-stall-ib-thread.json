@@ -1,0 +1,5 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "why": "Order/runtime path (src/exchange/ib_connector.py, src/main.py). Live incident 2026-12-04: a congested IB pinned thread cost every IB call 29s, one tick ran ~8 min and the watchdog killed the trader; it recurred after the restart. Fix cancels abandoned pinned-thread futures, fails fast while the worker is stuck past the queue timeout, and beats the heartbeat per symbol. Manager merges (lane TRADER-STALL-20261204-IB-THREAD)."
+}

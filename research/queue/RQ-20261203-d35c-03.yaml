@@ -3,7 +3,7 @@
 # docs/research/desk-macro-vs-scan-2026-12-03/comparison.md section 5 (records@9fc5b28fc7) BEFORE any harness or run. Gates this adds or changes: none.
 id: RQ-20261203-d35c-03
 title: 'DESK MACRO PRIOR WALK-FORWARD: does the macro desk''s shrunk, state-conditioned geometry prior (desk_macro_analysis.geometry_prior, the ARM A pricing of 2026-12-03) pick daily-bar trades that pay net of cost when it only sees bars before each cutoff?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 1
@@ -78,3 +78,17 @@ related:
 - scripts/ops/desk_macro_analysis.py
 population: 'daily bars; 6 USDT perps + 12 ETFs; weekly cutoffs DEV 2021-07-01..2026-09-15; OOT 2026-09-16..2026-11-25.'
 last_dispatched_at: '2026-12-03T22:09:16+00:00'
+grading:
+  attested: RULE-RQ20261203d35c03-DESK-MACRO-PRIOR-WALKFORWARD
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261203d35c03-DESK-MACRO-PRIOR-WALKFORWARD
+  evidence:
+  - research/results/RQ-20261203-d35c-03/47207099985.jsonl
+  graded_at: '2026-12-04'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate
