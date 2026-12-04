@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Read-only tooling (DESK-PACKET-DEFECTS-1204 b): scan packet universe rows gain last_close_at (when the bar behind last_close closed) and last_close_age_s (its age at the cutoff), so an off-hours ETF's stale prior-session close names its as-of. Additive: two OPTIONAL properties in comms/schema/desk_packet.schema.json (every historical packet still validates, desk-records-guard clean), nulled in masked historical packets (a real date and an age that betrays a closed market, like the already-withheld `market`). Self-test +3 checks, 24 desk tests pass. No runtime, order path, config or roster."
+}
