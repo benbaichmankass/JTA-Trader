@@ -240,6 +240,34 @@
     "MHG"
    ],
    "why": "DESK-MACRO v2 (c), manager 26a 2026-11-26: desk symbols = every instrument-profiled symbol the paper venues trade (192), fetched on demand (queue_scored); paper only"
+  },
+  "tradeify_1/ml_entry": {
+   "now": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "SOLUSDT"
+   ],
+   "was": [
+    "ETHUSDT",
+    "SOLUSDT"
+   ],
+   "why": "PROP-PARITY-FIX, operator 2026-12-04 (\"We removed the prop gate\"): a prop account trades the leg's symbols its venue can trade, exactly like bybit_2; the comms/prop_survival population narrowing is retired"
+  },
+  "velotrade_1/ml_entry": {
+   "now": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "XRPUSDT",
+    "ADAUSDT",
+    "SOLUSDT"
+   ],
+   "was": [
+    "ETHUSDT",
+    "SOLUSDT"
+   ],
+   "why": "PROP-PARITY-FIX, operator 2026-12-04 (\"We removed the prop gate\"): a prop account trades the leg's symbols its venue can trade, exactly like bybit_2; the comms/prop_survival population narrowing is retired"
   }
  },
  "_doc": "ML-UNIVERSE-RULE frozen snapshot: src/config/symbol_sets.py::leg_symbols(account, leg) for every account x rostered leg, taken on main 150e68ea2e (2026-11-26) BEFORE the per-account account_symbols maps were removed. The derived rule must reproduce every pair, except the entries listed in `_changed` (each a decision named there).",

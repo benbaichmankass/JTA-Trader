@@ -225,12 +225,12 @@ _LEG_SCOPE_CACHE: Optional[tuple] = None  # ((strategies.yaml mtime, population-
 
 def _leg_account_scope(strategy: Optional[str]) -> Optional[Dict[str, List[str]]]:
     """``{account_id: [symbols]}`` for every account rostering the leg: the leg's set there, DERIVED by
-    ``symbol_sets.leg_symbols`` (ML-UNIVERSE-RULE 2026-11-26: the account's venue can trade it, a prop account only the
-    prop gate's scored population, plus passed ML populations). There is no per-account symbol map.
+    ``symbol_sets.leg_symbols`` (ML-UNIVERSE-RULE 2026-11-26: the account's venue can trade it, plus passed ML populations;
+    a prop account the same, PROP-PARITY-FIX 2026-12-04). There is no per-account symbol map.
 
     So a SPY desk package never reaches ``bybit_1`` and a BTCUSDT one never reaches ``alpaca_paper`` -- because that venue
     cannot trade it, not because a map says so. Cached on the mtimes of strategies.yaml, accounts.yaml and the
-    population / prop-survival records. An unreadable config returns None and is logged (no per-account scope applied:
+    ML population records. An unreadable config returns None and is logged (no per-account scope applied:
     the venue's own refusal and the per-trade RiskManager still stand).
     """
     global _LEG_SCOPE_CACHE
@@ -239,11 +239,10 @@ def _leg_account_scope(strategy: Optional[str]) -> Optional[Dict[str, List[str]]
     try:
         from src.config import ml_universe as _mu
         from src.config.accounts_loader import _resolve_path as _accounts_path
-        from src.config.symbol_sets import PROP_SURVIVAL_DIR, leg_symbols, rostering_accounts
+        from src.config.symbol_sets import leg_symbols, rostering_accounts
         from src.units.strategies import _DEFAULT_STRATEGIES_YAML, load_strategy_config
         mtime = (os.path.getmtime(_DEFAULT_STRATEGIES_YAML), os.path.getmtime(_accounts_path(None)),
-                 tuple((p.name, p.stat().st_mtime) for p in sorted(_mu.RECORD_DIR.glob("*.json"))),
-                 tuple((p.name, p.stat().st_mtime) for p in sorted(PROP_SURVIVAL_DIR.glob("*.json"))))
+                 tuple((p.name, p.stat().st_mtime) for p in sorted(_mu.RECORD_DIR.glob("*.json"))))
         if _LEG_SCOPE_CACHE is None or _LEG_SCOPE_CACHE[0] != mtime:
             # strategies.yaml is ~150 ms to parse: re-read only when an input changes.
             scopes: Dict[str, Dict[str, List[str]]] = {}
@@ -1443,7 +1442,8 @@ class Coordinator:
                     f"{sorted(str(a) for a in assigned)}"
                 )
             # Per-account leg scope (ML-UNIVERSE-RULE): the leg's DERIVED set on
-            # this account (venue capability, prop population, ML population).
+            # this account (venue capability, ML population; a prop account the
+            # same -- the prop-population narrowing was retired 2026-12-04).
             # Named, like every exclusion above.
             # An account the scope map does not hold (not in accounts.yaml / unreadable) gets NO per-account scope:
             # the derived rule never narrows on a read it could not make (strategy_not_assigned above still applies).
@@ -1485,9 +1485,15 @@ class Coordinator:
         # only a log line while sibling accounts sized, so an elected account
         # was absent from sized_qty_by_account with no recorded cause. Stamp
         # the cause beside the maps; routine drops stay out (anti-noise).
+        # PROP-PARITY-FIX (2026-12-04): a leg_account_scope drop names a ROSTERED
+        # account that will not get this package (its venue cannot trade the
+        # symbol). It stays DEBUG in the log, but it is stamped here so a missing
+        # account in sized_qty_by_account always has a visible cause (the
+        # velotrade_1 ml_entry BTC/XRP/ADA drops read as silent misses).
         _non_routine = {
             a: r for a, r in excluded_by_account.items()
             if not r.startswith(_DISPATCH_DROP_ROUTINE_REASONS)
+            or r.startswith("leg_account_scope")
         }
         if _non_routine:
             if pkg.meta is None:

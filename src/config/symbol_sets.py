@@ -74,8 +74,6 @@ narrowing one can strand a leg or blind a position check.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from typing import Any, Dict, Iterable, Mapping, Optional, Sequence
 
 #: Declared ``symbols:`` only — the pre-E42 behaviour.
@@ -108,13 +106,11 @@ def _clean(symbols: Optional[Iterable[Any]]) -> list[str]:
 #: 2026-11-26: order paths "should be able to accept any symbols on the broker that they're working on"): there is NO
 #: per-account symbol map. The per-leg ``account_symbols`` maps (DESK-PAPER-ACCOUNTS 2026-10-27, ML-ENTRY-PROP-BASELINE
 #: 2026-11-08) were removed; a leg's set on an account is DERIVED: its ``symbols:`` that the account's venue can trade
-#: (src/config/venue_capability.py), on a prop account only the population its prop superset gate scored
-#: (``comms/prop_survival/<leg>.json::symbols``), plus every passed ML population on the venue (src/config/ml_universe.py).
+#: (src/config/venue_capability.py), plus every passed ML population on the venue (src/config/ml_universe.py). A prop
+#: account is no different (PROP-PARITY-FIX, operator 2026-12-04: "We removed the prop gate"): the prop-population
+#: narrowing to ``comms/prop_survival/<leg>.json::symbols`` was retired; those records stay as history only.
 #: The key name survives only so a stale config fails loudly in CI (roster-symbol-reachability), never as an input.
 ACCOUNT_SYMBOLS_KEY = "account_symbols"
-
-#: Where the prop superset gate's evidence records live (OPERATING-PLAN § 2: prop legs clear a SUPERSET).
-PROP_SURVIVAL_DIR = Path(__file__).resolve().parents[2] / "comms" / "prop_survival"
 
 
 _ACCOUNTS_CACHE: Optional[tuple] = None   # ((path, mtime), {account_id: cfg}) -- leg_symbols runs on tick paths
@@ -137,29 +133,13 @@ def _account(account_id: str) -> Optional[Mapping[str, Any]]:
     return acct if isinstance(acct, Mapping) else None
 
 
-def prop_population(leg: Optional[str], base: Optional[Path] = None) -> Optional[list[str]]:
-    """The symbols the leg's prop superset gate SCORED (``comms/prop_survival/<leg>.json::symbols``), or None when the
-    record is absent or carries no structured list (the prop-roster gate guard owns whether such a leg may be rostered)."""
-    if not leg:
-        return None
-    path = (base or PROP_SURVIVAL_DIR) / f"{leg}.json"
-    try:
-        import json
-        rec = json.loads(path.read_text())
-    except (OSError, ValueError):
-        return None
-    syms = rec.get("symbols") if isinstance(rec, Mapping) else None
-    return _clean(syms) if isinstance(syms, list) else None
-
-
 def leg_symbols(strategy_cfg: Optional[Mapping[str, Any]],
                 account_id: Optional[str] = None, *, leg: Optional[str] = None) -> list[str]:
     """The symbols one leg trades -- on ``account_id`` when it is given.
 
     No ``account_id``: the leg's ``symbols:`` (plus every passed ML population when ``leg`` names one). With
-    ``account_id``: the leg's ``symbols:`` the account's VENUE can trade (``venue_capability.venue_symbols``), on a prop
-    account narrowed to the prop gate's scored population (:func:`prop_population`), then widened by every passed ML
-    population on the venue (``ml_universe.apply``; it never narrows). An unreadable account, or a venue
+    ``account_id``: the leg's ``symbols:`` the account's VENUE can trade (``venue_capability.venue_symbols``) -- a prop account exactly like any other
+    (PROP-PARITY-FIX 2026-12-04: the prop survival gate is retired) -- then widened by every passed ML population on the venue (``ml_universe.apply``; it never narrows). An unreadable account, or a venue
     ``venue_capability`` does not model, keeps the leg's ``symbols:`` unfiltered: a config-read failure must never narrow.
     """
     scfg = strategy_cfg if isinstance(strategy_cfg, Mapping) else {}
@@ -175,11 +155,6 @@ def leg_symbols(strategy_cfg: Optional[Mapping[str, Any]],
             out = syms
         else:
             out = _vc.venue_symbols(syms, venue)
-            from src.prop.prop_identity import is_prop_account
-            if is_prop_account(acct):
-                pop = prop_population(leg)
-                if pop is not None:
-                    out = [s for s in out if s in pop]
     if leg is None:
         return out
     from src.config import ml_universe as _mu
