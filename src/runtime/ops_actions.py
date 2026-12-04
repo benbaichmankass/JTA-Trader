@@ -942,8 +942,10 @@ def _ping_text(job: Dict[str, Any], classified_by: str) -> str:
     what = (str(p.get("cmd") or "")[:PING_CMD_CHARS] if job.get("action") == "exec"
             else f"{p.get('key')}={p.get('value')} ({p.get('env_file')}, restart {p.get('service') or 'none'})")
     auth = job.get("operator_quote") or job.get("authority") or "-"
-    return (f"🛠 VM write via ops channel: {job.get('action')} {job.get('job_id')}\n"
-            f"session: {job.get('session')}\n"
+    from src.runtime.trade_approvals import ops_headline
+    # TELEGRAM-FORMAT-CLARITY: the FIRST line (what a phone notification shows) says what the action was; the job id follows.
+    return (f"✅🛠 VM action taken: {ops_headline(job.get('action'), p, job.get('reason'))}\n"
+            f"job {job.get('job_id')} · session {job.get('session')}\n"
             f"what: {what}\n"
             f"authority: {str(auth)[:200]}\n"
             f"reason: {str(job.get('reason') or '')[:200]}\n"

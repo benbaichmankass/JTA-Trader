@@ -2106,6 +2106,10 @@ def _apply_update(db, open_pkg: dict, verdict: Dict[str, Any],
             package_id=pkg_id,
             source=_update_source(verdict, matched_trade.get("strategy_name")
                                   or matched_trade.get("setup_type")),
+            # TELEGRAM-FORMAT-CLARITY: the Action line (SL tighten 47,700 → 50,950) needs the level it moved FROM and the side.
+            side=matched_trade.get("direction") or open_pkg.get("direction"),
+            sl_before=open_pkg.get("sl"), sl_after=updates.get("sl"),
+            tp_before=open_pkg.get("tp"), tp_after=updates.get("tp"),
         )
     except Exception as exc:  # noqa: BLE001
         logger.warning(

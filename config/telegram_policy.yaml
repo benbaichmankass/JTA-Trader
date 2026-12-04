@@ -115,9 +115,8 @@ ledger_only:
   # The hourly digest: its sections for the MANAGER (blocker-watch, expected-signal-missing, cleared) are not operator
   # asks; a digest that carries a ❓ line (a row waiting on the operator) still sends.
   - {name: digest_no_operator_ask, contains: "new since last check", unless_contains: "❓"}
-  # NOT ruled here (audit 2026-12-02): "🔔 #N (title) merged with no recorded approval: tier 2/3 PR declared landing: hold"
-  # is the pr-landing-hold-merge-alarm, a governance alarm, not noise. Its false pages come from the sparse-checkout resolver
-  # bug (row PR-ALARM-SPARSE-RESOLVER); fix the resolver, do not silence the alarm.
+  # The pr-landing-hold-merge-alarm was NOT ruled here on 2026-12-02 (a governance alarm whose false pages came from the sparse-checkout resolver bug,
+  # PR-ALARM-SPARSE-RESOLVER); the operator reversed that 2026-12-04 ~13:22Z — see `hold_merge_alarm` below (TELEGRAM-NOISE-CUT).
   # Ops-channel receipts that succeeded; a FAILED receipt does not match and still sends.
   - {name: ops_ok_receipt, regex: '^(ℹ️ |· )?⚙️ OPS [\w-]+ · ok'}
   # research-ops' job, not the operator's.
@@ -147,7 +146,7 @@ ledger_only:
   # Approve/Reject ask (src/runtime/trade_approvals.py::render) is record-only when it names ONLY testing-paper or portfolio-mirror accounts
   # (bybit_1, alpaca_paper, ib_paper, *_portfolio). Real-money and prop asks still go to the operator. The ask stays in the approvals store
   # until it expires (the SPA console lists it); it just stops pushing. ROLLBACK: delete this rule and push.
-  - {name: paper_trade_action_ask, startswith: "🔔 Trade action needs you", real_money_only: true}
+  - {name: paper_trade_action_ask, contains: "Trade action needs you", real_money_only: true}   # contains, not startswith: the title now leads with the 🙋 needs-you marker (TELEGRAM-FORMAT-CLARITY)
 
   # DEPLOY-WINDOW (operator 2026-12-04 via Manager 2026-12-04a, decision "(b) + (c)"): a web-api wedge or a prop write-back failure that falls inside a
   # known git-sync deploy restart window (the deploy script wrote runtime_logs/deploy_restart_window.json at most `in_deploy_window_s` seconds ago; the
@@ -163,6 +162,22 @@ ledger_only:
   # Only on senders that REPEAT while broken. ROLLBACK: delete the rules and push; no restart (read at call time).
   - {name: prop_writeback_failed_held, contains: "write-back failed for", escalate_after_min: 120, reset_after_hours: 3}
   - {name: prop_breach_unreported_held, contains: "reported, placing anyway", escalate_after_min: 360, reset_after_hours: 3}
+  # TELEGRAM-NOISE-CUT (operator 2026-12-04 ~13:25Z verbatim: "we need to just make sure that we're cutting down on the noise from the telegram pings,
+  # because I feel like I'm missing important information because it's getting lost in the not important information"; ~13:22Z on the hold-merge
+  # alarm: "an alert for something that's not wrong ... can be logged somewhere as an alert, but it definitely doesn't need to be a ping on Telegram").
+  # MEASURED 48 h (alert ledger 2026-12-02T14:07Z..12-04T13:23Z, 1,311 rows; 381 actually delivered to Telegram): the hold-merge alarm was 56 of them.
+  # These classes are for the MANAGER, not the operator: recorded in the alert ledger (suppressed_by_policy), never pushed. ROLLBACK: delete a rule and push.
+  - {name: hold_merge_alarm, contains: "merged with no recorded approval"}   # the manager grades it from the ledger; the PR-landing workflow also writes the ledger row directly
+  - {name: live_review_unconfirmed, kinds: [alert], contains: "still not confirmed at the venue"}   # 30-min flag; the sender escalates ONCE at 6 h ("STILL unconfirmed"), which is sent
+  - {name: live_review_flagged_resolved, kinds: [alert], regex: '^live-review \S+ \S+ \S+: venue (confirmed|no_readback_on_this_vm)\b'}   # good news after the 30-min flag
+  - {name: exit_eval_near_miss, contains: "EXIT-EVAL RESTART GAP NEAR MISS"}   # NOT a breach; a BREACHED line still sends
+  - {name: conflicting_exposure_review_queued, kinds: [alert], regex: '(?s)^⚠️ CONFLICTING EXPOSURE.*A live review is queued'}   # alert-only, the review is already acting on it
+  - {name: parity_could_not_check, startswith: "🔔 🔁 Live↔replay parity"}   # daily parity digest: pipeline rows are filed by the sender; the manager reads the ledger
+  # VM-WRITE RECEIPTS (operator popup 2026-12-04 ~13:42Z, verbatim choice "Log only (Recommended)", relayed by Manager 12-04c; SUPERSEDES the 2026-11-12 grant 4a):
+  # the "✅🛠 VM action taken" receipt is recorded in the alert ledger / dashboard, not pushed. An ask that needs the operator's OK ("🙋🛠 Ops action needs your OK") still pings.
+  - {name: vm_write_receipt, kinds: [system_action], startswith: "✅🛠 VM action taken"}
+  - {name: unfilled_expiry_not_failure, kinds: [alert, execution_alert], regex: '(?s)Order execution failed.*expired_unfilled'}   # an unfilled limit expiring is not an execution failure (manager 12-04c)
+  - {name: db_integrity_held, contains: "[WARN] DB integrity:", escalate_after_min: 360, reset_after_hours: 24, pair: db_integrity}   # a write-path regression the manager fixes; sent once if still firing 6 h later
   # PAPER BY-DESIGN REFUSALS AND GHOSTS (operator 2026-12-04 ~15:05Z, pasting repeats of "ALL accounts failed to dispatch ... slv_pullback_1d ... alpaca_paper:
   # symbol_held_by_ml_entry_leg": "notifications I don't need to get"; manager 12-04c): a paper-only "ALL accounts failed" whose reason is a by-design single-account
   # refusal (symbol_held_by_*), and a paper partial-stop-coverage alert, are recorded in the alert ledger; real-money and prop accounts (or none named) still page.

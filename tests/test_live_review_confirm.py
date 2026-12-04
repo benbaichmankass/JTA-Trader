@@ -171,3 +171,14 @@ def test_the_rows_watch_loop_runs_the_confirm_pass():
 
     from src.runtime import live_review_rows_watch as W
     assert "run_confirm_pass" in inspect.getsource(W._loop)
+
+
+def test_a_still_pending_apply_escalates_once_at_six_hours(tmp_path):
+    """TELEGRAM-NOISE-CUT: the 30-min flag is ledger-only (policy); the operator hears ONCE, at 6 h, if it is still unconfirmed."""
+    d = _setup(tmp_path, [_applied(action="close", executor={"close_id": "vmc-1"})])
+    alerts = []
+    open_ = lambda it: (_tk(), _fill())  # noqa: E731
+    for mins in (40, 100, 5 * 60, 6 * 60 + 5, 7 * 60, 9 * 60):
+        C.run_confirm_pass(now=T0 + timedelta(minutes=mins), log_dir=d, read=open_, alert=alerts.append)
+    assert len(alerts) == 2, alerts
+    assert "still not confirmed" in alerts[0] and "STILL unconfirmed" in alerts[1] and "6 h" in alerts[1]

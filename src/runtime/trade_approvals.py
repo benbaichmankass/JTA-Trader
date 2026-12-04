@@ -250,7 +250,7 @@ def render(ask: Dict[str, Any]) -> str:
     ev_line = (f"EV vs hold: {ev:+.3f}R ({ask.get('basis')}, {ask.get('confidence')})"
                if isinstance(ev, (int, float)) else f"basis: {ask.get('basis')}, confidence: {ask.get('confidence')}")
     reason = " ".join(str(ask.get("reason") or "").split())
-    lines = [f"🔔 Trade action needs you: {ask.get('symbol') or ask.get('leg') or '?'} ({ask.get('leg')})",
+    lines = [f"{NEEDS_YOU}🔔 Trade action needs you: {ask.get('symbol') or ask.get('leg') or '?'} ({ask.get('leg')})",
              f"➡️ {_action_text(ask)}",
              f"Accounts: {', '.join(map(str, ask.get('accounts') or [])) or '-'}",
              ev_line,
@@ -294,7 +294,7 @@ def render_alert(row: Dict[str, Any], why: str) -> str:
     ask = {"mechanics": (row.get("mechanics") or {}).get("verdict"),
            "close_verdict": (row.get("mechanics") or {}).get("close_verdict"),
            "mechanics_detail": _mechanics_detail(row)}
-    lines = [f"🔔 Trade decision needs you: {row.get('symbol') or row.get('leg') or '?'} ({row.get('leg')})",
+    lines = [f"{NEEDS_YOU}🔔 Trade decision needs you: {row.get('symbol') or row.get('leg') or '?'} ({row.get('leg')})",
              f"➡️ {rec.get('action')}" + (f" level {rec.get('level')}" if rec.get("level") is not None else ""),
              f"Accounts: {', '.join(map(str, row.get('accounts') or [])) or '-'}",
              (reason[:420] + "…") if len(reason) > 420 else reason]
@@ -419,11 +419,37 @@ def offer(row: Dict[str, Any], *, vm_verdict: Optional[str] = None, send: Option
 
 # ─────────────────────────────────────────────────────────────────────────── deciding
 
+#: TELEGRAM-FORMAT-CLARITY (operator 2026-12-04): a message that NEEDS the operator leads with this marker, so it reads apart
+#: from an "action taken" message (which leads with a check mark) in the phone notification before the message is opened.
+NEEDS_YOU = "🙋"
+
+
+def ops_headline(action: Any, params: Any, reason: Any, limit: int = 90) -> str:
+    """ONE short line that says exactly what an ops-channel job does, for the first line of its Telegram message (the part a
+    phone notification shows). ``set-env`` names the variable; any other action leads with the action name and the first
+    sentence of the job's own stated reason, else the first line of its command. Never raises, never empty."""
+    try:
+        p = params if isinstance(params, dict) else {}
+        act = str(action or "ops job")
+        if act == "set-env" and p.get("key"):
+            return f"set-env {p.get('key')} on {p.get('env_file') or 'the VM'}"[:limit]
+        why = " ".join(str(reason or "").split())
+        if why:
+            why = re.split(r"(?<=[.;])\s|\s[—-]\s", why, maxsplit=1)[0].rstrip(".;")
+        else:
+            why = " ".join(str(p.get("cmd") or "").strip().splitlines()[:1])
+        head = f"{act}: {why}" if why else act
+        return head if len(head) <= limit else head[: limit - 1].rstrip() + "…"
+    except Exception:  # noqa: BLE001 -- a headline never blocks a message
+        return str(action or "ops job")
+
+
 def render_ops(ask: Dict[str, Any]) -> str:
     params = json.dumps(ask.get("params") or {}, default=str, separators=(", ", ": "))
     params = params if len(params) <= 600 else params[:600] + "…"
     reason = " ".join(str(ask.get("reason") or "").split())[:420]
-    return "\n".join([f"🛠 Ops action needs your OK (Tier {ask.get('tier')}): {ask.get('ops_action')}",
+    return "\n".join([f"{NEEDS_YOU}🛠 Ops action needs your OK (Tier {ask.get('tier')}): "
+                      f"{ops_headline(ask.get('ops_action'), ask.get('params'), ask.get('reason'))}",
                       f"params: {params}", f"why: {reason}", f"asked by: {ask.get('session')}",
                       f"job {ask.get('job_id')} · expires {str(ask.get('expires_at'))[11:16]}Z",
                       "Approve runs it now on the VM, through the system's own scripts and checks."])
@@ -503,7 +529,7 @@ def macro_expiry(brief: Dict[str, Any], trade: Dict[str, Any], cap: Optional[dat
 
 def render_macro(ask: Dict[str, Any]) -> str:
     ev = ask.get("expected_r_net")
-    lines = [f"💰 Real-money macro trade needs you: {ask.get('symbol')} {str(ask.get('side') or '').upper()} "
+    lines = [f"{NEEDS_YOU}💰 Real-money macro trade needs you: {ask.get('symbol')} {str(ask.get('side') or '').upper()} "
              f"({ask.get('brief_id')} {ask.get('trade')})",
              f"➡️ {_action_text(ask)}",
              f"P(TP first) judge_prior {ask.get('judge_prior')}" + (f" · expected net R {ev:+.2f}"

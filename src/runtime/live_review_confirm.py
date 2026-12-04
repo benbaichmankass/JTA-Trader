@@ -44,6 +44,9 @@ APPLIED_LOG = "applied.jsonl"
 PENDING_FLAG_AFTER_S = 1800
 #: An apply older than this with no resolution is recorded ``expired_unresolved`` (one line) and no longer watched.
 GIVE_UP_AFTER_S = 7 * 86400
+#: TELEGRAM-NOISE-CUT (operator 2026-12-04): the 30-min "still not confirmed" flag is a LEDGER row for the manager (the
+#: executor keeps retrying and most apply within the hour); only an apply STILL unconfirmed this long reaches the operator, once.
+ESCALATE_AFTER_S = 6 * 3600
 
 CONFIRMED, REFUSED, APPLY_FAILED, PENDING = "confirmed", "refused", "apply_failed", "pending"
 CLOSED_BEFORE, COULD_NOT_LOOK, EXPIRED = "closed_before_confirm", "could_not_look", "expired_unresolved"
@@ -230,6 +233,7 @@ def run_confirm_pass(*, now: Optional[datetime] = None, log_dir: Optional[Path] 
     except (OSError, ValueError):
         state = {}
     flagged = dict(state.get("flagged") or {})
+    escalated = dict(state.get("escalated") or {})
     counts: Dict[str, int] = {}
     for it in unconfirmed(_rows(d / APPLIED_LOG)):
         key = (it["review_id"], it["account_id"])
@@ -257,6 +261,7 @@ def run_confirm_pass(*, now: Optional[datetime] = None, log_dir: Optional[Path] 
             with (d / CONFIRM_LOG).open("a") as fh:
                 fh.write(json.dumps(rec, default=str, separators=(",", ":")) + "\n")
             flagged.pop(fkey, None)
+            escalated.pop(fkey, None)
             if res["outcome"] in (APPLY_FAILED, CLOSED_BEFORE, EXPIRED) or rec["was_flagged"]:
                 alert(f"live-review {it['review_id']} {it['account_id']} {it.get('action')}: venue {res['outcome']} "
                       f"-- {res['evidence']}")
@@ -264,9 +269,14 @@ def run_confirm_pass(*, now: Optional[datetime] = None, log_dir: Optional[Path] 
             flagged[fkey] = now.isoformat()
             alert(f"live-review {it['review_id']} {it['account_id']} {it.get('action')}: still not confirmed at the "
                   f"venue after {int(age // 60)} min ({res['evidence']}); the executor keeps retrying")
+        elif (res["outcome"] == PENDING and age is not None and age > ESCALATE_AFTER_S
+              and fkey in flagged and fkey not in escalated):
+            escalated[fkey] = now.isoformat()
+            alert(f"live-review {it['review_id']} {it['account_id']} {it.get('action')}: STILL unconfirmed at the venue "
+                  f"after {int(age // 3600)} h ({res['evidence']}); the manager has had it since the 30-min flag")
     try:
         d.mkdir(parents=True, exist_ok=True)
-        (d / STATE_FILE).write_text(json.dumps({"flagged": flagged, "at": now.isoformat()}, default=str))
+        (d / STATE_FILE).write_text(json.dumps({"flagged": flagged, "escalated": escalated, "at": now.isoformat()}, default=str))
     except OSError:
         logger.warning("venue-confirm: state not written", exc_info=True)
     return counts
