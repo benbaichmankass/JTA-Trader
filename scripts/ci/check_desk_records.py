@@ -192,11 +192,11 @@ def scan_problems(p: dict, missing: set) -> list[str]:
         if b["read_state"] == "could_not_look" and not _named(missing, name):
             out.append(f"{name} could_not_look but not named in meta.missing_inputs")
     sb = p["system_book"]
-    if sb["near_signals_read_state"] != "read":
+    if sb["near_signals_read_state"] not in ("read", "partial"):
         if any(i["status"] == "near_signal" for i in sb["items"] or []):
             out.append(f"system_book: near_signal items with near_signals_read_state {sb['near_signals_read_state']}")
-        if sb["near_signals_read_state"] == "could_not_look" and not _named(missing, "system_book.near_signals"):
-            out.append("system_book.near_signals could_not_look but not named in meta.missing_inputs")
+    if sb["near_signals_read_state"] in ("could_not_look", "partial") and not _named(missing, "system_book.near_signals"):
+        out.append(f"system_book.near_signals {sb['near_signals_read_state']} but not named in meta.missing_inputs")
     for i, it in enumerate(sb["items"] or []):
         if it["status"] == "near_signal":
             if it["order_package_id"] is not None:
