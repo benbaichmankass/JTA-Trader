@@ -539,3 +539,22 @@ def test_collector_age_anchor_is_completion_time():
 
 def test_collector_age_anchor_falls_back_to_created_at():
     assert w.run_done_at({"databaseId": 2, "createdAt": "2026-11-28T10:00:00Z"}) == "2026-11-28T10:00:00Z"
+
+
+def test_fires_idle_clock_starts_when_work_became_due_not_when_the_last_run_started():
+    """MEASURED 2026-12-04 16:11Z: 'no research compute run started for 272 min' for a weekly unit that only came due 32 min earlier
+    (RQ-20261015-8bbc-01, last dispatched 11-27 15:39Z; fired 16:19Z, run 47374633143). Same fix class as check_backend's due_since."""
+    from datetime import timedelta
+    stale = [run(1, 272)]
+    ok = w.check_fires(1, stale, NOW, TH, due_since_ts=NOW - timedelta(minutes=32))
+    assert ok["state"] == w.OK and ok["evidence"]["minutes_since_work_became_due"] == 32.0
+    bad = w.check_fires(1, stale, NOW, TH, due_since_ts=NOW - timedelta(minutes=120))        # due long ago and still not fired: a real stall
+    assert bad["state"] == w.BAD and bad["heal"] == "dispatch"
+    assert w.check_fires(1, stale, NOW, TH)["state"] == w.BAD                                 # no due-since read: the old behaviour
+    # through evaluate(): facts carry backend_due_since and by_backend_due_now
+    fx = {"workflow_runs": {w.DISPATCH_WORKFLOW: [run(1, 20)], **{wf: [run(10 + i, 272)] for i, wf in enumerate(w.RESEARCH_WORKFLOWS)}},
+          "run_jobs": {"1": [job(20)]}}
+    facts = dict(HEALTHY, runnable=8, by_backend={"github_runner": 8}, by_backend_due_now={"github_runner": 1},
+                 backend_due_since={"github_runner": (NOW - timedelta(minutes=32)).isoformat()})
+    v = next(x for x in w.evaluate(w.FixtureProbe(fx), CFG, NOW, facts) if x["check"] == "dispatcher_fires")
+    assert v["state"] == w.OK

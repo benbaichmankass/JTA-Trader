@@ -185,7 +185,8 @@ def _idle_age_min(r: dict, now: datetime) -> Optional[float]:
 
 
 def check_fires(runnable_n: Optional[int], research_runs: Optional[list], now: datetime, th: dict,
-                workflows: Optional[List[str]] = None, due_later: int = 0) -> Dict[str, Any]:
+                workflows: Optional[List[str]] = None, due_later: int = 0,
+                due_since_ts: Optional[datetime] = None) -> Dict[str, Any]:
     """`runnable_n` is the count DUE NOW by the dispatcher's own rule (queue_facts `by_backend_due_now`, summed);
     `due_later` the units only the refill horizon counts. WATCHDOG-FIRES-DUE-NOW (2026-11-27, ML-PRIMARY):
     this check graded on queue_replenish.runnable(), which looks DISPATCH_CYCLE_HOURS (6 h) ahead, so recurring units
@@ -210,6 +211,18 @@ def check_fires(runnable_n: Optional[int], research_runs: Optional[list], now: d
         return verdict("dispatcher_fires", OK, f"{len(act)} research compute run(s) queued/in progress", evidence=ev)
     if ages and min(ages) <= lim:
         return verdict("dispatcher_fires", OK, f"newest research compute run created {min(ages):.0f} min ago (limit {lim:g})", evidence=ev)
+    # The idle clock starts when work became DUE, not when the last run started (the check_backend fix of 2026-11-12, now here too).
+    # MEASURED 2026-12-04 16:11Z: "1 runnable, no research compute run for 272 min" -- the one due unit (RQ-20261015-8bbc-01, weekly,
+    # last dispatched 11-27 15:39Z) only came due at 15:39Z, 32 min earlier; the dispatcher fired it at 16:19Z (run 47374633143).
+    # Earlier runs on other workflows (m20-exit-lever-sweep.yml at 15:24Z / 15:32Z) are not in the unit's workflow set, so the last
+    # run of ITS workflow read 272 min old although the unit was owed a fire for 32.
+    age_due = _age_min(due_since_ts.isoformat(), now) if due_since_ts is not None else None
+    if age_due is not None:
+        ev["minutes_since_work_became_due"] = round(age_due, 1)
+        if age_due <= lim:
+            return verdict("dispatcher_fires", OK, f"work became due {age_due:.0f} min ago (limit {lim:g}); the last run of its "
+                           f"workflow is older ({min(ages):.0f} min)" if ages else f"work became due {age_due:.0f} min ago (limit {lim:g})",
+                           evidence=ev)
     since = f"{min(ages):.0f} min" if ages else "ever (0 runs listed)"
     return verdict("dispatcher_fires", BAD, f"{runnable_n} runnable unit(s) but no research compute run started for {since} "
                    f"(limit {lim:g}) and none in flight", evidence=ev, heal="dispatch")
@@ -731,8 +744,14 @@ def evaluate(probe: Any, cfg: dict, now: datetime, facts: Optional[dict]) -> Lis
         n_due: Optional[int] = sum(int(v) for v in facts["by_backend_due_now"].values())
     else:
         n_due = n
+    fires_due: Optional[datetime] = None
+    if facts and isinstance(facts.get("by_backend_due_now"), dict):
+        _bds = facts.get("backend_due_since") or {}
+        _ds = [_ts(_bds.get(b)) for b, v in facts["by_backend_due_now"].items() if int(v) > 0]
+        _ds = [d for d in _ds if d is not None]
+        fires_due = min(_ds) if _ds else None
     out.append(check_fires(n_due, research_runs, now, th, counted,
-                           due_later=max(0, (n or 0) - (n_due or 0))))
+                           due_later=max(0, (n or 0) - (n_due or 0)), due_since_ts=fires_due))
     out.append(check_queue(n, th, {k: facts[k] for k in ("by_backend", "unplaceable", "router_style_due_not_counted_by_dispatchable")}
                            if facts else None))
     skip = set(cfg.get("backends_not_graded") or [])
