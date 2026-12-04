@@ -2456,7 +2456,7 @@ accounts:
       # "Drop it (Recommended)"): it fails its causal rebuild (#15603).
       # XRPUSDT left the data-pull list with it: no tradeify_1 leg trades XRP,
       # and `symbols:` is a pull list only (bybit_1 still pulls XRPUSDT).
-    symbols: [ETHUSDT, SOLUSDT]        # SOLUSDT back with trend_donchian_sol_prop (2026-10-05 re-add);
+    symbols: [ETHUSDT, SOLUSDT, BTCUSDT, XRPUSDT, ADAUSDT]  # PROP-PARITY-FIX 2026-12-04: ml_entry trades bybit_2's set here. SOLUSDT back with trend_donchian_sol_prop (2026-10-05 re-add);
                                        # `symbols:` is a pull list only.
     risk:
       max_dd_pct: 0.06                 # Tradeify 1-Step STATIC 6% = $600 floor at $9,400.
@@ -2526,7 +2526,7 @@ accounts:
       # floor. Account flat at the pull (prop status 2026-11-05 ~06:30Z: positions []). REVERT: re-add
       # `- trend_donchian_eth_prop` here (a re-add must clear prop-roster-gate-guard).
       # REMOVED 2026-10-29 (Tier-3, operator: "1, but we also need to send it for refinement/improvment"): trend_donchian_sol_prop. Evidence: comms/prop_survival/v2/trend_donchian_sol_prop.v2.json (PR #21204). REVERT: re-add `- trend_donchian_sol_prop` here.
-    symbols: [ETHUSDT, SOLUSDT]
+    symbols: [ETHUSDT, SOLUSDT, BTCUSDT, XRPUSDT, ADAUSDT]  # PROP-PARITY-FIX 2026-12-04: ml_entry trades bybit_2's set here (pull list only)
     risk:
       max_dd_pct: 0.07                 # 7% STATIC = $350, floor $4,650 for the life of the account.
       daily_loss_pct: 0.04             # 4% below max(balance, equity) at 00:30 UTC (ruleset limits).

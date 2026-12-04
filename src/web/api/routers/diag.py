@@ -3001,6 +3001,25 @@ def get_alerts_ledger(
     return read_ledger(since, kind, channel, limit)
 
 
+@router.get("/nt8_queue")
+def get_nt8_queue(
+    request: Request,
+    account: str | None = None,
+    status_filter: str | None = None,
+    trade_id: str | None = None,
+    limit: int = 100,
+) -> dict[str, Any]:
+    """READ-ONLY view of the NinjaTrader bridge queue (the VM<->laptop order queue) for ``diag_fetch.sh``.
+
+    ``GET /api/bot/nt8/requests`` and ``/results`` need the laptop's ``X-NT8-Bridge-Token`` and are not a read surface
+    for sessions: ``requests`` is also the laptop's heartbeat and marks work delivered. This route only SELECTs
+    (``mode=ro``): every request with its stored RESULT lines, counts, heartbeats, host live state, equity and open
+    needs-attention rows. ``read_state`` is ``read`` | ``absent`` | ``could_not_look`` (never an empty queue)."""
+    _require_diag_token(request)
+    from src.units.accounts.nt8.bridge_store import read_queue
+    return read_queue(account=account, status=status_filter, trade_id=trade_id, limit=limit)
+
+
 @router.get("/log_file")
 def get_log_file(
     request: Request,

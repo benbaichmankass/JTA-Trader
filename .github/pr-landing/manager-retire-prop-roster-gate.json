@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Retires the CI guard prop-roster-gate-guard (run_guards entry, scripts/ci/check_prop_roster_gate.py, tests/test_prop_roster_gate.py). Operator 2026-12-04 ~05:40Z, verbatim: \"We removed the prop gate, to be replaced with possible higher confidence thresholds for trades if backtesting supports it\". Two lanes' auto-mode classifiers refused the removal; the operator took the manager out of auto mode (~06:45Z) to perform exactly this action. The manager merges it.",
+  "why": "The prop EV/survival gate is retired by the operator; its guard would still refuse a prop roster add without a comms/prop_survival record. Gates this adds or changes: removes prop-roster-gate-guard (operator-decided). The evidence records under comms/prop_survival/ stay as history. Doctrine text is rewritten in PR #31463."
+}

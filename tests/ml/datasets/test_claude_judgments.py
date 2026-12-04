@@ -367,3 +367,18 @@ def test_implausible_label_is_excluded_by_name_not_trained_on(env):
     rows, rep = _run(comms, db, include_t1=True)
     assert [r["order_package_id"] for r in rows] == ["pkg-1"]
     assert rep["excluded_by_reason"] == {"label_implausible_r": 1} and rep["partition_ok"]
+
+
+def test_desk_baseline_label_is_tagged_so_it_is_never_averaged_with_proposal_r(env):
+    """DESK-20: a no_trade baseline label (ATR-normalised horizon R) carries its own outcome_source."""
+    comms, _ = env
+    _write(comms / "desk" / "decisions.jsonl", [_decision("DD-20261027T1000Z-a"), _decision("DD-20261027T1000Z-b")])
+    _write(comms / "desk" / "outcomes.jsonl", [
+        {"decision_id": "DD-20261027T1000Z-a", "kind": "replayed", "computed_at": "2026-10-28T00:00:00Z", "net_r": 0.9,
+         "provenance": "computed", "close_reason": "baseline_h12"},
+        {"decision_id": "DD-20261027T1000Z-b", "kind": "replayed", "computed_at": "2026-10-28T00:00:00Z", "net_r": 0.4,
+         "provenance": "computed", "close_reason": "tp_hit"},
+    ])
+    rows, _ = _run(comms, None)
+    by = {r["judgment_id"]: r["outcome_source"] for r in rows}
+    assert by == {"DD-20261027T1000Z-a": "desk_outcomes:baseline", "DD-20261027T1000Z-b": "desk_outcomes:replayed"}

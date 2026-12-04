@@ -63,7 +63,7 @@ def test_tradeify_platform_entry_is_explicit_and_enabled_at_go_live():
     # GO-LIVE (#14673): all three venue symbols enabled together (operator
     # 2026-10-03, verbatim "Allow, all 3 symbols"). The arming gate is now the
     # VM kill switch PROP_EXECUTOR_MODE_TRADEIFY_1 (default read_only).
-    assert t["executor"]["enabled_venue_symbols"] == ["ETHUSD", "SOLUSD", "XRPUSD"]
+    assert "enabled_venue_symbols" not in t["executor"]   # PROP-PARITY-FIX 2026-12-04: no symbol allowlist; tradable = measured lots
     assert t["executor"]["lots"] == {
         "ETHUSD": {"lot_units": 1, "lot_step": 0.01, "min_lots": 0.01, "price_step": 0.001},
         "SOLUSD": {"lot_units": 1, "lot_step": 0.01, "min_lots": 0.01, "price_step": 0.001},

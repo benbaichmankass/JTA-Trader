@@ -514,6 +514,12 @@ STATUS_EXPLICIT: Dict[str, Tuple[str, str, str]] = {
         "TICK-DURATION-115S profile + staged plan + observed stage 1; goes historical once the "
         "tick detector (< 30 s) clears on /api/diag/tick_cost",
     ),
+    "docs/audits/2026-12-04-symbol-gate-purge.md": (
+        "live",
+        "read:SYMBOL-GATE-PURGE-lane-authored-and-measured-it-2026-12-04",
+        "inventory of account/executor symbol gates (operator 2026-12-04); goes historical once "
+        "PROP-PARITY-FIX empties the guard's PENDING ratchet",
+    ),
     "docs/research/pairs-stocktake-2026-10-07.md": (
         "live",
         "read:PAIRS-STOCKTAKE-lane-authored-and-measured-it-2026-10-07",

@@ -1,0 +1,7 @@
+{
+  "tier": 3,
+  "landing": "hold",
+  "hold_reason": "tier3_operator_decided",
+  "hold_text": "PROP-PARITY-FIX, operator 2026-12-04 verbatim: ~05:30Z \"why aren't the trades on bybit 2 being placed on velotrade? We said prop accounts run the same strategies as the regular crypto accounts now\"; ~05:40Z \"We removed the prop gate, to be replaced with possible higher confidence thresholds for trades if backtesting supports it\". Removes the prop-population narrowing in symbol_sets.leg_symbols (a prop account trades the leg's symbols its venue can trade, like bybit_2), stamps leg_account_scope drops into meta.dispatch_exclusions_by_account, and rewrites the doctrine (CLAUDE.md, OPERATING-PLAN § 2, ARCHITECTURE-CANONICAL). No sizing/risk change. The manager merges. Revert: git revert.",
+  "why": "ml_entry BTC/XRP/ADA packages never reached velotrade_1/tradeify_1/breakout_2 because a retired prop survival gate still narrowed prop symbols."
+}

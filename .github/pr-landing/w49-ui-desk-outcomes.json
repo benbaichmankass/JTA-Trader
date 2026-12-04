@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "UI backend item 4 (Manager 2026-12-04a; contract from UI-BACKLOG-CLAUDE). GET /api/bot/desk/decisions rows gain what became of each decision: implemented (true / false / null = unknown), order_status (none / refused / placed / working / filled / cancelled / null), refusal_reason, order_package_id, fill {price, qty, filled_at} (the linked trade's entry), accounts, plus top-level outcomes_read_state; ?outcomes=false drops it. src/runtime/desk_decision_outcomes.py joins the feed rows by decision_id to the accepted-proposals queue and the journal's order packages and trades (read-only SELECT, journal never created; a journal that cannot be read gives null, never false or no-fill). Held because the pr-landing guard treats every src/** path as Tier-2 by name (only src/console_connector/** is Tier 1); the content is read-only: no order path, no gate, no write, desk_intake.py untouched. The route became async + to_thread (file/sqlite reads off the event loop).",
+  "why": "tests/test_desk_decision_outcomes.py (5) + test_desk_decisions_feed (route end to end): 13 pass. Self-contained: it carries its own small queue/journal readers, so it does not depend on the pending-orders PR."
+}

@@ -79,3 +79,64 @@ def test_a_named_symbol_outside_every_pull_list_is_part_of_the_scan():
     p = m.build_scan_packet(cutoff=cut, tf="1h", universe=m.requested_outside_pull_lists([], ["XLV"]), candles={"XLV": bars},
                             horizons=(4,), lookback=200, system_book=[], desk_book=[], built_at=cut)
     assert p["universe"] and m.validate(p) == []                       # not "universe is empty"
+
+
+# ── tradable_by comes from venue capability over rostered accounts, not from the accounts' pull lists ───────────────
+# (operator 2026-12-04: nt8_live, real money, roster claude_desk_macro, no `symbols:`, was missing, so every micro
+# future read ['paper']; "unrequested gate")
+
+ACCTS = {
+    "ib_paper": {"exchange": "interactive_brokers", "account_class": "paper", "symbols": ["MES", "MGC"], "strategies": ["leg_f"]},
+    "nt8_sim": {"exchange": "ninjatrader", "account_class": "paper", "strategies": ["claude_desk_macro"]},
+    "nt8_live": {"exchange": "ninjatrader", "account_class": "real_money", "strategies": ["claude_desk_macro"]},
+    "bybit_1": {"exchange": "bybit", "account_class": "paper", "symbols": ["BTCUSDT"], "strategies": ["leg_c"]},
+    "bybit_2": {"exchange": "bybit", "account_class": "real_money", "symbols": ["BTCUSDT"], "strategies": ["leg_c"]},
+    "alpaca_live": {"exchange": "alpaca", "account_class": "real_money", "strategies": []},   # opted out
+    "breakout_2": {"exchange": "breakout", "account_class": "prop", "strategies": ["leg_c"]},
+}
+STRATS = {"leg_f": {"symbols": ["MES", "MGC"]}, "leg_c": {"symbols": ["BTCUSDT"]}}
+
+
+def test_futures_are_real_money_via_nt8_live_with_no_symbols_list():
+    assert m.tradable_classes("MGC", ACCTS) == ["paper", "real_money"]
+    assert m.tradable_classes("MES", ACCTS) == ["paper", "real_money"]
+    uni = {u["symbol"]: u for u in m.pulled_universe(ACCTS, STRATS)}
+    assert uni["MGC"]["classes"] == ["paper", "real_money"]
+
+
+def test_crypto_is_real_money_via_bybit_2_and_prop_via_breakout():
+    assert m.tradable_classes("BTCUSDT", ACCTS) == ["paper", "real_money", "prop"]
+
+
+def test_an_empty_roster_contributes_nothing_and_an_unconfigured_account_too():
+    assert m.tradable_classes("SPY", ACCTS) == ["paper"]   # alpaca_live rosters nothing (no real_money); ib_paper trades it
+    only = {"x": {"exchange": "bybit", "account_class": "real_money", "strategies": []}}
+    assert m.tradable_classes("BTCUSDT", only) == []
+    off = {"x": {"exchange": "bybit", "account_class": "real_money", "strategies": ["a"], "configured": False}}
+    assert m.tradable_classes("BTCUSDT", off) == []
+    assert m.tradable_classes("MES", {"x": {"exchange": "ninjatrader", "account_class": "real_money"}}) == ["real_money"]  # no roster key = every strategy
+
+
+def test_a_symbols_list_alone_no_longer_makes_an_account_a_trader_of_it():
+    # ib_paper pulls an equity-looking list but its VENUE cannot trade crypto: the pull list decides nothing
+    acc = {"a": {"exchange": "alpaca", "account_class": "real_money", "symbols": ["BTCUSDT"], "strategies": ["l"]}}
+    assert m.tradable_classes("BTCUSDT", acc) == []
+
+
+def test_effective_roster_overlays_the_live_config_and_falls_back_named():
+    in_tree = {"nt8_live": {"exchange": "ninjatrader", "account_class": "real_money", "strategies": []}}
+    assert m.tradable_classes("MES", in_tree) == []
+    live = {"accounts": {"nt8_live": {"strategies": ["claude_desk_macro"]}}}
+    eff, src = m.effective_accounts(in_tree, fetch=lambda path: live)
+    assert src == "live_config" and m.tradable_classes("MES", eff) == ["real_money"]
+    assert in_tree["nt8_live"]["strategies"] == []          # the input is not mutated
+    eff, src = m.effective_accounts(in_tree, fetch=lambda path: (_ for _ in ()).throw(OSError("down")))
+    assert src == "in_tree_fallback" and eff is in_tree
+    eff, src = m.effective_accounts(in_tree, fetch=lambda path: {"accounts": {}})
+    assert src == "in_tree_fallback"
+
+
+def test_a_named_symbol_outside_the_pull_lists_gets_capability_classes_too():
+    rows = m.requested_outside_pull_lists([], ["MGC"], ACCTS)
+    assert rows[0]["classes"] == ["paper", "real_money"]
+    assert m.requested_outside_pull_lists([], ["MGC"])[0]["classes"] == []   # no roster given: none, as before

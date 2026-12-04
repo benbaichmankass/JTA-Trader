@@ -609,24 +609,29 @@ designs is the remaining build (row `RESEARCH-TEMPLATES-STRUCTURED`).
 - `new-strategy`, `exit-refinement`, `live-trade-review` class design and `backtesting`;
 - weekly-audit C14.
 
-### Prop legs clear a SUPERSET of the ladder (operator, 2026-10-15, binding)
+### Prop accounts trade what bybit_2 trades — the prop gate is RETIRED (operator, 2026-12-04, binding)
 
-A leg that reaches a **prop** roster (`account_class: prop`: breakout_2 · tradeify_1 · velotrade_1)
-must clear **everything a real-money leg must clear, PLUS prop DD survival**: Stage 0 net of the full
-cost stack · a PASSED mechanical Stage-1 soak (on `bybit_1` / `alpaca_paper`, or from the leg's live prop
-trades — amendment below) · the Gate-2 criteria · **and** the prop EV/survival gate against the firm's DD limits
-(`comms/prop_survival/<leg>.json`). Verbatim principle: *"if anything, the prop accounts should have a
-higher bar to clear because of the DD limits."* The prop gate is a **superset**, never a lower bar (this
-formalises the 2026-08-27 correction). Mechanical half: `prop-roster-gate-guard`
-(`scripts/ci/check_prop_roster_gate.py`) refuses a PR that adds a leg to a prop roster without a Stage-1
-soak (roster presence or a `SOAK-stage1-*` contract) and a survival record; `roster-promotion-evidence-guard`
-keeps demanding the Stage-0 record. **Grandfathered by name, with an exemption lapse date:**
-`trend_donchian_eth_prop` (2026-11-07) and `trend_donchian_sol_prop` (2026-12-11) — both went live on
-prop before this rule, soak on `bybit_1` and from their live prop trades (contracts in
-`docs/claude/work/SOAKS.json`) while they **stay live on the prop books**; if either FAILS the soak
-mechanically, the fault is fixed and the leg re-soaked, and a data-backed Tier-3 pull from the prop rosters
-is proposed only if it cannot be. (The lapse dates were the end dates of the retired accrual contracts; the
-mechanical soak has none.) Row: `PROP-GATE-PARITY`.
+Operator, chat 2026-12-04, verbatim: ~05:30Z *"why aren't the trades on bybit 2 being placed on velotrade? We said prop accounts run the same strategies as the regular crypto accounts now"*; ~05:40Z *"We removed the prop gate, to be replaced with possible higher confidence thresholds for trades if backtesting supports it"*.
+
+- A **prop** account (`account_class: prop`: breakout_2 · tradeify_1 · velotrade_1) runs the **same strategies as the
+  regular crypto real-money account (`bybit_2`)**, each on the symbols that leg declares, limited only by what the prop
+  venue can trade (`src/config/symbol_sets.py::leg_symbols`, exactly as for any account; § "An account configures
+  strategies, never symbols"). The scan desk `claude_desk` stays off prop unless the operator says otherwise.
+- **No prop EV/survival record is required.** The `comms/prop_survival/<leg>.json` records stay as **history**; nothing
+  reads them as a gate or a symbol filter (row `PROP-PARITY-FIX`, which retired the population narrowing in
+  `leg_symbols`). The diff-scoped `prop-roster-gate-guard` is retired by this decision; until its script is removed it
+  can only refuse a roster ADD in a PR, and live prop rosters are set via the VM overlay (manager skill § "Config changes
+  go direct on the VM — never a PR").
+- **Future, not built:** higher confidence thresholds for prop trades, **only if backtesting supports them** — a research
+  question for the queue, never a gate added without that evidence.
+- Venue-side limits are facts, not gates: a symbol the prop platform has no instrument/lot entry for
+  (`config/prop_platforms.yaml`) is not tradable there and is dropped with a visible reason
+  (`meta.dispatch_exclusions_by_account`).
+
+> **Superseded 2026-12-04** — the 2026-10-15 rule *"Prop legs clear a SUPERSET of the ladder"* (everything a real-money leg
+> clears PLUS the prop EV/survival gate against the firm's DD limits, `comms/prop_survival/<leg>.json`; verbatim principle
+> *"if anything, the prop accounts should have a higher bar to clear because of the DD limits"*), its grandfathered legs and
+> row `PROP-GATE-PARITY`. History only.
 
 **Amendment (operator, 2026-10-15): live prop trading counts as Stage-1 soak evidence.** *"If they've passed
 a soak test trading live on the prop accounts, that should count as a pass and they can go live on bybit 2 as
