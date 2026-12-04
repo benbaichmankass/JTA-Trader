@@ -53,10 +53,27 @@ _FETCH_EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="candles-
 # dashboard's interval selector.
 _ALLOWED_INTERVALS = {"1m", "5m", "15m", "30m", "1h", "2h", "4h", "1d"}
 
-# Short in-process cache so a 10 s dashboard poll loop doesn't issue a fresh
-# exchange call every tick. Keyed by (symbol, interval, limit).
-_CACHE: Dict[tuple, tuple[float, List[dict]]] = {}
-_CACHE_TTL_S = 10.0
+# In-process cache so pollers don't issue a fresh exchange call every tick.
+#
+# DESK-PACKET-DEFECTS-1204 (2026-12-04): desk trigger/scan packets were built with every candle read FAILED (no last_close, ATR,
+# swing, base rates; near-signal probe 39/53) because Bybit answered `retCode 10006 "Too many visits"` to the VM's IP during a wake
+# burst (journal 12:00:45-12:01:17Z; 387 candle calls in 6 min, 73% from 127.0.0.1) and the route turned each rate-limited read into
+# an empty 200. Three route weaknesses made the burst worse and the failure silent: (1) the key included `limit`, so the same series was
+# fetched up to five times (1000/200/120/60/30); (2) a 10 s TTL on every interval, although a 1h/4h/1d bar cannot change that fast;
+# (3) a failed read returned [] even with a good series cached seconds earlier. So now: ONE cached series per (symbol, interval) that
+# serves any smaller `limit`; a TTL that scales with the bar (floor 10 s, cap 120 s); a failed fetch is never cached as a result and
+# serves the last good series, marked `stale`, for up to _STALE_MAX_S; a just-failed key is not re-hit for _NEG_TTL_S.
+_CACHE: Dict[tuple, tuple[float, List[dict], int]] = {}   # (symbol, interval) -> (fetched_at, candles, fetched_limit)
+_CACHE_TTL_S = 10.0                                         # the floor (1m bars; the dashboard poll loop)
+_INTERVAL_S = {"1m": 60, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400}
+_STALE_MAX_S = 900.0
+_NEG_TTL_S = 3.0
+_NEG: Dict[tuple, float] = {}
+
+
+def _ttl_s(interval: str) -> float:
+    """Cache lifetime for *interval*: a tenth of the bar, floored at 10 s and capped at 120 s (5m -> 30 s, 1h and up -> 120 s)."""
+    return max(_CACHE_TTL_S, min(120.0, _INTERVAL_S.get(interval, 60) / 10.0))
 
 # Reuse one exchange connector per symbol instead of building a fresh ccxt
 # client (which loads markets) on every uncached request. With multiple polling
@@ -207,24 +224,39 @@ async def get_candles(
                 "candles": [], "count": 0,
                 "error": f"unsupported interval (allowed: {sorted(_ALLOWED_INTERVALS)})"}
 
-    key = (symbol, interval, limit)
+    ckey = (symbol, interval)
     now = time.time()
-    cached = _CACHE.get(key)
-    if cached is not None and (now - cached[0]) < _CACHE_TTL_S:
-        candles = cached[1]
+    ent = _CACHE.get(ckey)
+    stale_age: Optional[int] = None
+    if ent is not None and (now - ent[0]) < _ttl_s(interval) and (ent[2] >= limit or len(ent[1]) < ent[2]):
+        candles = ent[1]            # fresh, and wide enough (or the venue has no more history than it already returned)
+    elif (now - _NEG.get(ckey, 0.0)) < _NEG_TTL_S:
+        # just failed: do not hammer the exchange; serve the held series (stale) if there is one in range, else empty
+        if ent is not None and (now - ent[0]) < _STALE_MAX_S:
+            candles, stale_age = ent[1], int(now - ent[0])
+        else:
+            candles = []
     else:
+        width = min(MAX_LIMIT, max(limit, ent[2] if ent is not None else DEFAULT_LIMIT))
         try:
             # Run the blocking fetch on the dedicated single-worker thread so
             # the IBKR (MES) path's synchronous ib_insync calls don't try to
             # drive uvicorn's already-running event loop. See _FETCH_EXECUTOR.
             loop = asyncio.get_running_loop()
             candles = await loop.run_in_executor(
-                _FETCH_EXECUTOR, _fetch_candles, symbol, interval, limit
+                _FETCH_EXECUTOR, _fetch_candles, symbol, interval, width
             )
         except Exception as exc:  # allow-silent: best-effort market-data read; logs + empty so the dashboard falls back to yfinance
             logger.warning("candles: fetch failed for %s/%s: %s", symbol, interval, exc)
             candles = []
-        _CACHE[key] = (now, candles)
+        if candles:
+            _CACHE[ckey] = (now, candles, width)
+            _NEG.pop(ckey, None)
+        else:
+            _NEG[ckey] = now
+            if ent is not None and (now - ent[0]) < _STALE_MAX_S:
+                candles, stale_age = ent[1], int(now - ent[0])   # a failed read never hides a good series we already hold
+    candles = candles[-limit:] if candles else []
 
     return {
         "symbol": symbol,
@@ -233,6 +265,8 @@ async def get_candles(
         "candles": candles,
         "count": len(candles),
         "error": None if candles else "no_data",
+        "stale": stale_age is not None,
+        "stale_age_s": stale_age,
     }
 
 
