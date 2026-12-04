@@ -107,6 +107,8 @@
             "tradable_by": {"type": "array", "items": {"type": "string", "enum_ref": "account_class"}},
             "timeframe": {"type": ["string", "null"]},
             "last_close": {"type": ["number", "null"]},
+            "last_close_at": {"type": ["string", "null"], "description": "UTC time the bar behind last_close closed (DESK-PACKET-DEFECTS-1204 b); null when there is no closed bar"},
+            "last_close_age_s": {"type": ["number", "null"], "minimum": 0, "description": "seconds between that bar's close and info_cutoff_at; a large value with market.open false is a STALE prior-session price"},
             "atr": {"type": ["number", "null"], "minimum": 0},
             "htf_trend": {"type": ["string", "null"]},
             "regime_cell": {"type": ["string", "null"]},

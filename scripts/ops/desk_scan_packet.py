@@ -475,6 +475,7 @@ def universe_row(sym: str, venue: str, classes: List[str], tf: str, bars: Option
                  calendar: Optional[List[str]] = None) -> dict:
     tag = f"universe.{sym}"
     last = atr = None
+    last_close_at = last_close_age_s = None
     trend = None
     swing = {"read_state": "could_not_look", "high": None, "low": None, "dist_high_atr": None, "dist_low_atr": None}
     if not bars:
@@ -483,6 +484,10 @@ def universe_row(sym: str, venue: str, classes: List[str], tf: str, bars: Option
         _missing_block(missing, f"{tag}.swing", "no candles")
     else:
         last = bars[-1]["close"]
+        # DESK-PACKET-DEFECTS-1204 (b): an off-hours ETF's last_close is the PRIOR SESSION's close and used to carry no as-of, so a
+        # desk could read a stale price as live. When that bar closed, and how old it was at the cutoff, now ride on the row.
+        closed_at = datetime.fromtimestamp(bars[-1]["time"] + TF_SECONDS[tf], tz=timezone.utc)
+        last_close_at, last_close_age_s = _iso(closed_at), max(0, int((cutoff - closed_at).total_seconds()))
         atr = atr_series(bars)[-1]
         if atr is None:
             _missing_block(missing, f"{tag}.atr", f"fewer than {ATR_PERIOD + 1} closed bars")
@@ -514,7 +519,8 @@ def universe_row(sym: str, venue: str, classes: List[str], tf: str, bars: Option
     else:
         cal = {"read_state": "read", "events_next_bar": calendar}
     return {"symbol": sym, "venue": venue, "venue_class": venue_class(sym, venue), "tier": "full",
-            "tradable_by": classes, "timeframe": tf, "last_close": last, "atr": _r6(atr), "htf_trend": trend,
+            "tradable_by": classes, "timeframe": tf, "last_close": last, "last_close_at": last_close_at,
+            "last_close_age_s": last_close_age_s, "atr": _r6(atr), "htf_trend": trend,
             "regime_cell": None, "funding": fund, "swing": swing, "session": session_of(cutoff),
             "calendar": cal, "spread": spread, "volume_24h": volume_24h, "market": market_state(sym, cutoff)}
 
@@ -674,6 +680,7 @@ def mask_packet(p: dict) -> Tuple[dict, dict]:
                 if u["swing"][k] is not None:
                     u["swing"][k] = _r6(u["swing"][k] * f)
         u.pop("market", None)  # the asset class and open/closed state date and identify the masked asset
+        u["last_close_at"] = u["last_close_age_s"] = None  # a real date, and an age that betrays a closed market: withheld like `market`
         if u["volume_24h"] is not None:
             u["volume_24h"] = None
             miss.append(f"universe.{a}.volume_24h: masked")
@@ -924,6 +931,14 @@ def _self_test() -> int:
     eth = next(u for u in p["universe"] if u["symbol"] == "ETHUSDT")
     expect("last_close is the last bar CLOSED before the cutoff (bar 499), not one after",
            eth["last_close"] == bars[499]["close"])
+    expect("last_close names when its bar closed and its age at the cutoff (DESK-PACKET-DEFECTS-1204 b)",
+           eth["last_close_at"] == _iso(cutoff) and eth["last_close_age_s"] == 0)
+    stale = universe_row("SPY", "alpaca", ["paper"], "1h", bars[:400], cutoff, [])
+    expect("an off-hours ETF's stale prior-session close carries its as-of: bar 399 closed 100 h before the cutoff",
+           stale["last_close"] == bars[399]["close"] and stale["last_close_age_s"] == 100 * 3600
+           and stale["last_close_at"] == _iso(datetime.fromtimestamp(t0 + 400 * sec, tz=timezone.utc)))
+    nodata = universe_row("NODATA", "bybit", ["paper"], "1h", None, cutoff, [])
+    expect("no closed bar: the as-of is null, never zero", nodata["last_close_at"] is None and nodata["last_close_age_s"] is None)
     expect("a non-perp's funding is not_applicable", next(u for u in p["universe"] if u["symbol"] == "SPY")["funding"]["read_state"] == "not_applicable")
     expect("a failed candle read is null AND named, never zero",
            next(u for u in p["universe"] if u["symbol"] == "NODATA")["last_close"] is None
