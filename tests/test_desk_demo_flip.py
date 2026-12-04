@@ -137,7 +137,8 @@ def _intake(tmp_path, row, p, accounts):
     di.run_pass("t" * 40, git=_Git([row], p), now_fn=lambda: NOW, logs=tmp_path, mandates_fn=lambda: MANDATES,
                 leg_fn=lambda: True, accounts_fn=lambda: accounts, symbols_fn=lambda: ["ETHUSDT"],
                 apply_fn=lambda *a: {"exit": 0}, flag_fn=lambda line: None)
-    return [json.loads(x) for x in (tmp_path / "intake.jsonl").read_text().splitlines()]
+    return [r for r in (json.loads(x) for x in (tmp_path / "intake.jsonl").read_text().splitlines())
+            if r.get("book") != "real_money"]   # the scan real-money disposition: tests/test_desk_scan_real_money.py
 
 
 def test_a_bybit_1_proposal_becomes_one_order_package_with_both_brackets(tmp_path):
