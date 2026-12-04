@@ -404,3 +404,86 @@ def test_a_venue_deferred_directed_action_is_kept_pinged_once_and_retried(tmp_pa
     assert calls == [r["id"]] and pings == []                          # retried, no second deferral ping
     st, calls, pings, receipts = _pass(tmp_path, _files(r), now=NOW + timedelta(hours=6))
     assert calls == [r["id"]] and receipts[0]["verdict"] == "applied" and st["pending"] == []
+
+
+# ── PROP-BRACKET-MOVE-VELOTRADE: "applied" only after the venue read-back ───────────────────────────────
+
+def test_a_request_only_recorded_at_the_ticket_is_not_reported_applied():
+    """Operator 2026-12-04 ("very important, real money issue"): DA-20261204T120722Z-tighten_sl-152eb9 read `applied` / executed=true while the
+    velotrade_1 trail skipped the leg and the venue stop never moved. A prop-VM / phone executor only RECORDS the request (executor.venue_confirmed
+    False); that is recorded_pending_venue, not applied."""
+    rec = {"dry_run": False}
+    queued = {"accounts": [{"executed": True, "executor": {"result": "applied", "venue_confirmed": False}}]}
+    assert cli.verdict_of(rec, queued) == "recorded_pending_venue"
+    venue = {"accounts": [{"executed": True, "executor": {"result": "applied", "venue_after": 0.21}}]}
+    assert cli.verdict_of(rec, venue) == "applied"                       # a venue read-back (bybit / alpaca): unchanged
+    explicit = {"accounts": [{"executed": True, "executor": {"result": "applied", "venue_confirmed": True}}]}
+    assert cli.verdict_of(rec, explicit) == "applied"
+    mixed = {"accounts": [{"executed": True, "executor": {"result": "applied", "venue_after": 1.0}},
+                          {"executed": True, "executor": {"result": "applied", "venue_confirmed": False}}]}
+    assert cli.verdict_of(rec, mixed) == "recorded_pending_venue"        # one unconfirmed leg: the record does not claim the venue moved
+    assert cli.verdict_of(rec, {"accounts": [{"executed": False}]}) == "not_applied"
+
+
+def test_the_summary_line_and_exit_say_recorded_not_applied():
+    line = da.summary_line({"action": "tighten_sl", "level": 49000.0, "directed_by": "desk"},
+                           [{"account_id": "velotrade_1", "executed": True,
+                             "executor": {"result": "applied", "venue_confirmed": False}}])
+    assert "recorded, pending venue" in line and "applied" not in line
+    ok = da.summary_line({"action": "tighten_sl", "level": 0.21, "directed_by": "desk"},
+                         [{"account_id": "bybit_2", "executed": True, "executor": {"result": "applied", "venue_after": 0.21}}])
+    assert "applied" in ok and "pending" not in ok
+
+
+def test_the_receipt_keeps_the_executor_venue_flag(monkeypatch):
+    """The flag the verdict reads must survive `_apply_record`'s trimmed executor copy (it was dropped, so a recorded-only apply read `applied`)."""
+    import dataclasses
+
+    from scripts.ops import live_review_apply as lra
+
+    @dataclasses.dataclass
+    class _Intent:
+        directed_by: object = None
+        operator_quote: object = None
+        target_account_id: object = None
+        target_trade_id: object = None
+
+    monkeypatch.setattr(lra, "_open_db", lambda: object())
+    monkeypatch.setattr(lra, "_get_package", lambda db, pid: {"symbol": "BTCUSDT", "sl": 47700.0, "direction": "long", "strategy_name": "x"})
+    monkeypatch.setattr(lra, "package_live_state", lambda pkg: lra.PKG_LIVE)
+    monkeypatch.setattr(lra, "_strategies", lambda: {})
+    monkeypatch.setattr(lra, "_accounts", lambda: {})
+    monkeypatch.setattr(lra, "market_state", lambda pkg, strategies: {})
+    monkeypatch.setattr(lra, "build_intent", lambda *a, **k: _Intent())
+    monkeypatch.setattr(lra, "run", lambda *a, **k: {"exit": 0, "accounts": [
+        {"account_id": "velotrade_1", "verdict": "approve", "executed": True, "level": 49000.0,
+         "executor": {"result": "applied", "venue_confirmed": False, "venue_confirmed_by": "the executor's `amend` report", "extra": "x"}}]})
+    rec = {"id": "DA-t", "order_package_id": "pkg-1", "directed_by": "desk", "operator_quote": "q", "action": "tighten_sl", "level": 49000.0,
+           "dry_run": False}
+    res = cli._apply_record(rec)
+    ex = res["accounts"][0]["executor"]
+    assert ex["venue_confirmed"] is False and ex["venue_confirmed_by"] and "extra" not in ex
+    assert cli.verdict_of(rec, res) == "recorded_pending_venue"
+
+
+def test_the_reviewer_path_ping_says_venue_pending_for_a_ticket_only_record(monkeypatch):
+    """live_review_apply's SL-moved ping must not read as a venue move when the executor only recorded the request at the ticket."""
+    import dataclasses
+
+    from scripts.ops import live_review_apply as lra
+    from src.runtime import execution_diagnostics as xd
+
+    @dataclasses.dataclass
+    class _I:
+        directed_by: object = None
+        action: str = "tighten_sl"
+        mandate: str = "MD-X"
+        review_id: str = "LR-1"
+
+    seen = []
+    monkeypatch.setattr(xd, "enqueue_trade_update", lambda **k: seen.append(k))
+    pkg = {"symbol": "BTCUSDT", "strategy_name": "x"}
+    lra._ping(pkg, "velotrade_1", 49000.0, _I(), pending=True)
+    lra._ping(pkg, "bybit_2", 0.21, _I(), pending=False)
+    assert "recorded, venue pending" in seen[0]["changes"][0] and "SL → 49000" in seen[0]["changes"][0]
+    assert "pending" not in seen[1]["changes"][0] and "SL → 0.21" in seen[1]["changes"][0]

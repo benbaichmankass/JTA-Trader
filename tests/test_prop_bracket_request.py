@@ -123,11 +123,11 @@ class _Api:
         return {"ok": True}
 
 
-def _run(adapter, api, tmp_path, candles=None):
+def _run(adapter, api, tmp_path, candles=None, leg=None):
     cfg = ExecutorConfig(account_id="velotrade_1", enabled_venue_symbols=["SOLUSD"],
                          symbols={"SOLUSDT": {"venue": "SOLUSD", "price_step": 0.001}})
     # a leg that declares NO TP rule and NO structure exit: only the pin can move the TP
-    leg = {"timeframe": "4h", "atr_stop_mult": 1.5, "trail_mult": 5.0, "decision_bar": "closed"}
+    leg = leg if leg is not None else {"timeframe": "4h", "atr_stop_mult": 1.5, "trail_mult": 5.0, "decision_bar": "closed"}
     return pt.run_trail_step(adapter=adapter, page=None, api=api, cfg=cfg, mode="live", state_dir=tmp_path,
                              candles_fn=lambda s, tf: candles, now=SIG + timedelta(hours=8), legs={"leg": leg})
 
@@ -152,6 +152,18 @@ def test_a_pinned_tp_still_applies_when_the_candle_feed_is_corrupt(tmp_path):
     res = _run(a, _Api(78.964), tmp_path, candles=pd.DataFrame(rows))
     assert a.calls == [(None, pytest.approx(78.964), True)]          # the pin applied; the stop was not touched
     assert any("trail skipped" in x for x in res.alerts)             # the feed alert still fires
+
+
+def test_a_pinned_tp_applies_on_a_leg_with_no_trail_at_all(tmp_path):
+    """PROP-BRACKET-MOVE-VELOTRADE (operator 2026-12-04): velotrade_1's BTC leg declares no trail_mult / atr_stop_mult, so plan_trail returns
+    `skip` (the same early skip that drops an sl_floor). A TP pin must still reach the venue: the skip falls through to _tp_step, which
+    reads only the pin and the venue quote. Pins the TP half of the bracket on a non-trailing leg (the SL half is #31590)."""
+    a, api = _Adapter(), _Api(78.964)
+    res = _run(a, api, tmp_path, leg={"timeframe": "4h", "decision_bar": "closed"})     # no trail_mult, no atr_stop_mult, no TP rule
+    assert a.calls == [(None, pytest.approx(78.964), True)]          # the TP amended; the stop untouched
+    assert a.pos.take_profit == pytest.approx(78.964)
+    assert [b["source"] for b in api.posted] == ["prop_trail_tp"] and api.posted[0]["tp"] == pytest.approx(78.964)
+    assert not res.alerts
 
 
 def test_no_pin_and_no_rule_leaves_the_tp_alone(tmp_path):

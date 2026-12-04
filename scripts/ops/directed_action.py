@@ -149,7 +149,8 @@ def _apply_record(record: Dict[str, Any]) -> Dict[str, Any]:
             "reason", "read", "executed")
     accts = [dict({k: a.get(k) for k in keep},
                   executor={k: (a.get("executor") or {}).get(k) for k in ("result", "detail", "venue_after",
-                                                                         "venue_tp_after")}
+                                                                         "venue_tp_after", "venue_confirmed",
+                                                                         "venue_confirmed_by")}
                   if a.get("executor") else None)
              for a in res.get("accounts", [])]
     return {"exit": int(res.get("exit", 0)), "detail": res.get("detail") or res.get("mandate_precondition"),
@@ -165,8 +166,8 @@ def _ping(record: Dict[str, Any], res: Dict[str, Any], verdict: str) -> None:
 
         accts = [a.get("account_id") for a in res.get("accounts") or []]
         enqueue_trade_update(symbol=res.get("symbol") or "?", account=",".join(map(str, accts)) or "-",
-                             strategy=res.get("strategy"), priority="normal" if verdict == "applied" else "high",
-                             changes=[f"{'✅' if verdict == 'applied' else '⚠️'} {verdict}: "
+                             strategy=res.get("strategy"), priority="normal" if verdict in _OK_VERDICTS else "high",
+                             changes=[f"{_VERDICT_MARK.get(verdict, '⚠️')} {verdict}: "
                                       f"{da.summary_line(record, res.get('accounts') or [])}",
                                       f"{res.get('detail') or ''}".strip() or f"record {record.get('id')}",
                                       f"operator: \"{str(record.get('operator_quote') or '')[:200]}\"",
@@ -176,12 +177,22 @@ def _ping(record: Dict[str, Any], res: Dict[str, Any], verdict: str) -> None:
         print(f">>> directed-action: ping failed: {exc}")
 
 
+#: ``recorded_pending_venue`` (PROP-BRACKET-MOVE-VELOTRADE, operator 2026-12-04 "very important, real money issue"): the executor
+#: only RECORDED the request on the ticket (prop VM / phone: ``meta.sl_floor`` / ``tp_target`` / a phone amend) and the account's own
+#: executor carries it out on a later tick, so the venue has NOT confirmed it. It used to read ``applied`` (an approved floor
+#: DA-20261204T120722Z-tighten_sl-152eb9 "applied" for ~15 min while the leg's trail skipped it and the venue stop never moved).
+_OK_VERDICTS = ("applied", "recorded_pending_venue")
+_VERDICT_MARK = {"applied": "✅", "recorded_pending_venue": "📝"}
+
+
 def verdict_of(record: Dict[str, Any], res: Dict[str, Any]) -> str:
     if record.get("dry_run"):
         return "dry_run"
     accts = res.get("accounts") or []
     done = [a for a in accts if a.get("executed")]
     if done and len(done) == len(accts):
+        if any((a.get("executor") or {}).get("venue_confirmed") is False for a in done):
+            return "recorded_pending_venue"   # recorded at the ticket; the venue read-back has not happened
         return "applied"
     if done:
         return "partially_applied"
@@ -431,7 +442,7 @@ def print_receipt(r: Dict[str, Any], pushed_at: Optional[datetime] = None) -> in
               f" (seen -> done {r.get('seen_to_done_s')}s)")
     print(f">>> verdict: {r.get('verdict')}  {r.get('detail') or ''}")
     v = r.get("verdict")
-    return {"applied": EXIT_OK, "dry_run": EXIT_OK, "partially_applied": EXIT_FAILED,
+    return {"applied": EXIT_OK, "recorded_pending_venue": EXIT_OK, "dry_run": EXIT_OK, "partially_applied": EXIT_FAILED,
             "expired": EXIT_UNREADABLE}.get(v, EXIT_REFUSED if v in ("refused", "not_applied") else EXIT_FAILED)
 
 

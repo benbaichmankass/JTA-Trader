@@ -202,6 +202,8 @@ def summary_line(record: Dict[str, Any], accounts: List[Dict[str, Any]]) -> str:
     for a in accounts:
         ex = a.get("executor") or {}
         res = ex.get("result") or a.get("verdict")
+        if res == "applied" and ex.get("venue_confirmed") is False:
+            res = "recorded, pending venue"   # a request recorded at the ticket is not a venue read-back
         back = ex.get("venue_after")
         parts.append(f"{a.get('account_id')}: {res}" + (f" (venue {back})" if back is not None else "")
                      + ("" if a.get("executed") else f" [{a.get('reason')}]"))

@@ -623,7 +623,8 @@ def _exec_phone(leg: Dict[str, Any], level: float, intent: lri.LiveReviewIntent)
             **_venue_pending("the phone's record_amend_result for this amend id")}
 
 
-def _ping(pkg: Dict[str, Any], account_id: str, level: Optional[float], intent: lri.LiveReviewIntent) -> None:
+def _ping(pkg: Dict[str, Any], account_id: str, level: Optional[float], intent: lri.LiveReviewIntent,
+          pending: bool = False) -> None:
     """The SL-moved ping the monitor sends on a trail move. Kind
     ``trade-update``: ``execution_diagnostics`` routes it to the TRADES channel
     through ``src.runtime.telegram_channels``. A DIRECTED action pings ONCE per record instead
@@ -636,6 +637,8 @@ def _ping(pkg: Dict[str, Any], account_id: str, level: Optional[float], intent: 
         what = (f"SL → {level:g}" if intent.action in ("tighten_sl", "widen_sl") and level is not None
                 else f"TP → {level:g}" if intent.action == "move_tp" and level is not None
                 else f"{intent.action}")
+        if pending:   # PROP-BRACKET-MOVE-VELOTRADE: a request recorded at the ticket (prop VM / phone) is not a venue move yet
+            what = f"{what} — recorded, venue pending"
         enqueue_trade_update(symbol=pkg.get("symbol") or "?", account=account_id,
                              strategy=pkg.get("strategy_name"),
                              changes=[f"{what} ({lri.PROVENANCE})",
@@ -1481,7 +1484,10 @@ def run(intent: lri.LiveReviewIntent, *, apply: bool = False, db=None,
                     if auto is not None:
                         auto_applied.append((aid, v.level))
                     else:
-                        _ping(pkg, aid, v.level, intent)
+                        if _venue_verified(res):
+                            _ping(pkg, aid, v.level, intent)
+                        else:   # recorded at the ticket only (prop VM / phone): say the venue has not confirmed it
+                            _ping(pkg, aid, v.level, intent, pending=True)
                 elif result == X_APPLY_FAILED:
                     alert_once(aid, money, "apply_failed", f"apply_failed: {rec['executor'].get('detail')}")
                     out["exit"] = max(out["exit"], EXIT_FAILED)
