@@ -1,0 +1,76 @@
+=== trainer-diag-relay result ===
+request: setupcand-costnet-inspect-20261204
+state: ran
+remote_exit: 0
+run: https://github.com/benbaichmankass/JTA-Trader/actions/runs/47378538293
+=================================
+HEAD: 47ae681baa branch main
+/dev/sda1        97G   75G   23G  78% /
+== root datasets-out
+datasets-out/setup_candidates/BTCUSDT/all/v001 | label_version triple-barrier-v1 | cost_basis None | built None | rows 2061 | file ('data.jsonl', 1612040)
+   build_params: null
+datasets-out/setup_candidates/BTCUSDT/all/v002 | label_version triple-barrier-v1 | cost_basis None | built None | rows 2061 | file ('data.jsonl', 1592899)
+   build_params: null
+datasets-out/setup_candidates/BTCUSDT/all/v011 | label_version triple-barrier-v1 | cost_basis None | built None | rows 2061 | file ('data.jsonl', 1636772)
+   build_params: null
+datasets-out/setup_candidates/BTCUSDT/all/v012 | label_version triple-barrier-v1 | cost_basis None | built None | rows 2061 | file ('data.jsonl', 1612040)
+   build_params: null
+datasets-out/setup_candidates/all/all/v001 | label_version triple-barrier-v1 | cost_basis None | built None | rows 22814 | file ('data.jsonl', 13993199)
+   build_params: null
+datasets-out/setup_candidates/all/all/v022 | label_version triple-barrier-v2-costnet | cost_basis None | built None | rows 6117 | file ('data.jsonl', 4966250)
+   build_params: {"include_cusum": false, "include_paper": true, "live_r_basis": "initial_only", "market_raw_paths": "/home/ubuntu/ict-trading-bot/datasets-out/market_raw/BTCUSDT/1h/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/ETHUSDT/1h/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/SOLUSDT/1h/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/ADAUSDT/15m/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/AVAXUSDT/15m/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/XRPUSDT/15m/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/SPY/1d/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/QQQ/1d/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_ra
+datasets-out/setup_candidates/all/all/v023 | label_version triple-barrier-v2-costnet | cost_basis None | built None | rows 6659 | file ('data.jsonl', 5428367)
+   build_params: {"include_cusum": false, "include_paper": true, "live_r_basis": "initial_only", "market_raw_paths": "/home/ubuntu/ict-trading-bot/datasets-out/market_raw/BTCUSDT/1h/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/ETHUSDT/1h/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/SOLUSDT/1h/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/ADAUSDT/15m/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/AVAXUSDT/15m/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/XRPUSDT/15m/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/SPY/1d/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/QQQ/1d/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_ra
+datasets-out/setup_candidates/all/all/v024 | label_version triple-barrier-v2-costnet | cost_basis None | built None | rows 6659 | file ('data.jsonl', 5518421)
+   build_params: {"include_cusum": false, "include_paper": true, "live_r_basis": "initial_only", "market_raw_paths": "/home/ubuntu/ict-trading-bot/datasets-out/market_raw/BTCUSDT/1h/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/ETHUSDT/1h/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/SOLUSDT/1h/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/ADAUSDT/15m/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/AVAXUSDT/15m/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/XRPUSDT/15m/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/SPY/1d/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_raw/QQQ/1d/v002,/home/ubuntu/ict-trading-bot/datasets-out/market_ra
+== consuming manifests (setup_candidates)
+ml/configs/setup-candidates-metalabel-p2pool-v2.yaml
+ml/configs/retired/setup-candidates-metalabel-backtest-c1-v1.yaml
+ml/configs/retired/setup-candidates-metalabel-backtest-c2-v1.yaml
+ml/configs/retired/setup-candidates-metalabel-backtest-v1.yaml
+ml/configs/retired/setup-candidates-metalabel-p2pool-c1-v1.yaml
+ml/configs/retired/setup-candidates-metalabel-p2pool-v1.yaml
+ml/configs/retired/setup-candidates-metalabel-paper-v1.yaml
+ml/configs/retired/setup-candidates-metalabel-siglog-v1.yaml
+ml/configs/retired/setup-candidates-metalabel-v1.yaml
+ml/configs/retired/setup-candidates-metalabel-xsym-v1.yaml
+ml/configs/retired/setup-candidates-metalabel-xsym-yz-v1.yaml
+== builder CLI help
+usage: python -m ml.datasets build [-h] --output-dir OUTPUT_DIR --version
+                                   VERSION --source SOURCE
+                                   [--symbol-scope SYMBOL_SCOPE]
+                                   [--timeframe TIMEFRAME]
+                                   [--timezone-name TIMEZONE_NAME]
+                                   [--commit-sha COMMIT_SHA] [--notes NOTES]
+                                   [--overwrite]
+                                   family [family_arg ...]
+
+positional arguments:
+  family
+  family_arg            family-specific args as key=value (after `--`)
+
+options:
+  -h, --help            show this help message and exit
+  --output-dir OUTPUT_DIR
+  --version VERSION
+  --source SOURCE
+  --symbol-scope SYMBOL_SCOPE
+  --timeframe TIMEFRAME
+  --timezone-name TIMEZONE_NAME
+  --commit-sha COMMIT_SHA
+  --notes NOTES
+  --overwrite
+== cost_policy label basis constants
+26:   value ``config/ml_training.yaml::cost_net_labels``. Each row records the
+27:   basis in ``label_cost_basis`` (``net`` / ``gross`` synthetic, ``realized``
+909:    # the full cost stack by default; the per-row `label_cost_basis` says which
+958:        "label_cost_basis": str,
+1015:        cost_net: bool | str | None = None,
+1023:        ``cost_net`` (ML-TRAINING-PRINCIPLES-GAPS) — ``None`` (default) lets
+1024:        ``config/ml_training.yaml::cost_net_labels`` decide (shipped ON);
+1114:            "cost_net": _opt_bool(cost_net),
+1234:                    "label_cost_basis": cost_basis,
+1289:                    "label_cost_basis": cost_basis,
+1342:                    "label_cost_basis": "harness",
+1411:                    "label_cost_basis": "realized",
+
