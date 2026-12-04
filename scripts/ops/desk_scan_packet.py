@@ -463,6 +463,41 @@ def desk_book_from_records(decisions: Path, outcomes: Path, now: datetime) -> Li
     return items
 
 
+def calendar_extras(symbols: Iterable[str], cutoff: datetime, tf: str, cal: Optional[dict] = None) -> Dict[str, dict]:
+    """``extras`` rows carrying ``calendar`` for every symbol the economic calendar maps to event classes: the events dated in
+    (cutoff, cutoff + one ``tf`` bar]. DESK-INFRA 2026-12-04: no caller ever passed ``calendar``, so every universe row of every
+    live packet read could_not_look ('no point-in-time calendar read'), the area packets included. A symbol with NO class mapping
+    in the calendar (an ETF, say) gets no row, so it stays could_not_look: an empty list there would claim 'no event' for a
+    symbol the calendar cannot speak about. Never raises (a calendar that cannot be read leaves every row could_not_look).
+    Forward window only: the field is 'events in the next bar'; an event that already printed is not in it."""
+    try:
+        if cal is None:
+            from src.news.news_events import _base_of, load_calendar
+            cal = load_calendar()
+        else:
+            from src.news.news_events import _base_of
+        by_base = {str(k).upper(): {str(c).lower() for c in v} for k, v in (cal.get("symbol_event_classes") or {}).items() if v}
+        end = cutoff + timedelta(seconds=TF_SECONDS.get(tf, 3600))
+        evs = []
+        for e in cal.get("events") or []:
+            try:
+                t = datetime.fromisoformat(str(e["time"]).replace("Z", "+00:00"))
+            except (KeyError, ValueError, TypeError):
+                continue
+            if cutoff < t <= end:
+                evs.append((str(e.get("class", "")).lower(), t, e.get("impact")))
+        out = {}
+        for sym in symbols:
+            classes = by_base.get(_base_of(sym))
+            if classes is None:
+                continue
+            out[sym] = {"calendar": [f"{c} {_iso(t)} impact {i}" for c, t, i in sorted(evs, key=lambda x: x[1]) if c in classes]}
+        return out
+    except Exception as exc:  # allow-silent: a calendar read failure leaves the rows could_not_look, named in missing_inputs
+        print(f"desk_scan_packet: calendar read failed: {exc}", file=sys.stderr)
+        return {}
+
+
 #: The legs whose open packages ARE the desk's own positions (the demo leg and the real-money alias). Same set as
 #: src.runtime.desk_event_trigger.DESK_LEGS (kept literal here: this module does not import the runtime).
 DESK_LEGS = ("claude_desk", "claude_desk_macro")
@@ -892,7 +927,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     p = build_scan_packet(cutoff=cutoff, tf=tf, universe=uni, candles=candles, horizons=horizons,
                           lookback=a.lookback, system_book=sb, near_signals=ns, desk_book=db, unread_why=unread,
                           near_signals_why=ns_why, near_signals_scope=ns_scope, near_signals_state=ns_state,
-                          extra_candles=xc_candles, extra_horizons=xh)
+                          extra_candles=xc_candles, extra_horizons=xh,
+                          extras=None if historical else calendar_extras(syms, cutoff, tf))
     if a.trigger_json:
         trig = json.loads(a.trigger_json)
         p["meta"]["trigger"] = trig

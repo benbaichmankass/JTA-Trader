@@ -114,6 +114,31 @@ def test_today_so_far_is_the_move_since_the_prior_daily_close_in_daily_atr():
     assert dsp.validate(p) == []
 
 
+def test_calendar_extras_reads_the_next_bar_and_leaves_unmapped_symbols_could_not_look():
+    """DESK-INFRA 2026-12-04: nothing passed `calendar`, so every live packet row read could_not_look."""
+    from datetime import timedelta
+    t0 = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
+    cutoff = datetime.fromtimestamp(t0 + 500 * 3600, tz=timezone.utc)
+    cal = {"symbol_event_classes": {"ETH": ["nfp", "cpi"], "MES": ["nfp"]},
+           "events": [{"class": "nfp", "time": (cutoff + timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%SZ"), "impact": 0.9},
+                      {"class": "cpi", "time": (cutoff + timedelta(hours=5)).strftime("%Y-%m-%dT%H:%M:%SZ"), "impact": 0.9},
+                      {"class": "nfp", "time": (cutoff - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"), "impact": 0.9}]}
+    ex = dsp.calendar_extras(["ETHUSDT", "SPY"], cutoff, "1h", cal=cal)
+    assert list(ex) == ["ETHUSDT"] and len(ex["ETHUSDT"]["calendar"]) == 1 and ex["ETHUSDT"]["calendar"][0].startswith("nfp ")
+    uni = [{"symbol": "ETHUSDT", "venue": "bybit", "classes": ["paper"]}, {"symbol": "SPY", "venue": "alpaca", "classes": ["paper"]}]
+    bars = _bars("1h", 600, t0)
+    p = dsp.build_scan_packet(cutoff=cutoff, tf="1h", universe=uni, candles={"ETHUSDT": bars, "SPY": bars}, horizons=(4,),
+                              lookback=300, system_book=[], desk_book=[], near_signals=[], extras=ex,
+                              built_at=cutoff + timedelta(seconds=30))
+    rows = {u["symbol"]: u["calendar"] for u in p["universe"]}
+    assert rows["ETHUSDT"]["read_state"] == "read" and len(rows["ETHUSDT"]["events_next_bar"]) == 1
+    assert rows["SPY"]["read_state"] == "could_not_look"                      # unmapped: never claimed empty
+    assert any(m.startswith("universe.SPY.calendar") for m in p["meta"]["missing_inputs"])
+    assert dsp.validate(p) == []
+    assert dsp.calendar_extras(["ETHUSDT"], cutoff, "1h", cal={"symbol_event_classes": {"ETH": ["nfp"]}, "events": []}) == {
+        "ETHUSDT": {"calendar": []}}                                          # mapped and nothing dated: read, empty
+
+
 def test_desk_book_carries_the_desks_open_positions_from_the_open_package_read(tmp_path):
     """DESK-INFRA 2026-12-04: desk_book held only pending proposals, so an open claude_desk_macro BTC long (a brief release, no
     propose_entry row) was absent and a fresh wake could not see the desk already held it."""
