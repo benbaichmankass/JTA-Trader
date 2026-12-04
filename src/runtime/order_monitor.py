@@ -19566,6 +19566,19 @@ def run_reconciliation_tick(
     except Exception as exc:  # noqa: BLE001
         logger.warning("run_monitor_tick: entry-fill writeback sweep raised: %s", exc)
 
+    # NT8-JOURNAL-RECONCILE: the NinjaTrader laptop's read-backs (entry fill, SL/TP fills, flatten fill, rejects) become
+    # the journal's truth; runs BEFORE the local-PnL sweep so a row it closes is priced the same tick. No-op unless an
+    # account's exchange is ninjatrader.
+    try:
+        with _recon_phase("sweep_nt8_journal"):
+            from src.units.accounts.nt8.journal_reconcile import reconcile_nt8_journal
+            nt8_rec = reconcile_nt8_journal(
+                db, cfgs=_load_account_cfgs_for_reconcile(), cascade=_cascade_close_linked_package)
+        if any(nt8_rec.get(k) for k in ("entry_filled", "closed", "unfilled", "pinged", "alerts", "errors")):
+            summaries["__nt8_journal__"] = nt8_rec
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("run_monitor_tick: nt8 journal reconcile raised: %s", exc)
+
     # 2026-06-16: local-PnL fallback sweep — the universal half of the
     # PnL-resolution contract (prefer broker truth, else local compute). The
     # Bybit sweep above recovers fee-accurate PnL for integrations that declare

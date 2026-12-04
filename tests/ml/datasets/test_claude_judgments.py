@@ -331,3 +331,18 @@ def test_forecast_columns_are_rebased_to_r_from_the_mark():
     assert short["fc_target_r"] == -2.0 and short["fc_invalidation_r"] == 0.5   # 120 is against a short from 100
     assert _forecast_cols(None, {}, {}, "long")["fc_p_target"] is None
     assert _forecast_cols(fc, {"sl": 90.0, "tp": 130.0}, {"r_to_stop": None, "r_to_target": 3.0}, "long")["fc_target_r"] is None
+
+
+def test_desk_baseline_label_is_tagged_so_it_is_never_averaged_with_proposal_r(env):
+    """DESK-20: a no_trade baseline label (ATR-normalised horizon R) carries its own outcome_source."""
+    comms, _ = env
+    _write(comms / "desk" / "decisions.jsonl", [_decision("DD-20261027T1000Z-a"), _decision("DD-20261027T1000Z-b")])
+    _write(comms / "desk" / "outcomes.jsonl", [
+        {"decision_id": "DD-20261027T1000Z-a", "kind": "replayed", "computed_at": "2026-10-28T00:00:00Z", "net_r": 0.9,
+         "provenance": "computed", "close_reason": "baseline_h12"},
+        {"decision_id": "DD-20261027T1000Z-b", "kind": "replayed", "computed_at": "2026-10-28T00:00:00Z", "net_r": 0.4,
+         "provenance": "computed", "close_reason": "tp_hit"},
+    ])
+    rows, _ = _run(comms, None)
+    by = {r["judgment_id"]: r["outcome_source"] for r in rows}
+    assert by == {"DD-20261027T1000Z-a": "desk_outcomes:baseline", "DD-20261027T1000Z-b": "desk_outcomes:replayed"}

@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Mapping, Optional
 
 ROOT = Path(__file__).resolve().parents[2]
 REASON = "all rows negative net of cost"
+TRIGGER_REASON = "no trigger-symbol row at the trigger timeframe is net-positive"
 SESSION = "auto-skip"
 #: Gaps every packet carries by design (the builder says "not computed yet" / "no read" for them); they are NOT defects.
 STANDING_SUFFIXES = (".regime_cell", ".spread", ".calendar", ".volume_24h", ".funding")
@@ -96,15 +97,66 @@ def assess(packet: Mapping[str, Any]) -> Dict[str, Any]:
             "ml_not_read": ml_gap(packet)}
 
 
+def trigger_scope(packet: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+    """The packet restated for ITS TRIGGER ONLY (DESK-WAKE-THRESHOLD): history rows on the trigger's symbol(s) at the packet's own timeframe, and
+    only the missing-input lines that bear on those rows. A drift row on another symbol or on 4h/1d is the hourly scan's business, not this wake's.
+    None when the packet names no trigger or the timeframe cannot be read (the caller then wakes)."""
+    import copy
+    meta = packet.get("meta") if isinstance(packet.get("meta"), Mapping) else {}
+    trig = meta.get("trigger") if isinstance(meta.get("trigger"), Mapping) else {}
+    det = trig.get("detail") if isinstance(trig.get("detail"), Mapping) else {}
+    syms = {str(s) for s in (det.get("symbols") or [trig.get("symbol")]) if s}
+    try:
+        tf = str(meta["packet_id"]).split("scan-", 1)[1].split("-", 1)[0]
+    except (KeyError, IndexError):
+        return None
+    hist = packet.get("history")
+    if not syms or not isinstance(hist, Mapping):
+        return None
+    q = copy.deepcopy(dict(packet))
+    q["history"] = dict(hist, rows=[r for r in hist.get("rows") or [] if isinstance(r, Mapping)
+                                    and r.get("symbol") in syms and r.get("timeframe") == tf])
+    keep = []
+    for m in meta.get("missing_inputs") or []:
+        key = str(m).split(":", 1)[0].strip()
+        if key == "system_book.near_signals":  # the strategies' near-signals are the near_signal detector's business
+            continue
+        if key.startswith("history.") and not any(key == f"history.{tf}.{s}" for s in syms):
+            continue
+        keep.append(m)
+    q["meta"] = dict(meta, missing_inputs=keep)
+    return q
+
+
+def assess_trigger(packet: Mapping[str, Any], theta: float = 0.0) -> Dict[str, Any]:
+    """:func:`assess` over :func:`trigger_scope`; ``skip`` when no defect and EVERY scoped row's net mean R is below ``theta`` (0.0 = not net-positive
+    after the full cost stack). Anything unreadable wakes."""
+    q = trigger_scope(packet)
+    if q is None:
+        return {"skip": False, "reason": None, "defects": ["no trigger scope"], "rows": 0, "best_mean_r": None, "ml_not_read": ml_gap(packet)}
+    a = assess(q)
+    means = [_num(r.get("mean_r")) for r in (q["history"].get("rows") or [])]
+    a["skip"] = not a["defects"] and bool(means) and all(m is not None and m < theta for m in means)
+    a["reason"] = TRIGGER_REASON if a["skip"] else None
+    a["theta"] = theta
+    return a
+
+
+def canary(key: str, every: int) -> bool:
+    """Deterministic 1-in-``every`` sample of below-threshold firings that still wake, so the miss rate stays MEASURED (never a cap)."""
+    import hashlib
+    return every > 0 and int(hashlib.sha1(str(key).encode()).hexdigest(), 16) % every == 0
+
+
 def compile_row(packet: Mapping[str, Any], pointer: Mapping[str, Any], schema: Mapping[str, Any], *, now: datetime,
-                skill_sha: Optional[str] = None) -> Dict[str, Any]:
+                skill_sha: Optional[str] = None, scoped: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """The automatic no_trade row for ``packet``, compiled and validated by the desk's own writer (so it equals what the guard accepts).
     Raises ``ValueError`` with the reasons when the writer refuses it."""
     dw = desk_write()
-    a = assess(packet)
+    a = dict(scoped) if scoped is not None else assess(packet)
     best = a["best_mean_r"]
     ml = f"; {ML_NOTE}" if a["ml_not_read"] else ""
-    rationale = f"{REASON}: {a['rows']} history rows, best mean net R {best:+.3f}{ml}. Written by the VM; no model judged this packet."
+    rationale = f"{a.get('reason') or REASON}: {a['rows']} history rows, best mean net R {best:+.3f}{ml}. Written by the VM; no model judged this packet."
     draft = {"action": "no_trade", "session": SESSION, "confidence": "measured", "basis": "record_only", "rationale": rationale,
              "auto_skip": True}
     try:
@@ -120,7 +172,7 @@ def compile_row(packet: Mapping[str, Any], pointer: Mapping[str, Any], schema: M
 SCHEMA_REL = "comms/schema/desk_decision.schema.json"
 
 
-def prepare(stage: Path, pointer: Mapping[str, Any], now: datetime) -> Optional[Dict[str, Any]]:
+def prepare(stage: Path, pointer: Mapping[str, Any], now: datetime, *, theta: Optional[float] = None) -> Optional[Dict[str, Any]]:
     """For a freshly built packet in ``stage``: ``{"row", "assessment"}`` when it is an all-negative packet with no defect and its automatic
     no_trade row compiled AND validated; otherwise None (the caller wakes as before). Never raises: any failure here means 'wake' -- the
     skip may never hide a packet, so doubt always wakes."""
@@ -128,11 +180,11 @@ def prepare(stage: Path, pointer: Mapping[str, Any], now: datetime) -> Optional[
     import logging
     try:
         packet = json.loads((stage / str(pointer["path"])).read_text())
-        a = assess(packet)
+        a = assess(packet) if theta is None else assess_trigger(packet, theta)
         if not a["skip"]:
             return None
         schema = json.loads((ROOT / SCHEMA_REL).read_text())
-        return {"row": compile_row(packet, pointer, schema, now=now), "assessment": a}
+        return {"row": compile_row(packet, pointer, schema, now=now, scoped=a if theta is not None else None), "assessment": a}
     except Exception as exc:  # noqa: BLE001  # allow-silent: doubt wakes; logged once per call
         logging.getLogger(__name__).warning("desk_auto_skip: not skipping (%s: %s)", type(exc).__name__, str(exc)[:160])
         return None

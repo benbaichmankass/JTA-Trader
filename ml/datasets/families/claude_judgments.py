@@ -608,7 +608,10 @@ class ClaudeJudgmentsBuilder(DatasetBuilder):
                 "exit_reason": chosen.get("close_reason"),
                 "pnl_provenance": chosen.get("provenance"),
                 "cost_source": chosen.get("cost_policy"),
-                "outcome_source": f"desk_outcomes:{chosen.get('kind')}",
+                # a no_trade/watch_note baseline label (ATR-normalised horizon R, DESK-20) is a different unit from a proposal's
+                # planned-risk R: tag it so a consumer never averages the two as one quantity
+                "outcome_source": ("desk_outcomes:baseline" if str(chosen.get("close_reason") or "").startswith("baseline_")
+                                   else f"desk_outcomes:{chosen.get('kind')}"),
                 "cf_source": "pending_desk_20",
             }
 

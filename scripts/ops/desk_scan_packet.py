@@ -130,28 +130,13 @@ def tradable_classes(symbol: str, accounts_cfg: Dict[str, dict]) -> List[str]:
 
 
 def effective_accounts(accounts_cfg: Dict[str, dict], fetch=None) -> Tuple[Dict[str, dict], str]:
-    """(accounts, source). The builder runs on a GitHub runner, whose checkout has the in-tree accounts.yaml, but the
-    trader serves an overlaid config (nt8_live is ``strategies: []`` in tree and rosters claude_desk_macro on the VM).
-    The rosters are overlaid from the live ``/api/bot/config`` read so ``tradable_by`` reflects what trades;
-    when that read fails the in-tree file is used and the source says so (``in_tree_fallback``, printed by ``main``)."""
-    try:
-        if fetch is None:
-            from live_review_packet import _public as fetch
-        live = fetch("api/bot/config")
-        rows = live.get("accounts") if isinstance(live, dict) else None
-        if isinstance(rows, list):
-            rows = {str(r.get("id") or r.get("account_id")): r for r in rows if isinstance(r, dict)}
-        if not isinstance(rows, dict) or not rows:
-            raise ValueError("no accounts in the live config read")
-        out: Dict[str, dict] = {k: dict(v) for k, v in accounts_cfg.items() if isinstance(v, dict)}
-        for k, r in rows.items():
-            if not isinstance(r, dict) or not isinstance(r.get("strategies"), list):
-                continue
-            base = out.setdefault(k, {k2: r.get(k2) for k2 in ("exchange", "account_class") if r.get(k2)})
-            base["strategies"] = [str(x) for x in r["strategies"]]
-        return out, "live_config"
-    except Exception:  # allow-silent: the source is printed by main() (in_tree_fallback), never an empty answer
-        return accounts_cfg, "in_tree_fallback"
+    """(accounts, source): the in-tree rosters overlaid from the live ``/api/bot/config`` (``in_tree_fallback`` when that
+    read fails, printed by ``main``). The builder runs on a GitHub runner whose checkout has the in-tree accounts.yaml
+    (nt8_live ``strategies: []``) while the VM serves an overlay (claude_desk_macro): see
+    ``src.config.accounts_loader.effective_accounts``."""
+    from src.config.accounts_loader import effective_accounts as _eff
+
+    return _eff(accounts_cfg, fetch)
 
 
 def pulled_universe(accounts_cfg: Dict[str, dict], strategies_cfg: Dict[str, Any],
