@@ -26,6 +26,22 @@
   family-level AUC can come from leg base rates through the leg one-hots (the M23 P1 trap), so it is not evidence of a
   within-leg confidence signal (9d20-02 found none within leg).
 
+## Plan entry 2026-12-04 (lane ML-PRIMARY, for Manager 12-04c) — NT8 pooled ML entry, week of 2026-12-10 (spec only, NO unit authored)
+
+**Where it stands (MEASURED, population: the 13 CME micro contracts of `scripts/research/ml_entry_futures.py`, one recipe, net of each contract's own cost stack).**
+The pooled both-side recipe has now been read at three bar sizes and gross has never exceeded cost: daily (RQ-20261202-8839-01, confirm n 1,023) gross -0.002 R vs cost 0.025 R/trade,
+net -0.027 R FAIL; 1h (exploratory dev stage, not registered, confirm window unread) gross -0.10..+0.002 vs cost 0.095; 4h (RQ-20261204-6c1d-01, dev stage FAIL, confirm window unread)
+gross -0.04..+0.03 vs cost 0.05, net -0.022 (nearest cell) to -0.091. The bar-size axis is closed for this recipe; deeper IBKR history is NOT the lever.
+
+**Lever ranked by that diagnosis (recipe change, not data depth).** (1) A longer-hold, wider-bracket label on DAILY bars (for example a 20-bar time stop with a 3 ATR stop and a 6 ATR target against the tested 10-bar 2/3):
+the cost in R falls as the stop widens (daily cost is already the lowest at 0.025 R) while a trending futures book can earn more gross per trade at a longer horizon; it must clear a fixed pre-registered bar,
+not a tuned one. (2) An information-class feature (term structure / carry, COT, via the macro-research toolbox) added to the same pooled model. (3) Only after (1) or (2) shows a pooled dev signal: a class-level population
+restriction (metals read +0.084 R, n 224 on the daily confirm, REPORTED ONLY and never gating, so a metals-only population needs its own pooled test registered first, ML-UNIVERSE-RULE).
+
+**What any unit authored for 12-10 must beat.** Pooled mean net R per decision above the holdout-ledger deflated bar for its own family on a window disjoint from its dev window, month-clustered lower bound > 0, AND above a matched-random-entry
+baseline run through the same bracket and cost stack (so the model, not the bracket, earns it); dev OOF n floor and the rule registered BEFORE any run of that bar size or bracket. Prior odds, stated honestly: low (~0.03 per variant so far); a FAIL
+of lever (1) with gross still below cost closes the daily/4h/1h futures-entry recipe family and re-points the NT8 ML work at (2).
+
 ## Programme review 2026-12-02 (lane PROGRAMME-REVIEW-20261202) — MODEL track
 
 Population: `research_ops_checks.py --kind programme_review --since 7d` at 2026-12-02T18:12Z: 3,374 units read (0 unreadable), 1,115 result rows in the window, **540 units with rows** (163 pass / 209 fail / 96 indeterminate / 10 no-action / 62 no verdict yet). 132 carry a programme field (P1 15, P2 68, P3 33, P5 3, P6 10, P8 3); the 408 that do not are assigned by what they ask: symbol twins 123, walk-forward lever sweeps 94, holdout re-runs 20, exit re-runs 22, stage0 13 → P3; timeframe twins 44 → P7; ml_health 40 → P2; infra 12 → P6; new_strategy_prop 5 → P5; macro 2 → P4. **P2 in the window:** 68 programmed units (14 pass, 33 fail, 12 indeterminate, 1 no-action, 8 no verdict) plus ml_health 40 assigned here.
