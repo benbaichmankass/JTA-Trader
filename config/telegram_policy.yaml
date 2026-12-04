@@ -61,6 +61,7 @@ paper_alerts:
   route: manager_then_escalate
   escalate_after_minutes: 120
   reset_after_hours: 24
+  trade_quiet_reset_minutes: 90   # alert naming a trade id: no sighting for this long = cleared; next one starts a new clock
 
 # B. TRADES channel: ONE ping per ORDER-PACKAGE event (open / close / update), classed from
 #    config/accounts.yaml (`account_class`, `paper_role`) — never from account names.

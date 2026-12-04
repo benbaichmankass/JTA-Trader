@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "runtime_deploy",
+  "hold_text": "Runtime fix in src/runtime/telegram_policy.py: paper-alert escalation clock is now keyed per trade id and a per-trade alert quiet for 90 min starts a new episode. Fixes the false 'STILL FAILING ... first seen ~120 min ago' page for TQQQ trade 10055 (it inherited trade 9035's clock). Routing rules unchanged. Deploy (web-api/trader restart) is the manager's. Revert: git revert.",
+  "why": "Stop false escalations without muting notifications (operator 2026-12-04 17:22Z)."
+}
