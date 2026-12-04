@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Reporting only (scripts/ops/directed_action.py, scripts/ops/live_review_apply.py, src/runtime/directed_actions.py): a directed action whose executor only RECORDED the request at the ticket (prop VM / phone: executor.venue_confirmed false) now gets verdict recorded_pending_venue, a '📝 recorded, pending venue' ping and a 'recorded, pending venue' summary line, instead of 'applied' / '✅'. The executor result, the retry rules, the exit codes (0) and every order-path decision are unchanged; venue read-back results (bybit, alpaca) still read applied. Operator 2026-12-04 ~12:21Z via Manager 12-04c (row PROP-BRACKET-MOVE-VELOTRADE step 3: 'very important, real money issue'). Held for the manager's merge; no automerge request.",
+  "why": "DA-20261204T120722Z-tighten_sl-152eb9 read applied / executed=true for ~15 minutes while the velotrade_1 trail skipped the leg and the venue stop never moved; the record is the request, not the venue."
+}
