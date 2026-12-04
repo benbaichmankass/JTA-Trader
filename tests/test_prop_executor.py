@@ -380,6 +380,36 @@ def test_open_risk_positions_and_orders():
                                   stop_loss=None, unrealized_pnl=0)], [], c)[1] == "stop_unknown"
 
 
+def test_open_risk_ignores_protective_close_children_of_an_open_position():
+    # velotrade_1 (REST) lists the position's own CLOSE STOP / CLOSE LIMIT among the working orders; they carry no
+    # stop of their own and must not read as unreadable entries (PROP-OPEN-RISK-CLOSE-ORDERS, 2026-12-04).
+    c = cfg()
+    p = Position(symbol="SOLUSD", side="long", quantity=1.0, entry_price=120.0, stop_loss=118.0,
+                 take_profit=126.0, unrealized_pnl=3.0)
+    sl = WorkingOrder(symbol="SOLUSD", side="short", order_type="stop", quantity=1.0, price=118.0,
+                      raw={"positionEffect": "CLOSE"})
+    tp = WorkingOrder(symbol="SOLUSD", side="short", order_type="limit", quantity=1.0, price=126.0,
+                      raw={"positionEffect": "CLOSE"})
+    assert pe.open_risk([p], [sl, tp], c) == pe.open_risk([p], [], c) == (5.0, "measured")
+
+
+def test_open_risk_still_refuses_unknown_stops_that_are_not_protective_children():
+    c = cfg()
+    p = Position(symbol="SOLUSD", side="long", quantity=1.0, entry_price=120.0, stop_loss=118.0,
+                 take_profit=126.0, unrealized_pnl=3.0)
+    # an entry order with no stop, no venue mark (the browser adapters): still counted, still unknown
+    entry = WorkingOrder(symbol="SOLUSD", side="long", quantity=1.0, price=119.0, stop_loss=None)
+    assert pe.open_risk([p], [entry], c)[1] == "stop_unknown"
+    # a CLOSE order on a symbol with NO open position is not a protective child of anything: unknown
+    stray = WorkingOrder(symbol="SOLUSD", side="short", order_type="stop", quantity=1.0, price=118.0,
+                         raw={"positionEffect": "CLOSE"})
+    assert pe.open_risk([], [stray], c)[1] == "stop_unknown"
+    # a CLOSE order on a DIFFERENT symbol than the open position is not skipped either
+    other = WorkingOrder(symbol="BTCUSD", side="short", order_type="stop", quantity=1.0, price=1.0,
+                         raw={"positionEffect": "CLOSE"})
+    assert pe.open_risk([p], [other], c)[1] in ("stop_unknown", "unreadable")
+
+
 def test_open_risk_marks_from_current_price_when_open_pnl_unread():
     c = cfg()
     base = dict(symbol="SOLUSD", quantity=1.0, entry_price=120.0, unrealized_pnl=None)
