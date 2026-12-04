@@ -491,6 +491,7 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
                       extras: Optional[Dict[str, dict]] = None, built_at: Optional[datetime] = None,
                       mode: str = "live", unread_why: Optional[Dict[str, str]] = None,
                       near_signals_why: Optional[str] = None, near_signals_scope: Optional[dict] = None,
+                      near_signals_state: Optional[str] = None,
                       extra_candles: Optional[Dict[str, Dict[str, Optional[List[Bar]]]]] = None,
                       extra_horizons: Optional[Dict[str, Sequence[int]]] = None) -> dict:
     """Pure: everything is injected. `candles[symbol]` = bars of `tf` (any extent; bars at or after the
@@ -545,10 +546,12 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
             ns = "could_not_look"
             _missing_block(missing, "system_book.near_signals", near_signals_why or "not computed (pass near_signals from scripts/ops/desk_near_signals.py)")
         else:
-            ns = "read"
+            ns = near_signals_state or "read"
+            if ns == "partial":
+                _missing_block(missing, "system_book.near_signals", near_signals_why or "partial: some legs were not looked at")
             items += near_signals
         sb = {"read_state": "read", "near_signals_read_state": ns, "items": items}
-        if ns == "read" and near_signals_scope:
+        if ns in ("read", "partial") and near_signals_scope:
             sb["near_signals_scope"] = near_signals_scope
     if desk_book is None:
         db = {"read_state": "could_not_look", "items": None}
@@ -761,14 +764,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         k: tuple(int(x) for x in v.split(",") if x) for k, v in (it.split(":") for it in a.extra_timeframes.split(";") if it)}
     xh = {k: v for k, v in xh.items() if k != tf}
     xc_candles = {k: (candles_from_dir(a.candles_dir, syms, k) if a.candles_dir else candles_from_api(syms, k)) for k in xh}
-    sb, ns, ns_why, sb_why, ns_scope = None, None, None, None, None
+    sb, ns, ns_why, sb_why, ns_scope, ns_state = None, None, None, None, None, None
     if not historical and not a.no_system_book:
         try:
             import desk_near_signals
 
             res = desk_near_signals.live_near_signals(cutoff, a.candles_dir)
             print(f"desk_scan_packet: near-signals: {res['denominator']}; read_state={res['read_state']}", file=sys.stderr)
-            ns, ns_why = (res["items"], None) if res["read_state"] == "read" else (None, res["missing"])
+            ns, ns_why = (res["items"], None if res["read_state"] == "read" else res["missing"]) if res["read_state"] != "could_not_look" else (None, res["missing"])
+            ns_state = res["read_state"]
             ns_scope = res.get("scope")
         except Exception as exc:  # allow-silent: could_not_look, named in missing_inputs
             print(f"desk_scan_packet: near-signal read failed: {exc}", file=sys.stderr)
@@ -786,7 +790,7 @@ def main(argv: Optional[List[str]] = None) -> int:
               else {"system_book": sb_why} if sb_why else None)
     p = build_scan_packet(cutoff=cutoff, tf=tf, universe=uni, candles=candles, horizons=horizons,
                           lookback=a.lookback, system_book=sb, near_signals=ns, desk_book=db, unread_why=unread,
-                          near_signals_why=ns_why, near_signals_scope=ns_scope,
+                          near_signals_why=ns_why, near_signals_scope=ns_scope, near_signals_state=ns_state,
                           extra_candles=xc_candles, extra_horizons=xh)
     if a.trigger_json:
         trig = json.loads(a.trigger_json)
