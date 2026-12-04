@@ -186,6 +186,109 @@ def new_base_id() -> str:
     return "J" + uuid.uuid4().hex[:11].upper()
 
 
+_QUEUE_READ_MAX = 500
+_PAYLOAD_FIELDS = ("action", "instrument", "side", "qty", "quantity", "order_type", "type", "limit", "limit_price",
+                   "stop", "stop_price", "tif", "oco", "orderid", "valid_until")
+
+
+def read_queue(path: str | None = None, *, account: str | None = None, status: str | None = None,
+               trade_id: str | None = None, limit: int = 100, clock=time.time) -> dict:
+    """A READ-ONLY view of the bridge queue for the diag surface (NT8 wiring: sessions could not see a request reach the
+    venue). Opens the DB with ``mode=ro`` and only SELECTs: unlike ``pending_requests`` it never marks a request
+    delivered, never records a heartbeat and never releases a close, so reading it cannot change the queue.
+
+    Shape: ``read_state`` (``read`` | ``absent`` when the DB file does not exist | ``could_not_look`` with ``why``),
+    ``counts`` (``<account>:<status>``), ``heartbeats``, ``hosts``, ``equity``, ``attention_open``, ``requests`` (newest
+    first, each with its stored RESULT lines under ``results``) and ``results_without_request`` (newest RESULT lines
+    whose id matches none of the listed requests). A request's ``payload`` is the order fields only."""
+    import os as _os
+
+    now = clock()
+    out: dict[str, Any] = {"as_of": _iso(now), "read_state": "could_not_look", "requests": [], "counts": {}}
+    try:
+        if path is None:
+            from src.utils.paths import nt8_bridge_db_path
+            path = nt8_bridge_db_path()
+        if not _os.path.exists(path):
+            out["read_state"] = "absent"
+            return out
+        lim = max(1, min(int(limit), _QUEUE_READ_MAX))
+        c = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=5)
+        c.row_factory = sqlite3.Row
+        try:
+            c.execute("PRAGMA query_only=ON")
+            where, args = [], []
+            for col, val in (("account", account), ("status", status), ("trade_id", trade_id)):
+                if val:
+                    where.append(f"{col} = ?")
+                    args.append(val)
+            sql = ("SELECT * FROM nt8_requests" + (" WHERE " + " AND ".join(where) if where else "")
+                   + " ORDER BY created_at DESC LIMIT ?")
+            reqs = c.execute(sql, (*args, lim)).fetchall()
+            ids = [r["id"] for r in reqs]
+            res_by: dict[str, list[dict]] = {}
+            if ids:
+                marks = ",".join("?" * len(ids))
+                for r in c.execute(f"SELECT * FROM nt8_results WHERE id IN ({marks}) ORDER BY received_at", ids):
+                    res_by.setdefault(r["id"], []).append(_result_row(r))
+            for r in reqs:
+                try:
+                    pl = json.loads(r["payload"])
+                    pl = {k: pl[k] for k in _PAYLOAD_FIELDS if isinstance(pl, dict) and k in pl}
+                except (TypeError, ValueError):
+                    pl = None
+                out["requests"].append({
+                    "id": r["id"], "account": r["account"], "trade_id": r["trade_id"], "role": r["role"],
+                    "parent_id": r["parent_id"], "target_id": r["target_id"], "status": r["status"],
+                    "created_at": _iso(r["created_at"]),
+                    "released_at": _iso(r["released_at"]) if r["released_at"] else None,
+                    "first_delivered_at": _iso(r["first_delivered_at"]) if r["first_delivered_at"] else None,
+                    "last_delivered_at": _iso(r["last_delivered_at"]) if r["last_delivered_at"] else None,
+                    "delivered_count": r["delivered_count"],
+                    "terminal_at": _iso(r["terminal_at"]) if r["terminal_at"] else None,
+                    "terminal_reason": r["terminal_reason"], "payload": pl,
+                    "results": res_by.get(r["id"], [])})
+            out["results_without_request"] = [
+                _result_row(r) for r in c.execute(
+                    "SELECT * FROM nt8_results WHERE id NOT IN (SELECT id FROM nt8_requests) "
+                    "ORDER BY received_at DESC LIMIT ?", (min(lim, 50),))]
+            out["counts"] = {f"{r['account']}:{r['status']}": r["n"] for r in c.execute(
+                "SELECT account, status, COUNT(*) n FROM nt8_requests GROUP BY account, status")}
+            out["results_stored"] = c.execute("SELECT COUNT(*) FROM nt8_results").fetchone()[0]
+            out["heartbeats"] = [{"host": r["host"], "account": r["account"], "last_seen": _iso(r["last_seen"]),
+                                  "age_s": round(now - r["last_seen"], 1), "polls": r["polls"]}
+                                 for r in c.execute("SELECT * FROM nt8_heartbeat ORDER BY last_seen DESC")]
+            out["hosts"] = [{"host": r["host"], "live_state": r["live_state"],
+                             "live_state_since": _iso(r["live_state_since"]), "last_seen": _iso(r["last_seen"]),
+                             "age_s": round(now - r["last_seen"], 1)}
+                            for r in c.execute("SELECT * FROM nt8_host_state ORDER BY last_seen DESC")]
+            out["equity"] = [{"host": r["host"], "account": r["account"], "cash": r["cash"], "net_liq": r["net_liq"],
+                              "buying_power": r["buying_power"], "source": r["source"],
+                              "reported_at": _iso(r["reported_at"])}
+                             for r in c.execute("SELECT * FROM nt8_equity ORDER BY account, host")]
+            out["attention_open"] = [{"kind": r["kind"], "request_id": r["request_id"], "at": _iso(r["at"]),
+                                      "detail": r["detail"]}
+                                     for r in c.execute("SELECT * FROM nt8_attention WHERE resolved_at IS NULL "
+                                                        "ORDER BY seq")]
+        finally:
+            c.close()
+        out["read_state"] = "read"
+        out["population"] = (f"newest {len(out['requests'])} request(s) (limit {lim}"
+                             + (f", account={account}" if account else "") + (f", status={status}" if status else "")
+                             + (f", trade_id={trade_id}" if trade_id else "") + "); counts cover every request")
+    except Exception as exc:  # allow-silent: reported as read_state could_not_look with the reason, never as an empty queue
+        out["read_state"] = "could_not_look"
+        out["why"] = f"{type(exc).__name__}: {exc}"[:240]
+    return out
+
+
+def _result_row(r: sqlite3.Row) -> dict:
+    raw = str(r["raw"] or "")
+    return {"id": r["id"], "t": r["t"], "event": r["event"], "state": r["state"], "filled": r["filled"],
+            "avg": r["avg"], "host": r["host"], "received_at": _iso(r["received_at"]),
+            "raw": raw[:400] + ("..." if len(raw) > 400 else "")}
+
+
 class BridgeStore:
     """The queue. One instance per DB path; every method opens its own short connection (two processes share it)."""
 
