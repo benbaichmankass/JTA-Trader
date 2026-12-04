@@ -2670,7 +2670,8 @@ nodes:
     roadmap: [L-ML-LIVE]
     value: {usd_at_stake_per_month: 400, confidence: 0.3}
     after: []
-    needs_authoring: >-
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- authored and run 2026-12-02 as RQ-20261202-e1a3-01 (W1 + W3 in one unit, run 46962403488): INDETERMINATE, W1 own-symbol delta +0.0079 R/decision se 0.0199 t 0.40, n_kept 10653 of 12148 on 2025-10-01..2026-10-31 (muted 1849 of 3643 base longs) (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: >-
       RANK 1 (fastest data-backed path to a winning ml_entry this week; no retrain). OUT-OF-TIME read of the long trend gate on the FROZEN
       served v1: mute a LONG unless the symbol's trailing 72 h return is > 0 (the d3e1-01 definition, unchanged), shorts unchanged, on
       2025-10-01..2026-10-31 (disjoint from the dev folds where d3e1-01 measured +0.019 R/decision, and from November 2026, the window
@@ -2691,7 +2692,8 @@ nodes:
     roadmap: [L-ML-LIVE]
     value: {usd_at_stake_per_month: 400, confidence: 0.2}
     after: []
-    needs_authoring: >-
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- authored and run as RQ-20261202-d5c1-01 (combo_w49) and RQ-20261203-e2b1-01 (combo_w49_btc, W2B): both INDETERMINATE (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: >-
       RANK 2. COMBINATION arm on the registered dev folds: long_trend_gate + rsw_xwide_h48 bracket + lim_paired entry composed in ONE new
       arm (combo_w49) of scripts/research/ml_entry_fix_arms.py; each component is an existing arm, so the build is composition only. RULE
       (the LEVER rule d3e1-01 used, raised): PASS iff n >= 3000 AND delta(arm - base) >= +0.03 R/decision AND t >= 2 AND folds_better >= 6
@@ -2710,7 +2712,8 @@ nodes:
     roadmap: [L-ML-LIVE]
     value: {usd_at_stake_per_month: 200, confidence: 0.15}
     after: []
-    needs_authoring: >-
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- graded in the same run as W1, RQ-20261202-e1a3-01: W3 BTC-168 delta +0.0171 R/decision se 0.0206 t 0.83, INDETERMINATE (mute agreement with W1 0.653 of rows) (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: >-
       RANK 3. The same out-of-time read as W1 with the MARKET trend instead of the symbol's: mute longs unless BTC's trailing 168 h return
       is > 0. Fixed now, before W1 is read; graded in the same run as W1 with Bonferroni over 2 (t >= 2.24). Decision: which state variable
       the Tier-3 gate uses if both pass (the higher delta; a tie goes to the symbol's own trend, already computed). Pre-mortem: BTC trend and
@@ -2726,7 +2729,8 @@ nodes:
     roadmap: [L-ML-LIVE]
     value: {usd_at_stake_per_month: 150, confidence: 0.15}
     after: []
-    needs_authoring: >-
+    authoring_closed: '2026-12-04 ML-PRIMARY: answered -- authored and run as RQ-20261202-d4a1-01 (side_tau_1p5): INDETERMINATE (the authoring queue still listed this node as needing authoring; it is closed, its text kept below).'
+    authoring_closed_ask: >-
       RANK 4. Side-asymmetric selectivity on the dev folds: the long side's tau at 1.5x and 2x the short side's (tau 0.10), one new arm
       (side_tau) of ml_entry_fix_arms.py with two pre-declared doses; the LEVER rule of W2 at +0.02, Bonferroni over 2. Decision: whether
       the long side trades less rather than being gated by trend. Pre-mortem: a higher long tau keeps the most confident longs, which in a
