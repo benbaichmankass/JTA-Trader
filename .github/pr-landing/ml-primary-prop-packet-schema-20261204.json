@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "Read-only tooling (DESK-PACKET-DEFECTS-1204 a): scripts/ops/live_review_packet.py prop-ticket path. (1) state.peak_provenance is now the schema enum value 'estimated' (was 'prop_ticket_mark', which failed live-review-records-guard); the detail stays on prop_ticket_state.provenance. (2) prop_ticket_state moves out of features_at_review (schema: {name: number|null}) to its own packet key. (3) the mark comes from the freshest closed 5m bar and names its source and age (mark_bar_tf, mark_age_s) instead of the package-timeframe close, which was up to a day old for 1d/4h packages (BTC macro packet 52,825.6 vs ~50.7k). No runtime, order path, config or roster. 90 packet tests pass (2 new)."
+}
