@@ -228,7 +228,7 @@ def build(root, window_days, now):
     srcs["desk"] = count_file_source(root, "desk", "decisions.jsonl", ("judged_at",), "outcomes.jsonl",
                                      ("computed_at",), "consumed.jsonl", start)
     srcs["live_review"] = count_file_source(root, "live_review", "reviews.jsonl", ("reviewed_at",), "outcomes.jsonl",
-                                            ("computed_at",), None, start)
+                                            ("computed_at",), "consumed.jsonl", start)  # DESK-21: written by claude_judgments --write-consumed
     srcs["trade_closes"] = {"H1": cnl("journal closes need the live VM journal (diag read token); not read by this script"),
                             "H2": cnl("same"), "H3": cnl("same")}
     srcs["paths_corpus"] = {"H1": cnl("paths corpus lives in the research harness (broad_paths_corpus), not a committed file"),
