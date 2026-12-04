@@ -79,6 +79,7 @@ from src.web.api.routers import desk_decisions as desk_decisions_router
 from src.web.api.routers import gates as gates_router
 from src.web.api.routers import work_plans as work_plans_router
 from src.web.api.routers import work_pipeline_map as work_pipeline_map_router
+from src.web.api.routers import ml_served_scores as ml_served_scores_router
 from src.web.api.routers import ops_channel as ops_channel_router
 
 # UI-UPGRADE-1-AUTH: the whole-site gate is an APP-LEVEL dependency (so it covers
@@ -207,6 +208,7 @@ app.include_router(desk_decisions_router.router)
 app.include_router(gates_router.router)  # GATE-REGISTRY: GETs + operator-session POST /decision
 app.include_router(work_plans_router.router)  # UI-WQ-PLANS-ROUTES: GET /api/bot/ml/plan + operator-session POST /work/plan-edits
 app.include_router(work_pipeline_map_router.router)  # PIPELINE-MAP: GET /api/bot/work/pipeline-map (Work tab)
+app.include_router(ml_served_scores_router.router)  # DESK-MERGED-SETUP-BUILD 3b: GET /api/bot/ml/served_scores (read-only, latest ml_entry score per strategy x symbol)
 app.include_router(ops_channel_router.router)  # MANAGER-VM-DIRECT-OPS (X-Work-Store-Token, fail-closed)
 
 

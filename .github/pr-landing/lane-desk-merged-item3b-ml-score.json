@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "DESK-MERGED-SETUP-BUILD item 3b (manager 12-03d: 'go with B2, as a held Tier-2 PR; logging-only; a test proving decisions identical; plus the read-only route'). New src/runtime/ml_served_scores.py (never raises) called beside the existing decision log line in ml_entry and ml_entry_v2 (4 one-line insertions in strategy_signal_builders.py): one structured ml_entry_score audit row + an atomic latest-score snapshot runtime_logs/ml_served_scores.json. New read-only GET /api/bot/ml/served_scores (src/web/api/routers/ml_served_scores.py, registered in main.py, row in docs/api-tier-policy.md). tests/test_ml_served_scores.py runs the REAL builders (both, both outcomes) with the recorder working, raising and absent and asserts identical decisions. Not touched: any decision, threshold, model, order package, config, caps or gate. Deploy = a trader + web-api restart (manager). Revert: git revert.",
+  "why": "Gives the desk the served ML scores it cannot read today (the 4-hourly score is outside the 1000-line audit tail)."
+}

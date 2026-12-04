@@ -7205,6 +7205,17 @@ def _ml_entry_decision_line(symbol: str, bars: Any, reason: Any = None, side: An
     return f"ml_entry_decision symbol={symbol} bars={bars} outcome={outcome}"
 
 
+def _ml_score_record(name: str, symbol: str, timeframe: str, **kw: Any) -> None:
+    """DESK-MERGED-SETUP-BUILD item 3b: keep the score behind an ml_entry decision (structured audit row + latest-score snapshot,
+    src/runtime/ml_served_scores.py). OBSERVATION ONLY: it reads the decision's own values, never raises and returns nothing."""
+    try:
+        from src.runtime import ml_served_scores as _MS
+
+        _MS.record(name, symbol, timeframe, **kw)
+    except Exception:  # noqa: BLE001  # observation only: a failure here must never change a decision
+        logger.exception("%s: served-score record failed", name)
+
+
 def ml_entry_signal_builder(settings: dict) -> Dict[str, Any]:
     """ml_entry: one pooled model decides LONG / SHORT / NOTHING per traded symbol at every 4th closed 1h bar.
 
@@ -7269,6 +7280,7 @@ def ml_entry_signal_builder(settings: dict) -> Dict[str, Any]:
     except ValueError as exc:
         _record_closed_decision(key, frame, timeframe, vcfg, _now)
         logger.info(_ml_entry_decision_line(symbol, len(df), reason=exc))
+        _ml_score_record(NAME, symbol, timeframe, reason=exc)
         try:
             log_signal({"event": f"{NAME}_eval", "strategy": NAME, "symbol": symbol, "timeframe": timeframe,
                         "side": "none", "reason": str(exc)})
@@ -7279,6 +7291,7 @@ def ml_entry_signal_builder(settings: dict) -> Dict[str, Any]:
     _record_closed_decision(key, frame, timeframe, vcfg, _now)
     side = "buy" if pkg["direction"] == "long" else "sell"
     logger.info(_ml_entry_decision_line(symbol, len(df), side=pkg["direction"], meta=pkg.get("meta")))
+    _ml_score_record(NAME, symbol, timeframe, side=pkg["direction"], meta=pkg.get("meta"))
     try:
         log_signal({"event": f"{NAME}_eval", "strategy": NAME, "symbol": symbol, "timeframe": timeframe,
                     "side": side, "entry": pkg["entry"], "stop_loss": pkg["sl"], "take_profit": pkg["tp"],
@@ -7346,6 +7359,7 @@ def ml_entry_v2_signal_builder(settings: dict) -> Dict[str, Any]:
         pkg = order_package(cfg, candles_df=df, reference_frames=refs, model=model)
     except ValueError as exc:
         _record_closed_decision(key, frame, timeframe, vcfg, _now)
+        _ml_score_record(NAME, symbol, timeframe, reason=exc)
         try:
             log_signal({"event": f"{NAME}_eval", "strategy": NAME, "symbol": symbol, "timeframe": timeframe,
                         "side": "none", "reason": str(exc)})
@@ -7355,6 +7369,7 @@ def ml_entry_v2_signal_builder(settings: dict) -> Dict[str, Any]:
                                            "meta": {"strategy_name": NAME, "reason": str(exc)}})
     _record_closed_decision(key, frame, timeframe, vcfg, _now)
     side = "buy" if pkg["direction"] == "long" else "sell"
+    _ml_score_record(NAME, symbol, timeframe, side=pkg["direction"], meta=pkg.get("meta"))
     try:
         log_signal({"event": f"{NAME}_eval", "strategy": NAME, "symbol": symbol, "timeframe": timeframe,
                     "side": side, "entry": pkg["entry"], "stop_loss": pkg["sl"], "take_profit": pkg["tp"],
