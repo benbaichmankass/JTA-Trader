@@ -3,7 +3,7 @@
 id: RQ-20261204-7b1d-01
 title: 'THIRD-WINDOW RE-ASK of RQ-20261016-65ff-05 on trend_donchian_sol_prop: does the hot-vol entry skip VH80 still beat the declared prop leg on the earliest window
   2020-10-05..2022-10-04, net of the full cost stack, with no re-selection?'
-status: queued
+status: done
 cadence: once
 theme: regime
 priority: 1
@@ -106,3 +106,16 @@ related:
 - scripts/research/exit_lever_ablation.py
 - .claude/skills/regime-selectivity/SKILL.md
 last_dispatched_at: '2026-12-04T17:04:47+00:00'
+grading:
+  attested: RULE-RQ20261204-7B1D-SOLPROP-VH80-THIRDWINDOW
+  auto: true
+  decision_rule_id: RULE-RQ20261204-7B1D-SOLPROP-VH80-THIRDWINDOW
+  evidence:
+  - research/results/RQ-20261204-7b1d-01/47381983839.jsonl
+  graded_at: '2026-12-04'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
