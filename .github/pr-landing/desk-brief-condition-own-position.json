@@ -1,5 +1,5 @@
 {
-  "tier": 1,
-  "landing": "self",
-  "why": "Desk wake trigger read path only: a brief's tighten_if / exit_early_if wake now requires the desk's own open package on the trade's side instead of any open package on the symbol. Posts or suppresses a wake; no order path, no config, no strategy or risk change. Manager 12-04c scoped it Tier 1 if no order path."
+  "tier": 2,
+  "landing": "hold",
+  "why": "src/runtime/desk_event_trigger.py is the live desk wake trigger on the trader VM (the self-land guard cannot vouch for src/runtime). The change only makes a brief's tighten_if / exit_early_if wake require the desk's own open position on the trade's side; it places no order and changes no config. Held for the manager's merge and the trader restart."
 }
