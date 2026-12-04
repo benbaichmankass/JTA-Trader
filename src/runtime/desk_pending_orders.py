@@ -128,7 +128,7 @@ def build_row(row: Dict[str, Any], *, packages: Optional[Dict[str, List[Dict[str
     top = pkgs[0] if pkgs else {}
     return {
         "id": did, "decision_id": did, "state": state, "leg": leg, "book": "real_money" if real else "desk",
-        "source": "macro_desk" if (row.get("source") == "desk_macro" or real) else "scan_desk",
+        "source": "macro_desk" if (row.get("source") == "desk_macro" or (real and row.get("source") != "desk_scan")) else "scan_desk",
         "packet_id": row.get("packet_id"), "brief_id": row.get("brief_id"), "intent_id": row.get("intent_id"),
         "symbol": cd.norm_symbol(p.get("symbol")) or None, "side": p.get("side"),
         "order_type": entry.get("type"), "limit_price": _level(entry),
