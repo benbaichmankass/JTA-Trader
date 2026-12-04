@@ -8,7 +8,7 @@
 # Harness scripts/research/desk_trigger_geometry.py lands in the same PR. Gates this adds or changes: none.
 id: RQ-20261203-d35c-02
 title: 'DESK 5m TRIGGER, COST-AWARE GEOMETRY: the three level-break cells that beat random by +0.06..+0.09 R in the d7c3 trigger replay but lost -0.45 R absolute at SL 1.5 ATR / 12 bars -- with a hold-scaled bracket (SL 3 or 4 x ATR14(5m), TP 2 x SL, 48 or 96 bars) that brings cost under ~0.2 R, are they positive in ABSOLUTE net R on disjoint data?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
@@ -84,3 +84,16 @@ related:
 - scripts/research/desk_trigger_replay.py
 population: 'closed 5m bars, BTC/ETH/SOL/XRP/ADA/AVAX USDT perps; DEV 2024-11-01..2025-10-25 (every level_break firing); OOT 2026-09-16..2026-11-30.'
 last_dispatched_at: '2026-12-03T21:34:28+00:00'
+grading:
+  attested: RULE-RQ20261203d35c02-DESK-TRIGGER-COST-AWARE-GEOMETRY
+  auto: true
+  decision_rule_id: RULE-RQ20261203d35c02-DESK-TRIGGER-COST-AWARE-GEOMETRY
+  evidence:
+  - research/results/RQ-20261203-d35c-02/47197554666.jsonl
+  graded_at: '2026-12-04'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

@@ -9,7 +9,7 @@
 # Gates this adds or changes: none.
 id: RQ-20261203-d35c-01
 title: 'DESK DRIFT PERSISTENCE: does the scan packet''s own positive trailing base-rate row (the row the desk calls "drift, not timing") predict the next 12 / 48 1h bars net of the full cost stack on disjoint data, alone (A1) and with the desk''s location filter (A2)?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 1
@@ -83,3 +83,17 @@ related:
 - .claude/skills/trading-desk/DESK-BRIEF.md
 population: 'closed 1h bars, BTC/ETH/SOL/XRP/ADA/AVAX USDT perps; DEV cutoffs 2021-07-01..2026-09-15 every 4 h; OOT cutoffs 2026-09-16..2026-10-25; 2026-10-26..2026-12-03 excluded.'
 last_dispatched_at: '2026-12-03T20:53:44+00:00'
+grading:
+  attested: RULE-RQ20261203d35c01-DESK-DRIFT-PERSISTENCE
+  auto: true
+  awaiting: more_data
+  decision_rule_id: RULE-RQ20261203d35c01-DESK-DRIFT-PERSISTENCE
+  evidence:
+  - research/results/RQ-20261203-d35c-01/47197550430.jsonl
+  graded_at: '2026-12-04'
+  grader: scripts/research/queue_grade.py
+  note: 'indeterminate is the pre-registered under-powered/null outcome: complete, but NOT a pass and
+    NOT a kill'
+  reason: 1 row(s), all measured, all indeterminate
+  rows: 1
+  verdict: indeterminate
