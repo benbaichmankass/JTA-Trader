@@ -44,6 +44,11 @@ in the PR body, never as a GitHub review. Two machine-checkable forms are accept
     choice are all required; a line missing any one of them is not a citation;
   * the PR label ``operator-approved`` (applying a label needs repo write access, as merging does).
 
+  * the PR label ``manager-merged`` (operator decision 2026-12-04 via Manager Session 2026-12-04a: "New
+    'manager-merged' label ... only the manager applies it at merge time"). It records that the manager merged a
+    held PR under its standing merge authority, so that expected merge does not page. It claims NO operator approval.
+    Only the manager applies it, at merge time; a lane never applies it to its own PR.
+
 A held PR merged with none of these, no resolving ``recorded_decision`` and no human APPROVED review
 still pages.
 
@@ -86,8 +91,8 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional
 
 CLEAN = "clean"
@@ -221,6 +226,7 @@ def _recorded_decision(decl: Dict[str, Any],
 
 
 APPROVED_LABEL = "operator-approved"
+MANAGER_MERGED_LABEL = "manager-merged"   # applied ONLY by the manager at merge time; claims no operator approval
 _DATE = r"\d{4}-\d{2}-\d{2}"
 # The quoted operator choice is taken verbatim, however short. It was {3,} until 2026-11-26, when the operator's
 # whole approval of #29091/#29165 was "Ok" (2 characters) and a correct citation read as no decision at all. The
@@ -298,6 +304,9 @@ def grade(
     reject = why  # "" when no recorded_decision was supplied
     if APPROVED_LABEL in (pr_labels or []):
         return Verdict(CLEAN, f"tier {tier} landing=hold, merged with the {APPROVED_LABEL!r} label",
+                       pr_number, pr_title)
+    if MANAGER_MERGED_LABEL in (pr_labels or []):
+        return Verdict(CLEAN, f"tier {tier} landing=hold, merged by the manager ({MANAGER_MERGED_LABEL!r} label)",
                        pr_number, pr_title)
     ok_body, cite = body_decision(pr_body)
     if ok_body:
@@ -474,6 +483,12 @@ def _self_test(quiet: bool = False) -> "tuple[bool, List[str]]":
     v = grade(hold3, decl_unreadable=False, reviews=no_reviews, reviews_unreadable=False,
               resolve=rs, pr_labels=["tier-3", APPROVED_LABEL])
     check("operator-approved label -> CLEAN", v.state == CLEAN)
+    v = grade(hold3, decl_unreadable=False, reviews=no_reviews, reviews_unreadable=False,
+              resolve=rs, pr_labels=["tier-2", MANAGER_MERGED_LABEL])
+    check("manager-merged label -> CLEAN", v.state == CLEAN)
+    v = grade(hold3, decl_unreadable=False, reviews=no_reviews, reviews_unreadable=False,
+              resolve=rs, pr_labels=["manager-merge"])
+    check("a near-miss label (manager-merge) -> still ALARM", v.state == ALARM)
     v = grade(hold3, decl_unreadable=False, reviews=no_reviews, reviews_unreadable=False,
               resolve=rs, pr_labels=["approved"])
     check("some other label -> still ALARM", v.state == ALARM)

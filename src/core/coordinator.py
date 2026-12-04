@@ -212,6 +212,12 @@ def _venue_can_trade(symbol: str, venue: str) -> bool:
         return False
 
 
+def _nt8_can_trade(symbol: str) -> bool:
+    """True when the NinjaTrader bridge can place *symbol* (NT8-FUTURES-ROUTING #31453; now the ninjatrader case of
+    :func:`_venue_can_trade`, which the routing check calls for every venue)."""
+    return _venue_can_trade(symbol, "ninjatrader")
+
+
 _LEG_SCOPE_CACHE: Optional[tuple] = None  # ((strategies.yaml mtime, population-record mtimes), {leg: {account: [symbols]}})
 
 
@@ -1380,7 +1386,8 @@ class Coordinator:
             # claude_desk_macro on nt8_*; measured 2026-12-04: 346 MGC drops on
             # ninjatrader in 3 days). Crypto still never reaches IB and futures
             # still never reach alpaca/bybit, because those venues cannot
-            # trade them -- with this same named reason.
+            # trade them -- with this same named reason. This subsumes
+            # NT8-FUTURES-ROUTING (#31453), the ninjatrader special case.
             _venue_can = _venue_can_trade(getattr(pkg, "symbol", "") or "", acct_exchange)
             if (ib_involved and inst_exchange and acct_exchange
                     and inst_exchange != acct_exchange

@@ -194,11 +194,12 @@ GUARDS: List[Dict[str, Any]] = [
     {
         # SYMBOL-GATE-PURGE (2026-12-04): an account or executor never carries a
         # symbol allowlist (canonical § "An account configures strategies, never
-        # symbols"). Blocking, on the operator's 2026-12-04 "make sure this gate
-        # is purged completely" relayed by Manager Session 2026-12-04a; it
-        # refuses a PR, never an order. Its PENDING ratchet empties as
-        # PROP-PARITY-FIX removes the prop executor's list.
+        # symbols"). REPORT-ONLY (Manager Session 2026-12-04a: a blocking CI
+        # gate needs the operator's explicit OK under "No new gates"; the
+        # manager is asking). Flipping to blocking = deleting the mode line.
+        # Its PENDING ratchet empties as PROP-PARITY-FIX removes the prop list.
         "name": "no-account-symbol-gate",
+        "mode": "report",
         "when": {"globs": [
             "config/**/*.yaml",
             "src/**/*.py",

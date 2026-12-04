@@ -255,6 +255,63 @@ instruments:
     ib: { sec_type: FUT, exchange: CME, currency: USD }
 
   # ------------------------------------------------------------------
+  # MNQ / MYM / M2K — the other CME equity-index micros (NT8-FUTURES-ROUTING,
+  # 2026-12-04). claude_desk_macro's live symbol list carries them for the
+  # NinjaTrader accounts (nt8_sim / nt8_live); without a profile + `ib:` FUT
+  # spec, venue_capability classified them unrecognised and nt8_contract_name
+  # could not name a contract, so no package could reach NT8. `exchange:` is
+  # the connector key shared with MES (interactive_brokers); the coordinator
+  # also routes these to ninjatrader accounts. Quarterly (Mar/Jun/Sep/Dec),
+  # cash-settled: the index-micro roll in nt8/client.py applies.
+  # Contract specs (CME Group): MNQ $2/pt tick 0.25; MYM $0.50/pt tick 1.0
+  # (CBOT); M2K $5/pt tick 0.10.
+  # ------------------------------------------------------------------
+  MNQ:
+    exchange: interactive_brokers
+    category: futures
+    base_asset: NQ              # underlying E-mini Nasdaq-100
+    asset_class: index
+    quote_currency: USD
+    settlement_currency: USD
+    tick_size: 0.25             # $0.50 per tick
+    min_qty: 1.0
+    qty_step: 1.0
+    contract_value_usd: 2.0     # $2 per index point per contract
+    max_leverage: 0
+    display_name: "Micro E-mini Nasdaq-100 (CME)"
+    ib: { sec_type: FUT, exchange: CME, currency: USD }
+
+  MYM:
+    exchange: interactive_brokers
+    category: futures
+    base_asset: YM              # underlying E-mini Dow
+    asset_class: index
+    quote_currency: USD
+    settlement_currency: USD
+    tick_size: 1.0              # $0.50 per tick
+    min_qty: 1.0
+    qty_step: 1.0
+    contract_value_usd: 0.5     # $0.50 per index point per contract
+    max_leverage: 0
+    display_name: "Micro E-mini Dow (CBOT)"
+    ib: { sec_type: FUT, exchange: CBOT, currency: USD }
+
+  M2K:
+    exchange: interactive_brokers
+    category: futures
+    base_asset: RTY             # underlying E-mini Russell 2000
+    asset_class: index
+    quote_currency: USD
+    settlement_currency: USD
+    tick_size: 0.10             # $0.50 per tick
+    min_qty: 1.0
+    qty_step: 1.0
+    contract_value_usd: 5.0     # $5 per index point per contract
+    max_leverage: 0
+    display_name: "Micro E-mini Russell 2000 (CME)"
+    ib: { sec_type: FUT, exchange: CME, currency: USD }
+
+  # ------------------------------------------------------------------
   # MGC — Micro Gold futures via COMEX / Interactive Brokers (WS-A, 2026-06-02)
   # The metals sleeve: BTC-uncorrelated WS-A-validated pullback diversifiers,
   # routed to ib_paper (IBKR PAPER money) by mgc_pullback_1d. `exchange:` is

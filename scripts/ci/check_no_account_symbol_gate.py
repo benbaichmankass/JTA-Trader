@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """no-account-symbol-gate — an account (or an executor) never carries a symbol allowlist.
 
-**Gates this adds or changes: one blocking CI check** (this file, ``run_guards.py`` entry ``no-account-symbol-gate``).
-It refuses a PR, never an order: nothing on the trade path reads it. Requested by Manager Session 2026-12-04a for lane
+**Gates this adds or changes: none while REPORT-ONLY** (``run_guards.py`` entry ``no-account-symbol-gate`` carries
+``mode: report``: findings print as warnings and never fail a PR). Making it blocking is adding a CI gate and needs the
+operator's explicit OK (CLAUDE.md "No new gates"); Manager Session 2026-12-04a is asking. It never touches an order. Requested by Manager Session 2026-12-04a for lane
 SYMBOL-GATE-PURGE on the operator's words, 2026-12-04 ~05:40Z, verbatim: *"I really can't believe we still have allowed
 symbols lists at the account level, that was supposed to be fixed weeks ago - accounts only configure strategies, not
 symbols - we need to do an audit to make sure this gate is purged completely"*. The rule it enforces is canonical
