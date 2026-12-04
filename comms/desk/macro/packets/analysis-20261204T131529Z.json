@@ -1,0 +1,657 @@
+{
+ "schema": "desk_macro_analysis/1",
+ "analysis_id": "DMA-20261204T131529Z",
+ "computed_at": "2026-12-04T13:15:29Z",
+ "packet_id": "DMP-20261204T1314Z",
+ "packet_sha": "8a777b25126e75c8d6ece1be0ef5c53f542560ce426d99be418b24ed9d5ff509",
+ "code_sha": "304507b1435a31cd32bb213efa28dc91f66498869906588fefc5d659a0a18894",
+ "nowcasts": {
+  "read_state": "measured",
+  "releases": {
+   "average_hourly_earnings_mom": {
+    "read_state": "measured",
+    "release": "Average Hourly Earnings (MoM)",
+    "release_at": "2026-12-04T13:30:00Z",
+    "event_id": "evt-average-hourly-earnings-mom-2026-12-04-us",
+    "target_period": "2026-11-01",
+    "series": "CES0500000003",
+    "transform": "pct",
+    "unit": "% m/m",
+    "last_obs": {
+     "date": "2026-10-01",
+     "value": 0.369783
+    },
+    "own_point": 0.25054,
+    "interval_80": [
+     0.085989,
+     0.415091
+    ],
+    "naive_point": 0.369783,
+    "model_rmse": 0.128395,
+    "naive_rmse": 0.18498,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": 0.3,
+    "own_minus_consensus": -0.04946,
+    "method": "seasonal_ar_ols_v1 on FRED CES0500000003 (pct), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-average_hourly_earnings_mom",
+     "target": {
+      "kind": "release",
+      "key": "evt-average-hourly-earnings-mom-2026-12-04-us",
+      "resolves_at": "2026-12-04T13:30:00Z",
+      "series": "CES0500000003",
+      "transform": "pct",
+      "period": "2026-11-01",
+      "naive_point": 0.369783,
+      "unit": "% m/m"
+     },
+     "own_point": 0.25054,
+     "interval": {
+      "lo": 0.085989,
+      "hi": 0.415091,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED CES0500000003 (pct), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261204T131529Z"
+     },
+     "consensus": 0.3,
+     "own_minus_consensus": -0.04946,
+     "consensus_read_state": "measured",
+     "consensus_source": "S1",
+     "consensus_reason": null,
+     "gap_z": -0.385218
+    }
+   },
+   "nfp": {
+    "read_state": "measured",
+    "release": "Nonfarm Payrolls",
+    "release_at": "2026-12-04T13:30:00Z",
+    "event_id": "evt-nfp-2026-12-04-us",
+    "target_period": "2026-11-01",
+    "series": "PAYEMS",
+    "transform": "diff",
+    "unit": "thousands, m/m change",
+    "last_obs": {
+     "date": "2026-10-01",
+     "value": 165.0
+    },
+    "own_point": 138.718948,
+    "interval_80": [
+     -11.702296,
+     289.140193
+    ],
+    "naive_point": 165.0,
+    "model_rmse": 117.369885,
+    "naive_rmse": 136.367151,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": 90.0,
+    "own_minus_consensus": 48.718948,
+    "method": "seasonal_ar_ols_v1 on FRED PAYEMS (diff), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-nfp",
+     "target": {
+      "kind": "release",
+      "key": "evt-nfp-2026-12-04-us",
+      "resolves_at": "2026-12-04T13:30:00Z",
+      "series": "PAYEMS",
+      "transform": "diff",
+      "period": "2026-11-01",
+      "naive_point": 165.0,
+      "unit": "thousands, m/m change"
+     },
+     "own_point": 138.718948,
+     "interval": {
+      "lo": -11.702296,
+      "hi": 289.140193,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED PAYEMS (diff), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261204T131529Z"
+     },
+     "consensus": 90.0,
+     "own_minus_consensus": 48.718948,
+     "consensus_read_state": "measured",
+     "consensus_source": "S1",
+     "consensus_reason": null,
+     "gap_z": 0.415089
+    }
+   },
+   "unemployment_rate": {
+    "read_state": "measured",
+    "release": "Unemployment Rate",
+    "release_at": "2026-12-04T13:30:00Z",
+    "event_id": "evt-unemployment-rate-2026-12-04-us",
+    "target_period": "2026-11-01",
+    "series": "UNRATE",
+    "transform": "level",
+    "unit": "%",
+    "last_obs": {
+     "date": "2026-10-01",
+     "value": 4.1
+    },
+    "own_point": 4.149111,
+    "interval_80": [
+     3.987974,
+     4.310248
+    ],
+    "naive_point": 4.1,
+    "model_rmse": 0.125731,
+    "naive_rmse": 0.113039,
+    "beats_naive_backtest": false,
+    "n_backtest": 36,
+    "consensus": 4.1,
+    "own_minus_consensus": 0.049111,
+    "method": "seasonal_ar_ols_v1 on FRED UNRATE (level), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-unemployment_rate",
+     "target": {
+      "kind": "release",
+      "key": "evt-unemployment-rate-2026-12-04-us",
+      "resolves_at": "2026-12-04T13:30:00Z",
+      "series": "UNRATE",
+      "transform": "level",
+      "period": "2026-11-01",
+      "naive_point": 4.1,
+      "unit": "%"
+     },
+     "own_point": 4.149111,
+     "interval": {
+      "lo": 3.987974,
+      "hi": 4.310248,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED UNRATE (level), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261204T131529Z"
+     },
+     "consensus": 4.1,
+     "own_minus_consensus": 0.049111,
+     "consensus_read_state": "measured",
+     "consensus_source": "S1",
+     "consensus_reason": null,
+     "gap_z": 0.390603
+    }
+   },
+   "continuing_jobless_claims": {
+    "read_state": "measured",
+    "release": "Continuing Jobless Claims",
+    "release_at": "2026-12-10T13:30:00Z",
+    "event_id": "evt-continuing-jobless-claims-2026-12-10-us",
+    "target_period": "2026-11-28",
+    "series": "CCSA",
+    "transform": "level",
+    "unit": "claims",
+    "last_obs": {
+     "date": "2026-11-21",
+     "value": 1730000.0
+    },
+    "own_point": 1727171.07372,
+    "interval_80": [
+     1686713.102647,
+     1767629.044794
+    ],
+    "naive_point": 1730000.0,
+    "model_rmse": 31568.329489,
+    "naive_rmse": 31699.982475,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": null,
+    "own_minus_consensus": null,
+    "method": "seasonal_ar_ols_v1 on FRED CCSA (level), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-continuing_jobless_claims",
+     "target": {
+      "kind": "release",
+      "key": "evt-continuing-jobless-claims-2026-12-10-us",
+      "resolves_at": "2026-12-10T13:30:00Z",
+      "series": "CCSA",
+      "transform": "level",
+      "period": "2026-11-28",
+      "naive_point": 1730000.0,
+      "unit": "claims"
+     },
+     "own_point": 1727171.07372,
+     "interval": {
+      "lo": 1686713.102647,
+      "hi": 1767629.044794,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED CCSA (level), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261204T131529Z"
+     },
+     "consensus": null,
+     "own_minus_consensus": null,
+     "consensus_read_state": "could_not_look",
+     "consensus_source": null,
+     "consensus_reason": "no consensus in the packet calendar; source it through the chain (Bigdata.com, then free sources, then open web; a failed step falls through, never invent a number) and fill it",
+     "gap_z": null
+    }
+   },
+   "core_cpi_mom": {
+    "read_state": "measured",
+    "release": "Consumer Price Index ex Food & Energy (MoM)",
+    "release_at": "2026-12-10T13:30:00Z",
+    "event_id": "evt-core-cpi-mom-2026-12-10-us",
+    "target_period": "2026-11-01",
+    "series": "CPILFESL",
+    "transform": "pct",
+    "unit": "% m/m",
+    "last_obs": {
+     "date": "2026-10-01",
+     "value": 0.296256
+    },
+    "own_point": 0.273985,
+    "interval_80": [
+     0.149771,
+     0.398199
+    ],
+    "naive_point": 0.296256,
+    "model_rmse": 0.096921,
+    "naive_rmse": 0.111655,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": 0.2,
+    "own_minus_consensus": 0.073985,
+    "method": "seasonal_ar_ols_v1 on FRED CPILFESL (pct), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-core_cpi_mom",
+     "target": {
+      "kind": "release",
+      "key": "evt-core-cpi-mom-2026-12-10-us",
+      "resolves_at": "2026-12-10T13:30:00Z",
+      "series": "CPILFESL",
+      "transform": "pct",
+      "period": "2026-11-01",
+      "naive_point": 0.296256,
+      "unit": "% m/m"
+     },
+     "own_point": 0.273985,
+     "interval": {
+      "lo": 0.149771,
+      "hi": 0.398199,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED CPILFESL (pct), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261204T131529Z"
+     },
+     "consensus": 0.2,
+     "own_minus_consensus": 0.073985,
+     "consensus_read_state": "measured",
+     "consensus_source": "S1",
+     "consensus_reason": null,
+     "gap_z": 0.763355
+    }
+   },
+   "cpi_mom": {
+    "read_state": "measured",
+    "release": "Consumer Price Index (MoM)",
+    "release_at": "2026-12-10T13:30:00Z",
+    "event_id": "evt-cpi-mom-2026-12-10-us",
+    "target_period": "2026-11-01",
+    "series": "CPIAUCSL",
+    "transform": "pct",
+    "unit": "% m/m",
+    "last_obs": {
+     "date": "2026-10-01",
+     "value": 0.350285
+    },
+    "own_point": 0.300926,
+    "interval_80": [
+     0.036715,
+     0.565137
+    ],
+    "naive_point": 0.350285,
+    "model_rmse": 0.206157,
+    "naive_rmse": 0.244509,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": 0.0,
+    "own_minus_consensus": 0.300926,
+    "method": "seasonal_ar_ols_v1 on FRED CPIAUCSL (pct), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-cpi_mom",
+     "target": {
+      "kind": "release",
+      "key": "evt-cpi-mom-2026-12-10-us",
+      "resolves_at": "2026-12-10T13:30:00Z",
+      "series": "CPIAUCSL",
+      "transform": "pct",
+      "period": "2026-11-01",
+      "naive_point": 0.350285,
+      "unit": "% m/m"
+     },
+     "own_point": 0.300926,
+     "interval": {
+      "lo": 0.036715,
+      "hi": 0.565137,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED CPIAUCSL (pct), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261204T131529Z"
+     },
+     "consensus": 0.0,
+     "own_minus_consensus": 0.300926,
+     "consensus_read_state": "measured",
+     "consensus_source": "S1",
+     "consensus_reason": null,
+     "gap_z": 1.459692
+    }
+   },
+   "initial_jobless_claims": {
+    "read_state": "measured",
+    "release": "Initial Jobless Claims",
+    "release_at": "2026-12-10T13:30:00Z",
+    "event_id": "evt-initial-jobless-claims-2026-12-10-us",
+    "target_period": "2026-12-05",
+    "series": "ICSA",
+    "transform": "level",
+    "unit": "claims",
+    "last_obs": {
+     "date": "2026-11-28",
+     "value": 181000.0
+    },
+    "own_point": 180194.277937,
+    "interval_80": [
+     168938.76093,
+     191449.794945
+    ],
+    "naive_point": 181000.0,
+    "model_rmse": 8782.394669,
+    "naive_rmse": 8900.686615,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": null,
+    "own_minus_consensus": null,
+    "method": "seasonal_ar_ols_v1 on FRED ICSA (level), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-initial_jobless_claims",
+     "target": {
+      "kind": "release",
+      "key": "evt-initial-jobless-claims-2026-12-10-us",
+      "resolves_at": "2026-12-10T13:30:00Z",
+      "series": "ICSA",
+      "transform": "level",
+      "period": "2026-12-05",
+      "naive_point": 181000.0,
+      "unit": "claims"
+     },
+     "own_point": 180194.277937,
+     "interval": {
+      "lo": 168938.76093,
+      "hi": 191449.794945,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED ICSA (level), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261204T131529Z"
+     },
+     "consensus": null,
+     "own_minus_consensus": null,
+     "consensus_read_state": "could_not_look",
+     "consensus_source": null,
+     "consensus_reason": "no consensus in the packet calendar; source it through the chain (Bigdata.com, then free sources, then open web; a failed step falls through, never invent a number) and fill it",
+     "gap_z": null
+    }
+   },
+   "retail_sales_mom": {
+    "read_state": "measured",
+    "release": "Retail Sales (MoM)",
+    "release_at": "2026-12-11T13:30:00Z",
+    "event_id": "evt-retail-sales-mom-2026-12-11-us",
+    "target_period": "2026-11-01",
+    "series": "RSAFS",
+    "transform": "pct",
+    "unit": "% m/m",
+    "last_obs": {
+     "date": "2026-10-01",
+     "value": 0.212017
+    },
+    "own_point": 0.264985,
+    "interval_80": [
+     -0.667343,
+     1.197312
+    ],
+    "naive_point": 0.212017,
+    "model_rmse": 0.727472,
+    "naive_rmse": 1.045288,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": null,
+    "own_minus_consensus": null,
+    "method": "seasonal_ar_ols_v1 on FRED RSAFS (pct), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-retail_sales_mom",
+     "target": {
+      "kind": "release",
+      "key": "evt-retail-sales-mom-2026-12-11-us",
+      "resolves_at": "2026-12-11T13:30:00Z",
+      "series": "RSAFS",
+      "transform": "pct",
+      "period": "2026-11-01",
+      "naive_point": 0.212017,
+      "unit": "% m/m"
+     },
+     "own_point": 0.264985,
+     "interval": {
+      "lo": -0.667343,
+      "hi": 1.197312,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED RSAFS (pct), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261204T131529Z"
+     },
+     "consensus": null,
+     "own_minus_consensus": null,
+     "consensus_read_state": "could_not_look",
+     "consensus_source": null,
+     "consensus_reason": "no consensus in the packet calendar; source it through the chain (Bigdata.com, then free sources, then open web; a failed step falls through, never invent a number) and fill it",
+     "gap_z": null
+    }
+   }
+  }
+ },
+ "rv_screen": {
+  "read_state": "measured",
+  "excluded_cash_like": [
+   "BIL",
+   "JPST",
+   "MINT",
+   "SHV"
+  ],
+  "population": "189 panel symbols with 61 closes (cash-like ETFs excluded)",
+  "method": "5d residual vs benchmark beta fit on the prior 55 daily log returns; z = resid_5d / (sigma sqrt 5)",
+  "rich": [
+   {
+    "symbol": "ETHUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.3008,
+    "resid_5d_pct": 13.2583,
+    "z": 6.221
+   },
+   {
+    "symbol": "SOLUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.2076,
+    "resid_5d_pct": 12.3379,
+    "z": 3.854
+   },
+   {
+    "symbol": "ADAUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.4021,
+    "resid_5d_pct": 13.2781,
+    "z": 2.667
+   },
+   {
+    "symbol": "EWY",
+    "benchmark": "SPY",
+    "beta": 2.462,
+    "resid_5d_pct": 13.0041,
+    "z": 2.615
+   },
+   {
+    "symbol": "BNBUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.0504,
+    "resid_5d_pct": 5.7716,
+    "z": 2.353
+   },
+   {
+    "symbol": "AVAXUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.4663,
+    "resid_5d_pct": 13.3147,
+    "z": 2.352
+   },
+   {
+    "symbol": "MTUM",
+    "benchmark": "SPY",
+    "beta": 1.6285,
+    "resid_5d_pct": 6.1511,
+    "z": 2.254
+   },
+   {
+    "symbol": "XAUUSD",
+    "benchmark": "SPY",
+    "beta": -0.2851,
+    "resid_5d_pct": 7.3499,
+    "z": 2.159
+   },
+   {
+    "symbol": "SLV",
+    "benchmark": "SPY",
+    "beta": 1.3968,
+    "resid_5d_pct": 10.6696,
+    "z": 2.129
+   },
+   {
+    "symbol": "IEMG",
+    "benchmark": "SPY",
+    "beta": 1.4253,
+    "resid_5d_pct": 3.5882,
+    "z": 2.077
+   },
+   {
+    "symbol": "EEM",
+    "benchmark": "SPY",
+    "beta": 1.4543,
+    "resid_5d_pct": 3.6354,
+    "z": 2.045
+   },
+   {
+    "symbol": "AAXJ",
+    "benchmark": "SPY",
+    "beta": 1.5762,
+    "resid_5d_pct": 3.6442,
+    "z": 1.983
+   }
+  ],
+  "cheap": [
+   {
+    "symbol": "TIP",
+    "benchmark": "SPY",
+    "beta": -0.0489,
+    "resid_5d_pct": -1.6246,
+    "z": -2.435
+   },
+   {
+    "symbol": "KRE",
+    "benchmark": "SPY",
+    "beta": 0.4039,
+    "resid_5d_pct": -5.1597,
+    "z": -2.326
+   },
+   {
+    "symbol": "UVXY",
+    "benchmark": "SPY",
+    "beta": -6.5866,
+    "resid_5d_pct": -16.5732,
+    "z": -2.2
+   },
+   {
+    "symbol": "QUAL",
+    "benchmark": "SPY",
+    "beta": 0.8142,
+    "resid_5d_pct": -1.6171,
+    "z": -2.183
+   },
+   {
+    "symbol": "KBE",
+    "benchmark": "SPY",
+    "beta": 0.4283,
+    "resid_5d_pct": -4.6165,
+    "z": -2.108
+   },
+   {
+    "symbol": "VGSH",
+    "benchmark": "SPY",
+    "beta": -0.0298,
+    "resid_5d_pct": -0.5233,
+    "z": -2.065
+   },
+   {
+    "symbol": "VIXY",
+    "benchmark": "SPY",
+    "beta": -4.4613,
+    "resid_5d_pct": -10.6115,
+    "z": -2.042
+   },
+   {
+    "symbol": "SHY",
+    "benchmark": "SPY",
+    "beta": -0.0297,
+    "resid_5d_pct": -0.5245,
+    "z": -2.018
+   },
+   {
+    "symbol": "GOVT",
+    "benchmark": "SPY",
+    "beta": -0.038,
+    "resid_5d_pct": -1.3478,
+    "z": -2.011
+   },
+   {
+    "symbol": "BSV",
+    "benchmark": "SPY",
+    "beta": -0.0326,
+    "resid_5d_pct": -0.6949,
+    "z": -1.928
+   },
+   {
+    "symbol": "IEI",
+    "benchmark": "SPY",
+    "beta": -0.0517,
+    "resid_5d_pct": -1.1251,
+    "z": -1.906
+   },
+   {
+    "symbol": "FLOT",
+    "benchmark": "SPY",
+    "beta": 0.0105,
+    "resid_5d_pct": -0.3103,
+    "z": -1.89
+   }
+  ]
+ },
+ "priors": {
+  "read_state": "not_applicable",
+  "candidates": []
+ },
+ "analysis_sha": "9fd28ae4b11828dc20174893733a52272e99fc0c46636010528c7f2f4cc042f1"
+}
