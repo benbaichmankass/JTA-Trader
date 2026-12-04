@@ -80,6 +80,7 @@ DEFAULT_HEARTBEAT_STALE_S = 120
 
 # data-wiring: enrichment sidecar (nt8_bridge.db) -- the VM<->laptop order queue and the laptop's read-backs; the trade truth stays in trade_journal.db (journal rows written by execute_pkg; reconcile from these read-backs is row NT8-JOURNAL-RECONCILE). New store, nothing to backfill.
 # data-wiring: enrichment sidecar (nt8_bridge.db), NT8-LAPTOP-SCRIPTS -- nt8_host_state / nt8_equity are the laptop's latest self-report (live connection state; NT8's own read of account cash / net liq / buying power), one row per host / (host, account), overwritten each poll; the venue (NT8) is the truth and no other store holds these. nt8_codes holds a relayed sign-in code for <= 3 min, single use. Nothing to backfill: latest-value tables, empty until the first poll.
+# data-wiring: enrichment sidecar (nt8_bridge.db), NT8-JOURNAL-RECONCILE -- nt8_notified is the idempotency ledger for operator pings (first fill per entry, one alert per attention row); a key is written only when its ping went out, nothing else holds it. Nothing to backfill.
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS nt8_requests (
     id TEXT PRIMARY KEY,
@@ -130,6 +131,10 @@ CREATE TABLE IF NOT EXISTS nt8_attention (
     resolved_at REAL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS ux_nt8_att_open ON nt8_attention(request_id, kind) WHERE resolved_at IS NULL;
+CREATE TABLE IF NOT EXISTS nt8_notified (
+    key TEXT PRIMARY KEY,            -- e.g. first_fill:<base> / attn:<seq>: one operator ping per key, ever
+    at REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS nt8_host_state (
     host TEXT PRIMARY KEY,
     live_state TEXT NOT NULL,        -- one of LIVE_STATES (the laptop's nt8-live-state.txt, sent on every poll)
@@ -717,6 +722,11 @@ class BridgeStore:
                           " status='held' AND role IN ('sl','tp')", (self._clock(), rid))
             else:
                 self._retire_children(c, rid, f"parent_{state.lower()}")
+                if state == "REJECTED":
+                    # NT8-JOURNAL-RECONCILE: the ENTRY never opened (its held SL/TP are retired above); say so,
+                    # with the laptop's RESULT line (incl. any 'reason' it sent), so the operator is not left
+                    # with a quiet queue and a journal row that still reads open.
+                    self._attention(c, rid, "entry_rejected", json.dumps(res, sort_keys=True))
         elif role in ("sl", "tp") and state == "REJECTED":
             self._attention(c, rid, "exit_leg_rejected",
                             "a protective leg was rejected at NT8: the position may be unprotected")
@@ -853,9 +863,11 @@ class BridgeStore:
         now = self._clock()
         out: list[dict] = []
         with self._conn() as c:
-            for r in c.execute("SELECT * FROM nt8_attention WHERE resolved_at IS NULL ORDER BY seq"):
+            for r in c.execute("SELECT a.*, q.account AS account FROM nt8_attention a LEFT JOIN nt8_requests q"
+                               " ON q.id = a.request_id WHERE a.resolved_at IS NULL ORDER BY a.seq"):
                 out.append({"kind": r["kind"], "request_id": r["request_id"], "at": _iso(r["at"]),
-                            "detail": r["detail"], "source": "recorded"})
+                            "detail": r["detail"], "source": "recorded", "seq": r["seq"],
+                            "account": r["account"]})
             for r in c.execute("SELECT r.id, r.first_delivered_at FROM nt8_requests r WHERE r.status='delivered'"
                                " AND r.first_delivered_at < ? AND NOT EXISTS (SELECT 1 FROM nt8_results x"
                                " WHERE x.id = r.id)", (now - no_result_s,)):
@@ -874,6 +886,57 @@ class BridgeStore:
                                           f"{'never' if hb is None else _iso(hb)}",
                                 "source": "computed"})
         return out
+
+    def raise_attention(self, request_id: str | None, kind: str, detail: str) -> None:
+        """Record one open needs-attention row (idempotent per request + kind while it is open)."""
+        with self._conn() as c:
+            self._attention(c, request_id, kind, detail)
+
+    def claim_notification(self, key: str) -> bool:
+        """True exactly once per ``key`` (the first caller); False for every later call. Idempotency for pings."""
+        with self._conn() as c:
+            cur = c.execute("INSERT OR IGNORE INTO nt8_notified(key, at) VALUES (?,?)", (key, self._clock()))
+            return cur.rowcount == 1
+
+    def was_notified(self, key: str) -> bool:
+        with self._conn() as c:
+            return c.execute("SELECT 1 FROM nt8_notified WHERE key=?", (key,)).fetchone() is not None
+
+    def release_notification(self, key: str) -> None:
+        """Forget a claim whose ping could not be sent, so the next sweep tries again."""
+        with self._conn() as c:
+            c.execute("DELETE FROM nt8_notified WHERE key=?", (key,))
+
+    def bracket_view(self, base_id: str) -> dict:
+        """Everything the journal reconcile needs about one bracket, from the laptop read-backs.
+
+        ``{"known": bool, "account", "legs": {"entry"|"sl"|"tp"|"close": leg}}`` where a leg is
+        ``{"id", "request_status", "terminal_reason", "state", "filled", "avg", "t", "received_at"}`` or ``None``
+        when no such request was ever queued. ``state`` is ``None`` (never ``""`` / 0) when nothing read back yet.
+        """
+        ids = {"entry": f"{base_id}-E", "sl": f"{base_id}-SL", "tp": f"{base_id}-TP", "close": f"{base_id}-MX"}
+        legs: dict[str, dict | None] = {}
+        account = None
+        with self._conn() as c:
+            for name, oid in ids.items():
+                req = c.execute("SELECT account, status, terminal_reason FROM nt8_requests WHERE id=?",
+                                (oid,)).fetchone()
+                if req is None:
+                    legs[name] = None
+                    continue
+                account = account or req["account"]
+                # A FILLED read-back is final: a later non-fill line (a stale re-post) must not hide it.
+                res = c.execute("SELECT t, state, filled, avg, received_at FROM nt8_results WHERE id=? AND"
+                                " state='FILLED' ORDER BY received_at ASC, rowid ASC LIMIT 1", (oid,)).fetchone()
+                if res is None:
+                    res = c.execute("SELECT t, state, filled, avg, received_at FROM nt8_results WHERE id=? AND"
+                                    " state != '' ORDER BY received_at DESC, rowid DESC LIMIT 1", (oid,)).fetchone()
+                legs[name] = {"id": oid, "request_status": req["status"], "terminal_reason": req["terminal_reason"],
+                              "state": res["state"] if res else None,
+                              "filled": _num(res["filled"]) if res else None,
+                              "avg": (_num(res["avg"]) or None) if res else None,
+                              "t": res["t"] if res else None, "received_at": res["received_at"] if res else None}
+        return {"known": legs["entry"] is not None, "account": account, "legs": legs}
 
     def resolve_attention(self, request_id: str | None, kind: str) -> int:
         with self._conn() as c:
