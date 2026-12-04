@@ -266,20 +266,20 @@
     },
     "claude_desk_macro": {
       "blocks": [],
-      "closedAvailable": 5,
+      "closedAvailable": 7,
       "complete": false,
       "last": {
         "bracketOutcome": {
           "directionUnreadable": 0,
           "excludedReduceLeg": 0,
-          "gradeable": 5,
+          "gradeable": 7,
           "midBracket": 3,
           "noBracketRecord": 0,
           "noExitPrice": 0,
           "priceNotMeasurable": 0,
-          "reachedRatio": 0.4,
+          "reachedRatio": 0.5714,
           "reachedSl": 2,
-          "reachedTp": 0
+          "reachedTp": 2
         },
         "equity": [
           {
@@ -301,14 +301,23 @@
           {
             "cum": -976.2555,
             "t": "2026-12-03 06:00:17"
+          },
+          {
+            "cum": -787.5633,
+            "t": "2026-12-03 09:05:18"
+          },
+          {
+            "cum": -146.2833,
+            "t": "2026-12-03 14:39:09"
           }
         ],
-        "expectancy": -195.2511,
-        "expectancyR": -0.3856,
+        "expectancy": -20.8976,
+        "expectancyR": 0.1263,
         "journalTrust": {
           "accountsKnownDivergent": [],
           "accountsUnreadable": [],
           "accountsUnrecorded": [
+            "alpaca_portfolio",
             "bybit_portfolio"
           ],
           "readState": "read"
@@ -318,14 +327,25 @@
         "perAssetClass": [
           {
             "assetClass": "crypto",
-            "expectancy": -195.2511,
-            "expectancyR": -0.3856,
-            "rTradeCount": 5,
-            "totalPnl": -976.2555,
-            "totalR": -1.9282,
-            "trades": 5,
-            "winRate": 40.0,
-            "wins": 2
+            "expectancy": -131.2605,
+            "expectancyR": -0.259,
+            "rTradeCount": 6,
+            "totalPnl": -787.5633,
+            "totalR": -1.5541,
+            "trades": 6,
+            "winRate": 50.0,
+            "wins": 3
+          },
+          {
+            "assetClass": "commodity",
+            "expectancy": 641.28,
+            "expectancyR": 2.438,
+            "rTradeCount": 1,
+            "totalPnl": 641.28,
+            "totalR": 2.438,
+            "trades": 1,
+            "winRate": 100.0,
+            "wins": 1
           }
         ],
         "perExitPath": [
@@ -362,37 +382,54 @@
             "trades": 2,
             "winRate": 0.0,
             "wins": 0
+          },
+          {
+            "exitPath": "tp",
+            "labelAttestedCount": 2,
+            "labelRefusedCount": 0,
+            "labelUnattestedCount": 0,
+            "labelUnresolvedCount": 0,
+            "pnlCoverage": 1.0,
+            "pnlEstimatedCount": 0,
+            "pnlMeasuredCount": 2,
+            "totalPnl": 829.9723,
+            "totalPnlEstimated": 0.0,
+            "totalPnlMeasured": 829.9723,
+            "totalPnlMeasuredOnly": 829.9723,
+            "trades": 2,
+            "winRate": 100.0,
+            "wins": 2
           }
         ],
         "perStrategy": [
           {
-            "expectancy": -195.2511,
-            "expectancyR": -0.3856,
+            "expectancy": -20.8976,
+            "expectancyR": 0.1263,
             "name": "claude_desk_macro",
             "pnlCoverage": 1.0,
             "pnlEstimatedCount": 0,
-            "pnlMeasuredCount": 5,
+            "pnlMeasuredCount": 7,
             "rBasis": {
-              "declaredInitial": 5,
+              "declaredInitial": 7,
               "noBasis": 0,
               "refusedWrongSide": 0,
               "storedStop": 0
             },
             "rProvenance": {
               "confirmedInitial": 0,
-              "contaminated": 0,
+              "contaminated": 1,
               "noBasis": 0,
-              "unverified": 5
+              "unverified": 6
             },
-            "rTradeCount": 5,
-            "totalPnl": -976.2555,
+            "rTradeCount": 7,
+            "totalPnl": -146.2833,
             "totalPnlEstimated": 0.0,
-            "totalPnlMeasured": -976.2555,
-            "totalPnlMeasuredOnly": -976.2555,
-            "totalR": -1.9282,
-            "trades": 5,
-            "winRate": 40.0,
-            "wins": 2
+            "totalPnlMeasured": -146.2833,
+            "totalPnlMeasuredOnly": -146.2833,
+            "totalR": 0.8839,
+            "trades": 7,
+            "winRate": 57.1,
+            "wins": 4
           }
         ],
         "perSymbol": [
@@ -406,6 +443,24 @@
             "wins": 0
           },
           {
+            "assetClass": "commodity",
+            "expectancy": 641.28,
+            "symbol": "GLD",
+            "totalPnl": 641.28,
+            "trades": 1,
+            "winRate": 100.0,
+            "wins": 1
+          },
+          {
+            "assetClass": "crypto",
+            "expectancy": 80.731,
+            "symbol": "ETHUSDT",
+            "totalPnl": 161.462,
+            "trades": 2,
+            "winRate": 50.0,
+            "wins": 1
+          },
+          {
             "assetClass": "crypto",
             "expectancy": -35.9752,
             "symbol": "BTCUSDT",
@@ -413,25 +468,16 @@
             "trades": 3,
             "winRate": 66.7,
             "wins": 2
-          },
-          {
-            "assetClass": "crypto",
-            "expectancy": -27.2303,
-            "symbol": "ETHUSDT",
-            "totalPnl": -27.2303,
-            "trades": 1,
-            "winRate": 0.0,
-            "wins": 0
           }
         ],
         "pnlCoverage": 1.0,
         "pnlEstimatedCount": 0,
         "pnlFabricatedCount": 0,
-        "pnlMeasuredCount": 5,
+        "pnlMeasuredCount": 7,
         "pnlUnverifiedCount": 0,
-        "profitFactor": 0.0632,
+        "profitFactor": 0.8596,
         "rBasis": {
-          "declaredInitial": 5,
+          "declaredInitial": 7,
           "noBasis": 0,
           "refusedWrongSide": 0,
           "storedStop": 0
@@ -439,24 +485,24 @@
         "rCoverage": 1.0,
         "rProvenance": {
           "confirmedInitial": 0,
-          "contaminated": 0,
-          "declaredRiskRecords": 5,
+          "contaminated": 1,
+          "declaredRiskRecords": 7,
           "noBasis": 0,
           "ratioBar": 2.0,
           "tightenedVsDeclared": 0,
-          "unverified": 5
+          "unverified": 6
         },
-        "rTradeCount": 5,
-        "totalPnl": -976.2555,
+        "rTradeCount": 7,
+        "totalPnl": -146.2833,
         "totalPnlEstimated": 0.0,
-        "totalPnlMeasured": -976.2555,
-        "totalPnlMeasuredOnly": -976.2555,
-        "totalR": -1.9282,
-        "totalTrades": 5,
-        "winRate": 40.0,
-        "wins": 2
+        "totalPnlMeasured": -146.2833,
+        "totalPnlMeasuredOnly": -146.2833,
+        "totalR": 0.8839,
+        "totalTrades": 7,
+        "winRate": 57.1,
+        "wins": 4
       },
-      "nUsed": 5
+      "nUsed": 7
     },
     "ict_scalp_sol_15m": {
       "blocks": [],
@@ -674,101 +720,101 @@
             "directionUnreadable": 0,
             "excludedReduceLeg": 0,
             "gradeable": 20,
-            "midBracket": 15,
+            "midBracket": 17,
             "noBracketRecord": 0,
             "noExitPrice": 0,
             "priceNotMeasurable": 0,
-            "reachedRatio": 0.25,
-            "reachedSl": 5,
+            "reachedRatio": 0.15,
+            "reachedSl": 3,
             "reachedTp": 0
           },
-          "closedFrom": "2026-11-29 13:23:09",
-          "closedTo": "2026-12-03 04:26:16",
+          "closedFrom": "2026-12-02 18:25:05",
+          "closedTo": "2026-12-04 06:05:59",
           "equity": [
             {
-              "cum": -756.1751,
-              "t": "2026-11-29 13:23:09"
-            },
-            {
-              "cum": -372.7524,
-              "t": "2026-11-29 23:31:34"
-            },
-            {
-              "cum": -216.9609,
-              "t": "2026-11-29 23:41:16"
-            },
-            {
-              "cum": -92.2698,
-              "t": "2026-11-30 12:04:31"
-            },
-            {
-              "cum": 309.4613,
-              "t": "2026-11-30 14:10:14"
-            },
-            {
-              "cum": 568.3189,
-              "t": "2026-11-30 16:08:07"
-            },
-            {
-              "cum": 950.1191,
-              "t": "2026-11-30 18:07:02"
-            },
-            {
-              "cum": 480.5194,
-              "t": "2026-11-30 22:04:55"
-            },
-            {
-              "cum": -81.8553,
-              "t": "2026-11-30 22:07:21"
-            },
-            {
-              "cum": -798.2348,
-              "t": "2026-11-30 22:15:08"
-            },
-            {
-              "cum": -725.9431,
-              "t": "2026-12-01 02:10:07"
-            },
-            {
-              "cum": -439.084,
-              "t": "2026-12-01 14:30:37"
-            },
-            {
-              "cum": -753.1279,
-              "t": "2026-12-01 17:06:57"
-            },
-            {
-              "cum": -1308.3932,
-              "t": "2026-12-02 08:01:41"
-            },
-            {
-              "cum": -1250.5786,
+              "cum": 57.8145,
               "t": "2026-12-02 18:25:05"
             },
             {
-              "cum": -1506.2919,
+              "cum": -197.8987,
               "t": "2026-12-02 20:19:05"
             },
             {
-              "cum": -1526.9281,
+              "cum": -218.5349,
               "t": "2026-12-02 20:20:06"
             },
             {
-              "cum": -1388.2269,
+              "cum": -79.8337,
               "t": "2026-12-02 22:10:15"
             },
             {
-              "cum": -877.3459,
+              "cum": 431.0473,
               "t": "2026-12-03 00:10:37"
             },
             {
-              "cum": -1142.4964,
+              "cum": 165.8968,
               "t": "2026-12-03 04:26:16"
+            },
+            {
+              "cum": 129.1562,
+              "t": "2026-12-03 09:05:15"
+            },
+            {
+              "cum": 94.564,
+              "t": "2026-12-03 12:07:58"
+            },
+            {
+              "cum": -278.8946,
+              "t": "2026-12-03 12:08:56"
+            },
+            {
+              "cum": -954.3294,
+              "t": "2026-12-03 16:47:58"
+            },
+            {
+              "cum": -1518.3601,
+              "t": "2026-12-03 18:09:02"
+            },
+            {
+              "cum": -1276.4343,
+              "t": "2026-12-03 23:05:19"
+            },
+            {
+              "cum": -958.3118,
+              "t": "2026-12-03 23:28:35"
+            },
+            {
+              "cum": -579.1941,
+              "t": "2026-12-03 23:33:39"
+            },
+            {
+              "cum": -204.8379,
+              "t": "2026-12-04 01:03:01"
+            },
+            {
+              "cum": -360.2489,
+              "t": "2026-12-04 02:09:33"
+            },
+            {
+              "cum": -177.4344,
+              "t": "2026-12-04 02:09:47"
+            },
+            {
+              "cum": 52.0999,
+              "t": "2026-12-04 04:12:43"
+            },
+            {
+              "cum": -118.038,
+              "t": "2026-12-04 06:03:44"
+            },
+            {
+              "cum": -636.5977,
+              "t": "2026-12-04 06:05:59"
             }
           ],
-          "expectancy": -57.1248,
-          "expectancyR": -0.063,
-          "firstTradeId": 8696,
+          "expectancy": -31.8299,
+          "expectancyR": 0.0338,
+          "firstTradeId": 8861,
           "journalTrust": {
             "accountsKnownDivergent": [],
             "accountsUnreadable": [],
@@ -778,20 +824,20 @@
             "readState": "read"
           },
           "label": "recent",
-          "lastTradeId": 8950,
-          "losses": 9,
-          "maxDrawdown": -2477.0472,
+          "lastTradeId": 9752,
+          "losses": 11,
+          "maxDrawdown": -1949.4074,
           "perAssetClass": [
             {
               "assetClass": "crypto",
-              "expectancy": -57.1248,
-              "expectancyR": -0.063,
+              "expectancy": -31.8299,
+              "expectancyR": 0.0338,
               "rTradeCount": 20,
-              "totalPnl": -1142.4964,
-              "totalR": -1.26,
+              "totalPnl": -636.5977,
+              "totalR": 0.6751,
               "trades": 20,
-              "winRate": 55.0,
-              "wins": 11
+              "winRate": 45.0,
+              "wins": 9
             }
           ],
           "perExitPath": [
@@ -799,41 +845,41 @@
               "exitPath": "live_review_close",
               "labelAttestedCount": 0,
               "labelRefusedCount": 0,
-              "labelUnattestedCount": 14,
+              "labelUnattestedCount": 15,
               "labelUnresolvedCount": 0,
               "pnlCoverage": 1.0,
               "pnlEstimatedCount": 0,
-              "pnlMeasuredCount": 14,
-              "totalPnl": 59.2502,
+              "pnlMeasuredCount": 15,
+              "totalPnl": 783.5328,
               "totalPnlEstimated": 0.0,
-              "totalPnlMeasured": 59.2502,
-              "totalPnlMeasuredOnly": 59.2502,
-              "trades": 14,
-              "winRate": 57.1,
+              "totalPnlMeasured": 783.5328,
+              "totalPnlMeasuredOnly": 783.5328,
+              "trades": 15,
+              "winRate": 53.3,
               "wins": 8
             },
             {
               "exitPath": "sl",
-              "labelAttestedCount": 6,
+              "labelAttestedCount": 5,
               "labelRefusedCount": 0,
               "labelUnattestedCount": 0,
               "labelUnresolvedCount": 0,
               "pnlCoverage": 1.0,
               "pnlEstimatedCount": 0,
-              "pnlMeasuredCount": 6,
-              "totalPnl": -1201.7466,
+              "pnlMeasuredCount": 5,
+              "totalPnl": -1420.1305,
               "totalPnlEstimated": 0.0,
-              "totalPnlMeasured": -1201.7466,
-              "totalPnlMeasuredOnly": -1201.7466,
-              "trades": 6,
-              "winRate": 50.0,
-              "wins": 3
+              "totalPnlMeasured": -1420.1305,
+              "totalPnlMeasuredOnly": -1420.1305,
+              "trades": 5,
+              "winRate": 20.0,
+              "wins": 1
             }
           ],
           "perStrategy": [
             {
-              "expectancy": -57.1248,
-              "expectancyR": -0.063,
+              "expectancy": -31.8299,
+              "expectancyR": 0.0338,
               "name": "ml_entry",
               "pnlCoverage": 1.0,
               "pnlEstimatedCount": 0,
@@ -846,66 +892,66 @@
               },
               "rProvenance": {
                 "confirmedInitial": 1,
-                "contaminated": 3,
+                "contaminated": 5,
                 "noBasis": 0,
-                "unverified": 16
+                "unverified": 14
               },
               "rTradeCount": 20,
-              "totalPnl": -1142.4964,
+              "totalPnl": -636.5977,
               "totalPnlEstimated": 0.0,
-              "totalPnlMeasured": -1142.4964,
-              "totalPnlMeasuredOnly": -1142.4964,
-              "totalR": -1.26,
+              "totalPnlMeasured": -636.5977,
+              "totalPnlMeasuredOnly": -636.5977,
+              "totalR": 0.6751,
               "trades": 20,
-              "winRate": 55.0,
-              "wins": 11
+              "winRate": 45.0,
+              "wins": 9
             }
           ],
           "perSymbol": [
             {
               "assetClass": "crypto",
-              "expectancy": -188.7712,
+              "expectancy": -177.6346,
               "symbol": "ETHUSDT",
-              "totalPnl": -1321.3987,
-              "trades": 7,
-              "winRate": 28.6,
+              "totalPnl": -710.5383,
+              "trades": 4,
+              "winRate": 25.0,
+              "wins": 1
+            },
+            {
+              "assetClass": "crypto",
+              "expectancy": -113.563,
+              "symbol": "ADAUSDT",
+              "totalPnl": -567.8151,
+              "trades": 5,
+              "winRate": 40.0,
               "wins": 2
             },
             {
               "assetClass": "crypto",
-              "expectancy": 176.5107,
-              "symbol": "ADAUSDT",
-              "totalPnl": 706.0429,
-              "trades": 4,
-              "winRate": 100.0,
-              "wins": 4
-            },
-            {
-              "assetClass": "crypto",
-              "expectancy": -73.6108,
+              "expectancy": 112.2538,
               "symbol": "BTCUSDT",
-              "totalPnl": -368.0541,
+              "totalPnl": 561.2692,
               "trades": 5,
               "winRate": 60.0,
               "wins": 3
             },
             {
               "assetClass": "crypto",
-              "expectancy": -77.1261,
-              "symbol": "XRPUSDT",
-              "totalPnl": -231.3783,
-              "trades": 3,
-              "winRate": 33.3,
+              "expectancy": 229.5343,
+              "symbol": "SOLUSDT",
+              "totalPnl": 229.5343,
+              "trades": 1,
+              "winRate": 100.0,
               "wins": 1
             },
             {
               "assetClass": "crypto",
-              "expectancy": 72.2917,
-              "symbol": "SOLUSDT",
-              "totalPnl": 72.2917,
-              "trades": 1,
-              "winRate": 100.0,
-              "wins": 1
+              "expectancy": -29.8096,
+              "symbol": "XRPUSDT",
+              "totalPnl": -149.0478,
+              "trades": 5,
+              "winRate": 40.0,
+              "wins": 2
             }
           ],
           "pnlCoverage": 1.0,
@@ -913,7 +959,7 @@
           "pnlFabricatedCount": 0,
           "pnlMeasuredCount": 20,
           "pnlUnverifiedCount": 0,
-          "profitFactor": 0.7082,
+          "profitFactor": 0.7926,
           "rBasis": {
             "declaredInitial": 20,
             "noBasis": 0,
@@ -923,21 +969,320 @@
           "rCoverage": 1.0,
           "rProvenance": {
             "confirmedInitial": 1,
+            "contaminated": 5,
+            "declaredRiskRecords": 20,
+            "noBasis": 0,
+            "ratioBar": 2.0,
+            "tightenedVsDeclared": 10,
+            "unverified": 14
+          },
+          "rTradeCount": 20,
+          "totalPnl": -636.5977,
+          "totalPnlEstimated": 0.0,
+          "totalPnlMeasured": -636.5977,
+          "totalPnlMeasuredOnly": -636.5977,
+          "totalR": 0.6751,
+          "totalTrades": 20,
+          "tradeIds": [
+            8861,
+            8863,
+            8869,
+            8942,
+            8934,
+            8950,
+            8980,
+            8992,
+            8995,
+            9046,
+            9040,
+            9356,
+            9347,
+            9359,
+            9350,
+            9420,
+            9427,
+            9353,
+            9749,
+            9752
+          ],
+          "winRate": 45.0,
+          "wins": 9
+        },
+        {
+          "bracketOutcome": {
+            "directionUnreadable": 0,
+            "excludedReduceLeg": 0,
+            "gradeable": 20,
+            "midBracket": 11,
+            "noBracketRecord": 0,
+            "noExitPrice": 0,
+            "priceNotMeasurable": 0,
+            "reachedRatio": 0.45,
+            "reachedSl": 9,
+            "reachedTp": 0
+          },
+          "closedFrom": "2026-11-29 04:31:02",
+          "closedTo": "2026-12-02 08:01:41",
+          "equity": [
+            {
+              "cum": 3.8536,
+              "t": "2026-11-29 04:31:02"
+            },
+            {
+              "cum": -93.8902,
+              "t": "2026-11-29 05:52:01"
+            },
+            {
+              "cum": -509.7089,
+              "t": "2026-11-29 05:53:39"
+            },
+            {
+              "cum": -886.0532,
+              "t": "2026-11-29 13:22:32"
+            },
+            {
+              "cum": -1400.2472,
+              "t": "2026-11-29 13:22:35"
+            },
+            {
+              "cum": -1439.4642,
+              "t": "2026-11-29 13:22:56"
+            },
+            {
+              "cum": -2195.6393,
+              "t": "2026-11-29 13:23:09"
+            },
+            {
+              "cum": -1812.2165,
+              "t": "2026-11-29 23:31:34"
+            },
+            {
+              "cum": -1656.4251,
+              "t": "2026-11-29 23:41:16"
+            },
+            {
+              "cum": -1531.734,
+              "t": "2026-11-30 12:04:31"
+            },
+            {
+              "cum": -1130.0029,
+              "t": "2026-11-30 14:10:14"
+            },
+            {
+              "cum": -871.1453,
+              "t": "2026-11-30 16:08:07"
+            },
+            {
+              "cum": -489.3451,
+              "t": "2026-11-30 18:07:02"
+            },
+            {
+              "cum": -958.9447,
+              "t": "2026-11-30 22:04:55"
+            },
+            {
+              "cum": -1521.3194,
+              "t": "2026-11-30 22:07:21"
+            },
+            {
+              "cum": -2237.699,
+              "t": "2026-11-30 22:15:08"
+            },
+            {
+              "cum": -2165.4073,
+              "t": "2026-12-01 02:10:07"
+            },
+            {
+              "cum": -1878.5481,
+              "t": "2026-12-01 14:30:37"
+            },
+            {
+              "cum": -2192.5921,
+              "t": "2026-12-01 17:06:57"
+            },
+            {
+              "cum": -2747.8573,
+              "t": "2026-12-02 08:01:41"
+            }
+          ],
+          "expectancy": -137.3929,
+          "expectancyR": -0.2578,
+          "firstTradeId": 8684,
+          "journalTrust": {
+            "accountsKnownDivergent": [],
+            "accountsUnreadable": [],
+            "accountsUnrecorded": [
+              "bybit_portfolio"
+            ],
+            "readState": "read"
+          },
+          "label": "prior",
+          "lastTradeId": 8839,
+          "losses": 11,
+          "maxDrawdown": -2751.7109,
+          "perAssetClass": [
+            {
+              "assetClass": "crypto",
+              "expectancy": -137.3929,
+              "expectancyR": -0.2578,
+              "rTradeCount": 20,
+              "totalPnl": -2747.8573,
+              "totalR": -5.1552,
+              "trades": 20,
+              "winRate": 45.0,
+              "wins": 9
+            }
+          ],
+          "perExitPath": [
+            {
+              "exitPath": "live_review_close",
+              "labelAttestedCount": 0,
+              "labelRefusedCount": 0,
+              "labelUnattestedCount": 10,
+              "labelUnresolvedCount": 0,
+              "pnlCoverage": 1.0,
+              "pnlEstimatedCount": 0,
+              "pnlMeasuredCount": 10,
+              "totalPnl": -518.6118,
+              "totalPnlEstimated": 0.0,
+              "totalPnlMeasured": -518.6118,
+              "totalPnlMeasuredOnly": -518.6118,
+              "trades": 10,
+              "winRate": 60.0,
+              "wins": 6
+            },
+            {
+              "exitPath": "sl",
+              "labelAttestedCount": 10,
+              "labelRefusedCount": 0,
+              "labelUnattestedCount": 0,
+              "labelUnresolvedCount": 0,
+              "pnlCoverage": 1.0,
+              "pnlEstimatedCount": 0,
+              "pnlMeasuredCount": 10,
+              "totalPnl": -2229.2456,
+              "totalPnlEstimated": 0.0,
+              "totalPnlMeasured": -2229.2456,
+              "totalPnlMeasuredOnly": -2229.2456,
+              "trades": 10,
+              "winRate": 30.0,
+              "wins": 3
+            }
+          ],
+          "perStrategy": [
+            {
+              "expectancy": -137.3929,
+              "expectancyR": -0.2578,
+              "name": "ml_entry",
+              "pnlCoverage": 1.0,
+              "pnlEstimatedCount": 0,
+              "pnlMeasuredCount": 20,
+              "rBasis": {
+                "declaredInitial": 20,
+                "noBasis": 0,
+                "refusedWrongSide": 0,
+                "storedStop": 0
+              },
+              "rProvenance": {
+                "confirmedInitial": 0,
+                "contaminated": 3,
+                "noBasis": 0,
+                "unverified": 17
+              },
+              "rTradeCount": 20,
+              "totalPnl": -2747.8573,
+              "totalPnlEstimated": 0.0,
+              "totalPnlMeasured": -2747.8573,
+              "totalPnlMeasuredOnly": -2747.8573,
+              "totalR": -5.1552,
+              "trades": 20,
+              "winRate": 45.0,
+              "wins": 9
+            }
+          ],
+          "perSymbol": [
+            {
+              "assetClass": "crypto",
+              "expectancy": -201.7818,
+              "symbol": "ETHUSDT",
+              "totalPnl": -1412.4727,
+              "trades": 7,
+              "winRate": 28.6,
+              "wins": 2
+            },
+            {
+              "assetClass": "crypto",
+              "expectancy": -338.1421,
+              "symbol": "BTCUSDT",
+              "totalPnl": -1352.5684,
+              "trades": 4,
+              "winRate": 25.0,
+              "wins": 1
+            },
+            {
+              "assetClass": "crypto",
+              "expectancy": 189.1139,
+              "symbol": "ADAUSDT",
+              "totalPnl": 567.3417,
+              "trades": 3,
+              "winRate": 100.0,
+              "wins": 3
+            },
+            {
+              "assetClass": "crypto",
+              "expectancy": -100.0663,
+              "symbol": "SOLUSDT",
+              "totalPnl": -300.199,
+              "trades": 3,
+              "winRate": 66.7,
+              "wins": 2
+            },
+            {
+              "assetClass": "crypto",
+              "expectancy": -83.3196,
+              "symbol": "XRPUSDT",
+              "totalPnl": -249.9589,
+              "trades": 3,
+              "winRate": 33.3,
+              "wins": 1
+            }
+          ],
+          "pnlCoverage": 1.0,
+          "pnlEstimatedCount": 0,
+          "pnlFabricatedCount": 0,
+          "pnlMeasuredCount": 20,
+          "pnlUnverifiedCount": 0,
+          "profitFactor": 0.4296,
+          "rBasis": {
+            "declaredInitial": 20,
+            "noBasis": 0,
+            "refusedWrongSide": 0,
+            "storedStop": 0
+          },
+          "rCoverage": 1.0,
+          "rProvenance": {
+            "confirmedInitial": 0,
             "contaminated": 3,
             "declaredRiskRecords": 20,
             "noBasis": 0,
             "ratioBar": 2.0,
-            "tightenedVsDeclared": 2,
-            "unverified": 16
+            "tightenedVsDeclared": 3,
+            "unverified": 17
           },
           "rTradeCount": 20,
-          "totalPnl": -1142.4964,
+          "totalPnl": -2747.8573,
           "totalPnlEstimated": 0.0,
-          "totalPnlMeasured": -1142.4964,
-          "totalPnlMeasuredOnly": -1142.4964,
-          "totalR": -1.26,
+          "totalPnlMeasured": -2747.8573,
+          "totalPnlMeasuredOnly": -2747.8573,
+          "totalR": -5.1552,
           "totalTrades": 20,
           "tradeIds": [
+            8684,
+            8682,
+            8680,
+            8700,
+            8698,
+            8702,
             8696,
             8711,
             8717,
@@ -951,490 +1296,191 @@
             8795,
             8798,
             8816,
-            8839,
-            8861,
-            8863,
-            8869,
-            8942,
-            8934,
-            8950
+            8839
           ],
-          "winRate": 55.0,
-          "wins": 11
-        },
-        {
-          "bracketOutcome": {
-            "directionUnreadable": 0,
-            "excludedReduceLeg": 0,
-            "gradeable": 20,
-            "midBracket": 12,
-            "noBracketRecord": 0,
-            "noExitPrice": 0,
-            "priceNotMeasurable": 0,
-            "reachedRatio": 0.4,
-            "reachedSl": 8,
-            "reachedTp": 0
-          },
-          "closedFrom": "2026-11-26 16:10:23",
-          "closedTo": "2026-11-29 13:22:56",
-          "equity": [
-            {
-              "cum": -23.0975,
-              "t": "2026-11-26 16:10:23"
-            },
-            {
-              "cum": -804.2126,
-              "t": "2026-11-26 18:10:03"
-            },
-            {
-              "cum": -1514.6547,
-              "t": "2026-11-27 02:09:46"
-            },
-            {
-              "cum": -1711.3136,
-              "t": "2026-11-27 17:25:47"
-            },
-            {
-              "cum": -1904.1419,
-              "t": "2026-11-27 17:39:36"
-            },
-            {
-              "cum": -1996.3833,
-              "t": "2026-11-27 18:12:29"
-            },
-            {
-              "cum": -1978.196,
-              "t": "2026-11-27 18:14:39"
-            },
-            {
-              "cum": -2114.3689,
-              "t": "2026-11-27 18:15:21"
-            },
-            {
-              "cum": -2225.563,
-              "t": "2026-11-27 20:12:24"
-            },
-            {
-              "cum": -2425.8091,
-              "t": "2026-11-27 22:00:24"
-            },
-            {
-              "cum": -2586.6744,
-              "t": "2026-11-27 22:12:49"
-            },
-            {
-              "cum": -2775.5735,
-              "t": "2026-11-28 04:04:02"
-            },
-            {
-              "cum": -2816.1529,
-              "t": "2026-11-28 04:06:32"
-            },
-            {
-              "cum": -3089.4517,
-              "t": "2026-11-28 05:06:43"
-            },
-            {
-              "cum": -3085.5982,
-              "t": "2026-11-29 04:31:02"
-            },
-            {
-              "cum": -3183.3419,
-              "t": "2026-11-29 05:52:01"
-            },
-            {
-              "cum": -3599.1607,
-              "t": "2026-11-29 05:53:39"
-            },
-            {
-              "cum": -3975.5049,
-              "t": "2026-11-29 13:22:32"
-            },
-            {
-              "cum": -4489.699,
-              "t": "2026-11-29 13:22:35"
-            },
-            {
-              "cum": -4528.9159,
-              "t": "2026-11-29 13:22:56"
-            }
-          ],
-          "expectancy": -226.4458,
-          "expectancyR": -0.3835,
-          "firstTradeId": 8618,
-          "journalTrust": {
-            "accountsKnownDivergent": [],
-            "accountsUnreadable": [],
-            "accountsUnrecorded": [
-              "bybit_portfolio"
-            ],
-            "readState": "read"
-          },
-          "label": "prior",
-          "lastTradeId": 8702,
-          "losses": 18,
-          "maxDrawdown": -4528.9159,
-          "perAssetClass": [
-            {
-              "assetClass": "crypto",
-              "expectancy": -226.4458,
-              "expectancyR": -0.3835,
-              "rTradeCount": 20,
-              "totalPnl": -4528.9159,
-              "totalR": -7.6704,
-              "trades": 20,
-              "winRate": 10.0,
-              "wins": 2
-            }
-          ],
-          "perExitPath": [
-            {
-              "exitPath": "live_review_close",
-              "labelAttestedCount": 0,
-              "labelRefusedCount": 0,
-              "labelUnattestedCount": 8,
-              "labelUnresolvedCount": 0,
-              "pnlCoverage": 0.625,
-              "pnlEstimatedCount": 3,
-              "pnlMeasuredCount": 5,
-              "totalPnl": -874.7682,
-              "totalPnlEstimated": -210.227,
-              "totalPnlMeasured": -874.7682,
-              "totalPnlMeasuredOnly": -664.5412,
-              "trades": 8,
-              "winRate": 25.0,
-              "wins": 2
-            },
-            {
-              "exitPath": "sl",
-              "labelAttestedCount": 12,
-              "labelRefusedCount": 0,
-              "labelUnattestedCount": 0,
-              "labelUnresolvedCount": 0,
-              "pnlCoverage": 1.0,
-              "pnlEstimatedCount": 0,
-              "pnlMeasuredCount": 12,
-              "totalPnl": -3654.1477,
-              "totalPnlEstimated": 0.0,
-              "totalPnlMeasured": -3654.1477,
-              "totalPnlMeasuredOnly": -3654.1477,
-              "trades": 12,
-              "winRate": 0.0,
-              "wins": 0
-            }
-          ],
-          "perStrategy": [
-            {
-              "expectancy": -226.4458,
-              "expectancyR": -0.3835,
-              "name": "ml_entry",
-              "pnlCoverage": 0.85,
-              "pnlEstimatedCount": 3,
-              "pnlMeasuredCount": 17,
-              "rBasis": {
-                "declaredInitial": 20,
-                "noBasis": 0,
-                "refusedWrongSide": 0,
-                "storedStop": 0
-              },
-              "rProvenance": {
-                "confirmedInitial": 0,
-                "contaminated": 0,
-                "noBasis": 0,
-                "unverified": 20
-              },
-              "rTradeCount": 20,
-              "totalPnl": -4528.9159,
-              "totalPnlEstimated": -210.227,
-              "totalPnlMeasured": -4528.9159,
-              "totalPnlMeasuredOnly": -4318.6889,
-              "totalR": -7.6704,
-              "trades": 20,
-              "winRate": 10.0,
-              "wins": 2
-            }
-          ],
-          "perSymbol": [
-            {
-              "assetClass": "crypto",
-              "expectancy": -299.273,
-              "symbol": "ADAUSDT",
-              "totalPnl": -1197.092,
-              "trades": 4,
-              "winRate": 25.0,
-              "wins": 1
-            },
-            {
-              "assetClass": "crypto",
-              "expectancy": -251.253,
-              "symbol": "ETHUSDT",
-              "totalPnl": -1005.0121,
-              "trades": 4,
-              "winRate": 0.0,
-              "wins": 0
-            },
-            {
-              "assetClass": "crypto",
-              "expectancy": -189.9018,
-              "symbol": "XRPUSDT",
-              "totalPnl": -949.5088,
-              "trades": 5,
-              "winRate": 0.0,
-              "wins": 0
-            },
-            {
-              "assetClass": "crypto",
-              "expectancy": -241.2239,
-              "symbol": "BTCUSDT",
-              "totalPnl": -723.6718,
-              "trades": 3,
-              "winRate": 0.0,
-              "wins": 0
-            },
-            {
-              "assetClass": "crypto",
-              "expectancy": -163.4078,
-              "symbol": "SOLUSDT",
-              "totalPnl": -653.6312,
-              "trades": 4,
-              "winRate": 25.0,
-              "wins": 1
-            }
-          ],
-          "pnlCoverage": 0.85,
-          "pnlEstimatedCount": 3,
-          "pnlFabricatedCount": 0,
-          "pnlMeasuredCount": 17,
-          "pnlUnverifiedCount": 0,
-          "profitFactor": 0.0048,
-          "rBasis": {
-            "declaredInitial": 20,
-            "noBasis": 0,
-            "refusedWrongSide": 0,
-            "storedStop": 0
-          },
-          "rCoverage": 1.0,
-          "rProvenance": {
-            "confirmedInitial": 0,
-            "contaminated": 0,
-            "declaredRiskRecords": 20,
-            "noBasis": 0,
-            "ratioBar": 2.0,
-            "tightenedVsDeclared": 7,
-            "unverified": 20
-          },
-          "rTradeCount": 20,
-          "totalPnl": -4528.9159,
-          "totalPnlEstimated": -210.227,
-          "totalPnlMeasured": -4528.9159,
-          "totalPnlMeasuredOnly": -4318.6889,
-          "totalR": -7.6704,
-          "totalTrades": 20,
-          "tradeIds": [
-            8618,
-            8622,
-            8624,
-            8646,
-            8648,
-            8650,
-            8654,
-            8652,
-            8658,
-            8660,
-            8666,
-            8662,
-            8664,
-            8670,
-            8684,
-            8682,
-            8680,
-            8700,
-            8698,
-            8702
-          ],
-          "winRate": 10.0,
-          "wins": 2
+          "winRate": 45.0,
+          "wins": 9
         }
       ],
-      "closedAvailable": 100,
+      "closedAvailable": 114,
       "complete": true,
       "last": {
         "bracketOutcome": {
           "directionUnreadable": 0,
           "excludedReduceLeg": 0,
           "gradeable": 40,
-          "midBracket": 27,
+          "midBracket": 28,
           "noBracketRecord": 0,
           "noExitPrice": 0,
           "priceNotMeasurable": 0,
-          "reachedRatio": 0.325,
-          "reachedSl": 13,
+          "reachedRatio": 0.3,
+          "reachedSl": 12,
           "reachedTp": 0
         },
         "equity": [
           {
-            "cum": -23.0975,
-            "t": "2026-11-26 16:10:23"
-          },
-          {
-            "cum": -804.2126,
-            "t": "2026-11-26 18:10:03"
-          },
-          {
-            "cum": -1514.6547,
-            "t": "2026-11-27 02:09:46"
-          },
-          {
-            "cum": -1711.3136,
-            "t": "2026-11-27 17:25:47"
-          },
-          {
-            "cum": -1904.1419,
-            "t": "2026-11-27 17:39:36"
-          },
-          {
-            "cum": -1996.3833,
-            "t": "2026-11-27 18:12:29"
-          },
-          {
-            "cum": -1978.196,
-            "t": "2026-11-27 18:14:39"
-          },
-          {
-            "cum": -2114.3689,
-            "t": "2026-11-27 18:15:21"
-          },
-          {
-            "cum": -2225.563,
-            "t": "2026-11-27 20:12:24"
-          },
-          {
-            "cum": -2425.8091,
-            "t": "2026-11-27 22:00:24"
-          },
-          {
-            "cum": -2586.6744,
-            "t": "2026-11-27 22:12:49"
-          },
-          {
-            "cum": -2775.5735,
-            "t": "2026-11-28 04:04:02"
-          },
-          {
-            "cum": -2816.1529,
-            "t": "2026-11-28 04:06:32"
-          },
-          {
-            "cum": -3089.4517,
-            "t": "2026-11-28 05:06:43"
-          },
-          {
-            "cum": -3085.5982,
+            "cum": 3.8536,
             "t": "2026-11-29 04:31:02"
           },
           {
-            "cum": -3183.3419,
+            "cum": -93.8902,
             "t": "2026-11-29 05:52:01"
           },
           {
-            "cum": -3599.1607,
+            "cum": -509.7089,
             "t": "2026-11-29 05:53:39"
           },
           {
-            "cum": -3975.5049,
+            "cum": -886.0532,
             "t": "2026-11-29 13:22:32"
           },
           {
-            "cum": -4489.699,
+            "cum": -1400.2472,
             "t": "2026-11-29 13:22:35"
           },
           {
-            "cum": -4528.9159,
+            "cum": -1439.4642,
             "t": "2026-11-29 13:22:56"
           },
           {
-            "cum": -5285.091,
+            "cum": -2195.6393,
             "t": "2026-11-29 13:23:09"
           },
           {
-            "cum": -4901.6683,
+            "cum": -1812.2165,
             "t": "2026-11-29 23:31:34"
           },
           {
-            "cum": -4745.8768,
+            "cum": -1656.4251,
             "t": "2026-11-29 23:41:16"
           },
           {
-            "cum": -4621.1857,
+            "cum": -1531.734,
             "t": "2026-11-30 12:04:31"
           },
           {
-            "cum": -4219.4546,
+            "cum": -1130.0029,
             "t": "2026-11-30 14:10:14"
           },
           {
-            "cum": -3960.597,
+            "cum": -871.1453,
             "t": "2026-11-30 16:08:07"
           },
           {
-            "cum": -3578.7968,
+            "cum": -489.3451,
             "t": "2026-11-30 18:07:02"
           },
           {
-            "cum": -4048.3965,
+            "cum": -958.9447,
             "t": "2026-11-30 22:04:55"
           },
           {
-            "cum": -4610.7711,
+            "cum": -1521.3194,
             "t": "2026-11-30 22:07:21"
           },
           {
-            "cum": -5327.1507,
+            "cum": -2237.699,
             "t": "2026-11-30 22:15:08"
           },
           {
-            "cum": -5254.859,
+            "cum": -2165.4073,
             "t": "2026-12-01 02:10:07"
           },
           {
-            "cum": -4967.9999,
+            "cum": -1878.5481,
             "t": "2026-12-01 14:30:37"
           },
           {
-            "cum": -5282.0438,
+            "cum": -2192.5921,
             "t": "2026-12-01 17:06:57"
           },
           {
-            "cum": -5837.3091,
+            "cum": -2747.8573,
             "t": "2026-12-02 08:01:41"
           },
           {
-            "cum": -5779.4945,
+            "cum": -2690.0428,
             "t": "2026-12-02 18:25:05"
           },
           {
-            "cum": -6035.2077,
+            "cum": -2945.756,
             "t": "2026-12-02 20:19:05"
           },
           {
-            "cum": -6055.844,
+            "cum": -2966.3923,
             "t": "2026-12-02 20:20:06"
           },
           {
-            "cum": -5917.1428,
+            "cum": -2827.691,
             "t": "2026-12-02 22:10:15"
           },
           {
-            "cum": -5406.2618,
+            "cum": -2316.8101,
             "t": "2026-12-03 00:10:37"
           },
           {
-            "cum": -5671.4123,
+            "cum": -2581.9606,
             "t": "2026-12-03 04:26:16"
+          },
+          {
+            "cum": -2618.7012,
+            "t": "2026-12-03 09:05:15"
+          },
+          {
+            "cum": -2653.2933,
+            "t": "2026-12-03 12:07:58"
+          },
+          {
+            "cum": -3026.7519,
+            "t": "2026-12-03 12:08:56"
+          },
+          {
+            "cum": -3702.1867,
+            "t": "2026-12-03 16:47:58"
+          },
+          {
+            "cum": -4266.2175,
+            "t": "2026-12-03 18:09:02"
+          },
+          {
+            "cum": -4024.2917,
+            "t": "2026-12-03 23:05:19"
+          },
+          {
+            "cum": -3706.1691,
+            "t": "2026-12-03 23:28:35"
+          },
+          {
+            "cum": -3327.0514,
+            "t": "2026-12-03 23:33:39"
+          },
+          {
+            "cum": -2952.6953,
+            "t": "2026-12-04 01:03:01"
+          },
+          {
+            "cum": -3108.1062,
+            "t": "2026-12-04 02:09:33"
+          },
+          {
+            "cum": -2925.2917,
+            "t": "2026-12-04 02:09:47"
+          },
+          {
+            "cum": -2695.7575,
+            "t": "2026-12-04 04:12:43"
+          },
+          {
+            "cum": -2865.8953,
+            "t": "2026-12-04 06:03:44"
+          },
+          {
+            "cum": -3384.455,
+            "t": "2026-12-04 06:05:59"
           }
         ],
-        "expectancy": -141.7853,
-        "expectancyR": -0.2233,
+        "expectancy": -84.6114,
+        "expectancyR": -0.112,
         "journalTrust": {
           "accountsKnownDivergent": [],
           "accountsUnreadable": [],
@@ -1443,19 +1489,19 @@
           ],
           "readState": "read"
         },
-        "losses": 27,
-        "maxDrawdown": -6055.844,
+        "losses": 22,
+        "maxDrawdown": -4270.071,
         "perAssetClass": [
           {
             "assetClass": "crypto",
-            "expectancy": -141.7853,
-            "expectancyR": -0.2233,
+            "expectancy": -84.6114,
+            "expectancyR": -0.112,
             "rTradeCount": 40,
-            "totalPnl": -5671.4123,
-            "totalR": -8.9304,
+            "totalPnl": -3384.455,
+            "totalR": -4.48,
             "trades": 40,
-            "winRate": 32.5,
-            "wins": 13
+            "winRate": 45.0,
+            "wins": 18
           }
         ],
         "perExitPath": [
@@ -1463,45 +1509,45 @@
             "exitPath": "live_review_close",
             "labelAttestedCount": 0,
             "labelRefusedCount": 0,
-            "labelUnattestedCount": 22,
+            "labelUnattestedCount": 25,
             "labelUnresolvedCount": 0,
-            "pnlCoverage": 0.8636,
-            "pnlEstimatedCount": 3,
-            "pnlMeasuredCount": 19,
-            "totalPnl": -815.518,
-            "totalPnlEstimated": -210.227,
-            "totalPnlMeasured": -815.518,
-            "totalPnlMeasuredOnly": -605.291,
-            "trades": 22,
-            "winRate": 45.5,
-            "wins": 10
+            "pnlCoverage": 1.0,
+            "pnlEstimatedCount": 0,
+            "pnlMeasuredCount": 25,
+            "totalPnl": 264.921,
+            "totalPnlEstimated": 0.0,
+            "totalPnlMeasured": 264.921,
+            "totalPnlMeasuredOnly": 264.921,
+            "trades": 25,
+            "winRate": 56.0,
+            "wins": 14
           },
           {
             "exitPath": "sl",
-            "labelAttestedCount": 18,
+            "labelAttestedCount": 15,
             "labelRefusedCount": 0,
             "labelUnattestedCount": 0,
             "labelUnresolvedCount": 0,
             "pnlCoverage": 1.0,
             "pnlEstimatedCount": 0,
-            "pnlMeasuredCount": 18,
-            "totalPnl": -4855.8943,
+            "pnlMeasuredCount": 15,
+            "totalPnl": -3649.3761,
             "totalPnlEstimated": 0.0,
-            "totalPnlMeasured": -4855.8943,
-            "totalPnlMeasuredOnly": -4855.8943,
-            "trades": 18,
-            "winRate": 16.7,
-            "wins": 3
+            "totalPnlMeasured": -3649.3761,
+            "totalPnlMeasuredOnly": -3649.3761,
+            "trades": 15,
+            "winRate": 26.7,
+            "wins": 4
           }
         ],
         "perStrategy": [
           {
-            "expectancy": -141.7853,
-            "expectancyR": -0.2233,
+            "expectancy": -84.6114,
+            "expectancyR": -0.112,
             "name": "ml_entry",
-            "pnlCoverage": 0.925,
-            "pnlEstimatedCount": 3,
-            "pnlMeasuredCount": 37,
+            "pnlCoverage": 1.0,
+            "pnlEstimatedCount": 0,
+            "pnlMeasuredCount": 40,
             "rBasis": {
               "declaredInitial": 40,
               "noBasis": 0,
@@ -1510,74 +1556,74 @@
             },
             "rProvenance": {
               "confirmedInitial": 1,
-              "contaminated": 3,
+              "contaminated": 8,
               "noBasis": 0,
-              "unverified": 36
+              "unverified": 31
             },
             "rTradeCount": 40,
-            "totalPnl": -5671.4123,
-            "totalPnlEstimated": -210.227,
-            "totalPnlMeasured": -5671.4123,
-            "totalPnlMeasuredOnly": -5461.1853,
-            "totalR": -8.9304,
+            "totalPnl": -3384.455,
+            "totalPnlEstimated": 0.0,
+            "totalPnlMeasured": -3384.455,
+            "totalPnlMeasuredOnly": -3384.455,
+            "totalR": -4.48,
             "trades": 40,
-            "winRate": 32.5,
-            "wins": 13
+            "winRate": 45.0,
+            "wins": 18
           }
         ],
         "perSymbol": [
           {
             "assetClass": "crypto",
-            "expectancy": -211.4919,
+            "expectancy": -193.001,
             "symbol": "ETHUSDT",
-            "totalPnl": -2326.4107,
+            "totalPnl": -2123.011,
             "trades": 11,
-            "winRate": 18.2,
-            "wins": 2
+            "winRate": 27.3,
+            "wins": 3
           },
           {
             "assetClass": "crypto",
-            "expectancy": -147.6109,
-            "symbol": "XRPUSDT",
-            "totalPnl": -1180.8871,
-            "trades": 8,
-            "winRate": 12.5,
-            "wins": 1
-          },
-          {
-            "assetClass": "crypto",
-            "expectancy": -136.4657,
+            "expectancy": -87.9221,
             "symbol": "BTCUSDT",
-            "totalPnl": -1091.7259,
+            "totalPnl": -791.2992,
+            "trades": 9,
+            "winRate": 44.4,
+            "wins": 4
+          },
+          {
+            "assetClass": "crypto",
+            "expectancy": -49.8758,
+            "symbol": "XRPUSDT",
+            "totalPnl": -399.0067,
             "trades": 8,
             "winRate": 37.5,
             "wins": 3
           },
           {
             "assetClass": "crypto",
-            "expectancy": -116.2679,
+            "expectancy": -17.6662,
             "symbol": "SOLUSDT",
-            "totalPnl": -581.3395,
-            "trades": 5,
-            "winRate": 40.0,
-            "wins": 2
+            "totalPnl": -70.6647,
+            "trades": 4,
+            "winRate": 75.0,
+            "wins": 3
           },
           {
             "assetClass": "crypto",
-            "expectancy": -61.3811,
+            "expectancy": -0.0592,
             "symbol": "ADAUSDT",
-            "totalPnl": -491.0491,
+            "totalPnl": -0.4734,
             "trades": 8,
             "winRate": 62.5,
             "wins": 5
           }
         ],
-        "pnlCoverage": 0.925,
-        "pnlEstimatedCount": 3,
+        "pnlCoverage": 1.0,
+        "pnlEstimatedCount": 0,
         "pnlFabricatedCount": 0,
-        "pnlMeasuredCount": 37,
+        "pnlMeasuredCount": 40,
         "pnlUnverifiedCount": 0,
-        "profitFactor": 0.3301,
+        "profitFactor": 0.5709,
         "rBasis": {
           "declaredInitial": 40,
           "noBasis": 0,
@@ -1587,22 +1633,22 @@
         "rCoverage": 1.0,
         "rProvenance": {
           "confirmedInitial": 1,
-          "contaminated": 3,
+          "contaminated": 8,
           "declaredRiskRecords": 40,
           "noBasis": 0,
           "ratioBar": 2.0,
-          "tightenedVsDeclared": 9,
-          "unverified": 36
+          "tightenedVsDeclared": 13,
+          "unverified": 31
         },
         "rTradeCount": 40,
-        "totalPnl": -5671.4123,
-        "totalPnlEstimated": -210.227,
-        "totalPnlMeasured": -5671.4123,
-        "totalPnlMeasuredOnly": -5461.1853,
-        "totalR": -8.9304,
+        "totalPnl": -3384.455,
+        "totalPnlEstimated": 0.0,
+        "totalPnlMeasured": -3384.455,
+        "totalPnlMeasuredOnly": -3384.455,
+        "totalR": -4.48,
         "totalTrades": 40,
-        "winRate": 32.5,
-        "wins": 13
+        "winRate": 45.0,
+        "wins": 18
       },
       "nUsed": 40
     },
@@ -2384,19 +2430,19 @@
     },
     "trend_donchian_eth_4h": {
       "blocks": [],
-      "closedAvailable": 17,
+      "closedAvailable": 18,
       "complete": false,
       "last": {
         "bracketOutcome": {
           "directionUnreadable": 0,
           "excludedReduceLeg": 0,
-          "gradeable": 17,
+          "gradeable": 18,
           "midBracket": 4,
           "noBracketRecord": 0,
           "noExitPrice": 0,
           "priceNotMeasurable": 0,
-          "reachedRatio": 0.7647,
-          "reachedSl": 11,
+          "reachedRatio": 0.7778,
+          "reachedSl": 12,
           "reachedTp": 2
         },
         "equity": [
@@ -2467,10 +2513,14 @@
           {
             "cum": -3860.9412,
             "t": "2026-11-05 15:01:54"
+          },
+          {
+            "cum": -1675.8997,
+            "t": "2026-12-03 13:04:13"
           }
         ],
-        "expectancy": -227.1142,
-        "expectancyR": -0.4461,
+        "expectancy": -93.1055,
+        "expectancyR": -0.3265,
         "journalTrust": {
           "accountsKnownDivergent": [],
           "accountsUnreadable": [],
@@ -2484,14 +2534,14 @@
         "perAssetClass": [
           {
             "assetClass": "crypto",
-            "expectancy": -227.1142,
-            "expectancyR": -0.4461,
-            "rTradeCount": 17,
-            "totalPnl": -3860.9412,
-            "totalR": -7.5836,
-            "trades": 17,
-            "winRate": 23.5,
-            "wins": 4
+            "expectancy": -93.1055,
+            "expectancyR": -0.3265,
+            "rTradeCount": 18,
+            "totalPnl": -1675.8997,
+            "totalR": -5.8771,
+            "trades": 18,
+            "winRate": 27.8,
+            "wins": 5
           }
         ],
         "perExitPath": [
@@ -2531,72 +2581,72 @@
           },
           {
             "exitPath": "sl",
-            "labelAttestedCount": 12,
+            "labelAttestedCount": 13,
             "labelRefusedCount": 0,
             "labelUnattestedCount": 1,
             "labelUnresolvedCount": 0,
-            "pnlCoverage": 0.5385,
+            "pnlCoverage": 0.5714,
             "pnlEstimatedCount": 6,
-            "pnlMeasuredCount": 7,
-            "totalPnl": -9419.8177,
+            "pnlMeasuredCount": 8,
+            "totalPnl": -7234.7762,
             "totalPnlEstimated": -3072.8595,
-            "totalPnlMeasured": -9419.8177,
-            "totalPnlMeasuredOnly": -6346.9582,
-            "trades": 13,
-            "winRate": 7.7,
-            "wins": 1
+            "totalPnlMeasured": -7234.7762,
+            "totalPnlMeasuredOnly": -4161.9167,
+            "trades": 14,
+            "winRate": 14.3,
+            "wins": 2
           }
         ],
         "perStrategy": [
           {
-            "expectancy": -227.1142,
-            "expectancyR": -0.4461,
+            "expectancy": -93.1055,
+            "expectancyR": -0.3265,
             "name": "trend_donchian_eth_4h",
-            "pnlCoverage": 0.4706,
+            "pnlCoverage": 0.5,
             "pnlEstimatedCount": 9,
-            "pnlMeasuredCount": 8,
+            "pnlMeasuredCount": 9,
             "rBasis": {
-              "declaredInitial": 17,
+              "declaredInitial": 18,
               "noBasis": 0,
               "refusedWrongSide": 0,
               "storedStop": 0
             },
             "rProvenance": {
               "confirmedInitial": 6,
-              "contaminated": 2,
+              "contaminated": 3,
               "noBasis": 0,
               "unverified": 9
             },
-            "rTradeCount": 17,
-            "totalPnl": -3860.9412,
+            "rTradeCount": 18,
+            "totalPnl": -1675.8997,
             "totalPnlEstimated": 2256.6098,
-            "totalPnlMeasured": -3860.9412,
-            "totalPnlMeasuredOnly": -6117.551,
-            "totalR": -7.5836,
-            "trades": 17,
-            "winRate": 23.5,
-            "wins": 4
+            "totalPnlMeasured": -1675.8997,
+            "totalPnlMeasuredOnly": -3932.5095,
+            "totalR": -5.8771,
+            "trades": 18,
+            "winRate": 27.8,
+            "wins": 5
           }
         ],
         "perSymbol": [
           {
             "assetClass": "crypto",
-            "expectancy": -227.1142,
+            "expectancy": -93.1055,
             "symbol": "ETHUSDT",
-            "totalPnl": -3860.9412,
-            "trades": 17,
-            "winRate": 23.5,
-            "wins": 4
+            "totalPnl": -1675.8997,
+            "trades": 18,
+            "winRate": 27.8,
+            "wins": 5
           }
         ],
-        "pnlCoverage": 0.4706,
+        "pnlCoverage": 0.5,
         "pnlEstimatedCount": 9,
         "pnlFabricatedCount": 0,
-        "pnlMeasuredCount": 8,
+        "pnlMeasuredCount": 9,
         "pnlUnverifiedCount": 0,
-        "profitFactor": 0.6306,
+        "profitFactor": 0.8397,
         "rBasis": {
-          "declaredInitial": 17,
+          "declaredInitial": 18,
           "noBasis": 0,
           "refusedWrongSide": 0,
           "storedStop": 0
@@ -2604,24 +2654,24 @@
         "rCoverage": 1.0,
         "rProvenance": {
           "confirmedInitial": 6,
-          "contaminated": 2,
-          "declaredRiskRecords": 17,
+          "contaminated": 3,
+          "declaredRiskRecords": 18,
           "noBasis": 0,
           "ratioBar": 2.0,
           "tightenedVsDeclared": 1,
           "unverified": 9
         },
-        "rTradeCount": 17,
-        "totalPnl": -3860.9412,
+        "rTradeCount": 18,
+        "totalPnl": -1675.8997,
         "totalPnlEstimated": 2256.6098,
-        "totalPnlMeasured": -3860.9412,
-        "totalPnlMeasuredOnly": -6117.551,
-        "totalR": -7.5836,
-        "totalTrades": 17,
-        "winRate": 23.5,
-        "wins": 4
+        "totalPnlMeasured": -1675.8997,
+        "totalPnlMeasuredOnly": -3932.5095,
+        "totalR": -5.8771,
+        "totalTrades": 18,
+        "winRate": 27.8,
+        "wins": 5
       },
-      "nUsed": 17
+      "nUsed": 18
     },
     "trend_donchian_sol_prop": {
       "blocks": [],
@@ -2813,19 +2863,19 @@
     },
     "trend_donchian_xrp_4h": {
       "blocks": [],
-      "closedAvailable": 7,
+      "closedAvailable": 8,
       "complete": false,
       "last": {
         "bracketOutcome": {
           "directionUnreadable": 0,
           "excludedReduceLeg": 0,
-          "gradeable": 7,
+          "gradeable": 8,
           "midBracket": 3,
           "noBracketRecord": 0,
           "noExitPrice": 0,
           "priceNotMeasurable": 0,
-          "reachedRatio": 0.5714,
-          "reachedSl": 4,
+          "reachedRatio": 0.625,
+          "reachedSl": 5,
           "reachedTp": 0
         },
         "equity": [
@@ -2856,10 +2906,14 @@
           {
             "cum": -2809.8582,
             "t": "2026-11-15 03:01:10"
+          },
+          {
+            "cum": -1333.4299,
+            "t": "2026-12-03 14:02:41"
           }
         ],
-        "expectancy": -401.4083,
-        "expectancyR": -0.3019,
+        "expectancy": -166.6787,
+        "expectancyR": -0.1199,
         "journalTrust": {
           "accountsKnownDivergent": [],
           "accountsUnreadable": [],
@@ -2873,14 +2927,14 @@
         "perAssetClass": [
           {
             "assetClass": "crypto",
-            "expectancy": -401.4083,
-            "expectancyR": -0.3019,
-            "rTradeCount": 7,
-            "totalPnl": -2809.8582,
-            "totalR": -2.1132,
-            "trades": 7,
-            "winRate": 28.6,
-            "wins": 2
+            "expectancy": -166.6787,
+            "expectancyR": -0.1199,
+            "rTradeCount": 8,
+            "totalPnl": -1333.4299,
+            "totalR": -0.9594,
+            "trades": 8,
+            "winRate": 37.5,
+            "wins": 3
           }
         ],
         "perExitPath": [
@@ -2903,20 +2957,20 @@
           },
           {
             "exitPath": "sl",
-            "labelAttestedCount": 5,
+            "labelAttestedCount": 6,
             "labelRefusedCount": 0,
             "labelUnattestedCount": 0,
             "labelUnresolvedCount": 0,
-            "pnlCoverage": 0.6,
+            "pnlCoverage": 0.6667,
             "pnlEstimatedCount": 2,
-            "pnlMeasuredCount": 3,
-            "totalPnl": -3222.7136,
+            "pnlMeasuredCount": 4,
+            "totalPnl": -1746.2853,
             "totalPnlEstimated": -2340.6196,
-            "totalPnlMeasured": -3222.7136,
-            "totalPnlMeasuredOnly": -882.0941,
-            "trades": 5,
-            "winRate": 20.0,
-            "wins": 1
+            "totalPnlMeasured": -1746.2853,
+            "totalPnlMeasuredOnly": 594.3342,
+            "trades": 6,
+            "winRate": 33.3,
+            "wins": 2
           },
           {
             "exitPath": "stale_stop",
@@ -2938,54 +2992,54 @@
         ],
         "perStrategy": [
           {
-            "expectancy": -401.4083,
-            "expectancyR": -0.3019,
+            "expectancy": -166.6787,
+            "expectancyR": -0.1199,
             "name": "trend_donchian_xrp_4h",
-            "pnlCoverage": 0.5714,
+            "pnlCoverage": 0.625,
             "pnlEstimatedCount": 3,
-            "pnlMeasuredCount": 4,
+            "pnlMeasuredCount": 5,
             "rBasis": {
-              "declaredInitial": 7,
+              "declaredInitial": 8,
               "noBasis": 0,
               "refusedWrongSide": 0,
               "storedStop": 0
             },
             "rProvenance": {
               "confirmedInitial": 4,
-              "contaminated": 1,
+              "contaminated": 2,
               "noBasis": 0,
               "unverified": 2
             },
-            "rTradeCount": 7,
-            "totalPnl": -2809.8582,
+            "rTradeCount": 8,
+            "totalPnl": -1333.4299,
             "totalPnlEstimated": -1838.0476,
-            "totalPnlMeasured": -2809.8582,
-            "totalPnlMeasuredOnly": -971.8106,
-            "totalR": -2.1132,
-            "trades": 7,
-            "winRate": 28.6,
-            "wins": 2
+            "totalPnlMeasured": -1333.4299,
+            "totalPnlMeasuredOnly": 504.6177,
+            "totalR": -0.9594,
+            "trades": 8,
+            "winRate": 37.5,
+            "wins": 3
           }
         ],
         "perSymbol": [
           {
             "assetClass": "crypto",
-            "expectancy": -401.4083,
+            "expectancy": -166.6787,
             "symbol": "XRPUSDT",
-            "totalPnl": -2809.8582,
-            "trades": 7,
-            "winRate": 28.6,
-            "wins": 2
+            "totalPnl": -1333.4299,
+            "trades": 8,
+            "winRate": 37.5,
+            "wins": 3
           }
         ],
-        "pnlCoverage": 0.5714,
+        "pnlCoverage": 0.625,
         "pnlEstimatedCount": 3,
         "pnlFabricatedCount": 0,
-        "pnlMeasuredCount": 4,
+        "pnlMeasuredCount": 5,
         "pnlUnverifiedCount": 0,
-        "profitFactor": 0.3092,
+        "profitFactor": 0.6722,
         "rBasis": {
-          "declaredInitial": 7,
+          "declaredInitial": 8,
           "noBasis": 0,
           "refusedWrongSide": 0,
           "storedStop": 0
@@ -2993,24 +3047,24 @@
         "rCoverage": 1.0,
         "rProvenance": {
           "confirmedInitial": 4,
-          "contaminated": 1,
-          "declaredRiskRecords": 7,
+          "contaminated": 2,
+          "declaredRiskRecords": 8,
           "noBasis": 0,
           "ratioBar": 2.0,
           "tightenedVsDeclared": 0,
           "unverified": 2
         },
-        "rTradeCount": 7,
-        "totalPnl": -2809.8582,
+        "rTradeCount": 8,
+        "totalPnl": -1333.4299,
         "totalPnlEstimated": -1838.0476,
-        "totalPnlMeasured": -2809.8582,
-        "totalPnlMeasuredOnly": -971.8106,
-        "totalR": -2.1132,
-        "totalTrades": 7,
-        "winRate": 28.6,
-        "wins": 2
+        "totalPnlMeasured": -1333.4299,
+        "totalPnlMeasuredOnly": 504.6177,
+        "totalR": -0.9594,
+        "totalTrades": 8,
+        "winRate": 37.5,
+        "wins": 3
       },
-      "nUsed": 7
+      "nUsed": 8
     }
   },
   "n": 40,
@@ -3625,20 +3679,20 @@
     },
     "claude_desk_macro": {
       "blocks": [],
-      "closedAvailable": 3,
+      "closedAvailable": 4,
       "complete": false,
       "last": {
         "bracketOutcome": {
           "directionUnreadable": 0,
           "excludedReduceLeg": 0,
-          "gradeable": 3,
+          "gradeable": 4,
           "midBracket": 1,
           "noBracketRecord": 0,
           "noExitPrice": 0,
           "priceNotMeasurable": 0,
-          "reachedRatio": 0.6667,
+          "reachedRatio": 0.75,
           "reachedSl": 2,
-          "reachedTp": 0
+          "reachedTp": 1
         },
         "equity": [
           {
@@ -3652,10 +3706,14 @@
           {
             "cum": -3.791,
             "t": "2026-12-03 06:00:17"
+          },
+          {
+            "cum": -3.2493,
+            "t": "2026-12-03 09:05:18"
           }
         ],
-        "expectancy": -1.2637,
-        "expectancyR": -0.7243,
+        "expectancy": -0.8123,
+        "expectancyR": -0.4491,
         "journalTrust": {
           "accountsKnownDivergent": [
             "bybit_2"
@@ -3669,14 +3727,14 @@
         "perAssetClass": [
           {
             "assetClass": "crypto",
-            "expectancy": -1.2637,
-            "expectancyR": -0.7243,
-            "rTradeCount": 3,
-            "totalPnl": -3.791,
-            "totalR": -2.1729,
-            "trades": 3,
-            "winRate": 0.0,
-            "wins": 0
+            "expectancy": -0.8123,
+            "expectancyR": -0.4491,
+            "rTradeCount": 4,
+            "totalPnl": -3.2493,
+            "totalR": -1.7964,
+            "trades": 4,
+            "winRate": 25.0,
+            "wins": 1
           }
         ],
         "perExitPath": [
@@ -3713,18 +3771,35 @@
             "trades": 1,
             "winRate": 0.0,
             "wins": 0
+          },
+          {
+            "exitPath": "tp",
+            "labelAttestedCount": 1,
+            "labelRefusedCount": 0,
+            "labelUnattestedCount": 0,
+            "labelUnresolvedCount": 0,
+            "pnlCoverage": 1.0,
+            "pnlEstimatedCount": 0,
+            "pnlMeasuredCount": 1,
+            "totalPnl": 0.5417,
+            "totalPnlEstimated": 0.0,
+            "totalPnlMeasured": 0.5417,
+            "totalPnlMeasuredOnly": 0.5417,
+            "trades": 1,
+            "winRate": 100.0,
+            "wins": 1
           }
         ],
         "perStrategy": [
           {
-            "expectancy": -1.2637,
-            "expectancyR": -0.7243,
+            "expectancy": -0.8123,
+            "expectancyR": -0.4491,
             "name": "claude_desk_macro",
             "pnlCoverage": 1.0,
             "pnlEstimatedCount": 0,
-            "pnlMeasuredCount": 3,
+            "pnlMeasuredCount": 4,
             "rBasis": {
-              "declaredInitial": 3,
+              "declaredInitial": 4,
               "noBasis": 0,
               "refusedWrongSide": 0,
               "storedStop": 0
@@ -3733,17 +3808,17 @@
               "confirmedInitial": 0,
               "contaminated": 0,
               "noBasis": 0,
-              "unverified": 3
+              "unverified": 4
             },
-            "rTradeCount": 3,
-            "totalPnl": -3.791,
+            "rTradeCount": 4,
+            "totalPnl": -3.2493,
             "totalPnlEstimated": 0.0,
-            "totalPnlMeasured": -3.791,
-            "totalPnlMeasuredOnly": -3.791,
-            "totalR": -2.1729,
-            "trades": 3,
-            "winRate": 0.0,
-            "wins": 0
+            "totalPnlMeasured": -3.2493,
+            "totalPnlMeasuredOnly": -3.2493,
+            "totalR": -1.7964,
+            "trades": 4,
+            "winRate": 25.0,
+            "wins": 1
           }
         ],
         "perSymbol": [
@@ -3767,22 +3842,22 @@
           },
           {
             "assetClass": "crypto",
-            "expectancy": -0.0987,
+            "expectancy": 0.2215,
             "symbol": "ETHUSDT",
-            "totalPnl": -0.0987,
-            "trades": 1,
-            "winRate": 0.0,
-            "wins": 0
+            "totalPnl": 0.443,
+            "trades": 2,
+            "winRate": 50.0,
+            "wins": 1
           }
         ],
         "pnlCoverage": 1.0,
         "pnlEstimatedCount": 0,
         "pnlFabricatedCount": 0,
-        "pnlMeasuredCount": 3,
+        "pnlMeasuredCount": 4,
         "pnlUnverifiedCount": 0,
-        "profitFactor": 0.0,
+        "profitFactor": 0.1429,
         "rBasis": {
-          "declaredInitial": 3,
+          "declaredInitial": 4,
           "noBasis": 0,
           "refusedWrongSide": 0,
           "storedStop": 0
@@ -3791,23 +3866,23 @@
         "rProvenance": {
           "confirmedInitial": 0,
           "contaminated": 0,
-          "declaredRiskRecords": 3,
+          "declaredRiskRecords": 4,
           "noBasis": 0,
           "ratioBar": 2.0,
           "tightenedVsDeclared": 0,
-          "unverified": 3
+          "unverified": 4
         },
-        "rTradeCount": 3,
-        "totalPnl": -3.791,
+        "rTradeCount": 4,
+        "totalPnl": -3.2493,
         "totalPnlEstimated": 0.0,
-        "totalPnlMeasured": -3.791,
-        "totalPnlMeasuredOnly": -3.791,
-        "totalR": -2.1729,
-        "totalTrades": 3,
-        "winRate": 0.0,
-        "wins": 0
+        "totalPnlMeasured": -3.2493,
+        "totalPnlMeasuredOnly": -3.2493,
+        "totalR": -1.7964,
+        "totalTrades": 4,
+        "winRate": 25.0,
+        "wins": 1
       },
-      "nUsed": 3
+      "nUsed": 4
     },
     "ict_scalp_sol_15m": {
       "blocks": [],
@@ -4025,101 +4100,101 @@
             "directionUnreadable": 0,
             "excludedReduceLeg": 0,
             "gradeable": 20,
-            "midBracket": 13,
+            "midBracket": 16,
             "noBracketRecord": 0,
             "noExitPrice": 0,
             "priceNotMeasurable": 0,
-            "reachedRatio": 0.35,
-            "reachedSl": 7,
+            "reachedRatio": 0.2,
+            "reachedSl": 4,
             "reachedTp": 0
           },
-          "closedFrom": "2026-11-29 13:22:56",
-          "closedTo": "2026-12-03 00:10:41",
+          "closedFrom": "2026-12-02 18:25:09",
+          "closedTo": "2026-12-04 06:06:03",
           "equity": [
             {
-              "cum": -0.2194,
-              "t": "2026-11-29 13:22:56"
-            },
-            {
-              "cum": -2.5163,
-              "t": "2026-11-29 13:23:09"
-            },
-            {
-              "cum": -1.2793,
-              "t": "2026-11-29 23:31:34"
-            },
-            {
-              "cum": -0.8078,
-              "t": "2026-11-29 23:41:16"
-            },
-            {
-              "cum": -0.4414,
-              "t": "2026-11-30 12:04:35"
-            },
-            {
-              "cum": 0.9221,
-              "t": "2026-11-30 14:10:19"
-            },
-            {
-              "cum": 1.7558,
-              "t": "2026-11-30 16:08:12"
-            },
-            {
-              "cum": 3.03,
-              "t": "2026-11-30 18:07:06"
-            },
-            {
-              "cum": 1.4772,
-              "t": "2026-11-30 22:04:58"
-            },
-            {
-              "cum": -0.3875,
-              "t": "2026-11-30 22:07:25"
-            },
-            {
-              "cum": -2.618,
-              "t": "2026-11-30 22:15:08"
-            },
-            {
-              "cum": -2.3708,
-              "t": "2026-12-01 02:10:11"
-            },
-            {
-              "cum": -1.4025,
-              "t": "2026-12-01 14:30:37"
-            },
-            {
-              "cum": -2.3168,
-              "t": "2026-12-01 17:07:01"
-            },
-            {
-              "cum": -4.1963,
-              "t": "2026-12-02 08:01:41"
-            },
-            {
-              "cum": -4.0222,
+              "cum": 0.1741,
               "t": "2026-12-02 18:25:09"
             },
             {
-              "cum": -4.6886,
+              "cum": -0.4923,
               "t": "2026-12-02 20:19:08"
             },
             {
-              "cum": -4.7583,
+              "cum": -0.562,
               "t": "2026-12-02 20:20:09"
             },
             {
-              "cum": -4.1106,
+              "cum": 0.0857,
               "t": "2026-12-02 22:10:18"
             },
             {
-              "cum": -2.8532,
+              "cum": 1.3431,
               "t": "2026-12-03 00:10:41"
+            },
+            {
+              "cum": 0.5281,
+              "t": "2026-12-03 04:26:19"
+            },
+            {
+              "cum": 0.3696,
+              "t": "2026-12-03 09:05:15"
+            },
+            {
+              "cum": 0.2381,
+              "t": "2026-12-03 12:08:01"
+            },
+            {
+              "cum": 0.1441,
+              "t": "2026-12-03 12:08:56"
+            },
+            {
+              "cum": -2.1686,
+              "t": "2026-12-03 16:47:58"
+            },
+            {
+              "cum": -3.8832,
+              "t": "2026-12-03 18:09:02"
+            },
+            {
+              "cum": -3.0947,
+              "t": "2026-12-03 23:05:24"
+            },
+            {
+              "cum": -1.6998,
+              "t": "2026-12-03 23:28:39"
+            },
+            {
+              "cum": -0.5232,
+              "t": "2026-12-03 23:33:45"
+            },
+            {
+              "cum": 0.6231,
+              "t": "2026-12-04 01:03:04"
+            },
+            {
+              "cum": 0.2667,
+              "t": "2026-12-04 02:09:38"
+            },
+            {
+              "cum": 0.9122,
+              "t": "2026-12-04 02:09:52"
+            },
+            {
+              "cum": 1.5897,
+              "t": "2026-12-04 04:12:43"
+            },
+            {
+              "cum": 1.2111,
+              "t": "2026-12-04 06:03:49"
+            },
+            {
+              "cum": -0.5487,
+              "t": "2026-12-04 06:06:03"
             }
           ],
-          "expectancy": -0.1427,
-          "expectancyR": -0.1138,
-          "firstTradeId": 8701,
+          "expectancy": -0.0274,
+          "expectancyR": 0.0269,
+          "firstTradeId": 8860,
           "journalTrust": {
             "accountsKnownDivergent": [
               "bybit_2"
@@ -4129,20 +4204,20 @@
             "readState": "read"
           },
           "label": "recent",
-          "lastTradeId": 8933,
-          "losses": 9,
-          "maxDrawdown": -7.7883,
+          "lastTradeId": 9751,
+          "losses": 11,
+          "maxDrawdown": -5.2263,
           "perAssetClass": [
             {
               "assetClass": "crypto",
-              "expectancy": -0.1427,
-              "expectancyR": -0.1138,
+              "expectancy": -0.0274,
+              "expectancyR": 0.0269,
               "rTradeCount": 20,
-              "totalPnl": -2.8532,
-              "totalR": -2.2761,
+              "totalPnl": -0.5487,
+              "totalR": 0.538,
               "trades": 20,
-              "winRate": 55.0,
-              "wins": 11
+              "winRate": 45.0,
+              "wins": 9
             }
           ],
           "perExitPath": [
@@ -4150,41 +4225,41 @@
               "exitPath": "live_review_close",
               "labelAttestedCount": 0,
               "labelRefusedCount": 0,
-              "labelUnattestedCount": 13,
+              "labelUnattestedCount": 15,
               "labelUnresolvedCount": 0,
-              "pnlCoverage": 0.9231,
+              "pnlCoverage": 0.9333,
               "pnlEstimatedCount": 1,
-              "pnlMeasuredCount": 12,
-              "totalPnl": 1.0964,
-              "totalPnlEstimated": 0.3664,
-              "totalPnlMeasured": 1.0964,
-              "totalPnlMeasuredOnly": 0.73,
-              "trades": 13,
-              "winRate": 61.5,
+              "pnlMeasuredCount": 14,
+              "totalPnl": 3.0536,
+              "totalPnlEstimated": -0.815,
+              "totalPnlMeasured": 3.0536,
+              "totalPnlMeasuredOnly": 3.8685,
+              "trades": 15,
+              "winRate": 53.3,
               "wins": 8
             },
             {
               "exitPath": "sl",
-              "labelAttestedCount": 7,
+              "labelAttestedCount": 5,
               "labelRefusedCount": 0,
               "labelUnattestedCount": 0,
               "labelUnresolvedCount": 0,
               "pnlCoverage": 1.0,
               "pnlEstimatedCount": 0,
-              "pnlMeasuredCount": 7,
-              "totalPnl": -3.9496,
+              "pnlMeasuredCount": 5,
+              "totalPnl": -3.6023,
               "totalPnlEstimated": 0.0,
-              "totalPnlMeasured": -3.9496,
-              "totalPnlMeasuredOnly": -3.9496,
-              "trades": 7,
-              "winRate": 42.9,
-              "wins": 3
+              "totalPnlMeasured": -3.6023,
+              "totalPnlMeasuredOnly": -3.6023,
+              "trades": 5,
+              "winRate": 20.0,
+              "wins": 1
             }
           ],
           "perStrategy": [
             {
-              "expectancy": -0.1427,
-              "expectancyR": -0.1138,
+              "expectancy": -0.0274,
+              "expectancyR": 0.0269,
               "name": "ml_entry",
               "pnlCoverage": 0.95,
               "pnlEstimatedCount": 1,
@@ -4197,66 +4272,66 @@
               },
               "rProvenance": {
                 "confirmedInitial": 1,
-                "contaminated": 3,
+                "contaminated": 5,
                 "noBasis": 0,
-                "unverified": 16
+                "unverified": 14
               },
               "rTradeCount": 20,
-              "totalPnl": -2.8532,
-              "totalPnlEstimated": 0.3664,
-              "totalPnlMeasured": -2.8532,
-              "totalPnlMeasuredOnly": -3.2196,
-              "totalR": -2.2761,
+              "totalPnl": -0.5487,
+              "totalPnlEstimated": -0.815,
+              "totalPnlMeasured": -0.5487,
+              "totalPnlMeasuredOnly": 0.2663,
+              "totalR": 0.538,
               "trades": 20,
-              "winRate": 55.0,
-              "wins": 11
+              "winRate": 45.0,
+              "wins": 9
             }
           ],
           "perSymbol": [
             {
               "assetClass": "crypto",
-              "expectancy": -0.515,
-              "symbol": "ETHUSDT",
-              "totalPnl": -3.0903,
-              "trades": 6,
-              "winRate": 33.3,
-              "wins": 2
-            },
-            {
-              "assetClass": "crypto",
-              "expectancy": 0.6135,
-              "symbol": "ADAUSDT",
-              "totalPnl": 2.4538,
-              "trades": 4,
-              "winRate": 100.0,
-              "wins": 4
-            },
-            {
-              "assetClass": "crypto",
-              "expectancy": -0.2912,
+              "expectancy": 0.4183,
               "symbol": "BTCUSDT",
-              "totalPnl": -1.4558,
+              "totalPnl": 2.0914,
               "trades": 5,
               "winRate": 60.0,
               "wins": 3
             },
             {
               "assetClass": "crypto",
-              "expectancy": -0.2521,
-              "symbol": "XRPUSDT",
-              "totalPnl": -1.0082,
+              "expectancy": -0.5124,
+              "symbol": "ETHUSDT",
+              "totalPnl": -2.0498,
               "trades": 4,
               "winRate": 25.0,
               "wins": 1
             },
             {
               "assetClass": "crypto",
-              "expectancy": 0.2473,
+              "expectancy": -0.1482,
+              "symbol": "ADAUSDT",
+              "totalPnl": -0.7409,
+              "trades": 5,
+              "winRate": 40.0,
+              "wins": 2
+            },
+            {
+              "assetClass": "crypto",
+              "expectancy": 0.6775,
               "symbol": "SOLUSDT",
-              "totalPnl": 0.2473,
+              "totalPnl": 0.6775,
               "trades": 1,
               "winRate": 100.0,
               "wins": 1
+            },
+            {
+              "assetClass": "crypto",
+              "expectancy": -0.1054,
+              "symbol": "XRPUSDT",
+              "totalPnl": -0.5271,
+              "trades": 5,
+              "winRate": 40.0,
+              "wins": 2
             }
           ],
           "pnlCoverage": 0.95,
@@ -4264,7 +4339,7 @@
           "pnlFabricatedCount": 0,
           "pnlMeasuredCount": 19,
           "pnlUnverifiedCount": 0,
-          "profitFactor": 0.756,
+          "profitFactor": 0.9351,
           "rBasis": {
             "declaredInitial": 20,
             "noBasis": 0,
@@ -4274,44 +4349,44 @@
           "rCoverage": 1.0,
           "rProvenance": {
             "confirmedInitial": 1,
-            "contaminated": 3,
+            "contaminated": 5,
             "declaredRiskRecords": 20,
             "noBasis": 0,
             "ratioBar": 2.0,
-            "tightenedVsDeclared": 2,
-            "unverified": 16
+            "tightenedVsDeclared": 10,
+            "unverified": 14
           },
           "rTradeCount": 20,
-          "totalPnl": -2.8532,
-          "totalPnlEstimated": 0.3664,
-          "totalPnlMeasured": -2.8532,
-          "totalPnlMeasuredOnly": -3.2196,
-          "totalR": -2.2761,
+          "totalPnl": -0.5487,
+          "totalPnlEstimated": -0.815,
+          "totalPnlMeasured": -0.5487,
+          "totalPnlMeasuredOnly": 0.2663,
+          "totalR": 0.538,
           "totalTrades": 20,
           "tradeIds": [
-            8701,
-            8695,
-            8710,
-            8716,
-            8727,
-            8747,
-            8750,
-            8745,
-            8785,
-            8780,
-            8782,
-            8794,
-            8797,
-            8815,
-            8838,
             8860,
             8862,
             8868,
             8941,
-            8933
+            8933,
+            8949,
+            8979,
+            8991,
+            8994,
+            9045,
+            9039,
+            9355,
+            9346,
+            9358,
+            9349,
+            9419,
+            9426,
+            9352,
+            9748,
+            9751
           ],
-          "winRate": 55.0,
-          "wins": 11
+          "winRate": 45.0,
+          "wins": 9
         },
         {
           "bracketOutcome": {
@@ -4326,93 +4401,93 @@
             "reachedSl": 10,
             "reachedTp": 0
           },
-          "closedFrom": "2026-11-26 16:09:57",
-          "closedTo": "2026-11-29 13:22:35",
+          "closedFrom": "2026-11-29 04:31:06",
+          "closedTo": "2026-12-02 08:01:41",
           "equity": [
             {
-              "cum": -0.153,
-              "t": "2026-11-26 16:09:57"
-            },
-            {
-              "cum": -0.2295,
-              "t": "2026-11-26 16:10:27"
-            },
-            {
-              "cum": -2.9745,
-              "t": "2026-11-26 18:10:03"
-            },
-            {
-              "cum": -5.3319,
-              "t": "2026-11-27 02:09:46"
-            },
-            {
-              "cum": -5.6834,
-              "t": "2026-11-27 17:25:47"
-            },
-            {
-              "cum": -6.1965,
-              "t": "2026-11-27 17:39:36"
-            },
-            {
-              "cum": -6.4424,
-              "t": "2026-11-27 18:12:33"
-            },
-            {
-              "cum": -6.3546,
-              "t": "2026-11-27 18:14:44"
-            },
-            {
-              "cum": -6.799,
-              "t": "2026-11-27 18:15:25"
-            },
-            {
-              "cum": -6.9693,
-              "t": "2026-11-27 20:12:24"
-            },
-            {
-              "cum": -7.5886,
-              "t": "2026-11-27 22:00:24"
-            },
-            {
-              "cum": -8.9393,
-              "t": "2026-11-27 22:12:49"
-            },
-            {
-              "cum": -9.5346,
-              "t": "2026-11-28 04:04:06"
-            },
-            {
-              "cum": -9.659,
-              "t": "2026-11-28 04:06:37"
-            },
-            {
-              "cum": -10.7043,
-              "t": "2026-11-28 05:06:43"
-            },
-            {
-              "cum": -10.6901,
+              "cum": 0.0143,
               "t": "2026-11-29 04:31:06"
             },
             {
-              "cum": -11.0406,
+              "cum": -0.3363,
               "t": "2026-11-29 05:52:01"
             },
             {
-              "cum": -12.365,
+              "cum": -1.6606,
               "t": "2026-11-29 05:53:43"
             },
             {
-              "cum": -14.1125,
+              "cum": -3.4081,
               "t": "2026-11-29 13:22:32"
             },
             {
-              "cum": -15.7149,
+              "cum": -5.0106,
               "t": "2026-11-29 13:22:35"
+            },
+            {
+              "cum": -5.2299,
+              "t": "2026-11-29 13:22:56"
+            },
+            {
+              "cum": -7.5268,
+              "t": "2026-11-29 13:23:09"
+            },
+            {
+              "cum": -6.2899,
+              "t": "2026-11-29 23:31:34"
+            },
+            {
+              "cum": -5.8184,
+              "t": "2026-11-29 23:41:16"
+            },
+            {
+              "cum": -5.4519,
+              "t": "2026-11-30 12:04:35"
+            },
+            {
+              "cum": -4.0885,
+              "t": "2026-11-30 14:10:19"
+            },
+            {
+              "cum": -3.2548,
+              "t": "2026-11-30 16:08:12"
+            },
+            {
+              "cum": -1.9806,
+              "t": "2026-11-30 18:07:06"
+            },
+            {
+              "cum": -3.5334,
+              "t": "2026-11-30 22:04:58"
+            },
+            {
+              "cum": -5.3981,
+              "t": "2026-11-30 22:07:25"
+            },
+            {
+              "cum": -7.6286,
+              "t": "2026-11-30 22:15:08"
+            },
+            {
+              "cum": -7.3813,
+              "t": "2026-12-01 02:10:11"
+            },
+            {
+              "cum": -6.4131,
+              "t": "2026-12-01 14:30:37"
+            },
+            {
+              "cum": -7.3273,
+              "t": "2026-12-01 17:07:01"
+            },
+            {
+              "cum": -9.2069,
+              "t": "2026-12-02 08:01:41"
             }
           ],
-          "expectancy": -0.7857,
-          "expectancyR": -0.325,
-          "firstTradeId": 8619,
+          "expectancy": -0.4603,
+          "expectancyR": -0.2627,
+          "firstTradeId": 8683,
           "journalTrust": {
             "accountsKnownDivergent": [
               "bybit_2"
@@ -4422,66 +4497,66 @@
             "readState": "read"
           },
           "label": "prior",
-          "lastTradeId": 8697,
-          "losses": 18,
-          "maxDrawdown": -15.7149,
+          "lastTradeId": 8838,
+          "losses": 11,
+          "maxDrawdown": -9.2211,
           "perAssetClass": [
             {
               "assetClass": "crypto",
-              "expectancy": -0.7857,
-              "expectancyR": -0.325,
+              "expectancy": -0.4603,
+              "expectancyR": -0.2627,
               "rTradeCount": 20,
-              "totalPnl": -15.7149,
-              "totalR": -6.5008,
+              "totalPnl": -9.2069,
+              "totalR": -5.254,
               "trades": 20,
-              "winRate": 10.0,
-              "wins": 2
+              "winRate": 45.0,
+              "wins": 9
             }
           ],
           "perExitPath": [
             {
+              "exitPath": "live_review_close",
+              "labelAttestedCount": 0,
+              "labelRefusedCount": 0,
+              "labelUnattestedCount": 10,
+              "labelUnresolvedCount": 0,
+              "pnlCoverage": 0.9,
+              "pnlEstimatedCount": 1,
+              "pnlMeasuredCount": 9,
+              "totalPnl": -1.5568,
+              "totalPnlEstimated": 0.3664,
+              "totalPnlMeasured": -1.5568,
+              "totalPnlMeasuredOnly": -1.9232,
+              "trades": 10,
+              "winRate": 60.0,
+              "wins": 6
+            },
+            {
               "exitPath": "sl",
-              "labelAttestedCount": 11,
+              "labelAttestedCount": 10,
               "labelRefusedCount": 0,
               "labelUnattestedCount": 0,
               "labelUnresolvedCount": 0,
               "pnlCoverage": 1.0,
               "pnlEstimatedCount": 0,
-              "pnlMeasuredCount": 11,
-              "totalPnl": -12.853,
+              "pnlMeasuredCount": 10,
+              "totalPnl": -7.6501,
               "totalPnlEstimated": 0.0,
-              "totalPnlMeasured": -12.853,
-              "totalPnlMeasuredOnly": -12.853,
-              "trades": 11,
-              "winRate": 0.0,
-              "wins": 0
-            },
-            {
-              "exitPath": "live_review_close",
-              "labelAttestedCount": 0,
-              "labelRefusedCount": 0,
-              "labelUnattestedCount": 9,
-              "labelUnresolvedCount": 0,
-              "pnlCoverage": 1.0,
-              "pnlEstimatedCount": 0,
-              "pnlMeasuredCount": 9,
-              "totalPnl": -2.8619,
-              "totalPnlEstimated": 0.0,
-              "totalPnlMeasured": -2.8619,
-              "totalPnlMeasuredOnly": -2.8619,
-              "trades": 9,
-              "winRate": 22.2,
-              "wins": 2
+              "totalPnlMeasured": -7.6501,
+              "totalPnlMeasuredOnly": -7.6501,
+              "trades": 10,
+              "winRate": 30.0,
+              "wins": 3
             }
           ],
           "perStrategy": [
             {
-              "expectancy": -0.7857,
-              "expectancyR": -0.325,
+              "expectancy": -0.4603,
+              "expectancyR": -0.2627,
               "name": "ml_entry",
-              "pnlCoverage": 1.0,
-              "pnlEstimatedCount": 0,
-              "pnlMeasuredCount": 20,
+              "pnlCoverage": 0.95,
+              "pnlEstimatedCount": 1,
+              "pnlMeasuredCount": 19,
               "rBasis": {
                 "declaredInitial": 20,
                 "noBasis": 0,
@@ -4490,74 +4565,74 @@
               },
               "rProvenance": {
                 "confirmedInitial": 0,
-                "contaminated": 0,
+                "contaminated": 3,
                 "noBasis": 0,
-                "unverified": 20
+                "unverified": 17
               },
               "rTradeCount": 20,
-              "totalPnl": -15.7149,
-              "totalPnlEstimated": 0.0,
-              "totalPnlMeasured": -15.7149,
-              "totalPnlMeasuredOnly": -15.7149,
-              "totalR": -6.5008,
+              "totalPnl": -9.2069,
+              "totalPnlEstimated": 0.3664,
+              "totalPnlMeasured": -9.2069,
+              "totalPnlMeasuredOnly": -9.5733,
+              "totalR": -5.254,
               "trades": 20,
-              "winRate": 10.0,
-              "wins": 2
+              "winRate": 45.0,
+              "wins": 9
             }
           ],
           "perSymbol": [
             {
               "assetClass": "crypto",
-              "expectancy": -1.0412,
-              "symbol": "ADAUSDT",
-              "totalPnl": -5.2061,
-              "trades": 5,
-              "winRate": 20.0,
-              "wins": 1
-            },
-            {
-              "assetClass": "crypto",
-              "expectancy": -0.7714,
+              "expectancy": -0.6253,
               "symbol": "ETHUSDT",
-              "totalPnl": -3.0855,
-              "trades": 4,
-              "winRate": 0.0,
-              "wins": 0
+              "totalPnl": -4.3769,
+              "trades": 7,
+              "winRate": 28.6,
+              "wins": 2
             },
             {
               "assetClass": "crypto",
-              "expectancy": -0.7507,
-              "symbol": "XRPUSDT",
-              "totalPnl": -3.0027,
-              "trades": 4,
-              "winRate": 0.0,
-              "wins": 0
-            },
-            {
-              "assetClass": "crypto",
-              "expectancy": -0.6436,
-              "symbol": "SOLUSDT",
-              "totalPnl": -2.5745,
+              "expectancy": -1.0529,
+              "symbol": "BTCUSDT",
+              "totalPnl": -4.2117,
               "trades": 4,
               "winRate": 25.0,
               "wins": 1
             },
             {
               "assetClass": "crypto",
-              "expectancy": -0.6154,
-              "symbol": "BTCUSDT",
-              "totalPnl": -1.8461,
+              "expectancy": 0.602,
+              "symbol": "ADAUSDT",
+              "totalPnl": 1.8061,
               "trades": 3,
-              "winRate": 0.0,
-              "wins": 0
+              "winRate": 100.0,
+              "wins": 3
+            },
+            {
+              "assetClass": "crypto",
+              "expectancy": -0.4953,
+              "symbol": "SOLUSDT",
+              "totalPnl": -1.486,
+              "trades": 3,
+              "winRate": 66.7,
+              "wins": 2
+            },
+            {
+              "assetClass": "crypto",
+              "expectancy": -0.3128,
+              "symbol": "XRPUSDT",
+              "totalPnl": -0.9385,
+              "trades": 3,
+              "winRate": 33.3,
+              "wins": 1
             }
           ],
-          "pnlCoverage": 1.0,
-          "pnlEstimatedCount": 0,
+          "pnlCoverage": 0.95,
+          "pnlEstimatedCount": 1,
           "pnlFabricatedCount": 0,
-          "pnlMeasuredCount": 20,
+          "pnlMeasuredCount": 19,
           "pnlUnverifiedCount": 0,
-          "profitFactor": 0.0065,
+          "profitFactor": 0.424,
           "rBasis": {
             "declaredInitial": 20,
             "noBasis": 0,
@@ -4567,225 +4642,225 @@
           "rCoverage": 1.0,
           "rProvenance": {
             "confirmedInitial": 0,
-            "contaminated": 0,
+            "contaminated": 3,
             "declaredRiskRecords": 20,
             "noBasis": 0,
             "ratioBar": 2.0,
-            "tightenedVsDeclared": 7,
-            "unverified": 20
+            "tightenedVsDeclared": 3,
+            "unverified": 17
           },
           "rTradeCount": 20,
-          "totalPnl": -15.7149,
-          "totalPnlEstimated": 0.0,
-          "totalPnlMeasured": -15.7149,
-          "totalPnlMeasuredOnly": -15.7149,
-          "totalR": -6.5008,
+          "totalPnl": -9.2069,
+          "totalPnlEstimated": 0.3664,
+          "totalPnlMeasured": -9.2069,
+          "totalPnlMeasuredOnly": -9.5733,
+          "totalR": -5.254,
           "totalTrades": 20,
           "tradeIds": [
-            8619,
-            8617,
-            8621,
-            8623,
-            8645,
-            8647,
-            8649,
-            8653,
-            8651,
-            8657,
-            8659,
-            8665,
-            8661,
-            8663,
-            8669,
             8683,
             8681,
             8679,
             8699,
-            8697
+            8697,
+            8701,
+            8695,
+            8710,
+            8716,
+            8727,
+            8747,
+            8750,
+            8745,
+            8785,
+            8780,
+            8782,
+            8794,
+            8797,
+            8815,
+            8838
           ],
-          "winRate": 10.0,
-          "wins": 2
+          "winRate": 45.0,
+          "wins": 9
         }
       ],
-      "closedAvailable": 99,
+      "closedAvailable": 114,
       "complete": true,
       "last": {
         "bracketOutcome": {
           "directionUnreadable": 0,
           "excludedReduceLeg": 0,
           "gradeable": 40,
-          "midBracket": 23,
+          "midBracket": 26,
           "noBracketRecord": 0,
           "noExitPrice": 0,
           "priceNotMeasurable": 0,
-          "reachedRatio": 0.425,
-          "reachedSl": 17,
+          "reachedRatio": 0.35,
+          "reachedSl": 14,
           "reachedTp": 0
         },
         "equity": [
           {
-            "cum": -0.153,
-            "t": "2026-11-26 16:09:57"
-          },
-          {
-            "cum": -0.2295,
-            "t": "2026-11-26 16:10:27"
-          },
-          {
-            "cum": -2.9745,
-            "t": "2026-11-26 18:10:03"
-          },
-          {
-            "cum": -5.3319,
-            "t": "2026-11-27 02:09:46"
-          },
-          {
-            "cum": -5.6834,
-            "t": "2026-11-27 17:25:47"
-          },
-          {
-            "cum": -6.1965,
-            "t": "2026-11-27 17:39:36"
-          },
-          {
-            "cum": -6.4424,
-            "t": "2026-11-27 18:12:33"
-          },
-          {
-            "cum": -6.3546,
-            "t": "2026-11-27 18:14:44"
-          },
-          {
-            "cum": -6.799,
-            "t": "2026-11-27 18:15:25"
-          },
-          {
-            "cum": -6.9693,
-            "t": "2026-11-27 20:12:24"
-          },
-          {
-            "cum": -7.5886,
-            "t": "2026-11-27 22:00:24"
-          },
-          {
-            "cum": -8.9393,
-            "t": "2026-11-27 22:12:49"
-          },
-          {
-            "cum": -9.5346,
-            "t": "2026-11-28 04:04:06"
-          },
-          {
-            "cum": -9.659,
-            "t": "2026-11-28 04:06:37"
-          },
-          {
-            "cum": -10.7043,
-            "t": "2026-11-28 05:06:43"
-          },
-          {
-            "cum": -10.6901,
+            "cum": 0.0143,
             "t": "2026-11-29 04:31:06"
           },
           {
-            "cum": -11.0406,
+            "cum": -0.3363,
             "t": "2026-11-29 05:52:01"
           },
           {
-            "cum": -12.365,
+            "cum": -1.6606,
             "t": "2026-11-29 05:53:43"
           },
           {
-            "cum": -14.1125,
+            "cum": -3.4081,
             "t": "2026-11-29 13:22:32"
           },
           {
-            "cum": -15.7149,
+            "cum": -5.0106,
             "t": "2026-11-29 13:22:35"
           },
           {
-            "cum": -15.9343,
+            "cum": -5.2299,
             "t": "2026-11-29 13:22:56"
           },
           {
-            "cum": -18.2311,
+            "cum": -7.5268,
             "t": "2026-11-29 13:23:09"
           },
           {
-            "cum": -16.9942,
+            "cum": -6.2899,
             "t": "2026-11-29 23:31:34"
           },
           {
-            "cum": -16.5227,
+            "cum": -5.8184,
             "t": "2026-11-29 23:41:16"
           },
           {
-            "cum": -16.1563,
+            "cum": -5.4519,
             "t": "2026-11-30 12:04:35"
           },
           {
-            "cum": -14.7928,
+            "cum": -4.0885,
             "t": "2026-11-30 14:10:19"
           },
           {
-            "cum": -13.9591,
+            "cum": -3.2548,
             "t": "2026-11-30 16:08:12"
           },
           {
-            "cum": -12.6849,
+            "cum": -1.9806,
             "t": "2026-11-30 18:07:06"
           },
           {
-            "cum": -14.2377,
+            "cum": -3.5334,
             "t": "2026-11-30 22:04:58"
           },
           {
-            "cum": -16.1024,
+            "cum": -5.3981,
             "t": "2026-11-30 22:07:25"
           },
           {
-            "cum": -18.3329,
+            "cum": -7.6286,
             "t": "2026-11-30 22:15:08"
           },
           {
-            "cum": -18.0856,
+            "cum": -7.3813,
             "t": "2026-12-01 02:10:11"
           },
           {
-            "cum": -17.1174,
+            "cum": -6.4131,
             "t": "2026-12-01 14:30:37"
           },
           {
-            "cum": -18.0317,
+            "cum": -7.3273,
             "t": "2026-12-01 17:07:01"
           },
           {
-            "cum": -19.9112,
+            "cum": -9.2069,
             "t": "2026-12-02 08:01:41"
           },
           {
-            "cum": -19.7371,
+            "cum": -9.0328,
             "t": "2026-12-02 18:25:09"
           },
           {
-            "cum": -20.4035,
+            "cum": -9.6991,
             "t": "2026-12-02 20:19:08"
           },
           {
-            "cum": -20.4732,
+            "cum": -9.7688,
             "t": "2026-12-02 20:20:09"
           },
           {
-            "cum": -19.8255,
+            "cum": -9.1212,
             "t": "2026-12-02 22:10:18"
           },
           {
-            "cum": -18.5681,
+            "cum": -7.8638,
             "t": "2026-12-03 00:10:41"
+          },
+          {
+            "cum": -8.6787,
+            "t": "2026-12-03 04:26:19"
+          },
+          {
+            "cum": -8.8373,
+            "t": "2026-12-03 09:05:15"
+          },
+          {
+            "cum": -8.9688,
+            "t": "2026-12-03 12:08:01"
+          },
+          {
+            "cum": -9.0628,
+            "t": "2026-12-03 12:08:56"
+          },
+          {
+            "cum": -11.3754,
+            "t": "2026-12-03 16:47:58"
+          },
+          {
+            "cum": -13.0901,
+            "t": "2026-12-03 18:09:02"
+          },
+          {
+            "cum": -12.3015,
+            "t": "2026-12-03 23:05:24"
+          },
+          {
+            "cum": -10.9067,
+            "t": "2026-12-03 23:28:39"
+          },
+          {
+            "cum": -9.7301,
+            "t": "2026-12-03 23:33:45"
+          },
+          {
+            "cum": -8.5838,
+            "t": "2026-12-04 01:03:04"
+          },
+          {
+            "cum": -8.9402,
+            "t": "2026-12-04 02:09:38"
+          },
+          {
+            "cum": -8.2947,
+            "t": "2026-12-04 02:09:52"
+          },
+          {
+            "cum": -7.6172,
+            "t": "2026-12-04 04:12:43"
+          },
+          {
+            "cum": -7.9957,
+            "t": "2026-12-04 06:03:49"
+          },
+          {
+            "cum": -9.7556,
+            "t": "2026-12-04 06:06:03"
           }
         ],
-        "expectancy": -0.4642,
-        "expectancyR": -0.2194,
+        "expectancy": -0.2439,
+        "expectancyR": -0.1179,
         "journalTrust": {
           "accountsKnownDivergent": [
             "bybit_2"
@@ -4794,19 +4869,19 @@
           "accountsUnrecorded": [],
           "readState": "read"
         },
-        "losses": 27,
-        "maxDrawdown": -20.4732,
+        "losses": 22,
+        "maxDrawdown": -13.1043,
         "perAssetClass": [
           {
             "assetClass": "crypto",
-            "expectancy": -0.4642,
-            "expectancyR": -0.2194,
+            "expectancy": -0.2439,
+            "expectancyR": -0.1179,
             "rTradeCount": 40,
-            "totalPnl": -18.5681,
-            "totalR": -8.7768,
+            "totalPnl": -9.7556,
+            "totalR": -4.716,
             "trades": 40,
-            "winRate": 32.5,
-            "wins": 13
+            "winRate": 45.0,
+            "wins": 18
           }
         ],
         "perExitPath": [
@@ -4814,45 +4889,45 @@
             "exitPath": "live_review_close",
             "labelAttestedCount": 0,
             "labelRefusedCount": 0,
-            "labelUnattestedCount": 22,
+            "labelUnattestedCount": 25,
             "labelUnresolvedCount": 0,
-            "pnlCoverage": 0.9545,
-            "pnlEstimatedCount": 1,
-            "pnlMeasuredCount": 21,
-            "totalPnl": -1.7654,
-            "totalPnlEstimated": 0.3664,
-            "totalPnlMeasured": -1.7654,
-            "totalPnlMeasuredOnly": -2.1318,
-            "trades": 22,
-            "winRate": 45.5,
-            "wins": 10
+            "pnlCoverage": 0.92,
+            "pnlEstimatedCount": 2,
+            "pnlMeasuredCount": 23,
+            "totalPnl": 1.4968,
+            "totalPnlEstimated": -0.4486,
+            "totalPnlMeasured": 1.4968,
+            "totalPnlMeasuredOnly": 1.9454,
+            "trades": 25,
+            "winRate": 56.0,
+            "wins": 14
           },
           {
             "exitPath": "sl",
-            "labelAttestedCount": 18,
+            "labelAttestedCount": 15,
             "labelRefusedCount": 0,
             "labelUnattestedCount": 0,
             "labelUnresolvedCount": 0,
             "pnlCoverage": 1.0,
             "pnlEstimatedCount": 0,
-            "pnlMeasuredCount": 18,
-            "totalPnl": -16.8027,
+            "pnlMeasuredCount": 15,
+            "totalPnl": -11.2524,
             "totalPnlEstimated": 0.0,
-            "totalPnlMeasured": -16.8027,
-            "totalPnlMeasuredOnly": -16.8027,
-            "trades": 18,
-            "winRate": 16.7,
-            "wins": 3
+            "totalPnlMeasured": -11.2524,
+            "totalPnlMeasuredOnly": -11.2524,
+            "trades": 15,
+            "winRate": 26.7,
+            "wins": 4
           }
         ],
         "perStrategy": [
           {
-            "expectancy": -0.4642,
-            "expectancyR": -0.2194,
+            "expectancy": -0.2439,
+            "expectancyR": -0.1179,
             "name": "ml_entry",
-            "pnlCoverage": 0.975,
-            "pnlEstimatedCount": 1,
-            "pnlMeasuredCount": 39,
+            "pnlCoverage": 0.95,
+            "pnlEstimatedCount": 2,
+            "pnlMeasuredCount": 38,
             "rBasis": {
               "declaredInitial": 40,
               "noBasis": 0,
@@ -4861,74 +4936,74 @@
             },
             "rProvenance": {
               "confirmedInitial": 1,
-              "contaminated": 3,
+              "contaminated": 8,
               "noBasis": 0,
-              "unverified": 36
+              "unverified": 31
             },
             "rTradeCount": 40,
-            "totalPnl": -18.5681,
-            "totalPnlEstimated": 0.3664,
-            "totalPnlMeasured": -18.5681,
-            "totalPnlMeasuredOnly": -18.9345,
-            "totalR": -8.7768,
+            "totalPnl": -9.7556,
+            "totalPnlEstimated": -0.4486,
+            "totalPnlMeasured": -9.7556,
+            "totalPnlMeasuredOnly": -9.3071,
+            "totalR": -4.716,
             "trades": 40,
-            "winRate": 32.5,
-            "wins": 13
+            "winRate": 45.0,
+            "wins": 18
           }
         ],
         "perSymbol": [
           {
             "assetClass": "crypto",
-            "expectancy": -0.6176,
+            "expectancy": -0.5842,
             "symbol": "ETHUSDT",
-            "totalPnl": -6.1757,
-            "trades": 10,
-            "winRate": 20.0,
-            "wins": 2
+            "totalPnl": -6.4266,
+            "trades": 11,
+            "winRate": 27.3,
+            "wins": 3
           },
           {
             "assetClass": "crypto",
-            "expectancy": -0.5014,
-            "symbol": "XRPUSDT",
-            "totalPnl": -4.0109,
-            "trades": 8,
-            "winRate": 12.5,
-            "wins": 1
-          },
-          {
-            "assetClass": "crypto",
-            "expectancy": -0.4127,
+            "expectancy": -0.2356,
             "symbol": "BTCUSDT",
-            "totalPnl": -3.302,
+            "totalPnl": -2.1203,
+            "trades": 9,
+            "winRate": 44.4,
+            "wins": 4
+          },
+          {
+            "assetClass": "crypto",
+            "expectancy": -0.1832,
+            "symbol": "XRPUSDT",
+            "totalPnl": -1.4656,
             "trades": 8,
             "winRate": 37.5,
             "wins": 3
           },
           {
             "assetClass": "crypto",
-            "expectancy": -0.3058,
+            "expectancy": 0.1332,
             "symbol": "ADAUSDT",
-            "totalPnl": -2.7523,
-            "trades": 9,
-            "winRate": 55.6,
+            "totalPnl": 1.0653,
+            "trades": 8,
+            "winRate": 62.5,
             "wins": 5
           },
           {
             "assetClass": "crypto",
-            "expectancy": -0.4654,
+            "expectancy": -0.2021,
             "symbol": "SOLUSDT",
-            "totalPnl": -2.3272,
-            "trades": 5,
-            "winRate": 40.0,
-            "wins": 2
+            "totalPnl": -0.8084,
+            "trades": 4,
+            "winRate": 75.0,
+            "wins": 3
           }
         ],
-        "pnlCoverage": 0.975,
-        "pnlEstimatedCount": 1,
+        "pnlCoverage": 0.95,
+        "pnlEstimatedCount": 2,
         "pnlFabricatedCount": 0,
-        "pnlMeasuredCount": 39,
+        "pnlMeasuredCount": 38,
         "pnlUnverifiedCount": 0,
-        "profitFactor": 0.3251,
+        "profitFactor": 0.6008,
         "rBasis": {
           "declaredInitial": 40,
           "noBasis": 0,
@@ -4938,22 +5013,22 @@
         "rCoverage": 1.0,
         "rProvenance": {
           "confirmedInitial": 1,
-          "contaminated": 3,
+          "contaminated": 8,
           "declaredRiskRecords": 40,
           "noBasis": 0,
           "ratioBar": 2.0,
-          "tightenedVsDeclared": 9,
-          "unverified": 36
+          "tightenedVsDeclared": 13,
+          "unverified": 31
         },
         "rTradeCount": 40,
-        "totalPnl": -18.5681,
-        "totalPnlEstimated": 0.3664,
-        "totalPnlMeasured": -18.5681,
-        "totalPnlMeasuredOnly": -18.9345,
-        "totalR": -8.7768,
+        "totalPnl": -9.7556,
+        "totalPnlEstimated": -0.4486,
+        "totalPnlMeasured": -9.7556,
+        "totalPnlMeasuredOnly": -9.3071,
+        "totalR": -4.716,
         "totalTrades": 40,
-        "winRate": 32.5,
-        "wins": 13
+        "winRate": 45.0,
+        "wins": 18
       },
       "nUsed": 40
     },
@@ -5401,20 +5476,329 @@
       "nUsed": 0
     },
     "trend_donchian_eth_4h": {
-      "blocks": [],
-      "closedAvailable": 19,
+      "blocks": [
+        {
+          "bracketOutcome": {
+            "directionUnreadable": 0,
+            "excludedReduceLeg": 0,
+            "gradeable": 20,
+            "midBracket": 8,
+            "noBracketRecord": 0,
+            "noExitPrice": 0,
+            "priceNotMeasurable": 0,
+            "reachedRatio": 0.6,
+            "reachedSl": 10,
+            "reachedTp": 2
+          },
+          "closedFrom": "2026-07-14 13:21:20",
+          "closedTo": "2026-12-03 13:04:13",
+          "equity": [
+            {
+              "cum": 9.962,
+              "t": "2026-07-14 13:21:20"
+            },
+            {
+              "cum": 8.9676,
+              "t": "2026-08-02 20:57:01"
+            },
+            {
+              "cum": 8.5925,
+              "t": "2026-08-12 12:04:03"
+            },
+            {
+              "cum": 14.1998,
+              "t": "2026-08-19 15:27:35"
+            },
+            {
+              "cum": 24.2359,
+              "t": "2026-08-19 21:12:12"
+            },
+            {
+              "cum": 31.2622,
+              "t": "2026-08-21 21:24:47"
+            },
+            {
+              "cum": 29.975,
+              "t": "2026-08-30 09:48:15"
+            },
+            {
+              "cum": 28.9624,
+              "t": "2026-09-02 18:05:11"
+            },
+            {
+              "cum": 25.5383,
+              "t": "2026-09-11 08:30:35"
+            },
+            {
+              "cum": 22.6988,
+              "t": "2026-09-13 08:31:31"
+            },
+            {
+              "cum": 19.1891,
+              "t": "2026-09-28 12:10:12"
+            },
+            {
+              "cum": 21.0407,
+              "t": "2026-10-12 05:03:00"
+            },
+            {
+              "cum": 18.0597,
+              "t": "2026-10-13 03:33:20"
+            },
+            {
+              "cum": 14.8727,
+              "t": "2026-10-15 17:19:58"
+            },
+            {
+              "cum": 12.0673,
+              "t": "2026-10-22 01:42:28"
+            },
+            {
+              "cum": 9.0423,
+              "t": "2026-10-25 02:31:33"
+            },
+            {
+              "cum": 9.7831,
+              "t": "2026-10-29 20:47:29"
+            },
+            {
+              "cum": 7.5438,
+              "t": "2026-10-31 22:05:49"
+            },
+            {
+              "cum": 4.7066,
+              "t": "2026-11-05 15:01:54"
+            },
+            {
+              "cum": 11.3917,
+              "t": "2026-12-03 13:04:13"
+            }
+          ],
+          "expectancy": 0.5696,
+          "expectancyR": 0.3171,
+          "firstTradeId": 3115,
+          "journalTrust": {
+            "accountsKnownDivergent": [
+              "bybit_2"
+            ],
+            "accountsUnreadable": [],
+            "accountsUnrecorded": [],
+            "readState": "read"
+          },
+          "label": "recent",
+          "lastTradeId": 8967,
+          "losses": 13,
+          "maxDrawdown": -26.5556,
+          "perAssetClass": [
+            {
+              "assetClass": "crypto",
+              "expectancy": 0.5696,
+              "expectancyR": 0.3171,
+              "rTradeCount": 20,
+              "totalPnl": 11.3917,
+              "totalR": 6.3415,
+              "trades": 20,
+              "winRate": 35.0,
+              "wins": 7
+            }
+          ],
+          "perExitPath": [
+            {
+              "exitPath": "intent_reduce",
+              "labelAttestedCount": 0,
+              "labelRefusedCount": 0,
+              "labelUnattestedCount": 1,
+              "labelUnresolvedCount": 0,
+              "pnlCoverage": 0.0,
+              "pnlEstimatedCount": 1,
+              "pnlMeasuredCount": 0,
+              "totalPnl": 9.962,
+              "totalPnlEstimated": 9.962,
+              "totalPnlMeasured": 9.962,
+              "totalPnlMeasuredOnly": 0.0,
+              "trades": 1,
+              "winRate": 100.0,
+              "wins": 1
+            },
+            {
+              "exitPath": "operator_flatten_reconciled",
+              "labelAttestedCount": 0,
+              "labelRefusedCount": 0,
+              "labelUnattestedCount": 0,
+              "labelUnresolvedCount": 1,
+              "pnlCoverage": 0.0,
+              "pnlEstimatedCount": 1,
+              "pnlMeasuredCount": 0,
+              "totalPnl": -1.2872,
+              "totalPnlEstimated": -1.2872,
+              "totalPnlMeasured": -1.2872,
+              "totalPnlMeasuredOnly": 0.0,
+              "trades": 1,
+              "winRate": 0.0,
+              "wins": 0
+            },
+            {
+              "exitPath": "tp",
+              "labelAttestedCount": 4,
+              "labelRefusedCount": 0,
+              "labelUnattestedCount": 0,
+              "labelUnresolvedCount": 0,
+              "pnlCoverage": 0.75,
+              "pnlEstimatedCount": 1,
+              "pnlMeasuredCount": 3,
+              "totalPnl": 23.4105,
+              "totalPnlEstimated": 7.0263,
+              "totalPnlMeasured": 23.4105,
+              "totalPnlMeasuredOnly": 16.3842,
+              "trades": 4,
+              "winRate": 100.0,
+              "wins": 4
+            },
+            {
+              "exitPath": "sl",
+              "labelAttestedCount": 13,
+              "labelRefusedCount": 0,
+              "labelUnattestedCount": 0,
+              "labelUnresolvedCount": 0,
+              "pnlCoverage": 0.7692,
+              "pnlEstimatedCount": 3,
+              "pnlMeasuredCount": 10,
+              "totalPnl": -19.681,
+              "totalPnlEstimated": 0.4821,
+              "totalPnlMeasured": -19.681,
+              "totalPnlMeasuredOnly": -20.1631,
+              "trades": 13,
+              "winRate": 15.4,
+              "wins": 2
+            },
+            {
+              "exitPath": "reconciler_filled",
+              "labelAttestedCount": 0,
+              "labelRefusedCount": 0,
+              "labelUnattestedCount": 0,
+              "labelUnresolvedCount": 1,
+              "pnlCoverage": 1.0,
+              "pnlEstimatedCount": 0,
+              "pnlMeasuredCount": 1,
+              "totalPnl": -1.0126,
+              "totalPnlEstimated": 0.0,
+              "totalPnlMeasured": -1.0126,
+              "totalPnlMeasuredOnly": -1.0126,
+              "trades": 1,
+              "winRate": 0.0,
+              "wins": 0
+            }
+          ],
+          "perStrategy": [
+            {
+              "expectancy": 0.5696,
+              "expectancyR": 0.3171,
+              "name": "trend_donchian_eth_4h",
+              "pnlCoverage": 0.7,
+              "pnlEstimatedCount": 6,
+              "pnlMeasuredCount": 14,
+              "rBasis": {
+                "declaredInitial": 20,
+                "noBasis": 0,
+                "refusedWrongSide": 0,
+                "storedStop": 0
+              },
+              "rProvenance": {
+                "confirmedInitial": 6,
+                "contaminated": 4,
+                "noBasis": 0,
+                "unverified": 10
+              },
+              "rTradeCount": 20,
+              "totalPnl": 11.3917,
+              "totalPnlEstimated": 16.1832,
+              "totalPnlMeasured": 11.3917,
+              "totalPnlMeasuredOnly": -4.7915,
+              "totalR": 6.3415,
+              "trades": 20,
+              "winRate": 35.0,
+              "wins": 7
+            }
+          ],
+          "perSymbol": [
+            {
+              "assetClass": "crypto",
+              "expectancy": 0.5696,
+              "symbol": "ETHUSDT",
+              "totalPnl": 11.3917,
+              "trades": 20,
+              "winRate": 35.0,
+              "wins": 7
+            }
+          ],
+          "pnlCoverage": 0.7,
+          "pnlEstimatedCount": 6,
+          "pnlFabricatedCount": 0,
+          "pnlMeasuredCount": 14,
+          "pnlUnverifiedCount": 0,
+          "profitFactor": 1.3733,
+          "rBasis": {
+            "declaredInitial": 20,
+            "noBasis": 0,
+            "refusedWrongSide": 0,
+            "storedStop": 0
+          },
+          "rCoverage": 1.0,
+          "rProvenance": {
+            "confirmedInitial": 6,
+            "contaminated": 4,
+            "declaredRiskRecords": 20,
+            "noBasis": 0,
+            "ratioBar": 2.0,
+            "tightenedVsDeclared": 1,
+            "unverified": 10
+          },
+          "rTradeCount": 20,
+          "totalPnl": 11.3917,
+          "totalPnlEstimated": 16.1832,
+          "totalPnlMeasured": 11.3917,
+          "totalPnlMeasuredOnly": -4.7915,
+          "totalR": 6.3415,
+          "totalTrades": 20,
+          "tradeIds": [
+            3115,
+            4312,
+            4546,
+            4701,
+            4798,
+            4808,
+            4904,
+            5342,
+            5644,
+            5682,
+            6239,
+            6489,
+            6593,
+            6623,
+            6699,
+            6732,
+            6786,
+            6797,
+            6881,
+            8967
+          ],
+          "winRate": 35.0,
+          "wins": 7
+        }
+      ],
+      "closedAvailable": 20,
       "complete": false,
       "last": {
         "bracketOutcome": {
           "directionUnreadable": 0,
           "excludedReduceLeg": 0,
-          "gradeable": 19,
+          "gradeable": 20,
           "midBracket": 8,
           "noBracketRecord": 0,
           "noExitPrice": 0,
           "priceNotMeasurable": 0,
-          "reachedRatio": 0.5789,
-          "reachedSl": 9,
+          "reachedRatio": 0.6,
+          "reachedSl": 10,
           "reachedTp": 2
         },
         "equity": [
@@ -5493,10 +5877,14 @@
           {
             "cum": 4.7066,
             "t": "2026-11-05 15:01:54"
+          },
+          {
+            "cum": 11.3917,
+            "t": "2026-12-03 13:04:13"
           }
         ],
-        "expectancy": 0.2477,
-        "expectancyR": 0.245,
+        "expectancy": 0.5696,
+        "expectancyR": 0.3171,
         "journalTrust": {
           "accountsKnownDivergent": [
             "bybit_2"
@@ -5510,14 +5898,14 @@
         "perAssetClass": [
           {
             "assetClass": "crypto",
-            "expectancy": 0.2477,
-            "expectancyR": 0.245,
-            "rTradeCount": 19,
-            "totalPnl": 4.7066,
-            "totalR": 4.6551,
-            "trades": 19,
-            "winRate": 31.6,
-            "wins": 6
+            "expectancy": 0.5696,
+            "expectancyR": 0.3171,
+            "rTradeCount": 20,
+            "totalPnl": 11.3917,
+            "totalR": 6.3415,
+            "trades": 20,
+            "winRate": 35.0,
+            "wins": 7
           }
         ],
         "perExitPath": [
@@ -5556,23 +5944,6 @@
             "wins": 0
           },
           {
-            "exitPath": "sl",
-            "labelAttestedCount": 12,
-            "labelRefusedCount": 0,
-            "labelUnattestedCount": 0,
-            "labelUnresolvedCount": 0,
-            "pnlCoverage": 0.75,
-            "pnlEstimatedCount": 3,
-            "pnlMeasuredCount": 9,
-            "totalPnl": -26.3661,
-            "totalPnlEstimated": 0.4821,
-            "totalPnlMeasured": -26.3661,
-            "totalPnlMeasuredOnly": -26.8482,
-            "trades": 12,
-            "winRate": 8.3,
-            "wins": 1
-          },
-          {
             "exitPath": "tp",
             "labelAttestedCount": 4,
             "labelRefusedCount": 0,
@@ -5588,6 +5959,23 @@
             "trades": 4,
             "winRate": 100.0,
             "wins": 4
+          },
+          {
+            "exitPath": "sl",
+            "labelAttestedCount": 13,
+            "labelRefusedCount": 0,
+            "labelUnattestedCount": 0,
+            "labelUnresolvedCount": 0,
+            "pnlCoverage": 0.7692,
+            "pnlEstimatedCount": 3,
+            "pnlMeasuredCount": 10,
+            "totalPnl": -19.681,
+            "totalPnlEstimated": 0.4821,
+            "totalPnlMeasured": -19.681,
+            "totalPnlMeasuredOnly": -20.1631,
+            "trades": 13,
+            "winRate": 15.4,
+            "wins": 2
           },
           {
             "exitPath": "reconciler_filled",
@@ -5609,54 +5997,54 @@
         ],
         "perStrategy": [
           {
-            "expectancy": 0.2477,
-            "expectancyR": 0.245,
+            "expectancy": 0.5696,
+            "expectancyR": 0.3171,
             "name": "trend_donchian_eth_4h",
-            "pnlCoverage": 0.6842,
+            "pnlCoverage": 0.7,
             "pnlEstimatedCount": 6,
-            "pnlMeasuredCount": 13,
+            "pnlMeasuredCount": 14,
             "rBasis": {
-              "declaredInitial": 19,
+              "declaredInitial": 20,
               "noBasis": 0,
               "refusedWrongSide": 0,
               "storedStop": 0
             },
             "rProvenance": {
               "confirmedInitial": 6,
-              "contaminated": 3,
+              "contaminated": 4,
               "noBasis": 0,
               "unverified": 10
             },
-            "rTradeCount": 19,
-            "totalPnl": 4.7066,
+            "rTradeCount": 20,
+            "totalPnl": 11.3917,
             "totalPnlEstimated": 16.1832,
-            "totalPnlMeasured": 4.7066,
-            "totalPnlMeasuredOnly": -11.4766,
-            "totalR": 4.6551,
-            "trades": 19,
-            "winRate": 31.6,
-            "wins": 6
+            "totalPnlMeasured": 11.3917,
+            "totalPnlMeasuredOnly": -4.7915,
+            "totalR": 6.3415,
+            "trades": 20,
+            "winRate": 35.0,
+            "wins": 7
           }
         ],
         "perSymbol": [
           {
             "assetClass": "crypto",
-            "expectancy": 0.2477,
+            "expectancy": 0.5696,
             "symbol": "ETHUSDT",
-            "totalPnl": 4.7066,
-            "trades": 19,
-            "winRate": 31.6,
-            "wins": 6
+            "totalPnl": 11.3917,
+            "trades": 20,
+            "winRate": 35.0,
+            "wins": 7
           }
         ],
-        "pnlCoverage": 0.6842,
+        "pnlCoverage": 0.7,
         "pnlEstimatedCount": 6,
         "pnlFabricatedCount": 0,
-        "pnlMeasuredCount": 13,
+        "pnlMeasuredCount": 14,
         "pnlUnverifiedCount": 0,
-        "profitFactor": 1.1542,
+        "profitFactor": 1.3733,
         "rBasis": {
-          "declaredInitial": 19,
+          "declaredInitial": 20,
           "noBasis": 0,
           "refusedWrongSide": 0,
           "storedStop": 0
@@ -5664,24 +6052,24 @@
         "rCoverage": 1.0,
         "rProvenance": {
           "confirmedInitial": 6,
-          "contaminated": 3,
-          "declaredRiskRecords": 19,
+          "contaminated": 4,
+          "declaredRiskRecords": 20,
           "noBasis": 0,
           "ratioBar": 2.0,
           "tightenedVsDeclared": 1,
           "unverified": 10
         },
-        "rTradeCount": 19,
-        "totalPnl": 4.7066,
+        "rTradeCount": 20,
+        "totalPnl": 11.3917,
         "totalPnlEstimated": 16.1832,
-        "totalPnlMeasured": 4.7066,
-        "totalPnlMeasuredOnly": -11.4766,
-        "totalR": 4.6551,
-        "totalTrades": 19,
-        "winRate": 31.6,
-        "wins": 6
+        "totalPnlMeasured": 11.3917,
+        "totalPnlMeasuredOnly": -4.7915,
+        "totalR": 6.3415,
+        "totalTrades": 20,
+        "winRate": 35.0,
+        "wins": 7
       },
-      "nUsed": 19
+      "nUsed": 20
     },
     "trend_donchian_sol_prop": {
       "blocks": [],
@@ -5873,19 +6261,19 @@
     },
     "trend_donchian_xrp_4h": {
       "blocks": [],
-      "closedAvailable": 10,
+      "closedAvailable": 11,
       "complete": false,
       "last": {
         "bracketOutcome": {
           "directionUnreadable": 0,
           "excludedReduceLeg": 1,
-          "gradeable": 8,
+          "gradeable": 9,
           "midBracket": 4,
           "noBracketRecord": 0,
           "noExitPrice": 0,
           "priceNotMeasurable": 1,
-          "reachedRatio": 0.5,
-          "reachedSl": 4,
+          "reachedRatio": 0.5556,
+          "reachedSl": 5,
           "reachedTp": 0
         },
         "equity": [
@@ -5928,10 +6316,14 @@
           {
             "cum": -6.7343,
             "t": "2026-11-15 03:01:10"
+          },
+          {
+            "cum": -1.8104,
+            "t": "2026-12-03 14:02:41"
           }
         ],
-        "expectancy": -0.6734,
-        "expectancyR": -0.054,
+        "expectancy": -0.1646,
+        "expectancyR": 0.0562,
         "journalTrust": {
           "accountsKnownDivergent": [
             "bybit_2"
@@ -5945,14 +6337,14 @@
         "perAssetClass": [
           {
             "assetClass": "crypto",
-            "expectancy": -0.6734,
-            "expectancyR": -0.054,
-            "rTradeCount": 10,
-            "totalPnl": -6.7343,
-            "totalR": -0.5401,
-            "trades": 10,
-            "winRate": 20.0,
-            "wins": 2
+            "expectancy": -0.1646,
+            "expectancyR": 0.0562,
+            "rTradeCount": 11,
+            "totalPnl": -1.8104,
+            "totalR": 0.6177,
+            "trades": 11,
+            "winRate": 27.3,
+            "wins": 3
           }
         ],
         "perExitPath": [
@@ -5992,20 +6384,20 @@
           },
           {
             "exitPath": "sl",
-            "labelAttestedCount": 4,
+            "labelAttestedCount": 5,
             "labelRefusedCount": 0,
             "labelUnattestedCount": 0,
             "labelUnresolvedCount": 0,
             "pnlCoverage": 1.0,
             "pnlEstimatedCount": 0,
-            "pnlMeasuredCount": 4,
-            "totalPnl": -6.251,
+            "pnlMeasuredCount": 5,
+            "totalPnl": -1.327,
             "totalPnlEstimated": 0.0,
-            "totalPnlMeasured": -6.251,
-            "totalPnlMeasuredOnly": -6.251,
-            "trades": 4,
-            "winRate": 25.0,
-            "wins": 1
+            "totalPnlMeasured": -1.327,
+            "totalPnlMeasuredOnly": -1.327,
+            "trades": 5,
+            "winRate": 40.0,
+            "wins": 2
           },
           {
             "exitPath": "intent_reduce_executed",
@@ -6027,54 +6419,54 @@
         ],
         "perStrategy": [
           {
-            "expectancy": -0.6734,
-            "expectancyR": -0.054,
+            "expectancy": -0.1646,
+            "expectancyR": 0.0562,
             "name": "trend_donchian_xrp_4h",
-            "pnlCoverage": 0.7,
+            "pnlCoverage": 0.7273,
             "pnlEstimatedCount": 2,
-            "pnlMeasuredCount": 7,
+            "pnlMeasuredCount": 8,
             "rBasis": {
-              "declaredInitial": 10,
+              "declaredInitial": 11,
               "noBasis": 0,
               "refusedWrongSide": 0,
               "storedStop": 0
             },
             "rProvenance": {
               "confirmedInitial": 6,
-              "contaminated": 1,
+              "contaminated": 2,
               "noBasis": 0,
               "unverified": 3
             },
-            "rTradeCount": 10,
-            "totalPnl": -6.7343,
+            "rTradeCount": 11,
+            "totalPnl": -1.8104,
             "totalPnlEstimated": -0.3627,
-            "totalPnlMeasured": -6.3159,
-            "totalPnlMeasuredOnly": -5.9532,
-            "totalR": -0.5401,
-            "trades": 10,
-            "winRate": 20.0,
-            "wins": 2
+            "totalPnlMeasured": -1.3919,
+            "totalPnlMeasuredOnly": -1.0292,
+            "totalR": 0.6177,
+            "trades": 11,
+            "winRate": 27.3,
+            "wins": 3
           }
         ],
         "perSymbol": [
           {
             "assetClass": "crypto",
-            "expectancy": -0.6734,
+            "expectancy": -0.1646,
             "symbol": "XRPUSDT",
-            "totalPnl": -6.7343,
-            "trades": 10,
-            "winRate": 20.0,
-            "wins": 2
+            "totalPnl": -1.8104,
+            "trades": 11,
+            "winRate": 27.3,
+            "wins": 3
           }
         ],
-        "pnlCoverage": 0.7,
+        "pnlCoverage": 0.7273,
         "pnlEstimatedCount": 2,
         "pnlFabricatedCount": 1,
-        "pnlMeasuredCount": 7,
+        "pnlMeasuredCount": 8,
         "pnlUnverifiedCount": 0,
-        "profitFactor": 0.4082,
+        "profitFactor": 0.8409,
         "rBasis": {
-          "declaredInitial": 10,
+          "declaredInitial": 11,
           "noBasis": 0,
           "refusedWrongSide": 0,
           "storedStop": 0
@@ -6082,24 +6474,24 @@
         "rCoverage": 1.0,
         "rProvenance": {
           "confirmedInitial": 6,
-          "contaminated": 1,
-          "declaredRiskRecords": 10,
+          "contaminated": 2,
+          "declaredRiskRecords": 11,
           "noBasis": 0,
           "ratioBar": 2.0,
           "tightenedVsDeclared": 0,
           "unverified": 3
         },
-        "rTradeCount": 10,
-        "totalPnl": -6.7343,
+        "rTradeCount": 11,
+        "totalPnl": -1.8104,
         "totalPnlEstimated": -0.3627,
-        "totalPnlMeasured": -6.3159,
-        "totalPnlMeasuredOnly": -5.9532,
-        "totalR": -0.5401,
-        "totalTrades": 10,
-        "winRate": 20.0,
-        "wins": 2
+        "totalPnlMeasured": -1.3919,
+        "totalPnlMeasuredOnly": -1.0292,
+        "totalR": 0.6177,
+        "totalTrades": 11,
+        "winRate": 27.3,
+        "wins": 3
       },
-      "nUsed": 10
+      "nUsed": 11
     }
   },
   "rule": "MD-DEMOTE-S2-S1/T3-AND-NET-NEG-v1",
