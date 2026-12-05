@@ -1381,3 +1381,23 @@ def test_a_measured_peak_is_untouched_and_an_older_package_without_a_peak_still_
     assert L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": None, "bars_held": 5}, 2.0, "LR-a", False)[0] is None
     assert L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": None, "bars_held": None}, 2.0, "LR-b", False)[0] is None
     assert got == []
+
+
+# ---- LTR-DATA-AT-OPEN (i): the packet asks the outcomes table for PARTIAL options too, and not (yet) for TP extension
+
+def test_the_packet_requests_partial_options_and_not_the_biased_move_tp(monkeypatch):
+    import json as _json
+    import types
+    seen = []
+
+    def run(cmd, **kw):
+        seen.append(list(cmd))
+        table = {"biases": [], "corpus": "comms/strategy_evidence/ltr_corpus/x", "candles": None, "n_floor": 20,
+                 "options": [{"action": "hold"}], "population": {"corpus_trades": 5}, "read_state": "measured"}
+        return types.SimpleNamespace(returncode=0, stdout=_json.dumps(table), stderr="")
+    monkeypatch.setattr(L.subprocess, "run", run)
+    priced, why = L._price("trend_donchian_eth_4h", "short", {"open_r": 1.2, "peak_r": 1.8, "bars_held": 3}, 2.0, "LR-p", False)
+    assert why is None and priced is not None
+    cmd = seen[0]
+    assert [cmd[i + 1] for i, a in enumerate(cmd) if a == "--partial"] == ["0.33", "0.5"]
+    assert "--close" in cmd and "--move-tp" not in cmd   # extension needs a forward replay first (LTR-BANK-R-POLICY)

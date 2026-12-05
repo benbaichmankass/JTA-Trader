@@ -1250,7 +1250,13 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
            # population (LTR-GRADER-COVERAGE adverse-state gap, 2026-11-15)
            "--condition", "state",
            # CLOSE NOW priced beside hold / tighten (row ML-ENTRY-LTR-OUTCOME-TABLE: "prices hold/tighten/close")
-           "--close"]
+           "--close",
+           # LTR-DATA-AT-OPEN (i), 2026-12-05: bank a third / a half of the trade at the CURRENT open_r and let the rest ride its
+           # recorded exit (live_review_outcomes.partial_net_r). move_tp (TP extension) is deliberately NOT requested yet: its replay
+           # returns the RECORDED net_r when the new TP is never reached, which is wrong when the recorded exit was the original
+           # TP below it (the stored path stops at that exit), so it would bias every extension option toward hold. It needs a
+           # forward replay past the recorded exit (row LTR-DATA-AT-OPEN note 2026-12-05 14:10Z; LTR-BANK-R-POLICY).
+           "--partial", "0.33", "--partial", "0.5"]
     if tel.get("bars_held") is not None:
         cmd += ["--bars-held", str(int(tel["bars_held"]))]
     if tel.get("stop_r") is not None:       # the CURRENT stop in R: r-levels are generated relative to it
