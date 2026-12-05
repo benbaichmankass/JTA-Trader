@@ -1,7 +1,7 @@
 {
  "bar": "2026-12-04T21:35:00Z",
  "bar_close": "2026-12-04T21:40:00Z",
- "built_at": "2026-12-05T21:32:41Z",
+ "built_at": "2026-12-05T21:37:19Z",
  "closed": false,
  "order_package_id": "pkg-51ef3ffb1b6748e1",
  "packet": {
@@ -9,15 +9,17 @@
    {
     "account_class": "paper",
     "account_id": "ib_paper",
-    "evidence": "ib_orders read failed: diag ib_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and",
+    "apply_paths": [],
+    "evidence": "ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
     "mechanics": {
      "by_design": null,
-     "close_verdict": "could_not_look",
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders read failed: diag ib_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and",
+     "close_verdict": "match",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
-     "sl_verdict": "could_not_look",
-     "verdict": "could_not_look"
+     "sl_verdict": "match",
+     "verdict": "match"
     },
+    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
     "read_if_amend": "unknown"
@@ -147,7 +149,7 @@
      "ADAUSDT",
      "long",
      "ml_entry",
-     0.875
+     0.905
     ],
     [
      "SMH",
@@ -159,7 +161,7 @@
      "ADAUSDT",
      "short",
      "trend_donchian_ada_4h",
-     -0.324
+     -0.335
     ],
     [
      "TLT",
@@ -189,7 +191,7 @@
      "BTCUSDT",
      "long",
      "ml_entry_v2",
-     0.115
+     0.193
     ],
     [
      "GLD",
@@ -213,25 +215,25 @@
      "ETHUSDT",
      "long",
      "ml_entry_v2",
-     0.652
+     0.69
     ],
     [
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     0.016
+     -0.0046
     ],
     [
      "XRPUSDT",
      "long",
      "ml_entry",
-     0.178
+     0.219
     ],
     [
      "BTCUSDT",
      "long",
      "ml_entry",
-     0.455
+     0.546
     ],
     [
      "USO",
@@ -249,25 +251,25 @@
      "XRPUSDT",
      "long",
      "ml_entry_v2",
-     0.157
+     0.191
     ],
     [
      "ETHUSDT",
      "short",
      "trend_donchian_eth_4h",
-     1.01
+     0.965
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     0.0382
+     -0.0017
     ],
     [
      "SOLUSDT",
      "long",
      "ml_entry",
-     0.905
+     0.918
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -857,32 +859,24 @@
    "head": "f760abf7fe",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-05T21:33:46Z",
+  "info_cutoff_at": "2026-12-05T21:37:54Z",
   "leg": "claude_desk",
   "mechanics": {
-   "close_verdict": "could_not_look",
-   "evidence": "1 account(s) could not be read",
+   "close_verdict": "match",
+   "evidence": "package sl 707.0 / tp 745.0 agree with every readable account",
    "per_account": {
     "ib_paper": {
      "by_design": null,
-     "close_verdict": "could_not_look",
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders read failed: diag ib_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and",
+     "close_verdict": "match",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders: SL 707.0 / TP 745.0, position True, matched by symbol; no apply path for interactive_brokers (live_review_apply.py ACTION_PATHS / tighten dispatch: none)",
      "level_only": false,
-     "sl_verdict": "could_not_look",
-     "verdict": "could_not_look"
+     "sl_verdict": "match",
+     "verdict": "match"
     }
    },
-   "verdict": "could_not_look"
+   "verdict": "match"
   },
   "missing_inputs": [
-   {
-    "field": "read:ib_orders",
-    "reason": "diag ib_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and"
-   },
-   {
-    "field": "read:alpaca_orders",
-    "reason": "diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP"
-   },
    {
     "field": "regime.atr_now_over_entry",
     "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
@@ -924,17 +918,11 @@
     {
      "count": 1,
      "denominator": 1,
-     "field": "mechanics",
-     "reason": "venue_read_unreachable"
-    },
-    {
-     "count": 1,
-     "denominator": 1,
      "field": "state.open_r",
      "reason": "context_null:state.open_r"
     }
    ],
-   "status": "could_not_look"
+   "status": "degraded"
   },
   "packet_version": 3,
   "priced_menu": {
@@ -955,14 +943,14 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261205T2132Z-pkg-51ef3ffb1b6748e1",
+  "review_id": "LR-20261205T2137Z-pkg-51ef3ffb1b6748e1",
   "short_hold": {
    "atr": 1.0396428571428535,
    "bar": "2026-12-04T21:35:00Z",
    "bar_close": "2026-12-04T21:40:00Z",
    "entry": 721.93,
    "mark": 728.21,
-   "minutes_held": 11933.0,
+   "minutes_held": 11937.7,
    "open_r_at_mark": 0.4206,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
@@ -1080,14 +1068,14 @@
    }
   ]
  },
- "packet_sha": "60ae0ec02d5bd15ba207f301fda0d6f3ec3ec03cd0dcd72408e595c6c80da1bd",
+ "packet_sha": "5d9c1d7cbaa612162533be01f188eea9bdc3f5916aa9b8bdc3e735d96a71a70b",
  "short_hold": {
   "atr": 1.0396428571428535,
   "bar": "2026-12-04T21:35:00Z",
   "bar_close": "2026-12-04T21:40:00Z",
   "entry": 721.93,
   "mark": 728.21,
-  "minutes_held": 11933.0,
+  "minutes_held": 11937.7,
   "open_r_at_mark": 0.4206,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
