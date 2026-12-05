@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "scripts/ops/live_review_packet.py _price: LTR-DATA-AT-OPEN build (i) step 1. The packet now asks live_review_outcomes.py for PARTIAL options (--partial 0.33 --partial 0.5, banked at the current open_r, remainder keeps the recorded exit) beside hold / tighten (SL lock + ATR trails) / close, so each priced menu carries the partial rows the operator asked for. move_tp (TP extension) is deliberately NOT requested yet: move_tp_net_r returns the recorded net_r when the new TP is never reached, which is wrong when the recorded exit was the original TP below it (the stored path ends at that exit), so it would bias every extension option; it needs a forward replay past the recorded exit (LTR-BANK-R-POLICY). Operator-approved design 2026-12-05 ~13:53Z ('Approve as designed (Recommended)')."
+}
