@@ -197,3 +197,17 @@ def test_the_service_and_timer_are_installed_by_the_standard_installer_shape():
     tmr = (cs.REPO / "deploy" / "ict-config-sync-audit.timer").read_text()
     assert "User=ubuntu" in svc and "--emit-rows" in svc and "--only-if-changed" in svc and "Type=oneshot" in svc
     assert "OnCalendar=*:7/10" in tmr and "Unit=ict-config-sync-audit.service" in tmr and "Persistent=true" in tmr
+
+
+def test_every_tick_writes_a_heartbeat_audited_or_skipped(world, tmp_path):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    out = tmp_path / "out"
+    base = ["--overlay-dir", str(ov), "--repo-dir", str(repo), "--ref", "main", "--out", str(out),
+            "--ledger", str(tmp_path / "none.jsonl"), "--only-if-changed"]
+    assert cs.main(base) == 0
+    hb = json.loads((out / "config_sync_last_tick.json").read_text())
+    assert hb["action"] == "audited" and "at" in hb
+    assert cs.main(base) == 0
+    hb2 = json.loads((out / "config_sync_last_tick.json").read_text())
+    assert hb2["action"] == "skipped_unchanged" and hb2["at"] >= hb["at"]

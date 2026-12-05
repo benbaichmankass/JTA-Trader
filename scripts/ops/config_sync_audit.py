@@ -377,6 +377,18 @@ def build_rows(report: dict[str, Any], ledger: list[dict[str, Any]]) -> list[dic
 
 # ---------------------------------------------------------------------------------------------- main
 
+def _tick(out: Path, action: str, detail: dict[str, Any]) -> None:
+    """The unit's HEARTBEAT: written on EVERY tick (audited or skipped), so a timer that stopped firing is visible by this file's age
+    (cadence-liveness / diag log_file), never inferred from the absence of drift."""
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        f = out / "config_sync_last_tick.json"
+        f.write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "action": action, **detail}, default=str))
+        f.chmod(0o644)
+    except OSError:
+        pass   # a heartbeat that cannot be written must not stop the audit
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--overlay-dir", type=Path, default=DEFAULT_OVERLAY_DIR)
@@ -410,6 +422,7 @@ def main(argv: list[str] | None = None) -> int:
     cur = snapshot(a.overlay_dir)
     if a.only_if_changed and prev and _same_files(prev, cur) and \
             ((_ts(cur["ts"]) or 0.0) - (_ts(prev.get("ts")) or 0.0)) / 3600.0 < a.force_after_h:
+        _tick(a.out, "skipped_unchanged", {"last_audit": prev.get("ts")})
         print(json.dumps({"skipped": "overlay unchanged since the last audit", "last_audit": prev.get("ts")}))
         return 0
     report["unlogged_writers"] = unlogged_writers(prev, cur, ledger)
@@ -423,6 +436,7 @@ def main(argv: list[str] | None = None) -> int:
             f.chmod(0o644)
         except OSError:
             pass
+    _tick(a.out, "audited", {"counts": report["counts"], "rows": len(rows), "unlogged_writers": len(report["unlogged_writers"])})
     print(json.dumps({"counts": report["counts"], "rows": len(rows), "unlogged_writers": len(report["unlogged_writers"]),
                       "ledger": report["ledger"]}, default=str))
     return 0

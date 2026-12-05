@@ -302,6 +302,10 @@ _CANONICAL_UNITS: tuple[str, ...] = (
     # alive?" for the timer as well as the run.
     "ict-work-digest.service",
     "ict-work-digest.timer",
+    # CONFIG-SOURCE-OF-TRUTH PR 2 (2026-12-05): the overlay-vs-main audit unit; queryable so a session can confirm the timer is on
+    # and tail its one-line-per-tick journal without SSH.
+    "ict-config-sync-audit.service",
+    "ict-config-sync-audit.timer",
     # WORK-SYSTEM (2026-10-04). The daily 05:30Z work-report GENERATOR (sends
     # nothing; the hourly digest above is the one Telegram carrier).
     "ict-work-report.service",

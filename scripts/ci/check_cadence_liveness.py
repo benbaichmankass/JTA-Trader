@@ -514,6 +514,10 @@ CADENCE_REGISTRY: dict[str, dict] = {
     "ict-trainer-git-sync.timer": {"receipt": None, "why": "VM-side; diag relay is the surface"},
     "ict-web-api-watchdog.timer": {"receipt": None, "why": "VM-side; diag relay is the surface"},
     "ict-work-digest.timer": {"receipt": None, "why": "VM-side; diag relay is the surface"},
+    # ── CONFIG-SOURCE-OF-TRUTH PR 2 (2026-12-05): the overlay-vs-main audit, every 10 min (--only-if-changed makes an unchanged tick a hash compare).
+    "ict-config-sync-audit.timer": {"receipt": None, "why": "VM-side (the overlay lives in /home/ubuntu/ict-runtime-config, not git); it writes a HEARTBEAT on every tick, "
+                                    "audited or skipped, to /home/ubuntu/ict-runtime-config/audit/config_sync_last_tick.json (at, action), the audit to "
+                                    "config_sync_audit.json and the snapshots to overlay_history.jsonl, and files CFGSYNC-*/CFGLEDGER-* rows in the work store"},
     "ict-work-store-import.timer": {"receipt": None, "why": "VM-side (WSD-S2); its receipt is runtime_logs/work_store_parity.jsonl on the live VM, served by GET /api/bot/work/parity (window.runs vs expected_runs)"},
     # PHONE-EXEC-OBSERVABLE-1018 (2026-10-18): the daily 7-day purge of phone step captures. Its run is visible
     # on the VM only: the one JSON line it prints to its journal (/api/diag/journalctl?unit=ict-phone-capture-purge)
