@@ -36,6 +36,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from collections.abc import Iterable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -147,24 +148,61 @@ def vm_provenance(item: dict[str, Any], ledger: Iterable[dict[str, Any]]) -> dic
     return {"quality": "none", "newest": None, "n_entries": 0}
 
 
+_LEAF_RE = re.compile(r"(?:^|[ \t-])([A-Za-z0-9_.@/\-]+)[ \t]*:")
+_HIST: dict[tuple[str, str, str], list[dict[str, Any]] | str] = {}
+
+
+def _line_keys(line: str) -> set[str]:
+    """Every YAML key name that starts a ``name:`` on this diff line (the same lines ``git log -G`` matches), incl. the parts of a dashed name."""
+    out: set[str] = set()
+    for m in _LEAF_RE.finditer(line):
+        tok = m.group(1)
+        out.add(tok)
+        if "-" in tok:
+            out.update(t for t in tok.split("-") if t)
+    return out
+
+
+def file_history(repo_dir: Path, ref: str, file: str) -> list[dict[str, Any]] | str:
+    """ONE ``git log -p`` per file (cached for the run): newest-first ``[{sha, ts, subject, leaves}]`` where ``leaves`` is the set of key names on
+    the commit's added/removed lines. Replaces one ``git log -G`` pickaxe per drifted key (each walked the whole history). A string is the error."""
+    ck = (str(repo_dir), ref, file)
+    if ck in _HIST:
+        return _HIST[ck]
+    try:
+        p = subprocess.run(["git", "log", "-p", "-U0", "--no-color", "--format=\x1e%H\x1f%cI\x1f%s", ref, "--", file],
+                           cwd=str(repo_dir), capture_output=True, text=True, timeout=120, check=False)
+    except Exception as exc:  # noqa: BLE001
+        _HIST[ck] = "git log -p failed: " + str(exc)[:120]
+        return _HIST[ck]
+    if p.returncode != 0:
+        _HIST[ck] = p.stderr.strip()[-160:] or "git log -p returned non-zero"
+        return _HIST[ck]
+    commits: list[dict[str, Any]] = []
+    for chunk in p.stdout.split("\x1e")[1:]:
+        head, _, body = chunk.partition("\n")
+        sha, ts, subj = (head.split("\x1f") + ["", "", ""])[:3]
+        leaves: set[str] = set()
+        for ln in body.splitlines():
+            if ln[:1] in ("+", "-") and not ln.startswith(("+++", "---")):
+                leaves |= _line_keys(ln[1:])
+        commits.append({"sha": sha, "ts": ts, "subject": subj[:200], "leaves": leaves})
+    _HIST[ck] = commits
+    return commits
+
+
 def repo_provenance(item: dict[str, Any], repo_dir: Path, ref: str = "origin/main") -> dict[str, Any]:
-    """The newest commit on ``ref`` that changed a line defining this key (``git log -G``); None when no commit did."""
+    """The newest commit on ``ref`` that changed a line defining this key; None when no commit did."""
     leaf = item["dotted"].rsplit(".", 1)[-1] if item["dotted"] else ""
     if not leaf:
         return {"quality": "none", "newest": None}
-    pattern = r"(^|[ \t-])" + re.escape(leaf) + r"[ \t]*:"
-    try:
-        out = subprocess.run(["git", "log", "-1", "--format=%H%x1f%cI%x1f%s", "-G" + pattern, ref, "--", item["file"]],
-                             cwd=str(repo_dir), capture_output=True, text=True, timeout=120, check=False)
-    except Exception as exc:  # noqa: BLE001
-        return {"quality": "could_not_look", "newest": None, "error": str(exc)[:120]}
-    if out.returncode != 0:
-        return {"quality": "could_not_look", "newest": None, "error": out.stderr.strip()[-160:]}
-    line = out.stdout.strip()
-    if not line:
-        return {"quality": "none", "newest": None}
-    sha, ts, subj = (line.split("\x1f") + ["", "", ""])[:3]
-    return {"quality": "strong", "newest": {"sha": sha, "ts": ts, "subject": subj[:200]}}
+    hist = file_history(repo_dir, ref, item["file"])
+    if isinstance(hist, str):
+        return {"quality": "could_not_look", "newest": None, "error": hist}
+    for c in hist:
+        if leaf in c["leaves"]:
+            return {"quality": "strong", "newest": {"sha": c["sha"], "ts": c["ts"], "subject": c["subject"]}}
+    return {"quality": "none", "newest": None}
 
 
 def verdict(item: dict[str, Any], vm: dict[str, Any], repo: dict[str, Any]) -> tuple[str, str]:
@@ -191,6 +229,8 @@ def verdict(item: dict[str, Any], vm: dict[str, Any], repo: dict[str, Any]) -> t
 
 
 def audit(overlay_dir: Path, repo_dir: Path, ledger: list[dict[str, Any]], ref: str = "origin/main") -> dict[str, Any]:
+    t0 = time.monotonic()
+    _HIST.clear()
     out: list[dict[str, Any]] = []
     for it in drift_items(overlay_dir, repo_dir, ref):
         vm = vm_provenance(it, ledger)
@@ -199,7 +239,10 @@ def audit(overlay_dir: Path, repo_dir: Path, ledger: list[dict[str, Any]], ref: 
         out.append({**it, "vm": vm, "repo": rp, "verdict": v, "why": why})
     counts = {v: sum(1 for x in out if x["verdict"] == v) for v in VERDICTS}
     return {"schema": "config_sync_audit/v1", "as_of": datetime.now(timezone.utc).isoformat(), "ref": ref, "counts": counts,
-            "population": f"every leaf of every *.yaml under {overlay_dir}/config ({len(out)})", "items": out}
+            "population": f"every leaf of every *.yaml under {overlay_dir}/config ({len(out)})",
+            "timing": {"total_s": round(time.monotonic() - t0, 2), "files_walked": len(_HIST),
+                       "commits_parsed": sum(len(v) for v in _HIST.values() if isinstance(v, list)), "items": len(out)},
+            "items": out}
 
 
 # ---------------------------------------------------------------------------------------------- snapshot + unlogged writers
@@ -409,7 +452,7 @@ def main(argv: list[str] | None = None) -> int:
             f.chmod(0o644)
         except OSError:
             pass
-    print(json.dumps({"counts": report["counts"], "rows": len(rows), "unlogged_writers": len(report["unlogged_writers"]),
+    print(json.dumps({"counts": report["counts"], "rows": len(rows), "unlogged_writers": len(report["unlogged_writers"]), "timing": report["timing"],
                       "ledger": report["ledger"]}, default=str))
     return 0
 

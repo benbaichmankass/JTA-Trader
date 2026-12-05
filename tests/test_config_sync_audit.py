@@ -170,3 +170,29 @@ def test_main_writes_the_report_history_and_prints_counts(world, tmp_path, capsy
     rep = json.loads((out / "config_sync_audit.json").read_text())
     assert rep["counts"]["needs_decision"] == 1 and (out / "overlay_history.jsonl").exists()
     assert json.loads(capsys.readouterr().out)["rows"] == 1
+
+
+def test_single_pass_history_matches_the_per_key_pickaxe(tmp_path):
+    """repo_provenance (one git log -p per file) names the same newest commit as the old per-key `git log -1 -G` for every key."""
+    import re
+    import subprocess
+
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=tmp_path, capture_output=True, text=True, check=True).stdout
+
+    git("init", "-q", "-b", "main")
+    git("config", "user.email", "t@t")
+    git("config", "user.name", "t")
+    (tmp_path / "config").mkdir()
+    f = tmp_path / "config" / "x.yaml"
+    for i, doc in enumerate(["a:\n  mode: dry\n  size: 1\nlist:\n  - name: one\n", "a:\n  mode: live\n  size: 1\nlist:\n  - name: one\n",
+                             "a:\n  mode: live\n  size: 2\nlist:\n  - name: two\n", "a:\n  mode: live\n  size: 2\nlist:\n  - name: two\n  - name: three\n",
+                             "a:\n  mode: live\n  size: 2\nlist:\n  - name: two\n  - name: three\nnew-key: 1\n"]):
+        f.write_text(doc)
+        git("add", "-A")
+        git("commit", "-q", "-m", f"c{i}")
+    for leaf in ("mode", "size", "name", "a", "list", "new-key", "key", "absent"):
+        got = cs.repo_provenance({"dotted": f"a.{leaf}", "file": "config/x.yaml"}, tmp_path, "main")
+        pat = r"(^|[ \t-])" + re.escape(leaf) + r"[ \t]*:"
+        want = git("log", "-1", "--format=%H", "-G" + pat, "main", "--", "config/x.yaml").strip()
+        assert (got["newest"] or {}).get("sha", "") == want, leaf
