@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "why": "src/prop/prop_executor.py open_risk(): follow-up to #31706 (PROP-OPEN-RISK-CLOSE-ORDERS). Live velotrade_1 journal 2026-12-05 after #31706 deployed: positions with protective children now measure (00:18Z, 00:23Z placed), but a RESTING unfilled entry bracket (OPEN '-E' + CLOSE '-S'/'-T' children, no position on the symbol yet) still returned stop_unknown and held every new ticket (00:13Z 0 positions/3 orders; 00:28Z-00:38Z 2 positions/7 orders). Also skips a CLOSE '-S'/'-T' order whose '-E' entry is listed in the same orders; the entry itself is still counted, an entry with no stop or an orphan CLOSE still reads stop_unknown and refuses. breach_guards untouched."
+}
