@@ -1,0 +1,199 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1629Z-pkg-7c2b0f864cfa4cb9",
+ "reviewed_at": "2026-12-05T16:31:23Z",
+ "order_package_id": "pkg-7c2b0f864cfa4cb9",
+ "trade_id": 10461,
+ "leg": "ml_entry",
+ "accounts": [
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "conflicting_exposure",
+  "level": "XRPUSDT#da4251008e",
+  "l0_snapshot_at": "2026-12-05T16:29:21Z"
+ },
+ "info_cutoff_at": "2026-12-05T16:29:21Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 0,
+  "giveback_r": 0.0,
+  "open_r": 0.059,
+  "peak_provenance": "estimated",
+  "peak_r": 0.059,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.6686857142857143,
+  "tp": 0.7712214285714285
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": 0.0,
+  "open_r": 0.059,
+  "peak_r": 0.059,
+  "r_to_stop": 1.059,
+  "r_to_target": 1.441
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "order_packages status=emitted close_reason=prop_ticket_emitted; package sl 0.6686857142857143 / tp 0.7712214285714285 agree with every readable account",
+  "per_account": {
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-2b1fc0f7178e status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 275,
+   "mean_r": 0.2053,
+   "sd_r": 1.1741,
+   "worst_r": -1.1269,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 275,
+   "mean_r": 0.124,
+   "sd_r": 0.663,
+   "worst_r": -1.3467,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 275,
+   "mean_r": 0.1374,
+   "sd_r": 0.8331,
+   "worst_r": -1.3467,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 275,
+   "mean_r": 0.1685,
+   "sd_r": 0.9736,
+   "worst_r": -1.3467,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 275,
+   "mean_r": 0.1169,
+   "sd_r": 0.6305,
+   "worst_r": -1.3467,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 275,
+   "mean_r": 0.112,
+   "sd_r": 0.6098,
+   "worst_r": -1.3467,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 275,
+   "mean_r": -0.0003,
+   "sd_r": 0.0233,
+   "worst_r": -0.0968,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 275,
+   "mean_r": 0.1375,
+   "sd_r": 0.7855,
+   "worst_r": -0.7756,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 275,
+   "mean_r": 0.1025,
+   "sd_r": 0.5854,
+   "worst_r": -0.5946,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T1629Z-pkg-7c2b0f864cfa4cb9.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Prop (velotrade_1) ml_entry XRP LONG 1h, filled 20 XRP at 0.70953 (ticket prop-manual-2b1fc0f7178e), SL 0.66869 / TP 0.77122. Venue TP matches the package TP 0.771221 (PROP-VELOTRADE-TP-MISMATCH is not reproduced here: TP +8.7% from entry, inside the 9.9% cap). +0.06R at peak. Its own Stage-0 table (n=275 comparable longs at peak, net): HOLD +0.205R is best. ATR trails cost 0.04-0.08R, breakeven 0.089R, partial 33% 0.068R, close 0.206R. Cross-book conflict with the bybit_2 XRP short only; no netting on velotrade. Floor-driven check: risk at stop is about $0.82 (0.0408 x 20) against a $50.6 cushion to the DD floor (status 16:28Z), with all three velotrade stops (SOL ~$16, BTC ~$12, XRP ~$1) about $29 in total. No ratchet needed. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: conflicting_exposure XRPUSDT#da4251008e (manager 12-05b 16:30Z), evidence 2791937052e1",
+  "velotrade_1 status 16:28Z: SOL long 6.2 / XRP long 20 / BTC long 0.017; DD-floor distance $50.59"
+ ],
+ "account_reads": [
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "84c58ca0afd8299b3f55164b59be40069b77e5618006e64ba44b7e9650cece21",
+ "forecast": {
+  "thesis": "A 1h mean-reversion long after the flush; holding is priced above every exit.",
+  "direction": "with_trade",
+  "target_px": 0.7712214,
+  "p_target": 0.35,
+  "invalidation_px": 0.6686857,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=275 peak: hold +0.2053 best"
+  ]
+ }
+}

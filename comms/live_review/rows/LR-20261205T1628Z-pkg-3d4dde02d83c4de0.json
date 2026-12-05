@@ -1,0 +1,236 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1628Z-pkg-3d4dde02d83c4de0",
+ "reviewed_at": "2026-12-05T16:31:23Z",
+ "order_package_id": "pkg-3d4dde02d83c4de0",
+ "trade_id": 10387,
+ "leg": "trend_donchian_xrp_4h",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "conflicting_exposure",
+  "level": "XRPUSDT#da4251008e",
+  "l0_snapshot_at": "2026-12-05T16:28:49Z"
+ },
+ "info_cutoff_at": "2026-12-05T16:28:49Z",
+ "state": {
+  "atr_now_over_entry": 1.1251,
+  "bars_held": 3,
+  "giveback_r": 0.2336,
+  "open_r": 0.2985,
+  "peak_provenance": "estimated",
+  "peak_r": 0.5321,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.79354643,
+  "tp": 0.6620548
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.1251,
+  "bars_since_peak": 0,
+  "giveback_r": 0.2336,
+  "open_r": 0.2985,
+  "peak_r": 0.5321,
+  "r_to_stop": 1.2985,
+  "r_to_target": 0.8345
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "velotrade_1: no filled prop ticket for this package (ticket skipped); venue positions 1 XRPUSDT: nothing compared; 1 account(s) could not be read",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10387 status open; bybit_orders: SL 0.7935 / TP 0.6621, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10388 status open; bybit_orders: SL 0.7935 / TP 0.6621, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "velotrade_1: no filled prop ticket for this package (ticket skipped); venue positions 1 XRPUSDT: nothing compared",
+    "level_only": false,
+    "sl_verdict": "could_not_look",
+    "verdict": "could_not_look"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 30,
+   "mean_r": 0.4756,
+   "sd_r": 1.2961,
+   "worst_r": -1.0838,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 30,
+   "mean_r": 0.0433,
+   "sd_r": 0.2368,
+   "worst_r": -0.3314,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 30,
+   "mean_r": 0.223,
+   "sd_r": 0.7702,
+   "worst_r": -0.4158,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 30,
+   "mean_r": 0.385,
+   "sd_r": 1.0636,
+   "worst_r": -0.7491,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 30,
+   "mean_r": 0.2009,
+   "sd_r": 0.8338,
+   "worst_r": -0.3314,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 30,
+   "mean_r": 0.2262,
+   "sd_r": 0.7221,
+   "worst_r": -0.3314,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 30,
+   "mean_r": 0.2559,
+   "sd_r": 0.0184,
+   "worst_r": 0.2054,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 30,
+   "mean_r": 0.4031,
+   "sd_r": 0.8691,
+   "worst_r": -0.6522,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 30,
+   "mean_r": 0.3657,
+   "sd_r": 0.6492,
+   "worst_r": -0.4299,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T1628Z-pkg-3d4dde02d83c4de0.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "anecdote",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Cross-book conflicting_exposure: this trend_donchian_xrp_4h SHORT (bybit_2 real money + bybit_portfolio; entry 0.7348, SL 0.7935, TP 0.6621, +0.30R) vs an ml_entry LONG pkg-7c2b0f864cfa4cb9 held ONLY on velotrade_1 (20 XRP at 0.70953; the bybit_2/portfolio legs of the long were rejected). Different accounts, so nothing nets: timeframe separation (4h short vs 1h long). The short's own Stage-0 table (n=30 pullback-state shorts, net): HOLD +0.476R is best; partial 33% costs 0.073R, close 0.220R, breakeven 0.275R. KEEP BOTH; brackets unchanged."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: conflicting_exposure XRPUSDT#da4251008e (manager 12-05b 16:30Z), evidence 2791937052e1",
+  "velotrade_1 status 16:28Z: SOL long 6.2 / XRP long 20 / BTC long 0.017; DD-floor distance $50.59"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.7935 / TP 0.6621, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.7935 / TP 0.6621, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 3,
+   "field": "mechanics",
+   "reason": "venue_read_unreachable"
+  }
+ ],
+ "packet_sha": "143916c1ff96d6798ed6b51789b274baa83acebb427e1bd51aad04c7a40c7313",
+ "forecast": {
+  "thesis": "The 4h breakdown extends toward 0.6621.",
+  "direction": "with_trade",
+  "target_px": 0.6620548,
+  "p_target": 0.4,
+  "invalidation_px": 0.79354643,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=30: hold +0.4756 best"
+  ]
+ }
+}
