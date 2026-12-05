@@ -1,0 +1,125 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T0558Z-pkg-7f73976da1ec458c",
+ "reviewed_at": "2026-12-05T06:05:00Z",
+ "order_package_id": "pkg-7f73976da1ec458c",
+ "trade_id": 10368,
+ "leg": "trend_donchian_eth",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "giveback",
+  "level": 1.0,
+  "l0_snapshot_at": "2026-12-05T05:58:38Z"
+ },
+ "info_cutoff_at": "2026-12-05T05:58:38Z",
+ "state": {
+  "atr_now_over_entry": 1.3147,
+  "bars_held": 6,
+  "giveback_r": 1.0164,
+  "open_r": 0.0442,
+  "peak_provenance": "estimated",
+  "peak_r": 1.0606,
+  "regime_cell_entry": "transitional/volatile",
+  "regime_cell_now": null,
+  "sl": 1482.52678571,
+  "tp": 1254.7326
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.3147,
+  "bars_since_peak": null,
+  "giveback_r": 1.0164,
+  "open_r": 0.0442,
+  "peak_r": 1.0606,
+  "r_to_stop": 1.0442,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-397346f4cb69460a, pkg-ea47b0e493a94e02); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-397346f4cb69460a, pkg-ea47b0e493a94e02); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Overdue review (live_review_due_stale; manager 05:53Z). trend_donchian_eth ETH short on bybit_1 demo at +0.04R after giving back from a +1.06R peak (momentum_flip flagged); priced table insufficient_n (no measured cell). A 1h trend leg in a still-down 4h tape; hold. HOLD; brackets unchanged."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: overdue due events giveback,daily_floor,momentum_flip,judgement_cadence (live_review_due_stale, manager 05:53Z)",
+  "batch: weekend sweep of 13 stale due packages, one row each",
+  "packet: generated from origin/main --all-open 05:58Z"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1482.53 / TP 1254.73, position True, matched by order_id, 2 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 3,
+   "denominator": 3,
+   "field": "priced_options.options",
+   "reason": "all_options_unpriced:insufficient_n"
+  }
+ ],
+ "packet_sha": "040801619dc873a4a4cc9485dea195a529bca1b762f814047806fcf7fa0e19ff",
+ "forecast": {
+  "thesis": "No break against the trade; let the brackets work.",
+  "direction": "with_trade",
+  "target_px": 1254.7326,
+  "p_target": 0.3,
+  "invalidation_px": 1482.52678571,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "open_r 0.0442",
+   "due events: giveback,daily_floor,momentum_flip,judgement_cadence"
+  ]
+ }
+}

@@ -1,0 +1,163 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T0558Z-pkg-ea47b0e493a94e02",
+ "reviewed_at": "2026-12-05T06:05:00Z",
+ "order_package_id": "pkg-ea47b0e493a94e02",
+ "trade_id": 10370,
+ "leg": "trend_donchian_eth_prop",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "momentum_flip",
+  "level": "2026-12-05T04:00:00+00:00",
+  "l0_snapshot_at": "2026-12-05T05:58:38Z"
+ },
+ "info_cutoff_at": "2026-12-05T05:58:38Z",
+ "state": {
+  "atr_now_over_entry": 1.2397,
+  "bars_held": 5,
+  "giveback_r": 0.4578,
+  "open_r": 0.0087,
+  "peak_provenance": "estimated",
+  "peak_r": 0.4665,
+  "regime_cell_entry": "transitional/volatile",
+  "regime_cell_now": null,
+  "sl": 1456.5075,
+  "tp": 1267.707
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.2397,
+  "bars_since_peak": null,
+  "giveback_r": 0.4578,
+  "open_r": 0.0087,
+  "peak_r": 0.4665,
+  "r_to_stop": 1.0087,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-397346f4cb69460a, pkg-7f73976da1ec458c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-397346f4cb69460a, pkg-7f73976da1ec458c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 163,
+   "mean_r": -0.1983,
+   "sd_r": 0.9361,
+   "worst_r": -0.9966,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 163,
+   "mean_r": -0.1969,
+   "sd_r": 0.1316,
+   "worst_r": -0.6898,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 163,
+   "mean_r": -0.2074,
+   "sd_r": 0.2626,
+   "worst_r": -0.6898,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 163,
+   "mean_r": -0.1943,
+   "sd_r": 0.1277,
+   "worst_r": -0.6898,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 163,
+   "mean_r": -0.0537,
+   "sd_r": 0.0325,
+   "worst_r": -0.1848,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T0558Z-pkg-ea47b0e493a94e02.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.1446,
+  "worst_case_delta_r": 0.8118,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Overdue review (live_review_due_stale; manager 05:53Z). trend_donchian_eth_prop ETH short on bybit_1 demo at +0.01R after a +0.47R peak (momentum_flip). Table (n=163, net): hold -0.198R (worst -0.997) vs close -0.054R (worst -0.185): close better by 0.145R (SE 0.073, ~2.0 SE), worst case +0.81R; tightens ~= hold."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: overdue due events daily_floor,momentum_flip,judgement_cadence (live_review_due_stale, manager 05:53Z)",
+  "batch: weekend sweep of 13 stale due packages, one row each",
+  "packet: generated from origin/main --all-open 05:58Z"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1456.51 / TP 1267.71, position True, matched by order_id, 2 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "9690d84984f3184855d2945199104bd8c09e40c7e615d08df02fb65b7292130c",
+ "forecast": {
+  "thesis": "Pullback cell prices exiting now above holding.",
+  "direction": "against_trade",
+  "target_px": 1456.5075,
+  "p_target": 0.5,
+  "invalidation_px": 1267.707,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=163 close -0.0537 vs hold -0.1983"
+  ]
+ }
+}

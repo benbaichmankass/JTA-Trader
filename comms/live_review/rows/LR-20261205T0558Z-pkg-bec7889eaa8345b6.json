@@ -1,0 +1,155 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T0558Z-pkg-bec7889eaa8345b6",
+ "reviewed_at": "2026-12-05T06:05:00Z",
+ "order_package_id": "pkg-bec7889eaa8345b6",
+ "trade_id": 10371,
+ "leg": "trend_donchian_1h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-05T04:00:00+00:00",
+  "l0_snapshot_at": "2026-12-05T05:58:38Z"
+ },
+ "info_cutoff_at": "2026-12-05T05:58:38Z",
+ "state": {
+  "atr_now_over_entry": 1.1689,
+  "bars_held": 5,
+  "giveback_r": 0.4087,
+  "open_r": -0.0742,
+  "peak_provenance": "estimated",
+  "peak_r": 0.3344,
+  "regime_cell_entry": "trending/volatile",
+  "regime_cell_now": null,
+  "sl": 47266.45357143,
+  "tp": 39261.4354
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.1689,
+  "bars_since_peak": null,
+  "giveback_r": 0.4087,
+  "open_r": -0.0742,
+  "peak_r": 0.3344,
+  "r_to_stop": 0.9258,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_1: BTCUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-e119ba5c655749a8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: BTCUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-e119ba5c655749a8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 40,
+   "mean_r": -0.2845,
+   "sd_r": 1.5349,
+   "worst_r": -1.1681,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 40,
+   "mean_r": -0.3349,
+   "sd_r": 0.1678,
+   "worst_r": -0.8304,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 40,
+   "mean_r": -0.3082,
+   "sd_r": 0.3312,
+   "worst_r": -0.8304,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 40,
+   "mean_r": -0.1698,
+   "sd_r": 0.0307,
+   "worst_r": -0.2434,
+   "net": true
+  }
+ ],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Overdue review (live_review_due_stale; manager 05:53Z). trend_donchian_1h BTC short on bybit_1 demo at -0.07R (peak +0.33). Table (n=40): close -0.170R vs hold -0.285R, +0.115R but SE 0.242 (~0.5 SE) - not decisive at n=40; hold. HOLD; brackets unchanged."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: overdue due events daily_floor,judgement_cadence (live_review_due_stale, manager 05:53Z)",
+  "batch: weekend sweep of 13 stale due packages, one row each",
+  "packet: generated from origin/main --all-open 05:58Z"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 47266.5 / TP 39261.4, position True, matched by order_id, 1 sibling package(s) on BTCUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "a5a3159d67d60bc7b75e6c0163e9a2b54568816d2c82b7423384d5a795cbd77b",
+ "forecast": {
+  "thesis": "No break against the trade; let the brackets work.",
+  "direction": "with_trade",
+  "target_px": 39261.4354,
+  "p_target": 0.3,
+  "invalidation_px": 47266.45357143,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "open_r -0.0742",
+   "due events: daily_floor,judgement_cadence"
+  ]
+ }
+}
