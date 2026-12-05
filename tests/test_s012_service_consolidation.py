@@ -165,6 +165,8 @@ EXPECTED_SERVICES = {
     # install_systemd_units.sh's deploy/*.timer glob, and is TIER-2 (merging is
     # the VM mutation). Recorded in docs/claude/deployment-ops.md.
     "ict-work-digest.service",
+    # 2026-12-05 (LTR-DATA-AT-OPEN build ii): daily LTR coverage + policy cache oneshot; read-only toward config and orders, writes its out dir + work rows (Tier 2).
+    "ict-ltr-option-grid.service",
     # 2026-11-05 (WSD-S2-IMPORTER-PARITY): work-store shadow importer + parity, timer-fired
     # oneshot every 5 min; writes only work_store.db and its parity report (Tier 2).
     "ict-work-store-import.service",
