@@ -1,0 +1,157 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T0143Z-pkg-c7f3631b367545b4",
+ "reviewed_at": "2026-12-05T01:47:00Z",
+ "order_package_id": "pkg-c7f3631b367545b4",
+ "trade_id": 10374,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio",
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "adverse_r",
+  "level": -0.5,
+  "l0_snapshot_at": "2026-12-05T01:43:45Z"
+ },
+ "info_cutoff_at": "2026-12-05T01:43:45Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 1,
+  "giveback_r": null,
+  "open_r": -0.5011,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 42257.02857142857,
+  "tp": 50281.45714285715
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": -0.5011,
+  "peak_r": null,
+  "r_to_stop": 0.4989,
+  "r_to_target": 2.0771
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "package sl 42257.02857142857 / tp 50281.45714285715 agree with every readable account",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10374 status open; bybit_orders: SL 42257.0 / TP 50281.5, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10375 status open; bybit_orders: SL 42257.0 / TP 50281.5, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-8165a6796603 status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "ADVERSE_R -0.50R after 1 bar. ml_entry BTC long entry 45,466.8, SL 42,257.0 / TP 50,281.5 (1R=3,210). OKX 1h 01:00Z close 43,614.6 = -0.5771R. BTC is in a hard 1h downtrend: highs 48,773 (22:00Z) -> 46,106 -> 45,888 -> 44,815 (01:00Z), closes 45,984 -> 45,463 -> 43,975 -> 43,615, with a 41,541 flush low at 23:00Z; the long was bought into the falling market and has made no higher low. No priced table here (could_not_price), so judgement: earlier today the same leg's measured pullback cell (LR-20261204T2202Z, n=129, net) priced hold -0.670R vs close -0.372R in a comparable adverse state, and that package was closed. Book: correlated crypto longs open (another ml_entry BTC pkg-e119ba5c655749a8, ETH e4_oi_shock, XRP), so this leg stacks the same falling beta. Prop: velotrade_1 balance 4,695.67 / equity 4,686.89 at 01:43Z with a thin cushion to its DD floor; the prop rule is floor-driven protection. Close all three legs now near -0.58R rather than risk the full -1R to 42,257."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: adverse_r -0.5R at 01:42Z (ltr-wake 7429579907)",
+  "market: OKX BTC 1h closes 45,984/45,463/43,975/43,615 (22:00-01:00Z), lower highs; 23:00Z flush low 41,541",
+  "priced_options: could_not_price (open_r/peak_r/atr_stop_mult not available) -> judgement",
+  "book: correlated open crypto longs (BTC pkg-e119ba5c655749a8, ETH e4_oi_shock, XRP)",
+  "prop: velotrade_1 status 01:43Z lists no open_positions while equity < balance (-8.78): position list unreliable (known)",
+  "breakout_2 / tradeify_1 legs rejected at entry"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 42257.0 / TP 50281.5, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "unknown",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 42257.0 / TP 50281.5, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "could_not_price"
+  }
+ ],
+ "packet_sha": "1f4a1ea4a31bb3f6852405a8e5f1e6190593f01a8c9b7cb9bf0ab0900522ade6",
+ "forecast": {
+  "thesis": "BTC's 1h downtrend continues; the long is more likely to hit 42,257 than 50,281.",
+  "direction": "against_trade",
+  "target_px": 42257.02857142857,
+  "p_target": 0.6,
+  "invalidation_px": 44815.3,
+  "horizon_bars": 12,
+  "timeframe": "1h",
+  "evidence": [
+   "1h highs 48,773 / 46,106 / 45,888 / 44,815",
+   "open_r -0.58 after 1 bar",
+   "same-leg cell today: hold -0.670R vs close -0.372R n=129"
+  ]
+ }
+}
