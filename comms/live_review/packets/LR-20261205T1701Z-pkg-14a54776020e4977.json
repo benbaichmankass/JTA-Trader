@@ -1,0 +1,882 @@
+{
+ "account_bounds": [
+  {
+   "account_class": "paper",
+   "account_id": "bybit_1",
+   "apply_paths": [
+    "close",
+    "move_tp",
+    "reduce",
+    "tighten",
+    "widen_sl"
+   ],
+   "evidence": "bybit_orders: SL 5.368 / TP 4.687, position True, matched by order_id, 1 sibling package(s) on AVAXUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+   "mechanics": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: AVAXUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-a916b8de811e42c8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "own_position": true,
+   "read": null,
+   "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
+   "read_if_amend": "would_apply"
+  }
+ ],
+ "assembled_by": "generator scripts/ops/live_review_packet.py",
+ "context": {
+  "calendar": {
+   "events_next_24h": [],
+   "state": "no_event_classes_for_symbol"
+  },
+  "correlated_open_packages": [
+   {
+    "direction": "short",
+    "order_package_id": "pkg-006761c8e4b644bb",
+    "symbol": "ETHUSDT"
+   },
+   {
+    "direction": "short",
+    "order_package_id": "pkg-3d4dde02d83c4de0",
+    "symbol": "XRPUSDT"
+   },
+   {
+    "direction": "short",
+    "order_package_id": "pkg-46adb466c8924202",
+    "symbol": "ADAUSDT"
+   },
+   {
+    "direction": "short",
+    "order_package_id": "pkg-5b818d4216454700",
+    "symbol": "ADAUSDT"
+   },
+   {
+    "direction": "short",
+    "order_package_id": "pkg-a916b8de811e42c8",
+    "symbol": "AVAXUSDT"
+   },
+   {
+    "direction": "short",
+    "order_package_id": "pkg-bec7889eaa8345b6",
+    "symbol": "BTCUSDT"
+   },
+   {
+    "direction": "short",
+    "order_package_id": "pkg-e2784b0411434895",
+    "symbol": "ETHUSDT"
+   },
+   {
+    "direction": "short",
+    "order_package_id": "pkg-f19269b6911c4233",
+    "symbol": "SOLUSDT"
+   }
+  ],
+  "direction": "short",
+  "funding": null,
+  "news": {
+   "adjustment": -0.008801,
+   "decision": "neutral",
+   "ts": "2026-12-05T16:00:12.100296+00:00",
+   "veto": false
+  },
+  "previous_review": null,
+  "symbol": "AVAXUSDT"
+ },
+ "context_v3": {
+  "book": [
+   [
+    "ETHUSDT",
+    "short",
+    "trend_donchian_eth_prop",
+    -0.192
+   ],
+   [
+    "TLT",
+    "long",
+    "tlt_pullback_1d",
+    0.266
+   ],
+   [
+    "ADAUSDT",
+    "long",
+    "ml_entry",
+    0.528
+   ],
+   [
+    "XRPUSDT",
+    "short",
+    "trend_donchian_xrp_4h",
+    0.0876
+   ],
+   [
+    "ADAUSDT",
+    "short",
+    "e4_oi_shock_1h",
+    -0.739
+   ],
+   [
+    "ADAUSDT",
+    "short",
+    "trend_donchian_ada_4h",
+    -0.238
+   ],
+   [
+    "TLT",
+    "long",
+    "tlt_pullback_1d",
+    0.481
+   ],
+   [
+    "GDX",
+    "short",
+    "gdx_pullback_1d",
+    -0.626
+   ],
+   [
+    "IAUM",
+    "short",
+    "iaum_pullback_1d",
+    -0.374
+   ],
+   [
+    "XRPUSDT",
+    "long",
+    "ml_entry",
+    null
+   ],
+   [
+    "BTCUSDT",
+    "long",
+    "ml_entry_v2",
+    -0.0752
+   ],
+   [
+    "GLD",
+    "short",
+    "gld_pullback_1d",
+    -0.372
+   ],
+   [
+    "QQQ",
+    "long",
+    "ml_entry",
+    -0.0892
+   ],
+   [
+    "MGC",
+    "short",
+    "mgc_pullback_1d",
+    -0.282
+   ],
+   [
+    "ETHUSDT",
+    "long",
+    "ml_entry_v2",
+    0.186
+   ],
+   [
+    "AVAXUSDT",
+    "short",
+    "trend_donchian_avax_4h",
+    0.258
+   ],
+   [
+    "BTCUSDT",
+    "long",
+    "ml_entry",
+    0.233
+   ],
+   [
+    "BTCUSDT",
+    "short",
+    "trend_donchian_1h",
+    0.368
+   ],
+   [
+    "USO",
+    "long",
+    "ml_entry",
+    0.639
+   ],
+   [
+    "SLV",
+    "short",
+    "slv_pullback_1d",
+    -0.238
+   ],
+   [
+    "XRPUSDT",
+    "long",
+    "ml_entry_v2",
+    -0.112
+   ],
+   [
+    "ETHUSDT",
+    "short",
+    "trend_donchian_eth_4h",
+    1.39
+   ],
+   [
+    "SOLUSDT",
+    "short",
+    "trend_donchian_sol_4h",
+    0.25
+   ],
+   [
+    "SOLUSDT",
+    "long",
+    "ml_entry",
+    0.509
+   ]
+  ],
+  "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
+  "chart": {
+   "atr": 0.146643,
+   "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
+   "bars_ohlc": [
+    [
+     1796432400,
+     5.291,
+     5.345,
+     5.203,
+     5.238
+    ],
+    [
+     1796436000,
+     5.238,
+     5.415,
+     5.214,
+     5.351
+    ],
+    [
+     1796439600,
+     5.351,
+     5.419,
+     5.32,
+     5.358
+    ],
+    [
+     1796443200,
+     5.358,
+     5.457,
+     5.347,
+     5.436
+    ],
+    [
+     1796446800,
+     5.436,
+     5.526,
+     5.403,
+     5.413
+    ],
+    [
+     1796450400,
+     5.413,
+     5.481,
+     5.403,
+     5.455
+    ],
+    [
+     1796454000,
+     5.455,
+     5.511,
+     5.45,
+     5.479
+    ],
+    [
+     1796457600,
+     5.479,
+     5.533,
+     5.45,
+     5.514
+    ],
+    [
+     1796461200,
+     5.514,
+     5.514,
+     5.405,
+     5.444
+    ],
+    [
+     1796464800,
+     5.444,
+     5.513,
+     5.265,
+     5.42
+    ],
+    [
+     1796468400,
+     5.42,
+     5.454,
+     5.305,
+     5.356
+    ],
+    [
+     1796472000,
+     5.356,
+     5.358,
+     5.042,
+     5.094
+    ],
+    [
+     1796475600,
+     5.094,
+     5.238,
+     5.001,
+     5.213
+    ],
+    [
+     1796479200,
+     5.213,
+     5.354,
+     5.194,
+     5.215
+    ],
+    [
+     1796482800,
+     5.215,
+     5.244,
+     5.101,
+     5.141
+    ],
+    [
+     1796486400,
+     5.141,
+     5.235,
+     5.098,
+     5.224
+    ]
+   ],
+   "last_close": 5.224,
+   "since_entry": null,
+   "swings": {
+    "highs": [
+     {
+      "bars_ago": 8,
+      "dist_atr": 2.11,
+      "px": 5.533
+     },
+     {
+      "bars_ago": 11,
+      "dist_atr": 2.06,
+      "px": 5.526
+     },
+     {
+      "bars_ago": 21,
+      "dist_atr": 5.43,
+      "px": 6.021
+     }
+    ],
+    "lows": [
+     {
+      "bars_ago": 3,
+      "dist_atr": -1.52,
+      "px": 5.001
+     },
+     {
+      "bars_ago": 17,
+      "dist_atr": -1.64,
+      "px": 4.984
+     },
+     {
+      "bars_ago": 32,
+      "dist_atr": 5.12,
+      "px": 5.975
+     }
+    ]
+   },
+   "timeframe": "1h"
+  },
+  "chart_ltf": {
+   "atr": 0.0765,
+   "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
+   "bars_ohlc": [
+    [
+     1796468400,
+     5.42,
+     5.454,
+     5.391,
+     5.43
+    ],
+    [
+     1796469300,
+     5.43,
+     5.44,
+     5.4,
+     5.438
+    ],
+    [
+     1796470200,
+     5.438,
+     5.45,
+     5.391,
+     5.401
+    ],
+    [
+     1796471100,
+     5.401,
+     5.411,
+     5.305,
+     5.356
+    ],
+    [
+     1796472000,
+     5.356,
+     5.358,
+     5.269,
+     5.29
+    ],
+    [
+     1796472900,
+     5.29,
+     5.313,
+     5.207,
+     5.227
+    ],
+    [
+     1796473800,
+     5.227,
+     5.266,
+     5.195,
+     5.253
+    ],
+    [
+     1796474700,
+     5.253,
+     5.26,
+     5.042,
+     5.094
+    ],
+    [
+     1796475600,
+     5.094,
+     5.128,
+     5.001,
+     5.104
+    ],
+    [
+     1796476500,
+     5.104,
+     5.185,
+     5.081,
+     5.154
+    ],
+    [
+     1796477400,
+     5.154,
+     5.2,
+     5.113,
+     5.186
+    ],
+    [
+     1796478300,
+     5.186,
+     5.238,
+     5.181,
+     5.213
+    ],
+    [
+     1796479200,
+     5.213,
+     5.304,
+     5.194,
+     5.296
+    ],
+    [
+     1796480100,
+     5.296,
+     5.354,
+     5.288,
+     5.332
+    ],
+    [
+     1796481000,
+     5.332,
+     5.332,
+     5.252,
+     5.256
+    ],
+    [
+     1796481900,
+     5.256,
+     5.263,
+     5.206,
+     5.215
+    ],
+    [
+     1796482800,
+     5.215,
+     5.215,
+     5.16,
+     5.174
+    ],
+    [
+     1796483700,
+     5.174,
+     5.244,
+     5.174,
+     5.225
+    ],
+    [
+     1796484600,
+     5.225,
+     5.225,
+     5.158,
+     5.192
+    ],
+    [
+     1796485500,
+     5.192,
+     5.203,
+     5.101,
+     5.141
+    ],
+    [
+     1796486400,
+     5.141,
+     5.155,
+     5.102,
+     5.133
+    ],
+    [
+     1796487300,
+     5.133,
+     5.16,
+     5.111,
+     5.13
+    ],
+    [
+     1796488200,
+     5.13,
+     5.221,
+     5.098,
+     5.185
+    ],
+    [
+     1796489100,
+     5.185,
+     5.279,
+     5.184,
+     5.268
+    ]
+   ],
+   "closed_only": true,
+   "last_close": 5.268,
+   "since_entry": {
+    "bars": 3,
+    "high": 5.279,
+    "high_dist_atr": 0.14,
+    "low": 5.098,
+    "low_dist_atr": -2.22
+   },
+   "source": "api/bot/candles",
+   "swings": {
+    "highs": [
+     {
+      "bars_ago": 10,
+      "dist_atr": 1.12,
+      "px": 5.354
+     },
+     {
+      "bars_ago": 25,
+      "dist_atr": 3.2,
+      "px": 5.513
+     },
+     {
+      "bars_ago": 32,
+      "dist_atr": 3.46,
+      "px": 5.533
+     }
+    ],
+    "lows": [
+     {
+      "bars_ago": 4,
+      "dist_atr": -2.18,
+      "px": 5.101
+     },
+     {
+      "bars_ago": 15,
+      "dist_atr": -3.49,
+      "px": 5.001
+     },
+     {
+      "bars_ago": 25,
+      "dist_atr": -0.04,
+      "px": 5.265
+     }
+    ]
+   },
+   "timeframe": "15m"
+  },
+  "exit_plan": {
+   "declared": {
+    "timeframe": "1h",
+    "tp_r": 2.0
+   },
+   "entry": 5.141,
+   "exit_plan_state": {
+    "final_trailing": null,
+    "residual_qty": 0.0,
+    "stop_at_entry": {
+     "price": 5.367821428571428,
+     "qty": 1.0
+    },
+    "targets": [
+     {
+      "kind": "final",
+      "price": 4.687357142857143,
+      "qty": 1.0,
+      "qty_pct": 1.0,
+      "reach_r": 2.0
+     }
+    ],
+    "time_decay_minutes": null,
+    "trailing_stop": null
+   },
+   "exit_plan_state_note": "entry-time snapshot (its stop is stop_at_entry), not updated when the stop moves; the live stop is stop_now / sl_now",
+   "sl_initial": null,
+   "sl_now": 5.36782,
+   "stop_now": 5.36782,
+   "tp_now": 4.68736
+  },
+  "htf": {
+   "adx_now": 47.43,
+   "atr": 0.322143,
+   "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
+   "bars_ohlc": [
+    [
+     1796371200,
+     6.041,
+     6.158,
+     5.975,
+     6.065
+    ],
+    [
+     1796385600,
+     6.065,
+     6.187,
+     5.958,
+     5.979
+    ],
+    [
+     1796400000,
+     5.979,
+     6.028,
+     5.842,
+     5.94
+    ],
+    [
+     1796414400,
+     5.94,
+     5.965,
+     4.984,
+     5.435
+    ],
+    [
+     1796428800,
+     5.435,
+     5.472,
+     5.203,
+     5.358
+    ],
+    [
+     1796443200,
+     5.358,
+     5.526,
+     5.347,
+     5.479
+    ],
+    [
+     1796457600,
+     5.479,
+     5.533,
+     5.265,
+     5.356
+    ],
+    [
+     1796472000,
+     5.356,
+     5.358,
+     5.001,
+     5.141
+    ]
+   ],
+   "last_close": 5.141,
+   "swings": {
+    "highs": [
+     {
+      "bars_ago": 10,
+      "dist_atr": 3.85,
+      "px": 6.382
+     },
+     {
+      "bars_ago": 19,
+      "dist_atr": 4.39,
+      "px": 6.556
+     },
+     {
+      "bars_ago": 27,
+      "dist_atr": 4.87,
+      "px": 6.71
+     }
+    ],
+    "lows": [
+     {
+      "bars_ago": 4,
+      "dist_atr": -0.49,
+      "px": 4.984
+     },
+     {
+      "bars_ago": 12,
+      "dist_atr": 2.04,
+      "px": 5.797
+     },
+     {
+      "bars_ago": 21,
+      "dist_atr": 3.98,
+      "px": 6.424
+     }
+    ]
+   },
+   "timeframe": "4h",
+   "trend_now": "trending"
+  },
+  "live_vs_backtest": {
+   "read_state": "read",
+   "rows": [
+    {
+     "backtest_expectancy_r": null,
+     "backtest_n": 0,
+     "book": "realMoney",
+     "closed": 0,
+     "live_r": null,
+     "r_trades": 0,
+     "verdict": "NO_BACKTEST",
+     "why": "no committed Stage-0 evidence record at comms/strategy_evidence/e4_oi_shock_1h.json"
+    },
+    {
+     "backtest_expectancy_r": null,
+     "backtest_n": 0,
+     "book": "mirror",
+     "closed": 0,
+     "live_r": null,
+     "r_trades": 0,
+     "verdict": "NO_BACKTEST",
+     "why": "no committed Stage-0 evidence record at comms/strategy_evidence/e4_oi_shock_1h.json"
+    }
+   ]
+  }
+ },
+ "cost": {
+  "basis": null
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": -0.5632,
+  "peak_r": null,
+  "r_to_stop": 0.4368,
+  "r_to_target": 2.5112
+ },
+ "generator": {
+  "head": "f98cbbabd0",
+  "state": "current"
+ },
+ "info_cutoff_at": "2026-12-05T17:01:18Z",
+ "leg": "e4_oi_shock_1h",
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "bybit_1: AVAXUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-a916b8de811e42c8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: AVAXUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-a916b8de811e42c8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "missing_inputs": [
+  {
+   "field": "regime.atr_now_over_entry",
+   "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
+  },
+  {
+   "field": "regime.vol_now",
+   "reason": "calm/volatile buckets use frozen edges held only in the VM model registry; not reachable read-only from a session"
+  },
+  {
+   "field": "regime.cell_entry",
+   "reason": "entry meta regime='trending' vol_regime='unknown': not both known"
+  },
+  {
+   "field": "priced_options",
+   "reason": "evidence_missing: no committed Stage-0 evidence record comms/strategy_evidence/e4_oi_shock_1h.json (build: scripts/ops/build_strategy_evidence.py --strategy <leg>)"
+  },
+  {
+   "field": "context.funding",
+   "reason": "Bybit public funding API is geo-blocked from session networks and no read-only diag route carries funding_now; needs a diag route"
+  },
+  {
+   "field": "context_v3.chart.since_entry",
+   "reason": "no bar has opened since the fill yet: no in-trade excursion is measurable (REVIEWER-BRIEF step 0)"
+  }
+ ],
+ "order_package_id": "pkg-14a54776020e4977",
+ "packet_health": {
+  "defects": [
+   {
+    "count": 1,
+    "denominator": 1,
+    "field": "priced_options",
+    "reason": "evidence_missing"
+   }
+  ],
+  "status": "degraded"
+ },
+ "packet_version": 3,
+ "priced_menu": {
+  "close": "evidence_missing: evidence_missing: no committed Stage-0 evidence record comms/strategy_evidence/e4_oi_shock_1h.json (build: scripts/ops/build_strategy_evidence.py --strategy <le",
+  "hold": "evidence_missing: evidence_missing: no committed Stage-0 evidence record comms/strategy_evidence/e4_oi_shock_1h.json (build: scripts/ops/build_strategy_evidence.py --strategy <le",
+  "move_tp_extend": "not_priced: replay_bias; evidence_missing: evidence_missing: no committed Stage-0 evidence record comms/strategy_evidence/e4_oi_shock_1h.json (build: scripts/ops/build_strategy_evidence.py --strategy <le",
+  "partial_close": "evidence_missing: evidence_missing: no committed Stage-0 evidence record comms/strategy_evidence/e4_oi_shock_1h.json (build: scripts/ops/build_strategy_evidence.py --strategy <le",
+  "tighten_sl": "evidence_missing: evidence_missing: no committed Stage-0 evidence record comms/strategy_evidence/e4_oi_shock_1h.json (build: scripts/ops/build_strategy_evidence.py --strategy <le"
+ },
+ "priced_options": null,
+ "priced_options_state": "evidence_missing",
+ "regime": {
+  "adx_now": 47.5994,
+  "atr_now_over_entry": null,
+  "cell_entry": null,
+  "cell_now": null,
+  "timeframe": "1h",
+  "timeframe_source": "meta",
+  "trend_now": "trending"
+ },
+ "review_id": "LR-20261205T1701Z-pkg-14a54776020e4977",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": -0.5632,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 5.367821428571428,
+  "tp": 4.687357142857143
+ },
+ "trades": [
+  {
+   "account_id": "bybit_1",
+   "status": "open",
+   "trade_id": 10447
+  }
+ ]
+}
