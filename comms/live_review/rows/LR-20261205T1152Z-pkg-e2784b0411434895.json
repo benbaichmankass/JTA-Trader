@@ -1,0 +1,153 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1152Z-pkg-e2784b0411434895",
+ "reviewed_at": "2026-12-05T11:53:11Z",
+ "order_package_id": "pkg-e2784b0411434895",
+ "trade_id": 10380,
+ "leg": "trend_donchian_eth_4h",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "manual",
+  "level": null,
+  "l0_snapshot_at": "2026-12-05T11:52:46Z"
+ },
+ "info_cutoff_at": "2026-12-05T11:52:46Z",
+ "state": {
+  "atr_now_over_entry": 1.0361,
+  "bars_held": 1,
+  "giveback_r": null,
+  "open_r": 0.5276,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1488.20428571,
+  "tp": 1238.39747
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0361,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.5276,
+  "peak_r": null,
+  "r_to_stop": 1.5276,
+  "r_to_target": 1.5229
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "velotrade_1: venue TP 1273.87 != package TP 1238.39747",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10380 status open; bybit_orders: SL 1488.2 / TP 1238.4, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10381 status open; bybit_orders: SL 1488.2 / TP 1238.4, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: venue TP 1273.87 != package TP 1238.39747",
+    "level_only": true,
+    "verdict": "mismatch"
+   }
+  },
+  "verdict": "mismatch"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "tighten_sl",
+  "level": 1431.0,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Desk trigger: ETH 5m atr_burst DOWN 2.38 ATR, close 1374.81 (11:45Z, manager 11:52Z). trend_donchian_eth_4h short on bybit_2 (real money) plus the bybit_portfolio mirror and velotrade_1, entry 1413.84, SL 1488.2, TP 1238.40 (moved by the leg). Now +0.53R. No priced table (could_not_price), so this is judgement. The operator's guidance on bybit_2 is to protect a trade that is up enough. Breakeven (1413.84) sits only about 1 ATR above a price that is retesting the 1375 09:00Z low, so it would likely be noise-stopped. Instead, tighten the SL to 1431.0, just above the 1428.75 4h lower high: the level the short's thesis already treats as invalidation (my 08:05Z row). Risk at stop falls from 1.0R to 0.2308R loss and the TP is unchanged. velotrade_1: the venue-TP mismatch (1273.87 vs package) is still flagged under PROP-PARITY-FIX; the tighten also cuts its loss at stop, which matters with its ~$30 floor cushion."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: desk atr_burst ETHUSDT DOWN 2.38 ATR bar 11:45Z (DP-20261205T1150Z, manager 11:52Z)",
+  "packet: self-generated from origin/main 11:52Z; degraded (priced_options could_not_price)",
+  "structure: 4h lower high 1428.75; support 1375.36 (09:00Z 1h low)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1488.2 / TP 1238.4, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "unknown",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1488.2 / TP 1238.4, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "could_not_price"
+  }
+ ],
+ "packet_sha": "806fac058b4703a8bcb7dcf4280cbabb820671fdf9d598d0ee60e7f19e3fbef8",
+ "forecast": {
+  "thesis": "Below the 4h lower high the downtrend holds; a reclaim of 1428.75 ends the short thesis, so the stop sits there.",
+  "direction": "with_trade",
+  "target_px": 1238.39747,
+  "p_target": 0.3,
+  "invalidation_px": 1431.0,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "open_r 0.0635",
+   "4h lower high"
+  ]
+ }
+}
