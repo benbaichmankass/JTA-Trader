@@ -713,3 +713,12 @@ L3 NT8 logs: lines from the NinjaTrader trace/log files (Documents\NinjaTrader 8
 L4 Windows: power, network-adapter or time-sync events (System log, Kernel-Power, NetworkProfile, Time-Service) from 06:49 to 06:53Z today.
 Report to session_01AFoLuMTuSVCjrnHMpQDTDi.
 Next id T106.
+
+## T106 (2026-12-05 08:53Z, Manager Session 2026-12-05a): debounce JTA-NT8-Ensure before it clicks Connections > Live
+Operator approval, 12-05 ~08:45Z, in chat with the manager, verbatim: "Reconnect, and so yes on 3". Option 3 = make Ensure wait 20-30 s and re-read before clicking, so a 2-6 s blip does not trigger a sign-in. Scope: the laptop script nt8-ensure.ps1 only. It touches nt8_live (real money, NinjaTrader) only in that a reconnect click is delayed. No orders, no account settings, no other scripts, and no scheduled-task changes.
+L1 Back up nt8-ensure.ps1 beside itself, as nt8-ensure.ps1.bak-20261205.
+L2 Change: where Ensure reads Live as not connected and is about to write 'signing_in' and click Connections > Live, first sleep 25 s and re-read the state. Click only if the state is still not connected. If it reads connected, log one line 'blip_recovered after 25s (was <state>)' and do nothing else. Leave every other branch unchanged: needs_code/2FA, popups, confirm-other files. The run is every 15 min and a 25 s wait cannot overlap the next run, but say so if you see otherwise.
+L3 Verify: (a) the script parses (powershell -NoProfile -Command "[ScriptBlock]::Create((Get-Content nt8-ensure.ps1 -Raw)) | Out-Null"); (b) the next scheduled Ensure run after the change completes without error and leaves nt8-live-state.txt 'connected'; (c) report the diff (only the changed lines).
+L4 Revert if L3 fails: restore the .bak file and report.
+Report to session_01AFoLuMTuSVCjrnHMpQDTDi with the diff, the run time it was verified on, and any 'blip_recovered' lines seen so far.
+Next id T107.
