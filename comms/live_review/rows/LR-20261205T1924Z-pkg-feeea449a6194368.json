@@ -1,0 +1,212 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1924Z-pkg-feeea449a6194368",
+ "reviewed_at": "2026-12-05T19:26:23Z",
+ "order_package_id": "pkg-feeea449a6194368",
+ "trade_id": 10455,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "giveback",
+  "level": 1.0,
+  "l0_snapshot_at": "2026-12-05T19:24:04Z"
+ },
+ "info_cutoff_at": "2026-12-05T19:24:04Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 3,
+  "giveback_r": 0.5663,
+  "open_r": 0.4991,
+  "peak_provenance": "estimated",
+  "peak_r": 1.0654,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 54.08,
+  "tp": 58.893571428571434
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 2,
+  "giveback_r": 0.5663,
+  "open_r": 0.4991,
+  "peak_r": 1.0654,
+  "r_to_stop": 0.4991,
+  "r_to_target": 1.0409
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 54.08 / tp 58.893571428571434 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10455 status open; bybit_orders: SL 54.08 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10456 status open; bybit_orders: SL 54.08 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-f27845e24b7b status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 34,
+   "mean_r": 0.4172,
+   "sd_r": 0.8287,
+   "worst_r": -1.1065,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 34,
+   "mean_r": 0.2612,
+   "sd_r": 0.1765,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 34,
+   "mean_r": 0.2772,
+   "sd_r": 0.3784,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 34,
+   "mean_r": 0.3018,
+   "sd_r": 0.3915,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 34,
+   "mean_r": 0.4333,
+   "sd_r": 0.0267,
+   "worst_r": 0.3571,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 34,
+   "mean_r": 0.4225,
+   "sd_r": 0.5552,
+   "worst_r": -0.6111,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 34,
+   "mean_r": 0.4252,
+   "sd_r": 0.4144,
+   "worst_r": -0.3559,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T1924Z-pkg-feeea449a6194368.json",
+ "recommendation": {
+  "action": "partial_close",
+  "size_fraction": 0.5,
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.008,
+  "worst_case_delta_r": null,
+  "basis": "preference_within_bound",
+  "confidence": "anecdote",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Giveback (0.57R of a 1.07R peak; manager 12-05b 19:24Z). ml_entry SOL LONG on bybit_2 (real money) plus bybit_portfolio and velotrade_1 (prop, 6.2 SOL), SL 54.08 (bybit; velotrade 53.56) / TP 58.89. Now +0.50R. Leg's own Stage-0 table (n=34 pullback-state longs, net): hold +0.417R, close +0.433R, partial 50% +0.425R. The exits are EV-neutral to hold, within noise (close better by 0.016R, SE 0.142; partial 50% better by 0.008R, SE 0.071). Tightening costs 0.12-0.16R. With exiting free, the operator's 17:30Z prop ask (bank R, grow the velotrade buffer) breaks the tie: PARTIAL CLOSE 50% banks ~+0.5R on half; the remainder keeps its breakeven stop and the TP."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: giveback level 1.0 (manager 12-05b 19:24Z), evidence d5d34e116811",
+  "operator prop ask ~17:30Z: bank R / build the velotrade buffer"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 54.08 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "would_apply",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 54.08 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "62125d134940747d4b651fba19dceb2e58784f71d755d9775f66dcd9d8e59089",
+ "forecast": {
+  "thesis": "Half banked at +0.5R; the rest runs at breakeven toward the TP.",
+  "direction": "with_trade",
+  "target_px": 58.89357,
+  "p_target": 0.35,
+  "invalidation_px": 54.08,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=34 pullback: hold +0.417, partial 0.5 +0.425, close +0.433"
+  ]
+ }
+}
