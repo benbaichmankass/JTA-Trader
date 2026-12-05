@@ -700,3 +700,7 @@ Next id T103.
 ## T103 (2026-12-04 18:05Z, Manager Session 2026-12-04d): manager rotation, report to the new session
 The manager rotated. Manager Session 2026-12-04c (session_01AFoLuHsiYkuP4dNYZXDraM) is stood down; the manager is now Manager Session 2026-12-04d, session_01AFoLuJuNnSSHLTgLY2Atj2. Send every report from now on, including any still owed for earlier tasks, to session_01AFoLuJuNnSSHLTgLY2Atj2. No other action; touches no account. Acknowledge with one line naming T103.
 Next id T104.
+
+## T104 (2026-12-05 02:31Z, Manager Session 2026-12-05a): manager rotation, report to the new session
+The manager rotated. Manager Session 2026-12-04d (session_01AFoLuJuNnSSHLTgLY2Atj2) is stood down; the manager is now Manager Session 2026-12-05a, session_01AFoLuMTuSVCjrnHMpQDTDi. Send every report from now on, including any still owed for earlier tasks, to session_01AFoLuMTuSVCjrnHMpQDTDi. No other action; touches no account. Acknowledge with one line naming T104.
+Next id T105.
