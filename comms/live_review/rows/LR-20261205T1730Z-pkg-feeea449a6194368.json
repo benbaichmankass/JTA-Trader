@@ -1,0 +1,229 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1730Z-pkg-feeea449a6194368",
+ "reviewed_at": "2026-12-05T17:31:04Z",
+ "order_package_id": "pkg-feeea449a6194368",
+ "trade_id": 10455,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "manual",
+  "level": null,
+  "l0_snapshot_at": "2026-12-05T17:30:30Z"
+ },
+ "info_cutoff_at": "2026-12-05T17:30:30Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 1,
+  "giveback_r": null,
+  "open_r": 0.9374,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 51.37303571,
+  "tp": 58.893571428571434
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.9374,
+  "peak_r": null,
+  "r_to_stop": 1.8034,
+  "r_to_target": 0.6026
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 51.37303571 / tp 58.893571428571434 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10455 status open; bybit_orders: SL 51.37 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10456 status open; bybit_orders: SL 51.37 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-f27845e24b7b status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 141,
+   "mean_r": 1.1559,
+   "sd_r": 0.7945,
+   "worst_r": -1.1065,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.9162,
+   "sd_r": 0.5798,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.9465,
+   "sd_r": 0.6593,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 1.0188,
+   "sd_r": 0.6882,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 1.0793,
+   "sd_r": 0.7782,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.9457,
+   "sd_r": 0.6658,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.8721,
+   "sd_r": 0.0257,
+   "worst_r": 0.7816,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 141,
+   "mean_r": 1.0622,
+   "sd_r": 0.5315,
+   "worst_r": -0.4662,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 141,
+   "mean_r": 1.014,
+   "sd_r": 0.3961,
+   "worst_r": -0.1364,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T1730Z-pkg-feeea449a6194368.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Desk-triggered check (crypto rip 17:20Z, manager 12-05b). ml_entry SOL LONG on bybit_2 (real money, 54.08) plus bybit_portfolio, SL 51.373 / TP 58.894. Now +0.94R at peak; SOL about 56.8. Leg's own Stage-0 table (n=141 comparable longs at peak, net): HOLD +1.156R is best. Breakeven costs 0.077R (SE 0.038), partial 33% 0.094R, ATR trails 0.14-0.24R, close 0.284R. Just below the +1R threshold; the r_milestone wake will revisit breakeven. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: desk atr_burst BTCUSDT UP 3.79 ATR 17:20Z (DP-20261205T1725Z), manager 12-05b",
+  "packet self-generated from origin/main 17:30Z"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 51.37 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 51.37 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "25a684e2acd0210bf87cf24feec3bebc445ccb86cc3b932da6d3da101af31406",
+ "forecast": {
+  "thesis": "The rebound long extends toward its TP.",
+  "direction": "with_trade",
+  "target_px": 58.89357,
+  "p_target": 0.4,
+  "invalidation_px": 51.37304,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=141 peak: hold +1.1559 best; r:0 cost 0.0766"
+  ]
+ }
+}
