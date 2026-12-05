@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "why": "deploy/ict-config-sync-audit.service + .timer + config_sync_audit.py --only-if-changed: CONFIG-SOURCE-OF-TRUTH PR 2 (STACKED on #31871, the read-only job). A systemd timer (every 10 min, slot :7/10, no clash with the :0-:4/5 timers) runs the audit as the ubuntu user; --only-if-changed makes a tick with an unchanged overlay a hash compare (the post-overlay-apply trigger: every writer, ops exec / set-account-mode / hand edit, is audited within ~10 min of the edit) and a full audit still runs at least every 24 h (--force-after-h). It writes only /home/ubuntu/ict-runtime-config/audit/ and work-store rows (CFGSYNC-* / CFGLEDGER-*, with --emit-rows in the unit: no default-off flag); a row-write failure is contained and logged, never a halt. Installed by scripts/install_systemd_units.sh like every deploy/*.timer. Operator 2026-12-05 ~14:40Z, verbatim: 'go ahead and build the config sync design'."
+}

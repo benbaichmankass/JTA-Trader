@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# wiring: manual-only - run by an ops `exec` as the ubuntu user (the overlay files are mode 600) until CONFIG-SOURCE-OF-TRUTH PR 2 adds ict-config-sync-audit.timer and the post-overlay-apply hook
 """CONFIG-SOURCE-OF-TRUTH audit: which VM overlay keys drift from ``main``, and which side is newer by RECORDED provenance.
 
 Operator 2026-12-05 (the rule, refined ~13:55Z): "if there's doubt, then settings that were configured on the live VM should take
@@ -194,19 +193,30 @@ def file_history(repo_dir: Path, ref: str, file: str) -> list[dict[str, Any]] | 
     return commits
 
 
-_SHALLOW: dict[str, bool] = {}
+_GRAFTS: dict[tuple[str, str], list[str]] = {}
 
 
-def is_shallow(repo_dir: Path) -> bool:
-    """True when the checkout is a shallow clone (history truncated). Never fetches or deepens: a read only. An unreadable answer counts as shallow."""
-    k = str(repo_dir)
-    if k not in _SHALLOW:
-        try:
-            p = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=k, capture_output=True, text=True, timeout=30, check=False)
-            _SHALLOW[k] = p.returncode != 0 or p.stdout.strip() != "false"
-        except Exception:  # noqa: BLE001
-            _SHALLOW[k] = True
-    return _SHALLOW[k]
+def truncating_grafts(repo_dir: Path, ref: str) -> list[str]:
+    """Shallow-graft commits (the lines of ``.git/shallow``) that are ANCESTORS of ``ref``: only those truncate ``ref``'s history. A graft elsewhere
+    (e.g. another process's ``git fetch --depth 1`` of a side branch, which makes ``rev-parse --is-shallow-repository`` read true) does not.
+    Read-only; never fetches or deepens. A graft that cannot be tested counts as truncating."""
+    k = (str(repo_dir), ref)
+    if k in _GRAFTS:
+        return _GRAFTS[k]
+    out: list[str] = []
+    try:
+        gp = subprocess.run(["git", "rev-parse", "--git-path", "shallow"], cwd=str(repo_dir), capture_output=True, text=True, timeout=30, check=False)
+        sf = Path(gp.stdout.strip())
+        sf = sf if sf.is_absolute() else Path(repo_dir) / sf
+        shas = [ln.strip() for ln in sf.read_text().splitlines() if ln.strip()] if sf.exists() else []
+        for sha in shas:
+            r = subprocess.run(["git", "merge-base", "--is-ancestor", sha, ref], cwd=str(repo_dir), capture_output=True, text=True, timeout=60, check=False)
+            if r.returncode != 1:          # 0 = ancestor; anything but a clean "not an ancestor" counts as truncating
+                out.append(sha)
+    except Exception:  # noqa: BLE001
+        out = ["unreadable"]
+    _GRAFTS[k] = out
+    return out
 
 
 def _log(msg: str) -> None:
@@ -219,16 +229,19 @@ def repo_provenance(item: dict[str, Any], repo_dir: Path, ref: str = "origin/mai
     leaf = item["dotted"].rsplit(".", 1)[-1] if item["dotted"] else ""
     if not leaf:
         return {"quality": "none", "newest": None}
-    if is_shallow(repo_dir):
-        # A shallow checkout truncates history: an old repo change reads as absent, and the boundary commit reads every line as just added.
-        return {"quality": "unknown_shallow", "newest": None,
-                "note": "the checkout is shallow, so the repo-side history is truncated; this is not 'no commit changed the key'"}
     hist = file_history(repo_dir, ref, item["file"])
     if isinstance(hist, str):
         return {"quality": "could_not_look", "newest": None, "error": hist}
+    grafts = set(truncating_grafts(repo_dir, ref))
     for c in hist:
+        if c["sha"] in grafts:
+            break          # the boundary commit reads every line as just added: nothing at or below it can be judged
         if leaf in c["leaves"]:
             return {"quality": "strong", "newest": {"sha": c["sha"], "ts": c["ts"], "subject": c["subject"]}}
+    if grafts:
+        # not found above the cut: an older commit may have changed it. Unknown, not absent.
+        return {"quality": "unknown_shallow", "newest": None,
+                "note": "the history of this ref is truncated at a shallow graft below every commit that touched this file; this is not 'no commit changed the key'"}
     return {"quality": "none", "newest": None}
 
 
@@ -263,7 +276,7 @@ def audit(overlay_dir: Path, repo_dir: Path, ledger: list[dict[str, Any]], ref: 
     out: list[dict[str, Any]] = []
     _log(f"drift_items: reading overlay {overlay_dir} against {ref}")
     drift = drift_items(overlay_dir, repo_dir, ref)
-    _log(f"drift_items: {len(drift)} leaves; shallow checkout={is_shallow(repo_dir)}")
+    _log(f"drift_items: {len(drift)} leaves; truncating grafts on {ref}={len(truncating_grafts(repo_dir, ref))}")
     for it in drift:
         vm = vm_provenance(it, ledger)
         rp = repo_provenance(it, repo_dir, ref) if it["kind"] in ("override", "new_key") else {"quality": "skipped", "newest": None}
@@ -307,6 +320,15 @@ def _leaves(node: Any, path: str, out: dict[str, str]) -> None:
             _leaves(v, f"{path}/{k}", out)
     else:
         out[path or "/"] = hashlib.sha256(json.dumps(node, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+def _file_hashes(snap: dict[str, Any]) -> dict[str, Any]:
+    return {k: v.get("sha256") for k, v in (snap.get("files") or {}).items()}
+
+
+def _same_files(prev: dict[str, Any], cur: dict[str, Any]) -> bool:
+    """Same overlay files with the same content hashes (an added, removed or edited file is a change)."""
+    return _file_hashes(prev) == _file_hashes(cur)
 
 
 def unlogged_writers(prev: dict[str, Any] | None, cur: dict[str, Any], ledger: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -425,27 +447,88 @@ def emit_rows(rows: list[dict[str, Any]], state_path: Path, by: str, dry_run: bo
     return done
 
 
+PER_KEY_CAP = 20      # per-key rows (vm_newer / repo_newer / real needs_decision); the rest go in ONE overflow row
+LEDGER_CAP = 10       # per-entry CFGLEDGER rows; the rest go in the same overflow row
+
+
+def _summary_row(rid: str, title: str, lines: list[str], head: str) -> dict[str, Any]:
+    body, n = head, 0
+    for ln in lines:
+        if len(body) + len(ln) + 3 > 1700:
+            break
+        body += "\n- " + ln
+        n += 1
+    if n < len(lines):
+        body += f"\n... +{len(lines) - n} more (full list: config_sync_audit.json on the VM)"
+    return {"id": rid, "title": title[:200], "summary": body[:1800], "verdict": "summary",
+            "fingerprint": hashlib.sha1("\n".join(sorted(lines)).encode()).hexdigest()[:12]}
+
+
 def build_rows(report: dict[str, Any], ledger: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    rows = []
+    """Per-key rows only where a decision is real, capped; the bulk classes become ONE summary row each (operator/manager 2026-12-05: no row spam):
+    needs_decision whose repo side is ``unknown_shallow`` -> CFGSYNC-UNKNOWN-SHALLOW; redundant (overlay == main) -> CFGSYNC-REDUNDANT-CLEANUP;
+    per-key rows beyond PER_KEY_CAP and ledger rows beyond LEDGER_CAP -> CFGSYNC-OVERFLOW."""
+    rows: list[dict[str, Any]] = []
+    shallow: list[str] = []
+    redundant: list[str] = []
+    real: list[dict[str, Any]] = []
     for it in report["items"]:
-        if it["verdict"] in ("repo_newer", "vm_newer", "needs_decision"):
-            r = row_for(it)
-            r["fingerprint"] = fingerprint(it)
-            rows.append(r)
+        tag = f"{it['file']} {it['key']}"
+        if it["verdict"] == "redundant":
+            redundant.append(tag)
+        elif it["verdict"] == "needs_decision" and (it.get("repo") or {}).get("quality") == "unknown_shallow":
+            shallow.append(f"{tag} (overlay={json.dumps(it['overlay_value'], default=str)[:60]} | main={json.dumps(it['main_value'], default=str)[:60]})")
+        elif it["verdict"] in ("repo_newer", "vm_newer", "needs_decision"):
+            real.append(it)
+    overflow: list[str] = []
+    for it in real:
+        if len([r for r in rows if r["verdict"] != "summary"]) >= PER_KEY_CAP:
+            overflow.append(f"{it['verdict']}: {it['file']} {it['key']} -- {it['why'][:120]}")
+            continue
+        r = row_for(it)
+        r["fingerprint"] = fingerprint(it)
+        rows.append(r)
     covered = {(it["vm"].get("newest") or {}).get("job_id") for it in report["items"]}
+    n_led = 0
     for e in overdue_pending(ledger):
         if e.get("job_id") in covered:
             continue
+        if n_led >= LEDGER_CAP:
+            overflow.append(f"ledger {e.get('job_id')} at {e.get('ts')}: {str(e.get('summary'))[:120]}")
+            continue
+        n_led += 1
         rid = row_id("CFGLEDGER", str(e.get("job_id")))
         summ = (f"ledger change {e.get('job_id')} at {e.get('ts')} is durable_in_repo=pending >24 h: {str(e.get('summary'))[:300]} | touched: "
                 f"{json.dumps(e.get('touched'), default=str)[:300]} | authority: {json.dumps(e.get('authority'), default=str)[:200]}. "
                 "Decide: back-port to the repo (PR, landing hold), or ledger-fold it as not_needed with a reason.")
         rows.append({"id": rid, "title": f"LEDGER FOLD DUE: {str(e.get('summary'))[:90]}", "summary": summ[:1800], "verdict": "ledger_pending",
                      "fingerprint": hashlib.sha1(summ.encode()).hexdigest()[:12]})
+    if shallow:
+        rows.append(_summary_row("CFGSYNC-UNKNOWN-SHALLOW", f"CONFIG SYNC: {len(shallow)} overlay keys differ from main, repo-side provenance UNKNOWN (shallow checkout)", shallow,
+                                 "These overlay keys differ from main, but the history of the audited ref is truncated at a shallow graft below every commit that touched the file: not 'no commit changed it', unknown. "
+                                 "Fix the cause (git fetch --unshallow on the VM, Tier 2); the next audit re-judges every key. Not one row per key."))
+    if redundant:
+        rows.append(_summary_row("CFGSYNC-REDUNDANT-CLEANUP", f"CONFIG SYNC: {len(redundant)} overlay keys equal main's value and can be removed from the overlay", redundant,
+                                 "Overlay value == main value for these keys (config_overlay lists them as removable). One cleanup, not one row per key."))
+    if overflow:
+        rows.append(_summary_row("CFGSYNC-OVERFLOW", f"CONFIG SYNC: {len(overflow)} further items beyond the per-row caps", overflow,
+                                 f"Per-key rows are capped at {PER_KEY_CAP} and ledger rows at {LEDGER_CAP} per run; the rest are listed here."))
     return rows
 
 
 # ---------------------------------------------------------------------------------------------- main
+
+def _tick(out: Path, action: str, detail: dict[str, Any]) -> None:
+    """The unit's HEARTBEAT: written on EVERY tick (audited or skipped), so a timer that stopped firing is visible by this file's age
+    (cadence-liveness / diag log_file), never inferred from the absence of drift."""
+    try:
+        out.mkdir(parents=True, exist_ok=True)
+        f = out / "config_sync_last_tick.json"
+        f.write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "action": action, **detail}, default=str))
+        f.chmod(0o644)
+    except OSError:
+        pass   # a heartbeat that cannot be written must not stop the audit
+
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -456,6 +539,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True, help="directory for config_sync_audit.json, overlay_history.jsonl and state")
     ap.add_argument("--emit-rows", action="store_true", help="write work-store rows (default: print the plan only)")
     ap.add_argument("--by", default="config_sync_audit")
+    ap.add_argument("--only-if-changed", action="store_true",
+                    help="run the audit only when an overlay file changed since the last run, or the last run is older than "
+                         "--force-after-h (the post-overlay-apply trigger: the timer polls cheaply, a change audits at once)")
+    ap.add_argument("--force-after-h", type=float, default=24.0, help="with --only-if-changed: audit anyway when the last run is older than this")
     a = ap.parse_args(argv)
     global _T0
     _T0 = time.monotonic()
@@ -469,8 +556,6 @@ def main(argv: list[str] | None = None) -> int:
             ledger_path = None
     ledger = load_ledger(ledger_path)
     _log(f"ledger: {len(ledger)} entries")
-    report = audit(a.overlay_dir, a.repo_dir, ledger, a.ref)
-    report["ledger"] = {"path": str(ledger_path) if ledger_path else None, "entries": len(ledger), "read_state": "read" if ledger else "empty_or_absent"}
     a.out.mkdir(parents=True, exist_ok=True)
     hist = a.out / "overlay_history.jsonl"
     prev = None
@@ -478,6 +563,13 @@ def main(argv: list[str] | None = None) -> int:
         lines = [ln for ln in hist.read_text().splitlines() if ln.strip()]
         prev = json.loads(lines[-1]) if lines else None
     cur = snapshot(a.overlay_dir)
+    if a.only_if_changed and prev and _same_files(prev, cur) and \
+            ((_ts(cur["ts"]) or 0.0) - (_ts(prev.get("ts")) or 0.0)) / 3600.0 < a.force_after_h:
+        _tick(a.out, "skipped_unchanged", {"last_audit": prev.get("ts")})
+        print(json.dumps({"skipped": "overlay unchanged since the last audit", "last_audit": prev.get("ts")}))
+        return 0
+    report = audit(a.overlay_dir, a.repo_dir, ledger, a.ref)
+    report["ledger"] = {"path": str(ledger_path) if ledger_path else None, "entries": len(ledger), "read_state": "read" if ledger else "empty_or_absent"}
     report["unlogged_writers"] = unlogged_writers(prev, cur, ledger)
     with hist.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(cur) + "\n")
@@ -491,6 +583,7 @@ def main(argv: list[str] | None = None) -> int:
         except OSError:
             pass
     _log("report written")
+    _tick(a.out, "audited", {"counts": report["counts"], "rows": len(rows), "unlogged_writers": len(report["unlogged_writers"])})
     print(json.dumps({"counts": report["counts"], "rows": len(rows), "unlogged_writers": len(report["unlogged_writers"]), "timing": report["timing"],
                       "ledger": report["ledger"]}, default=str))
     return 0

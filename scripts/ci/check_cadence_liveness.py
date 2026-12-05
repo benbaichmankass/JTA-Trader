@@ -514,6 +514,10 @@ CADENCE_REGISTRY: dict[str, dict] = {
     "ict-trainer-git-sync.timer": {"receipt": None, "why": "VM-side; diag relay is the surface"},
     "ict-web-api-watchdog.timer": {"receipt": None, "why": "VM-side; diag relay is the surface"},
     "ict-work-digest.timer": {"receipt": None, "why": "VM-side; diag relay is the surface"},
+    # ── CONFIG-SOURCE-OF-TRUTH PR 2 (2026-12-05): the overlay-vs-main audit, every 10 min (--only-if-changed makes an unchanged tick a hash compare).
+    "ict-config-sync-audit.timer": {"receipt": None, "why": "VM-side (the overlay lives in /home/ubuntu/ict-runtime-config, not git); it writes a HEARTBEAT on every tick, "
+                                    "audited or skipped, to /home/ubuntu/ict-runtime-config/audit/config_sync_last_tick.json (at, action), the audit to "
+                                    "config_sync_audit.json and the snapshots to overlay_history.jsonl, and files CFGSYNC-*/CFGLEDGER-* rows in the work store"},
     # LTR-DATA-AT-OPEN build (ii) (2026-12-05): daily coverage + policy cache.
     "ict-ltr-option-grid.timer": {"receipt": None, "why": "VM-side (writes /home/ubuntu/ict-runtime-config/ltr_option_grid/); it writes a HEARTBEAT every run to last_tick.json (at, counts, policy_legs), coverage.json and policy/<leg>.json, and files LTR-EVID-*/LTR-CORPUS-COVERAGE rows in the work store; its second step writes ltr_decision_v1.jsonl + ltr_decision_v1.summary.json (as_of, ok, rows)"},
     "ict-work-store-import.timer": {"receipt": None, "why": "VM-side (WSD-S2); its receipt is runtime_logs/work_store_parity.jsonl on the live VM, served by GET /api/bot/work/parity (window.runs vs expected_runs)"},

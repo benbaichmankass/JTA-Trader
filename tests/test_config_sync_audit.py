@@ -102,13 +102,14 @@ def test_a_key_only_in_the_overlay_with_a_recorded_change_is_vm_newer(world):
     assert it["kind"] == "new_key" and it["verdict"] == "vm_newer"
 
 
-def test_an_overlay_value_equal_to_main_is_redundant_and_gets_no_row(world):
+def test_an_overlay_value_equal_to_main_is_redundant_and_gets_one_cleanup_row_not_one_per_key(world):
     _repo, ov = world
     _overlay(ov, {"accounts": {"a": {"mode": "dry_run"}}})
     rep = _run(world, [])
     it = _one(rep, "/accounts/a/mode")
     assert it["verdict"] == "redundant" and rep["counts"]["redundant"] == 1
-    assert cs.build_rows(rep, []) == []
+    rows = cs.build_rows(rep, [])
+    assert [r["id"] for r in rows] == ["CFGSYNC-REDUNDANT-CLEANUP"] and "accounts/a/mode" in rows[0]["summary"]
 
 
 def test_main_holding_a_different_value_with_no_commit_on_the_key_is_needs_decision(world):
@@ -172,6 +173,47 @@ def test_main_writes_the_report_history_and_prints_counts(world, tmp_path, capsy
     assert json.loads(capsys.readouterr().out)["rows"] == 1
 
 
+def test_only_if_changed_skips_an_unchanged_overlay_and_audits_a_change_or_a_stale_run(world, tmp_path, capsys):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    out = tmp_path / "out"
+    base = ["--overlay-dir", str(ov), "--repo-dir", str(repo), "--ref", "main", "--out", str(out),
+            "--ledger", str(tmp_path / "none.jsonl"), "--only-if-changed"]
+    assert cs.main(base) == 0 and (out / "config_sync_audit.json").exists()          # first run: no history, audits
+    capsys.readouterr()
+    n_hist = len((out / "overlay_history.jsonl").read_text().splitlines())
+    assert cs.main(base) == 0
+    assert "overlay unchanged" in capsys.readouterr().out
+    assert len((out / "overlay_history.jsonl").read_text().splitlines()) == n_hist   # a skipped tick appends nothing
+    _overlay(ov, {"accounts": {"a": {"mode": "shadow"}}})                             # an overlay edit audits at once
+    assert cs.main(base) == 0
+    assert "overlay unchanged" not in capsys.readouterr().out
+    assert len((out / "overlay_history.jsonl").read_text().splitlines()) == n_hist + 1
+    assert cs.main(base + ["--force-after-h", "0"]) == 0                              # a stale/forced run audits even when unchanged
+    assert "overlay unchanged" not in capsys.readouterr().out
+
+
+def test_the_service_and_timer_are_installed_by_the_standard_installer_shape():
+    svc = (cs.REPO / "deploy" / "ict-config-sync-audit.service").read_text()
+    tmr = (cs.REPO / "deploy" / "ict-config-sync-audit.timer").read_text()
+    assert "User=ubuntu" in svc and "--emit-rows" in svc and "--only-if-changed" in svc and "Type=oneshot" in svc
+    assert "OnCalendar=*:7/10" in tmr and "Unit=ict-config-sync-audit.service" in tmr and "Persistent=true" in tmr
+
+
+def test_every_tick_writes_a_heartbeat_audited_or_skipped(world, tmp_path):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    out = tmp_path / "out"
+    base = ["--overlay-dir", str(ov), "--repo-dir", str(repo), "--ref", "main", "--out", str(out),
+            "--ledger", str(tmp_path / "none.jsonl"), "--only-if-changed"]
+    assert cs.main(base) == 0
+    hb = json.loads((out / "config_sync_last_tick.json").read_text())
+    assert hb["action"] == "audited" and "at" in hb
+    assert cs.main(base) == 0
+    hb2 = json.loads((out / "config_sync_last_tick.json").read_text())
+    assert hb2["action"] == "skipped_unchanged" and hb2["at"] >= hb["at"]
+
+
 def test_single_pass_history_matches_the_per_key_pickaxe(tmp_path):
     """repo_provenance (one git log -p per file) names the same newest commit as the old per-key `git log -1 -G` for every key."""
     import re
@@ -216,7 +258,8 @@ def test_shallow_checkout_reads_unknown_not_absent(tmp_path):
         git(src, "commit", "-q", "-m", f"c{i}")
     shallow = tmp_path / "sh"
     git(tmp_path, "clone", "-q", "--depth", "1", f"file://{src}", str(shallow))
-    assert cs.is_shallow(shallow) is True and cs.is_shallow(src) is False
+    cs._GRAFTS.clear()
+    assert cs.truncating_grafts(shallow, "origin/main") != [] and cs.truncating_grafts(src, "main") == []
     rp = cs.repo_provenance({"dotted": "a.mode", "file": "config/x.yaml"}, shallow, "origin/main")
     assert rp["quality"] == "unknown_shallow" and rp["newest"] is None
     v, why = cs.verdict({"kind": "override"}, {"quality": "strong", "newest": {"ts": "2026-01-01T00:00:00+00:00"}}, rp)
@@ -229,3 +272,99 @@ def test_phase_progress_goes_to_stderr(world, capsys):
     cs.audit(ov, repo, [], ref="main")
     err = capsys.readouterr().err
     assert "drift_items" in err and "verdicts done" in err
+
+
+def _item(i, verdict="vm_newer", repo_q="strong"):
+    return {"file": "config/x.yaml", "key": f"/k{i}", "dotted": f"k{i}", "kind": "override", "overlay_value": i, "main_value": 0, "verdict": verdict,
+            "why": "w", "vm": {"quality": "strong", "newest": {"job_id": f"J{i}"}}, "repo": {"quality": repo_q, "newest": None}}
+
+
+def test_bulk_classes_become_one_summary_row_each_and_per_key_rows_are_capped():
+    items = ([_item(i, "needs_decision", "unknown_shallow") for i in range(67)] + [_item(100 + i, "redundant") for i in range(48)]
+             + [_item(200 + i) for i in range(25)] + [_item(300, "needs_decision", "none")])
+    rows = cs.build_rows({"items": items}, [])
+    ids = [r["id"] for r in rows]
+    assert "CFGSYNC-UNKNOWN-SHALLOW" in ids and "CFGSYNC-REDUNDANT-CLEANUP" in ids and "CFGSYNC-OVERFLOW" in ids
+    per_key = [r for r in rows if r["id"].startswith("CFGSYNC-") and r["verdict"] != "summary"]
+    assert len(per_key) == cs.PER_KEY_CAP                                   # 25 vm_newer + 1 real needs_decision = 26 -> 20 rows + overflow
+    assert next(r for r in rows if r["id"] == "CFGSYNC-OVERFLOW")["title"].startswith("CONFIG SYNC: 6 further")
+    assert len(rows) == cs.PER_KEY_CAP + 3                                  # NOT 67 + 48 + 26 rows
+    shallow = next(r for r in rows if r["id"] == "CFGSYNC-UNKNOWN-SHALLOW")
+    assert "67 overlay keys" in shallow["title"] and len(shallow["summary"]) <= 1800
+
+
+def test_summary_row_fingerprint_changes_only_when_the_key_set_changes():
+    base = [_item(i, "redundant") for i in range(5)]
+    f1 = cs.build_rows({"items": base}, [])[0]["fingerprint"]
+    assert cs.build_rows({"items": list(reversed(base))}, [])[0]["fingerprint"] == f1
+    assert cs.build_rows({"items": base + [_item(9, "redundant")]}, [])[0]["fingerprint"] != f1
+
+
+def test_unchanged_tick_skips_before_the_audit_runs(world, tmp_path, monkeypatch, capsys):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    out = tmp_path / "out"
+    base = ["--overlay-dir", str(ov), "--repo-dir", str(repo), "--ref", "main", "--out", str(out), "--ledger", str(tmp_path / "n.jsonl"), "--only-if-changed"]
+    assert cs.main(base) == 0
+    monkeypatch.setattr(cs, "audit", lambda *a, **k: (_ for _ in ()).throw(AssertionError("audit must not run on an unchanged tick")))
+    capsys.readouterr()
+    assert cs.main(base) == 0 and "overlay unchanged" in capsys.readouterr().out
+
+
+def test_a_graft_on_a_side_branch_does_not_truncate_main_history(tmp_path):
+    """The VM case: another process's `git fetch --depth 1 origin <side branch>` writes .git/shallow, yet main's history is whole."""
+    import subprocess
+    src = tmp_path / "src"
+    src.mkdir()
+
+    def git(cwd, *a):
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+    git(src, "init", "-q", "-b", "main")
+    git(src, "config", "user.email", "t@t")
+    git(src, "config", "user.name", "t")
+    (src / "config").mkdir()
+    for i in range(3):
+        (src / "config" / "x.yaml").write_text(f"a:\n  mode: m{i}\n")
+        git(src, "add", "-A")
+        git(src, "commit", "-q", "-m", f"c{i}")
+    git(src, "checkout", "-q", "-b", "side")
+    (src / "side.txt").write_text("s")
+    git(src, "add", "-A")
+    git(src, "commit", "-q", "-m", "side tip")
+    git(src, "checkout", "-q", "main")
+    vm = tmp_path / "vm"
+    git(tmp_path, "clone", "-q", "--no-local", "--single-branch", "--branch", "main", f"file://{src}", str(vm))
+    git(vm, "fetch", "-q", "--depth", "1", "origin", "+refs/heads/side:refs/remotes/origin/side")
+    assert git(vm, "rev-parse", "--is-shallow-repository").strip() == "true"          # the old test would have said "shallow"
+    cs._GRAFTS.clear()
+    cs._HIST.clear()
+    assert cs.truncating_grafts(vm, "origin/main") == []
+    rp = cs.repo_provenance({"dotted": "a.mode", "file": "config/x.yaml"}, vm, "origin/main")
+    assert rp["quality"] == "strong" and rp["newest"]["subject"] == "c2"
+    assert cs.repo_provenance({"dotted": "a.absent", "file": "config/x.yaml"}, vm, "origin/main")["quality"] == "none"
+
+
+def test_a_key_not_found_above_a_real_graft_is_unknown_not_absent_but_a_newer_hit_is_trusted(tmp_path):
+    import subprocess
+    src = tmp_path / "src"
+    src.mkdir()
+
+    def git(cwd, *a):
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+    git(src, "init", "-q", "-b", "main")
+    git(src, "config", "user.email", "t@t")
+    git(src, "config", "user.name", "t")
+    (src / "config").mkdir()
+    docs = ["old: 1\n", "old: 1\nmid: 1\n", "old: 1\nmid: 1\nnew: 1\n"]
+    for i, d in enumerate(docs):
+        (src / "config" / "x.yaml").write_text(d)
+        git(src, "add", "-A")
+        git(src, "commit", "-q", "-m", f"c{i}")
+    vm = tmp_path / "vm"
+    git(tmp_path, "clone", "-q", "--no-local", "--depth", "2", f"file://{src}", str(vm))      # graft at c1: c0 is cut off
+    cs._GRAFTS.clear()
+    cs._HIST.clear()
+    assert cs.repo_provenance({"dotted": "new", "file": "config/x.yaml"}, vm, "origin/main")["newest"]["subject"] == "c2"   # above the cut
+    assert cs.repo_provenance({"dotted": "old", "file": "config/x.yaml"}, vm, "origin/main")["quality"] == "unknown_shallow"  # only at the boundary

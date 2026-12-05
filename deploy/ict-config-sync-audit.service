@@ -1,0 +1,40 @@
+# ============================================
+# ICT CONFIG-SYNC AUDIT SYSTEMD SERVICE (CONFIG-SOURCE-OF-TRUTH PR 2)
+# Runs scripts/ops/config_sync_audit.py as the ubuntu user (the overlay files are mode 600).
+# Save to: /etc/systemd/system/ict-config-sync-audit.service
+# ============================================
+#
+# WHAT IT DOES. Diffs the VM config overlay against main per key, decides from RECORDED provenance (the ops change ledger on the VM
+# side, git log on the repo side) which side is newer, and files one idempotent work row per drifted key (CFGSYNC-*) and one per
+# overdue ledger 'pending' entry (CFGLEDGER-*). Operator 2026-12-05 ~14:40Z, verbatim: "go ahead and build the config sync design";
+# the rule (~13:55Z): the most recent recorded, authorised change wins; missing provenance on either side = needs-decision.
+#
+# WHEN. ict-config-sync-audit.timer fires every 10 minutes; --only-if-changed makes a tick with an unchanged overlay a ~0.1 s hash
+# compare, so an overlay edit (every writer: ops exec, set-account-mode, a hand edit) is audited within ~10 minutes of the edit, the
+# post-overlay-apply trigger, and the full audit still runs at least every 24 h (--force-after-h) because main moves too.
+#
+# SAFETY. Read-only toward config: it writes only /home/ubuntu/ict-runtime-config/audit/ (report, overlay_history.jsonl, row
+# state) and work-store rows. A failure is contained per row and logged; the unit never halts anything and exits 0.
+# Gates this adds or changes: none.
+
+[Unit]
+Description=ICT config-sync audit (overlay vs main per key, recorded provenance; rows per drifted key)
+After=network.target ict-web-api.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/ict-trading-bot
+# Tolerate a missing .env on a fresh bootstrap (mirrors ict-work-digest.service); WORK_STORE_TOKEN for the row writes comes from here.
+EnvironmentFile=-/home/ubuntu/ict-trading-bot/.env
+Environment=PYTHONPATH=/home/ubuntu/ict-trading-bot
+Nice=10
+# A hung git lazy-fetch (blob-filtered clone) must not pin the unit: systemd kills it at 300 s and the next 10-minute tick retries.
+TimeoutStartSec=300
+IOSchedulingClass=idle
+ExecStart=/usr/bin/python3 /home/ubuntu/ict-trading-bot/scripts/ops/config_sync_audit.py --out /home/ubuntu/ict-runtime-config/audit --emit-rows --only-if-changed --by config_sync_audit
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
