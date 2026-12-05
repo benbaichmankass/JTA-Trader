@@ -1,0 +1,188 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1032Z-pkg-8faa954a340d4cce",
+ "reviewed_at": "2026-12-05T10:33:33Z",
+ "order_package_id": "pkg-8faa954a340d4cce",
+ "trade_id": 10392,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "manual",
+  "level": null,
+  "l0_snapshot_at": "2026-12-05T10:32:53Z"
+ },
+ "info_cutoff_at": "2026-12-05T10:32:53Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 6,
+  "giveback_r": 0.5439,
+  "open_r": -0.0403,
+  "peak_provenance": "estimated",
+  "peak_r": 0.5036,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.10873393,
+  "tp": 0.13399285714285714
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 3,
+  "giveback_r": 0.5439,
+  "open_r": -0.0403,
+  "peak_r": 0.5036,
+  "r_to_stop": 0.9534,
+  "r_to_target": 1.5906
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "velotrade_1: no filled prop ticket for this package (ticket skipped); venue positions 0 ADAUSDT: nothing compared; 1 account(s) could not be read",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10392 status open; bybit_orders: SL 0.1087 / TP 0.134, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10393 status open; bybit_orders: SL 0.1087 / TP 0.134, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "velotrade_1: no filled prop ticket for this package (ticket skipped); venue positions 0 ADAUSDT: nothing compared",
+    "level_only": false,
+    "verdict": "could_not_look"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 56,
+   "mean_r": -0.2396,
+   "sd_r": 1.0242,
+   "worst_r": -1.1065,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 56,
+   "mean_r": -0.3446,
+   "sd_r": 0.2498,
+   "worst_r": -1.5529,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 56,
+   "mean_r": -0.2651,
+   "sd_r": 0.5282,
+   "worst_r": -1.5529,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 56,
+   "mean_r": -0.1004,
+   "sd_r": 0.0197,
+   "worst_r": -0.1543,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T1032Z-pkg-8faa954a340d4cce.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.1393,
+  "worst_case_delta_r": 0.9522,
+  "basis": "ev_positive",
+  "confidence": "anecdote",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Desk trigger: BTC 3.98-ATR flush (10:25Z) pulled alts down (manager 10:32Z asked for this check). ml_entry ADA long on bybit_2 (real money) plus the bybit_portfolio mirror, SL 0.10873 / TP 0.13399. -0.04R at packet time after a +0.50R peak (6 bars held); ADA about 0.1181 now in the open 10:00Z 1h bar (from 0.1215), so worse than the packet reading. Leg's own Stage-0 held-out table (n=56 comparable longs in pullback state, net of cost): hold -0.240R (worst -1.11) vs close -0.100R (worst -0.15). Close is better by 0.139R on the point estimate but SE 0.138 (~1 SE; confidence anecdote); worst-case gain +0.95R. The priceable tightens are worse than hold. Expected R net of cost favours exiting, the same direction as the BTC close, and correlated alt exposure falls. Caveat: the corpus models arm A, not arm F's structure SL. CLOSE."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: desk atr_burst BTCUSDT DOWN 3.98 ATR bar 10:25Z (DP-20261205T1030Z, manager 10:32Z)",
+  "packet: self-generated from origin/main 10:32Z; health degraded (velotrade_1 venue read unreachable, holds no position)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.1087 / TP 0.134, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "unknown",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 0 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.1087 / TP 0.134, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 3,
+   "field": "mechanics",
+   "reason": "venue_read_unreachable"
+  }
+ ],
+ "packet_sha": "fb12a90b1590fda51c08baeaeccf3792ca6f31a6d4966b7497d1deec6229a6de",
+ "forecast": {
+  "thesis": "Pullback cell prices exiting now above holding.",
+  "direction": "against_trade",
+  "target_px": 0.10873393,
+  "p_target": 0.5,
+  "invalidation_px": 0.13399286,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=56 close -0.1004 vs hold -0.2396"
+  ]
+ }
+}
