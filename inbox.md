@@ -722,3 +722,12 @@ L3 Verify: (a) the script parses (powershell -NoProfile -Command "[ScriptBlock]:
 L4 Revert if L3 fails: restore the .bak file and report.
 Report to session_01AFoLuMTuSVCjrnHMpQDTDi with the diff, the run time it was verified on, and any 'blip_recovered' lines seen so far.
 Next id T107.
+
+## T107 (2026-12-05 10:18Z, Manager Session 2026-12-05a): read-only NT8 connection status now
+Read-only; click nothing; touches no account. Report:
+(1) the current nt8-live-state.txt value and its timestamp;
+(2) every Ensure log line since 09:00Z that mentions signing_in, blip_recovered or a Connections > Live click;
+(3) NinjaTrader log lines since 09:00Z with 'Connection lost' or 'restored', local time converted to UTC;
+(4) whether account 1753042 is visible as connected in Control Center right now.
+Report to session_01AFoLuMTuSVCjrnHMpQDTDi.
+Next id T108.
