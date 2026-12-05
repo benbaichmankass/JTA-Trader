@@ -189,7 +189,12 @@ due:
   # -0.5R to -0.75R inside one bar is reviewed, not held for the next bar.
   # conflicting_exposure (2026-11-11, row CONFLICTING-EXPOSURE-ALERT): a symbol held long AND short across the
   # books is reviewed when it appears, not held for the next bar; it fires once per conflict key.
-  cooldown_exempt: [giveback, mechanics, adverse_r, conflicting_exposure]
+  # LTR-PROFIT-TRIGGER-COOLDOWN (2026-12-05, operator popup ~13:17Z "Exempt profit triggers (Recommended)"): r_milestone,
+  # new_peak and near_target are exempt too. Each is already one-shot per level (the fired set), so a move through
+  # +1R / a +0.5R peak step wakes once and cannot spam. Scheduled reviews (judgement_cadence, daily_floor) no longer
+  # START the cooldown (live_review_due.SCHEDULED_EVENTS); a reactive review (any other trigger, manual) still does.
+  # Evidence: pkg-e2784b ETH short 2026-12-05, +0.5R at the 12:03Z slot review, +1.8R by 13:14Z, zero profit wakes.
+  cooldown_exempt: [giveback, mechanics, adverse_r, conflicting_exposure, r_milestone, new_peak, near_target]
 
 # -- attention watch (LTR-1B-ATTENTION-PROBE, 2026-10-27) ----------------------
 # Read by scripts/ops/attention_watch.py::probe_live_review_due_stale ONLY; the due

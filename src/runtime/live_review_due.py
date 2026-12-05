@@ -89,6 +89,11 @@ CADENCE_EVENT = "mandate_cadence"
 #: so every package of a timeframe falls due in the same slot and rides ONE wake (one book review).
 #: A review of the package made since the slot started (any trigger) already satisfies the slot.
 JUDGEMENT_EVENT = "judgement_cadence"
+#: LTR-PROFIT-TRIGGER-COOLDOWN (operator 2026-12-05 ~13:17Z, popup "Exempt profit triggers (Recommended)"): a SCHEDULED
+#: review (the judgement slot, the daily floor) is the clock, not a reaction to the trade, so it does not start the
+#: per-bar cooldown. pkg-e2784b: the 12:03Z judgement slot put an ETH short in cooldown until 16:00Z while it ran
+#: from +0.5R to +1.8R, and no r_milestone / new_peak wake was ever posted.
+SCHEDULED_EVENTS = (JUDGEMENT_EVENT, "daily_floor")
 _TF_LABEL = {300: "5m", 900: "15m", 1800: "30m", 3600: "1h", 7200: "2h", 14400: "4h", 86400: "1d"}
 
 
@@ -615,7 +620,8 @@ def _review_index(rows: Iterable[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
         pkg = r.get("order_package_id")
         if not pkg:
             continue
-        slot = idx.setdefault(str(pkg), {"fired": set(), "last": None, "peak": None, "mech": None})
+        slot = idx.setdefault(str(pkg), {"fired": set(), "last": None, "peak": None, "mech": None,
+                                         "last_event": None})
         trig = r.get("trigger") or {}
         answered = _mechanics_answer(r)
         if answered is not None:
@@ -626,6 +632,9 @@ def _review_index(rows: Iterable[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
         ts = _parse_ts(r.get("reviewed_at") or trig.get("l0_snapshot_at"))
         if ts and (slot["last"] is None or ts > slot["last"]):
             slot["last"] = ts
+        if ts and str(trig.get("event")) not in SCHEDULED_EVENTS \
+                and (slot["last_event"] is None or ts > slot["last_event"]):
+            slot["last_event"] = ts   # the cooldown keys on this: only a REACTIVE review starts one
         pk = _f((r.get("state") or {}).get("peak_r"))
         if pk is not None and (slot["peak"] is None or pk > slot["peak"]):
             slot["peak"] = pk
@@ -1316,7 +1325,8 @@ def compute_due(rows: List[Dict[str, Any]], reviews: List[Dict[str, Any]],
         pkg = str(row.get("order_package_id"))
         prior = idx.get(pkg, {"fired": set(), "last": None, "peak": None, "mech": None})
         tf = timeframe_seconds(row.get("strategy"), default_tf)
-        in_cooldown = prior["last"] is not None and prior["last"] >= bar_start(now, tf)
+        last_ev = prior.get("last_event")
+        in_cooldown = last_ev is not None and last_ev >= bar_start(now, tf)
         events = []
         mk, cnl = market_events(row, (market or {}).get(pkg), cfg, now, tf)
         venue_sig: List[float] = []

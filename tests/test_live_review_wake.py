@@ -48,9 +48,15 @@ def test_dedupe_and_cooldown_round_trip_through_the_marker():
     assert posted[0]["entries"][0]["event"] == "r_milestone"
     assert lrw.plan(due(pkg()), posted, CFG, NOW)["kind"] == "quiet"            # same level: deduped
     nxt = due(pkg(events=(("r_milestone", 2),)))
-    assert lrw.plan(nxt, posted, CFG, NOW)["kind"] == "quiet"                   # new level, in cooldown
+    # LTR-PROFIT-TRIGGER-COOLDOWN (operator 2026-12-05): r_milestone is cooldown-exempt, a NEW level wakes at once
+    assert lrw.plan(nxt, posted, CFG, NOW)["kind"] == "wake"
+    # a NON-exempt event keeps the poster's per-(package, event) cooldown: a second swing level inside it is quiet
+    s1 = due(pkg(events=(("swing", "s1"),)))
+    sposted = posted_from(lrw.plan(s1, [], CFG, NOW), NOW - timedelta(minutes=10))
+    nxt = due(pkg(events=(("swing", "s2"),)))
+    assert lrw.plan(nxt, sposted, CFG, NOW)["kind"] == "quiet"                  # new level, in cooldown
     later = NOW + timedelta(minutes=lrw.COOLDOWN_MIN)
-    assert lrw.plan(nxt, posted, CFG, later)["kind"] == "wake"                  # cooldown over
+    assert lrw.plan(nxt, sposted, CFG, later)["kind"] == "wake"                 # cooldown over
     gb = due(pkg(events=(("giveback", 1.5),)))
     gposted = posted_from(lrw.plan(gb, [], CFG, NOW), NOW - timedelta(minutes=5))
     assert lrw.plan(due(pkg(events=(("giveback", 2.0),))), gposted, CFG, NOW)["kind"] == "wake"  # exempt

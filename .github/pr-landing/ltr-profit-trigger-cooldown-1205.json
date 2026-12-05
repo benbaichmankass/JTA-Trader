@@ -1,0 +1,6 @@
+{
+  "tier": 3,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "why": "src/runtime/live_review_due.py + config/live_trade_review.yaml: LTR-PROFIT-TRIGGER-COOLDOWN. A scheduled review (judgement_cadence, daily_floor) no longer starts the per-bar cooldown (new last_event in _review_index; compute_due keys in_cooldown on it), and r_milestone / new_peak / near_target join cooldown_exempt (each stays one-shot per level via the fired set). Evidence: pkg-e2784b ETH short 2026-12-05, the 12:03Z judgement slot put it in cooldown to 16:00Z while it ran +0.5R -> +1.8R with no profit wake. Operator popup ~13:17Z, verbatim: 'Exempt profit triggers (Recommended)'."
+}
