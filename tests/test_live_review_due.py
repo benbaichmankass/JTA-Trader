@@ -70,12 +70,44 @@ def test_r_milestone_fires_once_per_level():
     assert res["due"][0]["events"][0]["level"] == 3.0
 
 
-def test_cooldown_one_review_per_closed_bar_but_giveback_exempt():
+def test_cooldown_one_review_per_closed_bar_but_exempt_events_fire():
     bar = lrd.bar_start(NOW, 7200)
-    just = review(at=bar + timedelta(minutes=1), event="daily_floor", level="d", peak=2.0)
+    # a REACTIVE review (any trigger but a scheduled slot) at bar open starts the cooldown
+    just = review(at=bar + timedelta(minutes=1), event="swing", level="s", peak=2.0)
     r = row(open_r=1.4, peak_r=2.6, giveback_r=1.2)  # new_peak + giveback + milestone
     res = lrd.compute_due([r], [just], CFG, NOW)
-    assert events(res) == [["giveback"]]
+    # LTR-PROFIT-TRIGGER-COOLDOWN: the profit triggers are exempt now, each still deduped per level
+    assert sorted(events(res)[0]) == ["giveback", "new_peak", "r_milestone"]
+    # the reactive review is what starts the cooldown; a scheduled one does not
+    idx = lrd._review_index([just, review(at=bar + timedelta(minutes=2), event="judgement_cadence", level="x", peak=2.0)])
+    pkg = just["order_package_id"]
+    assert idx[pkg]["last_event"] == lrd._parse_ts(just["reviewed_at"])
+    assert idx[pkg]["last"] > idx[pkg]["last_event"]
+    only_sched = lrd._review_index([review(at=bar + timedelta(minutes=2), event="daily_floor", level="x", peak=2.0)])
+    assert only_sched[pkg]["last_event"] is None
+
+
+def test_a_scheduled_review_at_bar_open_does_not_start_the_cooldown():
+    """pkg-e2784b 2026-12-05: the 12:03Z judgement slot review must not suppress r_milestone / new_peak."""
+    bar = lrd.bar_start(NOW, 7200)
+    for ev in ("judgement_cadence", "daily_floor"):
+        slot = review(at=bar + timedelta(minutes=3), event=ev, level="slot", peak=0.7)
+        r = row(open_r=1.8, peak_r=1.8, giveback_r=0.0)
+        res = lrd.compute_due([r], [slot], CFG, NOW)
+        assert sorted(events(res)[0]) == ["new_peak", "r_milestone"], ev
+
+
+def test_each_profit_level_still_fires_once():
+    bar = lrd.bar_start(NOW, 7200)
+    slot = review(at=bar + timedelta(minutes=3), event="judgement_cadence", level="slot", peak=0.7)
+    r = row(open_r=1.8, peak_r=1.8, giveback_r=0.0)
+    first = lrd.compute_due([r], [slot], CFG, NOW)
+    assert "r_milestone" in events(first)[0]
+    answered = review(at=NOW - timedelta(minutes=2), event="r_milestone", level=1, peak=1.8)
+    again = lrd.compute_due([r], [slot, answered], CFG, NOW)
+    assert again["due_count"] == 0   # level 1 answered, the peak is not 0.5R past the last reviewed one
+    higher = lrd.compute_due([row(open_r=2.1, peak_r=2.1, giveback_r=0.0)], [slot, answered], CFG, NOW)
+    assert [e["level"] for e in higher["due"][0]["events"] if e["event"] == "r_milestone"] == [2.0]
 
 
 def test_new_peak_needs_a_baseline_and_a_step():
