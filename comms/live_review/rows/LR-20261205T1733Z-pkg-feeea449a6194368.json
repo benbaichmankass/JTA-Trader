@@ -1,0 +1,229 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1733Z-pkg-feeea449a6194368",
+ "reviewed_at": "2026-12-05T17:34:32Z",
+ "order_package_id": "pkg-feeea449a6194368",
+ "trade_id": 10455,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "manual",
+  "level": null,
+  "l0_snapshot_at": "2026-12-05T17:33:05Z"
+ },
+ "info_cutoff_at": "2026-12-05T17:33:05Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 1,
+  "giveback_r": null,
+  "open_r": 0.7934,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 51.37303571,
+  "tp": 58.893571428571434
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.7934,
+  "peak_r": null,
+  "r_to_stop": 1.6594,
+  "r_to_target": 0.7466
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 51.37303571 / tp 58.893571428571434 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10455 status open; bybit_orders: SL 51.37 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10456 status open; bybit_orders: SL 51.37 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-f27845e24b7b status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 151,
+   "mean_r": 1.0692,
+   "sd_r": 0.8451,
+   "worst_r": -1.1065,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 151,
+   "mean_r": 0.8101,
+   "sd_r": 0.5686,
+   "worst_r": 0.0801,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 151,
+   "mean_r": 0.8435,
+   "sd_r": 0.688,
+   "worst_r": -0.0676,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 151,
+   "mean_r": 0.939,
+   "sd_r": 0.7254,
+   "worst_r": -0.3176,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 151,
+   "mean_r": 0.974,
+   "sd_r": 0.8126,
+   "worst_r": -0.1566,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 151,
+   "mean_r": 0.8406,
+   "sd_r": 0.6833,
+   "worst_r": 0.0801,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 151,
+   "mean_r": 0.7294,
+   "sd_r": 0.0248,
+   "worst_r": 0.6376,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 151,
+   "mean_r": 0.9571,
+   "sd_r": 0.5652,
+   "worst_r": -0.5137,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 151,
+   "mean_r": 0.8993,
+   "sd_r": 0.4211,
+   "worst_r": -0.2084,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T1733Z-pkg-feeea449a6194368.json",
+ "recommendation": {
+  "action": "tighten_sl",
+  "level": 54.08,
+  "level_atr": null,
+  "ev_delta_r": -0.0952,
+  "worst_case_delta_r": 0.6781,
+  "basis": "preference_within_bound",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.7,
+  "reason": "Operator ask ~17:30Z (via manager 12-05b): 'take another look at the prop trades ... still trying to build a buffer ... slightly more conservative, trying to make some of that R'. ml_entry SOL LONG on velotrade_1 (6.2 @ 53.986) plus bybit_2 (54.08) and bybit_portfolio; SL 51.373 / TP 58.894; +0.79R at peak. Table (n=151 longs at peak, net): HOLD +1.069R is best. Breakeven costs 0.095R (SE 0.042), partial 33% 0.112R, fixed +0.4R 0.229R, close 0.340R. Breakeven is the cheapest protection and removes velotrade's ~$16.2 loss at stop. TIGHTEN SL to 54.08 (bybit_2 entry; at or above every account's fill). It applies package-wide, so real money gets breakeven too, at 0.095R, inside the bound and consistent with the bank-R preference."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": true,
+  "tighten_r": 0.0952
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": true,
+  "would_apply": true,
+  "tighten_r": 0.0952
+ },
+ "context_flags": [
+  "trigger: OPERATOR-REQUESTED prop buffer pass ~17:30Z (manager 12-05b 17:31Z); MD-TRADE-DESK + MD-LTR-PROP-AUTO",
+  "velotrade_1 17:31Z: balance 4694.58, equity 4745.37, floor 4650; all-stops loss ~$29.5 before -> ~$0 after"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 51.37 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "would_apply",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 51.37 / TP 58.89, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "b096001ee9b0d800406fbbf024144082be91326fbdee364f2ca80f848de721cd",
+ "forecast": {
+  "thesis": "The SOL rebound long continues; a stop at entry banks the buffer.",
+  "direction": "with_trade",
+  "target_px": 58.893571428571434,
+  "p_target": 0.4,
+  "invalidation_px": 54.08,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=151 peak: hold best; r:0 cost 0.0952"
+  ]
+ }
+}

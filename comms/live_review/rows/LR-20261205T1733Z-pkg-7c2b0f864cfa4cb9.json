@@ -1,0 +1,199 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1733Z-pkg-7c2b0f864cfa4cb9",
+ "reviewed_at": "2026-12-05T17:34:32Z",
+ "order_package_id": "pkg-7c2b0f864cfa4cb9",
+ "trade_id": 10461,
+ "leg": "ml_entry",
+ "accounts": [
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "manual",
+  "level": null,
+  "l0_snapshot_at": "2026-12-05T17:33:50Z"
+ },
+ "info_cutoff_at": "2026-12-05T17:33:50Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 0,
+  "giveback_r": 0.0,
+  "open_r": 0.866,
+  "peak_provenance": "estimated",
+  "peak_r": 0.866,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.6686857142857143,
+  "tp": 0.7712214285714285
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": 0.0,
+  "open_r": 0.866,
+  "peak_r": 0.866,
+  "r_to_stop": 1.866,
+  "r_to_target": 0.634
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "order_packages status=emitted close_reason=prop_ticket_emitted; package sl 0.6686857142857143 / tp 0.7712214285714285 agree with every readable account",
+  "per_account": {
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: no mismatch found; basis: prop ticket prop-manual-2b1fc0f7178e status filled; apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 146,
+   "mean_r": 1.1132,
+   "sd_r": 0.8144,
+   "worst_r": -1.1065,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 146,
+   "mean_r": 0.8703,
+   "sd_r": 0.5816,
+   "worst_r": 0.0801,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 146,
+   "mean_r": 0.9028,
+   "sd_r": 0.6709,
+   "worst_r": -0.0178,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 146,
+   "mean_r": 0.9784,
+   "sd_r": 0.7084,
+   "worst_r": -0.2146,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 146,
+   "mean_r": 1.0264,
+   "sd_r": 0.7944,
+   "worst_r": -0.1566,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 146,
+   "mean_r": 0.9057,
+   "sd_r": 0.6718,
+   "worst_r": 0.0801,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 146,
+   "mean_r": 0.801,
+   "sd_r": 0.0253,
+   "worst_r": 0.7102,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 146,
+   "mean_r": 1.0102,
+   "sd_r": 0.5449,
+   "worst_r": -0.4898,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 146,
+   "mean_r": 0.9571,
+   "sd_r": 0.4061,
+   "worst_r": -0.1721,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T1733Z-pkg-7c2b0f864cfa4cb9.json",
+ "recommendation": {
+  "action": "tighten_sl",
+  "level": 0.7096,
+  "level_atr": null,
+  "ev_delta_r": -0.0868,
+  "worst_case_delta_r": 0.6,
+  "basis": "preference_within_bound",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.7,
+  "reason": "Operator ask ~17:30Z (via manager 12-05b): 'take another look at the prop trades ... still trying to build a buffer ... slightly more conservative, trying to make some of that R'. ml_entry XRP LONG held only on velotrade_1 (20 @ 0.70953; the bybit legs were rejected); SL 0.66869 / TP 0.77122; +0.87R at peak. Table (n=146 longs at peak, net): HOLD +1.113R is best. Breakeven costs 0.087R (SE 0.040), partial 33% 0.103R, fixed +0.43R 0.208R, close 0.312R. TIGHTEN SL to 0.7096 (entry) to remove its ~$0.8 loss at stop; prop leg only."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": true,
+  "tighten_r": 0.0868
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": true,
+  "would_apply": true,
+  "tighten_r": 0.0868
+ },
+ "context_flags": [
+  "trigger: OPERATOR-REQUESTED prop buffer pass ~17:30Z (manager 12-05b 17:31Z); MD-TRADE-DESK + MD-LTR-PROP-AUTO",
+  "velotrade_1 17:31Z: balance 4694.58, equity 4745.37, floor 4650; all-stops loss ~$29.5 before -> ~$0 after"
+ ],
+ "account_reads": [
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "would_apply",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "e262ad1d6414a7ac0e7a056c37ccad08f7357712974ac2c442a732fbf56a2669",
+ "forecast": {
+  "thesis": "The XRP rebound long continues; a stop at entry banks the buffer.",
+  "direction": "with_trade",
+  "target_px": 0.7712214285714285,
+  "p_target": 0.4,
+  "invalidation_px": 0.7096,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=146 peak: hold best; r:0 cost 0.0868"
+  ]
+ }
+}
