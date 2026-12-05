@@ -14,15 +14,18 @@ def test_breakout_1_carries_no_legs_and_is_not_live():
     assert acct.get("mode") == "dry_run"
 
 
-def test_breakout_2_is_untouched_by_the_retirement():
-    assert load_accounts_dict()["breakout_2"].get("mode") == "live"
+def test_breakout_2_is_dry_run_per_the_2026_12_05_operator_decision():
+    # Was `== "live"` ("untouched by breakout_1's retirement"). Operator 2026-12-05 ~08:45Z, verbatim: "Yes, breakout 2 is not
+    # relevant right now. We shouldn't be trading there." (BREAKOUT2-BREACH-CONFIRM): the repo now agrees with the VM, dry_run.
+    assert load_accounts_dict()["breakout_2"].get("mode") == "dry_run"
 
 
 def test_breakout_1_is_flagged_retired_and_hidden_from_hourly_snapshot(monkeypatch):
     """One declarative switch: `retired: true` -> operator surfaces skip the account."""
     from src.prop.prop_identity import is_retired_account
     assert is_retired_account(load_accounts_dict()["breakout_1"])
-    assert not is_retired_account(load_accounts_dict()["breakout_2"])
+    # breakout_2 is retired too since 2026-12-05 (same operator decision): its prop_idle_/phone_ probes must not page.
+    assert is_retired_account(load_accounts_dict()["breakout_2"])
     assert not is_retired_account({"retired": "true"}), "fail-open: only a real bool retires"
 
     import src.runtime.hourly_report as hr
