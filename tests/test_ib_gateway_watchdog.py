@@ -13,6 +13,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import socket
+import struct
+import threading
 from pathlib import Path
 
 import pytest
@@ -105,6 +108,8 @@ def lp():
     )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    # Never touch a real socket from the log-detector tests.
+    mod.hist_probe = lambda *a, **k: ("no_verdict", "stubbed in tests")
     return mod
 
 
@@ -149,6 +154,141 @@ def test_local_probe_no_docker_is_inconclusive(lp):
     # No docker → empty results → classify_probe maps to NON-actionable.
     lp._docker = _fake_docker(ver_rc=1)
     assert lp.diagnose()["results"] == []
+
+
+# --------------------------------------------------------------------------
+# hist_probe: stdlib IB wire protocol against an in-process fake gateway
+# --------------------------------------------------------------------------
+
+
+def _fake_gateway(mode):
+    """Serve ONE client on an ephemeral port; return (port, thread).
+
+    mode: ``ok`` | ``error`` | ``silent`` (clock answers, history never does) |
+    ``mute`` (nothing after the TCP accept) -- the shapes the probe must tell apart.
+    """
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+
+    def frame(fields):
+        body = b"".join(f.encode() + b"\0" for f in fields)
+        return struct.pack(">I", len(body)) + body
+
+    def read(conn):
+        head = conn.recv(4)
+        if len(head) < 4:
+            return None
+        n = struct.unpack(">I", head)[0]
+        data = b""
+        while len(data) < n:
+            c = conn.recv(n - len(data))
+            if not c:
+                return None
+            data += c
+        return data.decode().split("\0")[:-1]
+
+    def run():
+        conn, _ = srv.accept()
+        conn.settimeout(5)
+        try:
+            if mode == "mute":
+                conn.recv(64)
+                import time as _t
+                _t.sleep(2)
+                return
+            assert conn.recv(4) == b"API\0"
+            n = struct.unpack(">I", conn.recv(4))[0]
+            conn.recv(n)
+            conn.sendall(frame(["176", "20261204 00:00:00 UTC"]))
+            while True:
+                msg = read(conn)
+                if msg is None:
+                    return
+                if msg[0] == "49":
+                    conn.sendall(frame(["49", "1", "1764806400"]))
+                elif msg[0] == "20":
+                    if mode == "ok":
+                        conn.sendall(frame(["108", "9101", "s", "e"]))
+                    elif mode == "error":
+                        conn.sendall(frame(["4", "2", "9101", "162", "no permissions"]))
+                    return
+        except (OSError, AssertionError):
+            return
+        finally:
+            conn.close()
+            srv.close()
+
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    return srv.getsockname()[1], t
+
+
+@pytest.mark.parametrize("mode,state", [
+    ("ok", "ok"), ("error", "answered_error"), ("silent", "silent"),
+    ("mute", "no_verdict"),
+])
+def test_hist_probe_tells_the_shapes_apart(lp, mode, state):
+    import importlib
+    real = importlib.util.spec_from_file_location(
+        "lp_real",
+        Path(__file__).resolve().parents[1] / "scripts" / "ops" / "ib_gateway_local_probe.py")
+    m = importlib.util.module_from_spec(real)
+    real.loader.exec_module(m)
+    m.HIST_CONNECT_TIMEOUT_S = 1.0
+    m.HIST_CLOCK_TIMEOUT_S = 1.0
+    port, t = _fake_gateway(mode)
+    got, detail = m.hist_probe(port=port, hist_timeout_s=1.0)
+    assert got == state, detail
+    t.join(timeout=5)
+
+
+def test_hist_probe_connection_refused_is_no_verdict(lp):
+    import importlib
+    real = importlib.util.spec_from_file_location(
+        "lp_real2",
+        Path(__file__).resolve().parents[1] / "scripts" / "ops" / "ib_gateway_local_probe.py")
+    m = importlib.util.module_from_spec(real)
+    real.loader.exec_module(m)
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    assert m.hist_probe(port=port, hist_timeout_s=0.5)[0] == "no_verdict"
+
+
+def test_local_probe_silent_history_is_wedged_only_once_the_encoding_is_proven(lp, tmp_path):
+    lp._proven_path = lambda: tmp_path / "proven.json"
+    lp._docker = _fake_docker(logs="normal line")
+    lp.hist_probe = lambda *a, **k: ("silent", "no reply in 25s")
+    # Never proven on this host: silence is NOT a wedge (could be a bad request).
+    snap = lp.diagnose()["results"][0]
+    assert snap["net_liquidation"] == 1 and "hist=unproven" in snap["note"]
+    # A success latches the proof ...
+    lp.hist_probe = lambda *a, **k: ("ok", "historical reply msg 108")
+    assert lp.diagnose()["results"][0]["net_liquidation"] == 1
+    assert (tmp_path / "proven.json").exists()
+    # ... and from then on silence reads as the wedge.
+    lp.hist_probe = lambda *a, **k: ("silent", "no reply in 25s")
+    snap = lp.diagnose()["results"][0]
+    assert snap["connected"] is True and snap["net_liquidation"] is None
+    assert "historical-data wedge" in snap["error"]
+
+
+def test_local_probe_error_reply_and_no_verdict_never_latch_or_wedge(lp, tmp_path):
+    lp._proven_path = lambda: tmp_path / "proven.json"
+    lp._docker = _fake_docker(logs="normal line")
+    for st in ("answered_error", "no_verdict"):
+        lp.hist_probe = lambda *a, st=st, **k: (st, "x")
+        assert lp.diagnose()["results"][0]["net_liquidation"] == 1
+    assert not (tmp_path / "proven.json").exists()
+
+
+def test_local_probe_recent_login_skips_the_history_probe(lp):
+    lp._docker = _fake_docker(logs="IBC: Login has completed")
+    lp.hist_probe = lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not run"))
+    assert lp.diagnose()["results"][0]["net_liquidation"] == 1
+
 
 
 # --------------------------------------------------------------------------
