@@ -44,7 +44,7 @@ REPO = Path(__file__).resolve().parents[2]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
-from src.config import config_overlay as co
+from src.config import config_overlay as co  # noqa: E402
 
 DEFAULT_OVERLAY_DIR = Path("/home/ubuntu/ict-runtime-config/overlay")
 DEFAULT_REPO_DIR = Path("/home/ubuntu/ict-trading-bot")
@@ -133,7 +133,9 @@ def vm_provenance(item: dict[str, Any], ledger: Iterable[dict[str, Any]]) -> dic
         rec = {"job_id": e.get("job_id"), "ts": e.get("ts"), "authority": e.get("authority"), "reason": e.get("reason"),
                "before": e.get("before"), "after": e.get("after"), "summary": str(e.get("summary") or "")[:200]}
         (strong if dotted and dotted in text else weak).append(rec)
-    key = lambda r: _ts(r.get("ts")) or 0.0
+    def key(r: dict[str, Any]) -> float:
+        return _ts(r.get("ts")) or 0.0
+
     strong.sort(key=key, reverse=True)
     weak.sort(key=key, reverse=True)
     if strong:
