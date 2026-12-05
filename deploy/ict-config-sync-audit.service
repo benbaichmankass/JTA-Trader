@@ -29,6 +29,8 @@ WorkingDirectory=/home/ubuntu/ict-trading-bot
 EnvironmentFile=-/home/ubuntu/ict-trading-bot/.env
 Environment=PYTHONPATH=/home/ubuntu/ict-trading-bot
 Nice=10
+# A hung git lazy-fetch (blob-filtered clone) must not pin the unit: systemd kills it at 300 s and the next 10-minute tick retries.
+TimeoutStartSec=300
 IOSchedulingClass=idle
 ExecStart=/usr/bin/python3 /home/ubuntu/ict-trading-bot/scripts/ops/config_sync_audit.py --out /home/ubuntu/ict-runtime-config/audit --emit-rows --only-if-changed --by config_sync_audit
 StandardOutput=journal
