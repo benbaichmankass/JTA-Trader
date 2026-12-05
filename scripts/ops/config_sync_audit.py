@@ -433,23 +433,72 @@ def emit_rows(rows: list[dict[str, Any]], state_path: Path, by: str, dry_run: bo
     return done
 
 
+PER_KEY_CAP = 20      # per-key rows (vm_newer / repo_newer / real needs_decision); the rest go in ONE overflow row
+LEDGER_CAP = 10       # per-entry CFGLEDGER rows; the rest go in the same overflow row
+
+
+def _summary_row(rid: str, title: str, lines: list[str], head: str) -> dict[str, Any]:
+    body, n = head, 0
+    for ln in lines:
+        if len(body) + len(ln) + 3 > 1700:
+            break
+        body += "\n- " + ln
+        n += 1
+    if n < len(lines):
+        body += f"\n... +{len(lines) - n} more (full list: config_sync_audit.json on the VM)"
+    return {"id": rid, "title": title[:200], "summary": body[:1800], "verdict": "summary",
+            "fingerprint": hashlib.sha1("\n".join(sorted(lines)).encode()).hexdigest()[:12]}
+
+
 def build_rows(report: dict[str, Any], ledger: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    rows = []
+    """Per-key rows only where a decision is real, capped; the bulk classes become ONE summary row each (operator/manager 2026-12-05: no row spam):
+    needs_decision whose repo side is ``unknown_shallow`` -> CFGSYNC-UNKNOWN-SHALLOW; redundant (overlay == main) -> CFGSYNC-REDUNDANT-CLEANUP;
+    per-key rows beyond PER_KEY_CAP and ledger rows beyond LEDGER_CAP -> CFGSYNC-OVERFLOW."""
+    rows: list[dict[str, Any]] = []
+    shallow: list[str] = []
+    redundant: list[str] = []
+    real: list[dict[str, Any]] = []
     for it in report["items"]:
-        if it["verdict"] in ("repo_newer", "vm_newer", "needs_decision"):
-            r = row_for(it)
-            r["fingerprint"] = fingerprint(it)
-            rows.append(r)
+        tag = f"{it['file']} {it['key']}"
+        if it["verdict"] == "redundant":
+            redundant.append(tag)
+        elif it["verdict"] == "needs_decision" and (it.get("repo") or {}).get("quality") == "unknown_shallow":
+            shallow.append(f"{tag} (overlay={json.dumps(it['overlay_value'], default=str)[:60]} | main={json.dumps(it['main_value'], default=str)[:60]})")
+        elif it["verdict"] in ("repo_newer", "vm_newer", "needs_decision"):
+            real.append(it)
+    overflow: list[str] = []
+    for it in real:
+        if len([r for r in rows if r["verdict"] != "summary"]) >= PER_KEY_CAP:
+            overflow.append(f"{it['verdict']}: {it['file']} {it['key']} -- {it['why'][:120]}")
+            continue
+        r = row_for(it)
+        r["fingerprint"] = fingerprint(it)
+        rows.append(r)
     covered = {(it["vm"].get("newest") or {}).get("job_id") for it in report["items"]}
+    n_led = 0
     for e in overdue_pending(ledger):
         if e.get("job_id") in covered:
             continue
+        if n_led >= LEDGER_CAP:
+            overflow.append(f"ledger {e.get('job_id')} at {e.get('ts')}: {str(e.get('summary'))[:120]}")
+            continue
+        n_led += 1
         rid = row_id("CFGLEDGER", str(e.get("job_id")))
         summ = (f"ledger change {e.get('job_id')} at {e.get('ts')} is durable_in_repo=pending >24 h: {str(e.get('summary'))[:300]} | touched: "
                 f"{json.dumps(e.get('touched'), default=str)[:300]} | authority: {json.dumps(e.get('authority'), default=str)[:200]}. "
                 "Decide: back-port to the repo (PR, landing hold), or ledger-fold it as not_needed with a reason.")
         rows.append({"id": rid, "title": f"LEDGER FOLD DUE: {str(e.get('summary'))[:90]}", "summary": summ[:1800], "verdict": "ledger_pending",
                      "fingerprint": hashlib.sha1(summ.encode()).hexdigest()[:12]})
+    if shallow:
+        rows.append(_summary_row("CFGSYNC-UNKNOWN-SHALLOW", f"CONFIG SYNC: {len(shallow)} overlay keys differ from main, repo-side provenance UNKNOWN (shallow checkout)", shallow,
+                                 "These overlay keys differ from main, but the VM checkout is shallow so the repo history is truncated: not 'no commit changed it', unknown. "
+                                 "Fix the cause (git fetch --unshallow on the VM, Tier 2); the next audit re-judges every key. Not one row per key."))
+    if redundant:
+        rows.append(_summary_row("CFGSYNC-REDUNDANT-CLEANUP", f"CONFIG SYNC: {len(redundant)} overlay keys equal main's value and can be removed from the overlay", redundant,
+                                 "Overlay value == main value for these keys (config_overlay lists them as removable). One cleanup, not one row per key."))
+    if overflow:
+        rows.append(_summary_row("CFGSYNC-OVERFLOW", f"CONFIG SYNC: {len(overflow)} further items beyond the per-row caps", overflow,
+                                 f"Per-key rows are capped at {PER_KEY_CAP} and ledger rows at {LEDGER_CAP} per run; the rest are listed here."))
     return rows
 
 
@@ -493,8 +542,6 @@ def main(argv: list[str] | None = None) -> int:
             ledger_path = None
     ledger = load_ledger(ledger_path)
     _log(f"ledger: {len(ledger)} entries")
-    report = audit(a.overlay_dir, a.repo_dir, ledger, a.ref)
-    report["ledger"] = {"path": str(ledger_path) if ledger_path else None, "entries": len(ledger), "read_state": "read" if ledger else "empty_or_absent"}
     a.out.mkdir(parents=True, exist_ok=True)
     hist = a.out / "overlay_history.jsonl"
     prev = None
@@ -507,6 +554,8 @@ def main(argv: list[str] | None = None) -> int:
         _tick(a.out, "skipped_unchanged", {"last_audit": prev.get("ts")})
         print(json.dumps({"skipped": "overlay unchanged since the last audit", "last_audit": prev.get("ts")}))
         return 0
+    report = audit(a.overlay_dir, a.repo_dir, ledger, a.ref)
+    report["ledger"] = {"path": str(ledger_path) if ledger_path else None, "entries": len(ledger), "read_state": "read" if ledger else "empty_or_absent"}
     report["unlogged_writers"] = unlogged_writers(prev, cur, ledger)
     with hist.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(cur) + "\n")

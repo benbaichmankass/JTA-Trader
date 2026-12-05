@@ -102,13 +102,14 @@ def test_a_key_only_in_the_overlay_with_a_recorded_change_is_vm_newer(world):
     assert it["kind"] == "new_key" and it["verdict"] == "vm_newer"
 
 
-def test_an_overlay_value_equal_to_main_is_redundant_and_gets_no_row(world):
+def test_an_overlay_value_equal_to_main_is_redundant_and_gets_one_cleanup_row_not_one_per_key(world):
     _repo, ov = world
     _overlay(ov, {"accounts": {"a": {"mode": "dry_run"}}})
     rep = _run(world, [])
     it = _one(rep, "/accounts/a/mode")
     assert it["verdict"] == "redundant" and rep["counts"]["redundant"] == 1
-    assert cs.build_rows(rep, []) == []
+    rows = cs.build_rows(rep, [])
+    assert [r["id"] for r in rows] == ["CFGSYNC-REDUNDANT-CLEANUP"] and "accounts/a/mode" in rows[0]["summary"]
 
 
 def test_main_holding_a_different_value_with_no_commit_on_the_key_is_needs_decision(world):
@@ -270,3 +271,40 @@ def test_phase_progress_goes_to_stderr(world, capsys):
     cs.audit(ov, repo, [], ref="main")
     err = capsys.readouterr().err
     assert "drift_items" in err and "verdicts done" in err
+
+
+def _item(i, verdict="vm_newer", repo_q="strong"):
+    return {"file": "config/x.yaml", "key": f"/k{i}", "dotted": f"k{i}", "kind": "override", "overlay_value": i, "main_value": 0, "verdict": verdict,
+            "why": "w", "vm": {"quality": "strong", "newest": {"job_id": f"J{i}"}}, "repo": {"quality": repo_q, "newest": None}}
+
+
+def test_bulk_classes_become_one_summary_row_each_and_per_key_rows_are_capped():
+    items = ([_item(i, "needs_decision", "unknown_shallow") for i in range(67)] + [_item(100 + i, "redundant") for i in range(48)]
+             + [_item(200 + i) for i in range(25)] + [_item(300, "needs_decision", "none")])
+    rows = cs.build_rows({"items": items}, [])
+    ids = [r["id"] for r in rows]
+    assert "CFGSYNC-UNKNOWN-SHALLOW" in ids and "CFGSYNC-REDUNDANT-CLEANUP" in ids and "CFGSYNC-OVERFLOW" in ids
+    per_key = [r for r in rows if r["id"].startswith("CFGSYNC-") and r["verdict"] != "summary"]
+    assert len(per_key) == cs.PER_KEY_CAP                                   # 25 vm_newer + 1 real needs_decision = 26 -> 20 rows + overflow
+    assert next(r for r in rows if r["id"] == "CFGSYNC-OVERFLOW")["title"].startswith("CONFIG SYNC: 6 further")
+    assert len(rows) == cs.PER_KEY_CAP + 3                                  # NOT 67 + 48 + 26 rows
+    shallow = next(r for r in rows if r["id"] == "CFGSYNC-UNKNOWN-SHALLOW")
+    assert "67 overlay keys" in shallow["title"] and len(shallow["summary"]) <= 1800
+
+
+def test_summary_row_fingerprint_changes_only_when_the_key_set_changes():
+    base = [_item(i, "redundant") for i in range(5)]
+    f1 = cs.build_rows({"items": base}, [])[0]["fingerprint"]
+    assert cs.build_rows({"items": list(reversed(base))}, [])[0]["fingerprint"] == f1
+    assert cs.build_rows({"items": base + [_item(9, "redundant")]}, [])[0]["fingerprint"] != f1
+
+
+def test_unchanged_tick_skips_before_the_audit_runs(world, tmp_path, monkeypatch, capsys):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    out = tmp_path / "out"
+    base = ["--overlay-dir", str(ov), "--repo-dir", str(repo), "--ref", "main", "--out", str(out), "--ledger", str(tmp_path / "n.jsonl"), "--only-if-changed"]
+    assert cs.main(base) == 0
+    monkeypatch.setattr(cs, "audit", lambda *a, **k: (_ for _ in ()).throw(AssertionError("audit must not run on an unchanged tick")))
+    capsys.readouterr()
+    assert cs.main(base) == 0 and "overlay unchanged" in capsys.readouterr().out
