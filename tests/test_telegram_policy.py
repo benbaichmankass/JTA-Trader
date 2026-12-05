@@ -683,3 +683,49 @@ def test_first_seen_is_per_trade_id_and_resets_when_the_condition_clears(tmp_pat
     # a genuinely persisting failure (re-fired hourly) still escalates once
     routes = [_route(t(777), now=i * 3600.0, d=tmp_path / "p") for i in range(0, 4)]
     assert routes.count(tp.PAPER_ALERT_ESCALATE) == 1 and routes[0] == tp.PAPER_ALERT_MANAGER
+
+
+# ── TELEGRAM-DUP-CLOSED (operator 2026-12-05 ~13:00Z): one event, one channel ──────────────────────────────
+
+_RECON = ("🎯 Stop-loss exit detected by reconciler\nAccount: bybit_2\nSymbol: BTCUSDT | Side: long\n"
+          "DB trade id: 10432\nPackage: pkg-916a0b1c2d3e4f50\nReason: reconciler\nClassification: sl")
+
+
+def test_a_reconciler_sl_exit_is_ledger_only_when_its_trade_closed_ping_was_sent(tmp_path, monkeypatch, pairs):
+    monkeypatch.setenv("TELEGRAM_POLICY_CLAIMS_DIR", str(tmp_path))
+    # nothing announced this close yet: the reconciler message is the only one, it pages
+    assert _lo("orphan_reconciliation", _RECON) is None
+    # the trades channel SENT the close ping for this package (claims pkg|<id>|close)
+    assert tp.claim("pkg|pkg-916a0b1c2d3e4f50|close")
+    assert _lo("orphan_reconciliation", _RECON) == "ledger_only:reconciler_exit_covered_by_trade_closed"
+    assert _lo("orphan_reconciliation", _RECON.replace("Stop-loss", "Take-profit")) \
+        == "ledger_only:reconciler_exit_covered_by_trade_closed"
+
+
+def test_a_reconciler_exit_for_another_package_or_without_a_package_still_pages(tmp_path, monkeypatch, pairs):
+    monkeypatch.setenv("TELEGRAM_POLICY_CLAIMS_DIR", str(tmp_path))
+    assert tp.claim("pkg|pkg-aaaaaaaaaaaaaaaa|close")
+    assert _lo("orphan_reconciliation", _RECON) is None
+    assert _lo("orphan_reconciliation", _RECON.replace("Package: pkg-916a0b1c2d3e4f50", "Package: (unlinked)")) is None
+    # an unlinked orphan / platform-reset close is a different message and never matches
+    assert _lo("orphan_reconciliation", "🧹 Orphaned trade — no package link\nAccount: bybit_2\nPackage: pkg-aaaaaaaaaaaaaaaa") is None
+
+
+def test_an_unreadable_claim_store_pages_never_silences(tmp_path, monkeypatch, pairs):
+    monkeypatch.setenv("TELEGRAM_POLICY_CLAIMS_DIR", str(tmp_path / "does" / "not" / "exist"))
+    assert _lo("orphan_reconciliation", _RECON) is None
+
+
+def test_the_close_ping_claim_key_is_the_one_should_send_trade_takes(tmp_path, monkeypatch, pairs):
+    monkeypatch.setenv("TELEGRAM_POLICY_CLAIMS_DIR", str(tmp_path))
+    d = tp.should_send_trade("trade_closed", "CLOSE BTCUSDT LONG [live] PnL -1.9971 · sl", account="rm", strategy="leg_r",
+                             symbol="BTCUSDT", package_id="pkg-916a0b1c2d3e4f50", policy=_pol(), accounts=ACCTS)
+    assert d.send is True
+    assert _lo("orphan_reconciliation", _RECON) == "ledger_only:reconciler_exit_covered_by_trade_closed"
+
+
+def test_live_review_closed_before_confirm_is_ledger_only_but_other_flags_still_page(pairs):
+    done = "live-review LR-20261205T1258Z-pkg-e2784b velotrade_1 tighten_sl: venue closed_before_confirm -- fill row 461 closed at 2026-12-05T13:03Z"
+    assert tp.ledger_only_reason("alert", done, "system", policy=_pol()) == "ledger_only:live_review_closed_before_confirm"
+    failed = "live-review LR-1 velotrade_1 tighten_sl: venue apply_failed -- amend refused"
+    assert tp.ledger_only_reason("alert", failed, "system", policy=_pol()) is None

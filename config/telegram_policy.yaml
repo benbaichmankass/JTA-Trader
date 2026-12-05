@@ -141,6 +141,13 @@ ledger_only:
   - {name: recovery_ok, regex: '^\[OK\] .*recovered'}   # the UNPAIRED fallback; a recovery whose failure was pushed is sent by `recovery_pairs` below
   - {name: close_wedge_cleared, startswith: "✅ Close wedge CLEARED"}
   - {name: paper_reconciler_exit, regex: '(Stop-loss|Take-profit) exit detected by reconciler|Broker close detected by reconciler', real_money_only: true}
+  # TELEGRAM-DUP-CLOSED (operator 2026-12-05 ~13:00Z, verbatim: "this is another example of me getting 2 updates for the same event on different
+  # channels, which is redundant and unnecessary"; evidence: bybit_2 BTC long stop-out trade 10432, trade_closed 12:57:46 then this reconciler ping 12:57:50):
+  # a real-money SL/TP exit the reconciler journalled already has its own `trade_closed` ping when that ping was SENT for the same package
+  # (telegram_policy._close_ping_already_sent); then this one is recorded, not pushed. With no such ping (not sent, or no package id) it pages as before.
+  - {name: reconciler_exit_covered_by_trade_closed, regex: '(Stop-loss|Take-profit) exit detected by reconciler', when_trade_close_announced: true}
+  # The live-review confirm pass found the position already closed at the venue: a close is recorded (the fill row's closed_at), so it is expected, not a fault.
+  - {name: live_review_closed_before_confirm, kinds: [alert], regex: '^live-review \S+ \S+ \S+: venue closed_before_confirm\b'}
   - {name: paper_stuck_sweep, contains: "Stuck linked-package sweep fired", real_money_only: true}
   - {name: paper_demo_trade, contains: "🧪 DEMO · ", real_money_only: true}
   # PAPER-TRADE-ASK (operator "Especially for paper testing accounts", via Manager 2026-12-04a, approved 06:00Z): the live-review "Trade action needs you"
