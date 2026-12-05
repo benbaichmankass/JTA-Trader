@@ -1,0 +1,59 @@
+{
+  "unit": "RQ-20261031-022",
+  "run_id": "47557391024",
+  "commit_sha": "6f77b4c601822f29b6014be274254dc6d5ca6190",
+  "run_url": "https://github.com/benbaichmankass/JTA-Trader/actions/runs/47557391024",
+  "timeout_minutes": 60,
+  "runner": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "cpu_simd": [
+      "avx",
+      "avx2",
+      "fma",
+      "sse4_2"
+    ],
+    "cores_logical": 4,
+    "cores_usable": 4,
+    "machine": "x86_64",
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-1020-azure",
+    "image": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_OS": "Linux",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_ENVIRONMENT": "github-hosted"
+    },
+    "python": "3.11.18",
+    "libs": {
+      "lightgbm": "4.6.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.7.2"
+    },
+    "blas": "blas=scipy-openblas 0.3.31.188.0; lapack=scipy-openblas 0.3.31.188.0",
+    "unread": [],
+    "class_id": "0ab2cef361fd",
+    "read_state": "read"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "argv": [
+        "python3",
+        "scripts/research/leg_corpus_s1.py",
+        "--family",
+        "trend_1h",
+        "--out",
+        "comms/research/RQ-20261031-022/47557391024"
+      ],
+      "log": "comms/research/RQ-20261031-022/47557391024/logs/cmd-0.log",
+      "exit_code": 0,
+      "peak_rss_mb": 160.7,
+      "seconds": 51.8
+    }
+  ],
+  "all_ok": true,
+  "holdout_claims": 0
+}
