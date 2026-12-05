@@ -1213,6 +1213,16 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
         # a bare FileNotFoundError traceback. A missing record is a named state, and a ladder finding.
         return None, (f"{EVIDENCE_MISSING}: no committed Stage-0 evidence record comms/strategy_evidence/{leg}.json "
                       "(build: scripts/ops/build_strategy_evidence.py --strategy <leg>)")
+    # LTR-PEAK-THIN-WINDOW (row LTR-DATA-AT-OPEN, 2026-12-05): 13 of the 25 priceable packets of the day read could_not_price with
+    # open_r known and peak_r None. All 13 had bars_held 0-1 (peak_state thin_window: fewer than 2 closed bars since entry, the
+    # LTR-PHANTOM-GIVEBACK rule that no EXCURSION TRIGGER fires on an unmeasured peak). That rule is about triggering; the options
+    # table is conditioned on peak_r "as given" and live peak_r is documented as a LOWER bound on MFE (live_review_outcomes.py), so
+    # for a package younger than two closed bars the lower bound max(open_r, 0) (a trade starts at 0R) prices it, labelled.
+    peak_basis = "measured"
+    if tel.get("peak_r") is None and tel.get("open_r") is not None and tel.get("bars_held") is not None \
+            and int(tel["bars_held"]) <= 1:
+        tel = dict(tel, peak_r=max(float(tel["open_r"]), 0.0))
+        peak_basis = "lower_bound_thin_window"
     if tel.get("open_r") is None or tel.get("peak_r") is None or atr_mult is None:
         return None, "open_r/peak_r/atr_stop_mult not available for this package"
     cmd = [sys.executable, str(REPO / "scripts/research/live_review_outcomes.py"), "--leg", leg, "--side", side,
@@ -1252,7 +1262,8 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
             "corpus_trades": (table.get("population") or {}).get("corpus_trades"),
             "candles": table.get("candles"), "n_floor": table["n_floor"], "options": table["options"],
             "population": table["population"], "read_state": table["read_state"], "source": rel,
-            "condition_used": _condition_used(table)}, None
+            "condition_used": _condition_used(table), "peak_r_basis": peak_basis,
+            **({"peak_r_used": tel["peak_r"]} if peak_basis != "measured" else {})}, None
 
 
 EVIDENCE_MISSING = "evidence_missing"
