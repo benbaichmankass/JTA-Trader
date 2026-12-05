@@ -1,0 +1,128 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T0405Z-pkg-f4eb27263d1443ea",
+ "reviewed_at": "2026-12-05T04:09:00Z",
+ "order_package_id": "pkg-f4eb27263d1443ea",
+ "trade_id": 10401,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2"
+ ],
+ "trigger": {
+  "event": "conflicting_exposure",
+  "level": null,
+  "l0_snapshot_at": "2026-12-05T04:05:07Z"
+ },
+ "info_cutoff_at": "2026-12-05T04:05:07Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": 0.0285,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1292.1599999999999,
+  "tp": 1534.5349999999999
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.0285,
+  "peak_r": null,
+  "r_to_stop": 1.0285,
+  "r_to_target": 1.4699
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-e2784b0411434895); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-e2784b0411434895); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "verdict": "match"
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "CONFLICTING_EXPOSURE on bybit_2 ETHUSDT: this ml_entry 1h LONG (entry 1389.11, SL 1292.16 / TP 1534.5, open ~+0.03R, bars_held 0) sits against the trend_donchian_eth_4h SHORT (pkg-e2784b0411434895, entry 1413.84, +0.30R). One side should go; close the long, keep the short. Why the long: it is bought into a 1h/4h downtrend (1h highs 1434 -> 1429 -> 1402 -> 1407 -> 1401 -> 1395, lows 1322/1357 in the last 5h); tonight three ml_entry crypto longs (BTC 22:05Z, XRP 22:08Z, BTC 01:46Z) were closed with the measured ml_entry pullback cells pricing hold well below close (e.g. n=129: hold -0.670R vs close -0.372R). It is also un-mirrored: bybit_portfolio REJECTED this package (trade 10402), so the real-money leg has no Stage-2 mirror. Closing now is ~flat; the short is with the trend and in profit. No priced table (could_not_price): judgement."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: conflicting_exposure ETHUSDT#394a47947d on bybit_2 (ltr-wake 7431568702)",
+  "pair: keep pkg-e2784b0411434895 short (hold row LR-20261205T0404Z), close this long",
+  "mirror: bybit_portfolio rejected this package (trade 10402) -> real-money leg un-mirrored",
+  "market: OKX ETH 1h 04:00Z ~1392; lower highs since 23:00Z",
+  "priced_options: could_not_price -> judgement"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1292.16 / TP 1534.53, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "could_not_price"
+  }
+ ],
+ "packet_sha": "d41b65773ce80d2adca8a0b2212e1d10deabab437e400fe713f4b3a55f162ab1",
+ "forecast": {
+  "thesis": "ETH's 1h/4h downtrend continues; the 1h long is more likely to fail than to reach 1534.5.",
+  "direction": "against_trade",
+  "target_px": 1292.1599999999999,
+  "p_target": 0.55,
+  "invalidation_px": 1434.5,
+  "horizon_bars": 12,
+  "timeframe": "1h",
+  "evidence": [
+   "1h lower highs since 23:00Z",
+   "ml_entry crypto pullback cells tonight: close > hold",
+   "bybit_portfolio rejected the leg"
+  ]
+ }
+}

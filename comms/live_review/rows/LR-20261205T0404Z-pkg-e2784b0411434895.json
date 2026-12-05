@@ -1,0 +1,155 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T0404Z-pkg-e2784b0411434895",
+ "reviewed_at": "2026-12-05T04:09:00Z",
+ "order_package_id": "pkg-e2784b0411434895",
+ "trade_id": 10380,
+ "leg": "trend_donchian_eth_4h",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio",
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "conflicting_exposure",
+  "level": null,
+  "l0_snapshot_at": "2026-12-05T04:04:51Z"
+ },
+ "info_cutoff_at": "2026-12-05T04:04:51Z",
+ "state": {
+  "atr_now_over_entry": 1.0484,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": 0.2952,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1488.20428571,
+  "tp": 1253.98477
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0484,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.2952,
+  "peak_r": null,
+  "r_to_stop": 1.2952,
+  "r_to_target": 1.8563
+ },
+ "mechanics": {
+  "verdict": "mismatch",
+  "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-f4eb27263d1443ea); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; velotrade_1: venue TP 1273.87 != package TP 1253.98477",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-f4eb27263d1443ea); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10381 status open; bybit_orders: SL 1488.2 / TP 1253.98, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: venue TP 1273.87 != package TP 1253.98477",
+    "level_only": true,
+    "verdict": "mismatch"
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "CONFLICTING_EXPOSURE on bybit_2 ETHUSDT resolved by closing the opposing ml_entry 1h long (LR-20261205T0405Z-pkg-f4eb27263d1443ea); this trend_donchian_eth_4h SHORT (entry 1413.84, SL 1488.2 / TP 1253.98, ETH ~1392 = +0.30R) is with the 1h/4h downtrend (lower highs 1434 -> 1429 -> 1407 -> 1401 -> 1395) and stays. Velotrade_1 leg: loss at stop ~$9.66 vs ~$30 floor cushion, no forced ratchet; venue TP 1273.87 vs package TP 1253.98 is still a per-account mismatch (flagged). No priced table: judgement. HOLD; brackets unchanged."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: conflicting_exposure ETHUSDT#394a47947d on bybit_2 (ltr-wake 7431568702)",
+  "pair: close the opposing ml_entry long pkg-f4eb27263d1443ea (LR-20261205T0405Z)",
+  "mechanics_mismatch: velotrade_1 venue TP 1273.87 != package TP 1253.98 (SL matches)",
+  "prop: velotrade_1 loss at stop ~$9.66 vs ~$30 cushion",
+  "priced_options: could_not_price -> judgement"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1488.2 / TP 1253.98, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1488.2 / TP 1253.98, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "could_not_price"
+  }
+ ],
+ "packet_sha": "f30e54dc064455b120bb3052da7eb9bc6db4beba71d656d8eb9c1f285eaf622a",
+ "forecast": {
+  "thesis": "ETH's 1h/4h downtrend resumes toward the 4h target.",
+  "direction": "with_trade",
+  "target_px": 1253.98477,
+  "p_target": 0.3,
+  "invalidation_px": 1434.5,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "1h lower highs since 23:00Z",
+   "open_r +0.30"
+  ]
+ }
+}
