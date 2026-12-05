@@ -258,7 +258,8 @@ def test_shallow_checkout_reads_unknown_not_absent(tmp_path):
         git(src, "commit", "-q", "-m", f"c{i}")
     shallow = tmp_path / "sh"
     git(tmp_path, "clone", "-q", "--depth", "1", f"file://{src}", str(shallow))
-    assert cs.is_shallow(shallow) is True and cs.is_shallow(src) is False
+    cs._GRAFTS.clear()
+    assert cs.truncating_grafts(shallow, "origin/main") != [] and cs.truncating_grafts(src, "main") == []
     rp = cs.repo_provenance({"dotted": "a.mode", "file": "config/x.yaml"}, shallow, "origin/main")
     assert rp["quality"] == "unknown_shallow" and rp["newest"] is None
     v, why = cs.verdict({"kind": "override"}, {"quality": "strong", "newest": {"ts": "2026-01-01T00:00:00+00:00"}}, rp)
@@ -308,3 +309,62 @@ def test_unchanged_tick_skips_before_the_audit_runs(world, tmp_path, monkeypatch
     monkeypatch.setattr(cs, "audit", lambda *a, **k: (_ for _ in ()).throw(AssertionError("audit must not run on an unchanged tick")))
     capsys.readouterr()
     assert cs.main(base) == 0 and "overlay unchanged" in capsys.readouterr().out
+
+
+def test_a_graft_on_a_side_branch_does_not_truncate_main_history(tmp_path):
+    """The VM case: another process's `git fetch --depth 1 origin <side branch>` writes .git/shallow, yet main's history is whole."""
+    import subprocess
+    src = tmp_path / "src"
+    src.mkdir()
+
+    def git(cwd, *a):
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+    git(src, "init", "-q", "-b", "main")
+    git(src, "config", "user.email", "t@t")
+    git(src, "config", "user.name", "t")
+    (src / "config").mkdir()
+    for i in range(3):
+        (src / "config" / "x.yaml").write_text(f"a:\n  mode: m{i}\n")
+        git(src, "add", "-A")
+        git(src, "commit", "-q", "-m", f"c{i}")
+    git(src, "checkout", "-q", "-b", "side")
+    (src / "side.txt").write_text("s")
+    git(src, "add", "-A")
+    git(src, "commit", "-q", "-m", "side tip")
+    git(src, "checkout", "-q", "main")
+    vm = tmp_path / "vm"
+    git(tmp_path, "clone", "-q", "--no-local", "--single-branch", "--branch", "main", f"file://{src}", str(vm))
+    git(vm, "fetch", "-q", "--depth", "1", "origin", "+refs/heads/side:refs/remotes/origin/side")
+    assert git(vm, "rev-parse", "--is-shallow-repository").strip() == "true"          # the old test would have said "shallow"
+    cs._GRAFTS.clear()
+    cs._HIST.clear()
+    assert cs.truncating_grafts(vm, "origin/main") == []
+    rp = cs.repo_provenance({"dotted": "a.mode", "file": "config/x.yaml"}, vm, "origin/main")
+    assert rp["quality"] == "strong" and rp["newest"]["subject"] == "c2"
+    assert cs.repo_provenance({"dotted": "a.absent", "file": "config/x.yaml"}, vm, "origin/main")["quality"] == "none"
+
+
+def test_a_key_not_found_above_a_real_graft_is_unknown_not_absent_but_a_newer_hit_is_trusted(tmp_path):
+    import subprocess
+    src = tmp_path / "src"
+    src.mkdir()
+
+    def git(cwd, *a):
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+    git(src, "init", "-q", "-b", "main")
+    git(src, "config", "user.email", "t@t")
+    git(src, "config", "user.name", "t")
+    (src / "config").mkdir()
+    docs = ["old: 1\n", "old: 1\nmid: 1\n", "old: 1\nmid: 1\nnew: 1\n"]
+    for i, d in enumerate(docs):
+        (src / "config" / "x.yaml").write_text(d)
+        git(src, "add", "-A")
+        git(src, "commit", "-q", "-m", f"c{i}")
+    vm = tmp_path / "vm"
+    git(tmp_path, "clone", "-q", "--no-local", "--depth", "2", f"file://{src}", str(vm))      # graft at c1: c0 is cut off
+    cs._GRAFTS.clear()
+    cs._HIST.clear()
+    assert cs.repo_provenance({"dotted": "new", "file": "config/x.yaml"}, vm, "origin/main")["newest"]["subject"] == "c2"   # above the cut
+    assert cs.repo_provenance({"dotted": "old", "file": "config/x.yaml"}, vm, "origin/main")["quality"] == "unknown_shallow"  # only at the boundary

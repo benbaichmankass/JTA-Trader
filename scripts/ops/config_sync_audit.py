@@ -193,19 +193,30 @@ def file_history(repo_dir: Path, ref: str, file: str) -> list[dict[str, Any]] | 
     return commits
 
 
-_SHALLOW: dict[str, bool] = {}
+_GRAFTS: dict[tuple[str, str], list[str]] = {}
 
 
-def is_shallow(repo_dir: Path) -> bool:
-    """True when the checkout is a shallow clone (history truncated). Never fetches or deepens: a read only. An unreadable answer counts as shallow."""
-    k = str(repo_dir)
-    if k not in _SHALLOW:
-        try:
-            p = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=k, capture_output=True, text=True, timeout=30, check=False)
-            _SHALLOW[k] = p.returncode != 0 or p.stdout.strip() != "false"
-        except Exception:  # noqa: BLE001
-            _SHALLOW[k] = True
-    return _SHALLOW[k]
+def truncating_grafts(repo_dir: Path, ref: str) -> list[str]:
+    """Shallow-graft commits (the lines of ``.git/shallow``) that are ANCESTORS of ``ref``: only those truncate ``ref``'s history. A graft elsewhere
+    (e.g. another process's ``git fetch --depth 1`` of a side branch, which makes ``rev-parse --is-shallow-repository`` read true) does not.
+    Read-only; never fetches or deepens. A graft that cannot be tested counts as truncating."""
+    k = (str(repo_dir), ref)
+    if k in _GRAFTS:
+        return _GRAFTS[k]
+    out: list[str] = []
+    try:
+        gp = subprocess.run(["git", "rev-parse", "--git-path", "shallow"], cwd=str(repo_dir), capture_output=True, text=True, timeout=30, check=False)
+        sf = Path(gp.stdout.strip())
+        sf = sf if sf.is_absolute() else Path(repo_dir) / sf
+        shas = [ln.strip() for ln in sf.read_text().splitlines() if ln.strip()] if sf.exists() else []
+        for sha in shas:
+            r = subprocess.run(["git", "merge-base", "--is-ancestor", sha, ref], cwd=str(repo_dir), capture_output=True, text=True, timeout=60, check=False)
+            if r.returncode != 1:          # 0 = ancestor; anything but a clean "not an ancestor" counts as truncating
+                out.append(sha)
+    except Exception:  # noqa: BLE001
+        out = ["unreadable"]
+    _GRAFTS[k] = out
+    return out
 
 
 def _log(msg: str) -> None:
@@ -218,16 +229,19 @@ def repo_provenance(item: dict[str, Any], repo_dir: Path, ref: str = "origin/mai
     leaf = item["dotted"].rsplit(".", 1)[-1] if item["dotted"] else ""
     if not leaf:
         return {"quality": "none", "newest": None}
-    if is_shallow(repo_dir):
-        # A shallow checkout truncates history: an old repo change reads as absent, and the boundary commit reads every line as just added.
-        return {"quality": "unknown_shallow", "newest": None,
-                "note": "the checkout is shallow, so the repo-side history is truncated; this is not 'no commit changed the key'"}
     hist = file_history(repo_dir, ref, item["file"])
     if isinstance(hist, str):
         return {"quality": "could_not_look", "newest": None, "error": hist}
+    grafts = set(truncating_grafts(repo_dir, ref))
     for c in hist:
+        if c["sha"] in grafts:
+            break          # the boundary commit reads every line as just added: nothing at or below it can be judged
         if leaf in c["leaves"]:
             return {"quality": "strong", "newest": {"sha": c["sha"], "ts": c["ts"], "subject": c["subject"]}}
+    if grafts:
+        # not found above the cut: an older commit may have changed it. Unknown, not absent.
+        return {"quality": "unknown_shallow", "newest": None,
+                "note": "the history of this ref is truncated at a shallow graft below every commit that touched this file; this is not 'no commit changed the key'"}
     return {"quality": "none", "newest": None}
 
 
@@ -262,7 +276,7 @@ def audit(overlay_dir: Path, repo_dir: Path, ledger: list[dict[str, Any]], ref: 
     out: list[dict[str, Any]] = []
     _log(f"drift_items: reading overlay {overlay_dir} against {ref}")
     drift = drift_items(overlay_dir, repo_dir, ref)
-    _log(f"drift_items: {len(drift)} leaves; shallow checkout={is_shallow(repo_dir)}")
+    _log(f"drift_items: {len(drift)} leaves; truncating grafts on {ref}={len(truncating_grafts(repo_dir, ref))}")
     for it in drift:
         vm = vm_provenance(it, ledger)
         rp = repo_provenance(it, repo_dir, ref) if it["kind"] in ("override", "new_key") else {"quality": "skipped", "newest": None}
@@ -491,7 +505,7 @@ def build_rows(report: dict[str, Any], ledger: list[dict[str, Any]]) -> list[dic
                      "fingerprint": hashlib.sha1(summ.encode()).hexdigest()[:12]})
     if shallow:
         rows.append(_summary_row("CFGSYNC-UNKNOWN-SHALLOW", f"CONFIG SYNC: {len(shallow)} overlay keys differ from main, repo-side provenance UNKNOWN (shallow checkout)", shallow,
-                                 "These overlay keys differ from main, but the VM checkout is shallow so the repo history is truncated: not 'no commit changed it', unknown. "
+                                 "These overlay keys differ from main, but the history of the audited ref is truncated at a shallow graft below every commit that touched the file: not 'no commit changed it', unknown. "
                                  "Fix the cause (git fetch --unshallow on the VM, Tier 2); the next audit re-judges every key. Not one row per key."))
     if redundant:
         rows.append(_summary_row("CFGSYNC-REDUNDANT-CLEANUP", f"CONFIG SYNC: {len(redundant)} overlay keys equal main's value and can be removed from the overlay", redundant,
