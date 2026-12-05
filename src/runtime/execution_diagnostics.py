@@ -979,6 +979,18 @@ def enqueue_exchange_orphan_adoption(
         return None
 
 
+def _is_paper_account(name: str) -> bool:
+    """True only when ``accounts.yaml`` says this account is ``account_class: paper``. Unknown or unreadable => False
+    (the page is kept: a missing read must never quiet a real-money failure)."""
+    try:
+        from src.config.accounts_loader import load_accounts_dict
+
+        cfg = (load_accounts_dict() or {}).get(name)
+        return isinstance(cfg, dict) and str(cfg.get("account_class") or "").strip().lower() == "paper"
+    except Exception:  # noqa: BLE001  # allow-silent: unreadable class keeps the page
+        return False
+
+
 def enqueue_all_accounts_failed_dispatch(
     *,
     strategy: str,
@@ -1054,6 +1066,13 @@ def enqueue_all_accounts_failed_dispatch(
         if affordability_only and priority == "high":
             priority = "low"
 
+        # Paper / demo-floor failures go to the ledger, not Telegram (operator popup 2026-12-05 ~12:25Z, verbatim:
+        # "Ledger only for paper (Recommended)"; precedent ALLFAIL-SLICE-BUDGET-QUIET, row NETTED-SLICES). Only when
+        # EVERY genuine failure is a paper account; any real-money (or unreadable-class) failure keeps the page.
+        paper_only = bool(genuine) and not affordability_only and all(
+            _is_paper_account(str(r.get("name") or "")) for r in genuine
+        )
+
         # Build failure lines from genuine failures only. Cap to 5 lines.
         lines = []
         for r in genuine[:5]:
@@ -1087,6 +1106,16 @@ def enqueue_all_accounts_failed_dispatch(
             f"Accounts attempted: {attempted} | Trades placed: {placed}\n"
             "Failures:\n" + "\n".join(lines) + held_note
         )[:1024]
+        if paper_only:
+            _append_operator_alert("all_accounts_failed", "low", body, extra={"route": "paper_only_record"})
+            try:
+                from src.runtime import alerts_ledger
+
+                alerts_ledger.append("all_accounts_failed", "system", body, priority="low",
+                                     delivered="suppressed_by_policy", extra={"reason": "paper_only_record"})
+            except Exception as exc:  # noqa: BLE001  # allow-silent: the ring row above already holds the record
+                logger.warning("execution_diagnostics: paper-only ledger row not written: %s", exc)
+            return None
         if affordability_only:
             # RECORDED, NOT PUSHED (operator 2026-12-04 ~04:35Z, verbatim: "this one has been coming in once a minute and I
             # really don't need to see it at all"). The ping file below is read by the drainer's own-bot path, which has

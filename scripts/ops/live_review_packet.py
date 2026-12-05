@@ -956,6 +956,7 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
         aid, cls, ex = a["account_id"], a["account_class"], a.get("exchange")
         bad0, fail0, ev0 = bad, looked_fail, len(ev)
         level_bad = 0   # mismatches that are ONLY a venue bracket LEVEL differing while the position rests there
+        sl_axis_ok = False  # the venue SL was compared on its own and equals the package SL (tighten_sl, PROP-VELOTRADE-TP-MISMATCH)
         item = {"account_id": aid, "account_class": cls, "read": None,
                 "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
                 "read_if_amend": "unknown", "evidence": None}
@@ -987,6 +988,8 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
                     # or reduce still reaches this account (velotrade_1 read level_only false on the 12-01 ETH close).
                     level_bad += bad_i
                     ev.extend(ev_i)
+                    sl_bad_i, _sl_ev, sl_cmp = _compare_prop_levels(aid, symbol, direction, sl, None, pos)
+                    sl_axis_ok = sl_cmp > 0 and sl_bad_i == 0
                     if not compared:
                         looked_fail += 1
                 elif pos and pkg_status == "closed" and _siblings(s, pkg_id, aid, symbol):
@@ -1082,6 +1085,8 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
                                                                            direction)
                     bad += bad_i
                     level_bad += lvl_i   # a missing protective leg is never "level only" (LTR-STALE-RECORD (b))
+                    sl_bad_i, _sl_ev, sl_cmp, _sl_lvl = _compare_levels_detail(aid, symbol, ex or "", acct_sl, None, v, direction)
+                    sl_axis_ok = sl_cmp > 0 and sl_bad_i == 0
                     ev.extend(ev_i)
                     if not compared:
                         # no level of this package was compared on this account: that is NOT a match
@@ -1123,6 +1128,12 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
             "level_only": bool(bad > bad0 and level_bad == bad - bad0),
         }
         per_account[aid]["close_verdict"] = close_verdict(per_account[aid])
+        # PROP-VELOTRADE-TP-MISMATCH (operator 2026-12-05 ~12:25Z, "Both fixes (Recommended)"): the SL axis graded alone.
+        # A tighten_sl moves only the stop, so a venue TP that differs (a cap-clamped TP) must not block it. ``match``
+        # needs every mismatch on the account to be a bracket LEVEL (level_only: position rests, no missing leg) AND the
+        # venue SL to equal the package SL; anything else keeps the account's strict verdict.
+        per_account[aid]["sl_verdict"] = ("match" if per_account[aid]["verdict"] == "match" or (
+            per_account[aid]["level_only"] and sl_axis_ok) else per_account[aid]["verdict"])
         item["mechanics"] = per_account[aid]
         bounds.append(item)
     verdict = "mismatch" if bad else "match"
@@ -1202,6 +1213,16 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
         # a bare FileNotFoundError traceback. A missing record is a named state, and a ladder finding.
         return None, (f"{EVIDENCE_MISSING}: no committed Stage-0 evidence record comms/strategy_evidence/{leg}.json "
                       "(build: scripts/ops/build_strategy_evidence.py --strategy <leg>)")
+    # LTR-PEAK-THIN-WINDOW (row LTR-DATA-AT-OPEN, 2026-12-05): 13 of the 25 priceable packets of the day read could_not_price with
+    # open_r known and peak_r None. All 13 had bars_held 0-1 (the telemetry thin window: fewer than 2 closed bars since entry, the
+    # LTR-PHANTOM-GIVEBACK rule that no EXCURSION TRIGGER fires on an unmeasured peak). That rule is about triggering; the options
+    # table is conditioned on peak_r "as given" and live peak_r is documented as a LOWER bound on MFE (live_review_outcomes.py), so
+    # for a package younger than two closed bars the lower bound max(open_r, 0) (a trade starts at 0R) prices it, labelled.
+    peak_basis = "measured"
+    if tel.get("peak_r") is None and tel.get("open_r") is not None and tel.get("bars_held") is not None \
+            and int(tel["bars_held"]) <= 1:
+        tel = dict(tel, peak_r=max(float(tel["open_r"]), 0.0))
+        peak_basis = "lower_bound_thin_window"
     if tel.get("open_r") is None or tel.get("peak_r") is None or atr_mult is None:
         return None, "open_r/peak_r/atr_stop_mult not available for this package"
     cmd = [sys.executable, str(REPO / "scripts/research/live_review_outcomes.py"), "--leg", leg, "--side", side,
@@ -1241,7 +1262,8 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
             "corpus_trades": (table.get("population") or {}).get("corpus_trades"),
             "candles": table.get("candles"), "n_floor": table["n_floor"], "options": table["options"],
             "population": table["population"], "read_state": table["read_state"], "source": rel,
-            "condition_used": _condition_used(table)}, None
+            "condition_used": _condition_used(table), "peak_r_basis": peak_basis,
+            **({"peak_r_used": tel["peak_r"]} if peak_basis != "measured" else {})}, None
 
 
 EVIDENCE_MISSING = "evidence_missing"

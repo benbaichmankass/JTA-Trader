@@ -165,6 +165,18 @@ def _floor_tf(t: datetime, tf_min: int) -> datetime:
     return datetime.fromtimestamp((epoch - epoch % tf_min) * 60, tz=timezone.utc)
 
 
+def entry_bar_open(leg: Mapping[str, Any], signal_time: datetime, tf_min: int) -> datetime:
+    """Open time of the harness ENTRY bar i, the bar a ``tp_revision`` rule anchors on (rules match a bar timestamp
+    EXACTLY). ``signal_time`` is the wall clock when the ticket was built, never a bar open: a ``forming`` leg fires
+    inside bar i (the bar holding signal_time), a ``closed`` leg just after bar i closed (the bar before it). Same
+    convention as ``_structure_replay``. PROP-VELOTRADE-TP-MISMATCH: the raw wall clock matched no bar, so the
+    donchian_measured_move rule returned None and velotrade's TP stayed at its placement level."""
+    bar = _floor_tf(signal_time, tf_min)
+    if str(leg.get("decision_bar") or "forming").lower() == "closed":
+        bar = bar - timedelta(minutes=tf_min)
+    return bar
+
+
 def _structure_declared(leg: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     try:
         from src.runtime.structure_exit_live import declared
@@ -794,7 +806,7 @@ def run_trail_step(*, adapter: Any, page: Any, api: Any, cfg: ExecutorConfig, mo
             bars = _closed_bars(candles, datetime(1970, 1, 1, tzinfo=timezone.utc), tf_min, now)
             rev = plan_tp_revision(leg=leg, direction=p.side or "", entry=entry,
                                    risk=abs(entry - initial_sl), bars=bars,
-                                   entry_time=signal_time, ref_price=ref)
+                                   entry_time=entry_bar_open(leg, signal_time, tf_min), ref_price=ref)
         if rev is None:
             res.log("trail_tp_hold", ticket_id=tid, why="rule produced no placeable target")
             return

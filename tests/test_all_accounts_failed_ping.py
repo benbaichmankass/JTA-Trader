@@ -107,6 +107,38 @@ class TestEnqueueAllAccountsFailed:
         assert ledger == [("all_accounts_failed", "system", "suppressed_by_policy",
                            {"reason": "affordability_record_only"})]
 
+    def test_a_paper_only_failure_round_is_ledgered_not_pushed(self, pings_dir, monkeypatch):
+        rows, ledger = [], []
+        monkeypatch.setattr("src.runtime.execution_diagnostics._append_operator_alert",
+                            lambda kind, priority, body, extra=None: rows.append((kind, priority, extra)))
+        monkeypatch.setattr("src.runtime.alerts_ledger.append",
+                            lambda kind, channel, body, **kw: ledger.append((kind, kw.get("delivered"), kw.get("extra"))) or True)
+        monkeypatch.setattr("src.runtime.execution_diagnostics._is_paper_account", lambda n: n.startswith("paper"))
+        path = enqueue_all_accounts_failed_dispatch(
+            strategy="s", symbol="BTCUSDT", side="buy",
+            results=[{"name": "paper_a", "trade_id": None, "error": "exchange_rejected: boom"},
+                     {"name": "paper_b", "trade_id": None, "error": "exchange_rejected: boom"}])
+        assert path is None
+        assert _read_payloads(pings_dir) == []
+        assert rows == [("all_accounts_failed", "low", {"route": "paper_only_record"})]
+        assert ledger == [("all_accounts_failed", "suppressed_by_policy", {"reason": "paper_only_record"})]
+
+    def test_a_real_money_failure_next_to_paper_failures_still_pages(self, pings_dir, monkeypatch):
+        monkeypatch.setattr("src.runtime.execution_diagnostics._is_paper_account", lambda n: n.startswith("paper"))
+        path = enqueue_all_accounts_failed_dispatch(
+            strategy="s", symbol="BTCUSDT", side="buy",
+            results=[{"name": "paper_a", "trade_id": None, "error": "exchange_rejected: boom"},
+                     {"name": "bybit_2", "trade_id": None, "error": "exchange_rejected: boom"}])
+        assert path is not None
+        assert len(_read_payloads(pings_dir)) == 1
+
+    def test_unreadable_account_class_keeps_the_page(self, pings_dir, monkeypatch):
+        monkeypatch.setattr("src.config.accounts_loader.load_accounts_dict", lambda *a, **k: (_ for _ in ()).throw(OSError("x")))
+        path = enqueue_all_accounts_failed_dispatch(
+            strategy="s", symbol="BTCUSDT", side="buy",
+            results=[{"name": "paper_a", "trade_id": None, "error": "exchange_rejected: boom"}])
+        assert path is not None
+
     def test_a_real_failure_next_to_an_affordability_refusal_still_pages(self, pings_dir):
         refused = "risk_refused: sized_qty=0 with balance=194.60 available_usd=54.45 direction=long"
         enqueue_all_accounts_failed_dispatch(

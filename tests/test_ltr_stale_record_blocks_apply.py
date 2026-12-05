@@ -229,3 +229,47 @@ def test_an_inverted_venue_bracket_is_a_wrong_side_mismatch_not_level_only():
     v = {"state": "read", "position": True, "sl": 1750.0, "tp": 1741.0}      # a long whose SL sits above its TP
     bad, ev, compared, level = pk._compare_levels_detail("bybit_2", "ETHUSDT", "bybit", 1700.0, 1764.85, v, "long")
     assert bad == 2 and level == 0 and "wrong-side" in ev[0]
+
+
+# ------------------------------------------------------------------------- PROP-VELOTRADE-TP-MISMATCH: SL axis alone
+
+TIGHTEN_ROW = {
+    "order_package_id": "pkg-e2784b0411434895",
+    "recommendation": {"action": "tighten_sl", "level": 1431.0},
+    "mechanics": {"verdict": "mismatch", "per_account": {
+        "bybit_2": {"verdict": "match", "sl_verdict": "match"},
+        "velotrade_1": {"verdict": "mismatch", "level_only": True, "sl_verdict": "match",
+                        "evidence": "velotrade_1: venue TP 1273.87 != package TP 1238.39747"}}}}
+
+
+def test_a_tighten_reaches_a_prop_account_whose_only_difference_is_a_capped_tp():
+    scope, skipped, refusal = lrd.mechanics_scope(TIGHTEN_ROW, "tighten_sl")
+    assert refusal is None and scope == ["bybit_2", "velotrade_1"] and skipped == {}
+
+
+def test_widen_move_tp_and_unstated_actions_keep_the_strict_verdict():
+    for act in ("move_tp", "widen_sl", None):
+        scope, skipped, _refusal = lrd.mechanics_scope(TIGHTEN_ROW, act)
+        assert scope == ["bybit_2"] and list(skipped) == ["velotrade_1"], act
+
+
+def test_a_tighten_skips_an_account_whose_sl_axis_does_not_match():
+    row = {"mechanics": {"verdict": "mismatch", "per_account": {
+        "velotrade_1": {"verdict": "mismatch", "level_only": True, "sl_verdict": "mismatch", "evidence": "SL differs"}}}}
+    scope, _skipped, refusal = lrd.mechanics_scope(row, "tighten_sl")
+    assert scope is None and refusal == "mechanics_mismatch"
+
+
+def test_check_row_passes_the_action_so_a_tighten_is_scoped_by_the_sl_axis():
+    _plan, refusal = lrd.check_row(TIGHTEN_ROW, None)
+    assert refusal != "mechanics_mismatch"
+
+
+def test_the_packet_grades_the_sl_axis_alone_on_a_prop_row():
+    pos = [{"symbol": "ETHUSDT", "direction": "short", "sl": 1431.0, "tp": 1273.87}]
+    bad_both, _ev, _cmp_both = pk._compare_prop_levels("velotrade_1", "ETHUSDT", "short", 1431.0, 1238.4, pos)
+    bad_sl, _ev, cmp_sl = pk._compare_prop_levels("velotrade_1", "ETHUSDT", "short", 1431.0, None, pos)
+    assert bad_both == 1 and (bad_sl, cmp_sl) == (0, 1)
+    bad_wrong, _ev, _c = pk._compare_prop_levels("velotrade_1", "ETHUSDT", "short", 1431.0, None,
+                                                 [{"symbol": "ETHUSDT", "direction": "short", "sl": 1488.2, "tp": 1273.87}])
+    assert bad_wrong == 1
