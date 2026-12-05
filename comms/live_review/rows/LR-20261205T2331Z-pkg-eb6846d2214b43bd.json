@@ -1,0 +1,198 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T2331Z-pkg-eb6846d2214b43bd",
+ "reviewed_at": "2026-12-05T23:33:02Z",
+ "order_package_id": "pkg-eb6846d2214b43bd",
+ "trade_id": 10510,
+ "leg": "eth_pullback_prop_2h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "daily_floor",
+  "level": "2026-12-05",
+  "l0_snapshot_at": "2026-12-05T23:31:27Z"
+ },
+ "info_cutoff_at": "2026-12-05T23:31:27Z",
+ "state": {
+  "atr_now_over_entry": 1.024,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": 0.1229,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1506.68785714,
+  "tp": 1206.05157
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.024,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.1229,
+  "peak_r": null,
+  "r_to_stop": 1.1229,
+  "r_to_target": 0.6655
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-53abe32200fd4ac8, pkg-9f6d8a4c6adc4c54); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-53abe32200fd4ac8, pkg-9f6d8a4c6adc4c54); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 35,
+   "mean_r": 0.1339,
+   "sd_r": 1.2282,
+   "worst_r": -1.0825,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 35,
+   "mean_r": 0.2826,
+   "sd_r": 0.6003,
+   "worst_r": -0.3453,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 35,
+   "mean_r": 0.2393,
+   "sd_r": 0.7548,
+   "worst_r": -0.5069,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 35,
+   "mean_r": 0.2891,
+   "sd_r": 1.0456,
+   "worst_r": -0.7108,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 35,
+   "mean_r": 0.2586,
+   "sd_r": 0.7439,
+   "worst_r": -0.3453,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 35,
+   "mean_r": 0.245,
+   "sd_r": 0.7076,
+   "worst_r": -0.3453,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 35,
+   "mean_r": 0.0775,
+   "sd_r": 0.0173,
+   "worst_r": 0.0306,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 35,
+   "mean_r": 0.1153,
+   "sd_r": 0.8235,
+   "worst_r": -0.7023,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 35,
+   "mean_r": 0.1057,
+   "sd_r": 0.615,
+   "worst_r": -0.5065,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T2331Z-pkg-eb6846d2214b43bd.json",
+ "recommendation": {
+  "action": "tighten_sl",
+  "level": 1338.58,
+  "level_atr": null,
+  "ev_delta_r": 0.1247,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "anecdote",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Demo floor (bybit_1), own due sweep 23:30Z. eth_pullback_prop_2h SHORT, entry 1338.58, SL 1506.69 / TP 1206.05, +0.12R. Its own Stage-0 table (n=35 shorts at peak, net): HOLD +0.134R, but a fixed breakeven stop prices +0.259R (better by 0.125R, SE 0.159) and the ATR trails +0.24-0.29R. Close is worse (-0.056R). TIGHTEN SL to breakeven 1338.58: priced better than hold, and it removes the 1R risk."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": true,
+  "tighten_r": 0.0
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": true,
+  "would_apply": true,
+  "tighten_r": 0.0
+ },
+ "context_flags": [
+  "trigger: daily_floor (own due sweep 23:30Z, demo floor)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1506.69 / TP 1206.05, position True, matched by order_id, 2 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "af8008ff30fc7c90c52d2b572c569c13001939230d70910df60e1d786be650e6",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 1206.05157,
+  "p_target": 0.4,
+  "invalidation_px": 1338.58,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
