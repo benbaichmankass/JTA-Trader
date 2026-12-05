@@ -438,6 +438,17 @@ def _mark_from_raw(p: Position) -> Optional[float]:
     return None
 
 
+def _is_listed_entry_child(o: WorkingOrder, entry_ids: set[str]) -> bool:
+    """True for the ``-S`` (stop) / ``-T`` (target) CLOSE child of a bracket whose ``-E`` entry is ALSO in the
+    working-orders list (PROP-OPEN-RISK-CLOSE-ORDERS, resting-bracket case). While an entry rests unfilled its
+    symbol has no open position, so the position rule does not cover its children; the group's protection is
+    carried by the entry itself (``_attach_group_children`` copies the children's prices onto it, and the entry
+    is still counted below, so an entry with no stop reads ``stop_unknown``). Id convention:
+    ``dxtrade_api.client_ids`` (``<base>-E`` / ``-S`` / ``-T``)."""
+    oid = o.order_id or ""
+    return oid[-2:] in ("-S", "-T") and (oid[:-2] + "-E") in entry_ids
+
+
 def open_risk(positions: Sequence[Position], orders: Sequence[WorkingOrder],
               cfg: ExecutorConfig, account_unrealized: Optional[float] = None) -> Tuple[Optional[float], str]:
     """$ the account can still lose to the stops of what is on the terminal:
@@ -496,6 +507,7 @@ def open_risk(positions: Sequence[Position], orders: Sequence[WorkingOrder],
         # Account basis replaces the per-position sum (it already covers every position).
         total = max(0.0, float(account_unrealized) - pnl_at_stop_all)
     open_syms = {p.symbol.upper() for p in positions}
+    entry_ids = {o.order_id for o in orders if o.order_id and o.order_id.endswith("-E")}
     for o in orders:
         # PROP-OPEN-RISK-CLOSE-ORDERS (2026-12-04): a REST venue (velotrade_1) lists the open position's own
         # protective CLOSE STOP / CLOSE LIMIT children among the working orders. They are not entries: their risk
@@ -503,7 +515,8 @@ def open_risk(positions: Sequence[Position], orders: Sequence[WorkingOrder],
         # entries returned ``stop_unknown`` and refused every ticket while any position was open. Only an order the
         # venue marks CLOSE on a symbol that HAS an open position is skipped; a CLOSE order with no position, or
         # any order the venue does not mark (the browser adapters), is still counted as an entry.
-        if (o.raw or {}).get("positionEffect") == "CLOSE" and o.symbol.upper() in open_syms:
+        if (o.raw or {}).get("positionEffect") == "CLOSE" and (
+                o.symbol.upper() in open_syms or _is_listed_entry_child(o, entry_ids)):
             continue
         sym = by_venue.get(o.symbol.upper())
         cv, lu = (_f(sym.get("cvpp")), _f(sym.get("lot_units"))) if sym else (None, None)
