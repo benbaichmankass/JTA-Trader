@@ -405,6 +405,24 @@ def ledger_only_reason(kind: Optional[str], text: str, channel: Optional[str] = 
         return reason
 
 
+def _close_ping_already_sent(head: str) -> bool:
+    """True when the message's ``Package: <id>`` already has its trades-channel ``trade_closed`` ping CLAIMED (so SENT:
+    ``should_send_trade`` claims ``pkg|<id>|close`` only for a ping it sends). An unreadable message / claim store reads
+    False: the reconciler message pages (over-send, never silence). TELEGRAM-DUP-CLOSED, operator 2026-12-05 ~13:00Z:
+    one stop-out gave a ``trade_closed`` ping and, 4 s later, a System Bot "Stop-loss exit detected by reconciler" ping."""
+    import re
+
+    try:
+        m = re.search(r"Package:\s*(pkg-[A-Za-z0-9]+)", head)
+        if not m:
+            return False
+        key = "|".join(["pkg", m.group(1), _EVENT_OF_KIND["trade_closed"]])
+        name = hashlib.sha1(key.encode("utf-8")).hexdigest()
+        return (_claims_dir() / name).exists()
+    except Exception:  # noqa: BLE001 -- could not look: do not silence
+        return False
+
+
 def _ledger_only_rules(kind: Optional[str], text: str, channel: Optional[str] = None, *,
                        policy: Optional[Mapping] = None,
                        accounts: Optional[Mapping] = None) -> Optional[str]:
@@ -455,6 +473,8 @@ def _match_ledger_rule(kind: Optional[str], text: str, channel: Optional[str] = 
             unless = r.get("unless_contains")
             if unless is not None and str(unless) in head:
                 continue
+            if r.get("when_trade_close_announced") and not _close_ping_already_sent(head):
+                continue   # nothing announced this close on the trades channel: this message is the only one, it pages
             if r.get("in_deploy_window_s") is not None and not in_deploy_window(float(r["in_deploy_window_s"])):
                 continue   # outside a known git-sync deploy restart: this failure pages
             if r.get("real_money_only"):
