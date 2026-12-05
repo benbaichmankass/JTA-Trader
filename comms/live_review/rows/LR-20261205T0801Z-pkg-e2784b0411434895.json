@@ -1,0 +1,153 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T0801Z-pkg-e2784b0411434895",
+ "reviewed_at": "2026-12-05T08:05:00Z",
+ "order_package_id": "pkg-e2784b0411434895",
+ "trade_id": 10380,
+ "leg": "trend_donchian_eth_4h",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio",
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-05T08:01:07Z",
+  "l0_snapshot_at": "2026-12-05T08:01:07Z"
+ },
+ "info_cutoff_at": "2026-12-05T08:01:07Z",
+ "state": {
+  "atr_now_over_entry": 1.0361,
+  "bars_held": 1,
+  "giveback_r": null,
+  "open_r": 0.0635,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1488.20428571,
+  "tp": 1269.52702
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0361,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.0635,
+  "peak_r": null,
+  "r_to_stop": 1.0635,
+  "r_to_target": 1.8771
+ },
+ "mechanics": {
+  "verdict": "mismatch",
+  "evidence": "velotrade_1: venue TP 1273.87 != package TP 1269.52702",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10380 status open; bybit_orders: SL 1488.2 / TP 1269.53, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10381 status open; bybit_orders: SL 1488.2 / TP 1269.53, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: venue TP 1273.87 != package TP 1269.52702",
+    "level_only": true,
+    "verdict": "mismatch"
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Cadence (4h) 08:00Z. trend_donchian_eth_4h SHORT entry 1413.84, SL 1488.2 / TP 1269.53, open +0.06R (ETH ~1405) after the 4h bounce from 1356.65 stalled at 1418.7 (below the 1428.75 lower high). With the 4h downtrend; no priced table (could_not_price): judgement. velotrade_1 per-account mismatch (venue TP vs package TP) still flagged; its loss at stop ~$9.66 vs ~$30 cushion, no forced ratchet. HOLD. Brackets unchanged."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "cadence: judgement_cadence 4h 08:00Z (ltr-wake 7434562803)",
+  "priced_options: could_not_price -> judgement",
+  "market: OKX 4h bars 00:00Z/04:00Z bounce, lower high vs 20:00Z breakdown bar"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1488.2 / TP 1269.53, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1488.2 / TP 1269.53, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "could_not_price"
+  }
+ ],
+ "packet_sha": "4a35dbae18d14f5e30799c20d7cbd048a68ae976584ac0a1b4ba3fdc3e86de74",
+ "forecast": {
+  "thesis": "The 4h bounce is a lower high inside the crypto downtrend; price resumes toward the 4h target.",
+  "direction": "with_trade",
+  "target_px": 1269.52702,
+  "p_target": 0.3,
+  "invalidation_px": 1488.20428571,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "open_r 0.0635",
+   "4h lower high"
+  ]
+ }
+}
