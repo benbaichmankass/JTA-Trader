@@ -165,6 +165,8 @@ EXPECTED_SERVICES = {
     # install_systemd_units.sh's deploy/*.timer glob, and is TIER-2 (merging is
     # the VM mutation). Recorded in docs/claude/deployment-ops.md.
     "ict-work-digest.service",
+    # 2026-12-05 (CONFIG-SOURCE-OF-TRUTH PR 2): overlay-vs-main audit, timer-fired oneshot every 10 min; read-only toward config, writes its report dir + work rows (Tier 2).
+    "ict-config-sync-audit.service",
     # 2026-11-05 (WSD-S2-IMPORTER-PARITY): work-store shadow importer + parity, timer-fired
     # oneshot every 5 min; writes only work_store.db and its parity report (Tier 2).
     "ict-work-store-import.service",
