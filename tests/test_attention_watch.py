@@ -125,7 +125,7 @@ def test_prop_feed_probe_unknown_ok_then_breached(tmp_path, monkeypatch):
     assert a.probe_prop_feed(now)["status"] == a.UNKNOWN          # could not look != ok
     monkeypatch.setenv("PROP_BROWSER_BASE", str(tmp_path))
     assert a.probe_prop_feed(now)["status"] == a.OK
-    d = tmp_path / "accounts" / "tradeify_1" / "feed"
+    d = tmp_path / "accounts" / "velotrade_1" / "feed"
     d.mkdir(parents=True)
     # A stale pre-NO-HALT marker is not a signal any more.
     (d / "tripped").write_text("2026-10-06T18:27:45Z rc=4 feasibility stop")
@@ -140,7 +140,7 @@ def test_prop_feed_probe_unknown_ok_then_breached(tmp_path, monkeypatch):
     st.write_text("consecutive_failures=9\nflagged=1\nflagged_at=2026-10-06T18:00:00Z\n"
                   "next_attempt_at_utc=2026-10-07T22:00:00Z\nreason=feasibility stop\n")
     r = a.probe_prop_feed(now)
-    assert r["status"] == a.BREACHED and "tradeify_1" in r["detail"] and "reset-feed" in r["detail"]
+    assert r["status"] == a.BREACHED and "velotrade_1" in r["detail"] and "reset-feed" in r["detail"]
     assert "retrying" in r["detail"]
 
 
@@ -148,11 +148,11 @@ def test_prop_feed_probe_unreadable_state_is_unknown_not_ok(tmp_path, monkeypatc
     from datetime import datetime, timezone
     now = datetime(2026, 10, 7, 21, 0, tzinfo=timezone.utc)
     monkeypatch.setenv("PROP_BROWSER_BASE", str(tmp_path))
-    # tradeify_1, not breakout_1: breakout_1 is retired (OPS-DECISIONS-1009) and a
+    # velotrade_1, not breakout_1/tradeify_1: both are retired (breakout_1 OPS-DECISIONS-1009, tradeify_1 2026-12-05) (OPS-DECISIONS-1009) and a
     # retired account's feed state is skipped, never paged.
-    (tmp_path / "accounts" / "tradeify_1" / "feed" / "backoff").mkdir(parents=True)  # a dir: read_text raises
+    (tmp_path / "accounts" / "velotrade_1" / "feed" / "backoff").mkdir(parents=True)  # a dir: read_text raises
     r = a.probe_prop_feed(now)
-    assert r["status"] == a.UNKNOWN and "tradeify_1" in r["detail"]
+    assert r["status"] == a.UNKNOWN and "velotrade_1" in r["detail"]
 
 # -- LTR-1B-ATTENTION-PROBE: live_review_due_stale ---------------------------------
 NOW = datetime(2026, 10, 27, 5, 0, tzinfo=timezone.utc)

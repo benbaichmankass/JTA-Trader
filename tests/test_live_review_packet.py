@@ -307,6 +307,7 @@ def test_packet_carries_context_v3_and_names_what_it_could_not_read():
     assert c3["exit_plan"]["sl_now"] == 1.1 and c3["exit_plan"]["declared"] == {"atr_stop_mult": 1.5, "timeframe": "2h"}
     names = {m["field"] for m in p["missing_inputs"]}
     assert {"context_v3.chart", "context_v3.htf", "context_v3.live_vs_backtest"} <= names
+    assert c3["chart_ltf"] is None and "context_v3.chart_ltf" in names   # LTF-CHART: a missing LTF is named, never silent
 
 
 def test_weekly_drops_the_unfinished_week():
@@ -1303,6 +1304,43 @@ def test_prop_mark_uses_the_freshest_closed_bar_not_a_day_old_package_close():
     assert "5m" in note and "age 300 s" in note
 
 
+# ---- LTF-CHART (operator 2026-12-05 ~13:45Z): the packet also carries the next-smaller timeframe as context
+
+def test_ltf_map_steps_one_timeframe_down_and_has_none_for_5m():
+    assert L.LTF_OF == {"15m": "5m", "30m": "5m", "1h": "15m", "2h": "30m", "4h": "1h", "1d": "4h"}
+    assert "5m" not in L.LTF_OF and L.LTF_BARS == 24
+
+
+def test_a_4h_leg_packet_carries_closed_1h_bars_with_atr_swings_and_provenance():
+    s = _snap(telemetry={"rows": []})
+    s.packages["pkg-l"] = {"order_package_id": "pkg-l", "strategy_name": "trend_donchian_eth_4h", "symbol": "ETHUSDT",
+                           "direction": "short", "entry": "1400", "sl": "1480", "tp": "1250", "status": "open",
+                           "close_reason": None, "meta": json.dumps({"timeframe": "4h", "atr_stop_mult": 2.0})}
+    t0 = 1_700_000_000
+    s.candles["ETHUSDT|4h"] = {"candles": [{"time": t0 + i * 14400, "open": 1400 - i, "high": 1405 - i, "low": 1395 - i,
+                                            "close": 1400 - i} for i in range(40)]}
+    s.candles["ETHUSDT|1h"] = {"candles": [{"time": t0 + i * 3600, "open": 1400 - i * 0.2, "high": 1401 - i * 0.2,
+                                            "low": 1399 - i * 0.2, "close": 1400 - i * 0.2} for i in range(120)]}
+    p = _build("pkg-l", s)
+    ltf = p["context_v3"]["chart_ltf"]
+    assert ltf is not None and ltf["timeframe"] == "1h" and ltf["closed_only"] is True and ltf["source"] == "api/bot/candles"
+    assert len(ltf["bars_ohlc"]) == L.LTF_BARS and ltf["atr"] is not None and "swings" in ltf
+    assert "context_v3.chart_ltf" not in {m["field"] for m in p["missing_inputs"]}
+
+
+def test_a_5m_leg_has_no_lower_timeframe_and_says_so():
+    s = _snap(telemetry={"rows": []})
+    s.packages["pkg-m"] = {"order_package_id": "pkg-m", "strategy_name": "ict_scalp_5m", "symbol": "BTCUSDT",
+                           "direction": "long", "entry": "100", "sl": "99", "tp": "102", "status": "open",
+                           "close_reason": None, "meta": json.dumps({"timeframe": "5m"})}
+    t0 = 1_700_000_000
+    s.candles["BTCUSDT|5m"] = {"candles": [{"time": t0 + i * 300, "open": 100, "high": 101, "low": 99, "close": 100}
+                                           for i in range(40)]}
+    p = _build("pkg-m", s)
+    reasons = {m["field"]: m["reason"] for m in p["missing_inputs"]}
+    assert p["context_v3"]["chart_ltf"] is None and "no lower timeframe mapped for '5m'" in reasons["context_v3.chart_ltf"]
+
+
 # ---- LTR-PEAK-THIN-WINDOW (row LTR-DATA-AT-OPEN): a package younger than two closed bars is priced on the peak lower bound
 
 def _fake_outcomes(captured):
@@ -1343,3 +1381,23 @@ def test_a_measured_peak_is_untouched_and_an_older_package_without_a_peak_still_
     assert L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": None, "bars_held": 5}, 2.0, "LR-a", False)[0] is None
     assert L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": None, "bars_held": None}, 2.0, "LR-b", False)[0] is None
     assert got == []
+
+
+# ---- LTR-DATA-AT-OPEN (i): the packet asks the outcomes table for PARTIAL options too, and not (yet) for TP extension
+
+def test_the_packet_requests_partial_options_and_not_the_biased_move_tp(monkeypatch):
+    import json as _json
+    import types
+    seen = []
+
+    def run(cmd, **kw):
+        seen.append(list(cmd))
+        table = {"biases": [], "corpus": "comms/strategy_evidence/ltr_corpus/x", "candles": None, "n_floor": 20,
+                 "options": [{"action": "hold"}], "population": {"corpus_trades": 5}, "read_state": "measured"}
+        return types.SimpleNamespace(returncode=0, stdout=_json.dumps(table), stderr="")
+    monkeypatch.setattr(L.subprocess, "run", run)
+    priced, why = L._price("trend_donchian_eth_4h", "short", {"open_r": 1.2, "peak_r": 1.8, "bars_held": 3}, 2.0, "LR-p", False)
+    assert why is None and priced is not None
+    cmd = seen[0]
+    assert [cmd[i + 1] for i, a in enumerate(cmd) if a == "--partial"] == ["0.33", "0.5"]
+    assert "--close" in cmd and "--move-tp" not in cmd   # extension needs a forward replay first (LTR-BANK-R-POLICY)

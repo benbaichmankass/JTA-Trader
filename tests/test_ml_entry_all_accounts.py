@@ -74,7 +74,7 @@ def test_live_config_declares_no_profile_for_the_bybit_symbols():
         # 2026-11-08 ML-ENTRY-PROP-BASELINE: the prop books run the ETH+SOL slice (same defaults, same implementation).
         # breakout_2 dropped 2026-11-12 (account on ice, #25306; the per-account map itself was retired 2026-11-26).
         # PROP-PARITY-FIX 2026-12-04 (operator: "We removed the prop gate"): the prop books trade bybit_2's whole set.
-        prop = {"tradeify_1", "velotrade_1"}
+        prop = {"velotrade_1"}   # tradeify_1 retired 2026-12-05 (empty roster)
         assert set(p["accounts"]) == {"bybit_2", "bybit_portfolio"} | prop
 
 

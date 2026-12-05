@@ -44,7 +44,8 @@ def test_tradeify_goes_live_with_the_eth_sol_roster_at_half_percent():
     # 2026-10-29 (Tier-3, operator): trend_donchian_sol_prop pulled from tradeify_1 (V2 prop gate EV < 0,
     # comms/prop_survival/v2/). `symbols:` keeps SOLUSDT (additive pull list, not a gate). REVERT: re-add sol_prop here.
     # 2026-11-05 (Tier-3, operator 'Pull from prop (Recommended)', row PROP-PULL-ETHPROP): trend_donchian_eth_prop pulled (RQ-20261031-422a-01 FAIL); roster is an explicit []. REVERT: re-add eth_prop here.
-    assert t["strategies"] == ["trend_donchian_eth_4h", "trend_donchian_sol_4h", "ml_entry"]  # +ml_entry 2026-11-08 ML-ENTRY-PROP-BASELINE;  # 2026-11-05 ~21:05Z (Tier-3, operator "Baseline at min size (Rec.)" + "Both now, waive both"): min-size BASELINE roster. REVERT: [].
+    # RETIRED 2026-12-05 (operator ~12:50Z, "The account is dead"): retired true + empty roster; the earlier roster is in git history.
+    assert t["strategies"] == [] and t["retired"] is True
     # PROP-PARITY-FIX 2026-12-04 (operator: "We removed the prop gate"): ml_entry trades bybit_2's set here, so the pull list
     # carries it; a symbol the venue has no lots/routing for is dropped at the prop executor with a visible reason.
     assert t["symbols"] == ["ETHUSDT", "SOLUSDT", "BTCUSDT", "XRPUSDT", "ADAUSDT"]

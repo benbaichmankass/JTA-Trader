@@ -399,22 +399,22 @@ def test_yesterdays_reading_is_not_todays_equity(tmp_path):
 
 def test_prop_accounts_are_observed_on_the_tick_from_their_status_row(tick_env, monkeypatch):
     accounts = yaml.safe_load((_REPO / "config/accounts.yaml").read_text())["accounts"]
-    cfg = dict(accounts["tradeify_1"])
-    cfg["mode"] = "live"   # this test is about a LIVE prop account's tick, not tradeify_1's current mode (dry_run since 2026-11-29)
+    cfg = dict(accounts["velotrade_1"])
+    cfg["mode"] = "live"   # this test is about a LIVE prop account's tick, not the account's configured mode (tradeify_1 was retired 2026-12-05, so velotrade_1 stands in)
     cfg["risk"] = dict(cfg.get("risk") or {}, daily_dd_switch={"armed": True})
-    tick_env["write_accounts"]({"tradeify_1": cfg})
+    tick_env["write_accounts"]({"velotrade_1": cfg})
     import src.prop.prop_balance as pb
     monkeypatch.setattr(pb, "prop_sizing_balance",
-                        lambda aid: ("ok", 5_000.0, {"age_hours": 0.5}) if aid == "tradeify_1"
+                        lambda aid: ("ok", 5_000.0, {"age_hours": 0.5}) if aid == "velotrade_1"
                         else ("absent", None, {}))
     tick_env["snap"]({"acct_tick": 10_000.0}, _ts(9, 12, 0))
     out = tick_env["tick"](_ts(9, 12, 1))
-    assert out["tradeify_1"] == "ok"
-    row = tick_env["state"]()["tradeify_1"]
-    assert row["day_start_equity"] == 5_000.0 and row["limit_usd"] == pytest.approx(240.0)
+    assert out["velotrade_1"] == "ok"
+    row = tick_env["state"]()["velotrade_1"]
+    assert row["day_start_equity"] == 5_000.0 and row["limit_usd"] == pytest.approx(160.0)  # 0.8 x velotrade_1 daily 4% x 5,000
     # A stale status row is "could not look", never a figure.
     monkeypatch.setattr(pb, "prop_sizing_balance", lambda aid: ("stale", None, {}))
-    assert tick_env["tick"](_ts(9, 13, 0))["tradeify_1"] == "could_not_look"
+    assert tick_env["tick"](_ts(9, 13, 0))["velotrade_1"] == "could_not_look"
 
 
 def test_main_loop_calls_the_tick_observe():

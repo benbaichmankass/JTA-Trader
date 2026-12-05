@@ -511,6 +511,11 @@ def trend_now(bars: List[dict]) -> Tuple[Optional[str], Optional[float]]:
 HTF_OF = {"5m": "1h", "15m": "1h", "30m": "4h", "1h": "4h", "2h": "1d", "4h": "1d", "1d": "1w"}  # 1w: built from 1d bars (the candles route has no 1w)
 CHART_BARS = 16   # leg-timeframe bars shown (16h of 1h, ~5 days of 4h); swings + since_entry cover further back
 HTF_BARS = 8
+#: LTF-CHART (operator 2026-12-05 ~13:45Z, verbatim: "maybe the LTR needs to also see smaller time frame charts, even if the strategy that it's
+#: looking at is on bigger bars. Like if we're looking at a 4-hour bar strategy, then let's also give it the 1-hour bar so it can use that as
+#: context."): the next-smaller timeframe the candles route serves. 5m has none (no 1m on the route): named missing, never silent.
+LTF_OF = {"15m": "5m", "30m": "5m", "1h": "15m", "2h": "30m", "4h": "1h", "1d": "4h"}
+LTF_BARS = 24   # lower-timeframe closed bars shown (24h of 1h under a 4h leg)
 SWING_LOOKBACK = 60
 SWING_K = 2       # a pivot is the extreme of the K bars either side
 
@@ -682,10 +687,21 @@ def context_v3(s: "Snapshot", pkg: str, view: dict, meta: dict, symbol: Optional
             htf = dict(hc, timeframe=htf_tf, trend_now=t_now, adx_now=_sig(adx, 4))
     if htf is None:
         miss("context_v3.htf", f"no closed candles on the higher timeframe {htf_tf!r}" if htf_tf else f"no higher timeframe mapped for {tf!r}")
+    ltf = None
+    ltf_tf = LTF_OF.get(tf or "")
+    if chart is not None and ltf_tf and symbol:
+        lb = _closed_bars((_candles(s, symbol, ltf_tf, 160) or {}).get("candles") or [], ltf_tf, now)
+        if lb:
+            l_atr = atr_sma(lb, 14)
+            lc = chart_block(lb, l_atr, LTF_BARS)
+            ltf = dict(lc, timeframe=ltf_tf, source="api/bot/candles", closed_only=True,
+                       since_entry=since_entry(lb, _opened_ts(view["package"], view["trades"]), l_atr))
+    if ltf is None:
+        miss("context_v3.chart_ltf", f"no closed candles on the lower timeframe {ltf_tf!r}" if ltf_tf else f"no lower timeframe mapped for {tf!r}")
     lvb_ = live_vs_backtest_block(s, leg)
     if lvb_ is None:
         miss("context_v3.live_vs_backtest", "api/bot/performance/recent not read")
-    return {"chart": chart, "htf": htf, "book": book_block(s, pkg), "book_note": BOOK_NOTE,
+    return {"chart": chart, "htf": htf, "chart_ltf": ltf, "book": book_block(s, pkg), "book_note": BOOK_NOTE,
             "exit_plan": exit_plan_block(view["package"], meta, entry, sl, tp), "live_vs_backtest": lvb_}
 
 
@@ -1234,7 +1250,13 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
            # population (LTR-GRADER-COVERAGE adverse-state gap, 2026-11-15)
            "--condition", "state",
            # CLOSE NOW priced beside hold / tighten (row ML-ENTRY-LTR-OUTCOME-TABLE: "prices hold/tighten/close")
-           "--close"]
+           "--close",
+           # LTR-DATA-AT-OPEN (i), 2026-12-05: bank a third / a half of the trade at the CURRENT open_r and let the rest ride its
+           # recorded exit (live_review_outcomes.partial_net_r). move_tp (TP extension) is deliberately NOT requested yet: its replay
+           # returns the RECORDED net_r when the new TP is never reached, which is wrong when the recorded exit was the original
+           # TP below it (the stored path stops at that exit), so it would bias every extension option toward hold. It needs a
+           # forward replay past the recorded exit (row LTR-DATA-AT-OPEN note 2026-12-05 14:10Z; LTR-BANK-R-POLICY).
+           "--partial", "0.33", "--partial", "0.5"]
     if tel.get("bars_held") is not None:
         cmd += ["--bars-held", str(int(tel["bars_held"]))]
     if tel.get("stop_r") is not None:       # the CURRENT stop in R: r-levels are generated relative to it
