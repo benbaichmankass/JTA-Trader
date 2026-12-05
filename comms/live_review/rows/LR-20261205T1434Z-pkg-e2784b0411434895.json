@@ -1,0 +1,205 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1434Z-pkg-e2784b0411434895",
+ "reviewed_at": "2026-12-05T14:36:09Z",
+ "order_package_id": "pkg-e2784b0411434895",
+ "trade_id": 10380,
+ "leg": "trend_donchian_eth_4h",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "r_milestone",
+  "level": 1.0,
+  "l0_snapshot_at": "2026-12-05T14:34:39Z"
+ },
+ "info_cutoff_at": "2026-12-05T14:34:39Z",
+ "state": {
+  "atr_now_over_entry": 1.0732,
+  "bars_held": 2,
+  "giveback_r": 0.0,
+  "open_r": 1.0953,
+  "peak_provenance": "estimated",
+  "peak_r": 2.0617,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1413.84,
+  "tp": 1200.29418
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0732,
+  "bars_since_peak": 0,
+  "giveback_r": 0.0,
+  "open_r": 1.0953,
+  "peak_r": 2.0617,
+  "r_to_stop": 1.0965,
+  "r_to_target": 1.7716
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 1413.84 / tp 1200.29418 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10380 status open; bybit_orders: SL 1413.84 / TP 1200.29, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10381 status open; bybit_orders: SL 1413.84 / TP 1200.29, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 32,
+   "mean_r": 1.3421,
+   "sd_r": 1.9646,
+   "worst_r": -1.14,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 32,
+   "mean_r": 0.6716,
+   "sd_r": 0.3806,
+   "worst_r": -0.2855,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 32,
+   "mean_r": 0.898,
+   "sd_r": 1.1449,
+   "worst_r": -0.2855,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 32,
+   "mean_r": 1.1647,
+   "sd_r": 1.7371,
+   "worst_r": -0.2855,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 32,
+   "mean_r": 1.3637,
+   "sd_r": 1.7958,
+   "worst_r": -0.2855,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 32,
+   "mean_r": 1.0538,
+   "sd_r": 1.5228,
+   "worst_r": -0.2855,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 32,
+   "mean_r": 0.7663,
+   "sd_r": 0.7723,
+   "worst_r": -0.2855,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 32,
+   "mean_r": 1.0202,
+   "sd_r": 0.0328,
+   "worst_r": 0.9161,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T1434Z-pkg-e2784b0411434895.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "anecdote",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "r_milestone +1R (manager 14:34Z) under the operator's bank-R preference. Runner of trend_donchian_eth_4h short (bybit_2 0.03 / bybit_portfolio 8.69; half already banked at ~+2R 13:11Z, row 18d03fa151). Entry 1413.84, SL at breakeven 1413.84, TP 1200.29 (leg re-target). Now +1.10R after a +2.06R peak; ETH about 1328 on a bounce from 1242. Leg's own Stage-0 table (n=32 comparable shorts in pullback state, net of cost): HOLD +1.342R is best. Breakeven (current) costs -0.022R. ATR trails cost 0.18-0.67R; fixed +0.55R costs 0.288R and +1R 0.576R, both outside the 0.25R bound; close costs 0.322R (banks +1.02R). The operator's preference is met by the half banked at +2R, and the runner is risk-free at breakeven; every lock-in beyond that costs more than the bound. HOLD the runner at breakeven; TP unchanged. Re-check at the next milestone or the 4h cadence."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: r_milestone level 1.0 (first r_milestone wake, manager 14:34Z), evidence 1a09eb99eed2",
+  "ETH OKX 1h 14:00Z high 1340.88 (bounce from the 13:00Z 1242.15 low)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1413.84 / TP 1200.29, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1413.84 / TP 1200.29, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "7c3e21ba5fccfe14ad78dbb3c0ca22131d69305c739078ca58e3138f93ac9fce",
+ "forecast": {
+  "thesis": "The runner rides the 4h breakdown toward the measured-move target; a stop at breakeven caps it at flat.",
+  "direction": "with_trade",
+  "target_px": 1200.29418,
+  "p_target": 0.35,
+  "invalidation_px": 1413.84,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=32 pullback: hold +1.3421 best; close +1.0202; r:0.55 cost 0.2883"
+  ]
+ }
+}
