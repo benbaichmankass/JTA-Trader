@@ -956,6 +956,7 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
         aid, cls, ex = a["account_id"], a["account_class"], a.get("exchange")
         bad0, fail0, ev0 = bad, looked_fail, len(ev)
         level_bad = 0   # mismatches that are ONLY a venue bracket LEVEL differing while the position rests there
+        sl_axis_ok = False  # the venue SL was compared on its own and equals the package SL (tighten_sl, PROP-VELOTRADE-TP-MISMATCH)
         item = {"account_id": aid, "account_class": cls, "read": None,
                 "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
                 "read_if_amend": "unknown", "evidence": None}
@@ -987,6 +988,8 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
                     # or reduce still reaches this account (velotrade_1 read level_only false on the 12-01 ETH close).
                     level_bad += bad_i
                     ev.extend(ev_i)
+                    sl_bad_i, _sl_ev, sl_cmp = _compare_prop_levels(aid, symbol, direction, sl, None, pos)
+                    sl_axis_ok = sl_cmp > 0 and sl_bad_i == 0
                     if not compared:
                         looked_fail += 1
                 elif pos and pkg_status == "closed" and _siblings(s, pkg_id, aid, symbol):
@@ -1082,6 +1085,8 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
                                                                            direction)
                     bad += bad_i
                     level_bad += lvl_i   # a missing protective leg is never "level only" (LTR-STALE-RECORD (b))
+                    sl_bad_i, _sl_ev, sl_cmp, _sl_lvl = _compare_levels_detail(aid, symbol, ex or "", acct_sl, None, v, direction)
+                    sl_axis_ok = sl_cmp > 0 and sl_bad_i == 0
                     ev.extend(ev_i)
                     if not compared:
                         # no level of this package was compared on this account: that is NOT a match
@@ -1123,6 +1128,12 @@ def _mechanics(s: Snapshot, view: dict, accts: List[dict], sl: Optional[float], 
             "level_only": bool(bad > bad0 and level_bad == bad - bad0),
         }
         per_account[aid]["close_verdict"] = close_verdict(per_account[aid])
+        # PROP-VELOTRADE-TP-MISMATCH (operator 2026-12-05 ~12:25Z, "Both fixes (Recommended)"): the SL axis graded alone.
+        # A tighten_sl moves only the stop, so a venue TP that differs (a cap-clamped TP) must not block it. ``match``
+        # needs every mismatch on the account to be a bracket LEVEL (level_only: position rests, no missing leg) AND the
+        # venue SL to equal the package SL; anything else keeps the account's strict verdict.
+        per_account[aid]["sl_verdict"] = ("match" if per_account[aid]["verdict"] == "match" or (
+            per_account[aid]["level_only"] and sl_axis_ok) else per_account[aid]["verdict"])
         item["mechanics"] = per_account[aid]
         bounds.append(item)
     verdict = "mismatch" if bad else "match"

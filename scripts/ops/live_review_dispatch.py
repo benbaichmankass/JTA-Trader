@@ -382,6 +382,9 @@ def evidence_path(row: Dict[str, Any]) -> Optional[str]:
 #: bracket level (``per_account[a].level_only``) still carries them (PI-20261124-RORTRAIL-0001: the ADA mirror
 #: kept its entry-time stop, read "mismatch", and was skipped by a package CLOSE that its sibling took).
 LEVEL_INDEPENDENT_ACTIONS = ("close", "partial_close")
+#: Actions that move ONLY the stop: the account's SL axis is graded alone, so a differing venue TP (a cap-clamped one)
+#: does not skip the account (PROP-VELOTRADE-TP-MISMATCH, operator 2026-12-05 ~12:25Z).
+SL_AXIS_ACTIONS = ("tighten_sl",)
 
 
 def mechanics_scope(row: Dict[str, Any], action: Optional[str] = None
@@ -407,6 +410,8 @@ def mechanics_scope(row: Dict[str, Any], action: Optional[str] = None
         ok = sorted(a for a, v in per.items() if isinstance(v, dict) and (
             v.get("verdict") == "match" or (lvl_ok and (v.get("close_verdict") == "match" or (
                 "close_verdict" not in v and v.get("verdict") == "mismatch" and v.get("level_only") is True)))))
+        if action in SL_AXIS_ACTIONS:
+            ok = sorted(set(ok) | {a for a, v in per.items() if isinstance(v, dict) and v.get("sl_verdict") == "match"})
         skipped = {a: f"mechanics_{(v or {}).get('verdict') or 'unstated'}: "
                       f"{str((v or {}).get('evidence') or 'no evidence stated')[:240]}"
                    for a, v in per.items() if a not in ok}
@@ -430,7 +435,7 @@ def check_row(row: Dict[str, Any], evidence_text: Optional[str]) -> Tuple[Option
     pkg = row.get("order_package_id")
     if not pkg:
         return None, "order_package_id_missing"
-    scope, skipped, mech_refusal = mechanics_scope(row)
+    scope, skipped, mech_refusal = mechanics_scope(row, rec.get("action"))
     if mech_refusal:
         return None, mech_refusal
     route = (row.get("disposition") or {}).get("route")
