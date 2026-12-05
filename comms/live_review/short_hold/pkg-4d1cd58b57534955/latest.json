@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-05T10:10:00Z",
- "bar_close": "2026-12-05T10:15:00Z",
- "built_at": "2026-12-05T10:15:30Z",
+ "bar": "2026-12-05T10:15:00Z",
+ "bar_close": "2026-12-05T10:20:00Z",
+ "built_at": "2026-12-05T10:20:30Z",
  "closed": false,
  "order_package_id": "pkg-4d1cd58b57534955",
  "packet": {
@@ -9,17 +9,25 @@
    {
     "account_class": "paper",
     "account_id": "bybit_1",
-    "evidence": "bybit_1 bybit_orders read_state=timed_out",
+    "apply_paths": [
+     "close",
+     "move_tp",
+     "reduce",
+     "tighten",
+     "widen_sl"
+    ],
+    "evidence": "bybit_orders: SL 1420.82 / TP 1337.79, position True, matched by order_id, 2 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
     "mechanics": {
      "by_design": null,
-     "close_verdict": "could_not_look",
+     "close_verdict": "match",
      "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-397346f4cb69460a, pkg-7f73976da1ec458c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
      "level_only": false,
-     "verdict": "could_not_look"
+     "verdict": "match"
     },
+    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "unknown"
+    "read_if_amend": "would_apply"
    }
   ],
   "assembled_by": "generator scripts/ops/live_review_packet.py",
@@ -103,25 +111,25 @@
      "AVAXUSDT",
      "short",
      "ict_scalp_avax_5m",
-     -0.533
+     -0.493
     ],
     [
      "ETHUSDT",
      "long",
      "e4_oi_shock_1h",
-     -0.0307
+     -0.0695
     ],
     [
      "XRPUSDT",
      "short",
      "trend_donchian_xrp_4h",
-     -0.48
+     -0.474
     ],
     [
      "ADAUSDT",
      "short",
      "trend_donchian_ada_4h",
-     -0.368
+     -0.346
     ],
     [
      "TLT",
@@ -145,7 +153,7 @@
      "ETHUSDT",
      "short",
      "trend_donchian_eth",
-     -0.0723
+     -0.0389
     ],
     [
      "GLD",
@@ -157,7 +165,7 @@
      "ADAUSDT",
      "long",
      "ml_entry",
-     0.423
+     0.363
     ],
     [
      "QQQ",
@@ -181,19 +189,19 @@
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     -0.242
+     -0.233
     ],
     [
      "BTCUSDT",
      "long",
      "ml_entry",
-     0.191
+     0.145
     ],
     [
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     -0.232
+     -0.18
     ],
     [
      "USO",
@@ -211,13 +219,13 @@
      "XRPUSDT",
      "long",
      "ml_entry_v2",
-     0.545
+     0.554
     ],
     [
      "BTCUSDT",
      "long",
      "ml_entry_v2",
-     -0.173
+     -0.226
     ],
     [
      "ETHUSDT",
@@ -229,7 +237,7 @@
      "BTCUSDT",
      "short",
      "ict_scalp_5m",
-     -0.293
+     -0.255
     ],
     [
      "SOLUSDT",
@@ -567,31 +575,31 @@
   "features_at_review": {
    "atr_now_over_entry": 1.0676,
    "bars_since_peak": 2,
-   "giveback_r": 0.5331,
-   "open_r": -0.6895,
+   "giveback_r": 0.6622,
+   "open_r": -0.8187,
    "peak_r": -0.1565,
-   "r_to_stop": 0.3105,
-   "r_to_target": 1.7883
+   "r_to_stop": 0.1813,
+   "r_to_target": 1.9174
   },
   "generator": {
    "head": "e5ae8a4239",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-05T10:15:55Z",
+  "info_cutoff_at": "2026-12-05T10:21:04Z",
   "leg": "ict_scalp_eth_15m",
   "mechanics": {
-   "close_verdict": "could_not_look",
-   "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-397346f4cb69460a, pkg-7f73976da1ec458c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; 1 account(s) could not be read",
+   "close_verdict": "match",
+   "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-397346f4cb69460a, pkg-7f73976da1ec458c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
    "per_account": {
     "bybit_1": {
      "by_design": null,
-     "close_verdict": "could_not_look",
+     "close_verdict": "match",
      "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-397346f4cb69460a, pkg-7f73976da1ec458c); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
      "level_only": false,
-     "verdict": "could_not_look"
+     "verdict": "match"
     }
    },
-   "verdict": "could_not_look"
+   "verdict": "match"
   },
   "missing_inputs": [
    {
@@ -607,24 +615,18 @@
   "packet_health": {
    "defects": [
     {
-     "count": 2,
-     "denominator": 2,
-     "field": "priced_options.options",
-     "reason": "all_options_unpriced:insufficient_n"
-    },
-    {
      "count": 1,
      "denominator": 1,
-     "field": "mechanics",
-     "reason": "venue_read_unreachable"
+     "field": "priced_options.options",
+     "reason": "all_options_unpriced:insufficient_n"
     }
    ],
    "inapplicable_options": {
-    "count": 2,
+    "count": 3,
     "denominator": 4,
     "reason": "stop_level_not_below_price"
    },
-   "status": "could_not_look"
+   "status": "degraded"
   },
   "packet_version": 3,
   "priced_options": {
@@ -639,13 +641,13 @@
     "asked": "state",
     "bars_held": 4,
     "mfe_floor_r": -0.1565,
-    "n_comparable": 4,
+    "n_comparable": 1,
     "n_per_cell": {
-     "close": 4,
-     "hold": 4,
-     "tighten": 4
+     "close": 1,
+     "hold": 1,
+     "tighten": 1
     },
-    "open_r": -0.6895,
+    "open_r": -0.8187,
     "used": "pullback"
    },
    "corpus": "comms/strategy_evidence/runs/2026-10-28/ict_scalp_eth_15m__trades.jsonl",
@@ -656,7 +658,7 @@
     {
      "action": "hold",
      "mean_r": null,
-     "n": 4,
+     "n": 1,
      "n_floor": 20,
      "p05_r": null,
      "p_giveback_gt_half": null,
@@ -669,7 +671,7 @@
      "ev_cost_r": null,
      "ev_cost_se_r": null,
      "mean_r": null,
-     "n": 4,
+     "n": 1,
      "p05_r": null,
      "p_giveback_gt_half": null,
      "reason": "stop_level_not_below_price",
@@ -687,7 +689,7 @@
      "ev_cost_r": null,
      "ev_cost_se_r": null,
      "mean_r": null,
-     "n": 4,
+     "n": 1,
      "p05_r": null,
      "p_giveback_gt_half": null,
      "reason": "stop_level_not_below_price",
@@ -705,13 +707,13 @@
      "ev_cost_r": null,
      "ev_cost_se_r": null,
      "mean_r": null,
-     "n": 4,
-     "n_floor": 20,
+     "n": 1,
      "p05_r": null,
      "p_giveback_gt_half": null,
+     "reason": "stop_level_not_below_price",
      "sd_r": null,
      "spec": "atr:2.0",
-     "state": "insufficient_n",
+     "state": "invalid_level",
      "stop_at_r_now": -0.7716,
      "within_auto_bound": null,
      "within_shadow_bound": null,
@@ -723,7 +725,7 @@
      "ev_cost_r": null,
      "ev_cost_se_r": null,
      "mean_r": null,
-     "n": 4,
+     "n": 1,
      "n_floor": 20,
      "p05_r": null,
      "p_giveback_gt_half": null,
@@ -738,12 +740,12 @@
    ],
    "population": {
     "beyond_bars_slack": 0,
-    "comparable": 4,
+    "comparable": 1,
     "corpus_trades": 76,
     "mfe_replay_mismatch": 0,
     "never_reached_peak": 0,
     "no_candles": 0,
-    "no_pullback_after_peak": 36,
+    "no_pullback_after_peak": 39,
     "side_excluded": 36,
     "side_filter": "short",
     "symbol_excluded": 0,
@@ -753,7 +755,7 @@
     ]
    },
    "read_state": "insufficient_n",
-   "source": "comms/live_review/tables/LR-20261205T1015Z-pkg-4d1cd58b57534955.json"
+   "source": "comms/live_review/tables/LR-20261205T1020Z-pkg-4d1cd58b57534955.json"
   },
   "priced_options_state": "priced",
   "regime": {
@@ -765,25 +767,18 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261205T1015Z-pkg-4d1cd58b57534955",
+  "review_id": "LR-20261205T1020Z-pkg-4d1cd58b57534955",
   "short_hold": {
-   "atr": 7.181428571428585,
-   "bar": "2026-12-05T10:10:00Z",
-   "bar_close": "2026-12-05T10:15:00Z",
+   "atr": 7.62642857142857,
+   "bar": "2026-12-05T10:15:00Z",
+   "bar_close": "2026-12-05T10:20:00Z",
    "entry": 1387.61,
-   "mark": 1408.88,
-   "minutes_held": 54.2,
-   "open_r_at_mark": -0.5376,
+   "mark": 1411.24,
+   "minutes_held": 59.2,
+   "open_r_at_mark": -0.5973,
    "r_unit": "risk_per_unit",
    "read_state": "read",
    "recent_bars": [
-    {
-     "close": 1395.61,
-     "high": 1406.71,
-     "low": 1391.36,
-     "open": 1406.33,
-     "t": "2026-12-05T09:15:00Z"
-    },
     {
      "close": 1390.11,
      "high": 1395.61,
@@ -860,6 +855,13 @@
      "low": 1403.87,
      "open": 1405.77,
      "t": "2026-12-05T10:10:00Z"
+    },
+    {
+     "close": 1411.24,
+     "high": 1417.76,
+     "low": 1407.9,
+     "open": 1408.88,
+     "t": "2026-12-05T10:15:00Z"
     }
    ],
    "risk_per_unit": 39.56285714,
@@ -868,8 +870,8 @@
   "state": {
    "atr_now_over_entry": 1.0676,
    "bars_held": 4,
-   "giveback_r": 0.5331,
-   "open_r": -0.6895,
+   "giveback_r": 0.6622,
+   "open_r": -0.8187,
    "peak_provenance": "estimated",
    "peak_r": -0.1565,
    "regime_cell_entry": "transitional/volatile",
@@ -885,25 +887,18 @@
    }
   ]
  },
- "packet_sha": "aca556686d3596dd7d316f5001bfb8ab3ab4412f89e392a38b0365a0fd42d3b8",
+ "packet_sha": "a0601ebb1726976e04cc9a67a9749ab635e64cc39a43596e39c70517db3fc808",
  "short_hold": {
-  "atr": 7.181428571428585,
-  "bar": "2026-12-05T10:10:00Z",
-  "bar_close": "2026-12-05T10:15:00Z",
+  "atr": 7.62642857142857,
+  "bar": "2026-12-05T10:15:00Z",
+  "bar_close": "2026-12-05T10:20:00Z",
   "entry": 1387.61,
-  "mark": 1408.88,
-  "minutes_held": 54.2,
-  "open_r_at_mark": -0.5376,
+  "mark": 1411.24,
+  "minutes_held": 59.2,
+  "open_r_at_mark": -0.5973,
   "r_unit": "risk_per_unit",
   "read_state": "read",
   "recent_bars": [
-   {
-    "close": 1395.61,
-    "high": 1406.71,
-    "low": 1391.36,
-    "open": 1406.33,
-    "t": "2026-12-05T09:15:00Z"
-   },
    {
     "close": 1390.11,
     "high": 1395.61,
@@ -980,6 +975,13 @@
     "low": 1403.87,
     "open": 1405.77,
     "t": "2026-12-05T10:10:00Z"
+   },
+   {
+    "close": 1411.24,
+    "high": 1417.76,
+    "low": 1407.9,
+    "open": 1408.88,
+    "t": "2026-12-05T10:15:00Z"
    }
   ],
   "risk_per_unit": 39.56285714,
@@ -1004,7 +1006,7 @@
    {
     "action": "hold",
     "mean_r": null,
-    "n": 4,
+    "n": 1,
     "n_floor": 20,
     "p05_r": null,
     "p_giveback_gt_half": null,
@@ -1017,7 +1019,7 @@
     "ev_cost_r": null,
     "ev_cost_se_r": null,
     "mean_r": null,
-    "n": 4,
+    "n": 1,
     "p05_r": null,
     "p_giveback_gt_half": null,
     "reason": "stop_level_not_below_price",
@@ -1035,7 +1037,7 @@
     "ev_cost_r": null,
     "ev_cost_se_r": null,
     "mean_r": null,
-    "n": 4,
+    "n": 1,
     "p05_r": null,
     "p_giveback_gt_half": null,
     "reason": "stop_level_not_below_price",
@@ -1053,13 +1055,13 @@
     "ev_cost_r": null,
     "ev_cost_se_r": null,
     "mean_r": null,
-    "n": 4,
-    "n_floor": 20,
+    "n": 1,
     "p05_r": null,
     "p_giveback_gt_half": null,
+    "reason": "stop_level_not_below_price",
     "sd_r": null,
     "spec": "atr:2.0",
-    "state": "insufficient_n",
+    "state": "invalid_level",
     "stop_at_r_now": -0.7716,
     "within_auto_bound": null,
     "within_shadow_bound": null,
@@ -1071,7 +1073,7 @@
     "ev_cost_r": null,
     "ev_cost_se_r": null,
     "mean_r": null,
-    "n": 4,
+    "n": 1,
     "n_floor": 20,
     "p05_r": null,
     "p_giveback_gt_half": null,
@@ -1086,12 +1088,12 @@
   ],
   "population": {
    "beyond_bars_slack": 0,
-   "comparable": 4,
+   "comparable": 1,
    "corpus_trades": 76,
    "mfe_replay_mismatch": 0,
    "never_reached_peak": 0,
    "no_candles": 0,
-   "no_pullback_after_peak": 36,
+   "no_pullback_after_peak": 39,
    "side_excluded": 36,
    "side_filter": "short",
    "symbol_excluded": 0,
@@ -1108,10 +1110,10 @@
    "condition_asked": "state",
    "dist_to_stop_atr": null,
    "dist_to_target_atr": null,
-   "open_r": -0.6895,
+   "open_r": -0.8187,
    "peak_r": -0.1565,
    "side": "short"
   }
  },
- "table_path": "comms/live_review/tables/LR-20261205T1015Z-pkg-4d1cd58b57534955.json"
+ "table_path": "comms/live_review/tables/LR-20261205T1020Z-pkg-4d1cd58b57534955.json"
 }
