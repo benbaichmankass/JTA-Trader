@@ -8,6 +8,8 @@
 # and files ONE idempotent work row per leg with no evidence record (LTR-EVID-<LEG>) plus ONE LTR-CORPUS-COVERAGE row for the corpus gap.
 # (b) POLICY CACHE: collates graded research units that name LTR-BANK-R-POLICY into policy/<leg>.json (the POLICY-LEVEL read of a leg's
 # bank / SL-lock / trail / TP-extension options; the heavy harness arms run as research queue units on a runner, never here).
+# (c) DATASET (second ExecStart, build iv): scripts/ops/ltr_decision_dataset.py materialises ltr_decision_v1.jsonl (one row per review, LEFT-joined
+# to outcomes, option pricing and close-now labels, explicit nulls + per-part read_state) and ltr_decision_v1.summary.json (validation + coverage).
 # SCOPE CHANGE (manager GO 2026-12-05): not a precomputed per-state grid; the table query measured 0.4-1.5 s per leg+state, so the
 # packet queries live. Operator 2026-12-05: "Approve as designed" (F2 design), reduced by the manager.
 #
@@ -27,6 +29,7 @@ Environment=PYTHONPATH=/home/ubuntu/ict-trading-bot
 Nice=10
 IOSchedulingClass=idle
 ExecStart=/usr/bin/python3 /home/ubuntu/ict-trading-bot/scripts/ops/ltr_option_grid.py --out /home/ubuntu/ict-runtime-config/ltr_option_grid --emit-rows --by ltr_option_grid
+ExecStart=/usr/bin/python3 /home/ubuntu/ict-trading-bot/scripts/ops/ltr_decision_dataset.py --out /home/ubuntu/ict-runtime-config/ltr_option_grid
 StandardOutput=journal
 StandardError=journal
 
