@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "why": "scripts/ops/ltr_decision_dataset.py + a second ExecStart step on deploy/ict-ltr-option-grid.service (STACKED on #31876): LTR-DECISION-DATASET build (iv), the ltr_decision_v1 MATERIALISED JOIN (manager 2026-12-05: 'a materialised join, not a new writer'). One row per review in comms/live_review/reviews.jsonl LEFT-joined to outcomes (latest per review), option_pricing (per option class) and the close-now labels, explicit nulls plus a per-part read_state, validated (one row per review, unjoined counts, coverage). Reads the repo stores, writes only /home/ubuntu/ict-runtime-config/ltr_option_grid/ltr_decision_v1.{jsonl,summary.json}; no store, config, order or gate is touched; never halts (a failed validation is in the summary)."
+}

@@ -515,7 +515,7 @@ CADENCE_REGISTRY: dict[str, dict] = {
     "ict-web-api-watchdog.timer": {"receipt": None, "why": "VM-side; diag relay is the surface"},
     "ict-work-digest.timer": {"receipt": None, "why": "VM-side; diag relay is the surface"},
     # LTR-DATA-AT-OPEN build (ii) (2026-12-05): daily coverage + policy cache.
-    "ict-ltr-option-grid.timer": {"receipt": None, "why": "VM-side (writes /home/ubuntu/ict-runtime-config/ltr_option_grid/); it writes a HEARTBEAT every run to last_tick.json (at, counts, policy_legs), coverage.json and policy/<leg>.json, and files LTR-EVID-*/LTR-CORPUS-COVERAGE rows in the work store"},
+    "ict-ltr-option-grid.timer": {"receipt": None, "why": "VM-side (writes /home/ubuntu/ict-runtime-config/ltr_option_grid/); it writes a HEARTBEAT every run to last_tick.json (at, counts, policy_legs), coverage.json and policy/<leg>.json, and files LTR-EVID-*/LTR-CORPUS-COVERAGE rows in the work store; its second step writes ltr_decision_v1.jsonl + ltr_decision_v1.summary.json (as_of, ok, rows)"},
     "ict-work-store-import.timer": {"receipt": None, "why": "VM-side (WSD-S2); its receipt is runtime_logs/work_store_parity.jsonl on the live VM, served by GET /api/bot/work/parity (window.runs vs expected_runs)"},
     # PHONE-EXEC-OBSERVABLE-1018 (2026-10-18): the daily 7-day purge of phone step captures. Its run is visible
     # on the VM only: the one JSON line it prints to its journal (/api/diag/journalctl?unit=ict-phone-capture-purge)
