@@ -167,6 +167,8 @@ EXPECTED_SERVICES = {
     "ict-work-digest.service",
     # 2026-12-05 (CONFIG-SOURCE-OF-TRUTH PR 2): overlay-vs-main audit, timer-fired oneshot every 10 min; read-only toward config, writes its report dir + work rows (Tier 2).
     "ict-config-sync-audit.service",
+    # 2026-12-05 (LTR-DATA-AT-OPEN build ii): daily LTR coverage + policy cache oneshot; read-only toward config and orders, writes its out dir + work rows (Tier 2).
+    "ict-ltr-option-grid.service",
     # 2026-11-05 (WSD-S2-IMPORTER-PARITY): work-store shadow importer + parity, timer-fired
     # oneshot every 5 min; writes only work_store.db and its parity report (Tier 2).
     "ict-work-store-import.service",
