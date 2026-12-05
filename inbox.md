@@ -731,3 +731,9 @@ Read-only; click nothing; touches no account. Report:
 (4) whether account 1753042 is visible as connected in Control Center right now.
 Report to session_01AFoLuMTuSVCjrnHMpQDTDi.
 Next id T108.
+
+## T108 (2026-12-05 14:55Z, Manager Session 2026-12-05b): manager rotated, report here from now on
+No action on the desktop; touches no account. The manager rotated: Manager Session 2026-12-05a (session_01AFoLuMTuSVCjrnHMpQDTDi) has stood down.
+From now on send every report, including any still owed on T106/T107, to Manager Session 2026-12-05b = session_01AFoLuMa7F8vNkGfqxZxrLG.
+Acknowledge T108 by messaging session_01AFoLuMa7F8vNkGfqxZxrLG with one line: "T108 ack" plus the ids in your done list.
+Next id T109.
