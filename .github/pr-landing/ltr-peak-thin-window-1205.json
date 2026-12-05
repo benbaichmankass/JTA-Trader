@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "scripts/ops/live_review_packet.py _price: LTR-PEAK-THIN-WINDOW (row LTR-DATA-AT-OPEN, F1 bug fix). A package younger than two closed bars (bars_held <= 1, peak_state thin_window) has peak_r None, and _price refused it, so every such packet read could_not_price (13 of the 25 priceable packets on 2026-12-05, all bars_held 0-1). The options table is conditioned on peak_r 'as given' and live peak_r is a documented LOWER bound on MFE, so such a package is now priced on max(open_r, 0), labelled peak_r_basis lower_bound_thin_window (+ peak_r_used). Measured peaks, older packages without a peak (unanchored), and a missing bars_held are untouched. No trigger changes: the LTR-PHANTOM-GIVEBACK rule (no excursion trigger on an unmeasured peak) stands."
+}

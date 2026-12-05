@@ -1339,3 +1339,45 @@ def test_a_5m_leg_has_no_lower_timeframe_and_says_so():
     p = _build("pkg-m", s)
     reasons = {m["field"]: m["reason"] for m in p["missing_inputs"]}
     assert p["context_v3"]["chart_ltf"] is None and "no lower timeframe mapped for '5m'" in reasons["context_v3.chart_ltf"]
+
+
+# ---- LTR-PEAK-THIN-WINDOW (row LTR-DATA-AT-OPEN): a package younger than two closed bars is priced on the peak lower bound
+
+def _fake_outcomes(captured):
+    import json as _json
+    import types
+
+    def run(cmd, **kw):
+        captured.append(list(cmd))
+        table = {"biases": [], "corpus": "comms/strategy_evidence/ltr_corpus/x", "candles": None, "n_floor": 20,
+                 "options": [{"name": "hold"}], "population": {"corpus_trades": 5}, "read_state": "read"}
+        return types.SimpleNamespace(returncode=0, stdout=_json.dumps(table), stderr="")
+    return run
+
+
+def test_a_young_package_is_priced_on_the_peak_lower_bound_and_says_so(monkeypatch):
+    got = []
+    monkeypatch.setattr(L.subprocess, "run", _fake_outcomes(got))
+    tel = {"open_r": 0.5276, "peak_r": None, "bars_held": 1, "stop_r": None}
+    priced, why = L._price("trend_donchian_eth_4h", "short", tel, 2.0, "LR-x", False)
+    assert why is None and priced is not None
+    assert priced["peak_r_basis"] == "lower_bound_thin_window" and priced["peak_r_used"] == 0.5276
+    cmd = got[0]
+    assert cmd[cmd.index("--peak-r") + 1] == "0.5276"
+    # a trade under water: the bound is 0 (a trade starts at 0R), never a negative peak
+    got.clear()
+    priced, why = L._price("trend_donchian_eth_4h", "short", {"open_r": -0.3, "peak_r": None, "bars_held": 0}, 2.0, "LR-y", False)
+    assert why is None and priced["peak_r_used"] == 0.0 and got[0][got[0].index("--peak-r") + 1] == "0.0"
+
+
+def test_a_measured_peak_is_untouched_and_an_older_package_without_a_peak_still_could_not_price(monkeypatch):
+    got = []
+    monkeypatch.setattr(L.subprocess, "run", _fake_outcomes(got))
+    priced, why = L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": 1.8, "bars_held": 2}, 2.0, "LR-z", False)
+    assert why is None and priced["peak_r_basis"] == "measured" and "peak_r_used" not in priced
+    assert got[0][got[0].index("--peak-r") + 1] == "1.8"
+    # bars_held >= 2 with no measured peak (unanchored) or no bars_held at all: no bound is invented
+    got.clear()
+    assert L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": None, "bars_held": 5}, 2.0, "LR-a", False)[0] is None
+    assert L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": None, "bars_held": None}, 2.0, "LR-b", False)[0] is None
+    assert got == []
