@@ -1,0 +1,201 @@
+# Authored 2026-12-05 by lane ML-PRIMARY (manager 2026-12-05a, row LTR-BANK-R-POLICY): standing bank-R / lock / trail / TP-extension / combined policy vs hold, trend_donchian_eth_4h.
+# Gates this adds or changes: none.
+id: RQ-20261205-e5b1-01
+title: 'LTR-BANK-R-POLICY unit 1 (trend_donchian_eth_4h): which STANDING bank-R / lock / trail / TP-EXTENSION / combined policy beats the declared hold net of the
+  full cost stack, with ONE disjoint held-out confirmation?'
+status: queued
+cadence: once
+theme: live_strategy
+priority: 2
+kind: experiment
+question: 'Operator 2026-12-05 (verbatim): "I just want to understand if we have like the correct rules set up for when we should be taking profit by, or banking
+  profit by doing a partial close versus moving the SL, or if like it could be that there are some situations where both." and "the options for extending the take
+  profits". Arms on trend_donchian_eth_4h (declared: tp_r 4.0, trail_mult 6.0, tp_revision donchian_measured_move width 0.5, decision_bar closed), 2020-10-05..2026-10-04,
+  harness scripts/backtest_trend.py via exit_lever_ablation.py: B = the leg as declared (HOLD); partial bank 33% at +1R, 50% at +1/+2/+3R; SL lock +1R once MFE >=
+  2R, +2R once MFE >= 3R; trail_mult 4 and 3; TP extension tp_r 6 and 8 and measured-move width 1.0; and combined partial+extend, lock+extend, partial+lock (15 arms
+  incl. B, 14 candidates). Discovery on the first 75% of the baseline''s trades (sweep rule), then the ONE selected candidate is read ONCE on the held-back last 25%.'
+why_this_matters: 'This is the RULES half of the LTR work (row LTR-BANK-R-POLICY): a standing, tested rule per leg family instead of a per-review choice. A pass is
+  a PROPOSAL input for the LTR default on this leg (Tier 3, operator approval); a fail closes THESE configurations on this leg and keeps hold. Prior evidence this
+  unit must be read against: (a) RQ-20261029-1f39-02 graded each action class under RULE-AM-RISK-ADJUSTED-V1 on the desk-lifecycle corpus: partial_close / move_tp
+  / close cost little or gain but cut max drawdown <= 4.4% (R2 fails), tighten_sl costs 0.17 R per trade; every class failed. (b) RQ-20261124-b5a1-01..05 (head-driven
+  bracket policies: target, tighten, loosen, bank, combined) all FAILED vs HOLD and 100 matched random arms. (c) Today''s single-trade read (pkg-e2784b ETH short,
+  n=54 peak-state cells): hold +2.27R vs partial-50% -0.137R, SL lock +1R 0.42, +2R 0.59, trails 0.16-0.71. All three say hold is a strong baseline for this leg,
+  so a PASS here would need to be a real exit change, not a rescue. SCOPE LIMIT: the risk-cut half of RULE-AM-RISK-ADJUSTED-V1 (R2 drawdown/CVaR cut, R4 random controls)
+  is NOT graded here; this unit grades R-gain at no worse drawdown. ml_entry and ict_scalp use other harnesses and get their own units after this one. Selection chain
+  disclosed: 14 candidates, the discovery span selects at most one, the holdout reads it once.'
+power:
+  expected_n: 200
+  min_detectable_effect: 0.45
+  effect_units: sd
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: The baseline needs >= 39 trades on the discovery span (repo E35 floor) and >= 25 on the held-back span; trend_donchian_eth_4h has ~446 corpus trades over
+    2020-2026 both sides (comms/strategy_evidence/ltr_corpus), so ~330 discovery / ~110 held-back are expected. delta_r 8.0 R is a MATERIALITY bar over the discovery
+    window (~0.025 R per baseline trade), not a significance test; the 3-of-4 calendar-fold majority and the single held-out read are what stand between a one-period
+    artifact and a verdict.
+  feasibility:
+    source: none
+    accrual_basis: Re-measurement on freshly fetched keyless Binance Vision candles over a pinned window; the harness replays history, nothing accrues.
+practice_precedent: 'T2, T8, M4, M5 (docs/reference/trading-and-model-practice-principles.md): rule registered before the run; the window that selects does not confirm;
+  a negative is a result.'
+evidence_class:
+  holdout: held_out
+  claim: edge
+decision_rule:
+  id: RULE-RQ20261205-E5B1-BANKR-ETH4H
+  registered_at: '2026-12-05'
+  registered_before_run: true
+  statistic: 'Per arm, from the harness''s own --json summary (full cost stack): total_trades, net_total_r, max_drawdown_r, net_r per fold over FOUR equal calendar
+    spans of the DISCOVERY span [start, boundary); boundary = exit_lever_ablation''s --holdout-frac 0.25 placement on the baseline''s entry times. dR = net_r(C) -
+    net_r(B); dDD = maxDD(C) - maxDD(B); fold_wins = discovery folds in which C out-earns B.'
+  rule: 'grade sweep_holdout, thresholds fixed now: DISCOVERY candidate C is selected iff dR >= 8.0 R AND dDD <= 0 AND fold_wins >= 3 of 4 (the best by dR if several).
+    indeterminate IF n(B discovery) < 39 or n(B held-back) < 25. HOLDOUT: the ONE selected candidate is read ONCE on trades entered on/after the boundary: PASS (confirmed)
+    iff net_r(C) >= net_r(B) AND maxDD(C) <= maxDD(B) with one strict. FAIL (not_replicated) if the selected candidate does not hold; FAIL (no_discovery) if nothing
+    is selected. The 8.0 R bar, the 3-of-4 majority, the 39/25 floors, the 0.25 holdout fraction and the 14 arms are fixed now and not changed after any result.'
+  what_it_does_not_do: Does not edit config/strategies.yaml, live_trade_review.yaml or any roster. A PASS is a Tier-3 proposal input for the LTR default on this leg,
+    never a promotion. Does not grade the risk-cut half of RULE-AM-RISK-ADJUSTED-V1 (R2 / R4). Live/paper P&L plays no part. Tests no other axis or leg.
+compute: cpu_light
+value:
+  usd_at_stake_per_month: 400
+  confidence: 0.25
+  bucket: own_losses
+  basis: 'stand-in: a standing exit rule on the leg that carries bybit_2 real money; estimate, not a measurement.'
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 60
+  basis: One keyless Binance Vision fetch of ~2300 days and 15 harness passes on a 4h leg; GitHub-hosted runner, no trainer data.
+  why_runner: the harness fetches public Binance Vision candles itself and needs no published shard, no trainer data and no GPU.
+ml_consumer:
+  not_applicable: 'Not an ML unit: an exit-policy ablation for a rule-based leg.'
+run:
+  command:
+  - python3
+  - scripts/research/exit_lever_ablation.py
+  - --leg
+  - trend_donchian_eth_4h
+  - --arm
+  - B=
+  - --arm
+  - BK33_1=--bank-frac=0.33;--bank-at-r=1.0
+  - --arm
+  - BK50_1=--bank-frac=0.5;--bank-at-r=1.0
+  - --arm
+  - BK50_2=--bank-frac=0.5;--bank-at-r=2.0
+  - --arm
+  - BK50_3=--bank-frac=0.5;--bank-at-r=3.0
+  - --arm
+  - LK1=--be-floor-r=2.0;--be-floor-lock-r=1.0
+  - --arm
+  - LK2=--be-floor-r=3.0;--be-floor-lock-r=2.0
+  - --arm
+  - TR4=trail_mult=4.0
+  - --arm
+  - TR3=trail_mult=3.0
+  - --arm
+  - EX6=tp_r=6.0
+  - --arm
+  - EX8=tp_r=8.0
+  - --arm
+  - EXW1=--tp-revision-width-mult=1.0
+  - --arm
+  - C_BK_EX=--bank-frac=0.5;--bank-at-r=2.0;tp_r=6.0
+  - --arm
+  - C_LK_EX=--be-floor-r=2.0;--be-floor-lock-r=1.0;tp_r=6.0
+  - --arm
+  - C_BK_LK=--bank-frac=0.5;--bank-at-r=2.0;--be-floor-r=2.0;--be-floor-lock-r=1.0
+  - --days
+  - '2300'
+  - --start
+  - '2020-10-05'
+  - --end
+  - 2026-10-04 23:59
+  - --grade
+  - sweep_holdout
+  - --baseline
+  - B
+  - --delta-r
+  - '8.0'
+  - --fold-majority
+  - '3'
+  - --n-floor
+  - '39'
+  - --holdout-frac
+  - '0.25'
+  - --holdout-min-trades
+  - '25'
+  - --research-unit
+  - RQ-20261205-e5b1-01
+  - --out
+  - '{out_dir}'
+  timeout_minutes: 120
+  inputs:
+    research_unit: RQ-20261205-e5b1-01
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+  note: research/results/RQ-20261205-e5b1-01/<run_id>.jsonl via the batch collector.
+iteration:
+  subject: trend_donchian_eth_4h
+  subject_kind: strategy_leg
+  from_result: null
+  verdict_read: pass
+  diagnosis: The ETH 4h trend leg runs on bybit_2 real money with a declared exit (tp_r 4.0, trail 6.0, measured-move TP width 0.5). The operator asked whether a
+    standing bank / lock / trail / extend rule beats it; today one trade (e2784b) peaked +2R and the LTR chose among hand-priced options with no standing rule.
+  hypothesis: At least one fixed bank / lock / trail / TP-extension / combined policy raises net R by >= 8 R at no worse maxDD on the discovery span AND holds on
+    the held-back span; if none does, hold stands.
+  search: 14 pre-declared arms; the discovery span selects at most one; one held-out read.
+  attempt: 1
+  due_by: '2026-12-12'
+  levers:
+  - exit
+  lever_arms:
+  - family: exit
+    param: bank_frac/bank_at_r
+    values:
+    - 0.33@1
+    - 0.5@1
+    - 0.5@2
+    - 0.5@3
+    baseline_value: 'off'
+  - family: exit
+    param: be_floor_r/be_floor_lock_r
+    values:
+    - 2.0/1.0
+    - 3.0/2.0
+    baseline_value: 'off'
+  - family: exit
+    param: trail_mult
+    values:
+    - 4.0
+    - 3.0
+    baseline_value: 6.0
+  - family: exit
+    param: tp_r
+    values:
+    - 6.0
+    - 8.0
+    baseline_value: 4.0
+  - family: exit
+    param: tp_revision_width_mult
+    values:
+    - 1.0
+    baseline_value: 0.5
+  map_entries:
+  - research/levers/trend_donchian_eth_4h.yaml
+roadmap:
+- L-REGIME
+related:
+- LTR-BANK-R-POLICY
+- LTR-DATA-AT-OPEN-EXTEND
+- RQ-20261029-1f39-02
+- RQ-20261124-b5a1-01
+- scripts/research/exit_lever_ablation.py
+- scripts/backtest_trend.py
+intervention_controls:
+  not_applicable: Every arm is ONE fixed deterministic rule applied to every trade of the same leg and span and graded against the declared HOLD arm B (the hold-to-bracket
+    control) with a disjoint held-out confirmation; no discretionary or head-driven action is drawn, so a matched-random action control and a leave-one-fold-out best-static
+    control do not exist for this grader. They belong to the risk-cut half of RULE-AM-RISK-ADJUSTED-V1 (R4 random controls), which this unit does NOT grade (see why_this_matters).
