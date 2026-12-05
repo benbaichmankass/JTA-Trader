@@ -1174,7 +1174,41 @@ async def _build_positions(effective_include: bool) -> list[dict[str, Any]]:
         logger.warning("positions: lastLtrReview attach failed", exc_info=True)
         for row in out:
             row["lastLtrReview"] = {"at": None, "action": None, "reviewId": None, "readState": "could_not_look"}
+    # UI-POSITION-MARK: last-known mark + market state per row; P&L / R ESTIMATED from it only where the broker gave none.
+    # One read per distinct symbol on the default thread pool under a shared deadline; a read that misses it keeps running
+    # and fills the memo for the next build. Failure leaves the mark fields null, never breaks the route.
+    try:
+        await _attach_marks(out)
+    except Exception:  # noqa: BLE001  # allow-silent: NOT silent — rows keep markPrice null (could not look), logged with a stack
+        logger.warning("positions: mark attach failed", exc_info=True)
+        from src.web.api import _position_mark
+        for row in out:
+            row.update(_position_mark.blank_fields())
     return out
+
+
+#: Shared deadline for the per-symbol mark reads of ONE positions build.
+MARK_READ_BUDGET_S = 3.0
+
+
+async def _attach_marks(rows: list[dict[str, Any]]) -> None:
+    from src.web.api import _position_mark
+
+    symbols = sorted({str(r.get("symbol") or "").strip().upper() for r in rows if r.get("symbol")})
+
+    async def one(sym: str) -> tuple[str, Any]:
+        return sym, await asyncio.to_thread(_position_mark.mark_for, sym)  # default pool: never queues behind broker reads
+
+    tasks = [asyncio.ensure_future(one(s)) for s in symbols]
+    done, pending = await asyncio.wait(tasks, timeout=MARK_READ_BUDGET_S) if tasks else (set(), set())
+    for t in pending:
+        t.cancel()
+    marks = {}
+    for t in done:
+        if not t.cancelled() and t.exception() is None:
+            sym, m = t.result()
+            marks[sym] = m
+    _position_mark.apply(rows, marks)
 
 
 @router.get("/signals")

@@ -243,6 +243,8 @@ def test_positions_returns_open_trade_against_canonical_schema(
         "r": None,
         # UI-LAST-LTR-REVIEW: no orderPackageId -> nothing to match a review on (never "never reviewed")
         "lastLtrReview": {"at": None, "action": None, "reviewId": None, "readState": "no_package"},
+        # UI-POSITION-MARK: no candle feed in this test => the mark fields are null (could not look), never 0
+        "markPrice": None, "markSource": None, "markAsOf": None, "marketState": None, "estimatedOpenR": None,
     }
 
 
