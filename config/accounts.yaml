@@ -2377,6 +2377,7 @@ accounts:
     exchange: breakout
     type: prop
     account_class: prop
+    retired: true                      # 2026-12-05 (operator quote at `strategies` below): src.prop.prop_identity.is_retired_account — the attention-watch prop_idle_/phone_ probes, hourly snapshot and prop overview skip it; history and journal rows untouched. Its ict-prop-executor@/ict-prop-feed@ timers were disabled on the VM (OPS-20261205T125449Z-exec-9f6ddb); both are opt-in template units no deploy re-enables.
     mode: dry_run  # mode-guard: allow — set-account-mode run 46271105680: Operator popup 2026-11-29 ~14:08Z to Manager Session 2026-11-29c, verbatim choice "Set dry_run now (Recommended)". tradeify_1 (Tradeify 247 1-Step $10k eval) ap | was: TRADEIFY-WIRE PR C (Tier-3 go-live, HELD): tickets
                                        # emit to the prop Telegram channel like breakout_1's.
                                        # Merge ONLY after: login check exit 0 from the VM,
@@ -2389,74 +2390,7 @@ accounts:
       min_active_days: 0               # no minimum trading days.
     backtest_ruleset: prop_rulesets/tradeify_247_1step.yaml
     account_size_usd: 10000
-    strategies:                        # OPERATOR BASELINE 2026-11-05 ~18:55Z (Tier-3, popup "Baseline at min size (Rec.)", relayed by
-                                       # Manager Session 2026-11-05b; row ML-PROP-ITERATE): a MEASURED BASELINE at minimum size, not a
-                                       # prop-gate pass. Exception recorded in comms/prop_survival/<leg>.json `operator_exception`.
-                                       # Size: sizing.flat.per_leg_risk_usd 10 in the ruleset. REVERT: `strategies: []`.
-      - trend_donchian_eth_4h          # 2026-11-06 PROBATION (operator "Pull sol_4h, keep eth_4h (Recommended)"): stays under the 11-05 baseline exception; V3 re-test FAIL_EDGE (n=136 trades 2023-11-05..2026-11-05, edge +0.212 R CI [-0.127,+0.551]; docs/research/prop-retest-2026-11-06/RESULT.md); iteration unit RQ-20261106-028.
-      - trend_donchian_sol_4h          # 2026-11-06 PROBATION (operator ~20:18Z, verbatim "Keep sol_4h on all prop books (Recommended)", via Manager 2026-11-06a; SUPERSEDES the ~19:40Z "Pull sol_4h, keep eth_4h"): V3 FAIL alone (n=103 trades 2023-11-05..2026-11-05, docs/research/prop-retest-2026-11-06/RESULT.md), but the book sim shows it raises every book's p(pass) and EV (docs/research/prop-retest-2026-11-06/velotrade_book/RESULT.md); iteration unit RQ-20261106-031.
-      - ml_entry                       # 2026-11-08 ML-ENTRY-PROP-BASELINE (Tier-3 + deploy, OPERATOR chat ~23:35Z verbatim: "I want the same ml entry model on bybit to be set live on the prop accounts until we build something that beats it"): the SAME served ml_entry leg as bybit_2 (one implementation), ETHUSDT+SOLUSDT only (the prop gate's scored population, comms/prop_survival/ml_entry.json::symbols; ML-UNIVERSE-RULE). Gate exception: comms/prop_survival/ml_entry.json operator_exception. Size: this account's risk_pct, daily_dd_switch armed. ROLLBACK: delete this line.
-      # was `strategies: []` 2026-11-05 (PROP-PULL-ETHPROP).
-      # the memo's B3 book (§ 3.1): one leg per
-                                       # symbol, so the no-hedging rule cannot be
-                                       # tripped by two of our own legs.
-      # PULLED 2026-11-05 (Tier-3, OPERATOR-APPROVED; popup ~06:25Z verbatim "Pull from prop (Recommended)", relayed by
-      # Manager Session 2026-11-04b, row PROP-PULL-ETHPROP): trend_donchian_eth_prop. Evidence: RQ-20261031-422a-01
-      # (rule RULE-RQ-20261031-422a-01-WIDENED-EDGE, registered 2026-10-31T09:30Z) FAIL -- pooled n=8507 / 69 month
-      # clusters, mean +0.0049 R, ci_lo -0.0320 <= 0 net of fee 8 + slip 3 + funding 5 bps
-      # (comms/research/RQ-20261031-422a-01/41195603857/verdict.json). The leg stays a TESTING leg on its bybit_1 demo
-      # floor. Account flat at the pull (prop status 2026-11-05 ~06:30Z: positions []). REVERT: re-add
-      # `- trend_donchian_eth_prop` here (a re-add must clear prop-roster-gate-guard).
-      # REMOVED 2026-10-29 (Tier-3, operator: "1, but we also need to send it for refinement/improvment"): trend_donchian_sol_prop. Evidence: comms/prop_survival/v2/trend_donchian_sol_prop.v2.json (PR #21204). REVERT: re-add `- trend_donchian_sol_prop` here.
-                                       # of the ETH+SOL book (Tier-3, data-backed under the
-                                       # operator's standing authorization of 2026-09-27; decided
-                                       # by manager session_01MM8o5js6TcDFeNAPBY4Ntv, lane
-                                       # PROP-SMALL-EDITS). Reverses #16598 (14db3bd2) below.
-      # EVIDENCE for the re-add: research unit RQ-20261005-902 (the prop BOOK
-      # search; dispatched as RQ-20261005-812, renumbered in PR #16624 after an
-      # id collision), rule RULE-RQ1005-PROPEXPAND-TRADEIFY registered before
-      # the run (commit 16aa881e). ETH_prop+SOL_prop at flat 0.5% (this
-      # account's risk_pct) on the committed 730d trade records, full cost
-      # stack, 5 seeds of prop_ev_sim under tradeify_247_1step.yaml:
-      # INACTIVITY_SAFE_IMPROVEMENT -- min-seed P(net>0) 0.372 vs ETH alone
-      # 0.284, EV per account life +$179 vs +$58, max entry gap 6.6d (firm
-      # 30d inactivity rule). CONTROL: ETH + a negative-edge leg LOWERS EV
-      # (+$10/+$16 vs +$58), so the gain is the SOL leg, not a generic
-      # more-legs effect. SOL ALONE still fails (RQ-20261005-807, below).
-      # This is NOT a 0.70 pass: no book clears P(net>0) >= 0.70; the verdict
-      # is the registered hedge class. Runs were session-local, not CI
-      # (records: research/results/RQ-20261005-902/, comms/research/RQ-20261005-902/
-      # on PR #16624). tradeify_1 was flat at the re-add (prop status
-      # 2026-10-05 17:56Z: unrealized 0.0, open positions 0).
-      # REVERT: remove the `- trend_donchian_sol_prop` line again (and SOLUSDT
-      # from `symbols:`).
-      # trend_donchian_sol_prop REMOVED from tradeify_1 on 2026-10-05 (Tier-3,
-      # data-backed under the operator's standing authorization of 2026-09-27:
-      # "you can make tier 2 and 3 decisions autonomously as long as they are
-      # backed by data, just let me know that they have happened"; decided by
-      # manager session_01MM8o5js6TcDFeNAPBY4Ntv, lane PROP-FIT-POWER).
-      # EVIDENCE: research unit RQ-20261005-807, rule
-      # RULE-RQ1005-TRADEIFY-FIT-LONG-trend_donchian_sol_prop-f050 (registered
-      # 2026-10-05 before the run, #16567): trend_donchian_sol_prop, Tradeify
-      # 1-Step ruleset, flat 0.5% of balance (this account's risk_pct), 730d
-      # committed trades n=132 (comms/strategy_evidence/runs/2026-10-05-730d/),
-      # full cost stack, 5 seeds: ev_net_usd_per_life -$72..-$75 on every seed,
-      # P(net>0) 0.11-0.12, p_pass_eval 0.20-0.22. Verdict FAIL (rule: ev <= 0 on
-      # any seed). The earlier 365d record (n=65, +4.97R) was UNDERPOWERED; the
-      # longer window answered it. (0.75%, RQ-20261005-808: NULL, P 0.27-0.29,
-      # still far below the 0.70 bar.) trend_donchian_eth_prop is KEPT: NULL
-      # (positive EV, P(net>0) ~0.3), not a fail.
-      # tradeify_1 had no open SOL position or order at removal (prop status
-      # open_positions/open_orders empty 2026-10-05 09:26Z; its SOL tickets are
-      # all shadow/orphaned, none emitted).
-      # REVERT: re-add `- trend_donchian_sol_prop` to this list. (Reverted
-      # 2026-10-05 ~18:00Z on the book evidence above -- the single-leg FAIL
-      # stands; the leg is carried as part of the ETH+SOL book.)
-      # ict_scalp_xrp_15m DROPPED at go-live (OPERATOR DECISION 2026-10-03,
-      # popup relayed by manager session_01MM8o5js6TcDFeNAPBY4Ntv, verbatim:
-      # "Drop it (Recommended)"): it fails its causal rebuild (#15603).
-      # XRPUSDT left the data-pull list with it: no tradeify_1 leg trades XRP,
-      # and `symbols:` is a pull list only (bybit_1 still pulls XRPUSDT).
+    strategies: []                     # RETIRED 2026-12-05 (Tier-3, OPERATOR 2026-12-05 ~12:50Z, verbatim: "we can turn off tradeify... it's not active. The account is dead... Even if we want to go back, we're gonna have to build a new integration. We shouldn't... But we need to not be getting alerts or being concerned with what's going on there." (relayed by Manager Session 2026-12-05a)). The roster that stood here (ETH/SOL donchian prop legs + ml_entry, operator baseline 2026-11-05..08) is in git history (`git log -p -- config/accounts.yaml`). REVERT only with a new integration and the operator's word.
     symbols: [ETHUSDT, SOLUSDT, BTCUSDT, XRPUSDT, ADAUSDT]  # PROP-PARITY-FIX 2026-12-04: ml_entry trades bybit_2's set here. SOLUSDT back with trend_donchian_sol_prop (2026-10-05 re-add);
                                        # `symbols:` is a pull list only.
     risk:
