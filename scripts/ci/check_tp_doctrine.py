@@ -412,7 +412,7 @@ BASELINE_2026_10_06: dict[str, frozenset[str]] = {
     # extend your baseline exception to sol_4h's approximate evidence."). The ETH/SOL 4h trend legs exit by
     # trail; on breakout_2/tradeify_1 the prop ticket path has no TP-revision plumbing (path=absent), on
     # velotrade_1 it is plumbed. Same exit recipe as bybit_2/eth_4h (E) and bybit_1/sol_4h (ER). Record: ML-PROP-ITERATE.
-    "tradeify_1/trend_donchian_sol_4h": ER,
+    # tradeify_1/trend_donchian_sol_4h removed 2026-12-05: tradeify_1 retired, roster empty.
     "velotrade_1/trend_donchian_sol_4h": ER,
 }
 
