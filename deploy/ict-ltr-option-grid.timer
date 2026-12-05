@@ -1,0 +1,18 @@
+# ============================================
+# ICT LTR OPTION COVERAGE + POLICY CACHE SYSTEMD TIMER (LTR-DATA-AT-OPEN build ii)
+# Triggers ict-ltr-option-grid.service once a day (the job reads files; seconds of CPU).
+# Save to: /etc/systemd/system/ict-ltr-option-grid.timer
+# ============================================
+
+[Unit]
+Description=Trigger ict-ltr-option-grid daily (LTR coverage + policy cache)
+
+[Timer]
+# 05:41Z: off the 5-minute timers (:0-:4/5, :7/10) and clear of the 05:30Z work-report.
+OnCalendar=*-*-* 05:41:00
+RandomizedDelaySec=60
+Persistent=true
+Unit=ict-ltr-option-grid.service
+
+[Install]
+WantedBy=timers.target
