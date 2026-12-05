@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "scripts/ops/config_sync_audit.py (+ tests): the first full audit on the VM (OPS-20261205T180922Z-exec-2240c9) spent 245 s in drift_items and was killed at 300 s. Likely cause (unproven, no VM repro): git children on the blob-filtered clone lazy-fetching or stalling, config_overlay._main_text has a 60 s timeout per overlay file (4 files = ~245 s). The audit now sets GIT_NO_LAZY_FETCH=1 for every git child (never fetches, as already ruled), bounds the graft ancestry check to 30 s per graft and NAMES a failure in the log, and logs per-file git show timings. Read-only, no config/timer/order/gate touched. Manager 2026-12-05 ~18:15Z asked for a small fix."
+}

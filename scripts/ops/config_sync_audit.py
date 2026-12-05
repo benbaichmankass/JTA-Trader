@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -89,7 +90,9 @@ def drift_items(overlay_dir: Path, repo_dir: Path, ref: str = "origin/main") -> 
             items.append({"file": rel, "key": "/", "dotted": "", "kind": "malformed", "overlay_value": str(exc)[:200],
                           "main_value": None})
             continue
+        _t = time.monotonic()
         main_text = co._main_text(repo_dir, rel, ref)
+        _log(f"git show {ref}:{rel}: {len(main_text or '')} chars in {time.monotonic() - _t:.1f}s")
         base = yaml.safe_load(main_text) if main_text else {}
         base = base if base is not None else {}
         res = co.analyse(base, ov)
@@ -196,25 +199,46 @@ def file_history(repo_dir: Path, ref: str, file: str) -> list[dict[str, Any]] | 
 _GRAFTS: dict[tuple[str, str], list[str]] = {}
 
 
+GRAFT_CHECK_TIMEOUT_S = 120
+
+
 def truncating_grafts(repo_dir: Path, ref: str) -> list[str]:
-    """Shallow-graft commits (the lines of ``.git/shallow``) that are ANCESTORS of ``ref``: only those truncate ``ref``'s history. A graft elsewhere
+    """Shallow-graft commits (the lines of ``.git/shallow``) that truncate ``ref``'s history: those REACHABLE from ``ref``. A graft elsewhere
     (e.g. another process's ``git fetch --depth 1`` of a side branch, which makes ``rev-parse --is-shallow-repository`` read true) does not.
-    Read-only; never fetches or deepens. A graft that cannot be tested counts as truncating."""
+    ONE walk, however many grafts: ``git rev-list --max-parents=0 <ref>`` lists the parentless commits reachable from ref (the real root plus
+    any reachable graft, whose parents are cut), and a graft truncates iff it is in that set. (One ``merge-base --is-ancestor`` per graft cost
+    77 s EACH on the 2-core VM with 7 grafts.) Read-only; never fetches or deepens. If the walk fails or times out, every graft counts as
+    truncating and the failure is NAMED in the log."""
     k = (str(repo_dir), ref)
     if k in _GRAFTS:
         return _GRAFTS[k]
-    out: list[str] = []
     try:
         gp = subprocess.run(["git", "rev-parse", "--git-path", "shallow"], cwd=str(repo_dir), capture_output=True, text=True, timeout=30, check=False)
         sf = Path(gp.stdout.strip())
         sf = sf if sf.is_absolute() else Path(repo_dir) / sf
         shas = [ln.strip() for ln in sf.read_text().splitlines() if ln.strip()] if sf.exists() else []
-        for sha in shas:
-            r = subprocess.run(["git", "merge-base", "--is-ancestor", sha, ref], cwd=str(repo_dir), capture_output=True, text=True, timeout=60, check=False)
-            if r.returncode != 1:          # 0 = ancestor; anything but a clean "not an ancestor" counts as truncating
-                out.append(sha)
-    except Exception:  # noqa: BLE001
-        out = ["unreadable"]
+    except Exception as exc:  # noqa: BLE001
+        _log(f"shallow file unreadable: {str(exc)[:100]}")
+        _GRAFTS[k] = ["unreadable"]
+        return _GRAFTS[k]
+    if not shas:
+        _GRAFTS[k] = []
+        return []
+    t0 = time.monotonic()
+    try:
+        r = subprocess.run(["git", "rev-list", "--max-parents=0", ref], cwd=str(repo_dir), capture_output=True, text=True,
+                           timeout=GRAFT_CHECK_TIMEOUT_S, check=False)
+    except Exception as exc:  # noqa: BLE001 -- includes TimeoutExpired
+        _log(f"graft walk failed: {type(exc).__name__} after {time.monotonic() - t0:.1f}s; all {len(shas)} grafts counted as truncating")
+        _GRAFTS[k] = list(shas)
+        return _GRAFTS[k]
+    if r.returncode != 0:
+        _log(f"graft walk error rc={r.returncode}: {r.stderr.strip()[-100:]}; all {len(shas)} grafts counted as truncating")
+        _GRAFTS[k] = list(shas)
+        return _GRAFTS[k]
+    parentless = set(r.stdout.split())
+    out = [sha for sha in shas if sha in parentless]
+    _log(f"graft walk on {ref}: {len(shas)} grafts in .git/shallow, {len(out)} reachable from {ref} ({len(parentless)} parentless commits) in {time.monotonic() - t0:.1f}s")
     _GRAFTS[k] = out
     return out
 
@@ -546,6 +570,10 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     global _T0
     _T0 = time.monotonic()
+    # The audit NEVER fetches: on a blob-filtered clone a missing blob would otherwise be lazy-fetched by every git child (config_overlay._main_text
+    # included, 60 s timeout per overlay file; 4 files = the 245 s seen on the VM 2026-12-05). With this a missing blob fails fast and
+    # _main_text falls back to the on-disk file. Needs git >= 2.44; older git ignores it (then the per-call timeouts bound the damage).
+    os.environ["GIT_NO_LAZY_FETCH"] = "1"
     _log("start")
     ledger_path = a.ledger
     if ledger_path is None:
