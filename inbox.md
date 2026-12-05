@@ -704,3 +704,12 @@ Next id T104.
 ## T104 (2026-12-05 02:31Z, Manager Session 2026-12-05a): manager rotation, report to the new session
 The manager rotated. Manager Session 2026-12-04d (session_01AFoLuJuNnSSHLTgLY2Atj2) is stood down; the manager is now Manager Session 2026-12-05a, session_01AFoLuMTuSVCjrnHMpQDTDi. Send every report from now on, including any still owed for earlier tasks, to session_01AFoLuMTuSVCjrnHMpQDTDi. No other action; touches no account. Acknowledge with one line naming T104.
 Next id T105.
+
+## T105 (2026-12-05 06:51Z, Manager Session 2026-12-05a): read-only probe of the :51 NT8 reconnects
+Read-only; click nothing; touches no account. Context: nt8_live went connected -> signing_in -> connected at 12-03 12:51Z, 12-04 07:51Z and 12-05 06:51Z, always at minute :51 UTC.
+L1 Scheduled tasks: list every Windows scheduled task with a trigger that fires at minute 51, or hourly with a start time at :51, or with a next/last run near those three times. Give names, triggers and actions only (Get-ScheduledTask | Get-ScheduledTaskInfo).
+L2 JTA-NT8-Ensure: its trigger schedule and its last 3 run times.
+L3 NT8 logs: lines from the NinjaTrader trace/log files (Documents\NinjaTrader 8\trace and log) from 06:49 to 06:53Z today that mention disconnect, connection lost, logon or Rithmic/data server. Max 30 lines, no credentials.
+L4 Windows: power, network-adapter or time-sync events (System log, Kernel-Power, NetworkProfile, Time-Service) from 06:49 to 06:53Z today.
+Report to session_01AFoLuMTuSVCjrnHMpQDTDi.
+Next id T106.
