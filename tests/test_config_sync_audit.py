@@ -368,3 +368,42 @@ def test_a_key_not_found_above_a_real_graft_is_unknown_not_absent_but_a_newer_hi
     cs._HIST.clear()
     assert cs.repo_provenance({"dotted": "new", "file": "config/x.yaml"}, vm, "origin/main")["newest"]["subject"] == "c2"   # above the cut
     assert cs.repo_provenance({"dotted": "old", "file": "config/x.yaml"}, vm, "origin/main")["quality"] == "unknown_shallow"  # only at the boundary
+
+
+def test_a_hung_graft_check_is_bounded_named_and_counts_as_truncating(tmp_path, monkeypatch, capsys):
+    import subprocess
+    repo = tmp_path / "r"
+    (repo / ".git").mkdir(parents=True)
+    (repo / ".git" / "shallow").write_text("a" * 40 + "\n")
+    real_run = subprocess.run
+
+    def fake(cmd, *a, **k):
+        if cmd[:3] == ["git", "merge-base", "--is-ancestor"]:
+            assert k.get("timeout") == cs.GRAFT_CHECK_TIMEOUT_S          # bounded
+            raise subprocess.TimeoutExpired(cmd, k["timeout"])
+        if cmd[:3] == ["git", "rev-parse", "--git-path"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout=str(repo / ".git" / "shallow") + "\n", stderr="")
+        return real_run(cmd, *a, **k)
+
+    monkeypatch.setattr(cs.subprocess, "run", fake)
+    cs._GRAFTS.clear()
+    assert cs.truncating_grafts(repo, "origin/main") == ["a" * 40]
+    assert "check failed: TimeoutExpired" in capsys.readouterr().err
+
+
+def test_main_forbids_lazy_fetch_for_every_git_child(world, tmp_path, monkeypatch):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    monkeypatch.delenv("GIT_NO_LAZY_FETCH", raising=False)
+    assert cs.main(["--overlay-dir", str(ov), "--repo-dir", str(repo), "--ref", "main", "--out", str(tmp_path / "o"), "--ledger", str(tmp_path / "n.jsonl")]) == 0
+    assert cs.os.environ.get("GIT_NO_LAZY_FETCH") == "1"
+    monkeypatch.delenv("GIT_NO_LAZY_FETCH", raising=False)
+
+
+def test_a_small_audit_finishes_inside_a_time_budget(world):
+    import time
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    t = time.monotonic()
+    rep = _run(world, [])
+    assert time.monotonic() - t < 10 and rep["timing"]["total_s"] < 10
