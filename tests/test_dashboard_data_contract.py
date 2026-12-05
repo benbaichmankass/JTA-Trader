@@ -241,6 +241,8 @@ def test_positions_returns_open_trade_against_canonical_schema(
         # do), and absent must never render as a zeroed block, which would
         # assert a measured flat trade.
         "r": None,
+        # UI-LAST-LTR-REVIEW: no orderPackageId -> nothing to match a review on (never "never reviewed")
+        "lastLtrReview": {"at": None, "action": None, "reviewId": None, "readState": "no_package"},
     }
 
 
