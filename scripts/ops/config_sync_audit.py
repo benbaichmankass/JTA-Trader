@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# wiring: manual-only - run by an ops `exec` as the ubuntu user (the overlay files are mode 600) until CONFIG-SOURCE-OF-TRUTH PR 2 adds ict-config-sync-audit.timer and the post-overlay-apply hook
 """CONFIG-SOURCE-OF-TRUTH audit: which VM overlay keys drift from ``main``, and which side is newer by RECORDED provenance.
 
 Operator 2026-12-05 (the rule, refined ~13:55Z): "if there's doubt, then settings that were configured on the live VM should take
