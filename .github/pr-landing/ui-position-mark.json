@@ -1,0 +1,7 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Lane UI-LAST-LTR-REVIEW follow-on (dispatched by Manager Session 2026-12-05a, session_01AFoLuMTuSVCjrnHMpQDTDi, operator request 2026-12-05 ~14:00Z). Tier-2 by path only: new src/web/api/_position_mark.py and a call in src/web/api/routers/dashboard.py add read-only markPrice/markSource/markAsOf/marketState/estimatedOpenR to GET /api/bot/positions, from the bot's own candle feed, and fill unrealizedPnl (source markprice_local, provenance estimated) only where the broker gave none. No order path, no strategy/risk/account config, no DB write. Revert: git revert of the merge commit.",
+  "why": "While a venue is closed the broker returns no P&L and rows showed nothing; the operator asked for the last price, its age and a labelled estimate."
+}
