@@ -504,7 +504,10 @@ def test_prop_quiescent_since(monkeypatch):
 
 def test_tick_carries_a_quiet_prop_account_across_its_reset(tick_env, monkeypatch):
     accounts = yaml.safe_load((_REPO / "config/accounts.yaml").read_text())["accounts"]
-    cfg = dict(accounts["breakout_2"])
+    # breakout_2's real block is only the SHAPE of a quiet armed prop account here. Since 2026-12-05 it is dry_run + retired
+    # (operator, BREAKOUT2-BREACH-CONFIRM), and the switch skips both, so the fixture sets it back to a live, un-retired account.
+    cfg = {**accounts["breakout_2"], "mode": "live"}
+    cfg.pop("retired", None)
     tick_env["write_accounts"]({"breakout_2": cfg})
     import src.prop.prop_balance as pb
     import src.prop.prop_journal as pj

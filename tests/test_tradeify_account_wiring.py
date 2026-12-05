@@ -237,6 +237,25 @@ def test_default_prop_account_rules(monkeypatch):
     assert h.default_prop_account() == "a"
 
 
+def test_only_auto_executed_live_accounts_leave_a_bare_report_without_a_default(monkeypatch):
+    """Operator 2026-12-05 took breakout_2 off the books (dry_run), leaving velotrade_1 (REST-executed) the only LIVE prop account.
+    An auto-executed account takes no manual report-back, so a bare report must ask, not default to it."""
+    from src.config import accounts_loader
+    from src.prop import platform as plat
+    from src.prop import telegram_report_handler as h
+
+    monkeypatch.delenv("PROP_DEFAULT_ACCOUNT", raising=False)
+    prop = {"exchange": "breakout", "type": "prop", "account_class": "prop"}
+    monkeypatch.setattr(accounts_loader, "load_accounts_dict", lambda *a, **k: {
+        "manual": {**prop, "mode": "dry_run"}, "rest": {**prop, "mode": "live"}, "phone": {**prop, "mode": "dry_run"}})
+    monkeypatch.setattr(plat, "auto_executed_accounts", lambda *a, **k: {"rest", "phone"})
+    assert h.default_prop_account() is None
+    # a live MANUAL account beside it still takes the default
+    monkeypatch.setattr(accounts_loader, "load_accounts_dict", lambda *a, **k: {
+        "manual": {**prop, "mode": "live"}, "rest": {**prop, "mode": "live"}})
+    assert h.default_prop_account() == "manual"
+
+
 def test_report_default_breaks_a_tie_between_live_prop_accounts(monkeypatch):
     from src.config import accounts_loader
     from src.prop import telegram_report_handler as h

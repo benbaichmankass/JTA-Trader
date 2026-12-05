@@ -82,6 +82,11 @@ def default_prop_account() -> Optional[str]:
         return manual_live[0]
     if manual_live:
         live = manual_live
+    elif live and all(aid in auto for aid in live):
+        # Every LIVE prop account is auto-executed (REST / phone): none takes a manual report-back, so a bare
+        # report cannot be about any of them. Falling through to ``len(live) == 1`` returned the lone auto
+        # account (breakout_2 / velotrade_1) the day breakout_2 went dry_run (operator 2026-12-05); ask instead.
+        return None
     if len(live) == 1:
         return live[0]
     # Several LIVE prop accounts (tradeify_1 beside breakout_1 after go-live):

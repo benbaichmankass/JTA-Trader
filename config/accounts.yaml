@@ -2295,7 +2295,8 @@ accounts:
     exchange: breakout
     type: prop
     account_class: prop
-    mode: live  # set-account-mode run 37449965576: Operator directive 2026-10-05/06 (manager session_01MM8o5js6TcDFeNAPBY4Ntv): "go live ASAP" on Breakout via the phone app; the gate set at account creation (acc | was: dry-run-guard: allow — new phone-executed prop account starts dry (manager dispatch PHONE-EXEC-1B 2026-10-05: "Start mode dry_run"); go-live is the set-account-mode system-action after the dry end-to-end ticket passes.
+    retired: true                      # 2026-12-05 (same operator quote as `mode` below): src.prop.prop_identity.is_retired_account — the attention-watch prop_idle_/phone_ probes, hourly snapshot and prop overview skip it; history and journal rows untouched. REVERT with the mode on reactivation.
+    mode: dry_run  # mode-guard: allow — OPERATOR 2026-12-05 ~08:45Z, verbatim: "Yes, breakout 2 is not relevant right now. We shouldn't be trading there. I don't know how that got confused." (row BREAKOUT2-BREACH-CONFIRM, relayed by Manager Session 2026-12-05a). The VM already runs dry_run (/api/bot/config yaml_mode dry_run; all 17 recent tickets rejected account_mode_dry_run); this makes the repo agree so a dropped overlay can never put it live. WAS: live (set-account-mode run 37449965576, operator directive 2026-10-05/06 "go live ASAP"). REVERT on operator reactivation: the set-account-mode system-action to live (and remove `retired` below).
     account_state: evaluation
     phase_requirements:                # Breakout 1-Step Turbo (FAQ read 2026-10-05; see the ruleset header).
       target_profit_pct: 0.09
