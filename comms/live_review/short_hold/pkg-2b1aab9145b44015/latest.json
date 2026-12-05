@@ -1,7 +1,7 @@
 {
  "bar": "2026-12-04T21:15:00Z",
  "bar_close": "2026-12-04T21:20:00Z",
- "built_at": "2026-12-05T10:30:51Z",
+ "built_at": "2026-12-05T10:36:35Z",
  "closed": false,
  "order_package_id": "pkg-2b1aab9145b44015",
  "packet": {
@@ -52,18 +52,8 @@
     },
     {
      "direction": "long",
-     "order_package_id": "pkg-8faa954a340d4cce",
-     "symbol": "ADAUSDT"
-    },
-    {
-     "direction": "long",
      "order_package_id": "pkg-900a6ceea7384af3",
      "symbol": "QQQ"
-    },
-    {
-     "direction": "long",
-     "order_package_id": "pkg-b3219932be1140cb",
-     "symbol": "BTCUSDT"
     },
     {
      "direction": "long",
@@ -74,11 +64,6 @@
      "direction": "long",
      "order_package_id": "pkg-da3a6b79f99447a0",
      "symbol": "XRPUSDT"
-    },
-    {
-     "direction": "long",
-     "order_package_id": "pkg-e119ba5c655749a8",
-     "symbol": "BTCUSDT"
     }
    ],
    "direction": "long",
@@ -128,25 +113,25 @@
      "AVAXUSDT",
      "short",
      "ict_scalp_avax_5m",
-     0.302
+     0.541
     ],
     [
      "ETHUSDT",
      "long",
      "e4_oi_shock_1h",
-     -0.0891
+     -0.613
     ],
     [
      "XRPUSDT",
      "short",
      "trend_donchian_xrp_4h",
-     -0.399
+     -0.209
     ],
     [
      "ETHUSDT",
      "short",
      "ict_scalp_eth_15m",
-     -0.161
+     0.226
     ],
     [
      null,
@@ -158,7 +143,7 @@
      "ADAUSDT",
      "short",
      "trend_donchian_ada_4h",
-     -0.26
+     -0.162
     ],
     [
      "TLT",
@@ -182,19 +167,13 @@
      "ETHUSDT",
      "short",
      "trend_donchian_eth",
-     -0.022
+     0.43
     ],
     [
      "GLD",
      "short",
      "gld_pullback_1d",
      -0.372
-    ],
-    [
-     "ADAUSDT",
-     "long",
-     "ml_entry",
-     0.312
     ],
     [
      "QQQ",
@@ -212,19 +191,13 @@
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     -0.0777
-    ],
-    [
-     "BTCUSDT",
-     "long",
-     "ml_entry",
-     0.112
+     0.0845
     ],
     [
      "BTCUSDT",
      "short",
      "trend_donchian_1h",
-     -0.143
+     0.48
     ],
     [
      "USO",
@@ -242,31 +215,19 @@
      "XRPUSDT",
      "long",
      "ml_entry_v2",
-     0.468
-    ],
-    [
-     "BTCUSDT",
-     "long",
-     "ml_entry_v2",
-     -0.264
+     0.0904
     ],
     [
      "ETHUSDT",
      "short",
      "trend_donchian_eth_4h",
-     0.0774
-    ],
-    [
-     "BTCUSDT",
-     "short",
-     "ict_scalp_5m",
-     1.05
+     0.391
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     0.0087
+     0.163
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -565,31 +526,7 @@
     "timeframe": "1w",
     "trend_now": "trending"
    },
-   "live_vs_backtest": {
-    "read_state": "read",
-    "rows": [
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "realMoney",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     },
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "mirror",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     }
-    ]
-   }
+   "live_vs_backtest": null
   },
   "cost": {
    "basis": null
@@ -647,10 +584,10 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "e5ae8a4239",
+   "head": "31ccd07842",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-05T10:31:44Z",
+  "info_cutoff_at": "2026-12-05T10:37:52Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "match",
@@ -667,6 +604,10 @@
    "verdict": "match"
   },
   "missing_inputs": [
+   {
+    "field": "read:perf_recent",
+    "reason": "timed out"
+   },
    {
     "field": "regime.atr_now_over_entry",
     "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
@@ -692,6 +633,14 @@
     "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
    },
    {
+    "field": "context_v3.live_vs_backtest",
+    "reason": "api/bot/performance/recent not read"
+   },
+   {
+    "field": "context.live_vs_backtest",
+    "reason": "per-leg live-vs-backtest read failed (api/bot/performance/recent); see context_v3"
+   },
+   {
     "field": "desk_handoff",
     "reason": "opening desk row 'DMB-20261202T1817Z/T2' not found"
    }
@@ -704,6 +653,12 @@
      "denominator": 1,
      "field": "priced_options",
      "reason": "could_not_price"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
+     "field": "context_v3.live_vs_backtest",
+     "reason": "context_null:live_vs_backtest"
     },
     {
      "count": 1,
@@ -726,14 +681,14 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261205T1030Z-pkg-2b1aab9145b44015",
+  "review_id": "LR-20261205T1036Z-pkg-2b1aab9145b44015",
   "short_hold": {
    "atr": 1.1632142857142875,
    "bar": "2026-12-04T21:15:00Z",
    "bar_close": "2026-12-04T21:20:00Z",
    "entry": 458.72,
    "mark": 440.76,
-   "minutes_held": 3838.3,
+   "minutes_held": 3844.1,
    "open_r_at_mark": -0.7572,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
@@ -851,14 +806,14 @@
    }
   ]
  },
- "packet_sha": "08eea3201edadcf68a5b3870682450c0a411d61a965704893904fb42de99d843",
+ "packet_sha": "6daa79493b9b43db92aa3da4e937699b5ef3392f8a03f756a0fd3614899a75b5",
  "short_hold": {
   "atr": 1.1632142857142875,
   "bar": "2026-12-04T21:15:00Z",
   "bar_close": "2026-12-04T21:20:00Z",
   "entry": 458.72,
   "mark": 440.76,
-  "minutes_held": 3838.3,
+  "minutes_held": 3844.1,
   "open_r_at_mark": -0.7572,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
