@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "scripts/ops/config_sync_audit.py (+ tests): CONFIG-SOURCE-OF-TRUTH PR 1, the read-only audit job. Diffs the VM overlay against main per key (config_overlay.analyse), reads per-key provenance (VM: the ops change ledger; repo: git log -G on the key), and gives a verdict: repo_newer (repo wins, the overlay key is the defect), vm_newer (VM wins, back-port), needs_decision (either side's provenance missing; both values and histories on the row), redundant. One idempotent work row per drifted key (CFGSYNC-*), the overdue ledger 'pending' entries as CFGLEDGER-* rows, an overlay snapshot per run (overlay_history.jsonl) with an unlogged-writer detector. Writes only its --out dir (+ rows with --emit-rows, default off); no config, overlay, roster, mode or timer is touched; the daily timer and the post-apply hook are PR 2 (Tier 2). Operator 2026-12-05 ~14:40Z, verbatim: 'go ahead and build the config sync design'; the rule (13:55Z): the most recent recorded, authorised change wins, missing provenance = needs-decision."
+}
