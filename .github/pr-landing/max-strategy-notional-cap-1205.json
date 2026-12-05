@@ -1,0 +1,6 @@
+{
+  "tier": 3,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "why": "src/units/accounts/risk.py is the sizing path (Tier 3). Adds an opt-in per-strategy notional cap, risk.max_strategy_notional_pct (multiple of equity), clamping qty in RiskManager.position_size after the margin and exposure clamps. Default absent = no cap: sizing is unchanged for every account (test). Operator decision recorded verbatim on row ALPACA-PAPER-CASH-SATURATED: \"Code cap at 0.1x equity (Recommended)\" (popup ~00:40Z 2026-12-05). The value (0.10 on alpaca_paper) is applied separately by a VM overlay after this lands and deploys."
+}

@@ -410,6 +410,50 @@ def test_open_risk_still_refuses_unknown_stops_that_are_not_protective_children(
     assert pe.open_risk([p], [other], c)[1] in ("stop_unknown", "unreadable")
 
 
+def _bracket(base, sym="SOLUSD", entry=119.0, sl=117.0, tp=125.0, entry_stop=117.0):
+    """A resting IF-THEN bracket as DXtradeApiAdapter.read_orders lists it: the OPEN entry plus its CLOSE children."""
+    e = WorkingOrder(symbol=sym, side="long", order_type="limit", quantity=1.0, price=entry, order_id=base + "-E",
+                     stop_loss=entry_stop, raw={"positionEffect": "OPEN"})
+    s = WorkingOrder(symbol=sym, side="short", order_type="stop", quantity=1.0, price=sl, order_id=base + "-S",
+                     raw={"positionEffect": "CLOSE"})
+    t = WorkingOrder(symbol=sym, side="short", order_type="limit", quantity=1.0, price=tp, order_id=base + "-T",
+                     raw={"positionEffect": "CLOSE"})
+    return e, s, t
+
+
+def test_open_risk_resting_bracket_counts_the_entry_once_not_its_children():
+    # An unfilled entry has NO open position on its symbol, so the position rule does not skip its CLOSE children;
+    # the sibling-of-a-listed-entry rule does (PROP-OPEN-RISK-CLOSE-ORDERS, resting-bracket case).
+    c = cfg()
+    e, s, t = _bracket("tk1")
+    assert pe.open_risk([], [e, s, t], c) == pe.open_risk([], [e], c) == (2.0, "measured")  # |119-117| x cvpp 1.0
+
+
+def test_open_risk_resting_bracket_with_open_position_elsewhere():
+    c = cfg()
+    p = Position(symbol="SOLUSD", side="long", quantity=1.0, entry_price=120.0, stop_loss=118.0,
+                 take_profit=126.0, unrealized_pnl=3.0)
+    pos_sl = WorkingOrder(symbol="SOLUSD", side="short", order_type="stop", quantity=1.0, price=118.0,
+                          order_id="old-S", raw={"positionEffect": "CLOSE"})
+    pos_tp = WorkingOrder(symbol="SOLUSD", side="short", order_type="limit", quantity=1.0, price=126.0,
+                          order_id="old-T", raw={"positionEffect": "CLOSE"})
+    e, s, t = _bracket("tk2")
+    assert pe.open_risk([p], [pos_sl, pos_tp, e, s, t], c) == (7.0, "measured")  # position 5 + entry 2
+
+
+def test_open_risk_resting_bracket_still_refuses_when_unknown():
+    c = cfg()
+    # the entry itself carries no stop (children not attached): still unknown, never guessed
+    e, s, t = _bracket("tk3", entry_stop=None)
+    assert pe.open_risk([], [e, s, t], c)[1] == "stop_unknown"
+    # a CLOSE child whose '-E' entry is NOT listed, with no open position: an orphan, unknown
+    assert pe.open_risk([], [s], c)[1] == "stop_unknown"
+    # a CLOSE child of ANOTHER base is not covered by this base's entry
+    e2, s2, _ = _bracket("tkA")
+    _, s_other, _ = _bracket("tkB")
+    assert pe.open_risk([], [e2, s2, s_other], c)[1] == "stop_unknown"
+
+
 def test_open_risk_marks_from_current_price_when_open_pnl_unread():
     c = cfg()
     base = dict(symbol="SOLUSD", quantity=1.0, entry_price=120.0, unrealized_pnl=None)

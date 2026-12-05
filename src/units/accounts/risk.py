@@ -519,6 +519,16 @@ class RiskManager:
         self.max_gross_exposure_pct: float = float(
             config.get("max_gross_exposure_pct", 0.0) or 0.0
         )
+        # ── Per-STRATEGY notional cap (2026-12-05, operator-directed) ───────
+        # The largest ENTRY notional ONE order package (one strategy's trade on one symbol) may carry, as a
+        # MULTIPLE OF EQUITY. Where ``max_gross_exposure_pct`` is a first-come ACCOUNT ceiling (whichever leg signals
+        # first takes the headroom), this gives every strategy its own fixed share, so a roster of N testing legs fits
+        # inside the account's multiple (alpaca_paper: 18+ legs, Reg-T 2x overnight; ALPACA-PAPER-CASH-SATURATED,
+        # operator popup 2026-12-05 "Code cap at 0.1x equity (Recommended)"). ``0`` / unset = no cap: sizing is
+        # byte-for-byte unchanged for every account that has not declared one.
+        self.max_strategy_notional_pct: float = float(
+            config.get("max_strategy_notional_pct", 0.0) or 0.0
+        )
         # Confidence-aware sizing (operator directive 2026-06-29). The account
         # ``risk_pct`` is the per-trade BASIS/CAP; a trade's size is scaled
         # DOWN by its order-package confidence via a pure bounded curve. This
@@ -1662,6 +1672,27 @@ class RiskManager:
                     # never an account-level demotion.
                     return 0.0
                 qty = capped
+
+        # ── Per-strategy notional cap ──────────────────────────────────────
+        # Ordered after the margin and exposure clamps: whichever binds tighter wins. Equity is the same figure the
+        # exposure ceiling reads (live ``current_equity``, else the snapshot, else the balance the caller passed). A
+        # cap that cannot be computed (no readable equity) does not clamp and does not refuse: no-halting, an
+        # unreadable input must never become a self-inflicted outage. A trade that does not fit even one lot inside
+        # the cap is a per-trade refusal (0.0), the same shape as the clamps above, never an account-level demotion.
+        cap_pct = self.max_strategy_notional_pct
+        if cap_pct > 0 and package.entry:
+            cap_equity = self.current_equity
+            if cap_equity is None:
+                cap_equity = self._account_equity_from_snapshot()
+            if cap_equity is None or float(cap_equity) <= 0:
+                cap_equity = balance_usd
+            if cap_equity is not None and float(cap_equity) > 0:
+                max_qty_by_cap = (cap_pct * float(cap_equity)) / (package.entry * cvu)
+                if qty > max_qty_by_cap:
+                    capped = _floor_to_step(max_qty_by_cap, eff_precision)
+                    if capped < eff_min_qty:
+                        return 0.0
+                    qty = capped
 
         if _min_one_applied and isinstance(margin_basis_out, dict):
             margin_basis_out["min_one_unit"] = True
