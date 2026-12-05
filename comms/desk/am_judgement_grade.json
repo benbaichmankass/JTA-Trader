@@ -10,7 +10,7 @@
   },
   "hold": {
    "mean_d_hold": 0.0,
-   "n_rows": 114
+   "n_rows": 112
   },
   "move_tp": {
    "mean_d_hold": null,
@@ -25,17 +25,17 @@
    "n_rows": 0
   },
   "tighten_sl": {
-   "mean_d_hold": 0.0458,
-   "n_rows": 4
+   "mean_d_hold": 0.0611,
+   "n_rows": 3
   }
  },
- "computed_at": "2026-12-04T23:17:53Z",
+ "computed_at": "2026-12-05T00:26:09Z",
  "forecast": {
-  "brier": 0.2092,
+  "brier": 0.2105,
   "brier_ref_constant_0_5": 0.25,
   "hits": 58,
-  "n_scored": 185,
-  "unresolved": 368
+  "n_scored": 183,
+  "unresolved": 370
  },
  "population": "live-review rows with a forecast reviewed from 2026-10-31T00:00:00Z: 553 rows, 228 packages",
  "rows": [
@@ -4625,24 +4625,24 @@
   },
   {
    "action": "hold",
-   "d_hold": 0.0,
-   "d_mech": 0.0,
-   "forecast_outcome": "miss",
+   "d_hold": null,
+   "d_mech": null,
+   "forecast_outcome": null,
    "order_package_id": "pkg-a7b186d4ab9440e7",
    "p_target": 0.3,
-   "price_reason": "no_path_change",
+   "price_reason": "no_path_change_trade_open_or_unjoined",
    "price_state": "not_a_call",
    "review_id": "LR-20261115T0005Z-pkg-a7b186d4ab9440e7",
    "trigger": "conflicting_exposure"
   },
   {
    "action": "hold",
-   "d_hold": 0.0,
-   "d_mech": 0.0,
-   "forecast_outcome": "miss",
+   "d_hold": null,
+   "d_mech": null,
+   "forecast_outcome": null,
    "order_package_id": "pkg-ea232fa1aa864a5e",
    "p_target": 0.3,
-   "price_reason": "no_path_change",
+   "price_reason": "no_path_change_trade_open_or_unjoined",
    "price_state": "not_a_call",
    "review_id": "LR-20261115T0005Z-pkg-ea232fa1aa864a5e",
    "trigger": "conflicting_exposure"
@@ -6534,7 +6534,7 @@
   {
    "action": "hold",
    "d_hold": 0.0,
-   "d_mech": 0.0,
+   "d_mech": null,
    "forecast_outcome": "miss",
    "order_package_id": "pkg-532c4f1006794ae0",
    "p_target": 0.35,
@@ -6582,7 +6582,7 @@
   {
    "action": "hold",
    "d_hold": 0.0,
-   "d_mech": 0.0,
+   "d_mech": null,
    "forecast_outcome": "miss",
    "order_package_id": "pkg-532c4f1006794ae0",
    "p_target": 0.35,
@@ -6605,13 +6605,13 @@
   },
   {
    "action": "tighten_sl",
-   "d_hold": 0.0,
-   "d_mech": 0.0,
+   "d_hold": null,
+   "d_mech": null,
    "forecast_outcome": "miss",
    "order_package_id": "pkg-532c4f1006794ae0",
    "p_target": 0.3,
-   "price_reason": null,
-   "price_state": "priced",
+   "price_reason": "replay_mismatch",
+   "price_state": "could_not_price",
    "review_id": "LR-20261204T1508Z-pkg-532c4f1006794ae0",
    "trigger": "manual"
   },
@@ -6630,7 +6630,7 @@
   {
    "action": "hold",
    "d_hold": 0.0,
-   "d_mech": 0.0,
+   "d_mech": null,
    "forecast_outcome": "miss",
    "order_package_id": "pkg-532c4f1006794ae0",
    "p_target": 0.3,
@@ -6679,14 +6679,14 @@
  "rule": "RULE-DESK-AM-JUDGEMENT-V1",
  "verdict": {
   "ci95_d_hold": [
-   -0.1161,
-   0.0928
+   -0.118,
+   0.0936
   ],
-  "mean_d_hold": -0.008,
-  "mean_d_mech": -0.0245,
+  "mean_d_hold": -0.0082,
+  "mean_d_mech": -0.0255,
   "min_packages": 30,
-  "n_packages": 99,
-  "n_packages_mech": 71,
+  "n_packages": 97,
+  "n_packages_mech": 68,
   "rule": "RULE-DESK-AM-JUDGEMENT-V1",
   "verdict": "fail"
  }
