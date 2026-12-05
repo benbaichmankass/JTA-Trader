@@ -29,15 +29,15 @@
    "n_rows": 3
   }
  },
- "computed_at": "2026-12-05T22:19:08Z",
+ "computed_at": "2026-12-05T23:22:02Z",
  "forecast": {
-  "brier": 0.2159,
+  "brier": 0.2141,
   "brier_ref_constant_0_5": 0.25,
   "hits": 62,
-  "n_scored": 191,
-  "unresolved": 424
+  "n_scored": 198,
+  "unresolved": 420
  },
- "population": "live-review rows with a forecast reviewed from 2026-10-31T00:00:00Z: 615 rows, 256 packages",
+ "population": "live-review rows with a forecast reviewed from 2026-10-31T00:00:00Z: 618 rows, 256 packages",
  "rows": [
   {
    "action": "hold",
@@ -7051,7 +7051,7 @@
    "action": "hold",
    "d_hold": 0.0,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "expired",
    "order_package_id": "pkg-3d4dde02d83c4de0",
    "p_target": 0.4,
    "price_reason": "no_path_change",
@@ -7063,7 +7063,7 @@
    "action": "hold",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "expired",
    "order_package_id": "pkg-e2784b0411434895",
    "p_target": 0.4,
    "price_reason": "no_path_change_trade_open_or_unjoined",
@@ -7075,7 +7075,7 @@
    "action": "hold",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "expired",
    "order_package_id": "pkg-e2784b0411434895",
    "p_target": 0.4,
    "price_reason": "no_path_change_trade_open_or_unjoined",
@@ -7087,7 +7087,7 @@
    "action": "close",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "expired",
    "order_package_id": "pkg-f5cc6e76bd2d42db",
    "p_target": 0.5,
    "price_reason": "hold_replay_unresolved_before_close",
@@ -7099,7 +7099,7 @@
    "action": "hold",
    "d_hold": 0.0,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "expired",
    "order_package_id": "pkg-3d4dde02d83c4de0",
    "p_target": 0.4,
    "price_reason": "no_path_change",
@@ -7111,7 +7111,7 @@
    "action": "hold",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "expired",
    "order_package_id": "pkg-7c2b0f864cfa4cb9",
    "p_target": 0.35,
    "price_reason": "no_path_change_trade_open_or_unjoined",
@@ -7123,7 +7123,7 @@
    "action": "hold",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "expired",
    "order_package_id": "pkg-e2784b0411434895",
    "p_target": 0.4,
    "price_reason": "no_path_change_trade_open_or_unjoined",
@@ -7362,7 +7362,7 @@
   {
    "action": "hold",
    "d_hold": 0.0,
-   "d_mech": 0.0,
+   "d_mech": null,
    "forecast_outcome": null,
    "order_package_id": "pkg-85d50bc4f26446f8",
    "p_target": 0.4,
@@ -7418,6 +7418,42 @@
    "price_state": "could_not_price",
    "review_id": "LR-20261205T2009Z-pkg-85d50bc4f26446f8",
    "trigger": "conflicting_exposure"
+  },
+  {
+   "action": "hold",
+   "d_hold": null,
+   "d_mech": null,
+   "forecast_outcome": null,
+   "order_package_id": "pkg-feeea449a6194368",
+   "p_target": 0.45,
+   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_state": "not_a_call",
+   "review_id": "LR-20261205T2142Z-pkg-feeea449a6194368",
+   "trigger": "r_milestone"
+  },
+  {
+   "action": "hold",
+   "d_hold": null,
+   "d_mech": null,
+   "forecast_outcome": null,
+   "order_package_id": "pkg-26f58f22942642f8",
+   "p_target": 0.55,
+   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_state": "not_a_call",
+   "review_id": "LR-20261205T2145Z-pkg-26f58f22942642f8",
+   "trigger": "judgement_cadence"
+  },
+  {
+   "action": "hold",
+   "d_hold": null,
+   "d_mech": null,
+   "forecast_outcome": null,
+   "order_package_id": "pkg-feeea449a6194368",
+   "p_target": 0.55,
+   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_state": "not_a_call",
+   "review_id": "LR-20261205T2153Z-pkg-feeea449a6194368",
+   "trigger": "near_target"
   }
  ],
  "rule": "RULE-DESK-AM-JUDGEMENT-V1",
@@ -7427,10 +7463,10 @@
    0.0843
   ],
   "mean_d_hold": -0.0206,
-  "mean_d_mech": -0.0111,
+  "mean_d_mech": -0.0113,
   "min_packages": 30,
   "n_packages": 104,
-  "n_packages_mech": 71,
+  "n_packages_mech": 70,
   "rule": "RULE-DESK-AM-JUDGEMENT-V1",
   "verdict": "fail"
  }
