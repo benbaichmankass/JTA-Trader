@@ -1,0 +1,222 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T1604Z-pkg-e2784b0411434895",
+ "reviewed_at": "2026-12-05T16:06:04Z",
+ "order_package_id": "pkg-e2784b0411434895",
+ "trade_id": 10380,
+ "leg": "trend_donchian_eth_4h",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "conflicting_exposure",
+  "level": "ETHUSDT#227b74e4b3",
+  "l0_snapshot_at": "2026-12-05T16:04:47Z"
+ },
+ "info_cutoff_at": "2026-12-05T16:04:47Z",
+ "state": {
+  "atr_now_over_entry": 1.1079,
+  "bars_held": 3,
+  "giveback_r": 0.6119,
+  "open_r": 1.6939,
+  "peak_provenance": "estimated",
+  "peak_r": 2.3058,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1413.84,
+  "tp": 1160.42493
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.1079,
+  "bars_since_peak": 0,
+  "giveback_r": 0.6119,
+  "open_r": 1.6939,
+  "peak_r": 2.3058,
+  "r_to_stop": 1.6951,
+  "r_to_target": 1.7085
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-f5cc6e76bd2d42db); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; bybit_portfolio: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-f5cc6e76bd2d42db); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-f5cc6e76bd2d42db); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: ETHUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-f5cc6e76bd2d42db); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 33,
+   "mean_r": 1.9798,
+   "sd_r": 2.1013,
+   "worst_r": -1.14,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 33,
+   "mean_r": 1.2432,
+   "sd_r": 0.2894,
+   "worst_r": 0.7301,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 33,
+   "mean_r": 1.3435,
+   "sd_r": 1.0441,
+   "worst_r": 0.6757,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 33,
+   "mean_r": 1.6732,
+   "sd_r": 1.7064,
+   "worst_r": 0.2929,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 33,
+   "mean_r": 2.0112,
+   "sd_r": 1.9632,
+   "worst_r": -0.1396,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 33,
+   "mean_r": 1.5222,
+   "sd_r": 1.5583,
+   "worst_r": 0.6662,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 33,
+   "mean_r": 1.519,
+   "sd_r": 1.5011,
+   "worst_r": 0.7301,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 33,
+   "mean_r": 1.6162,
+   "sd_r": 0.0325,
+   "worst_r": 1.5147,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 33,
+   "mean_r": 1.8598,
+   "sd_r": 1.4074,
+   "worst_r": -0.2469,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 33,
+   "mean_r": 1.798,
+   "sd_r": 1.05,
+   "worst_r": 0.2131,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261205T1604Z-pkg-e2784b0411434895.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "anecdote",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "conflicting_exposure on ETHUSDT vs the new ml_entry long pkg-f5cc6e76bd2d42db (recommended CLOSE on its own table in the paired row). The short runner (bybit_2 0.03 / bybit_portfolio 8.69; half banked at ~+2R; entry 1413.84, SL breakeven, TP 1160.42) is at +1.69R. Its own Stage-0 table (n=33 pullback-state shorts, net): HOLD +1.980R is best. Partial 33% costs 0.12R, close 0.36R, lock-ins at or above 0.31R. Keep the short at breakeven; the conflict is resolved by closing the long."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: conflicting_exposure ETHUSDT#227b74e4b3 (manager 12-05b 16:05Z), evidence 6d4950600614"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1413.84 / TP 1160.42, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1413.84 / TP 1160.42, position True, matched by order_id, 1 sibling package(s) on ETHUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "cc391470e0b5188b170ebd364b07d2cd2e3cd59c2e0041904621c2cef815b750",
+ "forecast": {
+  "thesis": "The runner rides the 4h breakdown; breakeven caps it at flat.",
+  "direction": "with_trade",
+  "target_px": 1160.42493,
+  "p_target": 0.4,
+  "invalidation_px": 1413.84,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "table n=33: hold +1.9798 best"
+  ]
+ }
+}
