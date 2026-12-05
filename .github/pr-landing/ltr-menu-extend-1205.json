@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "scripts/ops/live_review_packet.py: LTR-DATA-AT-OPEN (ii) menu piece. Every packet now carries priced_menu, one NAMED read_state per menu action (hold, tighten_sl, partial_close, move_tp_extend, close): priced / not_priced: <why> (insufficient_n, invalid_level, no row) / could_not_price: <why> / evidence_missing, so a review never reads an absent or silently-null option. move_tp_extend (extend the take-profit, operator 2026-12-05) is on the menu from day one as 'not_priced: replay_bias' until the forward replay exists (row LTR-DATA-AT-OPEN-EXTEND): the corpus replay reads an extension as equal to hold whenever the recorded exit was the ORIGINAL TP below the new level. No trigger, config or order-path change; the daily option-grid job (the rest of (ii)) is a later PR. Operator-approved design 2026-12-05 ~13:53Z, 'Approve as designed (Recommended)'."
+}

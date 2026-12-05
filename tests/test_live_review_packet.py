@@ -1401,3 +1401,32 @@ def test_the_packet_requests_partial_options_and_not_the_biased_move_tp(monkeypa
     cmd = seen[0]
     assert [cmd[i + 1] for i, a in enumerate(cmd) if a == "--partial"] == ["0.33", "0.5"]
     assert "--close" in cmd and "--move-tp" not in cmd   # extension needs a forward replay first (LTR-BANK-R-POLICY)
+
+
+# ---- LTR-DATA-AT-OPEN (ii): every packet carries the full menu with a NAMED read_state per action
+
+def test_menu_status_names_every_action_even_when_nothing_could_be_priced():
+    m = L.menu_status(None, "open_r/peak_r/atr_stop_mult not available for this package", True)
+    assert set(m) == set(L.MENU_ACTIONS)
+    assert all(v.startswith("could_not_price: ") for k, v in m.items() if k != "move_tp_extend")
+    assert m["move_tp_extend"].startswith(L.EXTEND_NOT_PRICED) and "could_not_price" in m["move_tp_extend"]
+    ev = L.menu_status(None, "evidence_missing: no committed Stage-0 evidence record", True)
+    assert ev["hold"].startswith("evidence_missing: ")
+    assert L.menu_status(None, None, False)["close"].startswith("not_priced: ")
+
+
+def test_menu_status_reads_each_action_from_the_outcomes_rows_and_always_lists_the_extension():
+    priced = {"options": [
+        {"action": "hold", "state": "measured", "mean_r": 1.3, "n": 42},
+        {"action": "tighten", "state": "invalid_level", "mean_r": None, "n": 42},
+        {"action": "tighten", "state": "measured", "mean_r": 0.7, "n": 42},
+        {"action": "partial_close", "state": "insufficient_n", "mean_r": None, "n": 9, "n_floor": 20},
+        {"action": "close", "state": "measured", "mean_r": 1.1, "n": 42}]}
+    m = L.menu_status(priced, None, True)
+    assert m["hold"] == "priced" and m["tighten_sl"] == "priced" and m["close"] == "priced"
+    assert m["partial_close"] == "not_priced: insufficient_n (n=9 < floor 20)"
+    assert m["move_tp_extend"] == L.EXTEND_NOT_PRICED
+    only_invalid = L.menu_status({"options": [{"action": "hold", "state": "measured", "mean_r": 1.0},
+                                              {"action": "tighten", "state": "invalid_level", "mean_r": None}]}, None, True)
+    assert only_invalid["tighten_sl"].startswith("not_priced: invalid_level")
+    assert only_invalid["partial_close"].startswith("not_priced: the outcomes table returned no partial_close row")

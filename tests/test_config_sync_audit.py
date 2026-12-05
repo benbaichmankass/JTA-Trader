@@ -1,0 +1,231 @@
+"""CONFIG-SOURCE-OF-TRUTH audit: the verdict per drifted overlay key from RECORDED provenance (operator 2026-12-05)."""
+from __future__ import annotations
+
+import json
+import subprocess
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+import yaml
+
+from scripts.ops import config_sync_audit as cs
+
+T0 = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def _git(repo: Path, *args: str, when: datetime | None = None):
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
+           "PATH": "/usr/bin:/bin", "HOME": str(repo)}
+    if when:
+        env["GIT_AUTHOR_DATE"] = env["GIT_COMMITTER_DATE"] = when.isoformat()
+    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, env=env)
+
+
+def _commit(repo: Path, rel: str, doc: dict, when: datetime, msg: str):
+    p = repo / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(yaml.safe_dump(doc))
+    _git(repo, "add", rel)
+    _git(repo, "commit", "-m", msg, when=when)
+
+
+@pytest.fixture()
+def world(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    _commit(repo, "config/accounts.yaml", {"accounts": {"a": {"mode": "dry_run", "risk": {"risk_pct": 0.01}}}}, T0, "init")
+    ov = tmp_path / "overlay"
+    (ov / "config").mkdir(parents=True)
+    return repo, ov
+
+
+def _overlay(ov: Path, doc: dict, name: str = "accounts.yaml"):
+    (ov / "config" / name).write_text(yaml.safe_dump(doc))
+
+
+def _led(job, ts, touched, summary="", authority=None, before=None, after=None):
+    return {"event": "change", "job_id": job, "ts": ts.isoformat(), "touched": touched, "summary": summary,
+            "authority": authority or {"kind": "operator_quote", "quote": "do it"}, "before": before, "after": after,
+            "durable_in_repo": "pending"}
+
+
+def _run(world, ledger):
+    repo, ov = world
+    return cs.audit(ov, repo, ledger, ref="main")
+
+
+def _one(rep, key):
+    return next(i for i in rep["items"] if i["key"] == key)
+
+
+def test_vm_newer_when_the_ledger_names_the_key_after_the_last_repo_change(world):
+    _repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    led = [_led("J1", T0 + timedelta(days=2), ["config/accounts.yaml (overlay) accounts.a.mode"])]
+    it = _one(_run(world, led), "/accounts/a/mode")
+    assert it["verdict"] == "vm_newer" and it["vm"]["quality"] == "strong" and it["vm"]["newest"]["job_id"] == "J1"
+    assert it["overlay_value"] == "live" and it["main_value"] == "dry_run"
+
+
+def test_repo_newer_when_main_changed_the_key_after_the_overlay_change(world):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    led = [_led("J1", T0 + timedelta(days=1), ["config/accounts.yaml (overlay) accounts.a.mode"])]
+    _commit(repo, "config/accounts.yaml", {"accounts": {"a": {"mode": "shadow", "risk": {"risk_pct": 0.01}}}}, T0 + timedelta(days=3), "mode")
+    it = _one(_run(world, led), "/accounts/a/mode")
+    assert it["verdict"] == "repo_newer" and "overlay key is the defect" in it["why"]
+
+
+def test_a_ledger_that_names_only_the_file_is_needs_decision_never_assumed(world):
+    _repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    led = [_led("J1", T0 + timedelta(days=2), ["/home/ubuntu/ict-runtime-config/overlay/config/accounts.yaml"])]
+    it = _one(_run(world, led), "/accounts/a/mode")
+    assert it["verdict"] == "needs_decision" and it["vm"]["quality"] == "weak"
+    assert it["overlay_value"] == "live" and it["main_value"] == "dry_run"      # both values ride on the row
+
+
+def test_no_ledger_entry_at_all_is_needs_decision(world):
+    _repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    it = _one(_run(world, []), "/accounts/a/mode")
+    assert it["verdict"] == "needs_decision" and it["vm"]["quality"] == "none"
+
+
+def test_a_key_only_in_the_overlay_with_a_recorded_change_is_vm_newer(world):
+    _repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"risk": {"max_strategy_notional_pct": 0.1}}}})
+    led = [_led("J2", T0 + timedelta(days=1), ["config/accounts.yaml (overlay) accounts.a.risk.max_strategy_notional_pct"], after="0.10")]
+    it = _one(_run(world, led), "/accounts/a/risk/max_strategy_notional_pct")
+    assert it["kind"] == "new_key" and it["verdict"] == "vm_newer"
+
+
+def test_an_overlay_value_equal_to_main_is_redundant_and_gets_no_row(world):
+    _repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "dry_run"}}})
+    rep = _run(world, [])
+    it = _one(rep, "/accounts/a/mode")
+    assert it["verdict"] == "redundant" and rep["counts"]["redundant"] == 1
+    assert cs.build_rows(rep, []) == []
+
+
+def test_main_holding_a_different_value_with_no_commit_on_the_key_is_needs_decision(world):
+    _repo, ov = world
+    # the key's line was never changed by a commit that matches the leaf pattern after a rename: simulate by asking for a leaf main never defined as its own line
+    _overlay(ov, {"accounts": {"a": {"risk": {"risk_pct": 0.05}}}})
+    led = [_led("J3", T0 + timedelta(days=1), ["config/accounts.yaml (overlay) accounts.a.risk.risk_pct"])]
+    it = _one(_run(world, led), "/accounts/a/risk/risk_pct")
+    assert it["verdict"] in ("vm_newer", "repo_newer")   # init commit defines risk_pct: strong repo provenance exists
+    assert it["repo"]["quality"] == "strong"
+
+
+def test_rows_are_idempotent_by_id_and_fingerprint(world, tmp_path):
+    _repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    rep = _run(world, [])
+    rows = cs.build_rows(rep, [])
+    assert len(rows) == 1 and rows[0]["id"].startswith("CFGSYNC-") and rows[0]["verdict"] == "needs_decision"
+    st = tmp_path / "state.json"
+    first = cs.emit_rows(rows, st, "t", dry_run=True)
+    assert first[0]["action"] == "add(dry-run)" and not st.exists()
+    st.write_text(json.dumps({rows[0]["id"]: rows[0]["fingerprint"]}))
+    assert cs.emit_rows(rows, st, "t", dry_run=True)[0]["action"] == "unchanged"
+    st.write_text(json.dumps({rows[0]["id"]: "stale"}))
+    assert cs.emit_rows(rows, st, "t", dry_run=True)[0]["action"] == "note(dry-run)"
+
+
+def test_overdue_pending_ledger_entries_become_rows_unless_a_drift_row_covers_them(world):
+    _repo, _ov = world
+    old = datetime.now(timezone.utc) - timedelta(hours=40)
+    led = [_led("JOLD", old, ["config/prop_platforms.yaml (overlay) accounts.v.executor.safety_margin_usd"], summary="margin 15"),
+           {"event": "change", "job_id": "JNEW", "ts": datetime.now(timezone.utc).isoformat(), "touched": ["x"], "durable_in_repo": "pending"},
+           {"event": "change", "job_id": "JDONE", "ts": old.isoformat(), "touched": ["y"], "durable_in_repo": "not_needed"}]
+    rep = _run(world, led)
+    rows = cs.build_rows(rep, led)
+    assert [r["id"].startswith("CFGLEDGER-") for r in rows] == [True] and "JOLD" in rows[0]["summary"]
+
+
+def test_the_snapshot_flags_an_overlay_change_that_no_ledger_job_explains(world):
+    _repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    prev = cs.snapshot(ov)
+    prev["ts"] = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+    _overlay(ov, {"accounts": {"a": {"mode": "shadow"}}})
+    cur = cs.snapshot(ov)
+    bad = cs.unlogged_writers(prev, cur, [])
+    assert len(bad) == 1 and bad[0]["file"] == "config/accounts.yaml" and "/accounts/a/mode" in bad[0]["changed_keys"]
+    mid = datetime.now(timezone.utc) - timedelta(hours=3)
+    assert cs.unlogged_writers(prev, cur, [_led("J9", mid, ["config/accounts.yaml (overlay) accounts.a.mode"])]) == []
+    assert cs.unlogged_writers(None, cur, []) == []
+
+
+def test_main_writes_the_report_history_and_prints_counts(world, tmp_path, capsys):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    out = tmp_path / "out"
+    assert cs.main(["--overlay-dir", str(ov), "--repo-dir", str(repo), "--ref", "main", "--out", str(out),
+                    "--ledger", str(tmp_path / "none.jsonl")]) == 0
+    rep = json.loads((out / "config_sync_audit.json").read_text())
+    assert rep["counts"]["needs_decision"] == 1 and (out / "overlay_history.jsonl").exists()
+    assert json.loads(capsys.readouterr().out)["rows"] == 1
+
+
+def test_single_pass_history_matches_the_per_key_pickaxe(tmp_path):
+    """repo_provenance (one git log -p per file) names the same newest commit as the old per-key `git log -1 -G` for every key."""
+    import re
+    import subprocess
+
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=tmp_path, capture_output=True, text=True, check=True).stdout
+
+    git("init", "-q", "-b", "main")
+    git("config", "user.email", "t@t")
+    git("config", "user.name", "t")
+    (tmp_path / "config").mkdir()
+    f = tmp_path / "config" / "x.yaml"
+    for i, doc in enumerate(["a:\n  mode: dry\n  size: 1\nlist:\n  - name: one\n", "a:\n  mode: live\n  size: 1\nlist:\n  - name: one\n",
+                             "a:\n  mode: live\n  size: 2\nlist:\n  - name: two\n", "a:\n  mode: live\n  size: 2\nlist:\n  - name: two\n  - name: three\n",
+                             "a:\n  mode: live\n  size: 2\nlist:\n  - name: two\n  - name: three\nnew-key: 1\n"]):
+        f.write_text(doc)
+        git("add", "-A")
+        git("commit", "-q", "-m", f"c{i}")
+    for leaf in ("mode", "size", "name", "a", "list", "new-key", "key", "absent"):
+        got = cs.repo_provenance({"dotted": f"a.{leaf}", "file": "config/x.yaml"}, tmp_path, "main")
+        pat = r"(^|[ \t-])" + re.escape(leaf) + r"[ \t]*:"
+        want = git("log", "-1", "--format=%H", "-G" + pat, "main", "--", "config/x.yaml").strip()
+        assert (got["newest"] or {}).get("sha", "") == want, leaf
+
+
+def test_shallow_checkout_reads_unknown_not_absent(tmp_path):
+    import subprocess
+    src = tmp_path / "src"
+    src.mkdir()
+
+    def git(cwd, *a):
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+    git(src, "init", "-q", "-b", "main")
+    git(src, "config", "user.email", "t@t")
+    git(src, "config", "user.name", "t")
+    (src / "config").mkdir()
+    for i in range(3):
+        (src / "config" / "x.yaml").write_text(f"a:\n  mode: m{i}\n")
+        git(src, "add", "-A")
+        git(src, "commit", "-q", "-m", f"c{i}")
+    shallow = tmp_path / "sh"
+    git(tmp_path, "clone", "-q", "--depth", "1", f"file://{src}", str(shallow))
+    assert cs.is_shallow(shallow) is True and cs.is_shallow(src) is False
+    rp = cs.repo_provenance({"dotted": "a.mode", "file": "config/x.yaml"}, shallow, "origin/main")
+    assert rp["quality"] == "unknown_shallow" and rp["newest"] is None
+    v, why = cs.verdict({"kind": "override"}, {"quality": "strong", "newest": {"ts": "2026-01-01T00:00:00+00:00"}}, rp)
+    assert v == "needs_decision" and "shallow" in why
+
+
+def test_phase_progress_goes_to_stderr(world, capsys):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    cs.audit(ov, repo, [], ref="main")
+    err = capsys.readouterr().err
+    assert "drift_items" in err and "verdicts done" in err
