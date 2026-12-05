@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# wiring: manual-only - run by an ops `exec` as the ubuntu user (the overlay files are mode 600) until CONFIG-SOURCE-OF-TRUTH PR 2 adds ict-config-sync-audit.timer and the post-overlay-apply hook
 """CONFIG-SOURCE-OF-TRUTH audit: which VM overlay keys drift from ``main``, and which side is newer by RECORDED provenance.
 
 Operator 2026-12-05 (the rule, refined ~13:55Z): "if there's doubt, then settings that were configured on the live VM should take
@@ -231,6 +230,15 @@ def _leaves(node: Any, path: str, out: dict[str, str]) -> None:
         out[path or "/"] = hashlib.sha256(json.dumps(node, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
+def _file_hashes(snap: dict[str, Any]) -> dict[str, Any]:
+    return {k: v.get("sha256") for k, v in (snap.get("files") or {}).items()}
+
+
+def _same_files(prev: dict[str, Any], cur: dict[str, Any]) -> bool:
+    """Same overlay files with the same content hashes (an added, removed or edited file is a change)."""
+    return _file_hashes(prev) == _file_hashes(cur)
+
+
 def unlogged_writers(prev: dict[str, Any] | None, cur: dict[str, Any], ledger: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Overlay leaves that changed between two snapshots with NO ledger change between the two times that names their file:
     a hand edit (or any writer the ledger does not see). Daily granularity: the change time is only known to lie in the interval."""
@@ -378,6 +386,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True, help="directory for config_sync_audit.json, overlay_history.jsonl and state")
     ap.add_argument("--emit-rows", action="store_true", help="write work-store rows (default: print the plan only)")
     ap.add_argument("--by", default="config_sync_audit")
+    ap.add_argument("--only-if-changed", action="store_true",
+                    help="run the audit only when an overlay file changed since the last run, or the last run is older than "
+                         "--force-after-h (the post-overlay-apply trigger: the timer polls cheaply, a change audits at once)")
+    ap.add_argument("--force-after-h", type=float, default=24.0, help="with --only-if-changed: audit anyway when the last run is older than this")
     a = ap.parse_args(argv)
     ledger_path = a.ledger
     if ledger_path is None:
@@ -396,6 +408,10 @@ def main(argv: list[str] | None = None) -> int:
         lines = [ln for ln in hist.read_text().splitlines() if ln.strip()]
         prev = json.loads(lines[-1]) if lines else None
     cur = snapshot(a.overlay_dir)
+    if a.only_if_changed and prev and _same_files(prev, cur) and \
+            ((_ts(cur["ts"]) or 0.0) - (_ts(prev.get("ts")) or 0.0)) / 3600.0 < a.force_after_h:
+        print(json.dumps({"skipped": "overlay unchanged since the last audit", "last_audit": prev.get("ts")}))
+        return 0
     report["unlogged_writers"] = unlogged_writers(prev, cur, ledger)
     with hist.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(cur) + "\n")

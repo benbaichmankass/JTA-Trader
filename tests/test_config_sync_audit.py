@@ -170,3 +170,30 @@ def test_main_writes_the_report_history_and_prints_counts(world, tmp_path, capsy
     rep = json.loads((out / "config_sync_audit.json").read_text())
     assert rep["counts"]["needs_decision"] == 1 and (out / "overlay_history.jsonl").exists()
     assert json.loads(capsys.readouterr().out)["rows"] == 1
+
+
+def test_only_if_changed_skips_an_unchanged_overlay_and_audits_a_change_or_a_stale_run(world, tmp_path, capsys):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    out = tmp_path / "out"
+    base = ["--overlay-dir", str(ov), "--repo-dir", str(repo), "--ref", "main", "--out", str(out),
+            "--ledger", str(tmp_path / "none.jsonl"), "--only-if-changed"]
+    assert cs.main(base) == 0 and (out / "config_sync_audit.json").exists()          # first run: no history, audits
+    capsys.readouterr()
+    n_hist = len((out / "overlay_history.jsonl").read_text().splitlines())
+    assert cs.main(base) == 0
+    assert "overlay unchanged" in capsys.readouterr().out
+    assert len((out / "overlay_history.jsonl").read_text().splitlines()) == n_hist   # a skipped tick appends nothing
+    _overlay(ov, {"accounts": {"a": {"mode": "shadow"}}})                             # an overlay edit audits at once
+    assert cs.main(base) == 0
+    assert "overlay unchanged" not in capsys.readouterr().out
+    assert len((out / "overlay_history.jsonl").read_text().splitlines()) == n_hist + 1
+    assert cs.main(base + ["--force-after-h", "0"]) == 0                              # a stale/forced run audits even when unchanged
+    assert "overlay unchanged" not in capsys.readouterr().out
+
+
+def test_the_service_and_timer_are_installed_by_the_standard_installer_shape():
+    svc = (cs.REPO / "deploy" / "ict-config-sync-audit.service").read_text()
+    tmr = (cs.REPO / "deploy" / "ict-config-sync-audit.timer").read_text()
+    assert "User=ubuntu" in svc and "--emit-rows" in svc and "--only-if-changed" in svc and "Type=oneshot" in svc
+    assert "OnCalendar=*:7/10" in tmr and "Unit=ict-config-sync-audit.service" in tmr and "Persistent=true" in tmr

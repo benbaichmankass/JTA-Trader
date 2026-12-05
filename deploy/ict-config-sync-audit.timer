@@ -1,0 +1,20 @@
+# ============================================
+# ICT CONFIG-SYNC AUDIT SYSTEMD TIMER (CONFIG-SOURCE-OF-TRUTH PR 2)
+# Triggers ict-config-sync-audit.service every 10 minutes; the script's --only-if-changed makes an unchanged-overlay tick a cheap
+# hash compare (the post-overlay-apply trigger), and a full audit still runs at least every 24 h.
+# Save to: /etc/systemd/system/ict-config-sync-audit.timer
+# ============================================
+
+[Unit]
+Description=Trigger ict-config-sync-audit every 10 minutes (audits at once on an overlay change, at least daily otherwise)
+
+[Timer]
+# Slot :7/10 (minutes 07,17,27,...): the 5-minute timers use :1 (prop-feed), :2 (work-store-import), :3 (prop-executor), :4 (work-digest)
+# and ict-git-sync :0/5, so :7 collides with none of them.
+OnCalendar=*:7/10
+RandomizedDelaySec=30
+Persistent=true
+Unit=ict-config-sync-audit.service
+
+[Install]
+WantedBy=timers.target
