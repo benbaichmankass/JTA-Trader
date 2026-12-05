@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "scripts/ops/config_sync_audit.py: repo provenance from ONE `git log -p` per file (parsed once, cached for the run) instead of one `git log -G` pickaxe per drifted key, plus a timing line (total_s, files_walked, commits_parsed, items) in the report and the printed summary. Same verdicts (a test pins it against git log -G on a fixture, and 15 real keys matched on the full-history clone). Read-only, no config, order, timer or gate touched. Manager 2026-12-05 ~15:40Z: 'YES, build the single-pass fix (one git log -p per file, parsed once) as a small follow-up PR.'"
+}
