@@ -1310,6 +1310,45 @@ def priced_state(priced: Optional[dict], why: Optional[str], asked: bool) -> str
     return EVIDENCE_MISSING if (why or "").startswith(EVIDENCE_MISSING) else "could_not_price"
 
 
+#: LTR-DATA-AT-OPEN (ii) (operator 2026-12-05, approved F2 design): EVERY packet carries the full action MENU, and every menu entry carries a
+#: NAMED read_state, so a review never reads an absent or silently-null option. ``move_tp_extend`` (extend the take-profit when the trade
+#: is running) is on the menu from day one: it is "not_priced: replay_bias" until the forward replay exists (row LTR-DATA-AT-OPEN-EXTEND)
+#: because the corpus replay would read an extension as equal to hold whenever the recorded exit was the ORIGINAL TP below the new level.
+MENU_ACTIONS = ("hold", "tighten_sl", "partial_close", "move_tp_extend", "close")
+EXTEND_NOT_PRICED = "not_priced: replay_bias"
+
+
+def menu_status(priced: Optional[dict], why: Optional[str], asked: bool) -> Dict[str, str]:
+    """``{action: read_state}`` for every menu action. ``priced`` / ``not_priced: <why>`` / ``could_not_price: <why>`` / ``evidence_missing``."""
+    out: Dict[str, str] = {}
+    if priced is None:
+        state = priced_state(priced, why, asked)
+        reason = (why or ("no price/direction for this package" if not asked else "unknown"))[:160]
+        for a in MENU_ACTIONS:
+            out[a] = f"{state}: {reason}"
+        out["move_tp_extend"] = f"{EXTEND_NOT_PRICED}; {state}: {reason}"
+        return out
+    by_action: Dict[str, List[dict]] = {}
+    for o in priced.get("options") or []:
+        by_action.setdefault(str(o.get("action")), []).append(o)
+    for a, key in (("hold", "hold"), ("tighten_sl", "tighten"), ("partial_close", "partial_close"), ("close", "close")):
+        rows = by_action.get(key) or []
+        states = [str(o.get("state")) for o in rows]
+        if not rows:
+            out[a] = "not_priced: the outcomes table returned no " + key + " row"
+        elif any(st == "measured" for st in states):
+            out[a] = "priced"
+        elif any(st == "insufficient_n" for st in states):
+            r0 = next(o for o in rows if o.get("state") == "insufficient_n")
+            out[a] = f"not_priced: insufficient_n (n={r0.get('n')} < floor {r0.get('n_floor')})"
+        elif all(st == "invalid_level" for st in states):
+            out[a] = "not_priced: invalid_level (no valid level at this state)"
+        else:
+            out[a] = "could_not_price: " + ", ".join(sorted(set(states)))[:100]
+    out["move_tp_extend"] = EXTEND_NOT_PRICED
+    return out
+
+
 DESK_LEG = "claude_desk"
 DESK_DECISIONS = "comms/desk/decisions.jsonl"
 
@@ -1640,6 +1679,7 @@ def build_packet(pkg: str, s: Snapshot, now: datetime, *, write_tables: bool = F
         "packet_version": PACKET_VERSION,
         "priced_options": priced,
         "priced_options_state": priced_state(priced, why, bool(price and direction)),
+        "priced_menu": menu_status(priced, why, bool(price and direction)),
         "regime": {"adx_now": adx, "atr_now_over_entry": atr_ratio, "cell_entry": cell_entry, "cell_now": None, "trend_now": trend,
                    "timeframe": tf, "timeframe_source": tf_source},
         "review_id": review_id,
