@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "scripts/ops/live_review_packet.py: LTF-CHART (row LTR-DATA-AT-OPEN). New LTF_OF map (4h->1h, 2h->30m, 1d->4h, 1h->15m, 15m->5m, 30m->5m; 5m has none) and a context_v3.chart_ltf block: LTF_BARS (24) closed bars via api/bot/candles, ATR, swings with ATR distance, since_entry, tagged timeframe / source / closed_only. A missing or unmapped LTF is a named missing_inputs entry (context_v3.chart_ltf), never silent; it is NOT added to HEALTH_CONTEXT_BLOCKS so a 5m leg is not marked degraded. Operator 2026-12-05 ~13:45Z, verbatim: 'maybe the LTR needs to also see smaller time frame charts, even if the strategy that it's looking at is on bigger bars. Like if we're looking at a 4-hour bar strategy, then let's also give it the 1-hour bar so it can use that as context.'"
+}
