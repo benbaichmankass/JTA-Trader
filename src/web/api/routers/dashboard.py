@@ -912,6 +912,7 @@ async def get_positions(
             from src.prop import prop_wire
 
             prop_rows = await asyncio.wait_for(asyncio.to_thread(prop_wire.open_rows), timeout=PROP_OPEN_BUDGET_S)
+            prop_rows = await asyncio.to_thread(_attach_last_ltr_review, prop_rows)
             rows = list(rows) + prop_rows
             prop_state = "read"
         except Exception:  # noqa: BLE001  # allow-silent: NOT silent — the header says unreadable; the main rows still serve
@@ -920,6 +921,12 @@ async def get_positions(
     if response is not None:
         response.headers["X-Prop-State"] = prop_state
     return rows
+
+
+def _attach_last_ltr_review(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    from src.web.api import _last_ltr_review
+
+    return _last_ltr_review.attach(rows)
 
 
 #: Hard bound on the prop open-trades read behind ``include_prop`` (a thread: a stuck read is abandoned, not awaited).
@@ -1159,6 +1166,14 @@ async def _build_positions(effective_include: bool) -> list[dict[str, Any]]:
             # declared lever arm is reachable under its OWN ceiling.
             "r": _r_block(telemetry.get(str(r[0]))),
         })
+    # UI-LAST-LTR-REVIEW: when the live trade review last looked at each row's package. Worker thread (it may read a git
+    # ref) and memoised 30 s; a failure degrades every row to readState could_not_look, never breaks the route.
+    try:
+        await asyncio.to_thread(_attach_last_ltr_review, out)
+    except Exception:  # noqa: BLE001  # allow-silent: NOT silent — rows get lastLtrReview readState could_not_look below
+        logger.warning("positions: lastLtrReview attach failed", exc_info=True)
+        for row in out:
+            row["lastLtrReview"] = {"at": None, "action": None, "reviewId": None, "readState": "could_not_look"}
     return out
 
 
