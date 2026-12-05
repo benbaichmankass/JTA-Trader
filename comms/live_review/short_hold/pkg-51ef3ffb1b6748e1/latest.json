@@ -1,7 +1,7 @@
 {
  "bar": "2026-12-04T21:35:00Z",
  "bar_close": "2026-12-04T21:40:00Z",
- "built_at": "2026-12-05T21:26:13Z",
+ "built_at": "2026-12-05T21:32:41Z",
  "closed": false,
  "order_package_id": "pkg-51ef3ffb1b6748e1",
  "packet": {
@@ -9,11 +9,11 @@
    {
     "account_class": "paper",
     "account_id": "ib_paper",
-    "evidence": "ib_paper ib_orders read_state=could_not_look",
+    "evidence": "ib_orders read failed: diag ib_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and",
     "mechanics": {
      "by_design": null,
      "close_verdict": "could_not_look",
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_paper ib_orders read_state=could_not_look",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders read failed: diag ib_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and",
      "level_only": false,
      "sl_verdict": "could_not_look",
      "verdict": "could_not_look"
@@ -147,7 +147,7 @@
      "ADAUSDT",
      "long",
      "ml_entry",
-     0.86
+     0.875
     ],
     [
      "SMH",
@@ -159,7 +159,7 @@
      "ADAUSDT",
      "short",
      "trend_donchian_ada_4h",
-     -0.308
+     -0.324
     ],
     [
      "TLT",
@@ -189,7 +189,7 @@
      "BTCUSDT",
      "long",
      "ml_entry_v2",
-     0.114
+     0.115
     ],
     [
      "GLD",
@@ -213,25 +213,25 @@
      "ETHUSDT",
      "long",
      "ml_entry_v2",
-     0.641
+     0.652
     ],
     [
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     0.048
+     0.016
     ],
     [
      "XRPUSDT",
      "long",
      "ml_entry",
-     0.183
+     0.178
     ],
     [
      "BTCUSDT",
      "long",
      "ml_entry",
-     0.454
+     0.455
     ],
     [
      "USO",
@@ -249,25 +249,25 @@
      "XRPUSDT",
      "long",
      "ml_entry_v2",
-     0.161
+     0.157
     ],
     [
      "ETHUSDT",
      "short",
      "trend_donchian_eth_4h",
-     1.04
+     1.01
     ],
     [
      "SOLUSDT",
      "short",
      "trend_donchian_sol_4h",
-     0.0261
+     0.0382
     ],
     [
      "SOLUSDT",
      "long",
      "ml_entry",
-     0.947
+     0.905
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
@@ -854,10 +854,10 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "472dcd5b59",
+   "head": "f760abf7fe",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-05T21:26:34Z",
+  "info_cutoff_at": "2026-12-05T21:33:46Z",
   "leg": "claude_desk",
   "mechanics": {
    "close_verdict": "could_not_look",
@@ -866,7 +866,7 @@
     "ib_paper": {
      "by_design": null,
      "close_verdict": "could_not_look",
-     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_paper ib_orders read_state=could_not_look",
+     "evidence": "ib_paper: no mismatch found; basis: journal trade 8639 status open; ib_orders read failed: diag ib_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and",
      "level_only": false,
      "sl_verdict": "could_not_look",
      "verdict": "could_not_look"
@@ -875,6 +875,14 @@
    "verdict": "could_not_look"
   },
   "missing_inputs": [
+   {
+    "field": "read:ib_orders",
+    "reason": "diag ib_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP and"
+   },
+   {
+    "field": "read:alpaca_orders",
+    "reason": "diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP"
+   },
    {
     "field": "regime.atr_now_over_entry",
     "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
@@ -947,14 +955,14 @@
    "timeframe_source": "meta",
    "trend_now": "trending"
   },
-  "review_id": "LR-20261205T2126Z-pkg-51ef3ffb1b6748e1",
+  "review_id": "LR-20261205T2132Z-pkg-51ef3ffb1b6748e1",
   "short_hold": {
    "atr": 1.0396428571428535,
    "bar": "2026-12-04T21:35:00Z",
    "bar_close": "2026-12-04T21:40:00Z",
    "entry": 721.93,
    "mark": 728.21,
-   "minutes_held": 11926.6,
+   "minutes_held": 11933.0,
    "open_r_at_mark": 0.4206,
    "r_unit": "entry_to_current_sl",
    "read_state": "read",
@@ -1072,14 +1080,14 @@
    }
   ]
  },
- "packet_sha": "91a9ae98290027825da0de3bf663bac16411d8d5e2a4365139baf58605f086e1",
+ "packet_sha": "60ae0ec02d5bd15ba207f301fda0d6f3ec3ec03cd0dcd72408e595c6c80da1bd",
  "short_hold": {
   "atr": 1.0396428571428535,
   "bar": "2026-12-04T21:35:00Z",
   "bar_close": "2026-12-04T21:40:00Z",
   "entry": 721.93,
   "mark": 728.21,
-  "minutes_held": 11926.6,
+  "minutes_held": 11933.0,
   "open_r_at_mark": 0.4206,
   "r_unit": "entry_to_current_sl",
   "read_state": "read",
