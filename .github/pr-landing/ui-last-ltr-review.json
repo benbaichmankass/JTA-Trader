@@ -1,5 +1,7 @@
 {
-  "tier": 1,
-  "landing": "self",
-  "why": "read path only: /api/bot/positions gains a lastLtrReview field read from the live-review records; no order path, risk, strategy or account config touched"
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "hold_text": "Lane UI-LAST-LTR-REVIEW (dispatched by Manager Session 2026-12-05a, session_01AFoLuMTuSVCjrnHMpQDTDi, on the operator's urgent request 2026-12-05). Tier-2 by path only: new src/web/api/_last_ltr_review.py and a call in src/web/api/routers/dashboard.py add a read-only lastLtrReview field to GET /api/bot/positions, read from the live-review records. No order path, no strategy/risk/account config, no DB write. Revert: git revert of the merge commit.",
+  "why": "Operator asked for the last live-trade-review time on every open-trade row and card; the SPA reads it from /positions."
 }
