@@ -370,7 +370,7 @@ def test_a_key_not_found_above_a_real_graft_is_unknown_not_absent_but_a_newer_hi
     assert cs.repo_provenance({"dotted": "old", "file": "config/x.yaml"}, vm, "origin/main")["quality"] == "unknown_shallow"  # only at the boundary
 
 
-def test_a_hung_graft_check_is_bounded_named_and_counts_as_truncating(tmp_path, monkeypatch, capsys):
+def test_a_hung_graft_walk_is_bounded_named_and_counts_every_graft_as_truncating(tmp_path, monkeypatch, capsys):
     import subprocess
     repo = tmp_path / "r"
     (repo / ".git").mkdir(parents=True)
@@ -378,7 +378,7 @@ def test_a_hung_graft_check_is_bounded_named_and_counts_as_truncating(tmp_path, 
     real_run = subprocess.run
 
     def fake(cmd, *a, **k):
-        if cmd[:3] == ["git", "merge-base", "--is-ancestor"]:
+        if cmd[:3] == ["git", "rev-list", "--max-parents=0"]:
             assert k.get("timeout") == cs.GRAFT_CHECK_TIMEOUT_S          # bounded
             raise subprocess.TimeoutExpired(cmd, k["timeout"])
         if cmd[:3] == ["git", "rev-parse", "--git-path"]:
@@ -388,7 +388,7 @@ def test_a_hung_graft_check_is_bounded_named_and_counts_as_truncating(tmp_path, 
     monkeypatch.setattr(cs.subprocess, "run", fake)
     cs._GRAFTS.clear()
     assert cs.truncating_grafts(repo, "origin/main") == ["a" * 40]
-    assert "check failed: TimeoutExpired" in capsys.readouterr().err
+    assert "graft walk failed: TimeoutExpired" in capsys.readouterr().err
 
 
 def test_main_forbids_lazy_fetch_for_every_git_child(world, tmp_path, monkeypatch):
@@ -407,3 +407,28 @@ def test_a_small_audit_finishes_inside_a_time_budget(world):
     t = time.monotonic()
     rep = _run(world, [])
     assert time.monotonic() - t < 10 and rep["timing"]["total_s"] < 10
+
+
+def test_many_grafts_cost_one_walk_not_one_per_graft(tmp_path, monkeypatch):
+    """The VM had 7 grafts (one per packet build's depth-1 desk/decisions fetch); each merge-base cost 77 s. Now ONE rev-list for all of them."""
+    import subprocess
+    repo = tmp_path / "r"
+    (repo / ".git").mkdir(parents=True)
+    shas = [f"{i:040x}" for i in range(1, 8)]
+    (repo / ".git" / "shallow").write_text("\n".join(shas) + "\n")
+    real_run = subprocess.run
+    walks = []
+
+    def fake(cmd, *a, **k):
+        if cmd[:3] == ["git", "rev-list", "--max-parents=0"]:
+            walks.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, stdout=f"{'f' * 40}\n{shas[2]}\n", stderr="")   # the real root + ONE reachable graft
+        if cmd[:3] == ["git", "rev-parse", "--git-path"]:
+            return subprocess.CompletedProcess(cmd, 0, stdout=str(repo / ".git" / "shallow") + "\n", stderr="")
+        return real_run(cmd, *a, **k)
+
+    monkeypatch.setattr(cs.subprocess, "run", fake)
+    cs._GRAFTS.clear()
+    assert cs.truncating_grafts(repo, "origin/main") == [shas[2]]
+    cs.truncating_grafts(repo, "origin/main")
+    assert len(walks) == 1

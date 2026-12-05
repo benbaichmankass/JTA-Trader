@@ -199,18 +199,19 @@ def file_history(repo_dir: Path, ref: str, file: str) -> list[dict[str, Any]] | 
 _GRAFTS: dict[tuple[str, str], list[str]] = {}
 
 
-GRAFT_CHECK_TIMEOUT_S = 30
+GRAFT_CHECK_TIMEOUT_S = 120
 
 
 def truncating_grafts(repo_dir: Path, ref: str) -> list[str]:
-    """Shallow-graft commits (the lines of ``.git/shallow``) that are ANCESTORS of ``ref``: only those truncate ``ref``'s history. A graft elsewhere
+    """Shallow-graft commits (the lines of ``.git/shallow``) that truncate ``ref``'s history: those REACHABLE from ``ref``. A graft elsewhere
     (e.g. another process's ``git fetch --depth 1`` of a side branch, which makes ``rev-parse --is-shallow-repository`` read true) does not.
-    Read-only; never fetches or deepens. A graft that cannot be tested (timeout, git error) counts as truncating, is NAMED in the log
-    (``graft <sha> check failed: ...``) and bounded to GRAFT_CHECK_TIMEOUT_S per graft."""
+    ONE walk, however many grafts: ``git rev-list --max-parents=0 <ref>`` lists the parentless commits reachable from ref (the real root plus
+    any reachable graft, whose parents are cut), and a graft truncates iff it is in that set. (One ``merge-base --is-ancestor`` per graft cost
+    77 s EACH on the 2-core VM with 7 grafts.) Read-only; never fetches or deepens. If the walk fails or times out, every graft counts as
+    truncating and the failure is NAMED in the log."""
     k = (str(repo_dir), ref)
     if k in _GRAFTS:
         return _GRAFTS[k]
-    out: list[str] = []
     try:
         gp = subprocess.run(["git", "rev-parse", "--git-path", "shallow"], cwd=str(repo_dir), capture_output=True, text=True, timeout=30, check=False)
         sf = Path(gp.stdout.strip())
@@ -220,18 +221,24 @@ def truncating_grafts(repo_dir: Path, ref: str) -> list[str]:
         _log(f"shallow file unreadable: {str(exc)[:100]}")
         _GRAFTS[k] = ["unreadable"]
         return _GRAFTS[k]
-    for sha in shas:
-        t0 = time.monotonic()
-        try:
-            r = subprocess.run(["git", "merge-base", "--is-ancestor", sha, ref], cwd=str(repo_dir), capture_output=True, text=True,
-                               timeout=GRAFT_CHECK_TIMEOUT_S, check=False)
-        except Exception as exc:  # noqa: BLE001 -- includes TimeoutExpired
-            _log(f"graft {sha[:10]} check failed: {type(exc).__name__} after {time.monotonic() - t0:.1f}s; counted as truncating")
-            out.append(sha)
-            continue
-        _log(f"graft {sha[:10]} on {ref}: rc={r.returncode} ({'ancestor' if r.returncode == 0 else 'NOT an ancestor' if r.returncode == 1 else 'error: ' + r.stderr.strip()[-80:]}) in {time.monotonic() - t0:.1f}s")
-        if r.returncode != 1:
-            out.append(sha)
+    if not shas:
+        _GRAFTS[k] = []
+        return []
+    t0 = time.monotonic()
+    try:
+        r = subprocess.run(["git", "rev-list", "--max-parents=0", ref], cwd=str(repo_dir), capture_output=True, text=True,
+                           timeout=GRAFT_CHECK_TIMEOUT_S, check=False)
+    except Exception as exc:  # noqa: BLE001 -- includes TimeoutExpired
+        _log(f"graft walk failed: {type(exc).__name__} after {time.monotonic() - t0:.1f}s; all {len(shas)} grafts counted as truncating")
+        _GRAFTS[k] = list(shas)
+        return _GRAFTS[k]
+    if r.returncode != 0:
+        _log(f"graft walk error rc={r.returncode}: {r.stderr.strip()[-100:]}; all {len(shas)} grafts counted as truncating")
+        _GRAFTS[k] = list(shas)
+        return _GRAFTS[k]
+    parentless = set(r.stdout.split())
+    out = [sha for sha in shas if sha in parentless]
+    _log(f"graft walk on {ref}: {len(shas)} grafts in .git/shallow, {len(out)} reachable from {ref} ({len(parentless)} parentless commits) in {time.monotonic() - t0:.1f}s")
     _GRAFTS[k] = out
     return out
 
