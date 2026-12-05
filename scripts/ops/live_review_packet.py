@@ -1214,7 +1214,7 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
         return None, (f"{EVIDENCE_MISSING}: no committed Stage-0 evidence record comms/strategy_evidence/{leg}.json "
                       "(build: scripts/ops/build_strategy_evidence.py --strategy <leg>)")
     # LTR-PEAK-THIN-WINDOW (row LTR-DATA-AT-OPEN, 2026-12-05): 13 of the 25 priceable packets of the day read could_not_price with
-    # open_r known and peak_r None. All 13 had bars_held 0-1 (peak_state thin_window: fewer than 2 closed bars since entry, the
+    # open_r known and peak_r None. All 13 had bars_held 0-1 (the telemetry thin window: fewer than 2 closed bars since entry, the
     # LTR-PHANTOM-GIVEBACK rule that no EXCURSION TRIGGER fires on an unmeasured peak). That rule is about triggering; the options
     # table is conditioned on peak_r "as given" and live peak_r is documented as a LOWER bound on MFE (live_review_outcomes.py), so
     # for a package younger than two closed bars the lower bound max(open_r, 0) (a trade starts at 0R) prices it, labelled.
