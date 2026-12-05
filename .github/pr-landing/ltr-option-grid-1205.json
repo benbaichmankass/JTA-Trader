@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "hold_reason": "tier_2_3_needs_approval",
+  "why": "deploy/ict-ltr-option-grid.service + .timer + scripts/ops/ltr_option_grid.py: LTR-DATA-AT-OPEN build (ii), REDUCED scope (manager GO 2026-12-05 ~15:14Z, under the operator's 'Approve as designed'). A daily timer (05:41Z) runs a read-only job as the ubuntu user: (a) per-leg coverage of Stage-0 evidence + full-history corpus (one LTR-EVID-<LEG> row per leg with no evidence, ONE LTR-CORPUS-COVERAGE row), (b) a policy cache collating graded LTR-BANK-R-POLICY research units into policy/<leg>.json. Scope change: NOT a precomputed per-state grid, because the table query measures 0.4-1.5 s per leg+state so the packet queries live; heavy harness arms run as research queue units on a runner. Writes only /home/ubuntu/ict-runtime-config/ltr_option_grid/ and work-store rows (--emit-rows in the unit, no default-off flag); a failure is contained per row, never a halt."
+}

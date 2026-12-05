@@ -302,6 +302,9 @@ _CANONICAL_UNITS: tuple[str, ...] = (
     # alive?" for the timer as well as the run.
     "ict-work-digest.service",
     "ict-work-digest.timer",
+    # LTR-DATA-AT-OPEN build (ii) (2026-12-05): the daily LTR coverage + policy-cache job.
+    "ict-ltr-option-grid.service",
+    "ict-ltr-option-grid.timer",
     # WORK-SYSTEM (2026-10-04). The daily 05:30Z work-report GENERATOR (sends
     # nothing; the hourly digest above is the one Telegram carrier).
     "ict-work-report.service",
