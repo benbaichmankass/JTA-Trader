@@ -641,3 +641,28 @@ def test_a_leg_with_no_trail_still_applies_an_approved_sl_floor():
     short = pt.plan_trail(**{**kw, "direction": "short", "entry": 100, "initial_sl": 110, "resting_sl": 110},
                           sl_floor=104.0)
     assert short.action == "tighten" and short.sl == pytest.approx(104.0)
+
+
+# ----------------------------------------------------- PROP-VELOTRADE-TP-MISMATCH: the TP rule's entry bar anchor
+
+def test_entry_bar_open_is_a_bar_timestamp_and_lets_the_donchian_rule_resolve_a_target():
+    import pandas as pd
+    from datetime import datetime, timezone
+    from src.prop.prop_trail import entry_bar_open
+    from src.runtime.tp_revision import plan_tp_revision
+
+    leg = {"timeframe": "4h", "decision_bar": "closed", "donchian": 20,
+           "tp_revision": {"rule": "donchian_measured_move", "width_mult": 0.5}}
+    t0 = pd.Timestamp("2026-12-01 00:00", tz="UTC")
+    ts = [t0 + pd.Timedelta(hours=4 * i) for i in range(60)]
+    bars = pd.DataFrame({"timestamp": ts, "high": [1500.0 - i for i in range(60)],
+                         "low": [1450.0 - i for i in range(60)]})
+    sig = datetime(2026, 12, 4, 20, 18, 5, tzinfo=timezone.utc)           # wall clock, inside bar 20:00
+    anchor = entry_bar_open(leg, sig, 240)
+    assert anchor == datetime(2026, 12, 4, 16, 0, tzinfo=timezone.utc)    # closed leg: the bar BEFORE the one holding it
+    assert entry_bar_open({**leg, "decision_bar": "forming"}, sig, 240) == datetime(2026, 12, 4, 20, 0, tzinfo=timezone.utc)
+    closed = bars[bars["timestamp"] < pd.Timestamp("2026-12-10 00:00", tz="UTC")]
+    kw = dict(leg=leg, direction="short", entry=1413.0, risk=75.0, bars=closed, ref_price=1380.0)
+    assert plan_tp_revision(entry_time=sig, **kw) is None                 # the raw wall clock matches no bar (the bug)
+    rev = plan_tp_revision(entry_time=anchor, **kw)
+    assert rev is not None and rev.tp < 1380.0
