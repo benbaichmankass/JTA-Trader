@@ -1,0 +1,160 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261205T0406Z-pkg-3d4dde02d83c4de0",
+ "reviewed_at": "2026-12-05T04:11:00Z",
+ "order_package_id": "pkg-3d4dde02d83c4de0",
+ "trade_id": 10387,
+ "leg": "trend_donchian_xrp_4h",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio",
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-05T04:06:00Z",
+  "l0_snapshot_at": "2026-12-05T04:06:00Z"
+ },
+ "info_cutoff_at": "2026-12-05T04:06:00Z",
+ "state": {
+  "atr_now_over_entry": 1.0436,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": 0.2044,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.79354643,
+  "tp": 0.6620548
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0436,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.2044,
+  "peak_r": null,
+  "r_to_stop": 1.2044,
+  "r_to_target": 1.0339
+ },
+ "mechanics": {
+  "verdict": "match",
+  "evidence": "velotrade_1: no filled prop ticket for this package (ticket placed); venue positions 0 XRPUSDT: nothing compared; 1 account(s) could not be read",
+  "close_verdict": "match",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10387 status open; bybit_orders: SL 0.7935 / TP 0.6621, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10388 status open; bybit_orders: SL 0.7935 / TP 0.6621, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "velotrade_1: no filled prop ticket for this package (ticket placed); venue positions 0 XRPUSDT: nothing compared",
+    "level_only": false,
+    "verdict": "could_not_look"
+   }
+  }
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Cadence (4h). trend_donchian_xrp_4h SHORT entry 0.7348, SL 0.7935 / TP 0.6621 (1R=0.0587), open_r 0.2044 (mark ~0.7228). The crypto tape is in a 1h/4h downtrend since BTC lost 50k (BTC/ETH lower highs; ETH 4h short and BTC 1h short also in profit); the short is with the trend, the stop sits above the pre-break structure and the target is a 4h projection. No priced table (could_not_price): judgement. Nothing argues for cutting or tightening a 4h trend leg at +0.2R. velotrade_1 ticket placed, not filled (could_not_look, nothing to manage). HOLD; brackets unchanged."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "cadence: judgement_cadence 4h (ltr-wake 7431580550)",
+  "mechanics_unread: velotrade_1 ticket placed, no fill (venue_read_unreachable 1/3)",
+  "book: other crypto shorts open (ETH 4h short, BTC 1h short); ml_entry longs being cut",
+  "priced_options: could_not_price -> judgement"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.7935 / TP 0.6621, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 0 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.7935 / TP 0.6621, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "could_not_price"
+  },
+  {
+   "count": 1,
+   "denominator": 3,
+   "field": "mechanics",
+   "reason": "venue_read_unreachable"
+  }
+ ],
+ "packet_sha": "5ee998f19bc1bef705593286223972199c2ff16a15d673fb2beed1a1681d3bf8",
+ "forecast": {
+  "thesis": "XRP follows the crypto downtrend toward the 4h target.",
+  "direction": "with_trade",
+  "target_px": 0.6620548,
+  "p_target": 0.3,
+  "invalidation_px": 0.79354643,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "open_r 0.2044",
+   "crypto 1h/4h downtrend since the BTC 50k break"
+  ]
+ }
+}
