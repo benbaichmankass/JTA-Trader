@@ -196,3 +196,36 @@ def test_single_pass_history_matches_the_per_key_pickaxe(tmp_path):
         pat = r"(^|[ \t-])" + re.escape(leaf) + r"[ \t]*:"
         want = git("log", "-1", "--format=%H", "-G" + pat, "main", "--", "config/x.yaml").strip()
         assert (got["newest"] or {}).get("sha", "") == want, leaf
+
+
+def test_shallow_checkout_reads_unknown_not_absent(tmp_path):
+    import subprocess
+    src = tmp_path / "src"
+    src.mkdir()
+
+    def git(cwd, *a):
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+    git(src, "init", "-q", "-b", "main")
+    git(src, "config", "user.email", "t@t")
+    git(src, "config", "user.name", "t")
+    (src / "config").mkdir()
+    for i in range(3):
+        (src / "config" / "x.yaml").write_text(f"a:\n  mode: m{i}\n")
+        git(src, "add", "-A")
+        git(src, "commit", "-q", "-m", f"c{i}")
+    shallow = tmp_path / "sh"
+    git(tmp_path, "clone", "-q", "--depth", "1", f"file://{src}", str(shallow))
+    assert cs.is_shallow(shallow) is True and cs.is_shallow(src) is False
+    rp = cs.repo_provenance({"dotted": "a.mode", "file": "config/x.yaml"}, shallow, "origin/main")
+    assert rp["quality"] == "unknown_shallow" and rp["newest"] is None
+    v, why = cs.verdict({"kind": "override"}, {"quality": "strong", "newest": {"ts": "2026-01-01T00:00:00+00:00"}}, rp)
+    assert v == "needs_decision" and "shallow" in why
+
+
+def test_phase_progress_goes_to_stderr(world, capsys):
+    repo, ov = world
+    _overlay(ov, {"accounts": {"a": {"mode": "live"}}})
+    cs.audit(ov, repo, [], ref="main")
+    err = capsys.readouterr().err
+    assert "drift_items" in err and "verdicts done" in err

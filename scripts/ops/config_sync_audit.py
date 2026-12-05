@@ -50,6 +50,7 @@ from src.config import config_overlay as co  # noqa: E402
 
 DEFAULT_OVERLAY_DIR = Path("/home/ubuntu/ict-runtime-config/overlay")
 DEFAULT_REPO_DIR = Path("/home/ubuntu/ict-trading-bot")
+_T0 = time.monotonic()
 VERDICTS = ("repo_newer", "vm_newer", "needs_decision", "redundant")
 MISSING = object()
 
@@ -169,6 +170,7 @@ def file_history(repo_dir: Path, ref: str, file: str) -> list[dict[str, Any]] | 
     ck = (str(repo_dir), ref, file)
     if ck in _HIST:
         return _HIST[ck]
+    _log(f"git log -p {file} (once per file, timeout 120 s)")
     try:
         p = subprocess.run(["git", "log", "-p", "-U0", "--no-color", "--format=\x1e%H\x1f%cI\x1f%s", ref, "--", file],
                            cwd=str(repo_dir), capture_output=True, text=True, timeout=120, check=False)
@@ -178,6 +180,7 @@ def file_history(repo_dir: Path, ref: str, file: str) -> list[dict[str, Any]] | 
     if p.returncode != 0:
         _HIST[ck] = p.stderr.strip()[-160:] or "git log -p returned non-zero"
         return _HIST[ck]
+    _log(f"git log -p {file}: {len(p.stdout)} bytes")
     commits: list[dict[str, Any]] = []
     for chunk in p.stdout.split("\x1e")[1:]:
         head, _, body = chunk.partition("\n")
@@ -191,11 +194,35 @@ def file_history(repo_dir: Path, ref: str, file: str) -> list[dict[str, Any]] | 
     return commits
 
 
+_SHALLOW: dict[str, bool] = {}
+
+
+def is_shallow(repo_dir: Path) -> bool:
+    """True when the checkout is a shallow clone (history truncated). Never fetches or deepens: a read only. An unreadable answer counts as shallow."""
+    k = str(repo_dir)
+    if k not in _SHALLOW:
+        try:
+            p = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=k, capture_output=True, text=True, timeout=30, check=False)
+            _SHALLOW[k] = p.returncode != 0 or p.stdout.strip() != "false"
+        except Exception:  # noqa: BLE001
+            _SHALLOW[k] = True
+    return _SHALLOW[k]
+
+
+def _log(msg: str) -> None:
+    """Per-phase progress to stderr (the journal / an exec job's stderr), so a slow or hung run shows where it is."""
+    print(f"[config_sync_audit +{time.monotonic() - _T0:6.1f}s] {msg}", file=sys.stderr, flush=True)
+
+
 def repo_provenance(item: dict[str, Any], repo_dir: Path, ref: str = "origin/main") -> dict[str, Any]:
     """The newest commit on ``ref`` that changed a line defining this key; None when no commit did."""
     leaf = item["dotted"].rsplit(".", 1)[-1] if item["dotted"] else ""
     if not leaf:
         return {"quality": "none", "newest": None}
+    if is_shallow(repo_dir):
+        # A shallow checkout truncates history: an old repo change reads as absent, and the boundary commit reads every line as just added.
+        return {"quality": "unknown_shallow", "newest": None,
+                "note": "the checkout is shallow, so the repo-side history is truncated; this is not 'no commit changed the key'"}
     hist = file_history(repo_dir, ref, item["file"])
     if isinstance(hist, str):
         return {"quality": "could_not_look", "newest": None, "error": hist}
@@ -216,6 +243,8 @@ def verdict(item: dict[str, Any], vm: dict[str, Any], repo: dict[str, Any]) -> t
     vm_ts = _ts((vm["newest"] or {}).get("ts"))
     if item["kind"] == "new_key":
         return "vm_newer", "the key exists only in the VM overlay and its creation is recorded in the ledger: back-port it to the repo"
+    if repo["quality"] == "unknown_shallow":
+        return "needs_decision", "the repo checkout is shallow: repo-side provenance is unknown, not absent (both values and the VM history are on the row)"
     if repo["quality"] == "could_not_look":
         return "needs_decision", "the repo history could not be read (" + str(repo.get("error")) + ")"
     if repo["quality"] == "none" or not repo.get("newest"):
@@ -232,12 +261,16 @@ def audit(overlay_dir: Path, repo_dir: Path, ledger: list[dict[str, Any]], ref: 
     t0 = time.monotonic()
     _HIST.clear()
     out: list[dict[str, Any]] = []
-    for it in drift_items(overlay_dir, repo_dir, ref):
+    _log(f"drift_items: reading overlay {overlay_dir} against {ref}")
+    drift = drift_items(overlay_dir, repo_dir, ref)
+    _log(f"drift_items: {len(drift)} leaves; shallow checkout={is_shallow(repo_dir)}")
+    for it in drift:
         vm = vm_provenance(it, ledger)
         rp = repo_provenance(it, repo_dir, ref) if it["kind"] in ("override", "new_key") else {"quality": "skipped", "newest": None}
         v, why = verdict(it, vm, rp)
         out.append({**it, "vm": vm, "repo": rp, "verdict": v, "why": why})
     counts = {v: sum(1 for x in out if x["verdict"] == v) for v in VERDICTS}
+    _log(f"verdicts done: {counts}")
     return {"schema": "config_sync_audit/v1", "as_of": datetime.now(timezone.utc).isoformat(), "ref": ref, "counts": counts,
             "population": f"every leaf of every *.yaml under {overlay_dir}/config ({len(out)})",
             "timing": {"total_s": round(time.monotonic() - t0, 2), "files_walked": len(_HIST),
@@ -424,6 +457,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--emit-rows", action="store_true", help="write work-store rows (default: print the plan only)")
     ap.add_argument("--by", default="config_sync_audit")
     a = ap.parse_args(argv)
+    global _T0
+    _T0 = time.monotonic()
+    _log("start")
     ledger_path = a.ledger
     if ledger_path is None:
         try:
@@ -432,6 +468,7 @@ def main(argv: list[str] | None = None) -> int:
         except Exception:  # noqa: BLE001 -- no ledger: provenance reads as none, never a crash
             ledger_path = None
     ledger = load_ledger(ledger_path)
+    _log(f"ledger: {len(ledger)} entries")
     report = audit(a.overlay_dir, a.repo_dir, ledger, a.ref)
     report["ledger"] = {"path": str(ledger_path) if ledger_path else None, "entries": len(ledger), "read_state": "read" if ledger else "empty_or_absent"}
     a.out.mkdir(parents=True, exist_ok=True)
@@ -444,6 +481,7 @@ def main(argv: list[str] | None = None) -> int:
     report["unlogged_writers"] = unlogged_writers(prev, cur, ledger)
     with hist.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(cur) + "\n")
+    _log("snapshot + unlogged-writer check done")
     rows = build_rows(report, ledger)
     report["rows"] = emit_rows(rows, a.out / "config_sync_state.json", a.by, dry_run=not a.emit_rows)
     (a.out / "config_sync_audit.json").write_text(json.dumps(report, indent=1, default=str))
@@ -452,6 +490,7 @@ def main(argv: list[str] | None = None) -> int:
             f.chmod(0o644)
         except OSError:
             pass
+    _log("report written")
     print(json.dumps({"counts": report["counts"], "rows": len(rows), "unlogged_writers": len(report["unlogged_writers"]), "timing": report["timing"],
                       "ledger": report["ledger"]}, default=str))
     return 0
