@@ -1,0 +1,661 @@
+{
+  "leg": "ict_scalp_xrp_15m",
+  "label": "no_reachable_lever_beats_removed",
+  "grade": {
+    "verdict": "fail",
+    "label": "no_reachable_lever_beats_removed",
+    "baseline": "A",
+    "candidates": {
+      "displacement_atr_mult_lo": {
+        "delta_net_r": -14.8588,
+        "delta_max_drawdown_r": 12.0231,
+        "fold_wins": 2,
+        "passes": false
+      },
+      "displacement_atr_mult_hi": {
+        "delta_net_r": -0.0393,
+        "delta_max_drawdown_r": -8.0371,
+        "fold_wins": 1,
+        "passes": false
+      },
+      "min_displacement_body_to_range_lo": {
+        "delta_net_r": -0.5121,
+        "delta_max_drawdown_r": -2.5948,
+        "fold_wins": 1,
+        "passes": false
+      },
+      "min_displacement_body_to_range_hi": {
+        "delta_net_r": -2.1793,
+        "delta_max_drawdown_r": 0.4196,
+        "fold_wins": 2,
+        "passes": false
+      }
+    },
+    "delta_r_bar": 4.0,
+    "fold_majority": 3,
+    "n_floor": 39,
+    "control": null,
+    "why": "no candidate clears the bar: honest negative for the lever settings tested on these legs and this window -- removing those config lines is a Tier-3 proposal (not done here); it closes these CONFIGURATIONS, not the lever family (family retirement needs a review record, scripts/research/family_retirement_policy.yaml)"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 309,
+      "net_r": -8.9186,
+      "net_r_fee_only": -0.6076,
+      "max_drawdown_r": 20.5113,
+      "by_outcome": {
+        "timeout": 165,
+        "tp_hit": 64,
+        "sl_hit": 71,
+        "be_stop": 9
+      },
+      "mean_bars_held": 18.126,
+      "net_r_per_capital_day": -0.1529,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-12-02 00:00:00+00:00",
+      "data_end": "2026-12-05 23:45:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-12-02 00:00:00+00:00",
+          "end": "2023-03-04 11:56:15+00:00",
+          "trades": 72,
+          "net_r": 3.537
+        },
+        {
+          "fold": 2,
+          "start": "2023-03-04 11:56:15+00:00",
+          "end": "2024-06-03 23:52:30+00:00",
+          "trades": 71,
+          "net_r": -1.5311
+        },
+        {
+          "fold": 3,
+          "start": "2024-06-03 23:52:30+00:00",
+          "end": "2025-09-04 11:48:45+00:00",
+          "trades": 72,
+          "net_r": -9.2574
+        },
+        {
+          "fold": 4,
+          "start": "2025-09-04 11:48:45+00:00",
+          "end": "2026-12-05 23:45:00+00:00",
+          "trades": 94,
+          "net_r": -1.6666
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/A__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven"
+      ]
+    },
+    "displacement_atr_mult_lo": {
+      "reach_ge_6r": 0.0,
+      "n": 580,
+      "net_r": -23.7774,
+      "net_r_fee_only": -6.7463,
+      "max_drawdown_r": 32.5344,
+      "by_outcome": {
+        "timeout": 263,
+        "tp_hit": 134,
+        "sl_hit": 163,
+        "be_stop": 20
+      },
+      "mean_bars_held": 17.193,
+      "net_r_per_capital_day": -0.2289,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-12-02 00:00:00+00:00",
+      "data_end": "2026-12-05 23:45:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-12-02 00:00:00+00:00",
+          "end": "2023-03-04 11:56:15+00:00",
+          "trades": 139,
+          "net_r": -3.9885
+        },
+        {
+          "fold": 2,
+          "start": "2023-03-04 11:56:15+00:00",
+          "end": "2024-06-03 23:52:30+00:00",
+          "trades": 128,
+          "net_r": 1.4666
+        },
+        {
+          "fold": 3,
+          "start": "2024-06-03 23:52:30+00:00",
+          "end": "2025-09-04 11:48:45+00:00",
+          "trades": 146,
+          "net_r": -6.8121
+        },
+        {
+          "fold": 4,
+          "start": "2025-09-04 11:48:45+00:00",
+          "end": "2026-12-05 23:45:00+00:00",
+          "trades": 167,
+          "net_r": -14.4434
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/displacement_atr_mult_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/displacement_atr_mult_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=0.975"
+      ]
+    },
+    "displacement_atr_mult_hi": {
+      "reach_ge_6r": 0.0,
+      "n": 155,
+      "net_r": -8.9579,
+      "net_r_fee_only": -5.5155,
+      "max_drawdown_r": 12.4742,
+      "by_outcome": {
+        "timeout": 110,
+        "sl_hit": 25,
+        "be_stop": 2,
+        "tp_hit": 18
+      },
+      "mean_bars_held": 20.632,
+      "net_r_per_capital_day": -0.2689,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-12-02 00:00:00+00:00",
+      "data_end": "2026-12-05 23:45:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-12-02 00:00:00+00:00",
+          "end": "2023-03-04 11:56:15+00:00",
+          "trades": 41,
+          "net_r": 2.0702
+        },
+        {
+          "fold": 2,
+          "start": "2023-03-04 11:56:15+00:00",
+          "end": "2024-06-03 23:52:30+00:00",
+          "trades": 38,
+          "net_r": -2.2262
+        },
+        {
+          "fold": 3,
+          "start": "2024-06-03 23:52:30+00:00",
+          "end": "2025-09-04 11:48:45+00:00",
+          "trades": 31,
+          "net_r": -6.7925
+        },
+        {
+          "fold": 4,
+          "start": "2025-09-04 11:48:45+00:00",
+          "end": "2026-12-05 23:45:00+00:00",
+          "trades": 45,
+          "net_r": -2.0094
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/displacement_atr_mult_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/displacement_atr_mult_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=1.625"
+      ]
+    },
+    "min_displacement_body_to_range_lo": {
+      "reach_ge_6r": 0.0,
+      "n": 318,
+      "net_r": -9.4307,
+      "net_r_fee_only": -0.9227,
+      "max_drawdown_r": 17.9165,
+      "by_outcome": {
+        "timeout": 169,
+        "tp_hit": 66,
+        "sl_hit": 74,
+        "be_stop": 9
+      },
+      "mean_bars_held": 18.104,
+      "net_r_per_capital_day": -0.1573,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-12-02 00:00:00+00:00",
+      "data_end": "2026-12-05 23:45:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-12-02 00:00:00+00:00",
+          "end": "2023-03-04 11:56:15+00:00",
+          "trades": 74,
+          "net_r": 2.7611
+        },
+        {
+          "fold": 2,
+          "start": "2023-03-04 11:56:15+00:00",
+          "end": "2024-06-03 23:52:30+00:00",
+          "trades": 76,
+          "net_r": -2.3284
+        },
+        {
+          "fold": 3,
+          "start": "2024-06-03 23:52:30+00:00",
+          "end": "2025-09-04 11:48:45+00:00",
+          "trades": 73,
+          "net_r": -9.6199
+        },
+        {
+          "fold": 4,
+          "start": "2025-09-04 11:48:45+00:00",
+          "end": "2026-12-05 23:45:00+00:00",
+          "trades": 95,
+          "net_r": -0.2429
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/min_displacement_body_to_range_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/min_displacement_body_to_range_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.4125"
+      ]
+    },
+    "min_displacement_body_to_range_hi": {
+      "reach_ge_6r": 0.0,
+      "n": 271,
+      "net_r": -11.0979,
+      "net_r_fee_only": -3.8003,
+      "max_drawdown_r": 20.9309,
+      "by_outcome": {
+        "timeout": 146,
+        "tp_hit": 53,
+        "sl_hit": 63,
+        "be_stop": 9
+      },
+      "mean_bars_held": 18.133,
+      "net_r_per_capital_day": -0.2168,
+      "cost_stack": {
+        "fee_bps_roundtrip": 11.0,
+        "slippage_bps_roundtrip": 3.0,
+        "funding_bps_per_window": 1.0
+      },
+      "params": null,
+      "data_start": "2021-12-02 00:00:00+00:00",
+      "data_end": "2026-12-05 23:45:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2021-12-02 00:00:00+00:00",
+          "end": "2023-03-04 11:56:15+00:00",
+          "trades": 64,
+          "net_r": 1.6576
+        },
+        {
+          "fold": 2,
+          "start": "2023-03-04 11:56:15+00:00",
+          "end": "2024-06-03 23:52:30+00:00",
+          "trades": 56,
+          "net_r": -0.5541
+        },
+        {
+          "fold": 3,
+          "start": "2024-06-03 23:52:30+00:00",
+          "end": "2025-09-04 11:48:45+00:00",
+          "trades": 65,
+          "net_r": -8.2139
+        },
+        {
+          "fold": 4,
+          "start": "2025-09-04 11:48:45+00:00",
+          "end": "2026-12-05 23:45:00+00:00",
+          "trades": 86,
+          "net_r": -3.9871
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/min_displacement_body_to_range_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/min_displacement_body_to_range_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.6875"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "binance",
+      "ticker": "XRPUSDT",
+      "interval": "15",
+      "resample": "15m"
+    },
+    "fold_edges": [
+      "2021-12-02 00:00:00+00:00",
+      "2023-03-04 11:56:15+00:00",
+      "2024-06-03 23:52:30+00:00",
+      "2025-09-04 11:48:45+00:00",
+      "2026-12-05 23:45:00+00:00"
+    ]
+  },
+  "argv": {
+    "A": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/A__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven"
+      ],
+      "cfg_set": {},
+      "cfg_unset": [],
+      "extra_flags": [],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": []
+    },
+    "displacement_atr_mult_lo": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/displacement_atr_mult_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/displacement_atr_mult_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=0.975"
+      ],
+      "cfg_set": {
+        "displacement_atr_mult": 0.975
+      },
+      "cfg_unset": [],
+      "extra_flags": [
+        "--cfg-set",
+        "displacement_atr_mult=0.975"
+      ],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": [
+        "--cfg-set=displacement_atr_mult=0.975"
+      ]
+    },
+    "displacement_atr_mult_hi": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/displacement_atr_mult_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/displacement_atr_mult_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "displacement_atr_mult=1.625"
+      ],
+      "cfg_set": {
+        "displacement_atr_mult": 1.625
+      },
+      "cfg_unset": [],
+      "extra_flags": [
+        "--cfg-set",
+        "displacement_atr_mult=1.625"
+      ],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": [
+        "--cfg-set=displacement_atr_mult=1.625"
+      ]
+    },
+    "min_displacement_body_to_range_lo": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/min_displacement_body_to_range_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/min_displacement_body_to_range_lo__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.4125"
+      ],
+      "cfg_set": {
+        "min_displacement_body_to_range": 0.4125
+      },
+      "cfg_unset": [],
+      "extra_flags": [
+        "--cfg-set",
+        "min_displacement_body_to_range=0.4125"
+      ],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": [
+        "--cfg-set=min_displacement_body_to_range=0.4125"
+      ]
+    },
+    "min_displacement_body_to_range_hi": {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_ict_scalp.py",
+        "--data",
+        "<data>",
+        "--symbol",
+        "XRPUSDT",
+        "--timeframe",
+        "15m",
+        "--strategy-name",
+        "ict_scalp_xrp_15m",
+        "--fee-bps-roundtrip",
+        "11.0",
+        "--emit-trades",
+        "comms/research/RQ-20261105-034/47630435946/arms/min_displacement_body_to_range_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261105-034/47630435946/arms/min_displacement_body_to_range_hi__bt.json",
+        "--htf-rule",
+        "1h",
+        "--htf-ema-period",
+        "20",
+        "--sim-breakeven",
+        "--cfg-set",
+        "min_displacement_body_to_range=0.6875"
+      ],
+      "cfg_set": {
+        "min_displacement_body_to_range": 0.6875
+      },
+      "cfg_unset": [],
+      "extra_flags": [
+        "--cfg-set",
+        "min_displacement_body_to_range=0.6875"
+      ],
+      "omitted_levers_per_builder": [],
+      "routed_cfg_keys": [
+        "--cfg-set=min_displacement_body_to_range=0.6875"
+      ]
+    }
+  },
+  "read_ledger": {
+    "subject": "ict_scalp_xrp_15m",
+    "window": [
+      "2021-12-02",
+      "2026-12-05"
+    ],
+    "window_basis": "measurement.window.fold_edges",
+    "decisive": false,
+    "read_state": "measured",
+    "prior_reads": 3,
+    "prior_units": [
+      "RQ-20261101-78fc-49",
+      "RQ-20261118-abab-34",
+      "RQ-20261118-abab-35"
+    ],
+    "bar": {
+      "n_tries": 4,
+      "alpha_one_sided": 0.006309,
+      "ci_level": 0.987381,
+      "ci_z": 2.4943,
+      "ci_lo_percentile": 0.6309,
+      "point_t_min": 1.0521,
+      "method": "Sidak-corrected CI (alpha_N = 1-(1-0.025)^(1/N), one-sided) for CI bars; Bailey-Lopez de Prado expected max of N null t-stats for point bars"
+    }
+  }
+}
