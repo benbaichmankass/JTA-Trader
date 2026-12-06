@@ -103,7 +103,8 @@ iteration:
   map_entries:
   - research/levers/tsmom-etf.yaml#levers.entry
   attempt: 4
-  due_by: '2026-12-01'
+  due_by: '2026-12-16'
+  redated: {from: '2026-12-01', by: ML-PRIMARY-20261206, waits_on: "EDGE-HOLDOUT-READ-MODE", reason: "blocked on row EDGE-HOLDOUT-READ-MODE (queued, owner manager, due 2026-12-09, Tier 1 research tooling); the build is deferred past the 2026-12-09 reset by the manager's weekend pace, so the unit cannot run before it; nothing else blocks it."}
 blocked_on:
 - what: 'edge_etf_tsmom.py has no --holdout-read / --arm mode and its committed close panel ends 2024-06; the read needs post-2024-06 closes, the dividend factor over
     the same span, and a holdout_lock.claim_read claim.'
