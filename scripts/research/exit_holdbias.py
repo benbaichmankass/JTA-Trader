@@ -307,6 +307,14 @@ def run(labels: Path, seed: int = SEED, n_boot: int = N_BOOT, draws: int = RANDO
     if shrink and tau_grid:
         raise ValueError("--shrink and --tau-grid are separate one-factor levers: run them in separate units")
     rows = read_labels(labels)
+    if not rows:
+        # RQ-20261128-eb3c-01 (2026-12-06): the in-run action grid found no candles (no --fetch), wrote an EMPTY label file, and this
+        # function died on `float.mean` (a producer_failed that hid the real cause). Zero label rows is a NAMED no_data read, with the
+        # cause pointing at the producer, never a crash and never a measurement.
+        return {"verdict": "indeterminate", "read_state": "no_data", "n": None,
+                "population": f"0 label rows in {Path(labels).name}: the producer wrote an empty action grid "
+                              "(check its verdict.json source.missing_candles; the grid command needs --fetch to pull candles)",
+                "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
     M = build_matrix(rows)
     allowed = resolve_actions(actions, M["actions"])
     folds = sorted(set(M["fold"].tolist()))
