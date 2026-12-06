@@ -4,7 +4,7 @@
 # (principles M13, #23461). The CONFIRMING read is a separate unit (RQ-20261105-e9a1-02) registered AFTER this result and BEFORE its run.
 id: RQ-20261105-e9a1-01
 title: 'ENTRY-EQUITY-NATIVE dev: purged walk-forward of a NEW LightGBM long-side net-R model trained on the 173-ETF Alpaca liquidity pool with equity-native features (no BTC / crypto-breadth), dates <= 2025-06-30 only'
-status: queued
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -80,10 +80,17 @@ related:
 population: 'The registered POOL_RULE of scripts/research/ml_entry_alpaca_score.py, UNCHANGED (sha256 e9702661d1a596a0f7e84e632c0ca8b5c2743a728f02147477c003644a0858e2): active, tradable, us_equity ETFs (nasdaqtraded ETF=Y) with median daily dollar volume >= 50M USD over 2019-01-01..2020-12-31. The module refuses to run if the rule hash differs.'
 rearmed_at: '2026-11-22T23:40:00+00:00'
 grading:
+  attested: RULE-RQ20261105-e9a1-01-ENTRY-EQUITY-DEV
   auto: false
-  graded_at: "2026-11-07"
-  grader: "session RESEARCH-OPS-AUTHOR-20261107 (steps C/D)"
-  needs_review: true
-  owner: "RESEARCH-TEMPLATE-LEG-GAPS"
-  owner_reason: "Descriptive DEV-stage unit (no pass bar): measured, selected B|0.2, OOF mean net R 0.1067 at n=3896. The collector marked it producer_failed only because the driver wrote verdict 'descriptive' without a population (outside the script_run schema; tooling on RESEARCH-TEMPLATE-LEG-GAPS). Its result is consumed by the confirming unit RQ-20261105-e9a1-02, which carries the rule."
+  decision_rule_id: RULE-RQ20261105-e9a1-01-ENTRY-EQUITY-DEV
+  evidence:
+  - research/results/RQ-20261105-e9a1-01/45088112957.jsonl
+  graded_at: '2026-12-06'
+  grader: lane ML-PRIMARY (session_01AFoLuHrhXm2523jDM9k4Pm), manager 06a session-debt task
+  rows: 1
+  verdict: no_action_warranted
+  reason: 'descriptive DEV stage (no pass bar): the grid ran and a selection exists with OOF mean net R > 0, so the confirming read is allowed.'
+  note: 'TWO dev reads exist and they differ: the 2026-11-05 run (n 3896) selected B|0.2, OOF mean net R +0.1067, which is what the confirming unit RQ-20261105-e9a1-02
+    registered; the 2026-11-23 re-run (run 45088112957, n 7503) selected B|0.1, OOF mean +0.0954. NOT acted on: the confirming unit keeps B tau 0.20 as registered
+    before its read (a re-selection after seeing a later window would be exactly the selection the confirm forbids); recorded here so a reader of e9a1-02 sees both.'
 last_dispatched_at: '2026-11-23T00:19:26+00:00'
