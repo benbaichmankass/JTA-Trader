@@ -235,3 +235,31 @@ def test_the_menu_is_for_the_desk_perps_only_is_guard_valid_and_masked_away():
     masked = _multi_tf_packet(masked=True)
     assert "candidate_menu" not in masked["history"] and m.validate(masked) == []
     assert any("candidate_menu: masked" in x for x in masked["meta"]["missing_inputs"])
+
+
+def test_evidence_block_names_committed_records_for_the_universe_only(tmp_path):
+    import json
+    from scripts.ops import desk_scan_packet as dsp
+    rec = {"strategy": "mgc_trend_1h", "symbol": "MGC", "timeframe": "1h", "basis": "harness_timefolds", "coverage_state": "measured", "fidelity": "faithful",
+           "n_trades_oos": 118, "expectancy_r_oos": 0.2171, "net_r_oos": 25.612, "folds": 4, "param_selection_provenance": "not_established"}
+    (tmp_path / "mgc_trend_1h.json").write_text(json.dumps(rec))
+    (tmp_path / "thin.json").write_text(json.dumps({**rec, "strategy": "thin", "n_trades_oos": 3}))
+    (tmp_path / "other.json").write_text(json.dumps({**rec, "strategy": "other", "symbol": "ZZZ"}))
+    (tmp_path / "failed.json").write_text(json.dumps({**rec, "strategy": "failed", "coverage_state": "harness_failed"}))
+    (tmp_path / "bad.json").write_text("{not json")
+    b = dsp.evidence_block(["MGC", "MES"], evidence_dir=tmp_path, cells=[])
+    assert [r["strategy"] for r in b["records"]] == ["mgc_trend_1h"]
+    r = b["records"][0]
+    assert r["n"] == 118 and r["meets_n_floor"] is True and r["held_out"] is False and r["mean_r_net"] == 0.2171
+    assert b["confirmed_cells"] == {"read_state": "none_confirmed", "cells": []}
+    held = {**rec, "strategy": "heldout", "param_selection_provenance": "DEV 2025-11..2026-09 then frozen; held-out scored once"}
+    (tmp_path / "heldout.json").write_text(json.dumps(held))
+    assert {x["strategy"]: x["held_out"] for x in dsp.evidence_block(["MGC"], evidence_dir=tmp_path, cells=[])["records"]}["heldout"] is True
+    assert dsp.evidence_block(["MGC"], evidence_dir=tmp_path / "missing", cells=[]) is None
+
+
+def test_evidence_block_carries_released_confirmed_cells(tmp_path):
+    from scripts.ops import desk_scan_packet as dsp
+    cell = {"family": "x"}
+    b = dsp.evidence_block([], evidence_dir=tmp_path, cells=[cell])
+    assert b["confirmed_cells"] == {"read_state": "released", "cells": [cell]} and b["records"] == []

@@ -730,6 +730,59 @@ def candidate_menu_block(universe: List[dict], by_tf: Dict[str, Dict[str, Option
                                 "rows": []}}
 
 
+EVIDENCE_DIR = REPO / "comms" / "strategy_evidence"
+EVIDENCE_MIN_N = 5          # a record with fewer OOS trades than this is not shown (it cannot support any statement)
+
+
+def evidence_block(symbols: Sequence[str], evidence_dir: Optional[Path] = None, cells: Optional[List[dict]] = None) -> Optional[dict]:
+    """EVIDENCE THE DESK MAY NAME (row DESK-SCAN-EDGE-TABLES, operator 2026-12-06 via manager 06b: the desk must be GIVEN the structure and data
+    it needs to cite evidence for a positive expected R; the evidence rules themselves do not change).
+
+    ``records``: every committed Stage-0 / backtest record (comms/strategy_evidence/<leg>.json, the harness's out-of-sample time-fold read, net of the
+    full cost stack) whose symbol is in this packet's universe: record path, strategy, timeframe, harness, n, mean net R per trade, sum, folds, fidelity,
+    coverage, whether its parameters were chosen on a window DISJOINT from the one it was graded on (``held_out``; ``param_selection`` quotes the
+    record), and whether n meets the packet's n floor. It is evidence about THAT STRATEGY's signal: cite it only when the setup you propose is that
+    strategy's signal. ``confirmed_cells``: setup-conditional cells released through comms/desk/conditional_cells.json (validated; a bad file
+    releases nothing). None when nothing is readable."""
+    d = Path(evidence_dir) if evidence_dir is not None else EVIDENCE_DIR
+    syms = set(symbols)
+    recs: List[dict] = []
+    try:
+        files = sorted(d.glob("*.json"))
+    except OSError:
+        files = []
+    for f in files:
+        try:
+            r = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(r, dict) or r.get("symbol") not in syms or r.get("coverage_state") != "measured":
+            continue
+        n = r.get("n_trades_oos")
+        if not isinstance(n, int) or n < EVIDENCE_MIN_N:
+            continue
+        prov = r.get("param_selection_provenance")
+        recs.append({"record": f"comms/strategy_evidence/{f.name}", "strategy": r.get("strategy"), "symbol": r.get("symbol"), "timeframe": r.get("timeframe"),
+                     "harness": r.get("basis"), "n": n, "mean_r_net": r.get("expectancy_r_oos"), "sum_r_net": r.get("net_r_oos"), "folds": r.get("folds"),
+                     "fidelity": r.get("fidelity"), "held_out": bool(prov) and prov != "not_established" and not str(prov).startswith("not_"),
+                     "param_selection": (str(prov)[:160] if prov is not None else None), "meets_n_floor": n >= N_FLOOR})
+    recs.sort(key=lambda x: (str(x["symbol"]), -x["n"]))
+    if cells is None:
+        try:
+            import desk_conditional_cells as dcc
+            cells = dcc.load()
+        except Exception:  # allow-silent: an unreadable cells file releases nothing; the block still reports the records
+            cells = []
+    if not recs and not cells:
+        return None
+    return {"source": GENERATOR, "read_state": "read", "kind": "named_evidence",
+            "use": ("Name a record here when your setup is that strategy's signal; say what is missing when it is not (n below the floor, "
+                    "held_out false = the record's parameters were not shown to be chosen on a disjoint window, a different horizon). "
+                    "mean_r_net is the strategy's out-of-sample expectancy per trade net of cost, NOT a base rate and NOT your setup's."),
+            "n_floor": N_FLOOR, "records": recs,
+            "confirmed_cells": {"read_state": "released" if cells else "none_confirmed", "cells": cells}}
+
+
 def recent_bars_block(universe: List[dict], by_tf: Dict[str, Dict[str, Optional[List[Bar]]]], cutoff: datetime,
                       n: int = RECENT_BARS_N, tfs: Sequence[str] = RECENT_BARS_TFS) -> Dict[str, Dict[str, List[List[float]]]]:
     """The last ``n`` CLOSED bars (before the cutoff) per timeframe in ``tfs`` for the six desk perps, as [open_time, o, h, l, c] rows, oldest
@@ -837,6 +890,9 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
     cm = candidate_menu_block(universe, {tf: candles, **{k: v for k, v in (extra_candles or {}).items() if k != tf}}, cutoff, lookback)
     if cm:
         hist_block["candidate_menu"] = cm
+    ev = evidence_block([u["symbol"] for u in universe])
+    if ev:
+        hist_block["evidence"] = ev
     rb = recent_bars_block(universe, {tf: candles, **{k: v for k, v in (extra_candles or {}).items() if k != tf}}, cutoff)
     if rb:
         hist_block["recent_bars"] = rb
@@ -907,6 +963,8 @@ def mask_packet(p: dict) -> Tuple[dict, dict]:
                 if it.get(k) is not None and scale.get(sym):
                     it[k] = _r6(it[k] * scale[sym])
     m["meta"]["missing_inputs"] = miss
+    if m["history"].pop("evidence", None) is not None:   # records are keyed by real symbols and strategy names
+        m["meta"]["missing_inputs"].append("history.evidence: masked (real symbols)")
     if m["history"].pop("candidate_menu", None) is not None:   # symbols are keys of its rows: a masked packet carries none
         m["meta"]["missing_inputs"].append("history.candidate_menu: masked (real symbols)")
     if m["history"].pop("recent_bars", None) is not None:   # real bar times and prices: a masked packet carries none
