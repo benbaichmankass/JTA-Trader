@@ -366,3 +366,36 @@ def test_continuation_names_its_read_state_never_a_zero():
                            atr_stop_mult=2.0, n_floor=5, tighten=[])
     assert thin["continuation"]["state"] == "insufficient_n" and thin["continuation"]["further_mfe_r"] is None
     assert "continuation" in lro.render_text(_one(tighten=[]))
+
+
+# ---- LTR-THIN-WINDOW-AGE-MISMATCH: a bar-0 package is priced only from comparables in the same state at the same age -----
+
+def _late_red_corpus(n=26):
+    """Shorts that rise to +1R (peak) in bar 1 and first close at or below open_r only at bar 5: the eth_pullback_2h shape."""
+    bars = [(100, 100, 100, 100), (100, 100.1, 99, 99.1), (99.1, 99.2, 99.0, 99.1), (99.1, 99.2, 99.0, 99.1),
+            (99.1, 99.2, 99.0, 99.1), (99.1, 100.4, 99.0, 100.3), (100.3, 100.6, 100.2, 100.5)]
+    return [_short(-0.3, 6, 1.0) for _ in range(n)], _candles(bars)
+
+
+def test_bar0_state_is_age_matched_and_never_priced_from_later_cohorts():
+    trades, candles = _late_red_corpus()
+    kw = dict(side="short", open_r=-0.07, peak_r=0.0, bars_held=0, atr_stop_mult=2.0, n_floor=5, tighten=[],
+              condition="state", close=True)
+    old = lro.build_table(trades, candles, **kw)                     # unmatched: the cell of trades that went red later
+    assert old["population"]["comparable"] == 26 and old["options"][0]["state"] == "measured"
+    new = lro.build_table(trades, candles, bars_slack=1.0, **kw)    # age-matched to bar 0 (<= 2 bars)
+    assert new["population"]["comparable"] == 0
+    assert new["population"]["beyond_bars_slack"] == 26
+    assert all(o["state"] == "insufficient_n" and o["mean_r"] is None for o in new["options"])
+    assert new["state"]["age_matched"] is True and old["state"]["age_matched"] is False
+
+
+def test_bars_held_zero_uses_a_one_bar_floor_not_zero():
+    """The age floor is max(bars_held, 1): with a wide slack the late cohort is admitted again, with slack 0 it is not, and a raw
+    bars_held 0 floor of 0 bars would have excluded even a review bar at j0 = 0 whatever the slack."""
+    trades, candles = _late_red_corpus()
+    kw = dict(side="short", open_r=-0.07, peak_r=0.0, bars_held=0, atr_stop_mult=2.0, n_floor=5, tighten=[], condition="state")
+    wide = lro.build_table(trades, candles, bars_slack=10.0, **kw)      # (j0+1) <= 1 * 11: the bar-5 cohort is admitted
+    assert wide["population"]["comparable"] == 26 and wide["population"]["beyond_bars_slack"] == 0
+    tight = lro.build_table(trades, candles, bars_slack=0.0, **kw)
+    assert tight["population"]["comparable"] == 0

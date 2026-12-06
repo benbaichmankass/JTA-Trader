@@ -1453,3 +1453,17 @@ def test_price_passes_the_continuation_block_through(monkeypatch):
     monkeypatch.setattr(L.subprocess, "run", run_old)
     priced, _ = L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": 1.0, "bars_held": 3}, 2.0, "LR-x", False)
     assert priced["continuation"] is None
+
+
+def test_a_young_package_asks_for_the_age_matched_cell_and_an_older_one_does_not(monkeypatch):
+    """LTR-THIN-WINDOW-AGE-MISMATCH: bars_held 0-1 passes --bars-slack 1.0; bars_held 5 passes none."""
+    got = []
+    monkeypatch.setattr(L.subprocess, "run", _fake_outcomes(got))
+    for bh, want in ((0, True), (1, True), (5, False)):
+        got.clear()
+        priced, why = L._price("eth_pullback_2h", "short", {"open_r": -0.07, "peak_r": 0.0, "bars_held": bh}, 2.0, "LR-x", False)
+        assert why is None
+        assert ("--bars-slack" in got[0]) is want
+        if want:
+            assert got[0][got[0].index("--bars-slack") + 1] == "1.0"
+    assert "age_matched" in priced["condition_used"]
