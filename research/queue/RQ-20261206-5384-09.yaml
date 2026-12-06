@@ -79,8 +79,19 @@ theme: ml_health
 title: 'GLD hourly history 2016-01..2025-03 from Alpaca SIP with parity against the committed GLD_60.csv: the data prerequisite of the P3-PR1202 gold-twin pre-development read'
 why_this_matters: The six gold twin holdout passes read as one 2025-26 gold-trend effect; the pre-development read needs GLD hourly bars before the committed file. Builds data only; no edge is read, no
   order is placed, no config changes.
-status: queued
+status: done
 programme_node:
   programme: P3
   node: P3-PR1202-gold-twin-cluster-predev
 last_dispatched_at: '2026-12-06T10:57:08+00:00'
+grading:
+  attested: RULE-RQ20261206-5384-09-GLD-HISTORY-PARITY
+  auto: true
+  decision_rule_id: RULE-RQ20261206-5384-09-GLD-HISTORY-PARITY
+  evidence:
+  - research/results/RQ-20261206-5384-09/47640604957.jsonl
+  graded_at: '2026-12-06'
+  grader: scripts/research/queue_grade.py
+  reason: 1 row(s), all measured, all pass
+  rows: 1
+  verdict: pass
