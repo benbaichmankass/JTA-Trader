@@ -1,0 +1,83 @@
+{
+  "unit": "RQ-20261105-029",
+  "run_id": "47626377613",
+  "commit_sha": "99b943aed44ebf9b7fd1b1d320fdda4f562d2901",
+  "run_url": "https://github.com/benbaichmankass/JTA-Trader/actions/runs/47626377613",
+  "timeout_minutes": 120,
+  "runner": {
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "cpu_simd": [
+      "avx",
+      "avx2",
+      "fma",
+      "sse4_2"
+    ],
+    "cores_logical": 4,
+    "cores_usable": 4,
+    "machine": "x86_64",
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-1020-azure",
+    "image": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_OS": "Linux",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_ENVIRONMENT": "github-hosted"
+    },
+    "python": "3.11.18",
+    "libs": {
+      "lightgbm": "4.6.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.7.2"
+    },
+    "blas": "blas=scipy-openblas 0.3.31.188.0; lapack=scipy-openblas 0.3.31.188.0",
+    "unread": [],
+    "class_id": "0ab2cef361fd",
+    "read_state": "read"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "argv": [
+        "python3",
+        "scripts/research/exit_lever_ablation.py",
+        "--leg",
+        "ict_scalp_avax_5m",
+        "--arm",
+        "A=",
+        "--arm",
+        "displacement_atr_mult_lo=displacement_atr_mult=0.975",
+        "--arm",
+        "displacement_atr_mult_hi=displacement_atr_mult=1.625",
+        "--arm",
+        "min_displacement_body_to_range_lo=min_displacement_body_to_range=0.4125",
+        "--arm",
+        "min_displacement_body_to_range_hi=min_displacement_body_to_range=0.6875",
+        "--days",
+        "1830",
+        "--grade",
+        "sweep",
+        "--baseline",
+        "A",
+        "--delta-r",
+        "4.0",
+        "--folds",
+        "4",
+        "--fold-majority",
+        "3",
+        "--n-floor",
+        "39",
+        "--out",
+        "comms/research/RQ-20261105-029/47626377613"
+      ],
+      "log": "comms/research/RQ-20261105-029/47626377613/logs/cmd-0.log",
+      "exit_code": 0,
+      "peak_rss_mb": 433.6,
+      "seconds": 4419.6
+    }
+  ],
+  "all_ok": true,
+  "holdout_claims": 0
+}
