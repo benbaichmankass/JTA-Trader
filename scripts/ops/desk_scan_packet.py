@@ -86,7 +86,16 @@ DEFAULT_LOOKBACK = 3000       # bars of history behind the base rates
 # DESK-MULTI-TIMEFRAME-ROWS (merged-desk item 1): base-rate rows ALSO on 4h and 1d bars, so a hold of hours to ~5 days has
 # a row it can be priced on (cost falls with the timeframe, MEASURED 2026-12-04 on live candles, mean cost per hold, 5 symbols: 1h 0.10-0.34 R, 4h 0.05-0.28 R, 1d 0.03-0.09 R). Horizons are in bars of THAT timeframe:
 # 4h x 3/6/12/30 = 12 h / 1 d / 2 d / 5 d; 1d x 1/2/5 = 1 / 2 / 5 days. Context, not a signal (d35c-01).
-EXTRA_TIMEFRAMES: Dict[str, Tuple[int, ...]] = {"4h": (3, 6, 12, 30), "1d": (1, 2, 5)}
+EXTRA_TIMEFRAMES: Dict[str, Tuple[int, ...]] = {"4h": (3, 6, 12, 30), "1d": (1, 2, 5),
+                                                # DESK-MULTI-TIMEFRAME-INTRADAY (operator 2026-12-06, via manager 06a: "anything between 5 minutes and
+                                                # 1 day long bars ... so that it can structure trades at different time frames"): the 1h-12h gap between
+                                                # the 5m/1h rows and the 4h rows. Horizons are in bars: 15m x 4/16/48 = 1/4/12 h, 30m x 4/12/24 = 2/6/12 h,
+                                                # 2h x 3/6/12 = 6/12/24 h. Built ONLY for the six desk perps (EXTRA_TF_SYMBOLS) to hold the packet size.
+                                                "15m": (4, 16, 48), "30m": (4, 12, 24), "2h": (3, 6, 12)}
+DESK_PERPS = ("BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT", "AVAXUSDT")
+EXTRA_TF_SYMBOLS: Dict[str, Tuple[str, ...]] = {"15m": DESK_PERPS, "30m": DESK_PERPS, "2h": DESK_PERPS}
+RECENT_BARS_N = 12            # last closed bars per timeframe shown for the desk perps (so a structure on that timeframe can be SEEN)
+RECENT_BARS_TFS = ("5m", "15m", "1h", "4h")
 N_FLOOR = 100                 # stated on the packet; below it a row is thin, not hidden
 MASK_ANCHOR = datetime(2000, 1, 1, tzinfo=timezone.utc)
 SIDES = (("long", 1.0), ("short", -1.0))
@@ -611,6 +620,24 @@ def light_row(item: dict) -> dict:
             "volume_24h": item.get("volume_24h")}
 
 
+def recent_bars_block(universe: List[dict], by_tf: Dict[str, Dict[str, Optional[List[Bar]]]], cutoff: datetime,
+                      n: int = RECENT_BARS_N, tfs: Sequence[str] = RECENT_BARS_TFS) -> Dict[str, Dict[str, List[List[float]]]]:
+    """The last ``n`` CLOSED bars (before the cutoff) per timeframe in ``tfs`` for the six desk perps, as [open_time, o, h, l, c] rows, oldest
+    first: the shape of a 15m / 1h / 4h structure the desk is asked to trade (DESK-MULTI-TIMEFRAME-INTRADAY). A symbol or timeframe without
+    candles is simply absent (the missing_inputs list already names a failed candle read); nothing here is a signal."""
+    out: Dict[str, Dict[str, List[List[float]]]] = {}
+    for u in universe:
+        sym = u["symbol"]
+        if sym not in DESK_PERPS:
+            continue
+        for xtf in tfs:
+            raw = (by_tf.get(xtf) or {}).get(sym)
+            bars = closed_before(raw, xtf, cutoff) if raw else None
+            if bars:
+                out.setdefault(sym, {})[xtf] = [[b["time"], b["open"], b["high"], b["low"], b["close"]] for b in bars[-n:]]
+    return out
+
+
 def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candles: Dict[str, Optional[List[Bar]]],
                       horizons: Sequence[int] = DEFAULT_HORIZONS, lookback: int = DEFAULT_LOOKBACK,
                       system_book: Optional[List[dict]] = None, near_signals: Optional[List[dict]] = None,
@@ -647,8 +674,11 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
         if xtf == tf or xtf not in TF_SECONDS:
             continue
         xh = (extra_horizons or EXTRA_TIMEFRAMES).get(xtf, ())
+        only = EXTRA_TF_SYMBOLS.get(xtf)
         got = 0
         for u in universe:
+            if only is not None and u["symbol"] not in only:
+                continue                      # a restricted timeframe is built for its named symbols only (size budget), not a defect
             xraw = (by_sym or {}).get(u["symbol"])
             xbars = closed_before(xraw, xtf, cutoff) if xraw else None
             if xbars:
@@ -694,6 +724,9 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
                   "cost_policy": ("execution_costs.resolve_cost_policy(symbol) slippage+funding, "
                                   "profile_loader.roundtrip_fee_bps_for fee (None -> DEFAULT_FEE_BPS_ROUNDTRIP)") if hist else None,
                   "r_unit": "atr_stop_1x", "rows": hist}
+    rb = recent_bars_block(universe, {tf: candles, **{k: v for k, v in (extra_candles or {}).items() if k != tf}}, cutoff)
+    if rb:
+        hist_block["recent_bars"] = rb
     if "1d" in (extra_candles or {}) and tf != "1d":
         hist_block["geometry_prior"] = geometry_prior_block(universe, extra_candles["1d"], cutoff)
         hist_block["today_so_far"] = today_so_far_block(universe, candles, extra_candles["1d"], tf, cutoff)
@@ -761,6 +794,8 @@ def mask_packet(p: dict) -> Tuple[dict, dict]:
                 if it.get(k) is not None and scale.get(sym):
                     it[k] = _r6(it[k] * scale[sym])
     m["meta"]["missing_inputs"] = miss
+    if m["history"].pop("recent_bars", None) is not None:   # real bar times and prices: a masked packet carries none
+        m["meta"]["missing_inputs"].append("history.recent_bars: masked (real times and prices)")
     m["history"]["population"] = "masked: up to the lookback of closed bars before the cutoff"
     m["features_at_review"] = cdr.project_scan_features(m)
     key = {"packet_id": m["meta"]["packet_id"], "real_info_cutoff_at": real_cut,
@@ -897,7 +932,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     xh = {} if a.extra_timeframes == "none" else {
         k: tuple(int(x) for x in v.split(",") if x) for k, v in (it.split(":") for it in a.extra_timeframes.split(";") if it)}
     xh = {k: v for k, v in xh.items() if k != tf}
-    xc_candles = {k: (candles_from_dir(a.candles_dir, syms, k) if a.candles_dir else candles_from_api(syms, k)) for k in xh}
+    xc_candles = {k: (candles_from_dir(a.candles_dir, [x for x in syms if k not in EXTRA_TF_SYMBOLS or x in EXTRA_TF_SYMBOLS[k]], k)
+                      if a.candles_dir else candles_from_api([x for x in syms if k not in EXTRA_TF_SYMBOLS or x in EXTRA_TF_SYMBOLS[k]], k))
+                  for k in xh}
     sb, ns, ns_why, sb_why, ns_scope, ns_state = None, None, None, None, None, None
     if not historical and not a.no_system_book:
         try:

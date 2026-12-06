@@ -152,3 +152,39 @@ def test_a_named_symbol_outside_the_pull_lists_gets_capability_classes_too():
     rows = m.requested_outside_pull_lists([], ["MGC"], ACCTS)
     assert rows[0]["classes"] == ["paper", "real_money"]
     assert m.requested_outside_pull_lists([], ["MGC"])[0]["classes"] == []   # no roster given: none, as before
+
+
+# ---- DESK-MULTI-TIMEFRAME-INTRADAY (2026-12-06): 15m/30m/2h rows and recent bars for the six desk perps only -------------------------------
+
+def _multi_tf_packet(masked=False):
+    t0 = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
+    cut = datetime.fromtimestamp(t0 + 1000 * 3600, tz=timezone.utc)
+    uni = [{"symbol": "ETHUSDT", "venue": "bybit", "classes": ["paper"]}, {"symbol": "SPY", "venue": "alpaca", "classes": ["paper"]}]
+    secs = {"1h": 3600, "15m": 900, "30m": 1800, "2h": 7200, "4h": 14400}
+    cand = {tf: {s["symbol"]: m._walk(max(400, int(1000 * 3600 / sec)), 100.0, 1.0, t0, sec) for s in uni} for tf, sec in secs.items()}
+    p = m.build_scan_packet(cutoff=cut, tf="1h", universe=uni, candles=cand["1h"], horizons=(4,), lookback=200, system_book=[], desk_book=[],
+                            built_at=cut, extra_candles={k: v for k, v in cand.items() if k != "1h"})
+    return m.mask_packet(p)[0] if masked else p
+
+
+def test_new_intraday_timeframes_are_built_for_the_six_desk_perps_only_and_stay_guard_valid():
+    p = _multi_tf_packet()
+    assert m.validate(p) == []
+    tfs = {(r["symbol"], r["timeframe"]) for r in p["history"]["rows"]}
+    for tf in ("15m", "30m", "2h"):
+        assert ("ETHUSDT", tf) in tfs and ("SPY", tf) not in tfs          # SPY is not a desk perp: no row, and no missing_inputs noise for it
+    assert ("SPY", "4h") in tfs                                            # the existing 4h/1d rows still cover every symbol
+    assert not any("history.15m.SPY" in x for x in p["meta"]["missing_inputs"])
+
+
+def test_recent_bars_are_the_last_12_closed_bars_per_timeframe_before_the_cutoff_and_masked_away():
+    p = _multi_tf_packet()
+    rb = p["history"]["recent_bars"]
+    assert set(rb) == {"ETHUSDT"} and set(rb["ETHUSDT"]) == {"15m", "1h", "4h"}
+    cut = m.cdr._ts(p["meta"]["info_cutoff_at"]).timestamp()
+    for tf, bars in rb["ETHUSDT"].items():
+        assert len(bars) == 12 and all(len(b) == 5 for b in bars)
+        assert bars[-1][0] + m.TF_SECONDS[tf] <= cut and [b[0] for b in bars] == sorted(b[0] for b in bars)
+    masked = _multi_tf_packet(masked=True)
+    assert "recent_bars" not in masked["history"] and m.validate(masked) == []
+    assert any("recent_bars: masked" in x for x in masked["meta"]["missing_inputs"])
