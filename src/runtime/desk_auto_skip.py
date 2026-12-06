@@ -86,15 +86,29 @@ def defects(packet: Mapping[str, Any]) -> List[str]:
     return out
 
 
-def assess(packet: Mapping[str, Any]) -> Dict[str, Any]:
-    """{skip, reason, defects, rows, best_mean_r}. ``skip`` only when there is no defect AND every history row is negative net of cost."""
+def keeper(row: Mapping[str, Any], theta: float = 0.0, min_t: Optional[float] = None) -> bool:
+    """True when this history row could be edge, so it blocks a skip: mean net R >= ``theta`` AND (when ``min_t`` is set) an effective-sample
+    t-statistic >= ``min_t``. Overlapping h-bar windows inflate the naive n by ~h, so a positive mean with t_eff < ``min_t`` is the window's
+    drift, not a signal. A row whose t_eff is unreadable (None) still blocks the skip: doubt wakes. ``min_t`` None = the pre-n_eff rule."""
+    m = _num(row.get("mean_r"))
+    if m is None or m >= theta:
+        if m is not None and min_t is not None:
+            t = _num(row.get("t_eff"))
+            return t is None or t >= min_t
+        return True
+    return False
+
+
+def assess(packet: Mapping[str, Any], *, theta: float = 0.0, min_t: Optional[float] = None) -> Dict[str, Any]:
+    """{skip, reason, defects, rows, best_mean_r}. ``skip`` only when there is no defect AND no history row is a :func:`keeper`
+    (every row negative net of cost, or positive only within the overlap noise when ``min_t`` is set)."""
     d = defects(packet)
     rows = [r for r in ((packet.get("history") or {}).get("rows") or []) if isinstance(r, Mapping)] if isinstance(packet.get("history"), Mapping) else []
     means = [_num(r.get("mean_r")) for r in rows]
     best = max((m for m in means if m is not None), default=None)
-    skip = not d and bool(means) and all(m is not None and m < 0 for m in means)
+    skip = not d and bool(rows) and not any(keeper(r, theta, min_t) for r in rows)
     return {"skip": skip, "reason": REASON if skip else None, "defects": d, "rows": len(rows), "best_mean_r": best,
-            "ml_not_read": ml_gap(packet)}
+            "ml_not_read": ml_gap(packet), "min_t": min_t}
 
 
 def trigger_scope(packet: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
@@ -128,18 +142,26 @@ def trigger_scope(packet: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     return q
 
 
-def assess_trigger(packet: Mapping[str, Any], theta: float = 0.0) -> Dict[str, Any]:
-    """:func:`assess` over :func:`trigger_scope`; ``skip`` when no defect and EVERY scoped row's net mean R is below ``theta`` (0.0 = not net-positive
-    after the full cost stack). Anything unreadable wakes."""
+def assess_trigger(packet: Mapping[str, Any], theta: float = 0.0, min_t: Optional[float] = None) -> Dict[str, Any]:
+    """:func:`assess` over :func:`trigger_scope`; ``skip`` when no defect and no scoped row is a :func:`keeper` at ``theta`` (0.0 = net-positive after
+    the full cost stack) and, when set, ``min_t`` (effective-sample t). Anything unreadable wakes."""
     q = trigger_scope(packet)
     if q is None:
         return {"skip": False, "reason": None, "defects": ["no trigger scope"], "rows": 0, "best_mean_r": None, "ml_not_read": ml_gap(packet)}
-    a = assess(q)
-    means = [_num(r.get("mean_r")) for r in (q["history"].get("rows") or [])]
-    a["skip"] = not a["defects"] and bool(means) and all(m is not None and m < theta for m in means)
+    a = assess(q, theta=theta, min_t=min_t)
     a["reason"] = TRIGGER_REASON if a["skip"] else None
     a["theta"] = theta
     return a
+
+
+def min_t_from_config() -> Optional[float]:
+    """``config/desk_triggers.yaml::wake_score.min_t_eff`` (None/absent = the pre-n_eff rule). Never raises: unreadable = None (no behaviour change)."""
+    try:
+        import yaml
+        v = ((yaml.safe_load((ROOT / "config" / "desk_triggers.yaml").read_text()) or {}).get("wake_score") or {}).get("min_t_eff")
+        return float(v) if v is not None else None
+    except Exception:  # allow-silent: unreadable config = no t gate, the pre-existing rule
+        return None
 
 
 def canary(key: str, every: int) -> bool:
@@ -172,7 +194,7 @@ def compile_row(packet: Mapping[str, Any], pointer: Mapping[str, Any], schema: M
 SCHEMA_REL = "comms/schema/desk_decision.schema.json"
 
 
-def prepare(stage: Path, pointer: Mapping[str, Any], now: datetime, *, theta: Optional[float] = None) -> Optional[Dict[str, Any]]:
+def prepare(stage: Path, pointer: Mapping[str, Any], now: datetime, *, theta: Optional[float] = None, min_t: Optional[float] = None) -> Optional[Dict[str, Any]]:
     """For a freshly built packet in ``stage``: ``{"row", "assessment"}`` when it is an all-negative packet with no defect and its automatic
     no_trade row compiled AND validated; otherwise None (the caller wakes as before). Never raises: any failure here means 'wake' -- the
     skip may never hide a packet, so doubt always wakes."""
@@ -180,7 +202,7 @@ def prepare(stage: Path, pointer: Mapping[str, Any], now: datetime, *, theta: Op
     import logging
     try:
         packet = json.loads((stage / str(pointer["path"])).read_text())
-        a = assess(packet) if theta is None else assess_trigger(packet, theta)
+        a = assess(packet, min_t=min_t) if theta is None else assess_trigger(packet, theta, min_t)
         if not a["skip"]:
             return None
         schema = json.loads((ROOT / SCHEMA_REL).read_text())
@@ -190,4 +212,4 @@ def prepare(stage: Path, pointer: Mapping[str, Any], now: datetime, *, theta: Op
         return None
 
 
-__all__ = ["assess", "defects", "compile_row", "prepare", "ml_gap", "REASON", "SESSION", "ML_NOTE"]
+__all__ = ["assess", "keeper", "min_t_from_config", "defects", "compile_row", "prepare", "ml_gap", "REASON", "SESSION", "ML_NOTE"]

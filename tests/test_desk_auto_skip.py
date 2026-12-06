@@ -297,3 +297,45 @@ def test_the_scored_pass_skips_below_threshold_off_by_default_and_the_canary_wak
         assert res["state"] == "posted"
     finally:
         cfg_for = old
+
+
+# DESK-SCAN-ROWS-OVERLAP-EFFECTIVE-N: a positive mean inside the overlap noise (low t_eff) does not keep the desk awake once min_t is set.
+def _with_t(means, ts):
+    p = _packet(means=means)
+    for r, t in zip(p["history"]["rows"], ts):
+        r["t_eff"] = t
+        r["n_eff"] = 40
+    return p
+
+
+def test_without_min_t_the_rule_is_unchanged_a_positive_row_still_wakes():
+    assert A.assess(_with_t((-0.2, 0.3), (None, 0.4)))["skip"] is False
+
+
+def test_a_positive_row_with_low_t_eff_is_noise_and_skips_when_min_t_is_set():
+    p = _with_t((-0.2, 0.3), (-1.0, 0.4))
+    assert A.assess(p, min_t=2.0)["skip"] is True
+
+
+def test_a_positive_row_with_high_t_eff_still_wakes():
+    assert A.assess(_with_t((-0.2, 0.3), (-1.0, 2.5)), min_t=2.0)["skip"] is False
+
+
+def test_an_unreadable_t_eff_on_a_positive_row_wakes_doubt_wakes():
+    p = _with_t((-0.2, 0.3), (-1.0, None))
+    assert A.assess(p, min_t=2.0)["skip"] is False
+
+
+def test_keeper_boundary_and_theta():
+    assert A.keeper({"mean_r": 0.1, "t_eff": 2.0}, 0.0, 2.0) is True
+    assert A.keeper({"mean_r": 0.1, "t_eff": 1.99}, 0.0, 2.0) is False
+    assert A.keeper({"mean_r": 0.05}, 0.1, None) is False
+    assert A.keeper({"mean_r": None}, 0.0, 2.0) is True
+
+
+def test_min_t_from_config_reads_wake_score_or_none(tmp_path, monkeypatch):
+    monkeypatch.setattr(A, "ROOT", tmp_path)
+    (tmp_path / "config").mkdir()
+    assert A.min_t_from_config() is None
+    (tmp_path / "config" / "desk_triggers.yaml").write_text("wake_score:\n  min_t_eff: 2.5\n")
+    assert A.min_t_from_config() == 2.5
