@@ -1036,7 +1036,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="config-exact TWIN: replace the leg's symbols[0] (every other config field unchanged). Default: the leg's own symbol")
     ap.add_argument("--start", default=None, help="harness --start (ISO), pinned to the record's data_start")
     ap.add_argument("--end", default=None, help="harness --end (ISO datetime), pinned to the record's data_end")
-    ap.add_argument("--data-csv", default=None, help="skip the fetch and use this candle CSV (tests)")
+    ap.add_argument("--data-csv", default=None, help="skip the fetch and use this candle CSV (tests, and committed research data files such as comms/research/<unit>/<run>/<SYM>_60.csv built by a data unit; pin the window with --start/--end)")
     ap.add_argument("--minutes-1m-csv", default=None,
                     help="replay the leg's live FORMING-bar decision from this 1m CSV (trend harness; "
                          "row EQ-FORMING-BAR-REPLAY). Pair it with --data-csv from the same source")
