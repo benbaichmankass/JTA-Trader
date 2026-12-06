@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "why": "DESK-SCAN-EDGE-TABLES mandate B (operator 2026-12-06: 'if it's not free, then it's not the right data source'): scripts/ops/databento_futures_history.py pulls deep CME Globex history (Databento GLBX.MDP3, continuous front month, from 2010) for the NT8 futures universe INSIDE THE FREE CREDIT ONLY: every request is cost-estimated first (metadata.get_cost), a ledger refuses any pull past --budget (default $40 of the $125 credit), the API key is read only from the environment and is never printed, logged or written, output is a private orphan data branch (licence: internal use). Fake-HTTP self-test covers chunking, plan-mode spends nothing, estimate-before-pull, budget refusal, no key in manifests, push. Carries config/futures_universe.yaml + the raw NT8 universe table, identical to PR futures-universe-1206 (identical adds merge cleanly). HELD so the manager lands it with the universe PR; no runtime path, config consumer, packet or order change."
+}
