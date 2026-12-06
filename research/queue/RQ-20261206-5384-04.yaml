@@ -2,7 +2,7 @@
 id: RQ-20261206-5384-04
 title: 'ITERATION 8 of ltr-tighten-sl (REDESIGN, last cell of the policy design): the ATR-relative stop grid on the LOSER side only (trades whose peak R so far is
   below +1 R), where the book''s drawdown lives. Does the learned tighten policy clear RULE-AM-RISK-ADJUSTED-V1 there?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
@@ -152,3 +152,16 @@ run:
     research_unit: RQ-20261206-5384-04
   timeout_minutes: 120
 last_dispatched_at: '2026-12-06T07:34:06+00:00'
+grading:
+  attested: RULE-RQ20261206-5384-04-LTR-TIGHTEN-TRAIL-LOSER
+  auto: true
+  decision_rule_id: RULE-RQ20261206-5384-04-LTR-TIGHTEN-TRAIL-LOSER
+  evidence:
+  - research/results/RQ-20261206-5384-04/47623026933.jsonl
+  graded_at: '2026-12-06'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail
