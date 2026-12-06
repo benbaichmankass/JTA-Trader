@@ -51,7 +51,9 @@ def test_wave_one_is_exactly_the_design_list():
                                  # MACRO-APPROVAL-DIRECT-PATH (operator 2026-11-29 ~21:41Z: relay macro answers, no PR)
                                  "macro-approval",
                                  # decision (A) of ALERT-ROUTING-TRIAGE (2026-12-04): a read-only exec in an enforced sandbox
-                                 "exec-readonly"}
+                                 "exec-readonly",
+                                 # DESK-DIRECT-DISPATCH (operator 2026-12-06: no desk trade goes through the repo)
+                                 "desk-dispatch"}
 
 
 def test_a_ported_allowlist_action_keeps_its_tier():

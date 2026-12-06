@@ -372,6 +372,15 @@ def _v_row(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
     return ({"row": row} if isinstance(row, dict) else {}), errs
 
 
+def _v_desk_dispatch(p: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
+    """DESK-DIRECT-DISPATCH: one desk macro brief straight to the trader (no repo in the trade path). Shape only here;
+    the runner re-validates with desk_macro_write.problems (src/runtime/desk_direct.py)."""
+    from src.runtime import desk_direct
+
+    errs = desk_direct.structural_problems(p)
+    return ({"kind": p.get("kind"), "brief": p.get("brief"), "files": p.get("files") or {}} if isinstance(p, dict) else {}), errs
+
+
 _ASK_REF_RE = re.compile(r"^([0-9a-f]{10}|(macro:)?DMB-[0-9]{8}T[0-9]{4}Z/T[0-9]{1,2}(#r[0-9]{1,2})?)$")
 
 
@@ -524,6 +533,12 @@ REGISTRY: Dict[str, OpsAction] = {a.name: a for a in (
               "the operator's answer to one macro real-money ask, relayed by the manager: trade_approvals.decide("
               "source=manager) with the operator's words; desk_intake releases or drops the hold on its next pass",
               ledger="always"),
+    OpsAction("desk-dispatch", 1, "the desk macro brief's repo path (comms/desk/macro via PR + git-sync)",
+              _v_desk_dispatch, "run_desk_dispatch", 120,
+              "DESK-DIRECT-DISPATCH (operator 2026-12-06: no desk trade goes through the repo): one desk_macro_brief, "
+              "re-validated by desk_macro_write.problems, written to runtime_logs/desk/macro_direct/; the live trader's "
+              "rows-watch runs desk_intake --macro on it (every release rule unchanged)",
+              ledger="always", durable_default="pending"),
     OpsAction("amend-prop-bracket", 2, "amend-prop-bracket", _v_prop_bracket, "run_amend_prop_bracket", 300,
               ledger="always"),
     OpsAction("sync-now", 1, "the ict-git-sync timer's own unit (one early tick)", _v_none, "run_sync_now", 900,
@@ -1180,6 +1195,15 @@ def run_live_review_row(job: Dict[str, Any], *, direct_root: Optional[Path] = No
             "receipt": f"/api/bot/live-review/rows/{rid}"}
 
 
+def run_desk_dispatch(job: Dict[str, Any], *, direct_root: Optional[Path] = None) -> Dict[str, Any]:
+    """DESK-DIRECT-DISPATCH: validate the brief with the repo path's own validator and write it VM-locally, where the live
+    trader's rows-watch picks it up and runs desk_intake (src/runtime/desk_direct.py). Runs on the trader's tree."""
+    from src.runtime import desk_direct
+
+    p = job["params"]
+    return desk_direct.dispatch_macro(p.get("brief") or {}, p.get("files") or {}, root=direct_root)
+
+
 def run_macro_approval(job: Dict[str, Any], *, ta_root: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
     """Relay ONE operator answer into the macro ask's state machine (the SAME decide() as the Telegram button and the
     SPA page; whichever decides first wins). Runs in the runner, on the trader's tree, so the decision lands in the
@@ -1249,6 +1273,7 @@ RUNNERS: Dict[str, Runner] = {
     "run_live_review_row": run_live_review_row,
     "run_directed_action": run_directed_action,
     "run_macro_approval": run_macro_approval,
+    "run_desk_dispatch": run_desk_dispatch,
     "run_amend_prop_bracket": run_amend_prop_bracket,
     "run_sync_now": run_sync_now,
     "run_restart_service": run_restart_service,
