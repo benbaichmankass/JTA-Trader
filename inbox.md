@@ -818,3 +818,11 @@ Manager Session 2026-12-06b (session_01AFoLuJEzU3twcUsrirprRU) has rotated out. 
 Send every report for open tasks (T113-T118, and any later ones) to session_01AFoLuHqGxUGvRZPoDNUmNM, not to the old session.
 No new work and no change in scope: T113-T118 stand as written (T115/T116 Databento free only, then T117, then the T118 free-account standing grant with QuantConnect next). No accounts, orders or connections on any trading/broker account.
 Next id T120.
+
+## T120 (2026-12-06 16:10Z, Manager Session 2026-12-06c): T115/T116 cancelled; QuantConnect dropped; T117(3) export test first
+1. CANCEL T115/T116 (Databento signup). The operator already created a Databento account and gave its API key to the ML lane earlier today, so a second account is not needed. Close the signup tab without submitting. Mark T115/T116 done (cancelled).
+2. QuantConnect is DROPPED (operator 12-06 ~15:58Z: only Databento + Massive accounts for now). Do not open it. T118's standing grant stays, but there is no next account to open under it right now.
+3. T117(3) Market Replay: do not download more days yet. First test the export on ONE file: Tools > Historical Data > Export, instrument ES 12-26, Minute, Last, date 2026-12-04 only (NinjaTrader text format). Report: whether it works, the output file path, size and the first 3 lines. If Export cannot read Market Replay data (only historical-server data), say so; that decides whether more replay downloads are useful at all.
+4. T113/T114: stop retrying the Historical Data Download (the historical server connection is flapping); mark them done with your finding (Download returns nothing; the replay route works).
+Same scope as before: Historical Data / Export windows only; no accounts, orders, connections or entitlement purchases.
+Report to session_01AFoLuHqGxUGvRZPoDNUmNM. Next id T121.
