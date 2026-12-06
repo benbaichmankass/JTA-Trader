@@ -1,0 +1,85 @@
+{
+ "schema": "ltr_action_trigger_s0/v1",
+ "action": "add_to_winner",
+ "triggers": [
+  "r_milestone"
+ ],
+ "options": {
+  "partial_frac": 0.5,
+  "tp_keep": 0.5,
+  "pivot_bars": 5,
+  "pivot_buffer_atr": 0.1,
+  "max_real_tp_r": 10.0,
+  "be_plus_r": 0.25,
+  "min_room_atr": 1.0,
+  "add_frac": 0.5,
+  "cont_gate": 0.6,
+  "cont_further_r": 0.5
+ },
+ "computed_at": "2026-12-06T12:50:11Z",
+ "population": "3921 trades priced of 4076 in 8 committed Stage-0 corpora (ada_pullback_2h, iaum_pullback_1d, ml_entry, trend_donchian_eth_4h, trend_donchian_eth_prop, trend_donchian_sol_prop, trend_donchian_xrp_4h, xrp_pullback_2h); action add_to_winner; triggers ['r_milestone']",
+ "excluded": {
+  "no_path_or_single_bar": 155,
+  "gate_unreadable:r_milestone": 365,
+  "gate_below_0.6:r_milestone": 354
+ },
+ "by_leg_priced": {
+  "ada_pullback_2h": 395,
+  "iaum_pullback_1d": 66,
+  "ml_entry": 884,
+  "trend_donchian_eth_4h": 394,
+  "trend_donchian_eth_prop": 1148,
+  "trend_donchian_sol_prop": 563,
+  "trend_donchian_xrp_4h": 70,
+  "xrp_pullback_2h": 401
+ },
+ "cost_stack": "corpus rows' recorded fee + slippage + funding legs (live_review_outcomes.trade_costs)",
+ "provenance": "MEASURED",
+ "verdict": "fail",
+ "read_state": "measured",
+ "n": 3921,
+ "note": "SCREEN under RULE-RQ20261206-5384-11-ADD-TO-WINNER (per-trade R, risk-adding action; graduation_eligible false). add_to_winner@r_milestone: fail (fails R4; n fired 707, dT 0.162)",
+ "measurement": {
+  "rule": "RULE-RQ20261206-5384-11-ADD-TO-WINNER",
+  "candidates": {
+   "add_to_winner@r_milestone": {
+    "verdict": "fail",
+    "label": "fails R4",
+    "n_fired": 707,
+    "mean_dT_vs_hold": 0.162,
+    "ci95_dT": [
+     0.0989,
+     0.2274
+    ],
+    "beat_random_frac": 1.0,
+    "folds_positive": 6,
+    "n_folds": 6,
+    "max_dd_hold": 70.432504,
+    "max_dd_add": 72.886238,
+    "max_dd_rise": 0.0348,
+    "worst_trade_hold": -1.3692,
+    "worst_trade_add": -2.5827,
+    "L1_drop_best_leg": {
+     "best_leg": "ada_pullback_2h",
+     "holds": true
+    },
+    "clauses": {
+     "R1": true,
+     "R2": true,
+     "R3": true,
+     "R4": false
+    },
+    "by_leg": {
+     "ada_pullback_2h": 43.41,
+     "iaum_pullback_1d": 10.767,
+     "trend_donchian_eth_4h": 37.62,
+     "trend_donchian_sol_prop": 12.744,
+     "xrp_pullback_2h": 9.958
+    }
+   }
+  },
+  "passing": [],
+  "min_control_beat_frac": 0.975,
+  "n_comparisons": 2
+ }
+}
