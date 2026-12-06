@@ -21,10 +21,10 @@ the next bar open, one position per symbol per cell, stop first on a same-bar to
   sweep     = wick beyond the prior 20-bar extreme, close back inside (event direction = the sweep)
   pullback  = close vs SMA100 sets the trend and the close is the lowest (highest) close of 5 bars (event direction = the trend)
   continuation trades the event direction, fade trades against it.
-WINDOWS (disjoint, in time order, fixed per universe in WINDOWS below). SELECT PASS iff n >= 100 AND median cost <= 0.20 R AND absolute mean net R
+WINDOWS (disjoint, in time order, fixed per universe in WINDOWS below). SELECT PASS iff n >= 30 AND median cost <= 0.20 R AND absolute mean net R
 >= +0.10 R AND the Holm step-down over the 48 cells (alpha 0.05, one-sided, month-clustered standard error of the pooled mean) rejects. The two
 CONFIRM windows are read ONLY for SELECT-PASS cells, each through holdout_lock.claim_read made before any outcome of that window is touched.
-CONFIRMED iff n >= 100 and absolute mean net R >= +0.05 R in BOTH confirm windows. UNIT VERDICT: PASS iff >= 1 cell is CONFIRMED; FAIL iff no cell
+CONFIRMED iff n >= 30 and absolute mean net R >= +0.05 R in BOTH confirm windows. UNIT VERDICT: PASS iff >= 1 cell is CONFIRMED; FAIL iff no cell
 is SELECT-PASS or none is confirmed; INDETERMINATE iff the SELECT window has fewer than 100 firings in every cell. The per-cell SELECT table is
 DESCRIPTIVE ONLY: nothing is released to the desk unless a cell is CONFIRMED (then, and only then, a row may enter
 comms/desk/conditional_cells.json through its own validated release). B and C are held-out FOR A CELL CHOSEN ON SELECT, not virgin windows
@@ -58,7 +58,7 @@ FAMILIES = ("breakout", "burst", "sweep", "pullback")
 RULES = ("continuation", "fade")
 KS = (1.5, 3.0)
 ALPHA = 0.05
-N_MIN = 100
+N_MIN = 30           # operator 2026-12-06 (mandate A, via manager 06b): the trade-count floor is 30, was 100; nothing else in the bar changes
 COST_MAX_R = 0.20
 ABS_SELECT = 0.10
 ABS_CONFIRM = 0.05
@@ -393,7 +393,7 @@ def self_test() -> int:
     expect("a random walk has no SELECT-PASS cell and reads no confirm window", not res["select_pass"] and res["confirm"]["read"] is False)
     # the confirm window must not be claimed without a SELECT pass
     n_sel = sum(1 for r in res["select_table"].values() if r["n"] >= N_MIN)
-    expect("the SELECT table prices every cell with n >= 100 on a 6-year, 4-symbol sample", n_sel >= 20)
+    expect("the SELECT table prices every cell with n >= N_MIN on a 6-year, 4-symbol sample", n_sel >= 20)
     # no lookahead: events on a prefix equal events on the whole series
     d = _synth(7)
     full = events(d, atr14(d))
