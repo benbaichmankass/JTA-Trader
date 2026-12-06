@@ -49,7 +49,9 @@
           "p10_r": {"type": ["number", "null"]},
           "p50_r": {"type": ["number", "null"]},
           "p90_r": {"type": ["number", "null"]},
-          "mean_cost_r": {"type": ["number", "null"], "minimum": 0}
+          "mean_cost_r": {"type": ["number", "null"], "minimum": 0},
+          "n_eff": {"_comment": "DESK-SCAN-ROWS-OVERLAP-EFFECTIVE-N (2026-12-06): effective number of independent starts under Newey-West at lag horizon_bars-1 (every bar is a start, so starts overlap); n_eff <= n.", "type": ["integer", "null"], "minimum": 1},
+          "t_eff": {"_comment": "mean_r / its Newey-West standard error (lag horizon_bars-1): the honest t of the row's own trailing window. The naive mean/(sd/sqrt(n)) overstates it by about sqrt(horizon_bars).", "type": ["number", "null"]}
         }}}
     }
   },

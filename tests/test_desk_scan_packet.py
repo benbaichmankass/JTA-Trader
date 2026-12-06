@@ -152,3 +152,19 @@ def test_a_named_symbol_outside_the_pull_lists_gets_capability_classes_too():
     rows = m.requested_outside_pull_lists([], ["MGC"], ACCTS)
     assert rows[0]["classes"] == ["paper", "real_money"]
     assert m.requested_outside_pull_lists([], ["MGC"])[0]["classes"] == []   # no roster given: none, as before
+
+
+def test_nw_stats_shrinks_the_sample_for_overlapping_windows_and_not_for_iid():
+    import numpy as np
+    from scripts.ops import desk_scan_packet as dsp
+    rng = np.random.default_rng(7)
+    iid = rng.normal(0.05, 1.0, 4000)
+    n_eff, t = dsp.nw_stats(list(iid), 11)
+    assert n_eff > 0.7 * len(iid)                 # iid: nothing to correct
+    h = 12
+    ret = rng.normal(0.0, 1.0, 4000 + h)
+    ov = [float(ret[i:i + h].sum()) / h ** 0.5 for i in range(4000)]   # h-bar overlapping sums: autocorrelation ~ (h-lag)/h
+    n_eff_ov, t_ov = dsp.nw_stats(ov, h - 1)
+    assert n_eff_ov < 0.2 * len(ov)               # ~ n/h
+    assert dsp.nw_stats([1.0, 2.0], 3) == (None, None)
+    assert dsp.nw_stats([1.0] * 10, 2) == (None, None)  # zero variance is unreadable, never an infinite t

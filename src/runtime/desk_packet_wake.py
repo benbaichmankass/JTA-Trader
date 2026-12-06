@@ -403,7 +403,7 @@ def run_once(fetch: Fetch = _get,
         pk_ptr = json.loads((stage / POINTER_PATH).read_text())
         # DESK-WAKE-SKIP-ALL-NEGATIVE: all-negative + no could-not-look part -> land with an automatic no_trade row, no wake; doubt wakes.
         from src.runtime import desk_auto_skip as _skip
-        auto = _skip.prepare(stage, pk_ptr, now)
+        auto = _skip.prepare(stage, pk_ptr, now, min_t=_skip.min_t_from_config())
         if auto is not None:
             sha, ccode = commit_fn(stage, pk_ptr["packet_id"], auth, http, decision_row=auto["row"])
         else:

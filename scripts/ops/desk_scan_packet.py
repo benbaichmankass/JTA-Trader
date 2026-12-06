@@ -287,6 +287,27 @@ def cost_policy(symbol: str) -> Tuple[float, float, float]:
     return (xc.DEFAULT_FEE_BPS_ROUNDTRIP if fee is None else float(fee)), slip, fund
 
 
+def nw_stats(xs: Sequence[float], lag: int) -> Tuple[Optional[float], Optional[float]]:
+    """(effective n, t) of the mean of ``xs`` (in TIME order) under Newey-West with a Bartlett kernel at ``lag`` (DESK-SCAN-ROWS-OVERLAP-EFFECTIVE-N, 2026-12-06).
+    Every bar is a start, so the starts of a horizon-h row OVERLAP in h-1 bars and are serially correlated: the naive t = mean / (sd / sqrt(n)) overstates the evidence by
+    about sqrt(h). ``lag`` = h - 1. n_eff = n x gamma0 / var_NW (clipped to [1, n]); t = mean / sqrt(var_NW / n). (None, None) when it cannot be computed."""
+    import numpy as np
+    n = len(xs)
+    if n < 3:
+        return None, None
+    x = np.asarray(xs, float)
+    mu = float(x.mean())
+    d = x - mu
+    g0 = float(d @ d) / n
+    if g0 <= 0:
+        return None, None
+    var = g0
+    for l_ in range(1, min(lag, n - 1) + 1):
+        var += 2.0 * (1.0 - l_ / (lag + 1.0)) * float(d[l_:] @ d[:-l_]) / n
+    var = max(var, g0 / n)                      # a Bartlett estimate is >= 0; floor it at one independent observation
+    return max(1.0, min(float(n), n * g0 / var)), mu / math.sqrt(var / n)
+
+
 def base_rates(symbol: str, tf: str, bars: Sequence[Bar], horizons: Iterable[int],
                lookback: int = DEFAULT_LOOKBACK) -> List[dict]:
     """Forward-R distribution per side x horizon, NET of the full cost stack, point in time:
@@ -311,6 +332,7 @@ def base_rates(symbol: str, tf: str, bars: Sequence[Bar], horizons: Iterable[int
             for side, sgn in SIDES:
                 samples[side].append(sgn * (c1 - c0) / a - cost)
         for side, _ in SIDES:
+            n_eff, t_eff = nw_stats(samples[side], max(0, int(h) - 1))
             xs = sorted(samples[side])
             n = len(xs)
             if n == 0:
@@ -321,7 +343,8 @@ def base_rates(symbol: str, tf: str, bars: Sequence[Bar], horizons: Iterable[int
                 stats = dict(mean_r=_r6(mu), sd_r=_r6(sd), p10_r=_r6(_quantile(xs, 0.10)),
                              p50_r=_r6(_quantile(xs, 0.50)), p90_r=_r6(_quantile(xs, 0.90)),
                              mean_cost_r=_r6(sum(costs) / len(costs)))
-            rows.append({"symbol": symbol, "timeframe": tf, "side": side, "horizon_bars": int(h), "n": n, **stats})
+            rows.append({"symbol": symbol, "timeframe": tf, "side": side, "horizon_bars": int(h), "n": n, **stats,
+                         "n_eff": None if n_eff is None else int(round(n_eff)), "t_eff": None if t_eff is None else _r6(t_eff)})
     return rows
 
 
@@ -799,7 +822,15 @@ def candles_from_api(symbols: Iterable[str], tf: str, limit: int = 1000) -> Dict
     out: Dict[str, Optional[List[Bar]]] = {}
     for s in symbols:
         try:
-            d = _public(f"api/bot/candles?symbol={s}&interval={tf}&limit={limit}")
+            d = None
+            for attempt in range(3):  # the public route answers 502 / stalls intermittently: bounded retry, then the pair stays unread
+                try:
+                    d = _public(f"api/bot/candles?symbol={s}&interval={tf}&limit={limit}")
+                    break
+                except Exception:  # allow-silent: retried; the final failure is raised below
+                    if attempt == 2:
+                        raise
+                    time.sleep(2.0 * (attempt + 1))
             out[s] = d.get("candles") or None if not d.get("error") else None
             if out[s] is None:
                 print(f"desk_scan_packet: candle read {s} {tf} limit={limit}: route answered with no candles "

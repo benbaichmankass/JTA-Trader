@@ -792,7 +792,8 @@ def run_once(*, cfg: Optional[Dict[str, Any]] = None, now_fn: Callable[[], datet
         # the miss rate measured. near_signal firings and desk AREAS keep the plain all-rows rule.
         scored = bool(ws.get("enabled")) and not tag.get("area") and chosen["kind"] != "near_signal"
         canary_wake = scored and _skip.canary(chosen["key"], int(ws.get("canary_every", 20)))
-        auto = _skip.prepare(stage, ptr, now, theta=(float(ws.get("theta_net_r", 0.0)) if scored and not canary_wake else None))
+        auto = _skip.prepare(stage, ptr, now, theta=(float(ws.get("theta_net_r", 0.0)) if scored and not canary_wake else None),
+                             min_t=(float(ws["min_t_eff"]) if ws.get("min_t_eff") is not None else None))
         if auto is not None:
             sha, ccode = (commit_fn or dpw.commit_packet)(stage, ptr["packet_id"], auth, http, pointer_path=TRIGGER_POINTER,
                                                           decision_row=auto["row"])
