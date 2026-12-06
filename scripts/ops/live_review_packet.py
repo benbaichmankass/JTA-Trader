@@ -1284,6 +1284,8 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
             "corpus_trades": (table.get("population") or {}).get("corpus_trades"),
             "candles": table.get("candles"), "n_floor": table["n_floor"], "options": table["options"],
             "population": table["population"], "read_state": table["read_state"], "source": rel,
+            # LTR-TABLE-CF-ENRICH (a): P(new peak) and further-MFE quantiles from the review bar, read-only, no apply path
+            "continuation": table.get("continuation"),
             "condition_used": _condition_used(table), "peak_r_basis": peak_basis,
             **({"peak_r_used": tel["peak_r"]} if peak_basis != "measured" else {})}, None
 
