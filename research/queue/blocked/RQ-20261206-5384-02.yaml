@@ -1,0 +1,168 @@
+# Authored 2026-12-06 by lane ML-PRIMARY (manager 06a, orphan authoring). ITERATION unit (blocked on a named build) from a written diagnosis of RQ-20261130-af11-01; rule registered BEFORE any run. Gates this adds or changes: none.
+id: RQ-20261206-5384-02
+title: 'ITERATION 6 of movement-capture (HORIZON): does holding the time-exit capture for 3 days instead of 1, on the frozen 60-perp universe, clear the unchanged
+  registered rule? BLOCKED on a named harness grid (edge_movement_capture.py --grid horizon3)'
+status: blocked
+cadence: once
+theme: new_strategy_prop
+priority: 2
+roadmap:
+- L-PROGRAMMES
+programme: P6
+kind: experiment
+question: On 2020-06-01..2024-06-30, net of 14 bps round trip, does the time-exit movement capture (BO1 / FD1 entries, range-gated or not, entry level a x R_hat x
+  sqrt(3), no TP and no SL, exit at the close of day 3 after the first touch) on the 60-perp universe clear the unchanged registered rule at DSR N 28, where the 1-day
+  version read net Sharpe -0.011 (FD1gt, RQ-20261130-af11-01)?
+why_this_matters: 'movement-capture was an orphan (scripts/research/iteration_orphans.py 2026-12-06): iteration 5 (RQ-20261130-af11-01) is done and failed, no live
+  next unit. The family premise is thin and stated plainly: stop orders around a level replicate an option and carry zero value without post-touch drift (Carr & Jarrow
+  1990), and four attempts found none at the 00:00 or 13:00 UTC anchors on 10 liquid perps. Attempt 5 moved the best arm from -0.72 to -0.011 on the wide universe,
+  which is the only movement so far and says that cost, not direction, is what sinks the daily capture. The unexplored axis on the lever map is TIMEFRAME (the map
+  reads timeframe untested): a longer hold amortises the uniform 14 bps over a larger move and tests whether the drift exists at 3 days where continuation of volatility-sized
+  moves is documented for crypto (time-series momentum, Liu & Tsyvinski 2021; Zaremba et al. 2021). A FAIL here, with every lever family tested, makes movement-capture
+  a retirement candidate for a family review record (scripts/research/family_retirement_policy.yaml), never before.'
+iteration:
+  subject: movement-capture
+  subject_kind: strategy_leg
+  from_result: research/results/RQ-20261130-af11-01/46390086678.jsonl
+  verdict_read: fail
+  diagnosis: 'Attempts 1-5 on the 10 liquid perps and the 60-perp set: maker-fill cost ceiling (d1f3-05, selected FD1g Sharpe -0.226), time exit at 00:00 UTC (62e3-04,
+    best BO1gt -0.506), 13:00 UTC anchor (f1a5-03, FD1s -1.082), wide universe (af11-01, FD1gt -0.011 vs control FD1g -0.72; arm verdict fail, bar net Sharpe >= 0.5).
+    Vol is predictable (Spearman 0.48-0.58 each year) but the fade has zero gross edge and the breakout is adverse. The only lever that moved the net was breadth,
+    to ~0, with a uniform 14 bps that understates the small coins, so ~0 is an upper bound. The lever map reads regime_gating, timeframe, direction untested and exit/filter/sizing_vs_cost
+    underpowered. The untested lever with a cost-amortisation mechanism is the HORIZON: the same two-sided bracket at 3 days.'
+  hypothesis: a 3-day hold of the touch capture amortises the 14 bps and exposes multi-day continuation that a 1-day hold cannot, lifting the net Sharpe above the
+    0.5 bar
+  search: 'timeframe: the 3-day hold of the BO1 / FD1 entries (range-gated and ungated), entry level a x R_hat x sqrt(3), time exit at the close of day 3; universe
+    the frozen 60-perp set; cost, DSR and rule unchanged; arm count 4, DSR N_cum = 30'
+  levers:
+  - timeframe
+  attempt: 6
+  due_by: '2026-12-20'
+  map_entries:
+  - research/levers/movement-capture.yaml
+baseline:
+  what: control = the committed 8-config TP/SL grid (BO1..BO3, FD1..FD3, BO1g, FD1g), harness selection (best net Sharpe), re-run in the same unit at the registered
+    cost; the 62e3-04 time-exit arm (best -0.506) is the reference the anchor changes
+  net_of: 14 bps per trade round trip = 11 bps taker fee + 3 bps slippage, all taker (stress 2x); perp funding is NOT charged (positions open and close inside one
+    UTC day and the anchored window crosses at most the 16:00 settlement - stated, favours the strategy slightly)
+  committed_value: control selected FD1g net Sharpe -0.72, ann -0.151 (RQ-20261101-d1f3-05; reproduced in RQ-20261113-62e3-04)
+power:
+  expected_n: 1491
+  min_detectable_effect: 1.4
+  effect_units: annualised_sharpe
+  sd: 19.105
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'n=1491 daily portfolio returns (the anchored window halves the bars scanned, so trades per config are expected below 62e3-04''s 4,240-11,647); harness annualises
+    with 365 days, sd=sqrt(365)=19.105. One-sample, alpha 0.05, power 0.8: at n=1491 the smallest annualised Sharpe separable from zero is ~1.4. The rule is the absolute
+    bar with a cumulative-N DSR. P(PASS), ESTIMATE and advice only (Sharpe rule): the ten-majors time-exit arms read net Sharpe -0.5..-1.0 at 14 bps, the fade''s
+    gross is ~0 and the breakout''s is negative; widening the universe lowers the idiosyncratic noise (about 1/sqrt(6) of the ten-symbol book''s per-name variance
+    share) but not the cost per trade, so a Sharpe above the ~1.8 the DSR bar needs at N 26 is unlikely: P(PASS) well under 0.05 unless the small coins carry a drift
+    of the order of the daily cost. The harness computes the actual DSR.'
+  feasibility:
+    source: none
+    accrual_basis: Fixed historical archive (data.binance.vision 1h, capped at 2024-06); nothing accrues.
+decision_rule:
+  id: RULE-RQ20261206-5384-02
+  registered_at: '2026-12-06'
+  registered_before_run: true
+  statistic: 'TWO invocations of scripts/research/edge_movement_capture.py at 14 bps round trip, DSR N_cum = 30 in both (26 prior + these 4 arms): control = --grid
+    time_exit --universe wide (the af11-01 arm; selected FD1gt, net Sharpe -0.011 must reproduce within 0.01 via --expect-control-sharpe); ARM = --grid horizon3 --universe
+    wide: BO1h, FD1h, BO1gh, FD1gh, each with a x R_hat x sqrt(3), no TP and no SL, exit at the last close of day 3 after the first touch; a bar touching both levels
+    takes the worse direction; selection is the harness''s own (best primary Sharpe). Combined by scripts/research/edge_iteration_verdict.py.'
+  rule: 'PASS iff the ARM''s selected config clears the UNCHANGED registered rule: net Sharpe >= 0.5 AND stress (2x cost) Sharpe > 0 AND Sharpe > 0 in both halves
+    AND bootstrap p05 > 0 AND DSR(N=30) > 0.95 AND the four RR.clause checks (years, concentration, sides, subperiods). FAIL iff the arm computed and does not clear
+    it. INDETERMINATE iff the control does not reproduce (selected net Sharpe off -0.011 by more than 0.01) or the arm cannot compute. The cost stack is a uniform
+    14 bps round trip (understates small-coin spreads): a PASS earns ONE holdout read with per-symbol costs, never a book. Holdout not read. Fixed now; not changed
+    after a run.'
+  what_it_does_not_do: Edits no config and no roster, places no order, proposes no live leg, reads no data after 2024-06-30. A FAIL says only that the 3-day hold
+    of these entries did not clear the rule.
+intervention_controls:
+  not_applicable: an offline research ablation of a backtest entry window, not an in-trade action on a live position
+practice_precedent: 'M4, M5 (docs/reference/trading-and-model-practice-principles.md): pre-registered arm grid with a control, every arm counted, DSR at the cumulative
+  trial count. Carr & Jarrow 1990 RFS (stop-order replication has zero value absent drift); Liu & Tsyvinski 2021 RFS (risk and return of cryptocurrency, time-series
+  momentum); Zaremba et al. 2021 (cross-sectional and time-series crypto momentum). Source titles are quoted from memory and are NOT re-verified in this session.'
+compute: cpu_light
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 6.0
+  est_minutes: 120
+  why_runner: Public keyless archive; CPU only; same data path as RQ-20261113-62e3-04.
+  basis: Estimate from RQ-20261113-62e3-04 (two invocations); the first run replaces it.
+value:
+  usd_at_stake_per_month: 40
+  confidence: 0.05
+  bucket: structural
+  basis: 'stand-in: a FAIL is also informative (it ends the session lever for these entries); an estimate, not a measurement'
+run:
+  inputs:
+    research_unit: RQ-20261206-5384-02
+  timeout_minutes: 300
+  workflow: research-script-run.yml
+  commands:
+  - - python3
+    - scripts/research/edge_movement_capture.py
+    - --build-data
+    - --data-root
+    - comms/research/_scratch_edge_data
+    - --universe
+    - wide
+    - --grid
+    - time_exit
+    - --rt-bps
+    - '14'
+    - --dsr-trials
+    - '30'
+    - --out
+    - '{out_dir}/ctl.json'
+  - - python3
+    - scripts/research/edge_movement_capture.py
+    - --build-data
+    - --data-root
+    - comms/research/_scratch_edge_data
+    - --universe
+    - wide
+    - --grid
+    - horizon3
+    - --rt-bps
+    - '14'
+    - --dsr-trials
+    - '30'
+    - --out
+    - '{out_dir}/arm_h3.json'
+  - - python3
+    - scripts/research/edge_iteration_verdict.py
+    - --control
+    - '{out_dir}/ctl.json'
+    - --arm
+    - '{out_dir}/arm_h3.json'
+    - --factor
+    - horizon (1 day -> 3 day hold), time exit on BO1/FD1 entries, 60-perp universe
+    - --expect-control-sharpe
+    - '-0.011'
+    - --out
+    - '{out_dir}'
+ml_consumer:
+  not_applicable: movement-capture is a rule-based touch/time-exit entry study on the 60-perp universe; no ML model or head consumes this answer (keyword false hit).
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261130-af11-01
+- RQ-20261128-f1a5-03
+- RQ-20261113-62e3-04
+- RQ-20261101-d1f3-05
+- MOVEMENT-CAPTURE-HORIZON-GRID
+what_it_does_not_do: Edits no config and no roster, places no order, proposes no live leg, reads no holdout data.
+blocked_on:
+- what: 'edge_movement_capture.py has no horizon grid: GRIDS offers base, time_exit, session only. A grid "horizon3" (the touch opens at the first level crossing
+    within day D, exit at the close of day D+2, entry level scaled by sqrt(3), at most one open trade per symbol so a 3-day hold never overlaps itself) must be added
+    with a self-test (the existing --self-test pattern) and the CFG_HORIZON entries BO1h / FD1h / BO1gh / FD1gh.'
+  ref: MOVEMENT-CAPTURE-HORIZON-GRID
+  kind: build
+  clears_when: the grid lands with a self-test; then git mv this file to research/queue/ with status queued, adjusting run.commands to the landed flags without changing
+    the rule
+  owner: checklist/work row MOVEMENT-CAPTURE-HORIZON-GRID (filed by ML-PRIMARY 2026-12-06, Tier 1 research tooling, after the 12-09 reset)

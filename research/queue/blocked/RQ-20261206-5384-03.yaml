@@ -1,0 +1,134 @@
+# Authored 2026-12-06 by lane ML-PRIMARY (manager 06a, orphan authoring). ITERATION unit (blocked on a named build) from a written diagnosis of RQ-20261130-ae71-01 and the tsmom-crypto funding filter; rule registered BEFORE any run. Gates this adds or changes: none.
+id: RQ-20261206-5384-03
+title: 'ITERATION 7 of xsec-crypto (FILTER): does the funding-aware short filter that lifted tsmom-crypto (keep a short only while its trailing-7d funding is not
+  negative) clear the unchanged discovery rule on the weekly cross-sectional book? BLOCKED on a named grid (edge_portfolio_discovery.py ITER_GRIDS["xfund"])'
+status: blocked
+cadence: once
+theme: new_strategy_prop
+priority: 2
+roadmap:
+- L-PROGRAMMES
+programme: P6
+kind: experiment
+question: On 2020-06-01..2024-06-30, net of fee + slippage + signed funding, does X1 with a short kept only when the symbol's trailing-7d mean daily settled funding
+  is >= 0 (FX1) or >= 0.0003 (FX2, longs paying more than the 0.01%/8h base rate) clear the UNCHANGED discovery rule at N_cum = 36, where X1 itself has net Sharpe
+  1.325 but short-side net -0.230?
+why_this_matters: 'xsec-crypto was an orphan (scripts/research/iteration_orphans.py 2026-12-06): iteration 6 (RQ-20261130-ae71-01, daily horizon) is done and FAILED
+  (delta Sharpe vs control Z1 -2.185, Z2 -1.16 at N_cum 33), no live next unit. The map for this strategy_leg kind reads: entry (residual ranking), regime_gating
+  (SMA/vol gates, SMA100 failed its disjoint confirmation), timeframe and symbol_set (rebalance 3/7/14 d, formation 1-84 d, universe 10/20/40), direction (BTC hedge
+  HN/HB) all COUNTED; exit, filter and session are untested. The side split has been constant across every arm (long +1.84, short -0.23) and the same-day funding
+  mechanism is documented in this repo: in tsmom-crypto the funding-aware short filter FS2 lifted net Sharpe 0.761 to 1.008 and the short side -0.127 to -0.068 (RQ-20261113-62e3-01),
+  a repair that the funding column makes cheap to test here. A FAIL leaves exit and session; session is moot for a weekly book, so a FAIL makes xsec-crypto a retirement
+  candidate for a family review record (scripts/research/family_retirement_policy.yaml), never before.'
+iteration:
+  subject: xsec-crypto
+  subject_kind: strategy_leg
+  from_result: research/results/RQ-20261130-ae71-01
+  verdict_read: fail
+  diagnosis: 'ae71-01 (daily horizon Z1/Z2) FAILED at N_cum 33 with delta Sharpe -2.185 / -1.16, and f1a5-02 (BTC hedge HN/HB), 0104-06 and fa22-05 (regime), 62e3-02
+    (residual ranking), d1f3-02 (regime/rebalance/universe) all failed: the constant is the side split long +1.84 / short -0.23 and 2021 carrying 68% of net. Crowded-short
+    economics is the one short-leg mechanism not applied to this book: a short that pays funding (negative trailing funding) loses carry while the cross-sectional
+    signal is weakest, the repair that moved tsmom-crypto in-sample. The filter family is untested for xsec (map: filter untested).'
+  hypothesis: keeping a short only when its trailing funding is not negative removes the shorts that pay carry and lifts the short-side net toward zero without touching
+    the long selection
+  search: 'filter: keep a SHORT only when trailing-7d mean daily settled funding >= th, th in {0.0, 0.0003} (FX1, FX2); entry, quantiles, weights, rebalance, universe
+    and cost stack unchanged; 3 arms incl. control, N_cum = 33 + 3 = 36'
+  levers:
+  - filter
+  attempt: 7
+  due_by: '2026-12-20'
+  map_entries:
+  - research/levers/xsec-crypto.yaml
+baseline:
+  what: control A0 = discovery primary X1 (raw 28d return, top/bottom 30%, long-short, equal weight, weekly, top-20), re-run in the same invocation
+  net_of: fee 11.0 bps round trip charged per side + slippage 3 bps round trip + SIGNED settled funding (long pays, short receives, BTC short included); stress arm
+    = 2x fee+slippage
+  committed_value: net Sharpe 1.325, halves 2.132 / 0.259, side net sums long +1.843 / short -0.230 (RQ-20261101-d1f3-02 A0, reproduced in RQ-20261113-62e3-02)
+power:
+  expected_n: 1491
+  min_detectable_effect: 1.4
+  effect_units: annualised_sharpe
+  sd: 19.105
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'n=1491 daily net returns; harness annualises with 365 days so sd=sqrt(365)=19.105. One-sample, alpha 0.05, power 0.8: required n = 7.84*365/S^2, so at n=1491
+    the smallest annualised Sharpe separable from zero is ~1.4. The pass bar is the absolute registered rule with a cumulative-N DSR, not an arm-vs-control delta.
+    P(PASS), ESTIMATE and advice only (Sharpe-based rule, so not pooled_grade.advice): at n 1,491 daily returns the SE of an annualised Sharpe is ~0.49; the DSR bar
+    at N_cum 36 sets an expected-max-null Sharpe of ~1.0 and needs an observed Sharpe of about 1.8, so P(PASS) is ~0.0 under the null, ~0.05 at a true Sharpe of 1.0
+    and ~0.27 at 1.5; daily turnover multiplies the fee and slippage paid, which lowers it further. The harness computes the actual DSR.'
+  feasibility:
+    source: none
+    accrual_basis: Fixed historical archive (data.binance.vision, capped at 2024-06); nothing accrues.
+decision_rule:
+  id: RULE-RQ20261206-5384-03
+  registered_at: '2026-12-06'
+  registered_before_run: true
+  statistic: 'ARMS (3 incl. control, all counted; grid to be fixed in scripts/research/edge_portfolio_discovery.py ITER_GRIDS["xfund"]["xsec"]): A0 = X1 control;
+    FX1 = X1 with fund="shorts_fund_ge", fth=0.0; FX2 = X1 with fund="shorts_fund_ge", fth=0.0003 (the existing apply_funding_filter, unchanged: unknown funding keeps
+    the position). Same quantiles, weights, rebalance, universe and cost stack. Per arm: net Sharpe, stress Sharpe, half Sharpes, bootstrap p05, DSR at N_cum = 36
+    (30 prior + 3 zrm + these 3).'
+  rule: 'PASS iff at least one NON-control arm (FX1, FX2) clears the UNCHANGED discovery rule: net Sharpe >= 0.5 AND stress (2x fee+slippage) Sharpe > 0 AND Sharpe
+    > 0 in BOTH halves AND bootstrap p05 of annualised mean net > 0 AND DSR > 0.95 at N_cum = 36, on 2020-06-01..2024-06-30. FAIL iff the control computed and reproduced
+    and no arm clears it. INDETERMINATE iff the control series is insufficient OR the control A0 net Sharpe misses the committed 1.325 by more than 0.01. By-year
+    sums and side split are REPORTED, not graded. Holdout not read; a PASS earns ONE holdout read, never a book. A FAIL, with the lever states above, makes xsec-crypto
+    a retirement candidate for a family review record. Fixed now; not changed after a run.'
+  what_it_does_not_do: Edits no config and no roster, places no order, proposes no live leg, reads no data after 2024-06-30. A FAIL says only that FX1 and FX2 on
+    X1 did not clear the rule.
+intervention_controls:
+  not_applicable: an offline portfolio research ablation, not an in-trade action
+practice_precedent: 'M4, M5 (docs/reference/trading-and-model-practice-principles.md): pre-registered arm grid with control, every arm counted, DSR at the cumulative
+  trial count. Market-hedged crypto momentum: Liu, Tsyvinski & Wu 2022 J. Finance "Common risk factors in cryptocurrency" (the market factor is the dominant crypto
+  factor, so a selection claim must survive removing it).'
+compute: cpu_light
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 6.0
+  est_minutes: 90
+  why_runner: Public keyless archive; CPU only; same data path as RQ-20261113-62e3-02.
+  basis: Estimate from RQ-20261113-62e3-02; the first run replaces it.
+value:
+  usd_at_stake_per_month: 100
+  confidence: 0.08
+  bucket: structural
+  basis: 'stand-in: a documented-payer family; an estimate, not a measurement'
+run:
+  command:
+  - python3
+  - scripts/research/edge_portfolio_discovery.py
+  - --family
+  - xsec
+  - --iteration
+  - --grid
+  - xfund
+  - --expect-control-sharpe
+  - '1.325'
+  - --build-data
+  - --data-root
+  - comms/research/_scratch_edge_data
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261206-5384-03
+  timeout_minutes: 150
+  workflow: research-script-run.yml
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261130-ae71-01
+- RQ-20261128-f1a5-02
+- RQ-20261113-62e3-01
+- RQ-20261113-62e3-02
+- XSEC-FUNDING-FILTER-GRID
+what_it_does_not_do: Edits no config and no roster, places no order, proposes no live leg, reads no holdout data.
+blocked_on:
+- what: 'edge_portfolio_discovery.py ITER_GRIDS and ITER_GRID_PRIOR have no "xfund" grid. run_iteration already applies apply_funding_filter for any family, so the
+    build is the two dict entries ITER_GRIDS["xfund"]["xsec"] = {A0: base X1; FX1: base X1, fund shorts_fund_ge, fth 0.0; FX2: base X1, fund shorts_fund_ge, fth 0.0003}
+    and ITER_GRID_PRIOR["xfund"] = {"xsec": 33}, plus a self-test that A0 reproduces X1 and that FX1 never adds a short.'
+  ref: XSEC-FUNDING-FILTER-GRID
+  kind: build
+  clears_when: the grid lands with a self-test; then git mv this file to research/queue/ with status queued, run.command unchanged
+  owner: checklist/work row XSEC-FUNDING-FILTER-GRID (filed by ML-PRIMARY 2026-12-06, Tier 1 research tooling, after the 12-09 reset)
