@@ -74,7 +74,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--decisions", default=str(REPO / "comms/desk/decisions.jsonl"))
     ap.add_argument("--out")
     a = ap.parse_args(argv)
-    rows = [json.loads(l) for l in Path(a.decisions).read_text().splitlines() if l.strip()]
+    rows = [json.loads(ln) for ln in Path(a.decisions).read_text().splitlines() if ln.strip()]
     res = audit(rows)
     txt = json.dumps(res, indent=1)
     print(txt)
