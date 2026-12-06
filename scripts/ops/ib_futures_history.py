@@ -261,6 +261,7 @@ def self_test() -> int:
 
     class FakeIB:
         def reqContractDetails(self, fut):
+            self.asked = getattr(fut, "symbol", None)      # the fake records which root was asked for
             return [types.SimpleNamespace(contract=types.SimpleNamespace(conId=i, lastTradeDateOrContractMonth=e.strftime("%Y%m%d"))) for i, e in cs]
     calls = []
 
