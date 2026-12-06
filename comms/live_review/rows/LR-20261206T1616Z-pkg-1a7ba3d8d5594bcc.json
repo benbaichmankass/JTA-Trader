@@ -1,0 +1,135 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1616Z-pkg-1a7ba3d8d5594bcc",
+ "reviewed_at": "2026-12-06T16:18:20Z",
+ "order_package_id": "pkg-1a7ba3d8d5594bcc",
+ "trade_id": 10852,
+ "leg": "claude_desk",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "daily_floor",
+  "level": "2026-12-06",
+  "l0_snapshot_at": "2026-12-06T16:16:53Z"
+ },
+ "info_cutoff_at": "2026-12-06T16:16:53Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_provenance": "unverified",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 47400.0,
+  "tp": 43074.0
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": null,
+  "peak_r": null,
+  "r_to_stop": null,
+  "r_to_target": null
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "bybit_1: BTCUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-15ebd554f7714bd5, pkg-3db31f352bda42f1); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: BTCUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-15ebd554f7714bd5, pkg-3db31f352bda42f1); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.45,
+  "reason": "Desk position (claude_desk, bybit_1 demo), daily_floor 16:15Z. BTC SHORT 0.109 @ 46,129.2, SL 47,400 / TP 43,074. Hand-off CONFIRM against DD-20261206T1501Z-scan-1h-1: exit triggers are a 1h CLOSE > 46,900 or a new 1h high > 47,311; neither hit (15:00Z bar high 46,946.8 closed 46,395.5; 16:00Z bar so far high 46,774.8, last 46,558.7, OKX). The post-sweep lower-high sequence was dented at 15:00Z (46,947 > 46,487) but the thesis level holds. No Stage-0 evidence record for claude_desk (priced_options evidence_missing), so judgement: keep the bracket; the stop bounds the loss at 1R. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: daily_floor (own due sweep 16:15Z)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 47400.0 / TP 43074.0, position True, matched by order_id, 2 sibling package(s) on BTCUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "evidence_missing"
+  },
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "state.open_r",
+   "reason": "context_null:state.open_r"
+  }
+ ],
+ "packet_sha": "907dea2916ec8d51e0492c3c8be67b97f91d1476b7873352e68683c7c6a77c8e",
+ "forecast": {
+  "thesis": "The 12:00Z sweep of 47,311 stays the high; price rotates back toward the 43.0-43.6k base.",
+  "direction": "with_trade",
+  "target_px": 43074.0,
+  "p_target": 0.25,
+  "invalidation_px": 46900.0,
+  "horizon_bars": 12,
+  "timeframe": "1h",
+  "evidence": [
+   "hand-off DD-20261206T1501Z-scan-1h-1; no Stage-0 table for claude_desk"
+  ]
+ },
+ "handoff": {
+  "prior_decision_id": "DD-20261206T1501Z-scan-1h-1",
+  "verdict": "confirm",
+  "read_state": "read",
+  "reason": "Neither exit trigger (1h close > 46,900; new 1h high > 47,311) has fired; thesis stands."
+ }
+}
