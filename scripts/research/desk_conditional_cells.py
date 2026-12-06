@@ -21,8 +21,11 @@ from typing import Any, Dict, List, Optional
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_FILE = REPO / "comms/desk/conditional_cells.json"
 SCHEMA = "desk_conditional_cells/1"
-CELL_RE = re.compile(r"^(atr_burst|momentum_burst|level_break_break|level_break_sweep):(continuation|fade):sl\d+(?:\.\d+)?:h\d+$")
+CELL_RE = re.compile(r"^(atr_burst|momentum_burst|level_break_break|level_break_sweep|breakout|burst|sweep|pullback):(continuation|fade):sl\d+(?:\.\d+)?:h\d+$")
 MIN_CONFIRM_WINDOWS = 2
+
+
+MIN_N = 30   # operator 2026-12-06 (mandate A via manager 06b): was 100; the CI lower bound > 0, held-out windows and net-of-cost provenance are unchanged
 
 
 def validate(doc: Any) -> List[str]:
@@ -64,13 +67,15 @@ def validate(doc: Any) -> List[str]:
             out.append(f"{w}: ci95 must be [lo, hi]")
         elif isinstance(c.get("expected_net_r"), (int, float)) and ci[0] <= 0:
             out.append(f"{w}: ci95 lower bound {ci[0]} is not above 0: not a released cell")
-        if not isinstance(c.get("n"), int) or c["n"] < 100:
-            out.append(f"{w}: n must be an integer >= 100")
+        if not isinstance(c.get("n"), int) or c["n"] < MIN_N:
+            out.append(f"{w}: n must be an integer >= {MIN_N}")
         wc = c.get("windows_confirmed")
         if not (isinstance(wc, list) and len(wc) >= MIN_CONFIRM_WINDOWS):
             out.append(f"{w}: windows_confirmed must name >= {MIN_CONFIRM_WINDOWS} held-out windows")
         if c.get("provenance") != "MEASURED":
             out.append(f"{w}: provenance must be MEASURED (never ESTIMATED or UNVERIFIED)")
+        if c.get("universe") is not None and c["universe"] not in ("crypto_5m", "futures_daily", "crypto_1d", "crypto_4h"):
+            out.append(f"{w}: universe must be one of crypto_5m, futures_daily, crypto_1d, crypto_4h (the table the cell was confirmed on) or absent")
         syms = c.get("symbols")
         if syms is not None and not (isinstance(syms, list) and syms and all(isinstance(s, str) for s in syms)):
             out.append(f"{w}: symbols must be null (all six perps) or a non-empty list")
@@ -106,12 +111,17 @@ def _self_test() -> int:
     for label, mut in (("a cell with a CI that includes 0", lambda d: d["cells"][0].update(ci95=[-0.01, 0.2])),
                        ("a cell confirmed on one window", lambda d: d["cells"][0].update(windows_confirmed=["a"])),
                        ("an ESTIMATED cell", lambda d: d["cells"][0].update(provenance="ESTIMATED")),
-                       ("a cell with n < 100", lambda d: d["cells"][0].update(n=50)),
+                       ("a cell with n < 30", lambda d: d["cells"][0].update(n=20)),
                        ("a release with no evidence unit", lambda d: d.update(evidence=None)),
                        ("a bad cell name", lambda d: d["cells"][0].update(cell="whatever"))):
         d = json.loads(json.dumps(good))
         mut(d)
         expect(f"refused: {label}", bool(validate(d)))
+    setup = json.loads(json.dumps(good))
+    setup["cells"][0].update(cell="breakout:continuation:sl1.5:h3", universe="futures_daily", symbols=["MES", "MNQ"], n=45)
+    expect("a setup-family cell on the futures daily table (n 45 >= the floor of 30) is a valid release", validate(setup) == [])
+    setup["cells"][0]["universe"] = "elsewhere"
+    expect("refused: a cell naming an unknown universe", bool(validate(setup)))
     expect("an empty release that claims evidence is refused", bool(validate({"schema": SCHEMA, "cells": [], "evidence": {"unit": "x"}})))
     expect("cells_for filters by family and symbol", len(cells_for(good["cells"], "level_break_break", "ETHUSDT")) == 1 and not cells_for(good["cells"], "atr_burst", "ETHUSDT"))
     print("self-test:", "PASS" if not fails else f"FAIL ({len(fails)})")
