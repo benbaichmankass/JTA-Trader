@@ -1,0 +1,159 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1244Z-pkg-7330ac91f3624a51",
+ "reviewed_at": "2026-12-06T12:47:19Z",
+ "order_package_id": "pkg-7330ac91f3624a51",
+ "trade_id": 10736,
+ "leg": "ada_pullback_2h",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "adverse_r",
+  "level": -0.75,
+  "l0_snapshot_at": "2026-12-06T12:44:36Z"
+ },
+ "info_cutoff_at": "2026-12-06T12:44:36Z",
+ "state": {
+  "atr_now_over_entry": 0.9865,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": -0.819,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.12875,
+  "tp": 0.1110032
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 0.9865,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": -0.819,
+  "peak_r": null,
+  "r_to_stop": 0.181,
+  "r_to_target": 3.1994
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "velotrade_1: no filled prop ticket for this package (ticket skipped); venue positions 0 ADAUSDT: nothing compared; 1 account(s) could not be read",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10736 status open; bybit_orders: SL 0.1288 / TP 0.111, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10737 status open; bybit_orders: SL 0.1288 / TP 0.111, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "velotrade_1: no filled prop ticket for this package (ticket skipped); venue positions 0 ADAUSDT: nothing compared",
+    "level_only": false,
+    "sl_verdict": "could_not_look",
+    "verdict": "could_not_look"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T1244Z-pkg-7330ac91f3624a51.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.45,
+  "reason": "Real money bybit_2 (44) + bybit_portfolio (8657), adverse_r crossed -0.75R (open_r -0.82 at packet), manager 06b forward; re-review of the 12:41Z hold. ada_pullback_2h SHORT, entry 0.1232, SL 0.12875 / TP 0.1110; now unhedged since the ADA ml_entry long hit TP 0.1269 at 12:31Z. ADA 0.1278 at review, about 0.17R under the stop after the 0.1285 spike faded. All options unpriced (insufficient_n + stop_level_not_above_current_stop), so judgement: closing at about -0.83R saves at most 0.17R against the stop, while the 0.1285 high already printed and faded below 0.128, which is where a 2h pullback-short thesis is tested; the venue stop bounds the rest. Position is small (44 / 8657 ADA, about $1.1k notional on the portfolio). HOLD; the stop handles a break."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: adverse_r -0.75 (manager 06b forward 12:46Z); re-review of 12:41Z hold"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_2 bybit_orders read_state=timed_out"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 0 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_portfolio bybit_orders read_state=timed_out"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 5,
+   "denominator": 5,
+   "field": "priced_options.options",
+   "reason": "all_options_unpriced:insufficient_n+stop_level_not_above_current_stop"
+  },
+  {
+   "count": 1,
+   "denominator": 3,
+   "field": "mechanics",
+   "reason": "venue_read_unreachable"
+  }
+ ],
+ "packet_sha": "f15065944f10b595c8f8b6cb52255b7ea144899dccfde8582fe7f507aaace5ac",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "against_trade",
+  "target_px": 0.12875,
+  "p_target": 0.7,
+  "invalidation_px": 0.1110032,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
