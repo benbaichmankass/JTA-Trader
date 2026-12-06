@@ -251,7 +251,11 @@ def test_evidence_block_names_committed_records_for_the_universe_only(tmp_path):
     assert [r["strategy"] for r in b["records"]] == ["mgc_trend_1h"]
     r = b["records"][0]
     assert r["n"] == 118 and r["meets_n_floor"] is True and r["held_out"] is False and r["mean_r_net"] == 0.2171
-    assert b["confirmed_cells"] == {"read_state": "none_confirmed", "cells": []}
+    assert b["confirmed_cells"] == {"read_state": "none_confirmed", "cells": []} and b["n_floor"] == 30
+    (tmp_path / "mid.json").write_text(json.dumps({**rec, "strategy": "mid", "n_trades_oos": 45}))
+    (tmp_path / "low.json").write_text(json.dumps({**rec, "strategy": "low", "n_trades_oos": 29}))
+    flags = {x["strategy"]: x["meets_n_floor"] for x in dsp.evidence_block(["MGC"], evidence_dir=tmp_path, cells=[])["records"]}
+    assert flags["mid"] is True and flags["low"] is False
     held = {**rec, "strategy": "heldout", "param_selection_provenance": "DEV 2025-11..2026-09 then frozen; held-out scored once"}
     (tmp_path / "heldout.json").write_text(json.dumps(held))
     assert {x["strategy"]: x["held_out"] for x in dsp.evidence_block(["MGC"], evidence_dir=tmp_path, cells=[])["records"]}["heldout"] is True

@@ -732,6 +732,7 @@ def candidate_menu_block(universe: List[dict], by_tf: Dict[str, Dict[str, Option
 
 EVIDENCE_DIR = REPO / "comms" / "strategy_evidence"
 EVIDENCE_MIN_N = 5          # a record with fewer OOS trades than this is not shown (it cannot support any statement)
+EVIDENCE_N_FLOOR = 30       # operator 2026-12-06 (mandate A via manager 06b): the trade-count floor for NAMED evidence is 30, was 100; history rows keep N_FLOOR
 
 
 def evidence_block(symbols: Sequence[str], evidence_dir: Optional[Path] = None, cells: Optional[List[dict]] = None) -> Optional[dict]:
@@ -765,7 +766,7 @@ def evidence_block(symbols: Sequence[str], evidence_dir: Optional[Path] = None, 
         recs.append({"record": f"comms/strategy_evidence/{f.name}", "strategy": r.get("strategy"), "symbol": r.get("symbol"), "timeframe": r.get("timeframe"),
                      "harness": r.get("basis"), "n": n, "mean_r_net": r.get("expectancy_r_oos"), "sum_r_net": r.get("net_r_oos"), "folds": r.get("folds"),
                      "fidelity": r.get("fidelity"), "held_out": bool(prov) and prov != "not_established" and not str(prov).startswith("not_"),
-                     "param_selection": (str(prov)[:160] if prov is not None else None), "meets_n_floor": n >= N_FLOOR})
+                     "param_selection": (str(prov)[:160] if prov is not None else None), "meets_n_floor": n >= EVIDENCE_N_FLOOR})
     recs.sort(key=lambda x: (str(x["symbol"]), -x["n"]))
     if cells is None:
         try:
@@ -776,10 +777,10 @@ def evidence_block(symbols: Sequence[str], evidence_dir: Optional[Path] = None, 
     if not recs and not cells:
         return None
     return {"source": GENERATOR, "read_state": "read", "kind": "named_evidence",
-            "use": ("Name a record here when your setup is that strategy's signal; say what is missing when it is not (n below the floor, "
+            "use": ("Name a record here when your setup is that strategy's signal; say what is missing when it is not (n below the floor of 30, "
                     "held_out false = the record's parameters were not shown to be chosen on a disjoint window, a different horizon). "
                     "mean_r_net is the strategy's out-of-sample expectancy per trade net of cost, NOT a base rate and NOT your setup's."),
-            "n_floor": N_FLOOR, "records": recs,
+            "n_floor": EVIDENCE_N_FLOOR, "records": recs,
             "confirmed_cells": {"read_state": "released" if cells else "none_confirmed", "cells": cells}}
 
 
