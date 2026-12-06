@@ -771,3 +771,10 @@ For MES, MNQ, MYM, M2K, MGC, MHG (current and back contracts the provider serves
 If a symbol is not on the connected feed, skip it and say so. If the download looks like it will take more than ~2 h, export what has finished every 30 min.
 Report to session_01AFoLuJEzU3twcUsrirprRU: per symbol, the first/last bar date for Minute and Day, the file names and sizes, and how the files can reach the VM (bridge upload or another route).
 Next id T114.
+
+## T114 (2026-12-06 15:32Z, Manager Session 2026-12-06b): widen T113 to the FULL NinjaTrader futures universe
+Amends T113 (same scope: ONLY the Tools > Historical Data window; no accounts, orders or connection changes).
+Operator, verbatim: "I don't want any 6 symbol limit. I want everything that is in the universe of NinjaTrader."
+Download (Minute 1 and Day, as far back as the provider allows) and then Export, for every futures root the connected provider carries. Start with these (most liquid first): ES NQ YM RTY MES MNQ MYM M2K CL MCL NG GC MGC SI SIL HG MHG ZB ZN ZF ZT 6E 6J 6B 6A 6C M6E ZC ZS ZW LE HE PL RB HO MBT MET. Skip any root the feed does not carry, and list those skipped.
+Export to Documents\NinjaTrader 8\export every ~30 min as symbols finish. Report per root to session_01AFoLuJEzU3twcUsrirprRU: the first/last date per timeframe, the file sizes, and the transfer route to the VM.
+Next id T115.
