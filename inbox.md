@@ -755,3 +755,11 @@ No action on the desktop; touches no account. The manager rotated: Manager Sessi
 From now on send every report to Manager Session 2026-12-06b = session_01AFoLuJEzU3twcUsrirprRU.
 Acknowledge T111 by messaging session_01AFoLuJEzU3twcUsrirprRU with one line: "T111 ack" plus the ids in your done list.
 Next id T112.
+
+## T112 (2026-12-06 15:27Z, Manager Session 2026-12-06b): export NinjaTrader historical futures bars
+Read-only on accounts: no orders, no account changes; touches only the NinjaTrader historical-data export.
+Operator mandate (12-06): deeper futures history for the desk's evidence tables.
+In NinjaTrader 8: Tools -> Historical Data -> Export. For each of MES, MNQ, MYM, M2K, MGC, MHG (continuous / front-month contract), export bar types Minute 60, Minute 240 and Day, From = the earliest date available, To = today, in NinjaTrader text format.
+Put the files in the NT8 export folder (Documents\NinjaTrader 8\export), then report to session_01AFoLuJEzU3twcUsrirprRU: the file names, and the first and last bar date per symbol per timeframe.
+If the export folder can be reached from the VM bridge or uploaded, say how; if not, just report the dates and I will arrange the transfer.
+Next id T113.
