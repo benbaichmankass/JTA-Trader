@@ -1,7 +1,7 @@
 {
- "bar": "2026-12-04T21:15:00Z",
- "bar_close": "2026-12-04T21:20:00Z",
- "built_at": "2026-12-06T12:15:58Z",
+ "bar": null,
+ "bar_close": null,
+ "built_at": "2026-12-06T12:20:45Z",
  "closed": false,
  "order_package_id": "pkg-2b1aab9145b44015",
  "packet": {
@@ -9,24 +9,18 @@
    {
     "account_class": "paper",
     "account_id": "alpaca_paper",
-    "apply_paths": [
-     "close",
-     "move_tp",
-     "tighten"
-    ],
-    "evidence": "alpaca_orders: SL 435.0 / TP 500.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "evidence": "alpaca_orders read failed: diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
     "mechanics": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8927 status open; alpaca_orders: SL 435.0 / TP 500.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "close_verdict": "could_not_look",
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8927 status open; alpaca_orders read failed: diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
      "level_only": false,
-     "sl_verdict": "match",
-     "verdict": "match"
+     "sl_verdict": "could_not_look",
+     "verdict": "could_not_look"
     },
-    "own_position": true,
     "read": null,
     "read_basis": "depends on the recommendation: no_action for hold/no_recommendation, else see read_if_amend",
-    "read_if_amend": "would_apply"
+    "read_if_amend": "unknown"
    }
   ],
   "assembled_by": "generator scripts/ops/live_review_packet.py",
@@ -113,7 +107,7 @@
      "XRPUSDT",
      "long",
      "ml_entry",
-     0.265
+     0.424
     ],
     [
      null,
@@ -125,37 +119,37 @@
      "ADAUSDT",
      "long",
      "ml_entry",
-     1.33
+     1.4
     ],
     [
      "XRPUSDT",
      "short",
      "xrp_pullback_2h",
-     -0.179
+     -0.237
     ],
     [
      "BTCUSDT",
      "long",
      "trend_donchian_1h",
-     0.0283
+     0.152
     ],
     [
      "SOLUSDT",
      "short",
      "sol_pullback_2h",
-     -0.263
+     -0.29
     ],
     [
      "ETHUSDT",
      "short",
      "eth_pullback_prop_2h",
-     -0.117
+     -0.171
     ],
     [
      "AVAXUSDT",
      "short",
      "avax_pullback_2h",
-     -0.347
+     -0.391
     ],
     [
      "TLT",
@@ -179,7 +173,7 @@
      "ADAUSDT",
      "short",
      "ada_pullback_2h",
-     -0.229
+     -0.362
     ],
     [
      "XRPUSDT",
@@ -191,13 +185,13 @@
      "SOLUSDT",
      "long",
      "ml_entry",
-     0.146
+     0.219
     ],
     [
      "ADAUSDT",
      "short",
      "ada_pullback_2h_hd",
-     -0.229
+     -0.362
     ],
     [
      "GLD",
@@ -221,25 +215,25 @@
      "ETHUSDT",
      "long",
      "ml_entry_v2",
-     1.47
+     1.51
     ],
     [
      "AVAXUSDT",
      "short",
      "trend_donchian_avax_4h",
-     -0.345
+     -0.429
     ],
     [
      "BTCUSDT",
      "long",
      "ml_entry",
-     0.975
+     1.05
     ],
     [
      "ETHUSDT",
      "short",
      "eth_pullback_2h",
-     -0.0465
+     -0.103
     ],
     [
      "USO",
@@ -255,390 +249,8 @@
     ]
    ],
    "book_note": "[symbol, direction, leg, open_r (null = not measured)] per OTHER open package, either side",
-   "chart": {
-    "atr": 29.3871,
-    "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
-    "bars_ohlc": [
-     [
-      1794459600,
-      485.37,
-      509.73,
-      484.96,
-      501.92
-     ],
-     [
-      1794546000,
-      499.355,
-      499.98,
-      473.32,
-      486.6
-     ],
-     [
-      1794805200,
-      468.31,
-      473.155,
-      460.64,
-      461.82
-     ],
-     [
-      1794891600,
-      466.0,
-      466.0,
-      445.79,
-      460.17
-     ],
-     [
-      1794978000,
-      467.915,
-      468.58,
-      453.05,
-      459.45
-     ],
-     [
-      1795064400,
-      472.96,
-      479.88,
-      447.28,
-      447.42
-     ],
-     [
-      1795150800,
-      438.14,
-      438.42,
-      396.895,
-      400.195
-     ],
-     [
-      1795410000,
-      468.28,
-      468.715,
-      449.64,
-      459.79
-     ],
-     [
-      1795496400,
-      440.845,
-      442.88,
-      418.41,
-      427.335
-     ],
-     [
-      1795582800,
-      402.63,
-      422.88,
-      393.88,
-      422.6
-     ],
-     [
-      1795755600,
-      434.92,
-      440.04,
-      422.1,
-      438.63
-     ],
-     [
-      1796014800,
-      445.46,
-      454.51,
-      444.11,
-      448.43
-     ],
-     [
-      1796101200,
-      458.55,
-      469.375,
-      454.145,
-      467.08
-     ],
-     [
-      1796187600,
-      458.065,
-      462.27,
-      449.55,
-      455.035
-     ],
-     [
-      1796274000,
-      456.13,
-      473.66,
-      454.835,
-      469.36
-     ],
-     [
-      1796360400,
-      446.45,
-      447.82,
-      437.24,
-      440.72
-     ]
-    ],
-    "last_close": 440.72,
-    "since_entry": {
-     "bars": 2,
-     "high": 473.66,
-     "high_dist_atr": 1.12,
-     "low": 437.24,
-     "low_dist_atr": -0.12
-    },
-    "swings": {
-     "highs": [
-      {
-       "bars_ago": 10,
-       "dist_atr": 1.33,
-       "px": 479.88
-      },
-      {
-       "bars_ago": 16,
-       "dist_atr": 2.58,
-       "px": 516.62
-      },
-      {
-       "bars_ago": 26,
-       "dist_atr": 4.43,
-       "px": 570.97
-      }
-     ],
-     "lows": [
-      {
-       "bars_ago": 6,
-       "dist_atr": -1.59,
-       "px": 393.88
-      },
-      {
-       "bars_ago": 9,
-       "dist_atr": -1.49,
-       "px": 396.895
-      },
-      {
-       "bars_ago": 12,
-       "dist_atr": 0.17,
-       "px": 445.79
-      }
-     ]
-    },
-    "timeframe": "1d"
-   },
-   "chart_ltf": {
-    "atr": 10.3075,
-    "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
-    "bars_ohlc": [
-     [
-      1795464000,
-      457.5,
-      461.92,
-      455.03,
-      459.79
-     ],
-     [
-      1795521600,
-      435.08,
-      442.88,
-      421.0,
-      421.81
-     ],
-     [
-      1795536000,
-      421.74,
-      430.31,
-      418.41,
-      426.31
-     ],
-     [
-      1795550400,
-      425.96,
-      429.7,
-      424.27,
-      427.335
-     ],
-     [
-      1795608000,
-      404.54,
-      407.15,
-      394.98,
-      397.86
-     ],
-     [
-      1795622400,
-      397.555,
-      421.37,
-      393.88,
-      419.185
-     ],
-     [
-      1795636800,
-      419.01,
-      423.25,
-      414.9,
-      423.25
-     ],
-     [
-      1795780800,
-      439.04,
-      439.04,
-      422.1,
-      431.18
-     ],
-     [
-      1795795200,
-      431.065,
-      440.04,
-      430.46,
-      435.13
-     ],
-     [
-      1796040000,
-      445.27,
-      450.84,
-      444.11,
-      448.79
-     ],
-     [
-      1796054400,
-      448.5,
-      454.51,
-      448.07,
-      450.27
-     ],
-     [
-      1796068800,
-      450.475,
-      452.6,
-      448.43,
-      448.43
-     ],
-     [
-      1796126400,
-      458.55,
-      463.625,
-      454.145,
-      462.32
-     ],
-     [
-      1796140800,
-      462.175,
-      468.845,
-      461.455,
-      468.115
-     ],
-     [
-      1796155200,
-      468.475,
-      469.375,
-      463.63,
-      465.95
-     ],
-     [
-      1796212800,
-      456.28,
-      462.27,
-      449.55,
-      456.33
-     ],
-     [
-      1796227200,
-      455.27,
-      460.67,
-      453.75,
-      459.795
-     ],
-     [
-      1796241600,
-      459.78,
-      460.62,
-      454.92,
-      455.035
-     ],
-     [
-      1796299200,
-      456.13,
-      469.02,
-      454.835,
-      468.85
-     ],
-     [
-      1796313600,
-      468.43,
-      473.66,
-      464.15,
-      464.81
-     ],
-     [
-      1796328000,
-      464.885,
-      470.36,
-      464.83,
-      470.36
-     ],
-     [
-      1796385600,
-      444.66,
-      446.925,
-      437.24,
-      438.935
-     ],
-     [
-      1796400000,
-      438.68,
-      447.82,
-      438.36,
-      444.13
-     ],
-     [
-      1796414400,
-      443.96,
-      444.23,
-      439.71,
-      440.76
-     ]
-    ],
-    "closed_only": true,
-    "last_close": 440.76,
-    "since_entry": {
-     "bars": 7,
-     "high": 473.66,
-     "high_dist_atr": 3.19,
-     "low": 437.24,
-     "low_dist_atr": -0.34
-    },
-    "source": "api/bot/candles",
-    "swings": {
-     "highs": [
-      {
-       "bars_ago": 4,
-       "dist_atr": 3.19,
-       "px": 473.66
-      },
-      {
-       "bars_ago": 9,
-       "dist_atr": 2.78,
-       "px": 469.375
-      },
-      {
-       "bars_ago": 25,
-       "dist_atr": 2.71,
-       "px": 468.715
-      }
-     ],
-     "lows": [
-      {
-       "bars_ago": 2,
-       "dist_atr": -0.34,
-       "px": 437.24
-      },
-      {
-       "bars_ago": 8,
-       "dist_atr": 0.85,
-       "px": 449.55
-      },
-      {
-       "bars_ago": 18,
-       "dist_atr": -4.55,
-       "px": 393.88
-      }
-     ]
-    },
-    "timeframe": "4h"
-   },
+   "chart": null,
+   "chart_ltf": null,
    "exit_plan": {
     "declared": {
      "timeframe": "1d"
@@ -669,133 +281,8 @@
     "stop_now": 435.0,
     "tp_now": 500.0
    },
-   "htf": {
-    "adx_now": 29.71,
-    "atr": 50.4882,
-    "bars_note": "[epoch_s, open, high, low, close], closed bars only, oldest first",
-    "bars_ohlc": [
-     [
-      1791172800,
-      631.305,
-      639.29,
-      600.495,
-      603.395
-     ],
-     [
-      1791777600,
-      597.55,
-      597.55,
-      539.18,
-      539.84
-     ],
-     [
-      1792382400,
-      556.62,
-      559.16,
-      520.59,
-      527.17
-     ],
-     [
-      1792987200,
-      531.27,
-      570.97,
-      511.685,
-      522.88
-     ],
-     [
-      1793595600,
-      528.475,
-      532.63,
-      445.61,
-      463.71
-     ],
-     [
-      1794200400,
-      464.755,
-      516.62,
-      462.94,
-      486.6
-     ],
-     [
-      1794805200,
-      468.31,
-      479.88,
-      396.895,
-      400.195
-     ],
-     [
-      1795410000,
-      468.28,
-      468.715,
-      393.88,
-      438.63
-     ]
-    ],
-    "last_close": 438.63,
-    "swings": {
-     "highs": [
-      {
-       "bars_ago": 7,
-       "dist_atr": 3.97,
-       "px": 639.29
-      },
-      {
-       "bars_ago": 14,
-       "dist_atr": 3.2,
-       "px": 600.29
-      },
-      {
-       "bars_ago": 22,
-       "dist_atr": 4.62,
-       "px": 671.75
-      }
-     ],
-     "lows": [
-      {
-       "bars_ago": 10,
-       "dist_atr": 1.96,
-       "px": 537.78
-      },
-      {
-       "bars_ago": 17,
-       "dist_atr": 1.29,
-       "px": 503.7
-      },
-      {
-       "bars_ago": 24,
-       "dist_atr": 2.3,
-       "px": 554.86
-      }
-     ]
-    },
-    "timeframe": "1w",
-    "trend_now": "trending"
-   },
-   "live_vs_backtest": {
-    "read_state": "read",
-    "rows": [
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "realMoney",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     },
-     {
-      "backtest_expectancy_r": null,
-      "backtest_n": 0,
-      "book": "mirror",
-      "closed": 0,
-      "live_r": null,
-      "r_trades": 0,
-      "verdict": "NO_BACKTEST",
-      "why": "no committed Stage-0 evidence record at comms/strategy_evidence/claude_desk.json"
-     }
-    ]
-   }
+   "htf": null,
+   "live_vs_backtest": null
   },
   "cost": {
    "basis": null
@@ -853,30 +340,42 @@
    "r_to_target": null
   },
   "generator": {
-   "head": "f2d661f4f2",
+   "head": "088a190163",
    "state": "current"
   },
-  "info_cutoff_at": "2026-12-06T12:16:48Z",
+  "info_cutoff_at": "2026-12-06T12:22:14Z",
   "leg": "claude_desk",
   "mechanics": {
-   "close_verdict": "match",
-   "evidence": "package sl 435.0 / tp 500.0 agree with every readable account",
+   "close_verdict": "could_not_look",
+   "evidence": "1 account(s) could not be read",
    "per_account": {
     "alpaca_paper": {
      "by_design": null,
-     "close_verdict": "match",
-     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8927 status open; alpaca_orders: SL 435.0 / TP 500.0, position True, matched by sl:order_id,tp:qty; apply paths close, move_tp, tighten; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+     "close_verdict": "could_not_look",
+     "evidence": "alpaca_paper: no mismatch found; basis: journal trade 8927 status open; alpaca_orders read failed: diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP",
      "level_only": false,
-     "sl_verdict": "match",
-     "verdict": "match"
+     "sl_verdict": "could_not_look",
+     "verdict": "could_not_look"
     }
    },
-   "verdict": "match"
+   "verdict": "could_not_look"
   },
   "missing_inputs": [
    {
+    "field": "read:alpaca_orders",
+    "reason": "diag alpaca_open_orders: exit 3 (kdns.org -> timed_out_after_connect. Use the issue relay only if every candidate is 'unreachable'; an 'answered_*' or 'timed_out_after_connect' means the web-api is UP"
+   },
+   {
+    "field": "read:perf_recent",
+    "reason": "timed out"
+   },
+   {
     "field": "regime.atr_now_over_entry",
     "reason": "candles unavailable or meta.atr (ATR at entry) not recorded"
+   },
+   {
+    "field": "regime.trend_now",
+    "reason": "fewer than 30 closed bars, or the detector could not be imported"
    },
    {
     "field": "state.open_r",
@@ -899,8 +398,36 @@
     "reason": "no news decision for this symbol in the last 60 records (or news read failed)"
    },
    {
+    "field": "context_v3.chart",
+    "reason": "no closed candles on the leg timeframe (route unreachable or timeframe unrecorded)"
+   },
+   {
+    "field": "context_v3.htf",
+    "reason": "no closed candles on the higher timeframe '1w'"
+   },
+   {
+    "field": "context_v3.chart_ltf",
+    "reason": "no closed candles on the lower timeframe '4h'"
+   },
+   {
+    "field": "context_v3.live_vs_backtest",
+    "reason": "api/bot/performance/recent not read"
+   },
+   {
+    "field": "context.live_vs_backtest",
+    "reason": "per-leg live-vs-backtest read failed (api/bot/performance/recent); see context_v3"
+   },
+   {
     "field": "desk_handoff",
     "reason": "opening desk row 'DMB-20261202T1817Z/T2' not found"
+   },
+   {
+    "field": "short_hold.candles_5m",
+    "reason": "timed out"
+   },
+   {
+    "field": "short_hold",
+    "reason": "no closed 5m candles read"
    }
   ],
   "order_package_id": "pkg-2b1aab9145b44015",
@@ -915,11 +442,35 @@
     {
      "count": 1,
      "denominator": 1,
+     "field": "mechanics",
+     "reason": "venue_read_unreachable"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
+     "field": "context_v3.chart",
+     "reason": "context_null:chart"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
+     "field": "context_v3.htf",
+     "reason": "context_null:htf"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
+     "field": "context_v3.live_vs_backtest",
+     "reason": "context_null:live_vs_backtest"
+    },
+    {
+     "count": 1,
+     "denominator": 1,
      "field": "state.open_r",
      "reason": "context_null:state.open_r"
     }
    ],
-   "status": "degraded"
+   "status": "could_not_look"
   },
   "packet_version": 3,
   "priced_menu": {
@@ -932,111 +483,25 @@
   "priced_options": null,
   "priced_options_state": "could_not_price",
   "regime": {
-   "adx_now": 31.214,
+   "adx_now": null,
    "atr_now_over_entry": null,
    "cell_entry": null,
    "cell_now": null,
    "timeframe": "1d",
    "timeframe_source": "meta",
-   "trend_now": "trending"
+   "trend_now": null
   },
-  "review_id": "LR-20261206T1215Z-pkg-2b1aab9145b44015",
+  "review_id": "LR-20261206T1220Z-pkg-2b1aab9145b44015",
   "short_hold": {
-   "atr": 1.1632142857142875,
-   "bar": "2026-12-04T21:15:00Z",
-   "bar_close": "2026-12-04T21:20:00Z",
+   "atr": null,
+   "bar": null,
+   "bar_close": null,
    "entry": 458.72,
-   "mark": 440.76,
-   "minutes_held": 5383.4,
-   "open_r_at_mark": -0.7572,
-   "r_unit": "entry_to_current_sl",
-   "read_state": "read",
-   "recent_bars": [
-    {
-     "close": 443.08,
-     "high": 443.15,
-     "low": 442.29,
-     "open": 442.61,
-     "t": "2026-12-04T20:15:00Z"
-    },
-    {
-     "close": 441.04,
-     "high": 443.11,
-     "low": 440.36,
-     "open": 443.02,
-     "t": "2026-12-04T20:20:00Z"
-    },
-    {
-     "close": 440.43,
-     "high": 440.86,
-     "low": 439.99,
-     "open": 440.04,
-     "t": "2026-12-04T20:25:00Z"
-    },
-    {
-     "close": 440.92,
-     "high": 441.045,
-     "low": 439.95,
-     "open": 440.42,
-     "t": "2026-12-04T20:30:00Z"
-    },
-    {
-     "close": 441.295,
-     "high": 441.43,
-     "low": 440.65,
-     "open": 440.9,
-     "t": "2026-12-04T20:35:00Z"
-    },
-    {
-     "close": 440.57,
-     "high": 441.4,
-     "low": 440.09,
-     "open": 441.18,
-     "t": "2026-12-04T20:40:00Z"
-    },
-    {
-     "close": 441.415,
-     "high": 441.44,
-     "low": 440.5,
-     "open": 440.5,
-     "t": "2026-12-04T20:45:00Z"
-    },
-    {
-     "close": 440.805,
-     "high": 441.94,
-     "low": 440.79,
-     "open": 441.1,
-     "t": "2026-12-04T20:50:00Z"
-    },
-    {
-     "close": 440.72,
-     "high": 441.8,
-     "low": 440.35,
-     "open": 440.8,
-     "t": "2026-12-04T20:55:00Z"
-    },
-    {
-     "close": 439.71,
-     "high": 439.89,
-     "low": 439.71,
-     "open": 439.89,
-     "t": "2026-12-04T21:00:00Z"
-    },
-    {
-     "close": 440.11,
-     "high": 440.11,
-     "low": 440.11,
-     "open": 440.11,
-     "t": "2026-12-04T21:05:00Z"
-    },
-    {
-     "close": 440.76,
-     "high": 440.76,
-     "low": 440.76,
-     "open": 440.76,
-     "t": "2026-12-04T21:15:00Z"
-    }
-   ],
+   "mark": null,
+   "minutes_held": 5388.2,
+   "open_r_at_mark": null,
+   "read_state": "could_not_look",
+   "recent_bars": [],
    "risk_per_unit": null,
    "timeframe": "5m"
   },
@@ -1065,103 +530,17 @@
    }
   ]
  },
- "packet_sha": "ae8061ce84d1c7790234e286f5f6d29336218b625661d00e237c35a4e31bddf4",
+ "packet_sha": "84c220d096f26567cdc3c3d30119e34230b2bf1d2e7eca022cf5495223eb60a4",
  "short_hold": {
-  "atr": 1.1632142857142875,
-  "bar": "2026-12-04T21:15:00Z",
-  "bar_close": "2026-12-04T21:20:00Z",
+  "atr": null,
+  "bar": null,
+  "bar_close": null,
   "entry": 458.72,
-  "mark": 440.76,
-  "minutes_held": 5383.4,
-  "open_r_at_mark": -0.7572,
-  "r_unit": "entry_to_current_sl",
-  "read_state": "read",
-  "recent_bars": [
-   {
-    "close": 443.08,
-    "high": 443.15,
-    "low": 442.29,
-    "open": 442.61,
-    "t": "2026-12-04T20:15:00Z"
-   },
-   {
-    "close": 441.04,
-    "high": 443.11,
-    "low": 440.36,
-    "open": 443.02,
-    "t": "2026-12-04T20:20:00Z"
-   },
-   {
-    "close": 440.43,
-    "high": 440.86,
-    "low": 439.99,
-    "open": 440.04,
-    "t": "2026-12-04T20:25:00Z"
-   },
-   {
-    "close": 440.92,
-    "high": 441.045,
-    "low": 439.95,
-    "open": 440.42,
-    "t": "2026-12-04T20:30:00Z"
-   },
-   {
-    "close": 441.295,
-    "high": 441.43,
-    "low": 440.65,
-    "open": 440.9,
-    "t": "2026-12-04T20:35:00Z"
-   },
-   {
-    "close": 440.57,
-    "high": 441.4,
-    "low": 440.09,
-    "open": 441.18,
-    "t": "2026-12-04T20:40:00Z"
-   },
-   {
-    "close": 441.415,
-    "high": 441.44,
-    "low": 440.5,
-    "open": 440.5,
-    "t": "2026-12-04T20:45:00Z"
-   },
-   {
-    "close": 440.805,
-    "high": 441.94,
-    "low": 440.79,
-    "open": 441.1,
-    "t": "2026-12-04T20:50:00Z"
-   },
-   {
-    "close": 440.72,
-    "high": 441.8,
-    "low": 440.35,
-    "open": 440.8,
-    "t": "2026-12-04T20:55:00Z"
-   },
-   {
-    "close": 439.71,
-    "high": 439.89,
-    "low": 439.71,
-    "open": 439.89,
-    "t": "2026-12-04T21:00:00Z"
-   },
-   {
-    "close": 440.11,
-    "high": 440.11,
-    "low": 440.11,
-    "open": 440.11,
-    "t": "2026-12-04T21:05:00Z"
-   },
-   {
-    "close": 440.76,
-    "high": 440.76,
-    "low": 440.76,
-    "open": 440.76,
-    "t": "2026-12-04T21:15:00Z"
-   }
-  ],
+  "mark": null,
+  "minutes_held": 5388.2,
+  "open_r_at_mark": null,
+  "read_state": "could_not_look",
+  "recent_bars": [],
   "risk_per_unit": null,
   "timeframe": "5m"
  },
