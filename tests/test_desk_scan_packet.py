@@ -256,9 +256,16 @@ def test_evidence_block_names_committed_records_for_the_universe_only(tmp_path):
     (tmp_path / "low.json").write_text(json.dumps({**rec, "strategy": "low", "n_trades_oos": 29}))
     flags = {x["strategy"]: x["meets_n_floor"] for x in dsp.evidence_block(["MGC"], evidence_dir=tmp_path, cells=[])["records"]}
     assert flags["mid"] is True and flags["low"] is False
+    mid = next(x for x in dsp.evidence_block(["MGC"], evidence_dir=tmp_path, cells=[])["records"] if x["strategy"] == "mid")
+    assert mid["evidence_grade"] == "oos_folds" and mid["admissible"] is True
+    (tmp_path / "neg.json").write_text(json.dumps({**rec, "strategy": "neg", "expectancy_r_oos": -0.05}))
+    (tmp_path / "ins.json").write_text(json.dumps({**rec, "strategy": "ins", "basis": "in_sample_fit"}))
+    g = {x["strategy"]: (x["evidence_grade"], x["admissible"]) for x in dsp.evidence_block(["MGC"], evidence_dir=tmp_path, cells=[])["records"]}
+    assert g["neg"] == ("oos_folds", False) and g["ins"] == ("in_sample", False) and g["low"] == ("oos_folds", False)
     held = {**rec, "strategy": "heldout", "param_selection_provenance": "DEV 2025-11..2026-09 then frozen; held-out scored once"}
     (tmp_path / "heldout.json").write_text(json.dumps(held))
-    assert {x["strategy"]: x["held_out"] for x in dsp.evidence_block(["MGC"], evidence_dir=tmp_path, cells=[])["records"]}["heldout"] is True
+    hd = {x["strategy"]: x for x in dsp.evidence_block(["MGC"], evidence_dir=tmp_path, cells=[])["records"]}["heldout"]
+    assert hd["held_out"] is True and hd["evidence_grade"] == "held_out" and hd["admissible"] is True
     assert dsp.evidence_block(["MGC"], evidence_dir=tmp_path / "missing", cells=[]) is None
 
 

@@ -99,7 +99,7 @@ MENU_SL_ATR = (1.5, 3.0, 4.0)
 MENU_TP_X = 2.0               # target = 2 x the stop distance, as the d35c-02 geometry grid
 RECENT_BARS_N = 12            # last closed bars per timeframe shown for the desk perps (so a structure on that timeframe can be SEEN)
 RECENT_BARS_TFS = ("5m", "15m", "1h", "4h")
-N_FLOOR = 100                 # stated on the packet; below it a row is thin, not hidden
+N_FLOOR = 30                  # stated on the packet; below it a row is thin, not hidden. Operator 2026-12-06 (mandate A via manager 06b): 30, was 100
 MASK_ANCHOR = datetime(2000, 1, 1, tzinfo=timezone.utc)
 SIDES = (("long", 1.0), ("short", -1.0))
 
@@ -732,7 +732,7 @@ def candidate_menu_block(universe: List[dict], by_tf: Dict[str, Dict[str, Option
 
 EVIDENCE_DIR = REPO / "comms" / "strategy_evidence"
 EVIDENCE_MIN_N = 5          # a record with fewer OOS trades than this is not shown (it cannot support any statement)
-EVIDENCE_N_FLOOR = 30       # operator 2026-12-06 (mandate A via manager 06b): the trade-count floor for NAMED evidence is 30, was 100; history rows keep N_FLOOR
+EVIDENCE_N_FLOOR = N_FLOOR  # the same operator threshold: named evidence needs n >= 30
 
 
 def evidence_block(symbols: Sequence[str], evidence_dir: Optional[Path] = None, cells: Optional[List[dict]] = None) -> Optional[dict]:
@@ -763,9 +763,15 @@ def evidence_block(symbols: Sequence[str], evidence_dir: Optional[Path] = None, 
         if not isinstance(n, int) or n < EVIDENCE_MIN_N:
             continue
         prov = r.get("param_selection_provenance")
+        held_out = bool(prov) and prov != "not_established" and not str(prov).startswith("not_")
+        # evidence_grade (manager 06b 2026-12-06, the operator's "slightly lighter evidence" mandate): held_out = parameters chosen on a window disjoint from the
+        # graded one; oos_folds = graded on out-of-sample time folds but the parameter selection is not established (lighter); in_sample = neither (not admissible)
+        grade = "held_out" if held_out else ("oos_folds" if r.get("basis") == "harness_timefolds" else "in_sample")
+        mean = r.get("expectancy_r_oos")
         recs.append({"record": f"comms/strategy_evidence/{f.name}", "strategy": r.get("strategy"), "symbol": r.get("symbol"), "timeframe": r.get("timeframe"),
                      "harness": r.get("basis"), "n": n, "mean_r_net": r.get("expectancy_r_oos"), "sum_r_net": r.get("net_r_oos"), "folds": r.get("folds"),
-                     "fidelity": r.get("fidelity"), "held_out": bool(prov) and prov != "not_established" and not str(prov).startswith("not_"),
+                     "fidelity": r.get("fidelity"), "held_out": held_out, "evidence_grade": grade,
+                     "admissible": bool(grade in ("held_out", "oos_folds") and n >= EVIDENCE_N_FLOOR and isinstance(mean, (int, float)) and mean > 0),
                      "param_selection": (str(prov)[:160] if prov is not None else None), "meets_n_floor": n >= EVIDENCE_N_FLOOR})
     recs.sort(key=lambda x: (str(x["symbol"]), -x["n"]))
     if cells is None:
