@@ -1,0 +1,123 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1254Z-pkg-44f4ffb858224776",
+ "reviewed_at": "2026-12-06T12:59:57Z",
+ "order_package_id": "pkg-44f4ffb858224776",
+ "trade_id": 10711,
+ "leg": "avax_pullback_2h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "adverse_r",
+  "level": -0.5,
+  "l0_snapshot_at": "2026-12-06T12:54:05Z"
+ },
+ "info_cutoff_at": "2026-12-06T12:54:05Z",
+ "state": {
+  "atr_now_over_entry": 0.6367,
+  "bars_held": 5,
+  "giveback_r": 0.5083,
+  "open_r": -0.5955,
+  "peak_provenance": "estimated",
+  "peak_r": -0.0872,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 5.87228571,
+  "tp": 4.823954
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 0.6367,
+  "bars_since_peak": 2,
+  "giveback_r": 0.5083,
+  "open_r": -0.5955,
+  "peak_r": -0.0872,
+  "r_to_stop": 0.4045,
+  "r_to_target": 1.5837
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "bybit_1: AVAXUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-a916b8de811e42c8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: AVAXUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-a916b8de811e42c8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T1254Z-pkg-44f4ffb858224776.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.45,
+  "reason": "Demo floor (bybit_1), own due sweep 12:55Z. avax_pullback_2h SHORT, SL 5.872 / TP 4.824, -0.60R, 5 bars (adverse_r -0.5 + cadence); options unpriced (insufficient_n). No priced table, so judgement: the stop bounds the loss at 1R and nothing in the package's own structure has failed beyond what the stop prices; closing now would realise the loss early on no evidence. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: adverse_r (own due sweep 12:55Z)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 5.872 / TP 4.824, position True, matched by order_id, 1 sibling package(s) on AVAXUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 5,
+   "denominator": 5,
+   "field": "priced_options.options",
+   "reason": "all_options_unpriced:insufficient_n+stop_level_not_above_current_stop"
+  }
+ ],
+ "packet_sha": "115860e8535f2c6b9f2fb22c0e58e4fc0c6ad7f615f560e30711e80a29ac2880",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 4.823954,
+  "p_target": 0.35,
+  "invalidation_px": 5.87228571,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
