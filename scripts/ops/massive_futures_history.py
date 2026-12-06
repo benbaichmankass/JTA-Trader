@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# wiring: manual-only - run by the ML-PRIMARY lane / an approved exec against the free Massive key (DESK-SCAN-EDGE-TABLES mandate B, 2026-12-06); no schedule consumes it.
 """Free-tier Massive (ex-Polygon) futures history: ~2y of per-contract bars, stitched to a front-month series per root.
 
 Free plan = 5 calls/min and ~2 years, so this spaces calls 12.5 s apart. Key only from env MASSIVE_API_KEY (never printed, logged or committed).
