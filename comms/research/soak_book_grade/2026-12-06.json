@@ -1,0 +1,2442 @@
+{
+  "as_of": "2026-12-06T03:36:13.256803+00:00",
+  "by_disposition": {
+    "healthy": 4,
+    "insufficient-data": 42,
+    "kill": 0,
+    "tweak": 2
+  },
+  "cost_fidelity_read_state": "measured",
+  "execution_map_read_state": "measured",
+  "legs": [
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": -6.882,
+        "exit_mean": 0.0,
+        "modelled_bps": null,
+        "n": 1,
+        "n_entry": 1,
+        "n_exit": 1,
+        "stage": "S1",
+        "threshold_bps": null,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=1, exit n=1; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 2,
+        "intents": 2,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ml_entry_v2",
+          "trend_donchian_ada_4h"
+        ],
+        "state": "flowing",
+        "strategy": "ada_pullback_2h_hd",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 9 more entry fill(s) and 9 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=1, exit=1); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=1, exit n=1; need >= 10 each)",
+      "strategy": "ada_pullback_2h_hd"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          1.06,
+          9.556
+        ],
+        "entry_mean": 5.267,
+        "exit_mean": -0.098,
+        "modelled_bps": 3.0,
+        "n": 10,
+        "n_entry": 10,
+        "n_exit": 10,
+        "roundtrip_mean": 5.169,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "inconclusive"
+      },
+      "disposition": "insufficient-data",
+      "eta": "next scheduled run",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": true,
+        "held_back": 90,
+        "intent_episodes": null,
+        "intents": null,
+        "received": 5,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ict_scalp_avax_5m",
+          "trend_donchian_avax_4h"
+        ],
+        "state": "unreadable",
+        "strategy": "avax_pullback_2h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "mechanics read_state=unreadable (could not query intents and/or received source this run) \u2014 we did not look, not 'nothing happened'",
+      "strategy": "avax_pullback_2h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -18.452,
+          11.188
+        ],
+        "entry_mean": -4.448,
+        "exit_mean": -0.004,
+        "modelled_bps": null,
+        "n": 12,
+        "n_entry": 16,
+        "n_exit": 12,
+        "roundtrip_mean": -4.452,
+        "stage": "S1",
+        "threshold_bps": null,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "no_record"
+      },
+      "disposition": "insufficient-data",
+      "eta": "next scheduled run",
+      "execution": "live",
+      "mechanics": null,
+      "n_needed": null,
+      "reason": "could not measure: mechanics (leg_flow_report could not read this run) \u2014 distinct from 'measured and found nothing'; re-check next scheduled pass",
+      "strategy": "claude_desk"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -1.748,
+          13.108
+        ],
+        "entry_mean": 0.958,
+        "exit_mean": 3.449,
+        "modelled_bps": null,
+        "n": 65,
+        "n_entry": 75,
+        "n_exit": 65,
+        "roundtrip_mean": 4.407,
+        "stage": "S1",
+        "threshold_bps": null,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "no_record"
+      },
+      "disposition": "tweak",
+      "eta": null,
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 8,
+        "intent_episodes": 25,
+        "intents": 28,
+        "received": 19,
+        "same_symbol_live_contenders": [
+          "ada_pullback_2h_hd",
+          "avax_pullback_2h",
+          "eth_pullback_2h",
+          "eth_pullback_prop_2h",
+          "fade_breakout_4h",
+          "fvg_range_15m",
+          "htf_pullback_trend_2h",
+          "ict_scalp_5m",
+          "ict_scalp_avax_5m",
+          "ict_scalp_eth_15m",
+          "ict_scalp_sol_5m",
+          "ict_scalp_xrp_15m",
+          "ict_scalp_xrp_5m",
+          "ml_entry_v2",
+          "sol_pullback_2h",
+          "squeeze_breakout_4h",
+          "trend_donchian",
+          "trend_donchian_1h",
+          "trend_donchian_ada_4h",
+          "trend_donchian_avax_4h",
+          "trend_donchian_eth",
+          "trend_donchian_eth_4h_hd",
+          "trend_donchian_eth_prop",
+          "trend_donchian_sol",
+          "trend_donchian_sol_4h",
+          "trend_donchian_xrp_adx25",
+          "turtle_soup",
+          "xrp_pullback_2h"
+        ],
+        "state": "flowing",
+        "strategy": "e4_oi_shock_1h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "flowing, but no Stage-0 evidence record exists for this leg at all, so cost fidelity cannot be graded. HYPOTHESIS: author comms/strategy_evidence/<leg>.json so this leg's cost assumption becomes checkable.",
+      "strategy": "e4_oi_shock_1h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -25.727,
+          4.662
+        ],
+        "entry_mean": -8.185,
+        "exit_mean": 1.572,
+        "modelled_bps": 3.0,
+        "n": 13,
+        "n_entry": 17,
+        "n_exit": 13,
+        "record_overcharges": false,
+        "roundtrip_mean": -6.613,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "consistent"
+      },
+      "disposition": "insufficient-data",
+      "eta": "next scheduled run",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 277,
+        "intent_episodes": null,
+        "intents": null,
+        "received": 4,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "eth_pullback_prop_2h",
+          "ict_scalp_eth_15m",
+          "ml_entry_v2",
+          "trend_donchian_eth",
+          "trend_donchian_eth_4h_hd",
+          "trend_donchian_eth_prop"
+        ],
+        "state": "unreadable",
+        "strategy": "eth_pullback_2h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "mechanics read_state=unreadable (could not query intents and/or received source this run) \u2014 we did not look, not 'nothing happened'",
+      "strategy": "eth_pullback_2h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -33.413,
+          5.136
+        ],
+        "entry_mean": -8.926,
+        "exit_mean": 0.233,
+        "modelled_bps": 3.0,
+        "n": 11,
+        "n_entry": 12,
+        "n_exit": 11,
+        "roundtrip_mean": -8.693,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "inconclusive"
+      },
+      "disposition": "insufficient-data",
+      "eta": "next scheduled run",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 276,
+        "intent_episodes": null,
+        "intents": null,
+        "received": 5,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "eth_pullback_2h",
+          "ict_scalp_eth_15m",
+          "ml_entry_v2",
+          "trend_donchian_eth",
+          "trend_donchian_eth_4h_hd",
+          "trend_donchian_eth_prop"
+        ],
+        "state": "unreadable",
+        "strategy": "eth_pullback_prop_2h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "mechanics read_state=unreadable (could not query intents and/or received source this run) \u2014 we did not look, not 'nothing happened'",
+      "strategy": "eth_pullback_prop_2h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": -10.974,
+        "exit_mean": -1.633,
+        "modelled_bps": 3.0,
+        "n": 1,
+        "n_entry": 1,
+        "n_exit": 2,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=1, exit n=2; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "next scheduled run",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": null,
+        "intents": null,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "fvg_range_15m",
+          "htf_pullback_trend_2h",
+          "ict_scalp_5m",
+          "ml_entry_v2",
+          "squeeze_breakout_4h",
+          "trend_donchian",
+          "trend_donchian_1h",
+          "turtle_soup"
+        ],
+        "state": "unreadable",
+        "strategy": "fade_breakout_4h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "mechanics read_state=unreadable (could not query intents and/or received source this run) \u2014 we did not look, not 'nothing happened'",
+      "strategy": "fade_breakout_4h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "modelled_bps": 3.0,
+        "n": 0,
+        "n_entry": 0,
+        "n_exit": 0,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "venue": null,
+        "verdict": "insufficient_n",
+        "why": "entry n=0, exit n=0; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "fade_breakout_4h",
+          "htf_pullback_trend_2h",
+          "ict_scalp_5m",
+          "ml_entry_v2",
+          "squeeze_breakout_4h",
+          "trend_donchian",
+          "trend_donchian_1h",
+          "turtle_soup"
+        ],
+        "state": "no_intents",
+        "strategy": "fvg_range_15m",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "fvg_range_15m"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": 1.182,
+        "exit_mean": 0.011,
+        "modelled_bps": 3.0,
+        "n": 4,
+        "n_entry": 4,
+        "n_exit": 5,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=4, exit n=5; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 11,
+        "intents": 211,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "fade_breakout_4h",
+          "fvg_range_15m",
+          "ict_scalp_5m",
+          "ml_entry_v2",
+          "squeeze_breakout_4h",
+          "trend_donchian",
+          "trend_donchian_1h",
+          "turtle_soup"
+        ],
+        "state": "starved",
+        "strategy": "htf_pullback_trend_2h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "a per-tick account-election read (e.g. the conviction_arbitration/arbitration_fanout_soak log, or a live dispatch trace) showing this leg either winning at least once, or never winning across a large contested-tick sample",
+      "reason": "starved (211 intent(s), 0 received, no open position) but contends its symbol on this SAME account against live sibling(s) ['e4_oi_shock_1h', 'fade_breakout_4h', 'fvg_range_15m', 'ict_scalp_5m', 'ml_entry_v2', 'squeeze_breakout_4h', 'trend_donchian', 'trend_donchian_1h', 'turtle_soup'] \u2014 src/runtime/intents.py elects only ONE strategy per (account, symbol) per tick, so losing that election every time produces this exact shape without the leg ever being mechanically dead. Cannot be graded kill without a live per-tick election trace.",
+      "strategy": "htf_pullback_trend_2h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -2.597,
+          2.47
+        ],
+        "entry_mean": -0.534,
+        "exit_mean": 0.569,
+        "modelled_bps": 3.0,
+        "n": 18,
+        "n_entry": 18,
+        "n_exit": 19,
+        "record_overcharges": true,
+        "roundtrip_mean": 0.035,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "consistent"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 5,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 4,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "fade_breakout_4h",
+          "fvg_range_15m",
+          "htf_pullback_trend_2h",
+          "ml_entry_v2",
+          "squeeze_breakout_4h",
+          "trend_donchian",
+          "trend_donchian_1h",
+          "turtle_soup"
+        ],
+        "state": "no_intents",
+        "strategy": "ict_scalp_5m",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "ict_scalp_5m"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -2.883,
+          2.51
+        ],
+        "entry_mean": -0.795,
+        "exit_mean": 0.55,
+        "modelled_bps": 3.0,
+        "n": 63,
+        "n_entry": 63,
+        "n_exit": 71,
+        "record_overcharges": true,
+        "roundtrip_mean": -0.245,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "consistent"
+      },
+      "disposition": "healthy",
+      "eta": null,
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 34,
+        "intent_episodes": 7,
+        "intents": 23,
+        "received": 3,
+        "same_symbol_live_contenders": [
+          "avax_pullback_2h",
+          "e4_oi_shock_1h",
+          "trend_donchian_avax_4h"
+        ],
+        "state": "flowing",
+        "strategy": "ict_scalp_avax_5m",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "flowing (intents=23, received=3); cost fidelity consistent (n=63, roundtrip_mean=-0.245bps vs modelled 3.0bps)",
+      "strategy": "ict_scalp_avax_5m"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -11.879,
+          4.344
+        ],
+        "entry_mean": 1.541,
+        "exit_mean": -4.246,
+        "modelled_bps": 3.0,
+        "n": 15,
+        "n_entry": 33,
+        "n_exit": 15,
+        "record_overcharges": false,
+        "roundtrip_mean": -2.705,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "consistent"
+      },
+      "disposition": "healthy",
+      "eta": null,
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 2,
+        "intents": 10,
+        "received": 5,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "eth_pullback_2h",
+          "eth_pullback_prop_2h",
+          "ml_entry_v2",
+          "trend_donchian_eth",
+          "trend_donchian_eth_4h_hd",
+          "trend_donchian_eth_prop"
+        ],
+        "state": "flowing",
+        "strategy": "ict_scalp_eth_15m",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "flowing (intents=10, received=5); cost fidelity consistent (n=15, roundtrip_mean=-2.705bps vs modelled 3.0bps)",
+      "strategy": "ict_scalp_eth_15m"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -5.266,
+          0.038
+        ],
+        "entry_mean": -2.559,
+        "exit_mean": -0.005,
+        "modelled_bps": 3.0,
+        "n": 33,
+        "n_entry": 33,
+        "n_exit": 37,
+        "record_overcharges": true,
+        "roundtrip_mean": -2.564,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "consistent"
+      },
+      "disposition": "healthy",
+      "eta": null,
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 11,
+        "intent_episodes": 3,
+        "intents": 12,
+        "received": 2,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ml_entry_v2",
+          "sol_pullback_2h",
+          "trend_donchian_sol",
+          "trend_donchian_sol_4h"
+        ],
+        "state": "flowing",
+        "strategy": "ict_scalp_sol_5m",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "flowing (intents=12, received=2); cost fidelity consistent (n=33, roundtrip_mean=-2.564bps vs modelled 3.0bps)",
+      "strategy": "ict_scalp_sol_5m"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -3.033,
+          2.09
+        ],
+        "entry_mean": -0.489,
+        "exit_mean": -0.083,
+        "modelled_bps": 3.0,
+        "n": 25,
+        "n_entry": 32,
+        "n_exit": 25,
+        "record_overcharges": true,
+        "roundtrip_mean": -0.572,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "consistent"
+      },
+      "disposition": "healthy",
+      "eta": null,
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 4,
+        "intent_episodes": 4,
+        "intents": 17,
+        "received": 4,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ict_scalp_xrp_5m",
+          "ml_entry_v2",
+          "trend_donchian_xrp_adx25",
+          "xrp_pullback_2h"
+        ],
+        "state": "flowing",
+        "strategy": "ict_scalp_xrp_15m",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "flowing (intents=17, received=4); cost fidelity consistent (n=25, roundtrip_mean=-0.572bps vs modelled 3.0bps)",
+      "strategy": "ict_scalp_xrp_15m"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -2.321,
+          3.526
+        ],
+        "entry_mean": -0.748,
+        "exit_mean": 1.199,
+        "modelled_bps": 3.0,
+        "n": 27,
+        "n_entry": 27,
+        "n_exit": 32,
+        "record_overcharges": false,
+        "roundtrip_mean": 0.451,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "consistent"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 3,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ict_scalp_xrp_15m",
+          "ml_entry_v2",
+          "trend_donchian_xrp_adx25",
+          "xrp_pullback_2h"
+        ],
+        "state": "no_intents",
+        "strategy": "ict_scalp_xrp_5m",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "ict_scalp_xrp_5m"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -28.152,
+          8.393
+        ],
+        "entry_mean": -0.443,
+        "exit_mean": -8.261,
+        "modelled_bps": null,
+        "n": 29,
+        "n_entry": 35,
+        "n_exit": 29,
+        "roundtrip_mean": -8.704,
+        "stage": "S1",
+        "threshold_bps": null,
+        "touched_split": {
+          "entry_mean": -15.382,
+          "modelled_bps": null,
+          "n": 0,
+          "n_entry": 1,
+          "n_exit": 0,
+          "n_touched_trades": 1,
+          "threshold_bps": null,
+          "verdict": "insufficient_n",
+          "why": "entry n=1, exit n=0; need >= 10 each"
+        },
+        "venue": "bybit_perps",
+        "verdict": "no_record"
+      },
+      "disposition": "tweak",
+      "eta": null,
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": true,
+        "held_back": 24,
+        "intent_episodes": 18,
+        "intents": 58,
+        "received": 12,
+        "same_symbol_live_contenders": [
+          "ada_pullback_2h_hd",
+          "e4_oi_shock_1h",
+          "eth_pullback_2h",
+          "eth_pullback_prop_2h",
+          "fade_breakout_4h",
+          "fvg_range_15m",
+          "htf_pullback_trend_2h",
+          "ict_scalp_5m",
+          "ict_scalp_eth_15m",
+          "ict_scalp_sol_5m",
+          "ict_scalp_xrp_15m",
+          "ict_scalp_xrp_5m",
+          "sol_pullback_2h",
+          "squeeze_breakout_4h",
+          "trend_donchian",
+          "trend_donchian_1h",
+          "trend_donchian_ada_4h",
+          "trend_donchian_eth",
+          "trend_donchian_eth_4h_hd",
+          "trend_donchian_eth_prop",
+          "trend_donchian_sol",
+          "trend_donchian_sol_4h",
+          "trend_donchian_xrp_adx25",
+          "turtle_soup",
+          "xrp_pullback_2h"
+        ],
+        "state": "flowing",
+        "strategy": "ml_entry_v2",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "flowing, but no Stage-0 evidence record exists for this leg at all, so cost fidelity cannot be graded. HYPOTHESIS: author comms/strategy_evidence/<leg>.json so this leg's cost assumption becomes checkable.",
+      "strategy": "ml_entry_v2"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": -1.527,
+        "exit_mean": 128.93,
+        "modelled_bps": 3.0,
+        "n": 7,
+        "n_entry": 7,
+        "n_exit": 7,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=7, exit n=7; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 217,
+        "intent_episodes": 10,
+        "intents": 218,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ict_scalp_sol_5m",
+          "ml_entry_v2",
+          "trend_donchian_sol",
+          "trend_donchian_sol_4h"
+        ],
+        "state": "flowing",
+        "strategy": "sol_pullback_2h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 3 more entry fill(s) and 3 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=7, exit=7); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=7, exit n=7; need >= 10 each)",
+      "strategy": "sol_pullback_2h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": -5.231,
+        "exit_mean": 7.32,
+        "modelled_bps": 3.0,
+        "n": 1,
+        "n_entry": 2,
+        "n_exit": 1,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=2, exit n=1; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "fade_breakout_4h",
+          "fvg_range_15m",
+          "htf_pullback_trend_2h",
+          "ict_scalp_5m",
+          "ml_entry_v2",
+          "trend_donchian",
+          "trend_donchian_1h",
+          "turtle_soup"
+        ],
+        "state": "no_intents",
+        "strategy": "squeeze_breakout_4h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "squeeze_breakout_4h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": -0.396,
+        "exit_mean": 1.31,
+        "modelled_bps": 3.0,
+        "n": 7,
+        "n_entry": 7,
+        "n_exit": 7,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=7, exit n=7; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "fade_breakout_4h",
+          "fvg_range_15m",
+          "htf_pullback_trend_2h",
+          "ict_scalp_5m",
+          "ml_entry_v2",
+          "squeeze_breakout_4h",
+          "trend_donchian_1h",
+          "turtle_soup"
+        ],
+        "state": "no_intents",
+        "strategy": "trend_donchian",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "trend_donchian"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -13.881,
+          16.157
+        ],
+        "entry_mean": 1.732,
+        "exit_mean": -0.544,
+        "modelled_bps": 3.0,
+        "n": 22,
+        "n_entry": 25,
+        "n_exit": 22,
+        "roundtrip_mean": 1.188,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "inconclusive"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 17,
+        "intents": 369,
+        "received": 8,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "fade_breakout_4h",
+          "fvg_range_15m",
+          "htf_pullback_trend_2h",
+          "ict_scalp_5m",
+          "ml_entry_v2",
+          "squeeze_breakout_4h",
+          "trend_donchian",
+          "turtle_soup"
+        ],
+        "state": "flowing",
+        "strategy": "trend_donchian_1h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "more fills on both sides than currently measured (n=22); no fixed floor for this state",
+      "reason": "flowing; cost fidelity inconclusive: CI95 [-13.881, 16.157] straddles the 5.0bps threshold over n=22 \u2014 more fills would resolve it",
+      "strategy": "trend_donchian_1h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": 26.085,
+        "exit_mean": -1.029,
+        "modelled_bps": 3.0,
+        "n": 9,
+        "n_entry": 13,
+        "n_exit": 9,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=13, exit n=9; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": true,
+        "held_back": 0,
+        "intent_episodes": 4,
+        "intents": 148,
+        "received": 4,
+        "same_symbol_live_contenders": [
+          "ada_pullback_2h_hd",
+          "e4_oi_shock_1h",
+          "ml_entry_v2"
+        ],
+        "state": "flowing",
+        "strategy": "trend_donchian_ada_4h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 0 more entry fill(s) and 1 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=13, exit=9); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=13, exit n=9; need >= 10 each)",
+      "strategy": "trend_donchian_ada_4h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -7.317,
+          5.515
+        ],
+        "entry_mean": 0.028,
+        "exit_mean": -0.905,
+        "modelled_bps": 3.0,
+        "n": 12,
+        "n_entry": 17,
+        "n_exit": 12,
+        "roundtrip_mean": -0.877,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "inconclusive"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": true,
+        "held_back": 0,
+        "intent_episodes": 7,
+        "intents": 155,
+        "received": 3,
+        "same_symbol_live_contenders": [
+          "avax_pullback_2h",
+          "e4_oi_shock_1h",
+          "ict_scalp_avax_5m"
+        ],
+        "state": "flowing",
+        "strategy": "trend_donchian_avax_4h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "more fills on both sides than currently measured (n=12); no fixed floor for this state",
+      "reason": "flowing; cost fidelity inconclusive: CI95 [-7.317, 5.515] straddles the 5.0bps threshold over n=12 \u2014 more fills would resolve it",
+      "strategy": "trend_donchian_avax_4h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -5.139,
+          28.859
+        ],
+        "entry_mean": 1.723,
+        "exit_mean": 7.474,
+        "modelled_bps": 3.0,
+        "n": 27,
+        "n_entry": 36,
+        "n_exit": 27,
+        "roundtrip_mean": 9.197,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "inconclusive"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 2,
+        "intent_episodes": 3,
+        "intents": 70,
+        "received": 3,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "eth_pullback_2h",
+          "eth_pullback_prop_2h",
+          "ict_scalp_eth_15m",
+          "ml_entry_v2",
+          "trend_donchian_eth_4h_hd",
+          "trend_donchian_eth_prop"
+        ],
+        "state": "flowing",
+        "strategy": "trend_donchian_eth",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "more fills on both sides than currently measured (n=27); no fixed floor for this state",
+      "reason": "flowing; cost fidelity inconclusive: CI95 [-5.139, 28.859] straddles the 5.0bps threshold over n=27 \u2014 more fills would resolve it",
+      "strategy": "trend_donchian_eth"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": 10.387,
+        "exit_mean": 0.948,
+        "modelled_bps": null,
+        "n": 1,
+        "n_entry": 1,
+        "n_exit": 1,
+        "stage": "S1",
+        "threshold_bps": null,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=1, exit n=1; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 1,
+        "intent_episodes": 2,
+        "intents": 3,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "eth_pullback_2h",
+          "eth_pullback_prop_2h",
+          "ict_scalp_eth_15m",
+          "ml_entry_v2",
+          "trend_donchian_eth",
+          "trend_donchian_eth_prop"
+        ],
+        "state": "flowing",
+        "strategy": "trend_donchian_eth_4h_hd",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 9 more entry fill(s) and 9 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=1, exit=1); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=1, exit n=1; need >= 10 each)",
+      "strategy": "trend_donchian_eth_4h_hd"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "ci95": [
+          -20.191,
+          9.983
+        ],
+        "entry_mean": 1.818,
+        "exit_mean": -4.922,
+        "modelled_bps": 3.0,
+        "n": 16,
+        "n_entry": 20,
+        "n_exit": 16,
+        "roundtrip_mean": -3.104,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "inconclusive"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 1,
+        "intent_episodes": 5,
+        "intents": 5,
+        "received": 3,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "eth_pullback_2h",
+          "eth_pullback_prop_2h",
+          "ict_scalp_eth_15m",
+          "ml_entry_v2",
+          "trend_donchian_eth",
+          "trend_donchian_eth_4h_hd"
+        ],
+        "state": "flowing",
+        "strategy": "trend_donchian_eth_prop",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "more fills on both sides than currently measured (n=16); no fixed floor for this state",
+      "reason": "flowing; cost fidelity inconclusive: CI95 [-20.191, 9.983] straddles the 5.0bps threshold over n=16 \u2014 more fills would resolve it",
+      "strategy": "trend_donchian_eth_prop"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": 4.731,
+        "exit_mean": 0.504,
+        "modelled_bps": 3.0,
+        "n": 8,
+        "n_entry": 12,
+        "n_exit": 8,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=12, exit n=8; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ict_scalp_sol_5m",
+          "ml_entry_v2",
+          "sol_pullback_2h",
+          "trend_donchian_sol_4h"
+        ],
+        "state": "no_intents",
+        "strategy": "trend_donchian_sol",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "trend_donchian_sol"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": 3.783,
+        "exit_mean": 139.711,
+        "modelled_bps": 3.0,
+        "n": 6,
+        "n_entry": 11,
+        "n_exit": 6,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=11, exit n=6; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": true,
+        "held_back": 1,
+        "intent_episodes": 3,
+        "intents": 4,
+        "received": 2,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ict_scalp_sol_5m",
+          "ml_entry_v2",
+          "sol_pullback_2h",
+          "trend_donchian_sol"
+        ],
+        "state": "flowing",
+        "strategy": "trend_donchian_sol_4h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 0 more entry fill(s) and 4 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=11, exit=6); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=11, exit n=6; need >= 10 each)",
+      "strategy": "trend_donchian_sol_4h"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": 20.288,
+        "exit_mean": -0.257,
+        "modelled_bps": 3.0,
+        "n": 3,
+        "n_entry": 3,
+        "n_exit": 3,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=3, exit n=3; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 1,
+        "intent_episodes": 2,
+        "intents": 4,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ict_scalp_xrp_15m",
+          "ict_scalp_xrp_5m",
+          "ml_entry_v2",
+          "xrp_pullback_2h"
+        ],
+        "state": "flowing",
+        "strategy": "trend_donchian_xrp_adx25",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 7 more entry fill(s) and 7 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=3, exit=3); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=3, exit n=3; need >= 10 each)",
+      "strategy": "trend_donchian_xrp_adx25"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": 2.155,
+        "exit_mean": -0.677,
+        "modelled_bps": null,
+        "n": 5,
+        "n_entry": 5,
+        "n_exit": 5,
+        "stage": "S1",
+        "threshold_bps": null,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=5, exit n=5; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 18,
+        "intent_episodes": 8,
+        "intents": 24,
+        "received": 2,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "fade_breakout_4h",
+          "fvg_range_15m",
+          "htf_pullback_trend_2h",
+          "ict_scalp_5m",
+          "ml_entry_v2",
+          "squeeze_breakout_4h",
+          "trend_donchian",
+          "trend_donchian_1h"
+        ],
+        "state": "flowing",
+        "strategy": "turtle_soup",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 5 more entry fill(s) and 5 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=5, exit=5); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=5, exit n=5; need >= 10 each)",
+      "strategy": "turtle_soup"
+    },
+    {
+      "account_id": "bybit_1",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "basis": "simulator",
+        "entry_mean": 3.5,
+        "exit_mean": 0.009,
+        "modelled_bps": 3.0,
+        "n": 8,
+        "n_entry": 12,
+        "n_exit": 8,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "bybit_perps",
+        "verdict": "insufficient_n",
+        "why": "entry n=12, exit n=8; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "bybit_1",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 1,
+        "intents": 1,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "e4_oi_shock_1h",
+          "ict_scalp_xrp_15m",
+          "ict_scalp_xrp_5m",
+          "ml_entry_v2",
+          "trend_donchian_xrp_adx25"
+        ],
+        "state": "starved",
+        "strategy": "xrp_pullback_2h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "a per-tick account-election read (e.g. the conviction_arbitration/arbitration_fanout_soak log, or a live dispatch trace) showing this leg either winning at least once, or never winning across a large contested-tick sample",
+      "reason": "starved (1 intent(s), 0 received, no open position) but contends its symbol on this SAME account against live sibling(s) ['e4_oi_shock_1h', 'ict_scalp_xrp_15m', 'ict_scalp_xrp_5m', 'ml_entry_v2', 'trend_donchian_xrp_adx25'] \u2014 src/runtime/intents.py elects only ONE strategy per (account, symbol) per tick, so losing that election every time produces this exact shape without the leg ever being mechanically dead. Cannot be graded kill without a live per-tick election trace.",
+      "strategy": "xrp_pullback_2h"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": 4.275,
+        "exit_mean": -134.954,
+        "modelled_bps": null,
+        "n": 2,
+        "n_entry": 3,
+        "n_exit": 2,
+        "stage": "S1",
+        "threshold_bps": null,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=3, exit n=2; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "next scheduled run",
+      "execution": "live",
+      "mechanics": null,
+      "n_needed": null,
+      "reason": "could not measure: mechanics (leg_flow_report could not read this run) \u2014 distinct from 'measured and found nothing'; re-check next scheduled pass",
+      "strategy": "claude_desk"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": -12.418,
+        "exit_mean": 64.524,
+        "modelled_bps": 5.0,
+        "n": 3,
+        "n_entry": 3,
+        "n_exit": 3,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "entry_mean": -24.947,
+          "modelled_bps": 5.0,
+          "n": 0,
+          "n_entry": 1,
+          "n_exit": 0,
+          "n_touched_trades": 1,
+          "threshold_bps": 7.0,
+          "verdict": "insufficient_n",
+          "why": "entry n=1, exit n=0; need >= 10 each"
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=3, exit n=3; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": true,
+        "held_back": 0,
+        "intent_episodes": 5,
+        "intents": 888,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq"
+        ],
+        "state": "flowing",
+        "strategy": "gdx_pullback_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 7 more entry fill(s) and 7 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=3, exit=3); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=3, exit n=3; need >= 10 each)",
+      "strategy": "gdx_pullback_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": 0.348,
+        "exit_mean": 68.541,
+        "modelled_bps": 5.0,
+        "n": 2,
+        "n_entry": 3,
+        "n_exit": 2,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=3, exit n=2; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": true,
+        "held_back": 1,
+        "intent_episodes": 3,
+        "intents": 97,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "ml_entry"
+        ],
+        "state": "flowing",
+        "strategy": "iaum_pullback_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 7 more entry fill(s) and 8 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=3, exit=2); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=3, exit n=2; need >= 10 each)",
+      "strategy": "iaum_pullback_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": 1.327,
+        "exit_mean": 13.717,
+        "modelled_bps": 5.0,
+        "n": 2,
+        "n_entry": 2,
+        "n_exit": 3,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=2, exit n=3; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 1,
+        "intents": 1,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq"
+        ],
+        "state": "starved",
+        "strategy": "ief_pullback_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "a per-tick account-election read (e.g. the conviction_arbitration/arbitration_fanout_soak log, or a live dispatch trace) showing this leg either winning at least once, or never winning across a large contested-tick sample",
+      "reason": "starved (1 intent(s), 0 received, no open position) but contends its symbol on this SAME account against live sibling(s) ['ml_entry', 'ml_entry_eq'] \u2014 src/runtime/intents.py elects only ONE strategy per (account, symbol) per tick, so losing that election every time produces this exact shape without the leg ever being mechanically dead. Cannot be graded kill without a live per-tick election trace.",
+      "strategy": "ief_pullback_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "exit_mean": 0.018,
+        "modelled_bps": 5.0,
+        "n": 0,
+        "n_entry": 0,
+        "n_exit": 1,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=0, exit n=1; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq"
+        ],
+        "state": "no_intents",
+        "strategy": "iwm_trend_long_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "iwm_trend_long_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "ci95": [
+          -7.416,
+          42.722
+        ],
+        "entry_mean": -2.978,
+        "exit_mean": 16.109,
+        "modelled_bps": 3.0,
+        "n": 21,
+        "n_entry": 39,
+        "n_exit": 21,
+        "roundtrip_mean": 13.131,
+        "stage": "S1",
+        "threshold_bps": 5.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "inconclusive"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": true,
+        "held_back": 22,
+        "intent_episodes": 42,
+        "intents": 119,
+        "received": 13,
+        "same_symbol_live_contenders": [
+          "gdx_pullback_1d",
+          "iaum_pullback_1d",
+          "ief_pullback_1d",
+          "iwm_trend_long_1d",
+          "ml_entry_eq",
+          "qld_trend_long_1d",
+          "qqq_pullback_1h",
+          "qqq_trend_long_1d",
+          "scha_trend_long_1d",
+          "slv_pullback_1d",
+          "splg_trend_long_1d",
+          "spy_pullback_1h",
+          "spy_trend_long_1d",
+          "tlt_pullback_1d",
+          "tlt_pullback_1h",
+          "tqqq_trend_long_1d",
+          "uso_trend_1h"
+        ],
+        "state": "flowing",
+        "strategy": "ml_entry",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "more fills on both sides than currently measured (n=21); no fixed floor for this state",
+      "reason": "flowing; cost fidelity inconclusive: CI95 [-7.416, 42.722] straddles the 5.0bps threshold over n=21 \u2014 more fills would resolve it",
+      "strategy": "ml_entry"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": -8.723,
+        "exit_mean": 22.128,
+        "modelled_bps": null,
+        "n": 4,
+        "n_entry": 6,
+        "n_exit": 4,
+        "stage": "S1",
+        "threshold_bps": null,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=6, exit n=4; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "gdx_pullback_1d",
+          "ief_pullback_1d",
+          "iwm_trend_long_1d",
+          "ml_entry",
+          "qld_trend_long_1d",
+          "qqq_pullback_1h",
+          "qqq_trend_long_1d",
+          "slv_pullback_1d",
+          "spy_pullback_1h",
+          "spy_trend_long_1d",
+          "tlt_pullback_1d",
+          "tlt_pullback_1h",
+          "tqqq_trend_long_1d",
+          "uso_trend_1h"
+        ],
+        "state": "no_intents",
+        "strategy": "ml_entry_eq",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "ml_entry_eq"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": 9.465,
+        "exit_mean": 0.64,
+        "modelled_bps": 5.0,
+        "n": 1,
+        "n_entry": 1,
+        "n_exit": 1,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=1, exit n=1; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq"
+        ],
+        "state": "no_intents",
+        "strategy": "qld_trend_long_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "qld_trend_long_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": -8.548,
+        "exit_mean": 28.642,
+        "modelled_bps": 5.0,
+        "n": 8,
+        "n_entry": 13,
+        "n_exit": 8,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=13, exit n=8; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 189,
+        "intent_episodes": 12,
+        "intents": 250,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq",
+          "qqq_trend_long_1d"
+        ],
+        "state": "starved",
+        "strategy": "qqq_pullback_1h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "a per-tick account-election read (e.g. the conviction_arbitration/arbitration_fanout_soak log, or a live dispatch trace) showing this leg either winning at least once, or never winning across a large contested-tick sample",
+      "reason": "starved (250 intent(s), 0 received, no open position) but contends its symbol on this SAME account against live sibling(s) ['ml_entry', 'ml_entry_eq', 'qqq_trend_long_1d'] \u2014 src/runtime/intents.py elects only ONE strategy per (account, symbol) per tick, so losing that election every time produces this exact shape without the leg ever being mechanically dead. Cannot be graded kill without a live per-tick election trace.",
+      "strategy": "qqq_pullback_1h"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": -1.702,
+        "modelled_bps": 5.0,
+        "n": 0,
+        "n_entry": 1,
+        "n_exit": 0,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=1, exit n=0; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq",
+          "qqq_pullback_1h"
+        ],
+        "state": "no_intents",
+        "strategy": "qqq_trend_long_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "qqq_trend_long_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": 19.937,
+        "exit_mean": 0.785,
+        "modelled_bps": 5.0,
+        "n": 1,
+        "n_entry": 1,
+        "n_exit": 2,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=1, exit n=2; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry"
+        ],
+        "state": "no_intents",
+        "strategy": "scha_trend_long_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "scha_trend_long_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": -7.267,
+        "exit_mean": 2.903,
+        "modelled_bps": 5.0,
+        "n": 1,
+        "n_entry": 2,
+        "n_exit": 1,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=2, exit n=1; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": true,
+        "held_back": 21,
+        "intent_episodes": 5,
+        "intents": 151,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq"
+        ],
+        "state": "flowing",
+        "strategy": "slv_pullback_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 8 more entry fill(s) and 9 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=2, exit=1); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=2, exit n=1; need >= 10 each)",
+      "strategy": "slv_pullback_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "modelled_bps": null,
+        "n": 0,
+        "n_entry": 0,
+        "n_exit": 0,
+        "stage": "S1",
+        "threshold_bps": null,
+        "venue": null,
+        "verdict": "insufficient_n",
+        "why": "entry n=0, exit n=0; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry"
+        ],
+        "state": "no_intents",
+        "strategy": "splg_trend_long_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "splg_trend_long_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": -9.523,
+        "exit_mean": 10.967,
+        "modelled_bps": 5.0,
+        "n": 4,
+        "n_entry": 7,
+        "n_exit": 4,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=7, exit n=4; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 109,
+        "intent_episodes": 9,
+        "intents": 174,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq",
+          "spy_trend_long_1d"
+        ],
+        "state": "starved",
+        "strategy": "spy_pullback_1h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "a per-tick account-election read (e.g. the conviction_arbitration/arbitration_fanout_soak log, or a live dispatch trace) showing this leg either winning at least once, or never winning across a large contested-tick sample",
+      "reason": "starved (174 intent(s), 0 received, no open position) but contends its symbol on this SAME account against live sibling(s) ['ml_entry', 'ml_entry_eq', 'spy_trend_long_1d'] \u2014 src/runtime/intents.py elects only ONE strategy per (account, symbol) per tick, so losing that election every time produces this exact shape without the leg ever being mechanically dead. Cannot be graded kill without a live per-tick election trace.",
+      "strategy": "spy_pullback_1h"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "exit_mean": -0.343,
+        "modelled_bps": 5.0,
+        "n": 0,
+        "n_entry": 0,
+        "n_exit": 1,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=0, exit n=1; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq",
+          "spy_pullback_1h"
+        ],
+        "state": "no_intents",
+        "strategy": "spy_trend_long_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "spy_trend_long_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": 2.093,
+        "exit_mean": 17.247,
+        "modelled_bps": 5.0,
+        "n": 3,
+        "n_entry": 4,
+        "n_exit": 3,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "entry_mean": 1.877,
+          "modelled_bps": 5.0,
+          "n": 0,
+          "n_entry": 1,
+          "n_exit": 0,
+          "n_touched_trades": 1,
+          "threshold_bps": 7.0,
+          "verdict": "insufficient_n",
+          "why": "entry n=1, exit n=0; need >= 10 each"
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=4, exit n=3; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": true,
+        "held_back": 0,
+        "intent_episodes": 9,
+        "intents": 1567,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq",
+          "tlt_pullback_1h"
+        ],
+        "state": "flowing",
+        "strategy": "tlt_pullback_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 6 more entry fill(s) and 7 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=4, exit=3); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=4, exit n=3; need >= 10 each)",
+      "strategy": "tlt_pullback_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": -13.201,
+        "exit_mean": 2.067,
+        "modelled_bps": 5.0,
+        "n": 1,
+        "n_entry": 1,
+        "n_exit": 1,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=1, exit n=1; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "wait for a signal; re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 0,
+        "intents": 0,
+        "received": 0,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq"
+        ],
+        "state": "no_intents",
+        "strategy": "tqqq_trend_long_1d",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": null,
+      "reason": "no_intents: the strategy produced zero actionable signals this window \u2014 nothing to grade mechanics or cost fidelity against yet, and this is NOT evidence of health either",
+      "strategy": "tqqq_trend_long_1d"
+    },
+    {
+      "account_id": "alpaca_paper",
+      "cost_fidelity": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "basis": "simulator",
+        "entry_mean": 0.912,
+        "exit_mean": 66.768,
+        "modelled_bps": 5.0,
+        "n": 6,
+        "n_entry": 8,
+        "n_exit": 6,
+        "stage": "S1",
+        "threshold_bps": 7.0,
+        "touched_split": {
+          "n_touched_trades": 0
+        },
+        "venue": "alpaca_equities",
+        "verdict": "insufficient_n",
+        "why": "entry n=8, exit n=6; need >= 10 each"
+      },
+      "disposition": "insufficient-data",
+      "eta": "re-check next scheduled pass",
+      "execution": "live",
+      "mechanics": {
+        "account_class": "paper",
+        "account_id": "alpaca_paper",
+        "has_open_position": false,
+        "held_back": 0,
+        "intent_episodes": 5,
+        "intents": 106,
+        "received": 1,
+        "same_symbol_live_contenders": [
+          "ml_entry",
+          "ml_entry_eq"
+        ],
+        "state": "flowing",
+        "strategy": "uso_trend_1h",
+        "unmapped": null,
+        "unmapped_statuses": []
+      },
+      "n_needed": "needs 2 more entry fill(s) and 4 more package-referenced exit fill(s) to clear the n=10/side floor (currently entry=8, exit=6); no fill-rate basis to date an ETA from this run alone \u2014 re-check next scheduled pass",
+      "reason": "flowing; cost fidelity insufficient_n (entry n=8, exit n=6; need >= 10 each)",
+      "strategy": "uso_trend_1h"
+    }
+  ],
+  "mechanics_read_state": "measured",
+  "population": {
+    "by_account": {
+      "alpaca_paper": 18,
+      "bybit_1": 30
+    },
+    "description": "every (account, strategy) leg on the Stage-1 soak accounts ('bybit_1', 'alpaca_paper'), counted live from config/accounts.yaml",
+    "n": 48
+  },
+  "question": "R5: per Stage-1 soak leg, are mechanics flowing and is cost fidelity consistent with what its Stage-0 record assumed? (NOT expectancy \u2014 Stage 1 never decides edge.)",
+  "shadow_packages": {
+    "by_strategy": {
+      "vwap": {
+        "last_created_at": null,
+        "n": 0
+      }
+    },
+    "read_state": "measured",
+    "window_fully_covered": true,
+    "window_hours": 168
+  },
+  "window_hours": 168
+}
