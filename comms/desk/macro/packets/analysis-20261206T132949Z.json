@@ -1,0 +1,838 @@
+{
+ "schema": "desk_macro_analysis/1",
+ "analysis_id": "DMA-20261206T132949Z",
+ "computed_at": "2026-12-06T13:29:49Z",
+ "packet_id": "DMP-20261206T1323Z",
+ "packet_sha": "499976ed3f46ba119cb2c86d7622e20bc007bff27e7c73116f67fce71584e955",
+ "code_sha": "22be6fe5887eb74c84bbe705ca6941ac7fb09ef6cbad0d998e8a8c4be1234962",
+ "nowcasts": {
+  "read_state": "measured",
+  "releases": {
+   "continuing_jobless_claims": {
+    "read_state": "measured",
+    "release": "Continuing Jobless Claims",
+    "release_at": "2026-12-10T13:30:00Z",
+    "event_id": "evt-continuing-jobless-claims-2026-12-10-us",
+    "target_period": "2026-11-28",
+    "series": "CCSA",
+    "transform": "level",
+    "unit": "claims",
+    "last_obs": {
+     "date": "2026-11-21",
+     "value": 1730000.0
+    },
+    "own_point": 1727171.07372,
+    "interval_80": [
+     1686713.102647,
+     1767629.044794
+    ],
+    "naive_point": 1730000.0,
+    "model_rmse": 31568.329489,
+    "naive_rmse": 31699.982475,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": null,
+    "own_minus_consensus": null,
+    "method": "seasonal_ar_ols_v1 on FRED CCSA (level), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-continuing_jobless_claims",
+     "target": {
+      "kind": "release",
+      "key": "evt-continuing-jobless-claims-2026-12-10-us",
+      "resolves_at": "2026-12-10T13:30:00Z",
+      "series": "CCSA",
+      "transform": "level",
+      "period": "2026-11-28",
+      "naive_point": 1730000.0,
+      "unit": "claims"
+     },
+     "own_point": 1727171.07372,
+     "interval": {
+      "lo": 1686713.102647,
+      "hi": 1767629.044794,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED CCSA (level), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261206T132949Z"
+     },
+     "consensus": null,
+     "own_minus_consensus": null,
+     "consensus_read_state": "could_not_look",
+     "consensus_source": null,
+     "consensus_reason": "no consensus in the packet calendar; source it through the chain (Bigdata.com, then free sources, then open web; a failed step falls through, never invent a number) and fill it",
+     "gap_z": null
+    }
+   },
+   "core_cpi_mom": {
+    "read_state": "measured",
+    "release": "Consumer Price Index ex Food & Energy (MoM)",
+    "release_at": "2026-12-10T13:30:00Z",
+    "event_id": "evt-core-cpi-mom-2026-12-10-us",
+    "target_period": "2026-11-01",
+    "series": "CPILFESL",
+    "transform": "pct",
+    "unit": "% m/m",
+    "last_obs": {
+     "date": "2026-10-01",
+     "value": 0.296256
+    },
+    "own_point": 0.273985,
+    "interval_80": [
+     0.149771,
+     0.398199
+    ],
+    "naive_point": 0.296256,
+    "model_rmse": 0.096921,
+    "naive_rmse": 0.111655,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": 0.2,
+    "own_minus_consensus": 0.073985,
+    "method": "seasonal_ar_ols_v1 on FRED CPILFESL (pct), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-core_cpi_mom",
+     "target": {
+      "kind": "release",
+      "key": "evt-core-cpi-mom-2026-12-10-us",
+      "resolves_at": "2026-12-10T13:30:00Z",
+      "series": "CPILFESL",
+      "transform": "pct",
+      "period": "2026-11-01",
+      "naive_point": 0.296256,
+      "unit": "% m/m"
+     },
+     "own_point": 0.273985,
+     "interval": {
+      "lo": 0.149771,
+      "hi": 0.398199,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED CPILFESL (pct), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261206T132949Z"
+     },
+     "consensus": 0.2,
+     "own_minus_consensus": 0.073985,
+     "consensus_read_state": "measured",
+     "consensus_source": "S1",
+     "consensus_reason": null,
+     "gap_z": 0.763355
+    }
+   },
+   "cpi_mom": {
+    "read_state": "measured",
+    "release": "Consumer Price Index (MoM)",
+    "release_at": "2026-12-10T13:30:00Z",
+    "event_id": "evt-cpi-mom-2026-12-10-us",
+    "target_period": "2026-11-01",
+    "series": "CPIAUCSL",
+    "transform": "pct",
+    "unit": "% m/m",
+    "last_obs": {
+     "date": "2026-10-01",
+     "value": 0.350285
+    },
+    "own_point": 0.300926,
+    "interval_80": [
+     0.036715,
+     0.565137
+    ],
+    "naive_point": 0.350285,
+    "model_rmse": 0.206157,
+    "naive_rmse": 0.244509,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": 0.0,
+    "own_minus_consensus": 0.300926,
+    "method": "seasonal_ar_ols_v1 on FRED CPIAUCSL (pct), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-cpi_mom",
+     "target": {
+      "kind": "release",
+      "key": "evt-cpi-mom-2026-12-10-us",
+      "resolves_at": "2026-12-10T13:30:00Z",
+      "series": "CPIAUCSL",
+      "transform": "pct",
+      "period": "2026-11-01",
+      "naive_point": 0.350285,
+      "unit": "% m/m"
+     },
+     "own_point": 0.300926,
+     "interval": {
+      "lo": 0.036715,
+      "hi": 0.565137,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED CPIAUCSL (pct), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261206T132949Z"
+     },
+     "consensus": 0.0,
+     "own_minus_consensus": 0.300926,
+     "consensus_read_state": "measured",
+     "consensus_source": "S1",
+     "consensus_reason": null,
+     "gap_z": 1.459692
+    }
+   },
+   "initial_jobless_claims": {
+    "read_state": "measured",
+    "release": "Initial Jobless Claims",
+    "release_at": "2026-12-10T13:30:00Z",
+    "event_id": "evt-initial-jobless-claims-2026-12-10-us",
+    "target_period": "2026-12-05",
+    "series": "ICSA",
+    "transform": "level",
+    "unit": "claims",
+    "last_obs": {
+     "date": "2026-11-28",
+     "value": 181000.0
+    },
+    "own_point": 180194.277937,
+    "interval_80": [
+     168938.76093,
+     191449.794945
+    ],
+    "naive_point": 181000.0,
+    "model_rmse": 8782.394669,
+    "naive_rmse": 8900.686615,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": 189.0,
+    "own_minus_consensus": 180005.277937,
+    "method": "seasonal_ar_ols_v1 on FRED ICSA (level), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-initial_jobless_claims",
+     "target": {
+      "kind": "release",
+      "key": "evt-initial-jobless-claims-2026-12-10-us",
+      "resolves_at": "2026-12-10T13:30:00Z",
+      "series": "ICSA",
+      "transform": "level",
+      "period": "2026-12-05",
+      "naive_point": 181000.0,
+      "unit": "claims"
+     },
+     "own_point": 180194.277937,
+     "interval": {
+      "lo": 168938.76093,
+      "hi": 191449.794945,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED ICSA (level), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261206T132949Z"
+     },
+     "consensus": 189.0,
+     "own_minus_consensus": 180005.277937,
+     "consensus_read_state": "measured",
+     "consensus_source": "S1",
+     "consensus_reason": null,
+     "gap_z": 20.49615
+    }
+   },
+   "retail_sales_mom": {
+    "read_state": "measured",
+    "release": "Retail Sales (MoM)",
+    "release_at": "2026-12-11T13:30:00Z",
+    "event_id": "evt-retail-sales-mom-2026-12-11-us",
+    "target_period": "2026-11-01",
+    "series": "RSAFS",
+    "transform": "pct",
+    "unit": "% m/m",
+    "last_obs": {
+     "date": "2026-10-01",
+     "value": 0.212017
+    },
+    "own_point": 0.264985,
+    "interval_80": [
+     -0.667343,
+     1.197312
+    ],
+    "naive_point": 0.212017,
+    "model_rmse": 0.727472,
+    "naive_rmse": 1.045288,
+    "beats_naive_backtest": true,
+    "n_backtest": 36,
+    "consensus": null,
+    "own_minus_consensus": null,
+    "method": "seasonal_ar_ols_v1 on FRED RSAFS (pct), walk-forward RMSE interval",
+    "pit_basis": "current_vintage",
+    "brief_forecast": {
+     "forecast_id": "F-retail_sales_mom",
+     "target": {
+      "kind": "release",
+      "key": "evt-retail-sales-mom-2026-12-11-us",
+      "resolves_at": "2026-12-11T13:30:00Z",
+      "series": "RSAFS",
+      "transform": "pct",
+      "period": "2026-11-01",
+      "naive_point": 0.212017,
+      "unit": "% m/m"
+     },
+     "own_point": 0.264985,
+     "interval": {
+      "lo": -0.667343,
+      "hi": 1.197312,
+      "level": 0.8
+     },
+     "method": "seasonal_ar_ols_v1 on FRED RSAFS (pct), walk-forward RMSE interval",
+     "inputs": {
+      "analysis_ref": "DMA-20261206T132949Z"
+     },
+     "consensus": null,
+     "own_minus_consensus": null,
+     "consensus_read_state": "could_not_look",
+     "consensus_source": null,
+     "consensus_reason": "no consensus in the packet calendar; source it through the chain (Bigdata.com, then free sources, then open web; a failed step falls through, never invent a number) and fill it",
+     "gap_z": null
+    }
+   }
+  }
+ },
+ "rv_screen": {
+  "read_state": "measured",
+  "excluded_cash_like": [
+   "BIL",
+   "JPST",
+   "MINT",
+   "SHV"
+  ],
+  "population": "189 panel symbols with 61 closes (cash-like ETFs excluded)",
+  "method": "5d residual vs benchmark beta fit on the prior 55 daily log returns; z = resid_5d / (sigma sqrt 5)",
+  "rich": [
+   {
+    "symbol": "ETHUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.2954,
+    "resid_5d_pct": 19.6602,
+    "z": 8.999
+   },
+   {
+    "symbol": "ADAUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.3909,
+    "resid_5d_pct": 27.269,
+    "z": 5.636
+   },
+   {
+    "symbol": "AVAXUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.4385,
+    "resid_5d_pct": 26.4824,
+    "z": 4.683
+   },
+   {
+    "symbol": "SOLUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.2081,
+    "resid_5d_pct": 15.0938,
+    "z": 4.585
+   },
+   {
+    "symbol": "XRPUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.1734,
+    "resid_5d_pct": 13.9586,
+    "z": 3.935
+   },
+   {
+    "symbol": "BNBUSDT",
+    "benchmark": "BTCUSDT",
+    "beta": 1.0463,
+    "resid_5d_pct": 7.0297,
+    "z": 2.862
+   },
+   {
+    "symbol": "MTUM",
+    "benchmark": "SPY",
+    "beta": 1.6352,
+    "resid_5d_pct": 6.8797,
+    "z": 2.526
+   },
+   {
+    "symbol": "VT",
+    "benchmark": "SPY",
+    "beta": 0.9763,
+    "resid_5d_pct": 0.8826,
+    "z": 2.176
+   },
+   {
+    "symbol": "EWY",
+    "benchmark": "SPY",
+    "beta": 2.4728,
+    "resid_5d_pct": 10.7277,
+    "z": 2.175
+   },
+   {
+    "symbol": "ACWI",
+    "benchmark": "SPY",
+    "beta": 0.9839,
+    "resid_5d_pct": 0.794,
+    "z": 2.103
+   },
+   {
+    "symbol": "FDN",
+    "benchmark": "SPY",
+    "beta": 1.3172,
+    "resid_5d_pct": 3.6962,
+    "z": 1.945
+   },
+   {
+    "symbol": "SCHF",
+    "benchmark": "SPY",
+    "beta": 0.8837,
+    "resid_5d_pct": 2.0592,
+    "z": 1.833
+   }
+  ],
+  "cheap": [
+   {
+    "symbol": "KRE",
+    "benchmark": "SPY",
+    "beta": 0.4103,
+    "resid_5d_pct": -4.8839,
+    "z": -2.216
+   },
+   {
+    "symbol": "TIP",
+    "benchmark": "SPY",
+    "beta": -0.0533,
+    "resid_5d_pct": -1.3106,
+    "z": -2.009
+   },
+   {
+    "symbol": "KBE",
+    "benchmark": "SPY",
+    "beta": 0.4331,
+    "resid_5d_pct": -4.2124,
+    "z": -1.932
+   },
+   {
+    "symbol": "FLOT",
+    "benchmark": "SPY",
+    "beta": 0.0113,
+    "resid_5d_pct": -0.3154,
+    "z": -1.924
+   },
+   {
+    "symbol": "VGSH",
+    "benchmark": "SPY",
+    "beta": -0.0311,
+    "resid_5d_pct": -0.4338,
+    "z": -1.81
+   },
+   {
+    "symbol": "VIXY",
+    "benchmark": "SPY",
+    "beta": -4.4761,
+    "resid_5d_pct": -9.2686,
+    "z": -1.782
+   },
+   {
+    "symbol": "UVXY",
+    "benchmark": "SPY",
+    "beta": -6.6233,
+    "resid_5d_pct": -13.0906,
+    "z": -1.733
+   },
+   {
+    "symbol": "SHY",
+    "benchmark": "SPY",
+    "beta": -0.0311,
+    "resid_5d_pct": -0.4257,
+    "z": -1.715
+   },
+   {
+    "symbol": "BSV",
+    "benchmark": "SPY",
+    "beta": -0.0349,
+    "resid_5d_pct": -0.5431,
+    "z": -1.593
+   },
+   {
+    "symbol": "QUAL",
+    "benchmark": "SPY",
+    "beta": 0.8092,
+    "resid_5d_pct": -1.1306,
+    "z": -1.519
+   },
+   {
+    "symbol": "IGSB",
+    "benchmark": "SPY",
+    "beta": -0.0142,
+    "resid_5d_pct": -0.551,
+    "z": -1.463
+   },
+   {
+    "symbol": "VCSH",
+    "benchmark": "SPY",
+    "beta": -0.0175,
+    "resid_5d_pct": -0.5081,
+    "z": -1.39
+   }
+  ]
+ },
+ "priors": {
+  "read_state": "measured",
+  "candidates": [
+   {
+    "symbol": "MES",
+    "side": "short",
+    "entry": 7305.0,
+    "stop": 7531.973681,
+    "tp": 7002.368426,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.0,
+     "stop_atr": 1.5,
+     "tp_atr": 2.0
+    },
+    "all": {
+     "n": 153,
+     "p_tp": 0.1895,
+     "mean_r_gross": -0.0305
+    },
+    "conditional": {
+     "n": 54,
+     "p_tp": 0.1481,
+     "mean_r_gross": -0.0602
+    },
+    "n_bars": 305,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "MNQ",
+    "side": "short",
+    "entry": 26937.75,
+    "stop": 28279.427916,
+    "tp": 25148.846112,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.0,
+     "stop_atr": 1.5,
+     "tp_atr": 2.0
+    },
+    "all": {
+     "n": 150,
+     "p_tp": 0.2467,
+     "mean_r_gross": 0.0794
+    },
+    "conditional": {
+     "n": 24,
+     "p_tp": 0.2917,
+     "mean_r_gross": 0.2702
+    },
+    "n_bars": 305,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "MYM",
+    "side": "short",
+    "entry": 50809.0,
+    "stop": 52128.740709,
+    "tp": 49049.345722,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.0,
+     "stop_atr": 1.5,
+     "tp_atr": 2.0
+    },
+    "all": {
+     "n": 118,
+     "p_tp": 0.1271,
+     "mean_r_gross": -0.0297
+    },
+    "conditional": {
+     "n": 28,
+     "p_tp": 0.1429,
+     "mean_r_gross": -0.0122
+    },
+    "n_bars": 241,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "M2K",
+    "side": "short",
+    "entry": 2773.5,
+    "stop": 2858.000347,
+    "tp": 2660.83287,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.0,
+     "stop_atr": 1.5,
+     "tp_atr": 2.0
+    },
+    "all": {
+     "n": 118,
+     "p_tp": 0.2034,
+     "mean_r_gross": 0.1538
+    },
+    "conditional": {
+     "n": 29,
+     "p_tp": 0.1724,
+     "mean_r_gross": -0.0489
+    },
+    "n_bars": 305,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "MGC",
+    "side": "short",
+    "entry": 3783.3,
+    "stop": 3960.709571,
+    "tp": 3546.753906,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.0,
+     "stop_atr": 1.5,
+     "tp_atr": 2.0
+    },
+    "all": {
+     "n": 184,
+     "p_tp": 0.2391,
+     "mean_r_gross": 0.0661
+    },
+    "conditional": {
+     "n": 33,
+     "p_tp": 0.3636,
+     "mean_r_gross": 0.4912
+    },
+    "n_bars": 424,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "MHG",
+    "side": "short",
+    "entry": 5.6555,
+    "stop": 5.934546,
+    "tp": 5.283438,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.0,
+     "stop_atr": 1.5,
+     "tp_atr": 2.0
+    },
+    "all": {
+     "n": 94,
+     "p_tp": 0.2128,
+     "mean_r_gross": -0.0202
+    },
+    "conditional": {
+     "n": 3,
+     "p_tp": 0.0,
+     "mean_r_gross": -0.6261
+    },
+    "n_bars": 1000,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "BTCUSDT",
+    "side": "short",
+    "entry": 46480.0,
+    "stop": 50409.326473,
+    "tp": 42064.4,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.871,
+     "stop_atr": 1.0,
+     "tp_atr": 1.124
+    },
+    "all": {
+     "n": 144,
+     "p_tp": 0.5,
+     "mean_r_gross": 0.1903
+    },
+    "conditional": {
+     "n": 3,
+     "p_tp": 0.0,
+     "mean_r_gross": -0.2273
+    },
+    "n_bars": 1000,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "BTCUSDT",
+    "side": "long",
+    "entry": 46480.0,
+    "stop": 42550.673527,
+    "tp": 50895.6,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.871,
+     "stop_atr": 1.0,
+     "tp_atr": 1.124
+    },
+    "all": {
+     "n": 144,
+     "p_tp": 0.2083,
+     "mean_r_gross": -0.4768
+    },
+    "conditional": {
+     "n": 3,
+     "p_tp": 0.3333,
+     "mean_r_gross": 0.2685
+    },
+    "n_bars": 1000,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "ETHUSDT",
+    "side": "short",
+    "entry": 1427.0,
+    "stop": 1548.408111,
+    "tp": 1291.435,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.809,
+     "stop_atr": 1.0,
+     "tp_atr": 1.117
+    },
+    "all": {
+     "n": 149,
+     "p_tp": 0.4899,
+     "mean_r_gross": 0.1768
+    },
+    "conditional": {
+     "n": 14,
+     "p_tp": 0.7857,
+     "mean_r_gross": 0.663
+    },
+    "n_bars": 1000,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "BNBUSDT",
+    "side": "short",
+    "entry": 454.0,
+    "stop": 488.981835,
+    "tp": 410.87,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.834,
+     "stop_atr": 1.0,
+     "tp_atr": 1.233
+    },
+    "all": {
+     "n": 152,
+     "p_tp": 0.3618,
+     "mean_r_gross": -0.0146
+    },
+    "conditional": {
+     "n": 5,
+     "p_tp": 0.6,
+     "mean_r_gross": 0.3398
+    },
+    "n_bars": 1000,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "AVAXUSDT",
+    "side": "short",
+    "entry": 5.62,
+    "stop": 6.135068,
+    "tp": 5.0861,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.522,
+     "stop_atr": 1.0,
+     "tp_atr": 1.037
+    },
+    "all": {
+     "n": 319,
+     "p_tp": 0.4577,
+     "mean_r_gross": 0.1302
+    },
+    "conditional": {
+     "n": 49,
+     "p_tp": 0.3673,
+     "mean_r_gross": 0.0598
+    },
+    "n_bars": 1000,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "KRE",
+    "side": "long",
+    "entry": 66.775,
+    "stop": 64.687995,
+    "tp": 69.557674,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.0,
+     "stop_atr": 1.5,
+     "tp_atr": 2.0
+    },
+    "all": {
+     "n": 624,
+     "p_tp": 0.1699,
+     "mean_r_gross": -0.0241
+    },
+    "conditional": {
+     "n": 89,
+     "p_tp": 0.1236,
+     "mean_r_gross": -0.0326
+    },
+    "n_bars": 1000,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   },
+   {
+    "symbol": "TIP",
+    "side": "long",
+    "entry": 104.21,
+    "stop": 103.597436,
+    "tp": 105.026752,
+    "horizon_bars": 5,
+    "good_till_bars": 1,
+    "read_state": "measured",
+    "geometry_atr": {
+     "entry_off_atr": 0.0,
+     "stop_atr": 1.5,
+     "tp_atr": 2.0
+    },
+    "all": {
+     "n": 432,
+     "p_tp": 0.1736,
+     "mean_r_gross": 0.0113
+    },
+    "conditional": {
+     "n": 89,
+     "p_tp": 0.1573,
+     "mean_r_gross": -0.0785
+    },
+    "n_bars": 1000,
+    "method": "own daily history, same ATR geometry, stop-first on a both-touch bar, gross of costs"
+   }
+  ]
+ },
+ "analysis_sha": "acc8f6c05e837c2be85291c6d628f748708e7b6c6bc55b4b640d0f2cacc8118f"
+}
