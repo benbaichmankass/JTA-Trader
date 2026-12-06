@@ -1,0 +1,213 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T0002Z-pkg-e2784b0411434895",
+ "reviewed_at": "2026-12-06T00:02:28Z",
+ "order_package_id": "pkg-e2784b0411434895",
+ "trade_id": 10380,
+ "leg": "trend_donchian_eth_4h",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-06T00:00:00+00:00",
+  "l0_snapshot_at": "2026-12-06T00:02:06Z"
+ },
+ "info_cutoff_at": "2026-12-06T00:02:06Z",
+ "state": {
+  "atr_now_over_entry": 1.0425,
+  "bars_held": 5,
+  "giveback_r": 1.169,
+  "open_r": 1.1368,
+  "peak_provenance": "estimated",
+  "peak_r": 2.3058,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1413.84,
+  "tp": 1197.01454
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0425,
+  "bars_since_peak": 2,
+  "giveback_r": 1.169,
+  "open_r": 1.1368,
+  "peak_r": 2.3058,
+  "r_to_stop": 1.138,
+  "r_to_target": 1.7742
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 1413.84 / tp 1197.01454 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10380 status open; bybit_orders: SL 1413.84 / TP 1197.01, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10381 status open; bybit_orders: SL 1413.84 / TP 1197.01, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 22,
+   "mean_r": 1.4054,
+   "sd_r": 1.9397,
+   "worst_r": -1.14,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 22,
+   "mean_r": 0.7751,
+   "sd_r": 0.5311,
+   "worst_r": -0.2699,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 22,
+   "mean_r": 1.1247,
+   "sd_r": 1.5642,
+   "worst_r": -0.2699,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 22,
+   "mean_r": 1.4461,
+   "sd_r": 1.7277,
+   "worst_r": -0.2699,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 22,
+   "mean_r": 0.9596,
+   "sd_r": 1.3217,
+   "worst_r": -0.2699,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 22,
+   "mean_r": 0.8616,
+   "sd_r": 0.8826,
+   "worst_r": -0.2699,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 22,
+   "mean_r": 1.054,
+   "sd_r": 0.0354,
+   "worst_r": 0.9576,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 22,
+   "mean_r": 1.2894,
+   "sd_r": 1.2992,
+   "worst_r": -0.4321,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 22,
+   "mean_r": 1.2297,
+   "sd_r": 0.9692,
+   "worst_r": -0.0675,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T0002Z-pkg-e2784b0411434895.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.7,
+  "reason": "Real money bybit_2 + bybit_portfolio, judgement_cadence 00:00Z. trend_donchian_eth_4h SHORT runner (0.03 / 8.69), SL already at breakeven 1413.84, TP 1197.01; +1.14R after a +2.31R peak. Its own Stage-0 table (n=22 shorts, net): HOLD +1.405R is best (= r:0 breakeven, which is the current stop, +1.446R); partial 33% costs 0.116R, close 0.351R, fixed +0.57R/+1R stops 0.45-0.54R. Risk already zero; the operator's bank-R preference was met by the earlier partial. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: judgement_cadence 00:00Z (manager 05c forward)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1413.84 / TP 1197.01, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 1413.84 / TP 1197.01, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "8e1fd12a44b9880b4aedb5300d56f3022b87955e9ef090dcf20ccb80dcfac53b",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 1197.01454,
+  "p_target": 0.4,
+  "invalidation_px": 1413.84,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
