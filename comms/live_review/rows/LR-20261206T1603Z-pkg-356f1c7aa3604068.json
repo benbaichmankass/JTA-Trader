@@ -1,0 +1,162 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1603Z-pkg-356f1c7aa3604068",
+ "reviewed_at": "2026-12-06T16:16:54Z",
+ "order_package_id": "pkg-356f1c7aa3604068",
+ "trade_id": 10718,
+ "leg": "xrp_pullback_2h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "momentum_flip",
+  "level": "2026-12-06T14:00:00+00:00",
+  "l0_snapshot_at": "2026-12-06T16:03:59Z"
+ },
+ "info_cutoff_at": "2026-12-06T16:03:59Z",
+ "state": {
+  "atr_now_over_entry": 0.8893,
+  "bars_held": 4,
+  "giveback_r": 0.6443,
+  "open_r": -0.6147,
+  "peak_provenance": "estimated",
+  "peak_r": 0.0296,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.80093929,
+  "tp": 0.6672806
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 0.8893,
+  "bars_since_peak": 3,
+  "giveback_r": 0.6443,
+  "open_r": -0.6147,
+  "peak_r": 0.0296,
+  "r_to_stop": 0.3853,
+  "r_to_target": 1.8116
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 0.80093929 / tp 0.6672806 agree with every readable account",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: no mismatch found; basis: journal trade 10718 status open; bybit_orders: SL 0.8009 / TP 0.6673, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 82,
+   "mean_r": -0.5513,
+   "sd_r": 1.1851,
+   "worst_r": -1.1266,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 82,
+   "mean_r": -0.7719,
+   "sd_r": 0.0873,
+   "worst_r": -1.0175,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 82,
+   "mean_r": -0.6587,
+   "sd_r": 0.0241,
+   "worst_r": -0.7248,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 82,
+   "mean_r": -0.5867,
+   "sd_r": 0.7921,
+   "worst_r": -0.9925,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 82,
+   "mean_r": -0.605,
+   "sd_r": 0.5896,
+   "worst_r": -0.9242,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T1603Z-pkg-356f1c7aa3604068.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "anecdote",
+  "evidence_source": "table",
+  "judgement_confidence": 0.5,
+  "reason": "Demo floor (bybit_1), own due sweep 16:15Z. xrp_pullback_2h SHORT, SL 0.80093929 / TP 0.6672806, -0.61R, 4 bars; momentum_flip in the crypto rebound. Mechanics match. Leg's table (n=82, net of cost): HOLD -0.551R is the top cell; partial 33% costs 0.036R, 50% 0.054R, close 0.108R, 2 ATR tighten 0.221R (1.0/1.5 ATR invalid). HOLD; the stop bounds the loss."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: momentum_flip (own due sweep 16:15Z)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.8009 / TP 0.6673, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "e0bf5080d9b53d62cbbd6a438f4e1372864c9731369751708a385b2169531aee",
+ "forecast": {
+  "thesis": "Rebound stalls under the stop; pullback short resumes.",
+  "direction": "with_trade",
+  "target_px": 0.6672806,
+  "p_target": 0.2,
+  "invalidation_px": 0.80093929,
+  "horizon_bars": 6,
+  "timeframe": "2h",
+  "evidence": [
+   "table n=82: hold -0.551 best; partial 0.33 -0.587; close -0.659"
+  ]
+ }
+}
