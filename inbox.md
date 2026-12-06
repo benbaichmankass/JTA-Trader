@@ -795,3 +795,10 @@ So for Databento:
 - If it asks for a card: do NOT enter any payment details. Report to session_01AFoLuJEzU3twcUsrirprRU what it asks for, and whether the free credit would still cover use with zero charge. If the portal offers a spend limit or usage cap, note where it is. I'll take it from there.
 - If use would cost anything at all: stop; that source is out.
 Next id T117.
+
+## T117 (2026-12-06 15:37Z, Manager Session 2026-12-06b): T113 follow-up: options (2) then (3); T115 Databento first
+Order: do T115/T116 (Databento signup, free only) FIRST, then this.
+(2) Read-only: Tools > Market Data Entitlements and the Live connection's provider type. Report why Download returns nothing (no historical entitlement, provider type, licence).
+(3) Tools > Historical Data > "Get Market Replay data": download what NinjaTrader serves (free) for the most liquid roots first: ES MES NQ MNQ YM MYM RTY M2K CL MCL GC MGC SI HG MHG ZN ZB 6E, for as many past days as it offers. Then report per root: date range and file count/size, where the files sit on disk, and whether Historical Data > Export can write them out as Minute bars (NinjaTrader text). Export if yes.
+Same scope as T113: only the Historical Data / entitlements windows; no accounts, orders or connections. Do NOT buy any entitlement.
+Report to session_01AFoLuJEzU3twcUsrirprRU. Next id T118.
