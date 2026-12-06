@@ -1,0 +1,10 @@
+candle dataset: served binance__BTCUSDT__240 (10981 rows, last 2026-11-17 20:00:00+00:00) from metis-research-candles
+[A] /usr/bin/python3 /tmp/repo/scripts/backtest_squeeze.py --bb-period 20 --bb-std 2.0 --kc-mult 1.0 --data <data> --symbol BTCUSDT --resample 4h --atr-period 14 --atr-stop-mult 2.5 --trail-mult 3.5 --min-confidence 0.0 --fee-bps-roundtrip 11.0 --emit-trades comms/research/RQ-20261118-abab-14/47629875286/arms/A__trades.jsonl --json comms/research/RQ-20261118-abab-14/47629875286/arms/A__bt.json
+[VH90] /usr/bin/python3 /tmp/repo/scripts/backtest_squeeze.py --bb-period 20 --bb-std 2.0 --kc-mult 1.0 --data <data> --symbol BTCUSDT --resample 4h --atr-period 14 --atr-stop-mult 2.5 --trail-mult 3.5 --min-confidence 0.0 --fee-bps-roundtrip 11.0 --emit-trades comms/research/RQ-20261118-abab-14/47629875286/arms/VH90__trades.jsonl --json comms/research/RQ-20261118-abab-14/47629875286/arms/VH90__bt.json --vol-skip-above-pctl 0.9
+[VL20] /usr/bin/python3 /tmp/repo/scripts/backtest_squeeze.py --bb-period 20 --bb-std 2.0 --kc-mult 1.0 --data <data> --symbol BTCUSDT --resample 4h --atr-period 14 --atr-stop-mult 2.5 --trail-mult 3.5 --min-confidence 0.0 --fee-bps-roundtrip 11.0 --emit-trades comms/research/RQ-20261118-abab-14/47629875286/arms/VL20__trades.jsonl --json comms/research/RQ-20261118-abab-14/47629875286/arms/VL20__bt.json --vol-skip-below-pctl 0.2
+[AX40] /usr/bin/python3 /tmp/repo/scripts/backtest_squeeze.py --bb-period 20 --bb-std 2.0 --kc-mult 1.0 --data <data> --symbol BTCUSDT --resample 4h --atr-period 14 --atr-stop-mult 2.5 --trail-mult 3.5 --min-confidence 0.0 --fee-bps-roundtrip 11.0 --emit-trades comms/research/RQ-20261118-abab-14/47629875286/arms/AX40__trades.jsonl --json comms/research/RQ-20261118-abab-14/47629875286/arms/AX40__bt.json --adx-max 40
+{
+ "verdict": "pass",
+ "label": "candidate_replaces_incumbent",
+ "why": "VL20 beats the incumbent A (net R 24.7953 vs 18.1062) in >= 4/6 folds within the drawdown tolerance: a data-backed Tier-3 PROPOSAL (config is not edited here)"
+}
