@@ -94,6 +94,9 @@ EXTRA_TIMEFRAMES: Dict[str, Tuple[int, ...]] = {"4h": (3, 6, 12, 30), "1d": (1, 
                                                 "15m": (4, 16, 48), "30m": (4, 12, 24), "2h": (3, 6, 12)}
 DESK_PERPS = ("BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "ADAUSDT", "AVAXUSDT")
 EXTRA_TF_SYMBOLS: Dict[str, Tuple[str, ...]] = {"15m": DESK_PERPS, "30m": DESK_PERPS, "2h": DESK_PERPS}
+MENU_HORIZONS: Dict[str, Tuple[int, ...]] = {"15m": (4, 16), "1h": (12, 48), "4h": (6, 30)}   # bars: 1/4 h, 12/48 h, 1/5 d
+MENU_SL_ATR = (1.5, 3.0, 4.0)
+MENU_TP_X = 2.0               # target = 2 x the stop distance, as the d35c-02 geometry grid
 RECENT_BARS_N = 12            # last closed bars per timeframe shown for the desk perps (so a structure on that timeframe can be SEEN)
 RECENT_BARS_TFS = ("5m", "15m", "1h", "4h")
 N_FLOOR = 100                 # stated on the packet; below it a row is thin, not hidden
@@ -620,6 +623,90 @@ def light_row(item: dict) -> dict:
             "volume_24h": item.get("volume_24h")}
 
 
+def _menu_rows(symbol: str, tf: str, bars: Sequence[Bar], lookback: int) -> List[list]:
+    """Unconditional bracket outcomes for ONE symbol and timeframe: every bar is a start, entry at its close, stop k x ATR14, target 2k x ATR14,
+    time stop at the horizon, STOP BEFORE TARGET inside a bar, net of the full cost stack (the same cost policy as ``base_rates``; the funding
+    windows charged are those the actual hold crossed on average, from the bars held). Vectorised; pure."""
+    import numpy as np
+    from numpy.lib.stride_tricks import sliding_window_view
+    bars = list(bars)[-(lookback + 60):]
+    if len(bars) < ATR_PERIOD + 10:
+        return []
+    c = np.array([b["close"] for b in bars], float)
+    hi = np.array([b["high"] for b in bars], float)
+    lo = np.array([b["low"] for b in bars], float)
+    atr = np.array([a if a else np.nan for a in atr_series(bars)], float)
+    fee, slip, fund = cost_policy(symbol)
+    hours = TF_SECONDS[tf] / 3600.0
+    win_h = float(getattr(xc, "FUNDING_WINDOW_HOURS", 8.0))
+    fs = ((xc.DEFAULT_FEE_BPS_ROUNDTRIP if fee is None else float(fee)) + float(slip or 0.0)) / 1.0e4
+    fnd = float(fund or 0.0) / 1.0e4
+    out: List[list] = []
+    for H in MENU_HORIZONS.get(tf, ()):
+        n_st = len(bars) - H - 1
+        if n_st < 30:
+            continue
+        hw = sliding_window_view(hi[1:], H)[:n_st]          # rows t -> bars t+1..t+H
+        lw = sliding_window_view(lo[1:], H)[:n_st]
+        e, a = c[:n_st], atr[:n_st]
+        ok = np.isfinite(a) & (a > 0)
+        held = np.arange(1, H + 1) * hours
+        for side, sgn in SIDES:
+            for k in MENU_SL_ATR:
+                risk = k * a[:, None]
+                stop = e[:, None] - sgn * risk
+                tgt = e[:, None] + sgn * MENU_TP_X * risk
+                hit_sl = (lw <= stop) if sgn > 0 else (hw >= stop)
+                hit_tp = (hw >= tgt) if sgn > 0 else (lw <= tgt)
+                big = H + 1
+                j_sl = np.where(hit_sl.any(axis=1), hit_sl.argmax(axis=1), big)
+                j_tp = np.where(hit_tp.any(axis=1), hit_tp.argmax(axis=1), big)
+                sl_first = j_sl <= j_tp                      # stop before target inside the same bar
+                j = np.minimum(j_sl, j_tp)
+                timed = j == big
+                gross = np.where(timed, sgn * (c[1 + H - 1: 1 + H - 1 + n_st] - e) / (k * a), np.where(sl_first, -1.0, MENU_TP_X))
+                j_idx = np.where(timed, H - 1, j)
+                per_r = e / (k * a)
+                cost = (fs + fnd * (held[j_idx] / win_h)) * per_r
+                net = (gross - cost)[ok]
+                if net.size == 0:
+                    continue
+                out.append([symbol, tf, side, int(H), float(k), int(net.size), max(1, int(net.size) // int(H)), _r6(float(net.mean())),
+                            _r6(float(np.mean((~timed & ~sl_first)[ok]))), _r6(float(np.mean((~timed & sl_first)[ok]))),
+                            _r6(float(cost[ok].mean()))])
+    return out
+
+
+def candidate_menu_block(universe: List[dict], by_tf: Dict[str, Dict[str, Optional[List[Bar]]]], cutoff: datetime,
+                         lookback: int = DEFAULT_LOOKBACK) -> Optional[dict]:
+    """DESK-CANDIDATE-MENU (operator 2026-12-06 via manager 06a): the structures the desk may propose, each PRICED. For the six desk perps x
+    timeframe (15m, 1h, 4h) x side x horizon x stop geometry (1.5 / 3 / 4 ATR, target 2x), the UNCONDITIONAL net R of the bracket (any bar is a
+    start: a base rate for the STRUCTURE, not a setup signal). ``confirmed_cells`` is the slot for setup-conditional cells that cleared a
+    pre-registered, held-out test (row DESK-SCAN-EDGE-TABLES QW1); it is empty until one does. Columnar: one header, short rows (packet size)."""
+    rows: List[list] = []
+    for u in universe:
+        sym = u["symbol"]
+        if sym not in DESK_PERPS:
+            continue
+        for tf in MENU_HORIZONS:
+            raw = (by_tf.get(tf) or {}).get(sym)
+            bars = closed_before(raw, tf, cutoff) if raw else None
+            if bars:
+                rows += _menu_rows(sym, tf, bars, lookback)
+    if not rows:
+        return None
+    return {"source": GENERATOR, "read_state": "read", "kind": "unconditional_structure_base_rate",
+            "bracket": f"entry at the signal bar close; stop k x ATR14; target {MENU_TP_X:g} x the stop distance; time stop at the horizon; stop before target inside a bar; net of the full cost stack",
+            "columns": ["symbol", "timeframe", "side", "horizon_bars", "sl_atr", "n", "n_indep", "mean_r", "p_tp", "p_sl", "mean_cost_r"],
+            "warning": ("TRAILING-WINDOW DRIFT, NOT A FORECAST: every bar of the last <= 1000 closed bars is a start, so starts overlap and `n` overstates the "
+                        "evidence; `n_indep` = n // horizon is the number of NON-overlapping starts. A short that looks positive in a falling window is the window's "
+                        "drift (d35c-01: the packet's own positive trailing base-rate did not predict the next 12 / 48 bars). Only `confirmed_cells` is evidence."),
+            "n_floor": N_FLOOR, "rows": rows,
+            "confirmed_cells": {"read_state": "none_confirmed",
+                                "note": "setup-conditional cells that cleared a pre-registered, held-out test (DESK-SCAN-EDGE-TABLES QW1); none yet",
+                                "rows": []}}
+
+
 def recent_bars_block(universe: List[dict], by_tf: Dict[str, Dict[str, Optional[List[Bar]]]], cutoff: datetime,
                       n: int = RECENT_BARS_N, tfs: Sequence[str] = RECENT_BARS_TFS) -> Dict[str, Dict[str, List[List[float]]]]:
     """The last ``n`` CLOSED bars (before the cutoff) per timeframe in ``tfs`` for the six desk perps, as [open_time, o, h, l, c] rows, oldest
@@ -724,6 +811,9 @@ def build_scan_packet(*, cutoff: datetime, tf: str, universe: List[dict], candle
                   "cost_policy": ("execution_costs.resolve_cost_policy(symbol) slippage+funding, "
                                   "profile_loader.roundtrip_fee_bps_for fee (None -> DEFAULT_FEE_BPS_ROUNDTRIP)") if hist else None,
                   "r_unit": "atr_stop_1x", "rows": hist}
+    cm = candidate_menu_block(universe, {tf: candles, **{k: v for k, v in (extra_candles or {}).items() if k != tf}}, cutoff, lookback)
+    if cm:
+        hist_block["candidate_menu"] = cm
     rb = recent_bars_block(universe, {tf: candles, **{k: v for k, v in (extra_candles or {}).items() if k != tf}}, cutoff)
     if rb:
         hist_block["recent_bars"] = rb
@@ -794,6 +884,8 @@ def mask_packet(p: dict) -> Tuple[dict, dict]:
                 if it.get(k) is not None and scale.get(sym):
                     it[k] = _r6(it[k] * scale[sym])
     m["meta"]["missing_inputs"] = miss
+    if m["history"].pop("candidate_menu", None) is not None:   # symbols are keys of its rows: a masked packet carries none
+        m["meta"]["missing_inputs"].append("history.candidate_menu: masked (real symbols)")
     if m["history"].pop("recent_bars", None) is not None:   # real bar times and prices: a masked packet carries none
         m["meta"]["missing_inputs"].append("history.recent_bars: masked (real times and prices)")
     m["history"]["population"] = "masked: up to the lookback of closed bars before the cutoff"

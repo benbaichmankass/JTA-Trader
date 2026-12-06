@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "DESK-CANDIDATE-MENU (operator 2026-12-06 via manager 06a, GO 11:32Z item 1b): scripts/ops/desk_scan_packet.py adds history.candidate_menu: the structures the desk may propose, each PRICED (six desk perps x 15m/1h/4h x side x horizon x stop 1.5/3/4 ATR with a 2x target, unconditional net R of the bracket, columnar rows, n and n_indep (non-overlapping starts), an explicit TRAILING-WINDOW DRIFT warning, and an empty confirmed_cells slot for held-out-confirmed cells). Data only: desk_auto_skip reads history.rows only (verified) so the wake/skip rule is unchanged; no order path, mandate or gate change; a masked packet drops the block. Schema key added. STACKED on PR desk-packet-multitf-1206 (shares its commits until that merges). Measured on live candles 2026-12-06: +18 KB for the menu (216 rows, minified) on top of the multi-timeframe PR; 40 s build. (2026-12-06: #32099 has merged; this branch is rebuilt on main with the menu commit alone, landing self.)"
+}
