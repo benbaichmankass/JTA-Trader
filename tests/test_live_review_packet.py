@@ -1430,3 +1430,26 @@ def test_menu_status_reads_each_action_from_the_outcomes_rows_and_always_lists_t
                                               {"action": "tighten", "state": "invalid_level", "mean_r": None}]}, None, True)
     assert only_invalid["tighten_sl"].startswith("not_priced: invalid_level")
     assert only_invalid["partial_close"].startswith("not_priced: the outcomes table returned no partial_close row")
+
+
+def test_price_passes_the_continuation_block_through(monkeypatch):
+    """LTR-TABLE-CF-ENRICH (a): priced_options carries the table's continuation stats verbatim; absent stays None, never 0."""
+    import json as _json
+    import types
+    cont = {"state": "measured", "n": 31, "p_new_peak": 0.45, "further_mfe_r": {"p50": 0.2}, "horizon": "to_recorded_exit"}
+
+    def run(cmd, **kw):
+        t = {"biases": [], "corpus": "comms/strategy_evidence/ltr_corpus/x", "candles": None, "n_floor": 20,
+             "options": [{"action": "hold"}], "population": {"corpus_trades": 5}, "read_state": "measured",
+             "continuation": cont}
+        return types.SimpleNamespace(returncode=0, stdout=_json.dumps(t), stderr="")
+    monkeypatch.setattr(L.subprocess, "run", run)
+    priced, why = L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": 1.0, "bars_held": 3}, 2.0, "LR-x", False)
+    assert why is None and priced["continuation"] == cont
+
+    def run_old(cmd, **kw):     # an older table without the block reads None, not a zero
+        t = {"biases": [], "corpus": "c", "candles": None, "n_floor": 20, "options": [], "population": {}, "read_state": "x"}
+        return types.SimpleNamespace(returncode=0, stdout=_json.dumps(t), stderr="")
+    monkeypatch.setattr(L.subprocess, "run", run_old)
+    priced, _ = L._price("trend_donchian_eth_4h", "short", {"open_r": 0.5, "peak_r": 1.0, "bars_held": 3}, 2.0, "LR-x", False)
+    assert priced["continuation"] is None

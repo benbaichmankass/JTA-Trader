@@ -493,6 +493,39 @@ def resolve_condition(condition: str, open_r: float, peak_r: float) -> str:
     return "pullback" if open_r < peak_r else "peak"
 
 
+def continuation_stats(rows: List[Tuple[Dict[str, Any], Optional[Dict[str, Any]], Optional[int]]],
+                       n_floor: int) -> Dict[str, Any]:
+    """LTR-TABLE-CF-ENRICH (a), 2026-12-06: how far do comparable trades keep going AFTER the review bar?
+
+    For each comparable trade, ``ref`` is its running favourable extreme at the review bar and ``further`` is
+    ``max(0, best favourable extreme on the bars after the review bar - ref)`` in R, so ``further > 0`` is "made a NEW peak".
+    A session reading the table can then say hold-because-it-keeps-making-peaks and pair it with a trail or tighten option.
+    Horizon is the trade's RECORDED exit bar: a trade stopped or TP'd early has no bars after it, so this UNDERSTATES
+    continuation (the post-exit horizon is row LTR-TABLE-CF-ENRICH item c). Quantiles are null below ``n_floor``."""
+    base = {"horizon": "to_recorded_exit", "ref": "running_extreme_at_review_bar", "n_floor": n_floor}
+    paths = [(p, j0) for _, p, j0 in rows if p is not None and j0 is not None]
+    if not rows or len(paths) < len(rows):
+        return {**base, "n": 0, "state": "could_not_look", "reason": "no_candles" if rows else "no_comparable_trades",
+                "p_new_peak": None, "p_further_ge_half_r": None, "p_further_ge_1r": None, "further_mfe_r": None}
+    further = []
+    for p, j0 in paths:
+        ref = max(p["hi"][: j0 + 1])
+        after = p["hi"][j0 + 1:]
+        further.append(max(0.0, max(after) - ref) if after else 0.0)
+    n = len(further)
+    if n < n_floor:
+        return {**base, "n": n, "state": "insufficient_n", "p_new_peak": None, "p_further_ge_half_r": None,
+                "p_further_ge_1r": None, "further_mfe_r": None}
+    s = sorted(further)
+    return {**base, "n": n, "state": "measured",
+            "p_new_peak": round(sum(1 for f in further if f > 0) / n, 4),
+            "p_further_ge_half_r": round(sum(1 for f in further if f >= 0.5) / n, 4),
+            "p_further_ge_1r": round(sum(1 for f in further if f >= 1.0) / n, 4),
+            "further_mfe_r": {"mean": round(statistics.fmean(further), 4), "p25": round(_pct(s, 0.25), 4),
+                              "p50": round(_pct(s, 0.50), 4), "p75": round(_pct(s, 0.75), 4),
+                              "p90": round(_pct(s, 0.90), 4), "max": round(s[-1], 4)}}
+
+
 def build_table(trades: List[Dict[str, Any]], candles: Any, *, side: Optional[str],
                 open_r: float, peak_r: float, bars_held: Optional[int], atr_stop_mult: float,
                 tighten: List[str], n_floor: int = N_FLOOR, bars_slack: Optional[float] = None,
@@ -555,6 +588,7 @@ def build_table(trades: List[Dict[str, Any]], candles: Any, *, side: Optional[st
         "bounds_r": {"auto_apply": auto_bound, "shadow": shadow_bound},
         "options": [{"action": "hold", **hold_cell}], "biases": list(BIASES),
         "read_state": hold_cell["state"],
+        "continuation": continuation_stats(rows, n_floor),
     }
     for spec in tighten:
         kind, val = parse_tighten(spec)
@@ -625,6 +659,14 @@ def render_text(res: Dict[str, Any]) -> str:
                      f"{f(o['worst_r']):>7}{f(o['p05_r']):>6}"
                      f"{gb:>7}"
                      f"{f(o.get('ev_cost_r')):>7}{f(o.get('worst_case_gain_r')):>7} {mark(a)} {mark(b)}")
+    c = res.get("continuation") or {}
+    if c.get("state") == "measured":
+        q = c["further_mfe_r"]
+        lines.append(f"continuation (n {c['n']}, to recorded exit): P(new peak) {c['p_new_peak']:.2f}, "
+                     f"P(+0.5R more) {c['p_further_ge_half_r']:.2f}, P(+1R more) {c['p_further_ge_1r']:.2f}, "
+                     f"further MFE p50 {q['p50']:+.2f} p75 {q['p75']:+.2f} p90 {q['p90']:+.2f} R")
+    elif c:
+        lines.append(f"continuation: {c.get('state')} (n {c.get('n')})")
     lines.append("biases: " + "; ".join(res["biases"]))
     return "\n".join(lines)
 

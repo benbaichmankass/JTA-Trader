@@ -339,3 +339,30 @@ def test_state_condition_matches_pullback_table_and_records_what_was_asked():
 def test_packet_prices_from_the_current_state():
     src = (Path(__file__).resolve().parents[1] / "scripts" / "ops" / "live_review_packet.py").read_text()
     assert '"--condition", "state"' in src
+
+
+# ---- LTR-TABLE-CF-ENRICH (a): continuation after the review bar -----------------------------------------------------
+
+def test_continuation_measures_new_peaks_after_the_review_bar():
+    # review bar = bar 1 (4R extreme); bars 2,3 never make a lower low (higher price), so no new peak: further = 0
+    res = _one(tighten=[])
+    c = res["continuation"]
+    assert c["state"] == "measured" and c["n"] == 1 and c["horizon"] == "to_recorded_exit"
+    assert c["p_new_peak"] == 0.0 and c["further_mfe_r"]["p50"] == 0.0
+    # a trade that keeps going: bar 2 low 95 -> 5R, a 1R new peak beyond the 4R extreme at the review bar
+    bars = [(100, 100, 100, 100), (100, 100.2, 96, 96.5), (96.5, 98.5, 95, 98), (98, 100.5, 97.9, 100.4)]
+    res2 = lro.build_table([_short(-0.5, 3, 5.0)], _candles(bars), side="short", open_r=3.8, peak_r=4.0, bars_held=1,
+                           atr_stop_mult=2.0, n_floor=1, tighten=[])
+    c2 = res2["continuation"]
+    assert c2["p_new_peak"] == 1.0 and c2["p_further_ge_1r"] == 1.0
+    assert c2["further_mfe_r"]["p50"] == pytest.approx(1.0, abs=1e-6)
+
+
+def test_continuation_names_its_read_state_never_a_zero():
+    res = lro.build_table([_short(-0.5, 3, 4.0)], None, side="short", open_r=3.8, peak_r=4.0, bars_held=1,
+                          atr_stop_mult=2.0, n_floor=1, tighten=[])
+    assert res["continuation"]["state"] == "could_not_look" and res["continuation"]["p_new_peak"] is None
+    thin = lro.build_table([_short(-0.5, 3, 4.0)], _candles(BARS), side="short", open_r=3.8, peak_r=4.0, bars_held=1,
+                           atr_stop_mult=2.0, n_floor=5, tighten=[])
+    assert thin["continuation"]["state"] == "insufficient_n" and thin["continuation"]["further_mfe_r"] is None
+    assert "continuation" in lro.render_text(_one(tighten=[]))
