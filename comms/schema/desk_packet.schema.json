@@ -36,6 +36,7 @@
       "r_unit": {"type": "string", "enum_ref": "r_unit"},
       "geometry_prior": {"type": ["object", "null"]},
       "today_so_far": {"type": ["object", "null"]},
+      "recent_bars": {"_comment": "DESK-MULTI-TIMEFRAME-INTRADAY (2026-12-06): the last 12 CLOSED bars per timeframe (5m on a trigger packet, 15m, 1h, 4h) for the six desk perps, as [open_time, o, h, l, c] rows oldest first, so a structure on that timeframe can be seen. Absent on a masked (historical) packet: real times and prices.", "type": ["object", "null"]},
       "rows": {"type": "array", "items": {"type": "object", "additionalProperties": false,
         "required": ["symbol", "timeframe", "side", "horizon_bars", "n", "mean_r", "sd_r", "p10_r", "p50_r", "p90_r", "mean_cost_r"],
         "properties": {

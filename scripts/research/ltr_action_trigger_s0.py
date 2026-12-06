@@ -77,7 +77,7 @@ import am_risk_adjusted as ra  # noqa: E402
 import live_review_outcomes as lro  # noqa: E402
 import ltr_trigger_close_s0 as s0  # noqa: E402
 
-ACTIONS = ("partial_close", "tp_pull_in", "sl_to_structure", "tighten_be")
+ACTIONS = ("partial_close", "tp_pull_in", "sl_to_structure", "tighten_be", "add_to_winner")
 SEED = 20261113
 BOOT_DRAWS = 2000
 
@@ -153,9 +153,26 @@ def price_tighten_be(t: Dict[str, Any], path: Dict[str, Any], j0: int, be_plus_r
     return net, (hit[1] if hit else path["exit_ts"])
 
 
+def price_add_to_winner(t: Dict[str, Any], path: Dict[str, Any], j0: int, add_frac: float = 0.5,
+                        **_: Any) -> Optional[Tuple[float, Any]]:
+    """C of row DESK-SCAN-EDGE-TABLES (2026-12-06): ADD ``add_frac`` of the original risk at bar j0+1's open and let the
+    add share the trade's recorded exit. Book R is per ORIGINAL unit risk: ``net_r + add_frac x (exit_gross_R - open_R)``
+    less the add's own costs (fee + slippage on the added fraction, funding for the remaining hold). None when the corpus
+    row carries no gross_r or the add price is not below the recorded exit's reachability (the open is the entry R of the add).
+    The add keeps the recorded exit, so a trail the leg would have run on the larger position is NOT modelled (stated bias)."""
+    g = t.get("gross_r")
+    if g is None:
+        return None
+    j = j0 + 1
+    o = path["open"][j]
+    fee, slip, fund, _src = lro.trade_costs(t, path["r_dist"])
+    cost = add_frac * (fee + slip + fund * (1.0 - lro._frac(path, path["idx"][j])))
+    return float(t["net_r"]) + add_frac * (float(g) - o) - cost, path["exit_ts"]
+
+
 PRICERS: Dict[str, Callable[..., Optional[Tuple[float, Any]]]] = {
     "partial_close": price_partial, "tp_pull_in": price_tp_pull_in, "sl_to_structure": price_sl_to_structure,
-    "tighten_be": price_tighten_be}
+    "tighten_be": price_tighten_be, "add_to_winner": price_add_to_winner}
 
 
 # ── corpus + candles ────────────────────────────────────────────────────────────────────────────────────────
@@ -238,7 +255,8 @@ def build_trades(corpora: List[Tuple[str, dict, List[dict]]], *, action: str, tr
                                    tp=tp_r, tf=tf, cfg=cfg, research=True)
             kw = dict(frac=opts["partial_frac"], keep=opts["tp_keep"], tp_r=tp_r, pivot_bars=opts["pivot_bars"],
                       buffer_atr=opts["pivot_buffer_atr"], atr_r=atr_r,
-                      be_plus_r=opts.get("be_plus_r", 0.25), min_room_atr=opts.get("min_room_atr", 1.0))
+                      be_plus_r=opts.get("be_plus_r", 0.25), min_room_atr=opts.get("min_room_atr", 1.0),
+                      add_frac=opts.get("add_frac", 0.5))
             pricer = PRICERS[action]
             memo: Dict[int, Optional[Tuple[float, Any]]] = {}
 
@@ -254,8 +272,41 @@ def build_trades(corpora: List[Tuple[str, dict, List[dict]]], *, action: str, tr
                         act[T] = v
             recs.append({"leg": leg, "key": f"{leg}#{i}", "entry_time": str(t["entry_time"]),
                          "exit_time": str(t["exit_time"]), "net_r": float(t["net_r"]), "mfe_r": t.get("mfe_r"),
-                         "n_bars": last, "act": act, "at": at, "ctx": (t, path, atr_r)})
+                         "n_bars": last, "act": act, "at": at, "ctx": (t, path, atr_r),
+                         "jf": {T: fires[T] for T in triggers if T in fires}})
+    if action == "add_to_winner" and float(opts.get("cont_gate", 0.0)) > 0.0:
+        apply_cont_gate(recs, triggers, float(opts["cont_gate"]), excluded, further_r=float(opts.get("cont_further_r", 0.5)))
     return recs, excluded
+
+
+def apply_cont_gate(recs: List[dict], triggers: List[str], gate: float, excluded: Counter, folds: int = 6,
+                    further_r: float = 0.5) -> None:
+    """The CONTINUATION signal of C (the continuation block of live_review_outcomes, applied leave-one-fold-out): a trade's add fires only
+    when, among the SAME leg's trades in the OTHER calendar folds that also fired the trigger, the share that went FURTHER by at least
+    ``further_r`` R after their own trigger bar (best favourable extreme on a later bar minus the running extreme at the trigger bar; a bare
+    'new peak' is true of almost every trade in a trend, so the registered flag is a new peak of >= ``further_r`` R) is >= ``gate``.
+    A trade's own fold never prices itself. Fewer than 20 other-fold firings of the leg = unreadable = the add does not fire."""
+    import am_risk_adjusted as ra
+    books = [_trade(r, None) for r in recs]
+    edges = ra.calendar_edges(books, folds)
+    fold = [next((k for k in range(len(edges) - 1) if ra._in_fold(b, edges, k)), -1) for b in books]
+    for T in triggers:
+        flag: Dict[int, bool] = {}
+        for i, r in enumerate(recs):
+            if T in r["jf"]:
+                path = r["ctx"][1]
+                j0 = r["jf"][T]
+                flag[i] = bool(j0 + 1 < len(path["hi"]) and max(path["hi"][j0 + 1:]) - max(path["hi"][: j0 + 1]) >= further_r)
+        for i, r in enumerate(recs):
+            if T not in r["act"]:
+                continue
+            other = [flag[k] for k in flag if recs[k]["leg"] == r["leg"] and fold[k] != fold[i]]
+            if len(other) < 20:
+                excluded[f"gate_unreadable:{T}"] += 1
+                del r["act"][T]
+            elif sum(other) / len(other) < gate:
+                excluded[f"gate_below_{gate:g}:{T}"] += 1
+                del r["act"][T]
 
 
 def _trade(rec: dict, v: Optional[Tuple[float, Any]]) -> Dict[str, Any]:
@@ -275,6 +326,82 @@ def _boot_ci(xs: List[float], alpha: float, rng: random.Random) -> Optional[List
     ms = np.sort(a[g.integers(0, len(a), size=(BOOT_DRAWS, len(a)))].mean(axis=1))
     return [round(float(ms[int(alpha / 2 * BOOT_DRAWS)]), 4),
             round(float(ms[min(BOOT_DRAWS - 1, int((1 - alpha / 2) * BOOT_DRAWS))]), 4)]
+
+
+def grade_add(recs: List[dict], *, triggers: List[str], draws: int, beat_frac: float, n_cmp: int,
+              min_n: int = 100, min_delta: float = 0.05, dd_rise_max: float = 0.15, tail_worse_max: float = 0.5,
+              folds: int = 6, fold_min: int = 4, rule_id: str = "RULE-RQ20261206-5384-11-ADD-TO-WINNER") -> Dict[str, Any]:
+    """The rule of the add-to-winner unit (RULE-RQ20261206-5384-11-ADD-TO-WINNER, registered before the run). An ADD raises risk, so
+    RULE-AM-RISK-ADJUSTED-V1 (a risk-CUT rule) does not apply; this grades the book DELTA instead.
+    PASS iff for ONE pre-registered trigger: R1 n fired >= ``min_n`` AND mean dT (add - hold, per fired trade, net of the full cost stack)
+    >= ``min_delta`` AND its 97.5% bootstrap lower bound > 0; R2 the mean dT beats >= ``beat_frac`` of the ``draws`` random-add books
+    (the same add at a bar drawn uniformly from the trade's bars from its trigger bar on); R3 mean dT > 0 in >= ``fold_min`` of ``folds``
+    calendar folds; R4 the pooled book's max drawdown rises <= ``dd_rise_max`` AND the worst single trade is no more than
+    ``tail_worse_max`` R worse; L1 mean dT stays > 0 after dropping the leg with the largest favourable contribution.
+    FAIL iff R1's n is met and R1, R2 or R4 fails. INDETERMINATE below ``min_n`` or when L1 fails (one leg carries it)."""
+    import am_risk_adjusted as ra
+    hold = [_trade(r, None) for r in recs]
+    edges = ra.calendar_edges(hold, folds)
+    fold_of = [next((k for k in range(len(edges) - 1) if ra._in_fold(a, edges, k)), -1) for a in hold]
+    rng = random.Random(SEED)
+    cands: Dict[str, Any] = {}
+    for T in triggers:
+        cl = f"add_to_winner@{T}"
+        fired = [i for i, r in enumerate(recs) if T in r["act"]]
+        dT = [recs[i]["act"][T][0] - recs[i]["net_r"] for i in fired]
+        book = [_trade(r, r["act"].get(T)) for r in recs]
+        n = len(fired)
+        mean = sum(dT) / n if n else None
+        ci = _boot_ci(dT, 0.05, rng) if n >= 2 else None
+        # random-add control: same add at a bar from the trigger bar on
+        ctl_means = []
+        for d in range(draws):
+            xs = []
+            for i in fired:
+                r = recs[i]
+                lo = r["jf"][T]
+                j = random.Random(f"{SEED}:{r['key']}:{d}").randrange(lo, r["n_bars"]) if lo < r["n_bars"] else lo
+                v = r["at"](j)
+                xs.append((v[0] if v else r["net_r"]) - r["net_r"])
+            ctl_means.append(sum(xs) / len(xs) if xs else 0.0)
+        beat = sum(1 for m in ctl_means if mean is not None and mean > m) / draws if draws else None
+        fold_pos = 0
+        for k in range(folds):
+            ds = [recs[i]["act"][T][0] - recs[i]["net_r"] for i in fired if fold_of[i] == k]
+            fold_pos += 1 if ds and sum(ds) / len(ds) > 0 else 0
+        dd_h, dd_a = ra.max_drawdown(hold), ra.max_drawdown(book)
+        dd_rise = (dd_a - dd_h) / dd_h if dd_h > 0 else None
+        dd_ok = dd_a <= dd_h * (1.0 + dd_rise_max) + 1e-12          # holds with a zero-drawdown hold book only if the add adds none
+        worst_h, worst_a = min(b["net_r"] for b in hold), min(b["net_r"] for b in book)
+        contrib: Dict[str, float] = defaultdict(float)
+        for i in fired:
+            contrib[recs[i]["leg"]] += recs[i]["act"][T][0] - recs[i]["net_r"]
+        best_leg = max(contrib, key=lambda k: contrib[k]) if contrib else None
+        rest = [recs[i]["act"][T][0] - recs[i]["net_r"] for i in fired if recs[i]["leg"] != best_leg]
+        l1 = None if len(contrib) < 2 else bool(rest and sum(rest) / len(rest) > 0)
+        r1 = bool(n >= min_n and mean is not None and mean >= min_delta and ci is not None and ci[0] > 0)
+        r2 = bool(beat is not None and beat >= beat_frac)
+        r3 = fold_pos >= fold_min
+        r4 = bool(dd_ok and (worst_h - worst_a) <= tail_worse_max)
+        if n < min_n:
+            verdict, label = "indeterminate", f"n fired {n} < {min_n}"
+        elif not (r1 and r2 and r4):
+            verdict, label = "fail", "fails " + "_".join(nm for nm, ok in (("R1", r1), ("R2", r2), ("R4", r4)) if not ok)
+        elif not r3 or l1 is False:
+            verdict, label = "indeterminate", ("folds_not_held" if not r3 else "one_leg_carries_it")
+        else:
+            verdict, label = "pass", "clears R1-R4 and L1 (SCREEN, per-trade R; graduation_eligible false)"
+        cands[cl] = {"verdict": verdict, "label": label, "n_fired": n, "mean_dT_vs_hold": round(mean, 4) if mean is not None else None,
+                     "ci95_dT": ci, "beat_random_frac": beat, "folds_positive": fold_pos, "n_folds": folds,
+                     "max_dd_hold": dd_h, "max_dd_add": dd_a, "max_dd_rise": round(dd_rise, 4) if dd_rise is not None else None,
+                     "worst_trade_hold": round(worst_h, 4), "worst_trade_add": round(worst_a, 4),
+                     "L1_drop_best_leg": {"best_leg": best_leg, "holds": l1}, "clauses": {"R1": r1, "R2": r2, "R3": r3, "R4": r4},
+                     "by_leg": {k: round(v, 3) for k, v in sorted(contrib.items())}}
+    order = {"pass": 0, "indeterminate": 1, "fail": 2}
+    vs = [c["verdict"] for c in cands.values()]
+    return {"rule": rule_id, "candidates": cands, "n_comparisons": n_cmp,
+            "verdict": min(vs, key=lambda v: order[v]) if vs else "indeterminate",
+            "passing": [c for c, r in cands.items() if r["verdict"] == "pass"]}
 
 
 def grade(recs: List[dict], *, action: str, triggers: List[str], draws: int, beat_frac: float,
@@ -368,7 +495,9 @@ def run(args: argparse.Namespace, candle_loader: Optional[Callable[..., Any]] = 
     corpora = corpora if corpora is not None else load_corpora(Path(args.corpus_dir), args.legs.split(",") if args.legs else None)
     opts = {"partial_frac": args.partial_frac, "tp_keep": args.tp_keep, "pivot_bars": args.pivot_bars,
             "pivot_buffer_atr": args.pivot_buffer_atr, "max_real_tp_r": args.max_real_tp_r,
-            "be_plus_r": getattr(args, "be_plus_r", 0.25), "min_room_atr": getattr(args, "min_room_atr", 1.0)}
+            "be_plus_r": getattr(args, "be_plus_r", 0.25), "min_room_atr": getattr(args, "min_room_atr", 1.0),
+            "add_frac": getattr(args, "add_frac", 0.5), "cont_gate": getattr(args, "cont_gate", 0.0),
+            "cont_further_r": getattr(args, "cont_further_r", 0.5)}
     recs, excluded = build_trades(corpora, action=args.action, triggers=triggers, cfg=cfg, opts=opts,
                                   candle_loader=candle_loader)
     pop = (f"{len(recs)} trades priced of {sum(len(r) for _, _, r in corpora)} in {len(corpora)} committed "
@@ -381,6 +510,15 @@ def run(args: argparse.Namespace, candle_loader: Optional[Callable[..., Any]] = 
     if not recs:
         return {**base, "verdict": "indeterminate", "read_state": "no_data", "n": None,
                 "note": "no trade could be priced (see excluded); nothing measured"}
+    if args.action == "add_to_winner":
+        ga = grade_add(recs, triggers=triggers, draws=args.draws, beat_frac=args.min_control_beat_frac, n_cmp=args.n_comparisons,
+                       rule_id=getattr(args, "rule_id", None) or "RULE-RQ20261206-5384-11-ADD-TO-WINNER")
+        note = "; ".join(f"{c}: {r['verdict']} ({r['label']}; n fired {r['n_fired']}, dT {r['mean_dT_vs_hold']})"
+                         for c, r in ga["candidates"].items())
+        return {**base, "verdict": ga["verdict"], "read_state": "measured", "n": len(recs),
+                "note": f"SCREEN under {ga['rule']} (per-trade R, risk-adding action; graduation_eligible false). {note}",
+                "measurement": {"rule": ga["rule"], "candidates": ga["candidates"], "passing": ga["passing"],
+                                "min_control_beat_frac": args.min_control_beat_frac, "n_comparisons": args.n_comparisons}}
     g = grade(recs, action=args.action, triggers=triggers, draws=args.draws, beat_frac=args.min_control_beat_frac,
               n_cmp=args.n_comparisons)
     cand = {c: {k: r[k] for k in ("verdict", "label", "r_cost_per_trade", "dd_cut_pct", "cvar5_cut_pct",
@@ -498,6 +636,31 @@ def _self_test() -> int:
     out_tp = run(ns_tp, candle_loader=loader, corpora=[("syn", {"params": {"timeframe": "1h", "tp_r": 50.0}}, rows)])
     check("tp_pull_in excludes a fictional TP (tp_r 50) and reads no_data",
           out_tp["read_state"] == "no_data" and any(k.startswith("no_real_tp") for k in out_tp["excluded"]))
+    # add_to_winner (C of DESK-SCAN-EDGE-TABLES, 2026-12-06): priced as net + f*(exit_gross - open) - the add's own costs
+    rows_r, df_r = _synthetic(130, revert=False)
+    pr = lro._paths(rows_r[0], df_r)
+    va, _ = price_add_to_winner(rows_r[0], pr, 4, add_frac=0.5)
+    o4 = pr["open"][5]
+    cst = 0.5 * (0.02 + 0.01 + 0.01 * (1.0 - lro._frac(pr, pr["idx"][5])))
+    check("add_to_winner prices net + f*(gross exit - add open) - the add's own costs",
+          abs(va - (rows_r[0]["net_r"] + 0.5 * (3.0 - o4) - cst)) < 1e-6)
+    no_g = dict(rows_r[0])
+    no_g.pop("gross_r")
+    check("add_to_winner is not priced when the corpus row has no gross_r", price_add_to_winner(no_g, pr, 4) is None)
+    loader_r = lambda m, s, tf, r, c: (df_r, "synthetic")  # noqa: E731
+    ns_a = argparse.Namespace(**{**vars(ns), "action": "add_to_winner", "add_frac": 0.5, "cont_gate": 0.0})
+    out_a = run(ns_a, candle_loader=loader_r, corpora=[("syn", man, rows_r), ("syn2", man, _synthetic(130, revert=False)[0])])
+    check(f"planted positive (add at +1R on runners) reads pass, got {out_a['verdict']} {out_a.get('note')}", out_a["verdict"] == "pass")
+    rows_v, df_v = _synthetic(130, revert=True)
+    loader_v = lambda m, s, tf, r, c: (df_v, "synthetic")  # noqa: E731
+    out_v = run(ns_a, candle_loader=loader_v, corpora=[("syn", man, rows_v), ("syn2", man, _synthetic(130, revert=True)[0])])
+    check(f"planted negative (add at +1R on reverters) reads fail, got {out_v['verdict']}", out_v["verdict"] == "fail")
+    ns_g = argparse.Namespace(**{**vars(ns_a), "cont_gate": 0.6})
+    out_g = run(ns_g, candle_loader=loader_v, corpora=[("syn", man, rows_v), ("syn2", man, _synthetic(130, revert=True)[0])])
+    check(f"the continuation gate stops adds on reverters (no new peaks after the trigger), got {out_g['verdict']} {out_g['excluded']}",
+          out_g["verdict"] == "indeterminate" and any(k.startswith("gate_below_") for k in out_g["excluded"]))
+    out_g2 = run(ns_g, candle_loader=loader_r, corpora=[("syn", man, rows_r), ("syn2", man, _synthetic(130, revert=False)[0])])
+    check(f"the continuation gate lets adds through on runners, got {out_g2['verdict']}", out_g2["verdict"] == "pass")
     print(f"self-test: {'PASS' if not fails else 'FAIL'} ({len(fails)} failed)")
     return 1 if fails else 0
 
@@ -513,6 +676,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--max-real-tp-r", type=float, default=10.0, help="tp_pull_in: tp_r at/above this is fictional")
     ap.add_argument("--be-plus-r", type=float, default=0.25, help="tighten_be: the stop moves to this many R above entry")
     ap.add_argument("--min-room-atr", type=float, default=1.0, help="tighten_be: refused when the level is within this many ATR of the next open")
+    ap.add_argument("--add-frac", type=float, default=0.5, help="add_to_winner: the add, as a share of the ORIGINAL risk")
+    ap.add_argument("--cont-gate", type=float, default=0.0, help="add_to_winner: fire only when the leg's other-fold P(new peak) >= this (0 = off)")
+    ap.add_argument("--cont-further-r", type=float, default=0.5, help="add_to_winner gate: a trade 'continued' if it went >= this many R further after its trigger bar")
+    ap.add_argument("--rule-id", default=None, help="add_to_winner: the registered decision_rule id of the unit, echoed into the verdict")
     ap.add_argument("--pivot-bars", type=int, default=5)
     ap.add_argument("--pivot-buffer-atr", type=float, default=0.1)
     ap.add_argument("--draws", type=int, default=200, help="matched random-time control books")

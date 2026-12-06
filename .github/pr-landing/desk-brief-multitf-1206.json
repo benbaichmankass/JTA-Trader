@@ -1,0 +1,6 @@
+{
+  "tier": 1,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "DESK-MULTI-TIMEFRAME-INTRADAY item 1(c) (manager 06a GO 11:32Z; operator: 'make sure that the structure and the prompt and the data that it's being given are correct, not just the frequency'): .claude/skills/trading-desk/DESK-BRIEF.md (the contract the desk reads; skill_sha changes, recorded, no Stage 0 re-run per SKILL section 7) documents the new 15m/30m/2h rows, history.candidate_menu and history.recent_bars, tells the desk to structure the trade at ANY horizon from 5 minutes to 1 day (set `timeframe` to the row it priced), that only candidate_menu.confirmed_cells is evidence of a setup edge, and to name missing evidence as a gap; SKILL.md section 6b wake prompt gets the same one line; config/desk_triggers.yaml gets a COMMENT-only fix (the 'short-hold cap' note was stale). HELD: it changes what the real-money-capable scan desk is told, and the config file is Tier-2 by name. No change to desk_write.py, the release rule, the wake rule, an order path or a gate. ORDER: the fields it documents ship in the packet PRs desk-packet-multitf-1206 and desk-menu-1206; they are optional in the brief, so merging this first is harmless but merging after is cleaner."
+}
