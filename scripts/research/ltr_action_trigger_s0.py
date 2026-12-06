@@ -154,7 +154,7 @@ def price_tighten_be(t: Dict[str, Any], path: Dict[str, Any], j0: int, be_plus_r
 
 
 def price_add_to_winner(t: Dict[str, Any], path: Dict[str, Any], j0: int, add_frac: float = 0.5,
-                        **_: Any) -> Optional[Tuple[float, Any]]:
+                        add_be: bool = False, **_: Any) -> Optional[Tuple[float, Any]]:
     """C of row DESK-SCAN-EDGE-TABLES (2026-12-06): ADD ``add_frac`` of the original risk at bar j0+1's open and let the
     add share the trade's recorded exit. Book R is per ORIGINAL unit risk: ``net_r + add_frac x (exit_gross_R - open_R)``
     less the add's own costs (fee + slippage on the added fraction, funding for the remaining hold). None when the corpus
@@ -167,6 +167,15 @@ def price_add_to_winner(t: Dict[str, Any], path: Dict[str, Any], j0: int, add_fr
     o = path["open"][j]
     fee, slip, fund, _src = lro.trade_costs(t, path["r_dist"])
     cost = add_frac * (fee + slip + fund * (1.0 - lro._frac(path, path["idx"][j])))
+    if add_be:
+        # RQ-20261206-5384-13..15: the COMBINED position's stop moves to its own breakeven at the add, b = add_frac*o/(1+add_frac) R
+        # (original at 0, add at o), so a reversal cannot take the add into a -1R original stop. The original leg is netted by the
+        # tighten replay at b; the add exits at b too. A gap through b is filled at b (stated bias, optimistic).
+        b = add_frac * o / (1.0 + add_frac)
+        hit = lro.replay_tighten(path, j0, "r", b, 0.0)
+        if hit:
+            net, _src = lro.tightened_net_r(t, path, hit, 0.0)
+            return net + add_frac * (b - o) - cost, hit[1]
     return float(t["net_r"]) + add_frac * (float(g) - o) - cost, path["exit_ts"]
 
 
@@ -256,7 +265,7 @@ def build_trades(corpora: List[Tuple[str, dict, List[dict]]], *, action: str, tr
             kw = dict(frac=opts["partial_frac"], keep=opts["tp_keep"], tp_r=tp_r, pivot_bars=opts["pivot_bars"],
                       buffer_atr=opts["pivot_buffer_atr"], atr_r=atr_r,
                       be_plus_r=opts.get("be_plus_r", 0.25), min_room_atr=opts.get("min_room_atr", 1.0),
-                      add_frac=opts.get("add_frac", 0.5))
+                      add_frac=opts.get("add_frac", 0.5), add_be=bool(opts.get("add_be", False)))
             pricer = PRICERS[action]
             memo: Dict[int, Optional[Tuple[float, Any]]] = {}
 
@@ -496,8 +505,15 @@ def run(args: argparse.Namespace, candle_loader: Optional[Callable[..., Any]] = 
     opts = {"partial_frac": args.partial_frac, "tp_keep": args.tp_keep, "pivot_bars": args.pivot_bars,
             "pivot_buffer_atr": args.pivot_buffer_atr, "max_real_tp_r": args.max_real_tp_r,
             "be_plus_r": getattr(args, "be_plus_r", 0.25), "min_room_atr": getattr(args, "min_room_atr", 1.0),
-            "add_frac": getattr(args, "add_frac", 0.5), "cont_gate": getattr(args, "cont_gate", 0.0),
+            "add_frac": getattr(args, "add_frac", 0.5), "add_be": bool(getattr(args, "add_be", False)), "cont_gate": getattr(args, "cont_gate", 0.0),
             "cont_further_r": getattr(args, "cont_further_r", 0.5)}
+    ef, et = getattr(args, "entry_from", None), getattr(args, "entry_to", None)
+    if ef or et:   # a pre-registered ENTRY-time window (ISO date, half-open [from, to)): SELECT and CONFIRM windows are disjoint by construction
+        def _in(t: dict) -> bool:
+            e = str(t["entry_time"])[:10]
+            return (not ef or e >= ef) and (not et or e < et)
+        corpora = [(lbl, man, [t for t in rows if _in(t)]) for lbl, man, rows in corpora]
+        opts["entry_window"] = [ef, et]
     recs, excluded = build_trades(corpora, action=args.action, triggers=triggers, cfg=cfg, opts=opts,
                                   candle_loader=candle_loader)
     pop = (f"{len(recs)} trades priced of {sum(len(r) for _, _, r in corpora)} in {len(corpora)} committed "
@@ -661,6 +677,18 @@ def _self_test() -> int:
           out_g["verdict"] == "indeterminate" and any(k.startswith("gate_below_") for k in out_g["excluded"]))
     out_g2 = run(ns_g, candle_loader=loader_r, corpora=[("syn", man, rows_r), ("syn2", man, _synthetic(130, revert=False)[0])])
     check(f"the continuation gate lets adds through on runners, got {out_g2['verdict']}", out_g2["verdict"] == "pass")
+    # add_be: a reverter's add exits at the combined breakeven, so the add's loss is bounded and the original leg's loss shrinks
+    rv, dv = _synthetic(10, revert=True)
+    pv = lro._paths(rv[0], dv)
+    v_plain, _ = price_add_to_winner(rv[0], pv, 4, add_frac=0.5)
+    v_be, _ = price_add_to_winner(rv[0], pv, 4, add_frac=0.5, add_be=True)
+    check(f"add_be on a reverter loses less than the plain add ({v_be:.3f} > {v_plain:.3f}) and more than -1R",
+          v_be > v_plain and v_be > -1.0)
+    rr, dr = _synthetic(10, revert=False)
+    pr2 = lro._paths(rr[0], dr)
+    v_run, _ = price_add_to_winner(rr[0], pr2, 4, add_frac=0.5)
+    v_run_be, _ = price_add_to_winner(rr[0], pr2, 4, add_frac=0.5, add_be=True)
+    check("add_be on a runner that never trades back to breakeven prices the same as the plain add", abs(v_run - v_run_be) < 1e-9)
     print(f"self-test: {'PASS' if not fails else 'FAIL'} ({len(fails)} failed)")
     return 1 if fails else 0
 
@@ -677,6 +705,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--be-plus-r", type=float, default=0.25, help="tighten_be: the stop moves to this many R above entry")
     ap.add_argument("--min-room-atr", type=float, default=1.0, help="tighten_be: refused when the level is within this many ATR of the next open")
     ap.add_argument("--add-frac", type=float, default=0.5, help="add_to_winner: the add, as a share of the ORIGINAL risk")
+    ap.add_argument("--entry-from", default=None, help="only trades entered on/after this ISO date (pre-registered window)")
+    ap.add_argument("--entry-to", default=None, help="only trades entered before this ISO date (pre-registered window)")
+    ap.add_argument("--add-be", action="store_true", help="add_to_winner: at the add, move the COMBINED position's stop to its own breakeven")
     ap.add_argument("--cont-gate", type=float, default=0.0, help="add_to_winner: fire only when the leg's other-fold P(new peak) >= this (0 = off)")
     ap.add_argument("--cont-further-r", type=float, default=0.5, help="add_to_winner gate: a trade 'continued' if it went >= this many R further after its trigger bar")
     ap.add_argument("--rule-id", default=None, help="add_to_winner: the registered decision_rule id of the unit, echoed into the verdict")

@@ -1,6 +1,6 @@
 id: RQ-20261206-5384-10
 title: 'DESK TRIGGER TABLE (QW1 of DESK-SCAN-EDGE-TABLES): is ANY trigger cell positive in absolute net R at a 4 h to 24 h hold, selected on 2022-01..2024-10 and confirmed on two later windows?'
-status: queued
+status: done
 cadence: once
 theme: live_strategy
 priority: 2
@@ -89,3 +89,16 @@ programme_node:
   programme: P3
   node: DESK-SCAN-EDGE-TABLES-QW1
 last_dispatched_at: '2026-12-06T12:07:54+00:00'
+grading:
+  attested: RULE-RQ20261206-5384-10-DESK-TRIGGER-TABLE
+  auto: true
+  decision_rule_id: RULE-RQ20261206-5384-10-DESK-TRIGGER-TABLE
+  evidence:
+  - research/results/RQ-20261206-5384-10/47647544197.jsonl
+  graded_at: '2026-12-06'
+  grader: scripts/research/queue_grade.py
+  note: 'hand-written unit, every row graded under its own registered rule: FAIL closes it (no template
+    confirmatory re-run)'
+  reason: 1 row(s), all measured, all fail
+  rows: 1
+  verdict: fail

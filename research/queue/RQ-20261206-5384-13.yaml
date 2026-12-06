@@ -1,0 +1,134 @@
+id: RQ-20261206-5384-13
+title: 'ADD TO A WINNER, SMALLER ADD (add_frac 0.18 of the original risk, continuation-gated), SELECT window: when an open trade first reaches +1R, does the smaller add beat holding AND keep the worst trade
+  within 0.5 R, net of the full cost stack?'
+status: queued
+cadence: once
+theme: live_strategy
+priority: 2
+roadmap:
+- L-ATM
+programme: P1
+kind: experiment
+question: 'Operator 2026-12-06 (verbatim, via manager 06a): "if a trade is going well, and there''s more evidence that it''s going to continue going well, then maybe it is worth increasing the position."
+  Over the pooled committed Stage-0 per-trade corpora (comms/strategy_evidence/ltr_corpus, 8 legs), on trades whose first closed bar at or above +1.0 R is the trigger (config/live_trade_review.yaml due.events.r_milestone
+  first_r 1.0), with the add fired only when the same leg''s trades in the OTHER calendar folds went at least 0.5 R further after their own trigger bar in >= 60% of cases, does adding 0.18 of the original
+  risk at the next bar open (the add shares the trade''s recorded exit) beat HOLD per fired trade, net of the full cost stack, and beat 200 matched random-time adds? Iteration of RQ-20261206-5384-11 (FAIL
+  on R4 only: worst trade -2.58 R vs hold -1.37 R at add_frac 0.5), a smaller add, SELECT window only. SELECT window = trades ENTERED before 2025-10-01 (2,565 priced); the CONFIRM window = entered on/after
+  2025-10-01, DISJOINT, read ONLY by a confirm unit authored after a SELECT pass, for the ONE passing add_frac, under this same rule with the same n floor; a SELECT pass alone promotes nothing (OPERATING-PLAN
+  s2 ''A number measured only over the grading window never promotes''). PEEKS BEFORE REGISTRATION, disclosed (SELECT window only, draws 50, gated 0.6, r_milestone): add_frac 0.15/0.25/0.35 plain read dT
+  +0.047/+0.078/+0.109 R, 0.25 and 0.35 fail R4 only, 0.15 fails R1 (<+0.05); the breakeven-stop-at-add variant read dT -0.05 R at 0.15/0.25/0.35 (it stops out both legs on ordinary pullbacks) and is DROPPED,
+  not registered. The three fractions below are chosen from the R4 arithmetic (extra worst-case loss ~ f x (1 + open R) + cost must stay <= 0.5 R, so f <= ~0.22), not from a dT maximum.'
+why_this_matters: 'Operator ask C of the desk edge request (active management: add to a winner). Advice-only until its own net-of-cost test passes (docs/ARCHITECTURE-CANONICAL.md section Active management);
+  a live add path is Tier 3.'
+baseline:
+  arm: hold
+  definition: 'each corpus row''s recorded net_r: the leg''s own declared exit, untouched, net of the full cost stack (fee 11 bps round trip + slippage + funding per window, as recorded per row by the corpus
+    harness)'
+  source: comms/strategy_evidence/ltr_corpus/<leg>__trades.jsonl
+power:
+  expected_n: 2565
+  min_detectable_effect: 0.05
+  effect_units: metric
+  sd: 0.5
+  design: paired
+  alpha: 0.01
+  power: 0.8
+  basis: 'INFERRED, not measured: the same 3,921 priced corpus trades as 5384-01; r_milestone fires on most trades that reach +1R (n fired read from the result); paired dT sd about 0.6 R assumed; the rule''s
+    n floor 100 governs. P(PASS) ADVICE ONLY: low, about 0.1: the partial-close and fixed-R-bank reads say this corpus''s winners do not reliably continue, and an add doubles down on them.'
+  feasibility:
+    source: none
+    accrual_basis: Replays committed corpora and candles; nothing accrues.
+decision_rule:
+  id: RULE-RQ20261206-5384-13-ADD-TO-WINNER-SMALL
+  registered_at: '2026-12-06'
+  registered_before_run: true
+  statistic: 'scripts/research/ltr_action_trigger_s0.py --action add_to_winner --triggers r_milestone --add-frac 0.18 --entry-to 2025-10-01 --cont-gate 0.6 --cont-further-r 0.5 --draws 200: per fired trade
+    dT = (net R with the add) - (recorded net R), the add priced at the next bar open as add_frac x (recorded gross exit R - open R) less its own fee, slippage and remaining funding; weekly-independent
+    trade bootstrap; random control = the same add at a bar drawn uniformly from the trade''s bars from its trigger bar on (200 books); folds = 6 calendar folds over entry time.'
+  rule: 'PASS iff, for the one registered trigger: R1 n fired >= 100 AND mean dT >= +0.05 R AND the 97.5% bootstrap lower bound of mean dT > 0; R2 mean dT beats >= 97.5% of the 200 random-add books (three
+    units in this family, Bonferroni 0.05/3); R3 mean dT > 0 in >= 4 of 6 calendar folds; R4 the pooled book''s max drawdown rises <= 15% AND the worst single trade is no more than 0.5 R worse; L1 mean
+    dT stays > 0 after dropping the leg with the largest favourable contribution. FAIL iff n fired >= 100 and R1, R2 or R4 fails. INDETERMINATE iff n fired < 100 (for the gated arm: the gate is too strict
+    for this corpus, which is a finding about the gate, and a different threshold is a NEW unit), R3 fails, or L1 fails (one leg carries it). Fixed now; nothing changes after a result. A PASS is a SCREEN
+    pass (per-trade R books, graduation_eligible false until BOOK-SIM-REAL-SIZER) and a Tier 3 proposal input for an add path; it is never an apply. SELECT window only: trades entered before 2025-10-01.'
+  what_it_does_not_do: 'Advice-only research: serves, promotes or applies nothing; adds no gate; changes no config, mandate or roster; places no order; sizing stays RiskManager''s.'
+  pass_action: Open a Tier 3 proposal row for an advice-only add recommendation in the live-review menu, citing this record; no order path is built from this unit.
+  fail_action: The add axis at +1R is closed at this fraction; the family's three fractions are read together, and a confirm unit is authored only for a SELECT pass.
+practice_precedent: 'T1 (docs/reference/trading-and-model-practice-principles.md): an intervention is graded against a matched random-intervention control in the same trade, net of the full cost stack,
+  per class (RULE-AM-RISK-ADJUSTED-V1); the design copies LTR-TRIGGER-CLOSE-S0 (comms/research/ltr_trigger_close_s0/PREREGISTRATION.md).'
+compute: cpu_light
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 60
+  basis: 'Estimate: 4,076 trades x 3 triggers x 200 random books on CPU; the first run replaces it.'
+  why_runner: Replays committed corpora and candles on CPU.
+value:
+  usd_at_stake_per_month: 150
+  confidence: 0.1
+  bucket: own_losses
+  basis: planning weight by money rank; an estimate, not a measurement
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- DESK-SCAN-EDGE-TABLES
+- RQ-20261206-5384-01
+- RQ-20261206-5384-08
+- RQ-20261205-e5b1-01
+- LTR-TABLE-CF-ENRICH
+- BOOK-SIM-REAL-SIZER
+- RQ-20261206-5384-11
+- RQ-20261206-5384-12
+stated_biases:
+- 'the add keeps the recorded exit: a trail or target the leg would have run on the larger position is not modelled'
+- the hold arm is the corpus harness's recorded exit; the add replays on committed candles from the bar after the trigger
+- triggers are evaluated on bar closes, live on telemetry passes
+- 8 legs; trend_donchian_eth_prop is 1,182 of 4,076 trades, so L1 (drop the best leg) is a pass condition
+what_it_does_not_do: 'Advice-only research: serves, promotes or applies nothing; adds no gate; changes no config, mandate or roster; places no order.'
+run:
+  workflow: research-script-run.yml
+  command:
+  - python3
+  - scripts/research/ltr_action_trigger_s0.py
+  - --action
+  - add_to_winner
+  - --triggers
+  - r_milestone
+  - --add-frac
+  - '0.18'
+  - --cont-gate
+  - '0.6'
+  - --cont-further-r
+  - '0.5'
+  - --draws
+  - '200'
+  - --min-control-beat-frac
+  - '0.9833'
+  - --n-comparisons
+  - '3'
+  - --rule-id
+  - RULE-RQ20261206-5384-13-ADD-TO-WINNER-SMALL
+  - --entry-to
+  - '2025-10-01'
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261206-5384-13
+  timeout_minutes: 120
+intervention_controls:
+  hold_to_bracket: true
+  matched_random:
+    draws: 200
+    same_cell: true
+  best_static:
+    grid:
+    - hold
+    - add_to_winner@r_milestone
+    excludes_test_folds: true
+    how: leave-one-calendar-fold-out over V1's 6 folds; REPORTED, never a pass clause
+  bootstrap_group: trade
+programme_node:
+  programme: P1
+  node: DESK-SCAN-EDGE-TABLES-C2

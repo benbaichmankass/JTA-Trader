@@ -1,0 +1,6 @@
+{
+  "tier": 2,
+  "landing": "hold",
+  "why": "DESK-SCAN-ROWS-OVERLAP-EFFECTIVE-N (manager 06b ask, operator goal 2026-12-06): every history row now carries n_eff and t_eff (Newey-West, Bartlett lag h-1) beside the naive n, because every bar starts a horizon-h window and the naive n overstates the sample ~h-fold. src/runtime/desk_auto_skip.py: a row blocks a skip only if mean net R >= theta AND (when wake_score.min_t_eff is set) t_eff >= min_t_eff; an unreadable t_eff still wakes (doubt wakes). The config key is ABSENT, so this PR changes NO live behaviour until the operator-granted overlay sets it; with it absent the rule is the pre-existing one. Measured on the live 1h packet 2026-12-06 (902 rows, population: 41 symbols, trailing 1000 bars): mean_r>=0 on 283; t_eff>=2 on 25, >=3 on 3, >=4 on 0; n_eff/n median 0.30, min 0.03. Also: candles_from_api retries a 502/stall twice (the public route showed 502s and an 18 s response during the measurement). Tier-2 because src/runtime wake path files change; reversible by deleting the key or the PR.",
+  "hold_reason": "tier2_runtime_wake_path"
+}

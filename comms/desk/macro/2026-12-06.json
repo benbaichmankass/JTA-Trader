@@ -1,0 +1,1820 @@
+{
+ "schema": "desk_macro_brief/1",
+ "brief_id": "DMB-20261206T1332Z",
+ "judged_at": "2026-12-06T13:32:52Z",
+ "info_cutoff_at": "2026-12-06T13:32:22Z",
+ "model": "opus-tier",
+ "skill_sha": "trading-desk-7b",
+ "supersedes": null,
+ "packet_path": "comms/desk/macro/packets/20261206T1323Z.json",
+ "packet_sha": "499976ed3f46ba119cb2c86d7622e20bc007bff27e7c73116f67fce71584e955",
+ "fetch_paths": [],
+ "analysis_paths": [
+  "comms/desk/macro/packets/analysis-20261206T132610Z.json",
+  "comms/desk/macro/packets/analysis-20261206T132949Z.json"
+ ],
+ "sources": [
+  {
+   "source_id": "S1",
+   "kind": "packet",
+   "ref": "comms/desk/macro/packets/20261206T1323Z.json",
+   "retrieved_at": "2026-12-06T13:23:37Z",
+   "content_sha256": "1b64bec3049b57e4ec025bb6e94b469f5a9db7ddb4c90721016faf3c2962032c",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S2",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261206T132610Z.json",
+   "retrieved_at": "2026-12-06T13:26:10Z",
+   "content_sha256": "44d0ab86eefb55ccd58990dd64150f9d8ddb86f38ebf6d73d6d3aa63bf32970c",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S3",
+   "kind": "analysis",
+   "ref": "comms/desk/macro/packets/analysis-20261206T132949Z.json",
+   "retrieved_at": "2026-12-06T13:29:49Z",
+   "content_sha256": "a9986d02f379a8b19c104a8f57630770d171bdfbe54c76c276c0a1b5d3911f3e",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S4",
+   "kind": "web",
+   "ref": "https://continuumeconomics.com/a/709c624a/preview-due-december-10-us-november-cpi-gasoline-to-slip-but-core-rate-to-remain-firm",
+   "query": "November 2026 CPI consensus forecast December 10 release",
+   "retrieved_at": "2026-12-06T13:28:00Z",
+   "summary": "Continuum Economics preview (published 2026-11-20T16:21Z; partly paywalled): November CPI headline unchanged m/m (+0.04% unrounded; gasoline -6.6%, energy -3.3%), core +0.3% (0.28% unrounded), y/y 3.9% headline / 3.0% core. A single forecaster, not a survey consensus; the visible text gives no consensus figure.",
+   "content_sha256": "40af834bbb4ca700a0ffc6e095b0d585e0c964374a521921432eb2fbaaa95fbc",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S5",
+   "kind": "web",
+   "ref": "open-web search result set (WebSearch standard mode; query below)",
+   "query": "FOMC December 9 2026 rate hike odds CME FedWatch",
+   "retrieved_at": "2026-12-06T13:28:00Z",
+   "summary": "Open-web search result set: a secondary source reports CME FedWatch on 2026-12-03 08:45 ET at 92.9% for a 25bp hike at the Dec 9 meeting, 7.1% for 50bp, 0% hold or cut (rising from 78-85% in late October). Single secondary source, URL attribution within the result set not confirmed; not read off CME directly. Meeting Dec 8-9, decision Dec 9.",
+   "content_sha256": "96d1d017a6a70c9739e7cafc44ad89fe0430ce8cd97bc05d67d01662b8f60f92",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S6",
+   "kind": "web",
+   "ref": "https://www.dol.gov/ui/data.pdf?release=20261203",
+   "query": "initial jobless claims week ending November 28 2026",
+   "retrieved_at": "2026-12-06T13:28:30Z",
+   "summary": "DOL advance figure (Dec 3 release, via search results incl. newsquawk/investinglive): initial claims 181K for the week ending Nov 28 vs 195K expected (prev revised 191K), lowest since 1969; 4-week average 194K; continuing claims 1.730M (+44K) for the week ending Nov 21.",
+   "content_sha256": "ab565cdc99b88d7815ffae3e214b34414e895f4c4af556254bd05fbf298a0f50",
+   "influence": "supporting"
+  },
+  {
+   "source_id": "S7",
+   "kind": "web",
+   "ref": "https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP",
+   "query": "OKX public swap tickers BTC/ETH/SOL/XRP/ADA/AVAX/BNB 2026-12-06",
+   "retrieved_at": "2026-12-06T13:29:32Z",
+   "summary": "Exchange public API (OKX USDT swaps), read 13:29:32Z: BTC 46,487 (24h 41,474-47,288), ETH 1,426.7 (1,271-1,453.5), SOL 60.93, XRP 0.7734, ADA 0.1263, AVAX 5.625 (5.10-5.70), BNB 453.9 (409.3-462.2). A +5% to +8% rebound vs the Dec 5 close (BTC +8.0%, ETH +7.4%, XRP +4.9%) off the Dec 5 liquidation lows; the packet's daily bars end at the Dec 5 close (BTC 43,057).",
+   "content_sha256": "8dba22d4c1b9286d247aa1983c8363a85e36d74fdb0fe518614bf85dfe77b7de",
+   "influence": "decisive"
+  },
+  {
+   "source_id": "S8",
+   "kind": "web",
+   "ref": "https://metalcharts.org/market-report/2026-12-02",
+   "query": "gold copper futures weekly close December 4 2026",
+   "retrieved_at": "2026-12-06T13:28:45Z",
+   "summary": "MetalCharts Dec 2 report: gold spot 3,660.96 (+1.52%); COMEX copper 5.659/lb (+1.17%). AlphaMaven Dec 3: copper hit a 2026 low near 5.25 the prior week, -12.8% over a month. No Dec 4 weekly-close article found; the packet's Dec 4 bars (MGC 3783.3, MHG 5.6555) are the price basis.",
+   "content_sha256": "9af15be11686ed3a5d7d6f7d059cd7673d759e649f4bdb9615d0c4bdf9eda639",
+   "influence": "supporting"
+  }
+ ],
+ "regime": {
+  "call": "risk_off",
+  "axes": {
+   "growth": 0,
+   "inflation": 1,
+   "liquidity": -1,
+   "vol": 1
+  },
+  "confidence": 0.4,
+  "basis": "S1: crypto -17% to -28% over 5 days into the Dec 5 close, now rebounding +5-8% vs the Dec 5 close (S7); equity index futures near flat on 5 days but below SMA50 by ~2 ATR; claims at a 57-year low (S6) argue against growth weakness; Fed priced ~93% to hike Dec 9 (S5) with core CPI risk skewed up (S2 vs S1)."
+ },
+ "tilts": [
+  {
+   "asset": "BTCUSDT",
+   "tilt": 0,
+   "horizon_days": 5,
+   "confidence": 0.2,
+   "source_ids": [
+    "S1",
+    "S7"
+   ],
+   "basis": "rebound vs downtrend: both sides scored, neither measured positive"
+  }
+ ],
+ "calendar": [
+  {
+   "event_key": "US_FOMC_2026-12-09",
+   "at": "2026-12-09T19:00:00Z",
+   "class": "scheduled.macro.rate_decision",
+   "source_ids": [
+    "S1",
+    "S5"
+   ]
+  },
+  {
+   "event_key": "US_CPI_2026-12-10",
+   "at": "2026-12-10T13:30:00Z",
+   "class": "scheduled.macro.cpi",
+   "source_ids": [
+    "S1",
+    "S4"
+   ]
+  },
+  {
+   "event_key": "US_CLAIMS_2026-12-10",
+   "at": "2026-12-10T13:30:00Z",
+   "class": "other",
+   "source_ids": [
+    "S1",
+    "S6"
+   ]
+  },
+  {
+   "event_key": "US_RETAIL_SALES_2026-12-11",
+   "at": "2026-12-11T13:30:00Z",
+   "class": "other",
+   "source_ids": [
+    "S1"
+   ]
+  },
+  {
+   "event_key": "US_PPI_2026-12-15",
+   "at": "2026-12-15T13:30:00Z",
+   "class": "other",
+   "source_ids": [
+    "S1"
+   ]
+  },
+  {
+   "event_key": "US_CORE_PCE_2026-12-18",
+   "at": "2026-12-18T13:30:00Z",
+   "class": "other",
+   "source_ids": [
+    "S1"
+   ]
+  }
+ ],
+ "events": [],
+ "forecasts": [
+  {
+   "forecast_id": "F-core_cpi_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-core-cpi-mom-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "CPILFESL",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.296256,
+    "unit": "% m/m"
+   },
+   "own_point": 0.273985,
+   "interval": {
+    "lo": 0.149771,
+    "hi": 0.398199,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CPILFESL (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261206T132610Z"
+   },
+   "consensus": 0.2,
+   "own_minus_consensus": 0.073985,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": 0.763355,
+   "consensus_note": "packet calendar consensus (S1, step: free calendar source in the packet); Bigdata.com FAILED (credits exhausted 13:26Z); open-web cross-check S4 (Continuum, single forecaster: headline +0.04 unrounded, core 0.28) corroborates headline 0.0 and puts core nearer 0.3"
+  },
+  {
+   "forecast_id": "F-cpi_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-cpi-mom-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "CPIAUCSL",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.350285,
+    "unit": "% m/m"
+   },
+   "own_point": 0.300926,
+   "interval": {
+    "lo": 0.036715,
+    "hi": 0.565137,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CPIAUCSL (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261206T132610Z"
+   },
+   "consensus": 0.0,
+   "own_minus_consensus": 0.300926,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": 1.459692,
+   "consensus_note": "packet calendar consensus (S1, step: free calendar source in the packet); Bigdata.com FAILED (credits exhausted 13:26Z); open-web cross-check S4 (Continuum, single forecaster: headline +0.04 unrounded, core 0.28) corroborates headline 0.0 and puts core nearer 0.3"
+  },
+  {
+   "forecast_id": "F-initial_jobless_claims",
+   "target": {
+    "kind": "release",
+    "key": "evt-initial-jobless-claims-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "ICSA",
+    "transform": "level",
+    "period": "2026-12-05",
+    "naive_point": 181000.0,
+    "unit": "claims"
+   },
+   "own_point": 180194.277937,
+   "interval": {
+    "lo": 168938.76093,
+    "hi": 191449.794945,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED ICSA (level), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261206T132610Z"
+   },
+   "consensus": 189000.0,
+   "own_minus_consensus": -8805.722063,
+   "consensus_read_state": "measured",
+   "consensus_source": "S1",
+   "consensus_reason": null,
+   "gap_z": -1.002656,
+   "consensus_note": "packet calendar consensus 189.0 thousand (S1), rescaled to persons; Bigdata.com FAILED (credits exhausted); open web S6 gives the prior week actual 181K vs 195K expected but no consensus for the week ending Dec 5"
+  },
+  {
+   "forecast_id": "F-continuing_jobless_claims",
+   "target": {
+    "kind": "release",
+    "key": "evt-continuing-jobless-claims-2026-12-10-us",
+    "resolves_at": "2026-12-10T13:30:00Z",
+    "series": "CCSA",
+    "transform": "level",
+    "period": "2026-11-28",
+    "naive_point": 1730000.0,
+    "unit": "claims"
+   },
+   "own_point": 1727171.07372,
+   "interval": {
+    "lo": 1686713.102647,
+    "hi": 1767629.044794,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED CCSA (level), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261206T132610Z"
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "packet calendar has no consensus for this release; Bigdata.com credits exhausted (failed); open-web search found no published consensus as of judged_at",
+   "gap_z": null
+  },
+  {
+   "forecast_id": "F-retail_sales_mom",
+   "target": {
+    "kind": "release",
+    "key": "evt-retail-sales-mom-2026-12-11-us",
+    "resolves_at": "2026-12-11T13:30:00Z",
+    "series": "RSAFS",
+    "transform": "pct",
+    "period": "2026-11-01",
+    "naive_point": 0.212017,
+    "unit": "% m/m"
+   },
+   "own_point": 0.264985,
+   "interval": {
+    "lo": -0.667343,
+    "hi": 1.197312,
+    "level": 0.8
+   },
+   "method": "seasonal_ar_ols_v1 on FRED RSAFS (pct), walk-forward RMSE interval",
+   "inputs": {
+    "analysis_ref": "DMA-20261206T132610Z"
+   },
+   "consensus": null,
+   "own_minus_consensus": null,
+   "consensus_read_state": "could_not_look",
+   "consensus_source": null,
+   "consensus_reason": "packet calendar has no consensus for this release; Bigdata.com credits exhausted (failed); open-web search found no published consensus as of judged_at",
+   "gap_z": null
+  }
+ ],
+ "informs": [
+  {
+   "leg": "claude_desk_macro",
+   "action": "note",
+   "until": "2026-12-13T00:00:00Z",
+   "note": "Held desk book (S1 book.desk_book): XLU long (claude_desk_macro), SMH long and SPY long (claude_desk). Management only, no new entry on these symbols (one position per symbol).",
+   "source_ids": [
+    "S1"
+   ]
+  }
+ ],
+ "no_trade_reason": null,
+ "notes": {
+  "micro_futures_decisions": {
+   "MES": "short scored (p_hit 0.148): PROPOSED-NOT-RELEASED for nt8_live (real money, 1 lot) AND nt8_sim. Reason: expected_r_net -0.05, no evidence of a positive net edge beyond the geometry prior. Not refused by any symbol list or tradability check (packet tradability: nt8 listed + executable). CME closed until Sun 23:00Z.",
+   "MGC": "short scored (p_hit 0.364): PROPOSED-NOT-RELEASED for nt8_live (real money, 1 lot) AND nt8_sim. Reason: expected_r_net -0.05, no evidence of a positive net edge beyond the geometry prior. Not refused by any symbol list or tradability check (packet tradability: nt8 listed + executable). CME closed until Sun 23:00Z.",
+   "MHG": "short scored (p_hit 0.213): PROPOSED-NOT-RELEASED for nt8_live (real money, 1 lot) AND nt8_sim. Reason: expected_r_net -0.05, no evidence of a positive net edge beyond the geometry prior. Not refused by any symbol list or tradability check (packet tradability: nt8 listed + executable). CME closed until Sun 23:00Z.",
+   "MNQ": "short scored (p_hit 0.292): PROPOSED-NOT-RELEASED for nt8_live (real money, 1 lot) AND nt8_sim. Reason: expected_r_net -0.05, no evidence of a positive net edge beyond the geometry prior. Not refused by any symbol list or tradability check (packet tradability: nt8 listed + executable). CME closed until Sun 23:00Z.",
+   "MYM": "short scored (p_hit 0.143): PROPOSED-NOT-RELEASED for nt8_live (real money, 1 lot) AND nt8_sim. Reason: expected_r_net -0.05, no evidence of a positive net edge beyond the geometry prior. Not refused by any symbol list or tradability check (packet tradability: nt8 listed + executable). CME closed until Sun 23:00Z.",
+   "M2K": "short scored (p_hit 0.172): PROPOSED-NOT-RELEASED for nt8_live (real money, 1 lot) AND nt8_sim. Reason: expected_r_net -0.05, no evidence of a positive net edge beyond the geometry prior. Not refused by any symbol list or tradability check (packet tradability: nt8 listed + executable). CME closed until Sun 23:00Z."
+  },
+  "held_positions_management": {
+   "XLU": "claude_desk_macro long 44.64, SL 43.8 / TP 45.9; Dec 4 close 44.39 (S1). Keep. Tighten to entry on a daily close > 45.21 (entry + 1 ATR 0.574). Risk: a hawkish FOMC/hot core CPI lifts real yields; exit early on a daily close < 44.0 before CPI. Never widen.",
+   "SMH": "claude_desk long 458.72, SL 435 / TP 500; Dec 4 close 440.72 (-6.1% day, ATR 26.9 = 6.1%). Stop 5.7 pts (0.21 ATR) below the close: the stop is the plan, do not widen. TP 500 is 2.2 ATR away inside 5 days. Watch a daily close < 435 (stop) and a reclaim of 459 (entry) for tighten-to-breakeven.",
+   "SPY": "claude_desk long 721.93, SL 707 / TP 745; Dec 4 close 728.16 (+0.48 ATR in favour). Tighten to entry 721.93 on a daily close > 741.4 (entry + 1.5 ATR); exit early on a daily close < 715 into FOMC. Note the system also holds spy_pullback_1h and ml_entry QQQ longs: correlated exposure."
+  },
+  "claims_units": "The packet calendar lists initial-claims consensus as 189.0 (thousands); the nowcast is in persons (FRED ICSA). Rescaled to 189,000 before computing gap_z. Generator defect already noted 12-05 (calendar consensus not unit-normalised).",
+  "cpi_headline_gap": "Headline gap_z is large because the seasonal-AR nowcast cannot see the gasoline decline; S4 (+0.04 unrounded) corroborates the 0.0 consensus. Treat headline gap as model error, not a signal. Core gap (+0.07 pts, gap_z ~+0.76) is the only CPI lean.",
+  "consensus_chain": "Bigdata.com: credits exhausted (FAILED, 13:26Z). Free/open web: S4 Continuum CPI preview (single forecaster, paywall-truncated), S5 FedWatch via a secondary source (Dec 3), S6 DOL claims actual, S7 OKX exchange API, S8 MetalCharts. Consensus VALUES come from the packet calendar (S1). Continuing claims and retail sales consensus: could_not_look (no source in any step).",
+  "data_gaps": "prices partial 195/196 (SIX not measured); FedWatch not read off CME (secondary source only); no Dec 4 metals weekly-close article; packet crypto bars end at the Dec 5 close, below today's spot; conditional priors with n < 20 (BTC n=3, ETH n=14, BNB n=5, MHG n=3) are not usable and the unconditional rate is used; CPI event study no edge at tested horizons.",
+  "record": "desk_macro_outcomes --summary (S1 outcomes): n_rows 20, replayed 12, hit 0.50, mean net +0.552R, Brier(judge_prior) 0.307; gap_trades n 0.",
+  "release_summary": "0 released of 13 scored: every candidate carries expected_r_net -0.05 (the geometry prior is not EV evidence and no other evidence measures a positive net edge). All recorded not_released for grading. The rejected 1,700 ETH limit is not re-armed.",
+  "config_note": "Universe read from the live /api/bot/config (claude_desk_macro list 189 symbols incl. MES MGC MHG MNQ MYM M2K) into a local uncommitted config for this run."
+ },
+ "training": {
+  "train_eligible": true,
+  "gate_eligible": false,
+  "label_clean_from": "2026-06-30"
+ },
+ "trades": [
+  {
+   "proposal": {
+    "symbol": "MES",
+    "venue_class": "futures_nt8",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 7305.0,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 7531.973681,
+     "basis": "1.5 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 7002.368426,
+     "basis": "2.0 x daily ATR14 below entry",
+     "p_hit": 0.148
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MES short 1.5/2.0 ATR from the Dec 4 close, 5 days across FOMC (Dec 9) and CPI (Dec 10). Lean: own core CPI nowcast 0.274 vs consensus 0.2 (gap_z +0.76, S2/S1), a hawkish risk for a Fed priced ~93% to hike 25bp (S5, secondary); headline nowcast 0.30 vs 0.0 consensus is NOT a signal (the AR model misses the gasoline drop that S4 expects). CME is closed until Sunday 23:00Z; the limit sits at Friday's close for one bar. Own-history geometry prior (S3): p_tp 0.1895 all n=153, conditional 0.1481 n=54, gross. The geometry prior is NOT EV evidence, the gap trade has no graded record (gap_trades n=0) and the CPI event study shows no edge (S1 priors): expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.148,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close above 7418.48684 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+   ],
+   "management": {
+    "design": "Limit at the prior daily close, stop 1.5 ATR, TP 2 ATR; a 5-day swing across FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Direction set by the FOMC/CPI pair; the trade needs a hawkish outcome to reach 2 ATR inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 7531.973681",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 7531.973681
+      }
+     },
+     {
+      "signal": "daily extreme through TP 7002.368426",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 7002.368426
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 7153.684213: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 7153.684213
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a dovish FOMC (no hike, softer dots) or a soft core CPI (<= 0.1)",
+      "source_ids": [
+       "S5",
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A dovish Dec 9 FOMC with a soft Dec 10 core CPI."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 7418.48684 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 7418.48684
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "MNQ",
+    "venue_class": "futures_nt8",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 26937.75,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 28279.427916,
+     "basis": "1.5 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 25148.846112,
+     "basis": "2.0 x daily ATR14 below entry",
+     "p_hit": 0.292
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MNQ short 1.5/2.0 ATR from the Dec 4 close, 5 days across FOMC (Dec 9) and CPI (Dec 10). Lean: own core CPI nowcast 0.274 vs consensus 0.2 (gap_z +0.76, S2/S1), a hawkish risk for a Fed priced ~93% to hike 25bp (S5, secondary); headline nowcast 0.30 vs 0.0 consensus is NOT a signal (the AR model misses the gasoline drop that S4 expects). CME is closed until Sunday 23:00Z; the limit sits at Friday's close for one bar. Own-history geometry prior (S3): p_tp 0.2467 all n=150, conditional 0.2917 n=24, gross. The geometry prior is NOT EV evidence, the gap trade has no graded record (gap_trades n=0) and the CPI event study shows no edge (S1 priors): expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.292,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close above 27608.588958 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+   ],
+   "management": {
+    "design": "Limit at the prior daily close, stop 1.5 ATR, TP 2 ATR; a 5-day swing across FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Direction set by the FOMC/CPI pair; the trade needs a hawkish outcome to reach 2 ATR inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 28279.427916",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 28279.427916
+      }
+     },
+     {
+      "signal": "daily extreme through TP 25148.846112",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 25148.846112
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 26043.298056: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 26043.298056
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a dovish FOMC (no hike, softer dots) or a soft core CPI (<= 0.1)",
+      "source_ids": [
+       "S5",
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A dovish Dec 9 FOMC with a soft Dec 10 core CPI."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 27608.588958 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 27608.588958
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "MYM",
+    "venue_class": "futures_nt8",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 50809.0,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 52128.740709,
+     "basis": "1.5 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 49049.345722,
+     "basis": "2.0 x daily ATR14 below entry",
+     "p_hit": 0.143
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MYM short 1.5/2.0 ATR from the Dec 4 close, 5 days across FOMC (Dec 9) and CPI (Dec 10). Lean: own core CPI nowcast 0.274 vs consensus 0.2 (gap_z +0.76, S2/S1), a hawkish risk for a Fed priced ~93% to hike 25bp (S5, secondary); headline nowcast 0.30 vs 0.0 consensus is NOT a signal (the AR model misses the gasoline drop that S4 expects). CME is closed until Sunday 23:00Z; the limit sits at Friday's close for one bar. Own-history geometry prior (S3): p_tp 0.1271 all n=118, conditional 0.1429 n=28, gross. The geometry prior is NOT EV evidence, the gap trade has no graded record (gap_trades n=0) and the CPI event study shows no edge (S1 priors): expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.143,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close above 51468.870354 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+   ],
+   "management": {
+    "design": "Limit at the prior daily close, stop 1.5 ATR, TP 2 ATR; a 5-day swing across FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Direction set by the FOMC/CPI pair; the trade needs a hawkish outcome to reach 2 ATR inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 52128.740709",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 52128.740709
+      }
+     },
+     {
+      "signal": "daily extreme through TP 49049.345722",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 49049.345722
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 49929.172861: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 49929.172861
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a dovish FOMC (no hike, softer dots) or a soft core CPI (<= 0.1)",
+      "source_ids": [
+       "S5",
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A dovish Dec 9 FOMC with a soft Dec 10 core CPI."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 51468.870354 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 51468.870354
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "M2K",
+    "venue_class": "futures_nt8",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 2773.5,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 2858.000347,
+     "basis": "1.5 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 2660.83287,
+     "basis": "2.0 x daily ATR14 below entry",
+     "p_hit": 0.172
+    },
+    "expected_r_net": -0.05,
+    "thesis": "M2K short 1.5/2.0 ATR from the Dec 4 close, 5 days across FOMC (Dec 9) and CPI (Dec 10). Lean: own core CPI nowcast 0.274 vs consensus 0.2 (gap_z +0.76, S2/S1), a hawkish risk for a Fed priced ~93% to hike 25bp (S5, secondary); headline nowcast 0.30 vs 0.0 consensus is NOT a signal (the AR model misses the gasoline drop that S4 expects). CME is closed until Sunday 23:00Z; the limit sits at Friday's close for one bar. Own-history geometry prior (S3): p_tp 0.2034 all n=118, conditional 0.1724 n=29, gross. The geometry prior is NOT EV evidence, the gap trade has no graded record (gap_trades n=0) and the CPI event study shows no edge (S1 priors): expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.172,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close above 2815.750174 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6"
+   ],
+   "management": {
+    "design": "Limit at the prior daily close, stop 1.5 ATR, TP 2 ATR; a 5-day swing across FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Direction set by the FOMC/CPI pair; the trade needs a hawkish outcome to reach 2 ATR inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 2858.000347",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 2858.000347
+      }
+     },
+     {
+      "signal": "daily extreme through TP 2660.83287",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 2660.83287
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 2717.166435: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 2717.166435
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a dovish FOMC (no hike, softer dots) or a soft core CPI (<= 0.1)",
+      "source_ids": [
+       "S5",
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A dovish Dec 9 FOMC with a soft Dec 10 core CPI."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 2815.750174 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 2815.750174
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "MGC",
+    "venue_class": "futures_nt8",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 3783.3,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 3960.709571,
+     "basis": "1.5 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 3546.753906,
+     "basis": "2.0 x daily ATR14 below entry",
+     "p_hit": 0.364
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MGC short 1.5/2.0 ATR from the Dec 4 close, 5 days across FOMC (Dec 9) and CPI (Dec 10). Lean: own core CPI nowcast 0.274 vs consensus 0.2 (gap_z +0.76, S2/S1), a hawkish risk for a Fed priced ~93% to hike 25bp (S5, secondary); headline nowcast 0.30 vs 0.0 consensus is NOT a signal (the AR model misses the gasoline drop that S4 expects). CME is closed until Sunday 23:00Z; the limit sits at Friday's close for one bar. Own-history geometry prior (S3): p_tp 0.2391 all n=184, conditional 0.3636 n=33, gross. The geometry prior is NOT EV evidence, the gap trade has no graded record (gap_trades n=0) and the CPI event study shows no edge (S1 priors): expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.364,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close above 3872.004785 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S8"
+   ],
+   "management": {
+    "design": "Limit at the prior daily close, stop 1.5 ATR, TP 2 ATR; a 5-day swing across FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Direction set by the FOMC/CPI pair; the trade needs a hawkish outcome to reach 2 ATR inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 3960.709571",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 3960.709571
+      }
+     },
+     {
+      "signal": "daily extreme through TP 3546.753906",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 3546.753906
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 3665.026953: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 3665.026953
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a dovish FOMC (no hike, softer dots) or a soft core CPI (<= 0.1)",
+      "source_ids": [
+       "S5",
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A dovish Dec 9 FOMC with a soft Dec 10 core CPI."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 3872.004785 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 3872.004785
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "MHG",
+    "venue_class": "futures_nt8",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 5.6555,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 5.934546,
+     "basis": "1.5 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 5.283438,
+     "basis": "2.0 x daily ATR14 below entry",
+     "p_hit": 0.213
+    },
+    "expected_r_net": -0.05,
+    "thesis": "MHG short 1.5/2.0 ATR from the Dec 4 close, 5 days across FOMC (Dec 9) and CPI (Dec 10). Lean: own core CPI nowcast 0.274 vs consensus 0.2 (gap_z +0.76, S2/S1), a hawkish risk for a Fed priced ~93% to hike 25bp (S5, secondary); headline nowcast 0.30 vs 0.0 consensus is NOT a signal (the AR model misses the gasoline drop that S4 expects). CME is closed until Sunday 23:00Z; the limit sits at Friday's close for one bar. Own-history geometry prior (S3): p_tp 0.2128 all n=94, conditional 0.0 n=3, gross. The geometry prior is NOT EV evidence, the gap trade has no graded record (gap_trades n=0) and the CPI event study shows no edge (S1 priors): expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.213,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close above 5.795023 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S8"
+   ],
+   "management": {
+    "design": "Limit at the prior daily close, stop 1.5 ATR, TP 2 ATR; a 5-day swing across FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Direction set by the FOMC/CPI pair; the trade needs a hawkish outcome to reach 2 ATR inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 5.934546",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 5.934546
+      }
+     },
+     {
+      "signal": "daily extreme through TP 5.283438",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 5.283438
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 5.469469: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 5.469469
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a dovish FOMC (no hike, softer dots) or a soft core CPI (<= 0.1)",
+      "source_ids": [
+       "S5",
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A dovish Dec 9 FOMC with a soft Dec 10 core CPI."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 5.795023 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 5.795023
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "BTCUSDT",
+    "venue_class": "perp",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 46480.0,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 50409.326473,
+     "basis": "1.0 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 42064.4,
+     "basis": "9.5% below entry, inside the 9.9% venue cap (2 ATR would breach it)",
+     "p_hit": 0.5
+    },
+    "expected_r_net": -0.05,
+    "thesis": "BTCUSDT short, stop 1.0 ATR / TP 9.5% (inside the 9.9% venue cap), 5 days: fade of today's +5-8% rebound off the Dec 5 liquidation lows (S7) into FOMC/CPI; no RV dislocation vs BTC (benchmark). Limit at spot 46480.0. Geometry prior (S3): p_tp 0.5 n=144, conditional 0.0 n=3, gross; not EV evidence (conditional n < 20 is not usable). No non-prior edge measured: expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.5,
+   "catalyst": "rebound after the 2026-12-04/05 crypto liquidation; scheduled.macro.rate_decision 2026-12-09 FOMC",
+   "invalidation": "daily close above 49426.994855 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S7",
+    "S5"
+   ],
+   "management": {
+    "design": "Limit at spot, stop 1.0 daily ATR, TP 9.5% (venue cap); a 5-day swing across FOMC (Dec 9).",
+    "expected_path": "The rebound fails below the 24h high and price retests the Dec 5 lows inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 50409.326473",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 50409.326473
+      }
+     },
+     {
+      "signal": "daily extreme through TP 42064.4",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 42064.4
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 42550.673527: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 42550.673527
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a 4h close above the 24h high (rebound continuing)",
+      "source_ids": [
+       "S7"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A daily close above the stop; a dovish FOMC lifting risk."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 49426.994855 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 49426.994855
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "BTCUSDT",
+    "venue_class": "perp",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 46480.0,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 42550.673527,
+     "basis": "1.0 x daily ATR14 below entry"
+    },
+    "tp": {
+     "level": 50895.6,
+     "basis": "9.5% above entry, inside the 9.9% venue cap (2 ATR would breach it)",
+     "p_hit": 0.208
+    },
+    "expected_r_net": -0.05,
+    "thesis": "BTCUSDT long, stop 1.0 ATR / TP 9.5%, 5 days: rebound continuation after the liquidation flush (S7). Scored as the mirror of the BTC short so both sides of the rebound are on record. Geometry prior (S3): p_tp 0.2083 n=144 (mean gross R -0.4768), conditional n=3 unusable. Expected R net of cost -0.05: PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.208,
+   "catalyst": "rebound after the 2026-12-04/05 crypto liquidation; scheduled.macro.rate_decision 2026-12-09 FOMC",
+   "invalidation": "daily close below 43533.005145 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S7",
+    "S5"
+   ],
+   "management": {
+    "design": "Limit at spot, stop 1.0 daily ATR, TP 9.5% (venue cap); a 5-day swing across FOMC (Dec 9).",
+    "expected_path": "The rebound extends through the 24h high toward the pre-liquidation range.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 42550.673527",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 42550.673527
+      }
+     },
+     {
+      "signal": "daily extreme through TP 50895.6",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 50895.6
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 50409.326473: stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 50409.326473
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a 4h close back below the Dec 5 close",
+      "source_ids": [
+       "S7"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A daily close below the stop; a new liquidation leg."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 43533.005145 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 43533.005145
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "ETHUSDT",
+    "venue_class": "perp",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 1427.0,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 1548.408111,
+     "basis": "1.0 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 1291.435,
+     "basis": "9.5% below entry, inside the 9.9% venue cap (2 ATR would breach it)",
+     "p_hit": 0.49
+    },
+    "expected_r_net": -0.05,
+    "thesis": "ETHUSDT short, stop 1.0 ATR / TP 9.5% (inside the 9.9% venue cap), 5 days: fade of today's +5-8% rebound off the Dec 5 liquidation lows (S7) into FOMC/CPI; 5-day residual vs BTC z 8.999 (rich, S2). Limit at spot 1427.0. Geometry prior (S3): p_tp 0.4899 n=149, conditional 0.7857 n=14, gross; not EV evidence (conditional n < 20 is not usable). No non-prior edge measured: expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.49,
+   "catalyst": "rebound after the 2026-12-04/05 crypto liquidation; scheduled.macro.rate_decision 2026-12-09 FOMC",
+   "invalidation": "daily close above 1518.056083 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S7",
+    "S5"
+   ],
+   "management": {
+    "design": "Limit at spot, stop 1.0 daily ATR, TP 9.5% (venue cap); a 5-day swing across FOMC (Dec 9).",
+    "expected_path": "The rebound fails below the 24h high and price retests the Dec 5 lows inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 1548.408111",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 1548.408111
+      }
+     },
+     {
+      "signal": "daily extreme through TP 1291.435",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 1291.435
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 1305.591889: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 1305.591889
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a 4h close above the 24h high (rebound continuing)",
+      "source_ids": [
+       "S7"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A daily close above the stop; a dovish FOMC lifting risk."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 1518.056083 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 1518.056083
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "BNBUSDT",
+    "venue_class": "perp",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 454.0,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 488.981835,
+     "basis": "1.0 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 410.87,
+     "basis": "9.5% below entry, inside the 9.9% venue cap (2 ATR would breach it)",
+     "p_hit": 0.362
+    },
+    "expected_r_net": -0.05,
+    "thesis": "BNBUSDT short, stop 1.0 ATR / TP 9.5% (inside the 9.9% venue cap), 5 days: fade of today's +5-8% rebound off the Dec 5 liquidation lows (S7) into FOMC/CPI; 5-day residual vs BTC z 2.862 (rich, S2). Limit at spot 454.0. Geometry prior (S3): p_tp 0.3618 n=152, conditional 0.6 n=5, gross; not EV evidence (conditional n < 20 is not usable). No non-prior edge measured: expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.362,
+   "catalyst": "rebound after the 2026-12-04/05 crypto liquidation; scheduled.macro.rate_decision 2026-12-09 FOMC",
+   "invalidation": "daily close above 480.236376 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S7",
+    "S5"
+   ],
+   "management": {
+    "design": "Limit at spot, stop 1.0 daily ATR, TP 9.5% (venue cap); a 5-day swing across FOMC (Dec 9).",
+    "expected_path": "The rebound fails below the 24h high and price retests the Dec 5 lows inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 488.981835",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 488.981835
+      }
+     },
+     {
+      "signal": "daily extreme through TP 410.87",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 410.87
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 419.018165: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 419.018165
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a 4h close above the 24h high (rebound continuing)",
+      "source_ids": [
+       "S7"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A daily close above the stop; a dovish FOMC lifting risk."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 480.236376 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 480.236376
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "AVAXUSDT",
+    "venue_class": "perp",
+    "side": "short",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 5.62,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 6.135068,
+     "basis": "1.0 x daily ATR14 above entry"
+    },
+    "tp": {
+     "level": 5.0861,
+     "basis": "9.5% below entry, inside the 9.9% venue cap (2 ATR would breach it)",
+     "p_hit": 0.367
+    },
+    "expected_r_net": -0.05,
+    "thesis": "AVAXUSDT short, stop 1.0 ATR / TP 9.5% (inside the 9.9% venue cap), 5 days: fade of today's +5-8% rebound off the Dec 5 liquidation lows (S7) into FOMC/CPI; 5-day residual vs BTC z 4.683 (rich, S2). Limit at spot 5.62. Geometry prior (S3): p_tp 0.4577 n=319, conditional 0.3673 n=49, gross; not EV evidence (conditional n < 20 is not usable). No non-prior edge measured: expected R net of cost -0.05. PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.367,
+   "catalyst": "rebound after the 2026-12-04/05 crypto liquidation; scheduled.macro.rate_decision 2026-12-09 FOMC",
+   "invalidation": "daily close above 6.006301 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S7",
+    "S5"
+   ],
+   "management": {
+    "design": "Limit at spot, stop 1.0 daily ATR, TP 9.5% (venue cap); a 5-day swing across FOMC (Dec 9).",
+    "expected_path": "The rebound fails below the 24h high and price retests the Dec 5 lows inside 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 6.135068",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 6.135068
+      }
+     },
+     {
+      "signal": "daily extreme through TP 5.0861",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "low_below",
+       "level": 5.0861
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 5.104932: stop to entry",
+      "check": {
+       "kind": "close_below",
+       "level": 5.104932
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a 4h close above the 24h high (rebound continuing)",
+      "source_ids": [
+       "S7"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A daily close above the stop; a dovish FOMC lifting risk."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 6.006301 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 6.006301
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "KRE",
+    "venue_class": "etf",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 66.775,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 64.687995,
+     "basis": "1.5 x daily ATR14 below entry"
+    },
+    "tp": {
+     "level": 69.557674,
+     "basis": "2.0 x daily ATR14 above entry",
+     "p_hit": 0.124
+    },
+    "expected_r_net": -0.05,
+    "thesis": "KRE long 1.5/2.0 ATR, 5 days. Regional banks screen CHEAP vs SPY (5d residual z -2.2, S2): mean-reversion candidate. Geometry prior (S3): p_tp 0.1699 n=624, conditional 0.1236 n=89, gross (p_tp below 0.2; mean gross R near or below zero); not EV evidence. Expected R net of cost -0.05: PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.124,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close below 65.731497 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+   ],
+   "management": {
+    "design": "Limit at the prior daily close, stop 1.5 ATR, TP 2 ATR; a 5-day swing across FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Mean reversion of the 5-day underperformance vs SPY within 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 64.687995",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 64.687995
+      }
+     },
+     {
+      "signal": "daily extreme through TP 69.557674",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 69.557674
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 68.166337: stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 68.166337
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a hawkish FOMC plus hot CPI",
+      "source_ids": [
+       "S5",
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "Further regional-bank stress headlines."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 65.731497 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 65.731497
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  },
+  {
+   "proposal": {
+    "symbol": "TIP",
+    "venue_class": "etf",
+    "side": "long",
+    "timeframe": "1d",
+    "horizon_bars": 5,
+    "entry": {
+     "type": "limit",
+     "level": 104.21,
+     "good_till_bars": 1
+    },
+    "stop": {
+     "level": 103.597436,
+     "basis": "1.5 x daily ATR14 below entry"
+    },
+    "tp": {
+     "level": 105.026752,
+     "basis": "2.0 x daily ATR14 above entry",
+     "p_hit": 0.157
+    },
+    "expected_r_net": -0.05,
+    "thesis": "TIP long 1.5/2.0 ATR, 5 days. TIPS screen CHEAP vs SPY (5d residual z -2.0, S2); breakevens matter into CPI. Geometry prior (S3): p_tp 0.1736 n=432, conditional 0.1573 n=89, gross (p_tp below 0.2; mean gross R near or below zero); not EV evidence. Expected R net of cost -0.05: PROPOSED, NOT RELEASED.",
+    "novelty": "unverifiable",
+    "onboarding": "onboarded"
+   },
+   "judge_prior": 0.157,
+   "catalyst": "scheduled.macro.rate_decision 2026-12-09 FOMC; scheduled.macro.cpi 2026-12-10",
+   "invalidation": "daily close below 103.903718 (0.75 ATR against entry) before the FOMC",
+   "forecast_ids": [
+    "F-core_cpi_mom",
+    "F-cpi_mom"
+   ],
+   "source_ids": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5"
+   ],
+   "management": {
+    "design": "Limit at the prior daily close, stop 1.5 ATR, TP 2 ATR; a 5-day swing across FOMC (Dec 9) and CPI (Dec 10).",
+    "expected_path": "Mean reversion of the 5-day underperformance vs SPY within 5 days.",
+    "watch_for": [
+     {
+      "signal": "daily close through stop 103.597436",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_below",
+       "level": 103.597436
+      }
+     },
+     {
+      "signal": "daily extreme through TP 105.026752",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "high_above",
+       "level": 105.026752
+      }
+     }
+    ],
+    "catalyst_timing": [
+     "2026-12-09T19:00:00Z FOMC",
+     "2026-12-10T13:30:00Z CPI"
+    ],
+    "tighten_if": [
+     {
+      "signal": "daily close beyond 104.618376: stop to entry",
+      "check": {
+       "kind": "close_above",
+       "level": 104.618376
+      }
+     }
+    ],
+    "exit_early_if": [
+     {
+      "signal": "a hawkish FOMC plus hot CPI",
+      "source_ids": [
+       "S5",
+       "S4"
+      ]
+     }
+    ],
+    "do_not": [
+     "do not chase if the limit misses",
+     "do not add to the position"
+    ],
+    "thesis_invalidated_by": "A hot CPI with a hawkish FOMC lifting real yields."
+   },
+   "review": {
+    "entry_conditions": [
+     {
+      "signal": "price not beyond 103.903718 against the trade",
+      "source_ids": [
+       "S1"
+      ],
+      "check": {
+       "kind": "close_above",
+       "level": 103.903718
+      }
+     }
+    ],
+    "expected_bars": {
+     "lo": 2,
+     "hi": 6
+    }
+   }
+  }
+ ]
+}
