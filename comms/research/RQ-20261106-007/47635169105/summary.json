@@ -1,0 +1,313 @@
+{
+  "leg": "qqq_trend_long_1d",
+  "grade": {
+    "verdict": "indeterminate",
+    "label": "underpowered",
+    "baseline": "A",
+    "candidates": {},
+    "delta_r_bar": 4.0,
+    "fold_majority": 3,
+    "n_floor": 39,
+    "control": null,
+    "why": "baseline n=38 < n_floor 39"
+  },
+  "arms": {
+    "A": {
+      "reach_ge_6r": 0.0,
+      "n": 38,
+      "net_r": 25.1187,
+      "net_r_fee_only": 25.8004,
+      "max_drawdown_r": 3.7182,
+      "by_outcome": {
+        "take_profit": 16,
+        "stop": 14,
+        "trail_stop": 8
+      },
+      "mean_bars_held": 19.842,
+      "net_r_per_capital_day": 0.0333,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "donchian": 30,
+        "atr_stop_mult": 2.0,
+        "trail_mult": 4.0,
+        "min_confidence": 0.0,
+        "trail_decay_arm_r": 0.0,
+        "trail_decay_stall_bars": 0,
+        "trail_decay_tight_mult": 2.0
+      },
+      "data_start": "2019-08-26 00:00:00+00:00",
+      "data_end": "2026-12-04 00:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2019-08-26 00:00:00+00:00",
+          "end": "2021-06-20 06:00:00+00:00",
+          "trades": 13,
+          "net_r": 6.3697
+        },
+        {
+          "fold": 2,
+          "start": "2021-06-20 06:00:00+00:00",
+          "end": "2023-04-15 12:00:00+00:00",
+          "trades": 8,
+          "net_r": 3.7511
+        },
+        {
+          "fold": 3,
+          "start": "2023-04-15 12:00:00+00:00",
+          "end": "2025-02-07 18:00:00+00:00",
+          "trades": 6,
+          "net_r": 14.0501
+        },
+        {
+          "fold": 4,
+          "start": "2025-02-07 18:00:00+00:00",
+          "end": "2026-12-04 00:00:00+00:00",
+          "trades": 11,
+          "net_r": 0.9478
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "30",
+        "--data",
+        "<data>",
+        "--symbol",
+        "QQQ",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.0",
+        "--trail-mult",
+        "4.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261106-007/47635169105/arms/A__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261106-007/47635169105/arms/A__bt.json",
+        "--long-only",
+        "--trail-decay-tight-mult",
+        "2.0",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.0"
+      ]
+    },
+    "donchian_lo": {
+      "reach_ge_6r": 0.0,
+      "n": 39,
+      "net_r": 33.66,
+      "net_r_fee_only": 34.2883,
+      "max_drawdown_r": 3.0837,
+      "by_outcome": {
+        "take_profit": 19,
+        "stop": 13,
+        "trail_stop": 7
+      },
+      "mean_bars_held": 21.308,
+      "net_r_per_capital_day": 0.0405,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "donchian": 22,
+        "atr_stop_mult": 2.0,
+        "trail_mult": 4.0,
+        "min_confidence": 0.0,
+        "trail_decay_arm_r": 0.0,
+        "trail_decay_stall_bars": 0,
+        "trail_decay_tight_mult": 2.0
+      },
+      "data_start": "2019-08-26 00:00:00+00:00",
+      "data_end": "2026-12-04 00:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2019-08-26 00:00:00+00:00",
+          "end": "2021-06-20 06:00:00+00:00",
+          "trades": 13,
+          "net_r": 12.3152
+        },
+        {
+          "fold": 2,
+          "start": "2021-06-20 06:00:00+00:00",
+          "end": "2023-04-15 12:00:00+00:00",
+          "trades": 10,
+          "net_r": 2.0596
+        },
+        {
+          "fold": 3,
+          "start": "2023-04-15 12:00:00+00:00",
+          "end": "2025-02-07 18:00:00+00:00",
+          "trades": 6,
+          "net_r": 14.0507
+        },
+        {
+          "fold": 4,
+          "start": "2025-02-07 18:00:00+00:00",
+          "end": "2026-12-04 00:00:00+00:00",
+          "trades": 10,
+          "net_r": 5.2343
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "22",
+        "--data",
+        "<data>",
+        "--symbol",
+        "QQQ",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.0",
+        "--trail-mult",
+        "4.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261106-007/47635169105/arms/donchian_lo__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261106-007/47635169105/arms/donchian_lo__bt.json",
+        "--long-only",
+        "--trail-decay-tight-mult",
+        "2.0",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.0"
+      ]
+    },
+    "donchian_hi": {
+      "reach_ge_6r": 0.0,
+      "n": 37,
+      "net_r": 20.471,
+      "net_r_fee_only": 21.1454,
+      "max_drawdown_r": 4.3975,
+      "by_outcome": {
+        "trail_stop": 11,
+        "take_profit": 14,
+        "stop": 12
+      },
+      "mean_bars_held": 19.324,
+      "net_r_per_capital_day": 0.0286,
+      "cost_stack": {
+        "fee_bps_roundtrip": 0.0,
+        "slippage_bps_roundtrip": 5.0,
+        "funding_bps_per_window": 0.0
+      },
+      "params": {
+        "donchian": 38,
+        "atr_stop_mult": 2.0,
+        "trail_mult": 4.0,
+        "min_confidence": 0.0,
+        "trail_decay_arm_r": 0.0,
+        "trail_decay_stall_bars": 0,
+        "trail_decay_tight_mult": 2.0
+      },
+      "data_start": "2019-08-26 00:00:00+00:00",
+      "data_end": "2026-12-04 00:00:00+00:00",
+      "folds": [
+        {
+          "fold": 1,
+          "start": "2019-08-26 00:00:00+00:00",
+          "end": "2021-06-20 06:00:00+00:00",
+          "trades": 13,
+          "net_r": 3.1019
+        },
+        {
+          "fold": 2,
+          "start": "2021-06-20 06:00:00+00:00",
+          "end": "2023-04-15 12:00:00+00:00",
+          "trades": 8,
+          "net_r": 1.3606
+        },
+        {
+          "fold": 3,
+          "start": "2023-04-15 12:00:00+00:00",
+          "end": "2025-02-07 18:00:00+00:00",
+          "trades": 6,
+          "net_r": 14.0501
+        },
+        {
+          "fold": 4,
+          "start": "2025-02-07 18:00:00+00:00",
+          "end": "2026-12-04 00:00:00+00:00",
+          "trades": 10,
+          "net_r": 1.9584
+        }
+      ],
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3",
+        "/home/runner/work/JTA-Trader/JTA-Trader/scripts/backtest_trend.py",
+        "--donchian",
+        "38",
+        "--data",
+        "<data>",
+        "--symbol",
+        "QQQ",
+        "--resample",
+        "1d",
+        "--atr-period",
+        "14",
+        "--atr-stop-mult",
+        "2.0",
+        "--trail-mult",
+        "4.0",
+        "--min-confidence",
+        "0.0",
+        "--fee-bps-roundtrip",
+        "0.0",
+        "--emit-trades",
+        "comms/research/RQ-20261106-007/47635169105/arms/donchian_hi__trades.jsonl",
+        "--json",
+        "comms/research/RQ-20261106-007/47635169105/arms/donchian_hi__bt.json",
+        "--long-only",
+        "--trail-decay-tight-mult",
+        "2.0",
+        "--tp-cap-pct",
+        "0.099",
+        "--tp-r",
+        "3.0"
+      ]
+    }
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "fetch_days": 1830,
+    "feed": {
+      "source": "yahoo",
+      "ticker": "QQQ",
+      "interval": "1d",
+      "resample": "1d"
+    },
+    "fold_edges": [
+      "2019-08-26 00:00:00+00:00",
+      "2021-06-20 06:00:00+00:00",
+      "2023-04-15 12:00:00+00:00",
+      "2025-02-07 18:00:00+00:00",
+      "2026-12-04 00:00:00+00:00"
+    ]
+  }
+}
