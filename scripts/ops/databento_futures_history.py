@@ -278,6 +278,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--intraday-years", type=int, default=INTRADAY_YEARS)
     ap.add_argument("--branch", default="research-data/databento")
     ap.add_argument("--remote", default="")
+    ap.add_argument("--standard-only", action="store_true", help="skip micro roots (their parent's history is the proxy)")
+    ap.add_argument("--skip-1h", default="", help="comma list of roots that get 1d only")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -294,7 +296,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     if a.roots:
         keep = [r for r in a.roots.split(",") if r]
         roots = [r for r in roots if r in keep]
+    if a.standard_only:
+        roots = [r for r in roots if r not in micros]
     plan = build_plan(roots, micros, a.end, a.intraday_roots, a.intraday_years)
+    skip1h = {r for r in a.skip_1h.split(",") if r}
+    plan = [i for i in plan if not (i["schema"] == "ohlcv-1h" and i["root"] in skip1h)]
     res = run_plan(_http(key), plan, Path(a.out), a.budget, apply=(a.mode == "run"))
     print(json.dumps(res))
     return 0
