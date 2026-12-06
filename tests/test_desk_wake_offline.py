@@ -37,11 +37,7 @@ def test_the_wake_simulator_self_test_passes():
     assert _mod("desk_wake_simulator")._self_test() == 0
 
 
-def test_the_latency_read_self_test_passes_and_reads_the_committed_records():
-    m = _mod("desk_wake_latency")
-    assert m._self_test() == 0
-    import glob
-    pk = [json.loads(Path(f).read_text()) for f in sorted(glob.glob(str(REPO / "comms/desk/packets/*.json")))]
-    dec = [json.loads(ln) for ln in (REPO / "comms/desk/decisions.jsonl").read_text().splitlines() if ln.strip()]
-    r = m.measure(pk, dec)
-    assert r["desk_judged_wakes"]["n"] > 0 and r["desk_judged_wakes"]["total"]["p50_s"] is not None
+def test_the_latency_read_self_test_passes():
+    # the committed bot-data files (comms/desk/*) are push-ignored CI data; the self-test plants its own packets and decisions
+    assert _mod("desk_wake_latency")._self_test() == 0
+
