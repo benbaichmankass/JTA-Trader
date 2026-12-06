@@ -714,20 +714,76 @@ def symbol_occupancy(packages: Optional[Dict[str, List[Dict[str, Any]]]], releas
 #: never releases. An operator's own Approve still wins (their answer, not the mandate's). One bad entry never stops the others.
 EV_RELEASE_FLOOR = 0.0
 
+#: NT8-LIVE-RELEASE-NOW (Tier 3; operator 2026-12-06 ~14:15Z, verbatim: "Get NinjaTrader trading on live money now. No more
+#: questions, no more options. ... I want NinjaTrader to be trading real money at whatever risk is necessary in order for
+#: trades to be placed, and the desk ... It is not the risk manager. It is only deciding the trades for the accounts risk
+#: manager to make decisions on. And the accounts risk manager should be allowing trades as long as we have enough cash in
+#: the account to buy at least one"). For a symbol whose ONLY non-paper venues rostering claude_desk_macro are listed here,
+#: ``expected_r_net`` is RECORDED but is NOT a release gate: the desk decides the trade, the account's RiskManager decides
+#: whether it fits (NT8 futures size to one contract; the venue arbitrates margin). Every other check stays: both brackets,
+#: not stale, entry window, one position per symbol, best-ranked per symbol. A symbol any other non-paper venue can trade
+#: (bybit_2, alpaca_live, a prop leg) keeps the > 0 floor. VALUE: ``config/strategies.yaml`` ->
+#: ``strategies.claude_desk_macro.ev_release_floor_exempt_venues``; this default applies when the key is absent, so main and
+#: the VM agree. ``[]`` restores the floor for every venue (the rollback).
+EV_RELEASE_FLOOR_EXEMPT_VENUES_DEFAULT: Tuple[str, ...] = ("ninjatrader",)
+EV_EXEMPT_KEY = "ev_release_floor_exempt_venues"
 
-def ev_release_check(brief: Dict[str, Any], i: int) -> Tuple[bool, str]:
+
+def ev_release_floor_exempt_venues(strategies_doc: Any = None) -> Tuple[str, ...]:
+    """The exempt venue list: the leg's ``ev_release_floor_exempt_venues`` when it is a list, else the code default. Pure
+    given ``strategies_doc`` (read from config/strategies.yaml when None)."""
+    doc = _load_yaml("config/strategies.yaml") if strategies_doc is None else strategies_doc
+    cfg = ((doc or {}).get("strategies") or {}).get(REAL_MONEY_LEG) if isinstance(doc, dict) else None
+    v = cfg.get(EV_EXEMPT_KEY) if isinstance(cfg, dict) else None
+    if isinstance(v, list):
+        return tuple(str(x).strip().lower() for x in v if str(x).strip())
+    return EV_RELEASE_FLOOR_EXEMPT_VENUES_DEFAULT
+
+
+def ev_floor_exempt(symbol: Any, accounts_doc: Any, venues: Optional[Tuple[str, ...]] = None) -> bool:
+    """True when ``symbol``'s release is exempt from the EV floor (NT8-LIVE-RELEASE-NOW): at least one non-paper account
+    rostering claude_desk_macro can trade it by venue capability, and EVERY such account's exchange is in ``venues``
+    (default: :func:`ev_release_floor_exempt_venues`). Paper mirrors do not count. Unreadable accounts => False (the floor
+    stands). Pure given its arguments."""
+    acc = _accounts(accounts_doc)
+    sym = str(symbol or "").strip()
+    if not acc or not sym:
+        return False
+    vs = tuple(venues) if venues is not None else ev_release_floor_exempt_venues()
+    if not vs:
+        return False
+    try:
+        from src.config.venue_capability import venue_can_trade
+    except Exception:  # noqa: BLE001  # allow-silent: no capability map => no exemption (the floor stands)
+        return False
+    exs = set()
+    for v in acc.values():
+        if not isinstance(v, dict) or REAL_MONEY_LEG not in (v.get("strategies") or []):
+            continue
+        if str(v.get("account_class") or "").lower() == "paper":
+            continue
+        ex = str(v.get("exchange") or "").lower()
+        if venue_can_trade(sym, ex):
+            exs.add(ex)
+    return bool(exs) and exs <= set(vs)
+
+
+def ev_release_check(brief: Dict[str, Any], i: int, accounts_doc: Any = None) -> Tuple[bool, str]:
     """(releasable, reason) for trade ``i`` of ``brief`` under the EV threshold. Pure; unreadable = not releasable."""
     try:
         t = (brief.get("trades") or [])[i]
         prop = t.get("proposal") if isinstance(t, dict) else None
     except (AttributeError, IndexError, TypeError):
         prop = None
-    return proposal_ev_check(prop)
+    return proposal_ev_check(prop, accounts_doc)
 
 
-def proposal_ev_check(prop: Any) -> Tuple[bool, str]:
+def proposal_ev_check(prop: Any, accounts_doc: Any = None) -> Tuple[bool, str]:
     """(releasable, reason) for ONE proposal under the EV threshold (a macro brief trade and a scan decision share it:
-    DESK-SCAN-RM-ROUTE reuses it unchanged, so the scan release is never looser than the macro one). Pure."""
+    DESK-SCAN-RM-ROUTE reuses it unchanged, so the scan release is never looser than the macro one). A symbol only
+    exempt venues trade (:func:`ev_floor_exempt`, NT8-LIVE-RELEASE-NOW) releases whatever its ``expected_r_net``. Pure."""
+    if accounts_doc is not None and ev_floor_exempt((prop if isinstance(prop, dict) else {}).get("symbol"), accounts_doc):
+        return True, ""
     er = _num((prop if isinstance(prop, dict) else {}).get("expected_r_net"))
     if er is None:
         return False, "ev_threshold: expected_r_net missing or not a finite number (a missing value never releases)"
@@ -738,7 +794,7 @@ def proposal_ev_check(prop: Any) -> Tuple[bool, str]:
 
 def auto_release_plan(held: Dict[str, Any], by_id: Dict[str, Tuple[Dict[str, Any], int]],
                       approvals: Dict[Tuple[str, str], Dict[str, Any]], symbols: Optional[List[str]], now: datetime,
-                      occupancy: Optional[Dict[str, str]]) -> Dict[str, Tuple[str, str]]:
+                      occupancy: Optional[Dict[str, str]], accounts_doc: Any = None) -> Dict[str, Tuple[str, str]]:
     """hold key -> (``release`` | ``not_released`` | ``wait``, detail) for every hold the mandate may release: no
     operator answer, brief still on disk, symbol on the leg list, both brackets, entry window open, and
     ``expected_r_net`` > 0 (ev_release_check; any other is ``not_released``). Per symbol only the best-ranked hold may release; a held symbol releases nothing; an unreadable journal waits. Pure."""
@@ -758,7 +814,7 @@ def auto_release_plan(held: Dict[str, Any], by_id: Dict[str, Tuple[Dict[str, Any
         exp = _ts(held[key].get("expires_at"))
         if symbols is None or sym not in symbols or brackets_problem(prop) or (exp is not None and now >= exp):
             continue                                  # the normal path drops / expires it
-        ev_ok, ev_why = ev_release_check(b, i)
+        ev_ok, ev_why = ev_release_check(b, i, accounts_doc)
         if not ev_ok:
             out_ev[key] = ("not_released", ev_why)    # recorded and kept for grading; never placed, never competes
             continue
@@ -1047,7 +1103,8 @@ def run_real_money_holds(briefs: List[Dict[str, Any]], state: Dict[str, Any], *,
     for rid, v in rows_pending_release(accepted_path, now).items():
         released.setdefault(rid, v)
     if auto:
-        auto_pick = auto_release_plan(held, by_id, approvals, symbols, now, symbol_occupancy(packages, released, now))
+        auto_pick = auto_release_plan(held, by_id, approvals, symbols, now, symbol_occupancy(packages, released, now),
+                                      accounts_doc=accounts_doc)
     for key in sorted(held):
         h = held[key]
         did, attempt = split_hold_key(key)
@@ -1185,7 +1242,7 @@ def scan_rank(row: Dict[str, Any]) -> Tuple[float, float]:
 
 
 def scan_rm_classify(row: Dict[str, Any], *, problems: List[str], stale: Optional[str], rm_symbols: Any,
-                     auto: Optional[Dict[str, Any]]) -> Optional[Tuple[str, str]]:
+                     auto: Optional[Dict[str, Any]], accounts_doc: Any = None) -> Optional[Tuple[str, str]]:
     """(verdict, detail) for a scan ``propose_entry`` row's real-money release BEFORE the one-position check, or None when it
     passes every static rule (the caller then checks occupancy). verdict in scan_not_released | scan_paper_only |
     scan_held_mandate_scope. Pure. Order: probe, stale, validity, brackets, venue, EV, authorization."""
@@ -1202,7 +1259,7 @@ def scan_rm_classify(row: Dict[str, Any], *, problems: List[str], stale: Optiona
     sym = str((prop or {}).get("symbol") or "")
     if rm_symbols is None or sym not in rm_symbols:
         return V_SCAN_PAPER_ONLY, f"no_real_money_venue_for:{sym} (paper only)"
-    ok, ev_why = proposal_ev_check(prop)
+    ok, ev_why = proposal_ev_check(prop, accounts_doc)
     if not ok:
         return V_SCAN_NOT_RELEASED, ev_why
     if auto is None:
@@ -1304,7 +1361,8 @@ def run_scan_real_money(cands: List[Dict[str, Any]], *, now: datetime, apply: bo
             done.append(did)
             log(did, V_SCAN_NOT_RELEASED, f"expired: the real-money journal stayed unreadable for {RETRY_WINDOW_S // 60} min", row)
             continue
-        early = scan_rm_classify(row, problems=c.get("problems") or [], stale=c.get("stale"), rm_symbols=rm_symbols, auto=auto)
+        early = scan_rm_classify(row, problems=c.get("problems") or [], stale=c.get("stale"), rm_symbols=rm_symbols, auto=auto,
+                                 accounts_doc=accounts_doc)
         if early is not None:
             pending.pop(did, None)
             done.append(did)

@@ -189,15 +189,37 @@ def competition_groups(trades: list[dict]) -> list[list[int]]:
     return sorted([g for g in groups.values() if len(g) >= 2])
 
 
-def _ev_ok(t: dict) -> bool:
-    """The release's EV threshold (MACRO-RELEASE-EV-THRESHOLD, operator 2026-12-03): expected_r_net must be a finite number > 0."""
+def ev_exempt_symbols(accounts: dict | None = None) -> set | None:
+    """NT8-LIVE-RELEASE-NOW: a predicate-backed set of symbols whose release has NO EV floor (only exempt venues, e.g.
+    NinjaTrader, trade them for claude_desk_macro): scripts/ops/desk_intake.py::ev_floor_exempt, the release's own rule.
+    None (no exemption) when the accounts cannot be read."""
+    try:
+        from scripts.ops.desk_intake import ev_floor_exempt
+        if accounts is None:
+            accounts, _src = _effective_accounts()
+        doc = {"accounts": accounts}
+
+        class _Exempt(set):
+            def __contains__(self, sym: object) -> bool:  # type: ignore[override]
+                return ev_floor_exempt(sym, doc)
+        return _Exempt()
+    except Exception:  # noqa: BLE001  # allow-silent: unreadable => the floor stands (the old report)
+        return None
+
+
+def _ev_ok(t: dict, exempt: set | None = None) -> bool:
+    """The release's EV threshold (MACRO-RELEASE-EV-THRESHOLD, operator 2026-12-03): expected_r_net must be a finite number > 0,
+    except a symbol in ``exempt`` (NT8-LIVE-RELEASE-NOW, operator 2026-12-06: the desk decides, the account's risk manager sizes)."""
+    if exempt is not None and isinstance(t, dict) and (t.get("proposal") or {}).get("symbol") in exempt:
+        return True
     er = (t.get("proposal") or {}).get("expected_r_net") if isinstance(t, dict) else None
     return isinstance(er, (int, float)) and not isinstance(er, bool) and er == er and er not in (float("inf"), float("-inf")) and er > 0
 
 
 def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols: set | None = None,
-         rm_symbols: set | None = None) -> dict:
+         rm_symbols: set | None = None, ev_exempt: set | None = None) -> dict:
     cal = cal if cal is not None else calibration()
+    ev_exempt = ev_exempt_symbols() if ev_exempt is None else ev_exempt
     granted = mandate_granted() if granted is None else granted
     symbols = desk_symbols() if symbols is None else symbols
     rm_symbols = real_money_symbols() if rm_symbols is None else rm_symbols
@@ -210,7 +232,7 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
     best_on: dict = {}
     for i in elig:
         t = trades[i]
-        if not _ev_ok(t):
+        if not _ev_ok(t, ev_exempt):
             continue                      # an EV <= 0 / missing trade is not_released and never competes (MACRO-RELEASE-EV-THRESHOLD)
         r = (t.get("judge_prior") if t.get("judge_prior") is not None else float("-inf"),
              (t.get("proposal") or {}).get("expected_r_net") if (t.get("proposal") or {}).get("expected_r_net") is not None
@@ -244,7 +266,7 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
         if sym not in rm_symbols:
             rm = {"decision": "paper_only", "why": reasons,
                   "execution": "on the operator's approve: desk_intake queues it for claude_desk_macro"}
-        elif granted and not _ev_ok(t):
+        elif granted and not _ev_ok(t, ev_exempt):
             rm = {"decision": "not_released",
                   "why": [f"ev_threshold: expected_r_net {er} is missing, not a number or <= 0 net of costs: recorded for grading, never placed"],
                   "execution": "none: desk_intake logs it not_released (an operator Approve would still release it)"}
@@ -252,7 +274,8 @@ def plan(b: dict, cal: dict | None = None, granted: bool | None = None, symbols:
             lost = best_on.get(sym, (None, i))[1] != i
             rm = {"decision": "not_released" if lost else "auto",
                   "why": [f"a better-ranked trade on {sym} ({tid(best_on[sym][1])}) is released instead"] if lost
-                  else [f"{MANDATE_ID} granted 2026-12-03: released without a per-trade approval (expected_r_net {er} > 0)"],
+                  else [f"{MANDATE_ID} granted 2026-12-03: released without a per-trade approval (expected_r_net {er}"
+                        + (", recorded; no EV floor on this venue: NT8-LIVE-RELEASE-NOW)" if (er is None or er <= 0) else " > 0)")],
                   "execution": "automatic: desk_intake releases it to claude_desk_macro (one info ping); one position per "
                                "symbol and each account's RiskManager still apply"}
         else:
