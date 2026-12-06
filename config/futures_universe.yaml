@@ -1,0 +1,974 @@
+schema: futures_universe/1
+source_of_universe: comms/research/universe/nt8_universe_2026-12-06.json = NinjaTrader's own margin table (https://ninjatrader.com/pricing/margins/), 161 listed symbols, fetched 2026-12-06
+how_used: 'DESK-SCAN-EDGE-TABLES (operator 2026-12-06: ''I want everything that is in the universe of NinjaTrader''). `roots` = the CME Group futures with a Yahoo continuous daily series and recorded contract
+  specs (the research set, run first); `excluded` = every other NT8-listed symbol with its reason, so nothing is dropped silently. The run itself reports which Yahoo tickers returned no data (universe_report.json).'
+specs_status: multiplier / tick / exchange fee are CME contract specifications as recorded by the lane and are PROVISIONAL until the `specs` mode of scripts/ops/ib_futures_history.py compares them with
+  IB reqContractDetails (multiplier, minTick) and writes any mismatch; commission $1.60 round trip is the NT8 Free plan (measured, nt8-small-account-contracts-2026-11-29.md). SIL's tick is disputed between
+  sources (0.005 vs 0.01). `traded` = the contract we would trade (the micro where one exists) and sets the cost per R; the market series is the standard contract.
+commission_rt_usd: 1.6
+slip_ticks_each_way: 1.0
+roots:
+- root: ES
+  traded: MES
+  exchange: CME
+  group: Equity index
+  ib_symbol: ES
+  yahoo: ES=F
+  multiplier_usd_per_1: 5.0
+  tick: 0.25
+  exch_fee_rt_usd: 0.62
+  liquidity_rank: 1
+  nt8_symbol_listed: true
+- root: NQ
+  traded: MNQ
+  exchange: CME
+  group: Equity index
+  ib_symbol: NQ
+  yahoo: NQ=F
+  multiplier_usd_per_1: 2.0
+  tick: 0.25
+  exch_fee_rt_usd: 0.62
+  liquidity_rank: 2
+  nt8_symbol_listed: true
+- root: CL
+  traded: MCL
+  exchange: NYMEX
+  group: Energy
+  ib_symbol: CL
+  yahoo: CL=F
+  multiplier_usd_per_1: 100.0
+  tick: 0.01
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 3
+  nt8_symbol_listed: true
+- root: ZN
+  traded: ZN
+  exchange: CBOT
+  group: Rates
+  ib_symbol: ZN
+  yahoo: ZN=F
+  multiplier_usd_per_1: 1000.0
+  tick: 0.015625
+  exch_fee_rt_usd: 1.5
+  liquidity_rank: 4
+  nt8_symbol_listed: true
+- root: GC
+  traded: MGC
+  exchange: COMEX
+  group: Metals
+  ib_symbol: GC
+  yahoo: GC=F
+  multiplier_usd_per_1: 10.0
+  tick: 0.1
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 5
+  nt8_symbol_listed: true
+- root: ZF
+  traded: ZF
+  exchange: CBOT
+  group: Rates
+  ib_symbol: ZF
+  yahoo: ZF=F
+  multiplier_usd_per_1: 1000.0
+  tick: 0.0078125
+  exch_fee_rt_usd: 1.5
+  liquidity_rank: 6
+  nt8_symbol_listed: true
+- root: ZB
+  traded: ZB
+  exchange: CBOT
+  group: Rates
+  ib_symbol: ZB
+  yahoo: ZB=F
+  multiplier_usd_per_1: 1000.0
+  tick: 0.03125
+  exch_fee_rt_usd: 1.5
+  liquidity_rank: 7
+  nt8_symbol_listed: true
+- root: 6E
+  traded: M6E
+  exchange: CME
+  group: FX
+  ib_symbol: EUR
+  yahoo: 6E=F
+  multiplier_usd_per_1: 12500.0
+  tick: 0.0001
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 8
+  nt8_symbol_listed: true
+- root: NG
+  traded: MNG
+  exchange: NYMEX
+  group: Energy
+  ib_symbol: NG
+  yahoo: NG=F
+  multiplier_usd_per_1: 1000.0
+  tick: 0.001
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 9
+  nt8_symbol_listed: true
+- root: ZT
+  traded: ZT
+  exchange: CBOT
+  group: Rates
+  ib_symbol: ZT
+  yahoo: ZT=F
+  multiplier_usd_per_1: 2000.0
+  tick: 0.00390625
+  exch_fee_rt_usd: 1.5
+  liquidity_rank: 10
+  nt8_symbol_listed: true
+- root: ZC
+  traded: ZC
+  exchange: CBOT
+  group: Grains
+  ib_symbol: ZC
+  yahoo: ZC=F
+  multiplier_usd_per_1: 50.0
+  tick: 0.25
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 11
+  nt8_symbol_listed: true
+- root: ZS
+  traded: ZS
+  exchange: CBOT
+  group: Grains
+  ib_symbol: ZS
+  yahoo: ZS=F
+  multiplier_usd_per_1: 50.0
+  tick: 0.25
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 12
+  nt8_symbol_listed: true
+- root: RTY
+  traded: M2K
+  exchange: CME
+  group: Equity index
+  ib_symbol: RTY
+  yahoo: RTY=F
+  multiplier_usd_per_1: 5.0
+  tick: 0.1
+  exch_fee_rt_usd: 0.62
+  liquidity_rank: 13
+  nt8_symbol_listed: true
+- root: YM
+  traded: MYM
+  exchange: CBOT
+  group: Equity index
+  ib_symbol: YM
+  yahoo: YM=F
+  multiplier_usd_per_1: 0.5
+  tick: 1.0
+  exch_fee_rt_usd: 0.62
+  liquidity_rank: 14
+  nt8_symbol_listed: true
+- root: SI
+  traded: SIL
+  exchange: COMEX
+  group: Metals
+  ib_symbol: SI
+  yahoo: SI=F
+  multiplier_usd_per_1: 1000.0
+  tick: 0.005
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 15
+  nt8_symbol_listed: true
+- root: HG
+  traded: MHG
+  exchange: COMEX
+  group: Metals
+  ib_symbol: HG
+  yahoo: HG=F
+  multiplier_usd_per_1: 1250.0
+  tick: 0.0005
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 16
+  nt8_symbol_listed: true
+- root: ZW
+  traded: ZW
+  exchange: CBOT
+  group: Grains
+  ib_symbol: ZW
+  yahoo: ZW=F
+  multiplier_usd_per_1: 50.0
+  tick: 0.25
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 17
+  nt8_symbol_listed: true
+- root: UB
+  traded: UB
+  exchange: CBOT
+  group: Rates
+  ib_symbol: UB
+  yahoo: UB=F
+  multiplier_usd_per_1: 1000.0
+  tick: 0.03125
+  exch_fee_rt_usd: 1.5
+  liquidity_rank: 18
+  nt8_symbol_listed: true
+- root: 6J
+  traded: 6J
+  exchange: CME
+  group: FX
+  ib_symbol: JPY
+  yahoo: 6J=F
+  multiplier_usd_per_1: 12500000.0
+  tick: 5.0e-07
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 19
+  nt8_symbol_listed: true
+- root: 6B
+  traded: M6B
+  exchange: CME
+  group: FX
+  ib_symbol: GBP
+  yahoo: 6B=F
+  multiplier_usd_per_1: 6250.0
+  tick: 0.0001
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 20
+  nt8_symbol_listed: true
+- root: 6A
+  traded: M6A
+  exchange: CME
+  group: FX
+  ib_symbol: AUD
+  yahoo: 6A=F
+  multiplier_usd_per_1: 10000.0
+  tick: 0.0001
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 21
+  nt8_symbol_listed: true
+- root: ZL
+  traded: ZL
+  exchange: CBOT
+  group: Grains
+  ib_symbol: ZL
+  yahoo: ZL=F
+  multiplier_usd_per_1: 600.0
+  tick: 0.01
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 22
+  nt8_symbol_listed: true
+- root: ZM
+  traded: ZM
+  exchange: CBOT
+  group: Grains
+  ib_symbol: ZM
+  yahoo: ZM=F
+  multiplier_usd_per_1: 100.0
+  tick: 0.1
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 23
+  nt8_symbol_listed: true
+- root: RB
+  traded: RB
+  exchange: NYMEX
+  group: Energy
+  ib_symbol: RB
+  yahoo: RB=F
+  multiplier_usd_per_1: 42000.0
+  tick: 0.0001
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 24
+  nt8_symbol_listed: true
+- root: HO
+  traded: HO
+  exchange: NYMEX
+  group: Energy
+  ib_symbol: HO
+  yahoo: HO=F
+  multiplier_usd_per_1: 42000.0
+  tick: 0.0001
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 25
+  nt8_symbol_listed: true
+- root: LE
+  traded: LE
+  exchange: CME
+  group: Meats
+  ib_symbol: LE
+  yahoo: LE=F
+  multiplier_usd_per_1: 400.0
+  tick: 0.025
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 26
+  nt8_symbol_listed: true
+- root: 6C
+  traded: 6C
+  exchange: CME
+  group: FX
+  ib_symbol: CAD
+  yahoo: 6C=F
+  multiplier_usd_per_1: 100000.0
+  tick: 5.0e-05
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 27
+  nt8_symbol_listed: true
+- root: HE
+  traded: HE
+  exchange: CME
+  group: Meats
+  ib_symbol: HE
+  yahoo: HE=F
+  multiplier_usd_per_1: 400.0
+  tick: 0.025
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 28
+  nt8_symbol_listed: true
+- root: 6S
+  traded: 6S
+  exchange: CME
+  group: FX
+  ib_symbol: CHF
+  yahoo: 6S=F
+  multiplier_usd_per_1: 125000.0
+  tick: 0.0001
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 29
+  nt8_symbol_listed: true
+- root: PL
+  traded: PL
+  exchange: NYMEX
+  group: Metals
+  ib_symbol: PL
+  yahoo: PL=F
+  multiplier_usd_per_1: 50.0
+  tick: 0.1
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 30
+  nt8_symbol_listed: true
+- root: PA
+  traded: PA
+  exchange: NYMEX
+  group: Metals
+  ib_symbol: PA
+  yahoo: PA=F
+  multiplier_usd_per_1: 100.0
+  tick: 0.05
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 31
+  nt8_symbol_listed: true
+- root: GF
+  traded: GF
+  exchange: CME
+  group: Meats
+  ib_symbol: GF
+  yahoo: GF=F
+  multiplier_usd_per_1: 500.0
+  tick: 0.025
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 32
+  nt8_symbol_listed: true
+- root: BTC
+  traded: MBT
+  exchange: CME
+  group: Crypto
+  ib_symbol: BTC
+  yahoo: BTC=F
+  multiplier_usd_per_1: 0.1
+  tick: 5.0
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 33
+  nt8_symbol_listed: true
+- root: ETH
+  traded: MET
+  exchange: CME
+  group: Crypto
+  ib_symbol: ETH
+  yahoo: ETH=F
+  multiplier_usd_per_1: 0.1
+  tick: 0.5
+  exch_fee_rt_usd: 1.0
+  liquidity_rank: 34
+  nt8_symbol_listed: true
+- root: 6N
+  traded: 6N
+  exchange: CME
+  group: FX
+  ib_symbol: NZD
+  yahoo: 6N=F
+  multiplier_usd_per_1: 100000.0
+  tick: 0.0001
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 35
+  nt8_symbol_listed: true
+- root: ZO
+  traded: ZO
+  exchange: CBOT
+  group: Grains
+  ib_symbol: ZO
+  yahoo: ZO=F
+  multiplier_usd_per_1: 50.0
+  tick: 0.25
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 36
+  nt8_symbol_listed: true
+- root: BZ
+  traded: BZ
+  exchange: NYMEX
+  group: Energy
+  ib_symbol: BZ
+  yahoo: BZ=F
+  multiplier_usd_per_1: 1000.0
+  tick: 0.01
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 37
+  nt8_symbol_listed: true
+- root: NKD
+  traded: NKD
+  exchange: CME
+  group: Equity index
+  ib_symbol: NKD
+  yahoo: NKD=F
+  multiplier_usd_per_1: 5.0
+  tick: 5.0
+  exch_fee_rt_usd: 2.0
+  liquidity_rank: 38
+  nt8_symbol_listed: true
+excluded:
+- symbol: 10Y
+  market: Micro 10-Year Yield
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: 1OZ
+  market: 1-Ounce Gold
+  exchange: COMEX
+  group: Metals
+  reason: no continuous daily source verified; specs not recorded
+- symbol: 2YY
+  market: Micro 2-Year Yield
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: 30Y
+  market: Micro 30-Year Yield
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: 5YY
+  market: Micro 5-Year Yield
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: 6L
+  market: Brazilian Real
+  exchange: CME
+  group: Currencies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: 6M
+  market: Mexican Peso
+  exchange: CME
+  group: Currencies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: B5
+  market: Nano Bloomberg Large Cap Index Futures
+  exchange: Coinbase Derivatives
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: BCH
+  market: Bitcoin Cash
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: BIP
+  market: nano Bitcoin Perp Style Futures
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: BIT
+  market: Coinbase Nano Bitcoin
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: BTI
+  market: Coinbase Bitcoin Futures
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: DOG
+  market: Dogecoin
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: E7
+  market: E-Mini Euro FX
+  exchange: CME
+  group: Currencies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: EMD
+  market: E-Mini S&P Midcap 400
+  exchange: CME
+  group: Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: ET
+  market: Coinbase Nano Ether
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: ETI
+  market: Coinbase Ether Futures
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: ETP
+  market: nano Ether Perp Style Futures
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FDAX
+  market: DAX Index
+  exchange: EUREX
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FDXM
+  market: Mini-DAX
+  exchange: EUREX
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FDXS
+  market: Micro DAX Index
+  exchange: EUREX
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FEDV
+  market: EURO STOXX Select Dividend 30 Index
+  exchange: EUREX
+  group: Financials
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FESX
+  market: Euro Stoxx 50
+  exchange: EUREX
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FGBL
+  market: Euro-Bund
+  exchange: EUREX
+  group: Financials
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FGBM
+  market: Euro-Bobl
+  exchange: EUREX
+  group: Financials
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FGBS
+  market: Euro-Schatz
+  exchange: EUREX
+  group: Financials
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FGBX
+  market: Euro-Buxl
+  exchange: EUREX
+  group: Financials
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FMEU
+  market: MSCI Europe
+  exchange: EUREX
+  group: Financials
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FMWN
+  market: MSCI World Net total Return
+  exchange: EUREX
+  group: Financials
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FSXE
+  market: Micro EURO STOXX 50
+  exchange: EUREX
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FVS
+  market: VSTOXX
+  exchange: EUREX
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: FXXP
+  market: STOXX Europe 600
+  exchange: EUREX
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: GE
+  market: Eurodollar
+  exchange: CME
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: GOL
+  market: Gold
+  exchange: Coinbase Derivatives
+  group: Metals
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: GSOL
+  market: CME Solana
+  exchange: CME
+  group: Crypto Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: GXRP
+  market: CME XRP
+  exchange: CME
+  group: Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: J7
+  market: E-Mini Japanese Yen
+  exchange: CME
+  group: Currencies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: LB5
+  market: Micro Bloomberg Large Cap Index Future
+  exchange: Coinbase Derivatives
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: LBR
+  market: Lumber
+  exchange: CME
+  group: Softs
+  reason: no continuous daily source verified; specs not recorded
+- symbol: LBS
+  market: Random Length Lumber
+  exchange: CME
+  group: Softs
+  reason: no continuous daily source verified; specs not recorded
+- symbol: LC
+  market: Litecoin
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: LTEC
+  market: Micro SuperTech Index
+  exchange: Coinbase Derivatives
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: MC
+  market: Mag7 plus Crypto Equity Index
+  exchange: Coinbase Derivatives
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: MCD
+  market: E-Micro Canadian Dollar
+  exchange: CME
+  group: Currencies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MFS
+  market: Mini-MSCI EAFE Index
+  exchange: ICE Futures US
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: MJY
+  market: E-Micro Japanese Yen
+  exchange: CME
+  group: Currencies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MMC
+  market: Micro E-mini S&P MidCap 400 Index
+  exchange: CME
+  group: Micro Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MNK
+  market: Micro Nikkei Stock Average
+  exchange: CME
+  group: Micro Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MSC
+  market: Micro E-mini S&P SmallCap 600 Index
+  exchange: CME
+  group: Micro Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MSF
+  market: E-Micro Swiss Franc
+  exchange: CME
+  group: Currencies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MSL
+  market: Micro Solana
+  exchange: CME
+  group: Crypto Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MTN
+  market: Micro Ultra 10yr Note
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MWN
+  market: Micro Ultra T-Bond
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MXP
+  market: CME Micro XRP
+  exchange: CME
+  group: Crypto Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MZC
+  market: Micro Corn
+  exchange: CBOT
+  group: Grains
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MZL
+  market: Micro Soybean Oil
+  exchange: CBOT
+  group: Grains
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MZM
+  market: Micro Soybean Meal
+  exchange: CBOT
+  group: Grains
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MZS
+  market: Micro Soybean
+  exchange: CBOT
+  group: Grains
+  reason: no continuous daily source verified; specs not recorded
+- symbol: MZW
+  market: Micro Wheat
+  exchange: CBOT
+  group: Grains
+  reason: no continuous daily source verified; specs not recorded
+- symbol: N2K
+  market: E-nano Russell 2000 Index
+  exchange: CME
+  group: E-Nanos Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: NES
+  market: E-nano S&P 500 Index
+  exchange: CME
+  group: E-Nanos Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: NNQ
+  market: E-nano Nasdaq-100 Index
+  exchange: CME
+  group: E-Nanos Indices
+  reason: no continuous daily source verified; specs not recorded
+- symbol: NOL
+  market: Coinbase Nano Oil
+  exchange: Coinbase Derivatives
+  group: Energies
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PADAUK
+  market: Cardano US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PAVEUS
+  market: AAVE US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PAVXUD
+  market: Avalanche US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PBCHUS
+  market: Bitcoin Cash US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PBTCUC
+  market: Bitcoin US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PDOGUK
+  market: Dogecoin US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PDOTUH
+  market: Polkadot US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PETHUI
+  market: Ether US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PHBRUK
+  market: Hedera US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PLNKUD
+  market: Chainlink US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PLTCUS
+  market: Litecoin US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PSHBUN
+  market: Shiba Inu US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PSOLUS
+  market: Solana US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PXLMUK
+  market: Stellar Lumens US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PXRPUH
+  market: XRP US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: PXTZUK
+  market: Tezos US Dollar Perpetual
+  exchange: Bitnomial
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: QC
+  market: E-Mini Copper
+  exchange: COMEX
+  group: Metals
+  reason: no continuous daily source verified; specs not recorded
+- symbol: QG
+  market: E-Mini Natural Gas
+  exchange: NYMEX
+  group: Energies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: QH
+  market: E-Mini Heating Oil
+  exchange: NYMEX
+  group: Energies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: QI
+  market: miNY Silver
+  exchange: COMEX
+  group: Metals
+  reason: no continuous daily source verified; specs not recorded
+- symbol: QM
+  market: E-Mini Crude Oil
+  exchange: NYMEX
+  group: Energies
+  reason: no continuous daily source verified; specs not recorded
+- symbol: QO
+  market: E-Mini Gold
+  exchange: COMEX
+  group: Metals
+  reason: no continuous daily source verified; specs not recorded
+- symbol: SIC
+  market: 100-Ounce Silver
+  exchange: COMEX
+  group: Metals
+  reason: no continuous daily source verified; specs not recorded
+- symbol: SNVDA
+  market: NVIDIA CORPORATION Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: SOL
+  market: Nano Solana
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: SPK
+  market: SPIKES Volatility Index
+  exchange: MGE
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: TEC
+  market: Nano SuperTech Index
+  exchange: Coinbase Derivatives
+  group: Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: TN
+  market: Ultra 10-Year T-Note
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: TWE
+  market: 20yr US Treasury Bond
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: XAAPL
+  market: APPLE INC. Micro SSF Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: XAMZN
+  market: AMAZON.COM INC Micro SSF Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: XAVGO
+  market: BROADCOM INC. Micro SSF Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: XC
+  market: Mini Corn
+  exchange: CBOT
+  group: Grains
+  reason: no continuous daily source verified; specs not recorded
+- symbol: XINTC
+  market: INTEL CORP Micro SSF Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: XJPM0
+  market: JPMorgan Chase & Co. Micro SSF Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: XK
+  market: Mini Soybean
+  exchange: CBOT
+  group: Grains
+  reason: no continuous daily source verified; specs not recorded
+- symbol: XMSFT
+  market: MICROSOFT CORP Micro SSF Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: XNFLX
+  market: NETFLIX, INC. Micro SSF Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: XNVDA
+  market: NVIDIA CORPORATION Micro SSF Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: XRP
+  market: nano XRP
+  exchange: Coinbase Derivatives
+  group: Crypto Indices
+  reason: exchange not CME Group (Eurex / ICE / MGE / Coinbase Derivatives / Bitnomial)
+- symbol: XTSLA
+  market: TESLA, INC. Micro SSF Commodity
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: XW
+  market: Mini Wheat
+  exchange: CBOT
+  group: Grains
+  reason: no continuous daily source verified; specs not recorded
+- symbol: XWMT0
+  market: Walmart Inc. Micro SSF
+  exchange: CME
+  group: Single Stock Futures
+  reason: single stock future
+- symbol: Z3N
+  market: 3 Year US Treasury Notes
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: ZQ
+  market: Fed Funds 30 Day (Globex)
+  exchange: CBOT
+  group: Financials
+  reason: no continuous daily source verified; specs not recorded
+- symbol: ZR
+  market: Rough Rice
+  exchange: CBOT
+  group: Grains
+  reason: no continuous daily source verified; specs not recorded

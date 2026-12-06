@@ -48,13 +48,47 @@ TFS: Dict[str, Tuple[str, int, int]] = {"1m": ("1 min", 5, 2), "5m": ("5 mins", 
 DERIVED = {"4h": ("1h", "4h"), "1w": ("1d", "W-MON")}
 PRIORITY = ("5m", "15m", "1h", "1d", "30m", "1m")
 DEFAULT_CLIENT_ID = 9171
-# root -> (exchange, listed months as month numbers, roll_days before expiry, standard root it proxies or None)
-ROOTS: Dict[str, Tuple[str, Tuple[int, ...], int, Optional[str]]] = {
-    "ES": ("CME", (3, 6, 9, 12), 8, None), "NQ": ("CME", (3, 6, 9, 12), 8, None), "RTY": ("CME", (3, 6, 9, 12), 8, None), "YM": ("CBOT", (3, 6, 9, 12), 8, None),
-    "GC": ("COMEX", (2, 4, 6, 8, 10, 12), 20, None), "HG": ("COMEX", (3, 5, 7, 9, 12), 20, None),
-    "MES": ("CME", (3, 6, 9, 12), 8, "ES"), "MNQ": ("CME", (3, 6, 9, 12), 8, "NQ"), "M2K": ("CME", (3, 6, 9, 12), 8, "RTY"), "MYM": ("CBOT", (3, 6, 9, 12), 8, "YM"),
-    "MGC": ("COMEX", (2, 4, 6, 8, 10, 12), 20, "GC"), "MHG": ("COMEX", (3, 5, 7, 9, 12), 20, "HG"),
-}
+# root -> (exchange, listed months as month numbers, roll_days before expiry, standard root it proxies or None). BUILT FROM config/futures_universe.yaml (the NT8
+# universe, sourced from NinjaTrader's own margin table: comms/research/universe/nt8_universe_2026-12-06.json), liquidity-ordered; the fallback below is only the
+# original twelve. Listed months and roll days are per product family (provisional: the exchange calendar decides, IB's contract list is the check).
+_MONTHS = {"HMUZ": (3, 6, 9, 12), "ALL": tuple(range(1, 13)), "GC": (2, 4, 6, 8, 10, 12), "HKNUZ": (3, 5, 7, 9, 12), "FHKNQUX": (1, 3, 5, 7, 8, 9, 11),
+           "FHKNQUVZ": (1, 3, 5, 7, 8, 9, 10, 12), "GJMQVZ": (2, 4, 6, 8, 10, 12), "GJKMNQVZ": (2, 4, 5, 6, 7, 8, 10, 12), "FHJKQUVX": (1, 3, 4, 5, 8, 9, 10, 11),
+           "FJNV": (1, 4, 7, 10)}
+_FAMILY = {"ES": "HMUZ", "NQ": "HMUZ", "YM": "HMUZ", "RTY": "HMUZ", "NKD": "HMUZ", "ZN": "HMUZ", "ZB": "HMUZ", "ZF": "HMUZ", "ZT": "HMUZ", "UB": "HMUZ",
+           "6E": "HMUZ", "6J": "HMUZ", "6B": "HMUZ", "6A": "HMUZ", "6C": "HMUZ", "6S": "HMUZ", "6N": "HMUZ", "PA": "HMUZ", "GC": "GC", "HG": "HKNUZ", "SI": "HKNUZ",
+           "ZC": "HKNUZ", "ZW": "HKNUZ", "ZO": "HKNUZ", "ZS": "FHKNQUX", "ZL": "FHKNQUVZ", "ZM": "FHKNQUVZ", "LE": "GJMQVZ", "HE": "GJKMNQVZ", "GF": "FHJKQUVX",
+           "PL": "FJNV", "CL": "ALL", "NG": "ALL", "RB": "ALL", "HO": "ALL", "BZ": "ALL", "BTC": "ALL", "ETH": "ALL"}
+_ROLL = {"Equity index": 8, "FX": 8, "Rates": 15, "Metals": 20, "Energy": 5, "Grains": 15, "Meats": 10, "Crypto": 3}
+
+
+def _build_roots() -> Dict[str, Tuple[str, Tuple[int, ...], int, Optional[str]]]:
+    try:
+        import yaml
+        doc = yaml.safe_load((Path(__file__).resolve().parents[2] / "config" / "futures_universe.yaml").read_text(encoding="utf-8"))
+    except Exception:  # allow-silent: no universe file (a bare checkout) -> the original twelve
+        return {"ES": ("CME", (3, 6, 9, 12), 8, None), "NQ": ("CME", (3, 6, 9, 12), 8, None), "RTY": ("CME", (3, 6, 9, 12), 8, None), "YM": ("CBOT", (3, 6, 9, 12), 8, None),
+                "GC": ("COMEX", (2, 4, 6, 8, 10, 12), 20, None), "HG": ("COMEX", (3, 5, 7, 9, 12), 20, None),
+                "MES": ("CME", (3, 6, 9, 12), 8, "ES"), "MNQ": ("CME", (3, 6, 9, 12), 8, "NQ"), "M2K": ("CME", (3, 6, 9, 12), 8, "RTY"), "MYM": ("CBOT", (3, 6, 9, 12), 8, "YM"),
+                "MGC": ("COMEX", (2, 4, 6, 8, 10, 12), 20, "GC"), "MHG": ("COMEX", (3, 5, 7, 9, 12), 20, "HG")}
+    std: Dict[str, Tuple[str, Tuple[int, ...], int, Optional[str]]] = {}
+    micro: Dict[str, Tuple[str, Tuple[int, ...], int, Optional[str]]] = {}
+    for r in sorted(doc["roots"], key=lambda x: x["liquidity_rank"]):
+        months = _MONTHS[_FAMILY.get(r["root"], "HMUZ")]
+        roll = _ROLL.get(r["group"], 8)
+        std[r["root"]] = (r["exchange"], months, roll, None)
+        if r["traded"] != r["root"]:
+            micro[r["traded"]] = (r["exchange"], months, roll, r["root"])
+    return {**std, **micro}                # standard roots first (deeper history, most liquid first), then the micros that proxy them
+
+
+ROOTS: Dict[str, Tuple[str, Tuple[int, ...], int, Optional[str]]] = _build_roots()
+_IB_SYMBOL: Dict[str, str] = {}            # root -> IB symbol where it differs (FX futures trade as EUR, JPY, ...)
+try:
+    import yaml as _yaml
+    _IB_SYMBOL = {r["root"]: r["ib_symbol"] for r in _yaml.safe_load((Path(__file__).resolve().parents[2] / "config" / "futures_universe.yaml").read_text(encoding="utf-8"))["roots"]
+                  if r["ib_symbol"] != r["root"]}
+except Exception:  # allow-silent: no universe file -> roots trade under their own symbol
+    _IB_SYMBOL = {}
 
 
 def parse_expiry(s: str) -> date:
@@ -117,7 +151,7 @@ def fetch_root(ib: Any, root: str, years: int, today: date, fetch_chunk: Callabl
     """Every chunk of every front-month window of ``root`` for the last ``years`` years, stitched. ``fetch_chunk(contract, a, b)`` returns the bars."""
     exch, months, roll, _proxy = ROOTS[root]
     from ib_insync import Future   # noqa: PLC0415  (the gateway client; imported only on the VM)
-    details = ib.reqContractDetails(Future(symbol=root, exchange=exch, currency="USD", includeExpired=True))
+    details = ib.reqContractDetails(Future(symbol=_IB_SYMBOL.get(root, root), exchange=exch, currency="USD", includeExpired=True))
     contracts = []
     cmap = {}
     for d in details:
@@ -262,10 +296,10 @@ def self_test() -> int:
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("mode", nargs="?", choices=("probe", "run", "push"))
-    ap.add_argument("--roots", default=",".join(ROOTS))
+    ap.add_argument("mode", nargs="?", choices=("probe", "run", "push", "specs"))
+    ap.add_argument("--roots", default=",".join(ROOTS), help="default = the whole NT8 research universe, standard roots by liquidity then their micros")
     ap.add_argument("--root")
-    ap.add_argument("--tfs", default="5m,15m,1h,1d", help="comma list of 1m,5m,15m,30m,1h,1d (4h and 1w are derived); 1m is planned for the micros only")
+    ap.add_argument("--tfs", default="5m,15m,1h,1d,30m,1m", help="comma list of 1m,5m,15m,30m,1h,1d (4h and 1w are derived); 1m is planned for the micros only")
     ap.add_argument("--years", type=int, default=0, help="0 = each timeframe's default depth (TFS)")
     ap.add_argument("--out", default="/home/ubuntu/ibhist")
     ap.add_argument("--host", default=os.environ.get("IB_HOST", "127.0.0.1"))
@@ -292,6 +326,23 @@ def main(argv: Optional[List[str]] = None) -> int:
     ib = _connect(a.host, a.port, a.client_id)
     try:
         today = datetime.now(UTC).date()
+        if a.mode == "specs":      # compare config/futures_universe.yaml multiplier / tick with what IB reports, write every difference
+            import yaml
+            from ib_insync import Future   # noqa: PLC0415
+            doc = yaml.safe_load((Path(__file__).resolve().parents[2] / "config" / "futures_universe.yaml").read_text(encoding="utf-8"))
+            out_rows = []
+            for r in doc["roots"]:
+                sym = _IB_SYMBOL.get(r["traded"], r["traded"])
+                det = ib.reqContractDetails(Future(symbol=sym, exchange=r["exchange"], currency="USD"))
+                time.sleep(2.0)
+                c = det[0] if det else None
+                out_rows.append({"root": r["root"], "traded": r["traded"], "ib_symbol": sym, "yaml_multiplier": r["multiplier_usd_per_1"], "yaml_tick": r["tick"],
+                                 "ib_multiplier": getattr(getattr(c, "contract", None), "multiplier", None), "ib_min_tick": getattr(c, "minTick", None),
+                                 "ib_price_magnifier": getattr(c, "priceMagnifier", None), "resolved": c is not None})
+            Path(a.out).mkdir(parents=True, exist_ok=True)
+            (Path(a.out) / "specs_check.json").write_text(json.dumps(out_rows, indent=1))
+            print(json.dumps([x for x in out_rows if not x["resolved"]], indent=1), "unresolved above; full table in specs_check.json")
+            return 0
         if a.mode == "probe":
             from ib_insync import ContFuture   # noqa: PLC0415
             root = a.root or "ES"

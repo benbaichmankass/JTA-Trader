@@ -70,6 +70,9 @@ UNIVERSES: Dict[str, Dict[str, Any]] = {
     "futures_daily": {"bar_hours": 24.0, "hs": (1, 3, 5), "kind": "futures",
                       "select": ("2007-01-01", "2016-12-31"), "confirm_b": ("2017-01-01", "2021-12-31"), "confirm_c": ("2022-01-01", "2026-10-31"),
                       "min_bars": 750, "train_end": "2016-12-31"},
+    "futures_daily_full": {"bar_hours": 24.0, "hs": (1, 3, 5), "kind": "futures",
+                           "select": ("2007-01-01", "2016-12-31"), "confirm_b": ("2017-01-01", "2021-12-31"), "confirm_c": ("2022-01-01", "2026-10-31"),
+                           "min_bars": 750, "train_end": "2016-12-31"},
     "crypto_1d": {"bar_hours": 24.0, "hs": (1, 3, 5), "kind": "crypto",
                   "select": ("2020-10-01", "2023-06-30"), "confirm_b": ("2023-07-01", "2024-12-31"), "confirm_c": ("2025-01-01", "2026-10-31"),
                   "min_bars": 600, "train_end": "2023-06-30"},
@@ -90,24 +93,44 @@ def cell_name(f: str, r: str, k: float, h: int) -> str:
 
 
 # ── data ───────────────────────────────────────────────────────────────────────────────────────────────────────
+UNIVERSE_FILE = REPO / "config" / "futures_universe.yaml"
+
+
+def load_futures_universe(path: Path = UNIVERSE_FILE) -> Dict[str, Any]:
+    """The NT8 futures universe (config/futures_universe.yaml): the research set (``roots``) and every other NT8-listed symbol with its exclusion reason."""
+    import yaml
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def universe_contracts(doc: Dict[str, Any]) -> Dict[str, Tuple[str, float, float, float, str]]:
+    """yahoo ticker -> (traded root, $ per 1.0 price, tick, exchange fee rt, group) for the contract we would TRADE (the micro where one exists)."""
+    return {r["yahoo"]: (r["traded"], float(r["multiplier_usd_per_1"]), float(r["tick"]), float(r["exch_fee_rt_usd"]), r["group"]) for r in doc["roots"]}
+
+
 def futures_contracts() -> Dict[str, Tuple[str, float, float, float, str]]:
     import ml_entry_futures as mf   # the ONE contract/cost table (NT8 commission + exchange fees + tick), shared, not copied
     return {t: mf.CONTRACTS[t] for t in FUT_TICKERS}
 
 
+FUT_COMMISSION_RT, FUT_SLIP_TICKS = 1.60, 1.0   # NT8 Free plan commission (measured) and 1 tick each way: the same stack as ml_entry_futures.cost_usd_rt
+
+
 def futures_cost_usd_rt(tick: float, mult: float, exch: float) -> float:
-    import ml_entry_futures as mf
-    return mf.cost_usd_rt(tick, mult, exch)
+    return FUT_COMMISSION_RT + exch + 2 * FUT_SLIP_TICKS * tick * mult
 
 
-def fetch_futures(cache: Path, end_day: str) -> Dict[str, pd.DataFrame]:
+def fetch_futures(cache: Path, end_day: str, tickers: Optional[Tuple[str, ...]] = None) -> Dict[str, pd.DataFrame]:
     import yfinance as yf
     cache.mkdir(parents=True, exist_ok=True)
     out = {}
-    for tk in FUT_TICKERS:
+    for tk in (tickers or FUT_TICKERS):
         p = cache / f"{tk}.csv"
         if not p.exists():
-            d = yf.download(tk, start="2000-01-01", end=end_day, interval="1d", auto_adjust=False, progress=False)
+            try:
+                d = yf.download(tk, start="2000-01-01", end=end_day, interval="1d", auto_adjust=False, progress=False)
+            except Exception as exc:  # allow-silent: a ticker Yahoo cannot serve is NAMED in universe_report.json, never dropped silently
+                print(f"[fetch] {tk}: FAILED {type(exc).__name__}: {str(exc)[:100]}", flush=True)
+                continue
             if d is None or len(d) == 0:
                 print(f"[fetch] {tk}: EMPTY", flush=True)
                 continue
@@ -414,6 +437,16 @@ def self_test() -> int:
     rm = run("_test", mom, tmp, "selftest", "RQ-TEST", ledger=tmp / "l2.jsonl")
     expect("a planted momentum edge is SELECT-PASS and CONFIRMED on both disjoint windows", rm["final"] == "PASS" and bool(rm["confirmed_cells"]))
     expect("the confirm windows were claimed in the holdout ledger before being scored", rm["confirm"]["read"] is True and set(rm["confirm"]["claims"]) == {"confirm_b", "confirm_c"})
+    doc = load_futures_universe()
+    nt8 = {r[0] for r in json.loads((REPO / "comms/research/universe/nt8_universe_2026-12-06.json").read_text())["rows"]}
+    expect("every research root and its traded contract is an NT8-listed symbol (the universe is sourced from NT8's own table)",
+           all(r["root"] in nt8 and r["traded"] in nt8 for r in doc["roots"]))
+    expect("every NT8 symbol is either a research root/traded contract or listed in `excluded` with a reason (nothing dropped silently)",
+           {r["root"] for r in doc["roots"]} | {r["traded"] for r in doc["roots"]} | {e["symbol"] for e in doc["excluded"]} == nt8)
+    con = universe_contracts(doc)
+    expect("tickers are unique and every contract has positive multiplier and tick", len(con) == len(doc["roots"]) and all(v[1] > 0 and v[2] > 0 for v in con.values()))
+    _root, mult, tick, exch, _g = con["ES=F"]
+    expect("MES one-contract cost at a 100-point stop is a small share of R", futures_cost_usd_rt(tick, mult, exch) / (100.0 * mult) < 0.02)
     UNIVERSES.pop("_test", None)
     print("self-test:", "PASS" if not fails else f"FAIL ({len(fails)})")
     return 0 if not fails else 1
@@ -437,7 +470,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     uni = UNIVERSES[a.universe]
     contracts = None
-    if uni["kind"] == "futures":
+    report: Dict[str, Any] = {}
+    if uni["kind"] == "futures" and a.universe == "futures_daily_full":
+        doc = load_futures_universe()
+        con = universe_contracts(doc)
+        bars = fetch_futures(Path(a.cache), a.end, tuple(con))
+        contracts = {t: con[t] for t in bars}
+        report = {"source_of_universe": doc["source_of_universe"], "nt8_listed_symbols": 161, "research_roots": len(con), "fetched": sorted(bars),
+                  "no_data": sorted(set(con) - set(bars)), "below_min_bars": sorted(t for t in bars if len(bars[t]) < uni["min_bars"]),
+                  "excluded": doc["excluded"]}
+    elif uni["kind"] == "futures":
         bars = fetch_futures(Path(a.cache), a.end)
         con = futures_contracts()
         contracts = {t: con[t] for t in bars}
@@ -445,6 +487,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         bars = fetch_crypto(Path(a.cache), "1d" if a.universe == "crypto_1d" else "4h", a.end[:7])
     res = run(a.universe, bars, out, a.reader, a.unit, contracts=contracts)
     (out / "setup_cells.json").write_text(json.dumps(res, indent=1, default=str))
+    if report:
+        (out / "universe_report.json").write_text(json.dumps(report, indent=1))
     final = res["final"]
     st = res.get("select_table") or {}
     best = max(st.values(), key=lambda c: (c["abs"].get("mean") if c["abs"].get("mean") is not None else -9)) if st else None
