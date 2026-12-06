@@ -1,0 +1,91 @@
+{
+ "schema": "ltr_action_trigger_s0/v1",
+ "action": "add_to_winner",
+ "triggers": [
+  "r_milestone"
+ ],
+ "options": {
+  "partial_frac": 0.5,
+  "tp_keep": 0.5,
+  "pivot_bars": 5,
+  "pivot_buffer_atr": 0.1,
+  "max_real_tp_r": 10.0,
+  "be_plus_r": 0.25,
+  "min_room_atr": 1.0,
+  "add_frac": 0.22,
+  "add_be": false,
+  "cont_gate": 0.6,
+  "cont_further_r": 0.5,
+  "entry_window": [
+   null,
+   "2025-10-01"
+  ]
+ },
+ "computed_at": "2026-12-06T14:07:12Z",
+ "population": "2565 trades priced of 2669 in 8 committed Stage-0 corpora (ada_pullback_2h, iaum_pullback_1d, ml_entry, trend_donchian_eth_4h, trend_donchian_eth_prop, trend_donchian_sol_prop, trend_donchian_xrp_4h, xrp_pullback_2h); action add_to_winner; triggers ['r_milestone']",
+ "excluded": {
+  "no_path_or_single_bar": 104,
+  "gate_below_0.6:r_milestone": 302,
+  "gate_unreadable:r_milestone": 11
+ },
+ "by_leg_priced": {
+  "ada_pullback_2h": 331,
+  "iaum_pullback_1d": 61,
+  "trend_donchian_eth_4h": 325,
+  "trend_donchian_eth_prop": 977,
+  "trend_donchian_sol_prop": 475,
+  "trend_donchian_xrp_4h": 54,
+  "xrp_pullback_2h": 342
+ },
+ "cost_stack": "corpus rows' recorded fee + slippage + funding legs (live_review_outcomes.trade_costs)",
+ "provenance": "MEASURED",
+ "verdict": "pass",
+ "read_state": "measured",
+ "n": 2565,
+ "note": "SCREEN under RULE-RQ20261206-5384-15-ADD-TO-WINNER-SMALL (per-trade R, risk-adding action; graduation_eligible false). add_to_winner@r_milestone: pass (clears R1-R4 and L1 (SCREEN, per-trade R; graduation_eligible false); n fired 588, dT 0.0684)",
+ "measurement": {
+  "rule": "RULE-RQ20261206-5384-15-ADD-TO-WINNER-SMALL",
+  "candidates": {
+   "add_to_winner@r_milestone": {
+    "verdict": "pass",
+    "label": "clears R1-R4 and L1 (SCREEN, per-trade R; graduation_eligible false)",
+    "n_fired": 588,
+    "mean_dT_vs_hold": 0.0684,
+    "ci95_dT": [
+     0.0376,
+     0.0975
+    ],
+    "beat_random_frac": 1.0,
+    "folds_positive": 6,
+    "n_folds": 6,
+    "max_dd_hold": 34.9952,
+    "max_dd_add": 33.730322,
+    "max_dd_rise": -0.0361,
+    "worst_trade_hold": -1.2891,
+    "worst_trade_add": -1.7399,
+    "L1_drop_best_leg": {
+     "best_leg": "trend_donchian_eth_4h",
+     "holds": true
+    },
+    "clauses": {
+     "R1": true,
+     "R2": true,
+     "R3": true,
+     "R4": true
+    },
+    "by_leg": {
+     "ada_pullback_2h": 12.818,
+     "iaum_pullback_1d": 4.622,
+     "trend_donchian_eth_4h": 16.171,
+     "trend_donchian_sol_prop": 3.603,
+     "xrp_pullback_2h": 3.006
+    }
+   }
+  },
+  "passing": [
+   "add_to_winner@r_milestone"
+  ],
+  "min_control_beat_frac": 0.9833,
+  "n_comparisons": 3
+ }
+}
