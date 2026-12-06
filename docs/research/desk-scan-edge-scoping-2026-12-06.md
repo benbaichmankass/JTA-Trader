@@ -78,3 +78,13 @@ Start QW1 now (the only quick win that can change the answer), QW3 in parallel (
 - Section 1 numbers are copied from committed result rows (population named in each row); I did not re-run any unit.
 - The three windows are public-data windows; a 2022-2024 SELECT window predates the regime the desk trades now, which is a reason a cell may not confirm, and a stated limitation.
 - 5m detectors are evaluated on bar closes with entry at the next bar open, as in the live detector; wick-resolution effects below 5m are not modelled (that is the reset-dependent 1m item).
+
+## 7. QW3 result (MEASURED 2026-12-06 ~11:30Z, `scripts/research/desk_decision_coverage.py` over `comms/desk/decisions.jsonl`, 423 decisions)
+
+- **Coverable by a QW1 cell: 136 of 423 (32.2%)**: the trigger kind maps to a QW1 family (liquidity_sweep -> level_break_sweep 84, level_break -> level_break_break 40, atr_burst 52, momentum_burst 16) AND the symbol is one of the six USDT perps. **All 136 are `no_trade`.**
+- **No QW1 family: 231 (54.6%)**: bar_close 204, near_signal 22, brief_condition 4, calendar_class 1. These are the hourly scan decisions priced from the unconditional base rate; QW1 cannot price them, and `near_signal` / `calendar` are not reconstructable point-in-time (QW4).
+- Symbol outside the six perps or unresolved: 56 (equities, metals and decisions with no symbol in the alternatives or text; 36 unresolved).
+- Alternatives priced from: base_rate 1,170, not_priced 93.
+- Rationale themes by KEYWORD MATCH (a classification of text, not a measurement of the reason; my regex is broader than the manager's 12-06 read of about 120): negative-net-of-cost 243 (72 among the coverable), symbol-already-held 143 (58 among the coverable), prior-not-counted 6.
+
+**What it means for QW2:** at most about a third of decisions could ever be priced by a trigger cell, and every one of them was a no_trade; a cell that is not CONFIRMED prices nothing. The other 55% (the hourly bar_close scans) are a different question (the unconditional base rate at 1h-1 day horizons, already priced, already negative net of cost per the d35c-01 and d7c3 reads).
