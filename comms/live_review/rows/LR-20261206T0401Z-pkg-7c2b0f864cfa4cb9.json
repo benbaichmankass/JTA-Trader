@@ -1,0 +1,198 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T0401Z-pkg-7c2b0f864cfa4cb9",
+ "reviewed_at": "2026-12-06T04:02:45Z",
+ "order_package_id": "pkg-7c2b0f864cfa4cb9",
+ "trade_id": 10461,
+ "leg": "ml_entry",
+ "accounts": [
+  "velotrade_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-06T04:00:00+00:00",
+  "l0_snapshot_at": "2026-12-06T04:01:07Z"
+ },
+ "info_cutoff_at": "2026-12-06T04:01:07Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 11,
+  "giveback_r": 0.188,
+  "open_r": 0.807,
+  "peak_provenance": "estimated",
+  "peak_r": 0.995,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.6686857142857143,
+  "tp": 0.7712214285714285
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": 0.188,
+  "open_r": 0.807,
+  "peak_r": 0.995,
+  "r_to_stop": 1.807,
+  "r_to_target": 0.693
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "order_packages status=emitted close_reason=prop_ticket_emitted; velotrade_1: venue SL 0.7096 != package SL 0.6686857142857143",
+  "per_account": {
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "velotrade_1: venue SL 0.7096 != package SL 0.6686857142857143",
+    "level_only": true,
+    "sl_verdict": "mismatch",
+    "verdict": "mismatch"
+   }
+  },
+  "verdict": "mismatch"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 77,
+   "mean_r": 0.8107,
+   "sd_r": 0.8128,
+   "worst_r": -1.1065,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 77,
+   "mean_r": 0.5729,
+   "sd_r": 0.2633,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 77,
+   "mean_r": 0.5709,
+   "sd_r": 0.3903,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 77,
+   "mean_r": 0.6491,
+   "sd_r": 0.5494,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 77,
+   "mean_r": 0.725,
+   "sd_r": 0.7179,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 77,
+   "mean_r": 0.6599,
+   "sd_r": 0.5717,
+   "worst_r": -0.4284,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 77,
+   "mean_r": 0.7428,
+   "sd_r": 0.0254,
+   "worst_r": 0.6512,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 77,
+   "mean_r": 0.7883,
+   "sd_r": 0.5442,
+   "worst_r": -0.5095,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 77,
+   "mean_r": 0.7768,
+   "sd_r": 0.4059,
+   "worst_r": -0.2019,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T0401Z-pkg-7c2b0f864cfa4cb9.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.7,
+  "reason": "Prop velotrade_1 (operator buffer ask), judgement_cadence 04:00Z. ml_entry XRP LONG 20, entry 0.70953, venue SL at breakeven 0.7096 (deliberate ratchet; the package-SL mismatch 0.6687 is by design, level-only), TP 0.7712; +0.81R (peak +1.0R). Its own Stage-0 table (n=77 longs, net): HOLD +0.811R is the top cell; partial 33% costs 0.022R, close 0.068R; the breakeven stop already at the venue prices +0.725R. No risk to the DD floor. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: judgement_cadence (manager 05c forward 04:02Z)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 1 open"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "d2b99632ed70f9225a7199efe5caa4a235505a8dbb8ea1bde358a7e0c0c5d3c4",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 0.7712214285714285,
+  "p_target": 0.4,
+  "invalidation_px": 0.6686857142857143,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
