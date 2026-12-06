@@ -1,0 +1,71 @@
+{
+  "unit": "RQ-20261206-5384-04",
+  "run_id": "47623026933",
+  "commit_sha": "eb52048db997fc833f752ab44f16e388770375be",
+  "run_url": "https://github.com/benbaichmankass/JTA-Trader/actions/runs/47623026933",
+  "timeout_minutes": 120,
+  "runner": {
+    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_simd": [
+      "avx",
+      "avx2",
+      "avx512_vnni",
+      "avx512bw",
+      "avx512f",
+      "avx512vl",
+      "fma",
+      "sse4_2"
+    ],
+    "cores_logical": 4,
+    "cores_usable": 4,
+    "machine": "x86_64",
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-1020-azure",
+    "image": {
+      "ImageOS": "ubuntu26",
+      "ImageVersion": "20261129.15.1",
+      "RUNNER_OS": "Linux",
+      "RUNNER_ARCH": "X64",
+      "RUNNER_ENVIRONMENT": "github-hosted"
+    },
+    "python": "3.11.18",
+    "libs": {
+      "lightgbm": "4.6.0",
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.7.2"
+    },
+    "blas": "blas=scipy-openblas 0.3.31.188.0; lapack=scipy-openblas 0.3.31.188.0",
+    "unread": [],
+    "class_id": "64d734f3d768",
+    "read_state": "read"
+  },
+  "commands": [
+    {
+      "index": 0,
+      "argv": [
+        "python3",
+        "scripts/research/ltr_policy_s0.py",
+        "--grid",
+        "trail",
+        "--max-peak-r",
+        "1.0",
+        "--draws",
+        "200",
+        "--min-control-beat-frac",
+        "0.9875",
+        "--n-comparisons",
+        "4",
+        "--out",
+        "comms/research/RQ-20261206-5384-04/47623026933"
+      ],
+      "log": "comms/research/RQ-20261206-5384-04/47623026933/logs/cmd-0.log",
+      "exit_code": 0,
+      "peak_rss_mb": 514.4,
+      "seconds": 13.8
+    }
+  ],
+  "all_ok": true,
+  "holdout_claims": 0
+}
