@@ -95,7 +95,8 @@ iteration:
   diagnosis: The dev levers are selected on dev only; the live swap needs one read on a window none of them has seen.
   hypothesis: the winning dev stack keeps a non-negative edge on W1 and is no worse than the frozen v1
   attempt: 1
-  due_by: '2026-11-02'
+  due_by: '2026-12-16'
+  redated: {from: '2026-11-02', by: ML-PRIMARY-20261206, waits_on: "row ML-ENTRY-W1-READ-DECISION (queued, Tier 2, due 2026-12-16)", reason: "its first blocker cleared (b608-01 PASS, winning stack S3, comms/research/RQ-20261101-b608-01/local-20261101T2000Z/); what remains is a decision, not a build: the ONE read consumes the sealed window W1 and b610-01 has since read a fresh window and failed (v2 -0.0443 vs v1 +0.0245)."}
 programme_node:
   programme: P2
   node: P2-ENTRY-LEVERS

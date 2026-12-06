@@ -1,7 +1,7 @@
 # Hand-authored 2026-11-01 by lane ML-FEATURE-INFRA (Tier 1) on the manager request 2026-11-01 ~12:03Z. Decision rule registered BEFORE any run. Gates: none.
 id: RQ-20261101-fs06-01
 title: 'ENTRY label/target fix: does a market-neutral or rank-transformed target (instead of raw net R per side) stabilise the dev folds and raise the leave-one-fold-out mean at the same features? Dev folds only, noise controls built in'
-status: blocked
+status: done
 cadence: once
 theme: ml_health
 priority: 1
@@ -67,10 +67,6 @@ related:
 - DATA-LABEL-TIES
 - docs/research/ml-feature-inventory-2026-11-01.md
 what_it_does_not_do: Registers, serves or promotes nothing; changes no config; places no order; sizes nothing; reads no sealed window.
-blocked_on:
-- kind: harness
-  what: 'the target-arm subcommand (T1..T4 training targets, raw-net-R scoring, noise sets, seeds) in scripts/research/ml_entry_v2.py'
-  clears_when: 'lands on main with a self-test that the cross-sectional demeaning uses only same-timestamp values (truncation invariance) and no sealed date is read (planned 2026-11-01T20:00Z, row ML-FS-LABELS); then git-mv to research/queue/ with status queued (rule unchanged)'
 ml_consumer:
   consumer: ML-ENTRY-LIVE-ADAPTER
   decision: 'which regularisation and target the ENTRY v2 recipe uses before any feature family is added; feeds the single pre-registered forward read'
@@ -94,3 +90,20 @@ iteration:
     at the same features
   attempt: 1
   due_by: '2026-11-03'
+grading:
+  attested: hand
+  auto: false
+  decision_rule_id: RULE-20261101-fs06-01
+  evidence:
+  - comms/research/RQ-20261101-fs06-01/local-20261101T1700Z/RESULT.md
+  - comms/research/RQ-20261101-fs06-01/local-20261101T1700Z/result.json
+  graded_at: '2026-12-06'
+  grader: 'lane ML-PRIMARY (session_01AFoLuHrhXm2523jDM9k4Pm), manager 06a overdue-units task: closed as executed/superseded only against a result that exists on
+    main'
+  note: 'EXECUTED LOCALLY 2026-11-01 (same cause as fs05-01: blocked/ + id regex + timeout cap): dev folds only, sealed windows read 0, recipe R0, seeds 7/11/13,
+    targets T0..T4. Rule RULE-20261101-fs06-01 applied as registered, thresholds unchanged: no target admitted (T1 +0.0263 and T4 +0.0082 INDETERMINATE on fold size
+    under 1000 decisions, T2 -0.0085 reject, T3 == T0 no-op: 0 of 664,786 rows clipped); "target change does not help the dev folds". Next iteration d507-01. Row
+    ML-FS-LABELS (done, 2026-11-05 note) records the same.'
+  reason: result exists on main (local run 2026-11-01T17:00Z); this closes the unit as executed, it adds no new measurement
+  rows: 1
+  verdict: fail

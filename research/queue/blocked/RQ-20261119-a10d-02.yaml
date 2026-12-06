@@ -33,7 +33,8 @@ iteration:
     fc_*).'
   search: 'none: one re-run of a registered rule on the fixed replay dataset'
   attempt: 4
-  due_by: '2026-11-26'
+  due_by: '2026-12-27'
+  redated: {from: '2026-11-26', by: ML-PRIMARY-20261206, waits_on: "RQ-20261206-5384-05 (PR #32022) graded PASS", reason: "re-pointed: its original blocker (a10d-01 graded PASS) can never clear, a10d-01 is done with a FAIL (stride was not the defect); it now waits on the follow-up unit RQ-20261206-5384-05, itself blocked on row FC-LIVE-PUBLISHER-DIFF-HARNESS (after the 12-09 reset)."}
 levers:
 - name: label_fidelity
   values:
@@ -132,10 +133,10 @@ ml_consumer:
   book: demo_floor
 status: blocked
 blocked_on:
-- what: RQ-20261119-a10d-01 (the stride-1 rebuild) must have run on the trainer and graded PASS; this unit reads the dataset it writes.
-  ref: RQ-20261119-a10d-01
+- what: RE-POINTED 2026-12-06 - RQ-20261119-a10d-01 (stride-1 rebuild) FAILED (BTC agreement 0.9736, SOL 0.9296, so stride was not the defect) and its PASS can never clear. The new blocker is RQ-20261206-5384-05 (three one-factor variants against the live publisher), which must grade PASS, and this unit then reads the corrected rebuild's dataset.
+  ref: RQ-20261206-5384-05
   kind: unit_result
-  clears_when: RQ-20261119-a10d-01 graded PASS with its rebuilt datasets on the trainer; then git mv this file to research/queue/ and set status
+  clears_when: RQ-20261206-5384-05 graded PASS with its corrected rebuilt datasets on the trainer; then git mv this file to research/queue/ and set status
     queued (rule unchanged).
 related:
 - research/queue/RQ-20261117-aadc-01.yaml
