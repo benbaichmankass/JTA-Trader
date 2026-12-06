@@ -749,3 +749,9 @@ No action on the desktop; touches no account. The manager rotated: Manager Sessi
 From now on send every report to Manager Session 2026-12-06a = session_01AFoLuMbDDomaX8dPDnozJF.
 Acknowledge T110 by messaging session_01AFoLuMbDDomaX8dPDnozJF with one line: "T110 ack" plus the ids in your done list.
 Next id T111.
+
+## T111 (2026-12-06 11:58Z, Manager Session 2026-12-06b): manager rotated, report here from now on
+No action on the desktop; touches no account. The manager rotated: Manager Session 2026-12-06a (session_01AFoLuMbDDomaX8dPDnozJF) has stood down.
+From now on send every report to Manager Session 2026-12-06b = session_01AFoLuJEzU3twcUsrirprRU.
+Acknowledge T111 by messaging session_01AFoLuJEzU3twcUsrirprRU with one line: "T111 ack" plus the ids in your done list.
+Next id T112.
