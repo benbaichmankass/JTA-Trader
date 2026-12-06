@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "DESK-SCAN-EDGE-TABLES mandate B (operator 2026-12-06 via manager 06b: 'we have 2 futures accounts trading, IB and NinjaTrader ... We need more data'): scripts/ops/ib_futures_history.py, deep 1h/4h futures history by chunked reqHistoricalData on the IB gateway over individual expired contracts stitched front-month (unadjusted, roll dates in a manifest), for MES MNQ MYM M2K MGC MHG and the standard ES NQ YM RTY GC HG. Read-only market data on its own clientId; runs only through an approved exec on the trader VM; no schedule, no order path, no config. Self-tested against a fake gateway (chunk tiling, front-month windows, stitch, 4h resample, outputs); NOT yet run against the live gateway: a `probe` mode prints the head timestamp and one month of bars first."
+}
