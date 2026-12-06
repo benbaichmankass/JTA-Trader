@@ -1,7 +1,7 @@
 # Authored 2026-11-05 by lane ML-FS-RECIPE (Tier 1) on the manager decision 2026-11-05 ~15:27Z (K-seed ensemble, tolerance against the measured K-seed spread, input data pinned). Decision rule registered BEFORE any run. Gates: none.
 id: RQ-20261105-15c9-01
 title: 'ENTRY 1h baseline on PINNED data: does the corrected timeframe harness (frozen bars masked, float64 features) reproduce round 1 on the single seeds, and what are the K=3 ensemble mean and its across-draw spread that every later 1h comparison is judged against? Dev folds only'
-status: done
+status: blocked
 cadence: once
 theme: ml_health
 priority: 1
@@ -90,18 +90,7 @@ programme_node:
   programme: P2
   node: P2-ENTRY-LEVERS
   goal: G4
-grading:
-  attested: hand
-  auto: false
-  decision_rule_id: RULE-20261105-15c9-01
-  evidence: []
-  graded_at: '2026-12-06'
-  grader: lane ML-PRIMARY (session_01AFoLuHrhXm2523jDM9k4Pm), manager 06a overdue-units task
-  note: 'DROPPED BY THE MANAGER 2026-11-05 ~15:41Z (recorded in this unit''s own blocked_on, now removed): the premise (a single seed cannot be reproduced, so a K-seed
-    baseline is needed) was withdrawn the same day; with the frozen-bar mask and float64 features a single seed reproduces round 1 exactly, and usage was tight that
-    week. Kept, never dispatched, no result. Closed here with that reason; the harness side (run_baseline, baseline_verdict, data_pin in scripts/research/ml_entry_timeframe)
-    stays on main. ml-entry keeps live units (b603, b605, b609, f5b4).'
-  reason: 'not run: the premise was withdrawn by the manager before any dispatch'
-  rows: 0
-  verdict: null
-  dropped_by: manager 2026-11-05
+blocked_on:
+- kind: decision
+  what: 'DROPPED by the manager 2026-11-05 ~15:41Z: the premise (a single seed cannot be reproduced, so a K-seed baseline is needed) was withdrawn the same day; with the frozen-bar mask and float64 features a single seed reproduces round 1 exactly. Usage is tight this week. Kept, not dispatched.'
+  clears_when: 'the manager re-opens it by git-mv to research/queue/ with status queued (rule unchanged); the harness side (run_baseline, baseline_verdict, data_pin) is already in scripts/research/ml_entry_timeframe.py'
