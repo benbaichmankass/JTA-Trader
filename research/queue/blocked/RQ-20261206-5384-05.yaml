@@ -1,0 +1,136 @@
+# Authored 2026-12-06 by lane ML-PRIMARY (manager 06a, overdue-units task). ITERATION unit (blocked on a named build) from the a10d-01 fail_action; rule registered BEFORE any run. Gates this adds or changes: none.
+id: RQ-20261206-5384-05
+title: 'D2 PARITY, iteration 5: the stride-1 rebuild did not restore served-vs-live parity (a10d-01 FAIL, forecast_fc reproduces 100% of the flips). Which of the
+  three named causes (forecast context window end, the bar the live publisher anchors on, model id) explains the remaining fc_* differences? BLOCKED on a named diff
+  harness (scripts/research/fc_live_publisher_diff.py)'
+status: blocked
+cadence: once
+roadmap:
+- L-ML-LIVE
+theme: regime
+priority: 1
+kind: experiment
+iteration:
+  subject:
+  - sol-regime-15m-lgbm-fc-pcv-v2
+  - btc-regime-15m-lgbm-fc-pcv-v2
+  subject_kind: ml_model
+  from_result: research/results/RQ-20261119-a10d-01/44508147996.jsonl
+  verdict_read: fail
+  diagnosis: 'a10d-01 run 44508147996: stride-1 rebuild removed the staleness (0.0% repeat) but served-head agreement moved +0.004 BTC / +0.001 SOL only; every non-forecast
+    block reproduces 0 flips (vol_bucket mean |dp| 1e-5) and forecast_fc reproduces 100% of the remaining flips. So the live forecast differs from a stride-1 offline
+    forecast for a reason other than stride; the unit named three: context window end, the anchor bar the live publisher stamps, model id.'
+  search: three one-factor variants V1 / V2 / V3 on the unchanged stride-1 rebuild; heads, params and the live path unchanged; the fc_* column diff is reported per
+    column before the labels are compared
+  attempt: 4
+  due_by: '2026-12-20'
+  hypothesis: one of the three named differences (context end, anchor bar, model id) accounts for the remaining fc_* mismatch and restores agreement >= 0.98
+  levers:
+  - features
+  map_entries: []
+levers:
+- name: forecast_stride
+  values:
+  - 1
+  hypothesised_effect: with a fresh forecast per bar the replay rows match the live rows, so the served head labels both alike (agreement >= 0.98, kappa >= 0.8) and
+    forecast_fc stops being the flip driver
+question: Per head (BTC, SOL fc-pcv-v2), over the same matched live rows (2026-11-09..18, 983 BTC / 895 SOL), for each of three one-factor variants of the stride-1
+  forecast rebuild (V1 context window ending at the PREVIOUS closed bar, V2 forecast anchored on the bar the live publisher stamps, V3 the live publisher's model
+  id), does the rebuilt fc_* block match the live fc_* block (max abs diff per column < 1e-6 on >= 99% of matched bars) and does the served head then label the rebuilt
+  row and the live row alike (agreement >= 0.98 AND kappa >= 0.8)?
+why_this_matters: 'RQ-20261119-a10d-01 FAILED (BTC served agreement 0.9736 kappa 0.8626; SOL 0.9296 / 0.8445; forecast_fc reproduces 26/26 and 63/63 remaining flips):
+  the stride-4 staleness was real (75.05% / 75.06% of production rows repeat the previous bar''s fc_*, 0.0% after the rebuild) but stride was NOT the defect. Its
+  sibling a10d-02 (blocked, waits on an a10d-01 PASS) can therefore never clear. The unit''s own fail_action names this iteration: diff the fc_* values bar-for-bar
+  against the live publisher''s inputs. ML-first-for-every-decision-step: the served regime head must be reproducible offline or its demo-floor behaviour cannot be
+  audited.'
+evidence_class:
+  holdout: none
+  claim: mechanics
+power:
+  expected_n: 1878
+  min_detectable_effect: 0.05
+  effect_units: metric
+  sd: 0.5
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'MEASURED input size: 04a5-03 matched 983 BTC + 895 SOL live rows of the same committed snapshot to v002 rows; the rebuild keeps the same bars (same market_raw),
+    so the matched count should be the same. A kappa read at n ~ 900 per head has a standard error near 0.03, so the 0.8 bar is read with room.'
+  feasibility:
+    source: none
+    accrual_basis: Rebuilds from the trainer-resident market_raw v002 and reads the committed live snapshot; nothing accrues.
+baseline:
+  definition: 'Exact agreement: the same served head scoring the same closed bar should give the same label from the live row and the replay row. 04a5-03 on the stride-4
+    replay: 0.955 / 0.872, kappa 0.76 / 0.70.'
+  net_of_cost: false
+decision_rule:
+  id: RULE-RQ20261206-5384-05-FC-LIVE-PUBLISHER-DIFF
+  registered_at: '2026-12-06'
+  registered_before_run: true
+  statistic: 'scripts/research/fc_live_publisher_diff.py (to be built): per symbol, take the stride-1 rebuild of a10d-01 and, one factor at a time, (V1) end the forecast
+    context at the previous closed bar, (V2) anchor the forecast on the bar the live publisher stamps in the snapshot, (V3) use the model id the live publisher logs;
+    for each variant report the per-column max abs diff of fc_* vs the committed live snapshot over the matched bars and run vol_serve_path_diff.diff_head with the
+    SERVED head. Each variant is timed.'
+  rule: 'Per head and variant: INDETERMINATE if a step failed or matched bars < 200; PASS if (fc_* match: max abs diff < 1e-6 on >= 99% of matched bars) AND agreement
+    >= 0.98 AND kappa >= 0.8; FAIL otherwise. Unit verdict: PASS iff at least one variant passes on BOTH heads; FAIL iff every variant computed and none passes on
+    both; INDETERMINATE otherwise. Thresholds are a10d-01''s and are not changed after any result.'
+  min_n: 200 matched bars per head
+  pass_action: 'The named factor is the parity defect: git mv research/queue/blocked/RQ-20261119-a10d-02 to research/queue/ with its dataset input pointing at the
+    corrected rebuild (rule unchanged), and propose the nightly builder fix to the manager as a data-backed change.'
+  fail_action: 'None of the three explains it: the next block of the iteration is the live publisher''s own input log (what exactly it passes to the forecaster),
+    requested as a row for the live-VM owner; a10d-02 stays blocked.'
+  what_it_does_not_do: Serves, stages or promotes nothing; writes only a private root; does not change the nightly builder, the production datasets or the live publisher.
+practice_precedent: 'M2 train/serve parity (docs/reference/trading-and-model-practice-principles.md): fix the side that is wrong and re-diff on the same bars before
+  grading anything on replayed labels'
+compute: needs_vm_data
+value:
+  bucket: structural
+  usd_at_stake_per_month: 60
+  confidence: 0.4
+  basis: 'stand-in, as 04a5-03: unblocks every D2 cell money test (the BTC trend_vol off-cells act on bybit_1); decision-enabling.'
+routing:
+  needs_trainer_resident_data: true
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 90
+  why_runner: the trainer holds market_raw v002, the chronos/torch venv, the lightgbm venv and the served heads' registry artifacts; the live snapshot is committed
+    under comms/live_parity/vol_serve_rows_20261118/
+  basis: 'ESTIMATE: ~180k BTC + ~140k SOL 15m bars of Chronos-bolt-tiny on CPU in batches of 256 (4x the nightly stride-4 count), two market_features builds and two
+    LightGBM head trains, plus 04a5-03''s diff (measured est 30). The run measures each step; a timeout is producer_failed, not a FAIL.'
+run:
+  workflow: research-script-run-trainer.yml
+  timeout_minutes: 240
+  command:
+  - python3
+  - scripts/research/fc_live_publisher_diff.py
+  - --unit
+  - RQ-20261206-5384-05
+  - --out-dir
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261206-5384-05
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261119-a10d-01
+- RQ-20261119-a10d-02
+- RQ-20261118-04a5-03
+- FC-LIVE-PUBLISHER-DIFF-HARNESS
+amendments:
+- at: '2026-11-19'
+  before_any_run: true
+  by: lane ML-PRIMARY-10 (session_01AFoLuMq6PeudHur3tmBVgF)
+  text:
+  - 'manager override 2026-11-19 10:42Z: hand dispatch (research-script-run-trainer.yml, research_unit=RQ-20261119-a10d-01, run 44508147996, queued 10:42:30Z). The
+    dispatcher defers every unit under repo backpressure (~456 queued runs, mostly stale; fix tracked separately). Rule, thresholds and command unchanged; this stamp
+    stops the dispatcher from double-firing it.'
+blocked_on:
+- what: 'scripts/research/fc_live_publisher_diff.py does not exist: the three variants V1 / V2 / V3 and the per-column fc_* diff against the committed live snapshot
+    are not implemented (fc_stride1_rebuild.py has the rebuild steps and vol_serve_path_diff.diff_head the label diff).'
+  ref: FC-LIVE-PUBLISHER-DIFF-HARNESS
+  kind: build
+  clears_when: the script lands with a self-test (a planted column difference is found; no sealed date is read; the base rebuild reproduces a10d-01's agreement 0.9736
+    / 0.9296); then git mv this file to research/queue/ with status queued, run.command adjusted to the landed flags without changing the rule
+  owner: checklist/work row FC-LIVE-PUBLISHER-DIFF-HARNESS (filed by ML-PRIMARY 2026-12-06, Tier 1 research tooling, after the 12-09 reset)
