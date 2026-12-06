@@ -1,0 +1,50 @@
+{
+ "verdict": "pass",
+ "read_state": "measured",
+ "n": 16255,
+ "note": "BUILT: rows 16255, older-than-committed 15492, overlap 755 bars, close_match_frac 1.0 (need >= 0.95)",
+ "population": "GLD: Alpaca SIP 1-minute bars aggregated to 09:30-ET hourly RTH bars, 2016-01-01..2025-03-31, 16255 bars built; parity vs the committed hourly file over 755 overlapping bars (close_match_frac 1.0); 15492 bars before the committed file starts",
+ "rule": {
+  "id": "RULE-RQ20261128-9D4B-01-GDX-HOURLY-HISTORY",
+  "min_overlap_bars": 200,
+  "min_close_match": 0.95,
+  "min_rows_before_committed": 14000,
+  "pass": "parity measured AND n_both >= 200 AND close_match_frac >= 0.95 (|close_a/close_b - 1| <= 10 bps) AND >= 14,000 built bars before the committed file starts",
+  "fail": "parity measured with n_both >= 200 and close_match_frac < 0.95 (the aggregation does not reproduce the committed bars: do NOT trust the older history)",
+  "indeterminate": "no data, no overlap, n_both < 200, or fewer than 14,000 older bars (a partial history is never graded as built)"
+ },
+ "measurement": {
+  "start": "2016-01-01",
+  "end": "2025-03-31",
+  "feed": "sip",
+  "symbols": {
+   "GLD": {
+    "read_state": "measured",
+    "rows": 16255,
+    "span": [
+     "2016-01-04 14:30:00+00:00",
+     "2025-03-28 19:30:00+00:00"
+    ],
+    "parity": {
+     "read_state": "measured",
+     "span": [
+      "2024-10-21 13:30:00+00:00",
+      "2026-10-16 19:30:00+00:00"
+     ],
+     "n_committed": 3463,
+     "n_built_in_span": 763,
+     "n_both": 755,
+     "coverage_of_committed": 0.218,
+     "bars_only_in_committed": 2708,
+     "bars_only_in_built": 8,
+     "close_match_frac": 1.0,
+     "close_abs_rel_diff_max": 0.0001515588430561765,
+     "close_abs_rel_diff_median": 1.854479148022392e-08,
+     "volume_ratio_median": 1.0,
+     "tolerance": 0.001
+    },
+    "rows_before_committed": 15492
+   }
+  }
+ }
+}
