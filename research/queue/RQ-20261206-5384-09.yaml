@@ -1,0 +1,85 @@
+cadence: once
+compute: cpu_light
+decision_rule:
+  id: RULE-RQ20261206-5384-09-GLD-HISTORY-PARITY
+  registered_at: '2026-12-06'
+  registered_before_run: true
+  min_n: 200
+  statistic: 'scripts/research/alpaca_hourly_history.py grade_history over history_manifest.json: parity n_both (bars in both), close_match_frac (share with |close_a/close_b - 1| <= 10 bps), rows_before_committed
+    (built bars before the committed file starts).'
+  rule: BUILT (pass) iff parity measured AND n_both >= 200 AND close_match_frac >= 0.95 AND rows_before_committed >= 14,000. FAIL iff parity measured with n_both >= 200 and close_match_frac < 0.95 (the
+    older history must NOT be used). INDETERMINATE otherwise (no data, no overlap, n_both < 200, or a partial history); a partial history is never graded as built. Fixed now; nothing changes after a result.
+  what_it_does_not_do: 'Reads no edge: it grades the DATA BUILD only. Places no order, edits no config. Read-only Alpaca market data (the paper key pair already passed to research-script-run.yml, operator
+    2026-11-05).'
+id: RQ-20261206-5384-09
+intervention_controls:
+  not_applicable: a data build; the twin read it feeds carries its own rule
+kind: experiment
+lands:
+  assert_field: read_state
+  min_rows: 1
+  store: research/results/
+ml_consumer:
+  not_applicable: a data build for a Stage-0 twin read; no served model, no order path
+power:
+  expected_n: 900
+  min_detectable_effect: 0.05
+  effect_units: metric
+  sd: 0.3
+  design: paired
+  alpha: 0.05
+  power: 0.8
+  basis: 'This unit builds data, it does not test an effect. The metric is the share of overlapping bars whose close differs by more than 10 bps (MDE 0.05 = the 5% mismatch the rule tolerates, sd 0.3 is
+    a conservative ESTIMATE of a 0/1 mismatch indicator). The committed GLD_60.csv holds an ESTIMATED several hundred bars (not measured for GLD) in the the overlap window overlap (ESTIMATE: ~7 bars x ~30
+    trading days x ~4.3 weeks), well above the required ~280 and the rule''s 200-bar floor.'
+  feasibility:
+    source: none
+    accrual_basis: Public historical bars; nothing accrues.
+practice_precedent: 'M3 (docs/reference/trading-and-model-practice-principles.md): a symbol hold-out disjoint from the population that chose the config; the corpus is built before any grading rule runs
+  on it'
+priority: 3
+question: P3-PR1202-gold-twin-cluster-predev (docs/research/programmes/03-STRATEGY-IMPROVEMENT.md) reads six GDX/GLD twins on a PRE-DEVELOPMENT window. GDX hourly 2016-01..2025-03 was built and graded BUILT
+  by RQ-20261130-9d4c-01; GLD hourly does not exist before the committed GLD_60.csv. Does the same builder produce GLD hourly bars 2016-01-01..2025-03-31 that agree with the committed GLD_60.csv on the
+  overlap (n_both >= 200, close match >= 95% within 10 bps) and extend it by >= 14,000 older bars?
+related:
+- RQ-20261130-9d4c-01
+- P3-PR1202-gold-twin-cluster-predev
+- scripts/research/alpaca_hourly_history.py
+- scripts/research/exit_lever_ablation.py
+roadmap:
+- L-ML-MECE
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 2.0
+  est_minutes: 45
+  why_runner: pages ~9 years of Alpaca SIP 1-minute GLD bars (read-only paper key pair, already passed to research-script-run.yml)
+  basis: 'ESTIMATE: ~98k one-minute bars per year x 9 years, year-sized page loops (fetch_symbol); no measured run yet'
+run:
+  workflow: research-script-run.yml
+  timeout_minutes: 240
+  command:
+  - python3
+  - scripts/research/alpaca_hourly_history.py
+  - --symbols
+  - GLD
+  - --start
+  - '2016-01-01'
+  - --end
+  - '2025-03-31'
+  - --parity-against
+  - comms/research/RQ-20261018-ef5d-01/39121076582/data/GLD_60.csv
+  - --parity-symbol
+  - GLD
+  - --out
+  - '{out_dir}'
+  inputs:
+    research_unit: RQ-20261206-5384-09
+theme: ml_health
+title: 'GLD hourly history 2016-01..2025-03 from Alpaca SIP with parity against the committed GLD_60.csv: the data prerequisite of the P3-PR1202 gold-twin pre-development read'
+why_this_matters: The six gold twin holdout passes read as one 2025-26 gold-trend effect; the pre-development read needs GLD hourly bars before the committed file. Builds data only; no edge is read, no
+  order is placed, no config changes.
+status: queued
+programme_node:
+  programme: P3
+  node: P3-PR1202-gold-twin-cluster-predev
