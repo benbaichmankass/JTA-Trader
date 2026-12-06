@@ -1,0 +1,155 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1003Z-pkg-7330ac91f3624a51",
+ "reviewed_at": "2026-12-06T10:05:24Z",
+ "order_package_id": "pkg-7330ac91f3624a51",
+ "trade_id": 10736,
+ "leg": "ada_pullback_2h",
+ "accounts": [
+  "bybit_2",
+  "velotrade_1",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "conflicting_exposure",
+  "level": "ADAUSDT",
+  "l0_snapshot_at": "2026-12-06T10:03:26Z"
+ },
+ "info_cutoff_at": "2026-12-06T10:03:26Z",
+ "state": {
+  "atr_now_over_entry": 1.0,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": -0.0541,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.12875,
+  "tp": 0.1110032
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": -0.0541,
+  "peak_r": null,
+  "r_to_stop": 0.9459,
+  "r_to_target": 2.2517
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "bybit_2: ADAUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-26f58f22942642f8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; velotrade_1: no filled prop ticket for this package (ticket emitted); venue positions 0 ADAUSDT: nothing compared; bybit_portfolio: ADAUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-26f58f22942642f8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; 1 account(s) could not be read",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: ADAUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-26f58f22942642f8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: ADAUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-26f58f22942642f8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "velotrade_1": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "velotrade_1: no filled prop ticket for this package (ticket emitted); venue positions 0 ADAUSDT: nothing compared",
+    "level_only": false,
+    "sl_verdict": "could_not_look",
+    "verdict": "could_not_look"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T1003Z-pkg-7330ac91f3624a51.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "Real money bybit_2 + bybit_portfolio, conflicting_exposure (manager 06a forward). ada_pullback_2h SHORT (new), entry 0.1232, SL 0.12875 / TP 0.1110, -0.05R at bar 0. STANDING RULE (manager 06a 08:42Z, pending LTR-THIN-WINDOW-AGE-MISMATCH): bars_held 0-1, so a table-based close/partial/tighten is unsupported; its table also prices HOLD as the top cell (+0.081R, n=142; close costs 0.183R). Conflicting exposure decided together with the other ADA package: keep BOTH. Both legs' own tables price HOLD as the top cell, the legs run on different horizons (1h ml_entry long vs 2h pullback short), the short is about 5-7% of the long's size so the net book stays long, and closing either side would pay a round trip against its own evidence. Venue re-read 10:06Z (hedge mode): bybit_2 long 634 @0.116 (SL 0.116 / TP 0.1269) + short 44 @0.1235 (SL 0.1288 / TP 0.111); bybit_portfolio long 188138 + short 8657, same levels; every leg's own qty-scoped bracket rests. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: conflicting_exposure ADAUSDT on bybit_2 + bybit_portfolio (manager 06a forward 10:04Z)",
+  "decided together: pkg-26f58f22942642f8 + pkg-7330ac91f3624a51",
+  "standing rule: bars_held 0-1 table actions unsupported"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.1288 / TP 0.111, position True, matched by order_id, 1 sibling package(s) on ADAUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "velotrade_1",
+   "account_class": "prop",
+   "read": "no_action",
+   "evidence": "apply paths close, move_tp, reduce, tighten (live_review_apply.py); positions read: 0 open"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.1288 / TP 0.111, position True, matched by order_id, 1 sibling package(s) on ADAUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 3,
+   "field": "mechanics",
+   "reason": "venue_read_unreachable"
+  }
+ ],
+ "packet_sha": "58dbbe3f2218582f331be098799cd88cddbf91fb9d10d9e009dd9c58fb23f872",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 0.1110032,
+  "p_target": 0.35,
+  "invalidation_px": 0.12875,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
