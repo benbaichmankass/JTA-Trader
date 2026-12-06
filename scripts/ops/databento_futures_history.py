@@ -24,6 +24,7 @@ import base64
 import io
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
@@ -53,8 +54,11 @@ def _http(key: str) -> Http:
     def go(path: str, form: Dict[str, str]) -> bytes:
         req = urllib.request.Request(f"{HOST}/{path}", data=urllib.parse.urlencode(form).encode(), method="POST",
                                      headers={"Authorization": f"Basic {token}", "Content-Type": "application/x-www-form-urlencoded"})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            return r.read()
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"HTTP {e.code} {path}: {e.read()[:300].decode('utf-8', 'replace')}") from None
     return go
 
 
@@ -134,11 +138,16 @@ def run_plan(http: Http, plan: List[dict], out: Path, budget: float, apply: bool
     out.mkdir(parents=True, exist_ok=True)
     led = load_ledger(out)
     est_total = 0.0
+    skipped: List[dict] = []
     parts: Dict[Tuple[str, str], List[pd.DataFrame]] = {}
     for item in plan:
         for a, b in year_chunks(item["start"], item["end"]):
             p = params(item["root"], item["schema"], a, b)
-            c = estimate(http, p)
+            try:
+                c = estimate(http, p)
+            except Exception as e:      # an unpriced chunk is skipped and reported, never pulled; the rest of the plan continues
+                skipped.append({"root": item["root"], "schema": item["schema"], "start": a, "end": b, "error": str(e)[:300]})
+                continue
             est_total += c
             if not apply:
                 continue
@@ -155,7 +164,7 @@ def run_plan(http: Http, plan: List[dict], out: Path, budget: float, apply: bool
         for (root, schema), fr in parts.items():
             df = pd.concat([x for x in fr if len(x)], ignore_index=True).drop_duplicates("ts").sort_values("ts").reset_index(drop=True) if any(len(x) for x in fr) else fr[0]
             write_root(out, root, schema, df, led)
-    return {"estimated_usd_total": round(est_total, 4), "spent_usd": led["spent_usd"], "budget_usd": budget, "applied": apply, "requests": sum(len(year_chunks(i["start"], i["end"])) for i in plan)}
+    return {"estimated_usd_total": round(est_total, 4), "spent_usd": led["spent_usd"], "budget_usd": budget, "applied": apply, "skipped": skipped, "requests": sum(len(year_chunks(i["start"], i["end"])) for i in plan)}
 
 
 def write_root(out: Path, root: str, schema: str, df: pd.DataFrame, led: Dict[str, Any]) -> None:
