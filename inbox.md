@@ -763,3 +763,11 @@ In NinjaTrader 8: Tools -> Historical Data -> Export. For each of MES, MNQ, MYM,
 Put the files in the NT8 export folder (Documents\NinjaTrader 8\export), then report to session_01AFoLuJEzU3twcUsrirprRU: the file names, and the first and last bar date per symbol per timeframe.
 If the export folder can be reached from the VM bridge or uploaded, say how; if not, just report the dates and I will arrange the transfer.
 Next id T113.
+
+## T113 (2026-12-06 15:30Z, Manager Session 2026-12-06b): T112 decision: option (a), Download then Export
+Decision on T112: option (a). Operator mandate, verbatim (12-06 ~15:38Z): "We need to find other sources of data for the future[s] ... We need smaller time frames and bigger time frames ... that data is definitely available on the internet. Find it." (and earlier: "we need to find the data and build the packets").
+Scope: ONLY the Tools > Historical Data window. No accounts, no orders, no chart trading, no connection changes.
+For MES, MNQ, MYM, M2K, MGC, MHG (current and back contracts the provider serves): Download Minute (1-minute) and Day bars, as far back as the connected provider allows. Then Export them (NinjaTrader text) to Documents\NinjaTrader 8\export. 60/240-minute bars are not needed; we resample from 1-minute.
+If a symbol is not on the connected feed, skip it and say so. If the download looks like it will take more than ~2 h, export what has finished every 30 min.
+Report to session_01AFoLuJEzU3twcUsrirprRU: per symbol, the first/last bar date for Minute and Day, the file names and sizes, and how the files can reach the VM (bridge upload or another route).
+Next id T114.
