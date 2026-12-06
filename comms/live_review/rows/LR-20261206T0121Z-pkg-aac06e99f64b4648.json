@@ -1,0 +1,213 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T0121Z-pkg-aac06e99f64b4648",
+ "reviewed_at": "2026-12-06T01:21:40Z",
+ "order_package_id": "pkg-aac06e99f64b4648",
+ "trade_id": 10497,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-06T00:00:00+00:00",
+  "l0_snapshot_at": "2026-12-06T01:21:01Z"
+ },
+ "info_cutoff_at": "2026-12-06T01:21:01Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 5,
+  "giveback_r": 0.0901,
+  "open_r": 0.2387,
+  "peak_provenance": "estimated",
+  "peak_r": 0.3288,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.69404286,
+  "tp": 0.7928857142857143
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 3,
+  "giveback_r": 0.0901,
+  "open_r": 0.2387,
+  "peak_r": 0.3288,
+  "r_to_stop": 1.1827,
+  "r_to_target": 1.2248
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 0.69404286 / tp 0.7928857142857143 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10497 status open; bybit_orders: SL 0.694 / TP 0.7929, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10498 status open; bybit_orders: SL 0.694 / TP 0.7929, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.1606,
+   "sd_r": 1.0948,
+   "worst_r": -1.1269,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.0393,
+   "sd_r": 0.3206,
+   "worst_r": -0.6049,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.0693,
+   "sd_r": 0.5902,
+   "worst_r": -0.6049,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.103,
+   "sd_r": 0.7762,
+   "worst_r": -0.7607,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.1043,
+   "sd_r": 0.4976,
+   "worst_r": -0.6049,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.0587,
+   "sd_r": 0.3245,
+   "worst_r": -0.6049,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.1771,
+   "sd_r": 0.0236,
+   "worst_r": 0.0967,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.166,
+   "sd_r": 0.7326,
+   "worst_r": -0.717,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 141,
+   "mean_r": 0.1688,
+   "sd_r": 0.546,
+   "worst_r": -0.5059,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T0121Z-pkg-aac06e99f64b4648.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Real money bybit_2 (6.9) + bybit_portfolio (83), judgement_cadence 00:00Z, own due sweep 01:15Z. ml_entry XRP LONG, entry 0.7328, SL 0.6940 / TP 0.7929, +0.24R (peak +0.33R). Its own Stage-0 table (n=141 longs, net): close +0.177R, partial 50% +0.169R, hold +0.161R; the gaps (0.017R, 0.008R) are well inside the SE (0.09R / 0.05R), so no option beats hold on this evidence (basis judgement: hold is not the top cell, but its gap to the top is noise). A breakeven stop costs 0.056R and the operator's breakeven rule applies at about +1R, not +0.24R. HOLD; re-check at +1R for breakeven."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: judgement_cadence 00:00Z (own due sweep 01:15Z)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.694 / TP 0.7929, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.694 / TP 0.7929, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "4af2845bcdf3f330775b2768b316907e1368dc921570048f957c313dc5f627fa",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 0.7928857142857143,
+  "p_target": 0.35,
+  "invalidation_px": 0.69404286,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
