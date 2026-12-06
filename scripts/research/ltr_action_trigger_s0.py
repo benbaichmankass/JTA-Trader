@@ -339,7 +339,6 @@ def grade_add(recs: List[dict], *, triggers: List[str], draws: int, beat_frac: f
     calendar folds; R4 the pooled book's max drawdown rises <= ``dd_rise_max`` AND the worst single trade is no more than
     ``tail_worse_max`` R worse; L1 mean dT stays > 0 after dropping the leg with the largest favourable contribution.
     FAIL iff R1's n is met and R1, R2 or R4 fails. INDETERMINATE below ``min_n`` or when L1 fails (one leg carries it)."""
-    import numpy as np
     import am_risk_adjusted as ra
     hold = [_trade(r, None) for r in recs]
     edges = ra.calendar_edges(hold, folds)
@@ -645,7 +644,8 @@ def _self_test() -> int:
     cst = 0.5 * (0.02 + 0.01 + 0.01 * (1.0 - lro._frac(pr, pr["idx"][5])))
     check("add_to_winner prices net + f*(gross exit - add open) - the add's own costs",
           abs(va - (rows_r[0]["net_r"] + 0.5 * (3.0 - o4) - cst)) < 1e-6)
-    no_g = dict(rows_r[0]); no_g.pop("gross_r")
+    no_g = dict(rows_r[0])
+    no_g.pop("gross_r")
     check("add_to_winner is not priced when the corpus row has no gross_r", price_add_to_winner(no_g, pr, 4) is None)
     loader_r = lambda m, s, tf, r, c: (df_r, "synthetic")  # noqa: E731
     ns_a = argparse.Namespace(**{**vars(ns), "action": "add_to_winner", "add_frac": 0.5, "cont_gate": 0.0})
