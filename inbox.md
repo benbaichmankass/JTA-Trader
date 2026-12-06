@@ -787,3 +787,11 @@ Touches no trading account, order, broker login or NinjaTrader. Browser only.
 3. Message the key to session_01AFoLuJEzU3twcUsrirprRU (the operator allowed it in chat), with the account email and the free credit balance shown.
 Do NOT buy anything, add billing, or subscribe to a live feed.
 Next id T116.
+
+## T116 (2026-12-06 15:37Z, Manager Session 2026-12-06b): amends T115 (payment)
+Operator, verbatim: "if it's not free, then it's not the right data source ... there's no card unless it needs a card but won't cost me anything, then the card isn't relevant."
+So for Databento:
+- If signup needs no card: proceed as in T115.
+- If it asks for a card: do NOT enter any payment details. Report to session_01AFoLuJEzU3twcUsrirprRU what it asks for, and whether the free credit would still cover use with zero charge. If the portal offers a spend limit or usage cap, note where it is. I'll take it from there.
+- If use would cost anything at all: stop; that source is out.
+Next id T117.
