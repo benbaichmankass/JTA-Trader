@@ -1,0 +1,171 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T0116Z-pkg-44f4ffb858224776",
+ "reviewed_at": "2026-12-06T01:19:11Z",
+ "order_package_id": "pkg-44f4ffb858224776",
+ "trade_id": 10711,
+ "leg": "avax_pullback_2h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "daily_floor",
+  "level": "2026-12-06",
+  "l0_snapshot_at": "2026-12-06T01:16:19Z"
+ },
+ "info_cutoff_at": "2026-12-06T01:16:19Z",
+ "state": {
+  "atr_now_over_entry": 1.0,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": -0.0929,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 5.87228571,
+  "tp": 4.823954
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": -0.0929,
+  "peak_r": null,
+  "r_to_stop": 0.9071,
+  "r_to_target": 1.0811
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "bybit_1: AVAXUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-a916b8de811e42c8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: AVAXUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-a916b8de811e42c8); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 33,
+   "mean_r": -0.0409,
+   "sd_r": 1.4289,
+   "worst_r": -1.0778,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 33,
+   "mean_r": -0.3006,
+   "sd_r": 0.2618,
+   "worst_r": -0.5766,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 33,
+   "mean_r": -0.3255,
+   "sd_r": 0.4347,
+   "worst_r": -0.8278,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 33,
+   "mean_r": -0.1429,
+   "sd_r": 0.0154,
+   "worst_r": -0.1682,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 33,
+   "mean_r": -0.0745,
+   "sd_r": 0.9567,
+   "worst_r": -0.7776,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 33,
+   "mean_r": -0.0919,
+   "sd_r": 0.7135,
+   "worst_r": -0.623,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T0116Z-pkg-44f4ffb858224776.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Demo floor (bybit_1), own due sweep 01:15Z. avax_pullback_2h SHORT, SL 5.872 / TP 4.824, -0.09R at bar 0. Its own Stage-0 table (n=33 shorts, net): HOLD -0.041R is the best option; close costs 0.102R, partials 0.03-0.05R, ATR trails 0.26-0.28R. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: daily_floor (own due sweep 01:15Z, demo floor)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 5.872 / TP 4.824, position True, matched by order_id, 1 sibling package(s) on AVAXUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "e4a431b2864e389ed7d3a03c59b948e13a1a1c89c351f79a7b4df964e0ad9d0f",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 4.823954,
+  "p_target": 0.35,
+  "invalidation_px": 5.87228571,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}

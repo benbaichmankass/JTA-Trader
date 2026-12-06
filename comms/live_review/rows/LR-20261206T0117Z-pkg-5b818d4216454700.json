@@ -1,0 +1,123 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T0117Z-pkg-5b818d4216454700",
+ "reviewed_at": "2026-12-06T01:19:11Z",
+ "order_package_id": "pkg-5b818d4216454700",
+ "trade_id": 10372,
+ "leg": "trend_donchian_ada_4h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "stall",
+  "level": 6,
+  "l0_snapshot_at": "2026-12-06T01:17:56Z"
+ },
+ "info_cutoff_at": "2026-12-06T01:17:56Z",
+ "state": {
+  "atr_now_over_entry": 1.0725,
+  "bars_held": 6,
+  "giveback_r": 0.5243,
+  "open_r": -0.3568,
+  "peak_provenance": "estimated",
+  "peak_r": 0.1676,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.1342,
+  "tp": 0.1084804
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.0725,
+  "bars_since_peak": 2,
+  "giveback_r": 0.5243,
+  "open_r": -0.3568,
+  "peak_r": 0.1676,
+  "r_to_stop": 0.6432,
+  "r_to_target": 0.747
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 0.1342 / tp 0.1084804 agree with every readable account",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: no mismatch found; basis: journal trade 10372 status open; bybit_orders: SL 0.1342 / TP 0.1085, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T0117Z-pkg-5b818d4216454700.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.45,
+  "reason": "Demo floor (bybit_1), own due sweep 01:15Z. trend_donchian_ada_4h SHORT, SL 0.1342 / TP 0.1085, -0.36R after a +0.17R peak, 6 bars held (stall trigger). Table insufficient_n (n=8), so every option is unpriced; judgement: ADA swept the 48-bar high 0.1228 at 00:00Z and closed at it (no rejection), so the move is against the short, but the stop at 0.1342 bounds the loss at 1R and closing at -0.36R on judgement would cut short the leg's own outcome data on the demo floor. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: stall (own due sweep 01:15Z, demo floor)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 0.1342 / TP 0.1085, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 5,
+   "denominator": 5,
+   "field": "priced_options.options",
+   "reason": "all_options_unpriced:insufficient_n"
+  }
+ ],
+ "packet_sha": "06928c29ace9c43cd4ea358a15da9b0b7c8a89db83043bb99a51fac882e4f5b3",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 0.1084804,
+  "p_target": 0.35,
+  "invalidation_px": 0.1342,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
