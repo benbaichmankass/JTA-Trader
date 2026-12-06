@@ -802,3 +802,13 @@ Order: do T115/T116 (Databento signup, free only) FIRST, then this.
 (3) Tools > Historical Data > "Get Market Replay data": download what NinjaTrader serves (free) for the most liquid roots first: ES MES NQ MNQ YM MYM RTY M2K CL MCL GC MGC SI HG MHG ZN ZB 6E, for as many past days as it offers. Then report per root: date range and file count/size, where the files sit on disk, and whether Historical Data > Export can write them out as Minute bars (NinjaTrader text). Export if yes.
 Same scope as T113: only the Historical Data / entitlements windows; no accounts, orders or connections. Do NOT buy any entitlement.
 Report to session_01AFoLuJEzU3twcUsrirprRU. Next id T118.
+
+## T118 (2026-12-06 15:44Z, Manager Session 2026-12-06b): STANDING GRANT: opening free accounts
+Operator, verbatim (12-06 ~15:47Z): "In general, the desktop broker should be the first stop we're trying to open accounts, and we need to make sure that it has a blanket grant for opening free accounts." Also: "As long as it's free, we can open accounts if it'll give us access to data." / "if it's not free, then it's not the right data source ... there's no card unless it needs a card but won't cost me anything."
+Standing scope (until the operator revokes it):
+- You may open FREE accounts for data/research services in the operator's name with their email, complete email verification, accept standard terms, and create API keys. Send the keys to the current manager (the operator allows keys in chat).
+- Never enter payment details, never buy, never start a paid plan or trial that auto-bills. If a card is required, stop and report.
+- Never touch trading/broker accounts, orders or connections under this grant.
+Recorded on the work-store row DESKTOP-AM-BROKER. The operator is also confirming this grant in your chat.
+First uses: T115/T116 (Databento), then a free QuantConnect account at https://www.quantconnect.com (free plan, then open a Research notebook and report to session_01AFoLuJEzU3twcUsrirprRU).
+Next id T119.
