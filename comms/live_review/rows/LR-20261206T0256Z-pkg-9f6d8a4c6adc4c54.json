@@ -1,0 +1,123 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T0256Z-pkg-9f6d8a4c6adc4c54",
+ "reviewed_at": "2026-12-06T02:57:10Z",
+ "order_package_id": "pkg-9f6d8a4c6adc4c54",
+ "trade_id": 10454,
+ "leg": "ml_entry_v2",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "r_milestone",
+  "level": 1.0,
+  "l0_snapshot_at": "2026-12-06T02:56:08Z"
+ },
+ "info_cutoff_at": "2026-12-06T02:56:08Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 10,
+  "giveback_r": 0.1054,
+  "open_r": 1.0397,
+  "peak_provenance": "estimated",
+  "peak_r": 1.1451,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1203.2757142857142,
+  "tp": 1455.2285714285715
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 9,
+  "giveback_r": 0.1054,
+  "open_r": 1.0397,
+  "peak_r": 1.1451,
+  "r_to_stop": 2.0397,
+  "r_to_target": 1.0327
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 1203.2757142857142 / tp 1455.2285714285715 agree with every readable account",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: no mismatch found; basis: journal trade 10454 status open; bybit_orders: SL 1203.28 / TP 1455.23, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "tighten_sl",
+  "level": 1287.26,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": 1.0,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.55,
+  "reason": "Demo floor (bybit_1), own due sweep 02:55Z, r_milestone +1R (also the 00:00Z judgement_cadence slot). ml_entry_v2 ETH LONG, entry 1287.26, SL 1203.28 / TP 1455.23; +1.04R (peak +1.15R), ETH about 1375 after the 01:20Z momentum burst. No priced table (evidence_missing for ml_entry_v2), so judgement: the operator's breakeven-once-up-about-1R rule, applied the same way on the demo floor, removes the 1R risk while the TP stays in place. ETH spiked 2.7 ATR into a 4h range whose top is about 1423, so a giveback to the stop is plausible. TIGHTEN SL 1203.28 -> 1287.26 (breakeven); TP unchanged."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": true,
+  "tighten_r": 0.0
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": true,
+  "would_apply": true,
+  "tighten_r": 0.0
+ },
+ "context_flags": [
+  "trigger: r_milestone 1.0 + judgement_cadence 00:00Z (own due sweep 02:55Z, demo floor)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 1203.28 / TP 1455.23, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "evidence_missing"
+  }
+ ],
+ "packet_sha": "8f4e7470de3bc386c6e904638364c9d203c7d100ee9d81429797d4e984de1eaf",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 1455.2285714285715,
+  "p_target": 0.4,
+  "invalidation_px": 1287.26,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
