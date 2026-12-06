@@ -1,0 +1,5 @@
+{
+  "tier": 1,
+  "landing": "self",
+  "why": "LTR-THIN-WINDOW-AGE-MISMATCH (manager 06a ordered it built now, 2026-12-06): a young package (bars_held 0-1) was priced from comparables that first reached the state at a LATER bar (eth_pullback_2h pkg-48907822a54f4682: 26 comparables, 0 once age-matched), and the live review closed it on that cell. live_review_outcomes.py gets an age floor of one bar for bars_held 0 and reports age_matched / bars_slack in the table state; live_review_packet.py passes --bars-slack 1.0 for bars_held <= 1 and carries age_matched, bars_slack and n_beyond_bars_slack in condition_used. Below the n floor the options already read insufficient_n, never a cell from the wrong population. Read-only pricing, no apply path, mandate, menu or config change; older packets and bars_held > 1 are byte-identical in how they are priced. Tests: comparable 26 to 0 reproduced, packet call asserts --bars-slack for bars_held 0/1 and not for 5."
+}

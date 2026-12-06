@@ -572,7 +572,10 @@ def build_table(trades: List[Dict[str, Any]], candles: Any, *, side: Optional[st
             if j0 is None:     # never retraced to open_r with a bar left to act on
                 pop["no_pullback_after_peak"] += 1
                 continue
-        if bars_held is not None and bars_slack is not None and (j0 + 1) > bars_held * (1 + bars_slack):
+        # LTR-THIN-WINDOW-AGE-MISMATCH (2026-12-06): bars_held 0 means 'inside the entry bar', and the review bar j0 = 0 IS that bar
+        # (j0 + 1 = 1 bar), so the age floor is ONE bar. With the raw bars_held 0 no comparable could ever match (0 of 26 on the
+        # eth_pullback_2h bar-0 packet), so a young package must be matched at max(bars_held, 1).
+        if bars_held is not None and bars_slack is not None and (j0 + 1) > max(bars_held, 1) * (1 + bars_slack):
             pop["beyond_bars_slack"] += 1
             continue
         rows.append((t, path, j0))
@@ -581,6 +584,7 @@ def build_table(trades: List[Dict[str, Any]], candles: Any, *, side: Optional[st
     hold_cell = cell_stats(hold, peak_r, n_floor)
     out: Dict[str, Any] = {
         "state": {"side": side, "open_r": open_r, "peak_r": peak_r, "bars_held": bars_held,
+                  "age_matched": bool(bars_held is not None and bars_slack is not None), "bars_slack": bars_slack,
                   "atr_stop_mult": atr_stop_mult, "condition": condition, "condition_asked": condition_asked,
                   "dist_to_stop_atr": dist_stop_atr,
                   "dist_to_target_atr": dist_target_atr},

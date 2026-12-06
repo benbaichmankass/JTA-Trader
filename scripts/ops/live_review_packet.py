@@ -1218,6 +1218,8 @@ def _condition_used(table: dict) -> dict:
     pop = table.get("population") or {}
     return {"asked": st.get("condition_asked"), "used": st.get("condition"), "mfe_floor_r": st.get("peak_r"),
             "open_r": st.get("open_r"), "bars_held": st.get("bars_held"), "n_comparable": pop.get("comparable"),
+            "age_matched": st.get("age_matched"), "bars_slack": st.get("bars_slack"),
+            "n_beyond_bars_slack": pop.get("beyond_bars_slack"),
             "n_per_cell": {str(o.get("action")) + (":" + str(o["label"]) if o.get("label") else ""): o.get("n")
                            for o in table.get("options") or []}}
 
@@ -1259,6 +1261,12 @@ def _price(leg: str, side: str, tel: dict, atr_mult: Optional[float], review_id:
            "--partial", "0.33", "--partial", "0.5"]
     if tel.get("bars_held") is not None:
         cmd += ["--bars-held", str(int(tel["bars_held"]))]
+        # LTR-THIN-WINDOW-AGE-MISMATCH (2026-12-06): a young package (bars_held 0-1) is priced only from comparables that were in the
+        # SAME state at the SAME age (review bar within 2 bars). eth_pullback_2h pkg-48907822a54f4682 (bars_held 0, red at entry) was
+        # priced from 26 trades that first went red at a LATER bar (age-matched n = 0) and the review closed it on that. When the
+        # age-matched n is below the floor the options read insufficient_n, never a cell from the wrong population.
+        if int(tel["bars_held"]) <= 1:
+            cmd += ["--bars-slack", "1.0"]
     if tel.get("stop_r") is not None:       # the CURRENT stop in R: r-levels are generated relative to it
         cmd += ["--stop-r", str(tel["stop_r"])]
     out = subprocess.run(cmd, capture_output=True, text=True, cwd=REPO, timeout=300)
