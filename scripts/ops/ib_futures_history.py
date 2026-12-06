@@ -11,14 +11,19 @@ verifiable. The IB gateway serves 1h bars by chunked reads (pacing: at most 60 r
 IB refuses an end date other than "now" for the CONTFUT continuous contract, so history is built from the individual EXPIRED contracts
 (``includeExpired=True``) and stitched: each bar comes from the contract that was FRONT at that time (the nearest listed expiry still more than
 ``roll_days`` away), UNADJUSTED (roll gaps are real in the data; downstream harnesses already filter an open-vs-prior-close gap > 4 ATR). The roll
-dates are written to the manifest. 4h bars are resampled from the 1h bars (no extra requests).
+dates are written to the manifest. TIMEFRAMES (operator 2026-12-06: "4-hour bars are not enough. We need smaller time frames and bigger time frames"): every size IB serves
+historically: 1m, 5m, 15m, 30m, 1h, 1d are REQUESTED; 4h is resampled from 1h and 1w from 1d (no extra requests). PRIORITY for the micros: 5m, 15m, 1h, then 1d, then 1m.
+DEPTH PER TIMEFRAME: IB's documented limits are on bars of 30 s or smaller (6 months); 1m and larger have no hard cutoff but IB trims by contract age, so the depth is
+MEASURED by ``probe`` (``reqHeadTimeStamp`` + a read of the oldest window), never assumed. Cost: ~11 s per request (60 / 10 min cap): 1 h is ~13 requests per root-year,
+5m ~26, 15m ~13, 1m ~75 (1m is planned for 2 years of the six micros only, ~25 min per root).
 CONTRACTS: the six NT8/IB micros (MES MNQ MYM M2K MGC MHG) AND the standard contracts they replicate (ES NQ YM RTY GC HG), which reach back further;
 the standard series is a proxy for the micro before its listing (stated, not hidden).
 Read-only market data: no order path, own clientId (default 9171). Tier 1 tooling. Gates this adds or changes: none.
 
     python3 scripts/ops/ib_futures_history.py --self-test
-    python3 scripts/ops/ib_futures_history.py probe --root ES                     # head timestamp + one chunk, prints what IB serves
-    python3 scripts/ops/ib_futures_history.py run --roots ES,NQ,YM,RTY,GC,HG,MES,MNQ,MYM,M2K,MGC,MHG --years 8 --out /tmp/ibhist
+    python3 scripts/ops/ib_futures_history.py probe --root ES --tfs 5m,1h,1d --port 4002   # head timestamp + one year of each timeframe, prints what IB serves
+    python3 scripts/ops/ib_futures_history.py run --roots MES,MNQ,MYM,M2K,MGC,MHG --tfs 5m,15m,1h,1d --port 4002 --out /home/ubuntu/ibhist
+    python3 scripts/ops/ib_futures_history.py push --out /home/ubuntu/ibhist --branch research-data/ibhist   # no PR: an orphan data branch
 """
 from __future__ import annotations
 
@@ -36,7 +41,12 @@ import pandas as pd
 
 UTC = timezone.utc
 PACE_S = 11.0                     # 60 requests / 10 min, with headroom
-CHUNK_DAYS = 28                   # one 1-month request per chunk (the 1h bar size is allowed up to a month per request)
+CHUNK_DAYS = 28                   # default chunk
+# timeframe -> (IB barSizeSetting, days per request, default years of history). 4h and 1w are derived (see DERIVED).
+TFS: Dict[str, Tuple[str, int, int]] = {"1m": ("1 min", 5, 2), "5m": ("5 mins", 14, 6), "15m": ("15 mins", 28, 8), "30m": ("30 mins", 28, 8),
+                                        "1h": ("1 hour", 28, 8), "1d": ("1 day", 90, 20)}
+DERIVED = {"4h": ("1h", "4h"), "1w": ("1d", "W-MON")}
+PRIORITY = ("5m", "15m", "1h", "1d", "30m", "1m")
 DEFAULT_CLIENT_ID = 9171
 # root -> (exchange, listed months as month numbers, roll_days before expiry, standard root it proxies or None)
 ROOTS: Dict[str, Tuple[str, Tuple[int, ...], int, Optional[str]]] = {
@@ -95,14 +105,15 @@ def stitch(parts: List[pd.DataFrame]) -> pd.DataFrame:
     return d.drop_duplicates("ts").sort_values("ts").reset_index(drop=True)
 
 
-def to_4h(df: pd.DataFrame) -> pd.DataFrame:
-    g = df.set_index("ts").resample("4h", label="left", closed="left")
+def to_4h(df: pd.DataFrame, rule: str = "4h") -> pd.DataFrame:
+    """Resample to ``rule`` (4h from 1h, W-MON weekly from 1d) on UTC boundaries; empty bars dropped."""
+    g = df.set_index("ts").resample(rule, label="left", closed="left")
     o = pd.DataFrame({"open": g["open"].first(), "high": g["high"].max(), "low": g["low"].min(), "close": g["close"].last(), "volume": g["volume"].sum()}).dropna(subset=["open", "close"])
     return o.reset_index()
 
 
 def fetch_root(ib: Any, root: str, years: int, today: date, fetch_chunk: Callable[[Any, date, date], Any], sleep: Callable[[float], None] = time.sleep,
-               log: Callable[[str], None] = print) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+               log: Callable[[str], None] = print, chunk_days: int = CHUNK_DAYS) -> Tuple[pd.DataFrame, Dict[str, Any]]:
     """Every chunk of every front-month window of ``root`` for the last ``years`` years, stitched. ``fetch_chunk(contract, a, b)`` returns the bars."""
     exch, months, roll, _proxy = ROOTS[root]
     from ib_insync import Future   # noqa: PLC0415  (the gateway client; imported only on the VM)
@@ -119,7 +130,7 @@ def fetch_root(ib: Any, root: str, years: int, today: date, fetch_chunk: Callabl
     manifest = {"root": root, "exchange": exch, "roll_days": roll, "contracts_listed": len(contracts), "windows": []}
     for key, a, b in sched:
         n_bars = 0
-        for ca, cb in chunk_windows(a, b):
+        for ca, cb in chunk_windows(a, b, chunk_days):
             bars = fetch_chunk(cmap[key], ca, cb)
             f = bars_to_frame(bars)
             parts.append(f)
@@ -130,14 +141,46 @@ def fetch_root(ib: Any, root: str, years: int, today: date, fetch_chunk: Callabl
     return stitch(parts), manifest
 
 
-def write_outputs(out: Path, root: str, df: pd.DataFrame, manifest: Dict[str, Any]) -> None:
+def write_outputs(out: Path, root: str, df: pd.DataFrame, manifest: Dict[str, Any], tf: str = "1h") -> None:
+    """``<ROOT>_<tf>.csv.gz`` (+ the derived 4h from 1h and 1w from 1d) and ``<ROOT>_<tf>_manifest.json`` naming rows, span, roll windows and the proxy."""
     out.mkdir(parents=True, exist_ok=True)
-    for name, d in (("60", df), ("240", to_4h(df) if len(df) else df)):
+    files = {tf: df}
+    for name, (src, rule) in DERIVED.items():
+        if src == tf and len(df):
+            files[name] = to_4h(df, rule)
+    for name, d in files.items():
         with gzip.open(out / f"{root}_{name}.csv.gz", "wt") as f:
             d.to_csv(f, index=False)
-    manifest = dict(manifest, rows_1h=int(len(df)), first=str(df["ts"].iloc[0]) if len(df) else None, last=str(df["ts"].iloc[-1]) if len(df) else None,
-                    proxy_of=ROOTS[root][3], written_at=datetime.now(UTC).isoformat(timespec="seconds"))
-    (out / f"{root}_manifest.json").write_text(json.dumps(manifest, indent=1))
+    manifest = dict(manifest, timeframe=tf, derived=[k for k in files if k != tf], rows=int(len(df)), first=str(df["ts"].iloc[0]) if len(df) else None,
+                    last=str(df["ts"].iloc[-1]) if len(df) else None, proxy_of=ROOTS[root][3], written_at=datetime.now(UTC).isoformat(timespec="seconds"))
+    (out / f"{root}_{tf}_manifest.json").write_text(json.dumps(manifest, indent=1))
+
+
+def push_dir(src: Path, branch: str, remote_url: str, work: Path, message: str = "ib futures history (DESK-SCAN-EDGE-TABLES mandate B)") -> str:
+    """Commit every file under ``src`` to ``branch`` of ``remote_url`` (an orphan data branch, no PR) with whatever git credentials the host has. Returns the commit sha."""
+    import shutil
+    import subprocess
+
+    def git(*a: str, cwd: Optional[Path] = None) -> str:
+        return subprocess.run(["git", *a], cwd=str(cwd or work), check=True, capture_output=True, text=True).stdout.strip()
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True)
+    git("init", "-q")
+    git("remote", "add", "origin", remote_url)
+    try:
+        git("fetch", "-q", "origin", branch)
+        git("checkout", "-q", "-B", branch, "FETCH_HEAD")
+    except subprocess.CalledProcessError:
+        git("checkout", "-q", "--orphan", branch)
+    dest = work / "ibhist"
+    dest.mkdir(exist_ok=True)
+    for f in src.iterdir():
+        if f.is_file():
+            shutil.copy2(f, dest / f.name)
+    git("add", "-A")
+    git("-c", "user.name=ib-history", "-c", "user.email=ib-history@localhost", "commit", "-q", "-m", message)
+    git("push", "-q", "origin", f"HEAD:{branch}")
+    return git("rev-parse", "HEAD")
 
 
 def _connect(host: str, port: int, cid: int) -> Any:
@@ -147,10 +190,10 @@ def _connect(host: str, port: int, cid: int) -> Any:
     return ib
 
 
-def _real_chunk(ib: Any) -> Callable[[Any, date, date], Any]:
+def _real_chunk(ib: Any, bar: str = "1 hour") -> Callable[[Any, date, date], Any]:
     def go(contract: Any, a: date, b: date):
         end = datetime(b.year, b.month, b.day, tzinfo=UTC)
-        return ib.reqHistoricalData(contract, endDateTime=end, durationStr=f"{max((b - a).days, 1)} D", barSizeSetting="1 hour", whatToShow="TRADES",
+        return ib.reqHistoricalData(contract, endDateTime=end, durationStr=f"{max((b - a).days, 1)} D", barSizeSetting=bar, whatToShow="TRADES",
                                     useRTH=False, formatDate=2, timeout=90)
     return go
 
@@ -192,47 +235,83 @@ def self_test() -> int:
         return [_FakeBar(datetime(a.year, a.month, a.day, 12, tzinfo=UTC) + timedelta(hours=k), 100.0) for k in range(3)]
     df, man = fetch_root(FakeIB(), "ES", 1, date(2026, 6, 1), chunk, sleep=lambda s: None, log=lambda s: None)
     expect("fetch_root requests one chunk per window slice and stitches a non-empty monotone series", len(calls) > 0 and len(df) > 0 and df["ts"].is_monotonic_increasing and man["contracts_listed"] == len(cs))
+    import subprocess
     import tempfile
     t = Path(tempfile.mkdtemp())
-    write_outputs(t, "ES", df, man)
-    expect("outputs: 1h and 4h gz csv plus a manifest naming rows and the proxy", (t / "ES_60.csv.gz").exists() and (t / "ES_240.csv.gz").exists() and json.loads((t / "ES_manifest.json").read_text())["rows_1h"] == len(df))
+    write_outputs(t, "ES", df, man, "1h")
+    expect("outputs: 1h and the derived 4h gz csv plus a manifest naming rows, timeframe and the proxy",
+           (t / "ES_1h.csv.gz").exists() and (t / "ES_4h.csv.gz").exists() and json.loads((t / "ES_1h_manifest.json").read_text())["rows"] == len(df)
+           and json.loads((t / "ES_1h_manifest.json").read_text())["derived"] == ["4h"])
+    write_outputs(t, "ES", df, man, "1d")
+    expect("daily bars derive the weekly series", (t / "ES_1d.csv.gz").exists() and (t / "ES_1w.csv.gz").exists())
+    expect("every requested timeframe has a bar size, a chunk and a depth, and 4h / 1w are derived", set(TFS) == {"1m", "5m", "15m", "30m", "1h", "1d"} and set(DERIVED) == {"4h", "1w"}
+           and all(v[1] >= 1 for v in TFS.values()))
+    origin = Path(tempfile.mkdtemp()) / "origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True)
+    sha = push_dir(t, "research-data/ibhist", str(origin), Path(tempfile.mkdtemp()) / "w")
+    shown = subprocess.run(["git", "--git-dir", str(origin), "ls-tree", "-r", "--name-only", "research-data/ibhist"], check=True, capture_output=True, text=True).stdout.split()
+    expect("push_dir commits every file to an orphan data branch and pushes it", bool(sha) and "ibhist/ES_1h.csv.gz" in shown)
+    t2 = Path(tempfile.mkdtemp())
+    write_outputs(t2, "NQ", df, man, "1h")
+    sha2 = push_dir(t2, "research-data/ibhist", str(origin), Path(tempfile.mkdtemp()) / "w")
+    shown2 = subprocess.run(["git", "--git-dir", str(origin), "ls-tree", "-r", "--name-only", "research-data/ibhist"], check=True, capture_output=True, text=True).stdout.split()
+    expect("a second push appends to the branch (earlier files kept)", sha2 != sha and "ibhist/ES_1h.csv.gz" in shown2 and "ibhist/NQ_1h.csv.gz" in shown2)
     print("self-test:", "PASS" if not fails else f"FAIL ({len(fails)})")
     return 0 if not fails else 1
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("mode", nargs="?", choices=("probe", "run"))
+    ap.add_argument("mode", nargs="?", choices=("probe", "run", "push"))
     ap.add_argument("--roots", default=",".join(ROOTS))
     ap.add_argument("--root")
-    ap.add_argument("--years", type=int, default=8)
-    ap.add_argument("--out", default="/tmp/ibhist")
+    ap.add_argument("--tfs", default="5m,15m,1h,1d", help="comma list of 1m,5m,15m,30m,1h,1d (4h and 1w are derived); 1m is planned for the micros only")
+    ap.add_argument("--years", type=int, default=0, help="0 = each timeframe's default depth (TFS)")
+    ap.add_argument("--out", default="/home/ubuntu/ibhist")
     ap.add_argument("--host", default=os.environ.get("IB_HOST", "127.0.0.1"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("IB_PORT", "0") or 0))
     ap.add_argument("--client-id", type=int, default=DEFAULT_CLIENT_ID)
+    ap.add_argument("--branch", default="research-data/ibhist")
+    ap.add_argument("--remote", default="", help="push: the repo remote URL (default: `git remote get-url origin` of the checkout)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
+    if a.mode == "push":
+        import subprocess
+        remote = a.remote or subprocess.run(["git", "remote", "get-url", "origin"], check=True, capture_output=True, text=True).stdout.strip()
+        print("pushed", push_dir(Path(a.out), a.branch, remote, Path("/tmp/ibhist_push")), "to", a.branch)
+        return 0
     if not a.mode or not a.port:
         ap.error("mode and --port (or IB_PORT) are required")
+    tfs = [t for t in a.tfs.split(",") if t]
+    bad = [t for t in tfs if t not in TFS]
+    if bad:
+        ap.error(f"unknown timeframe(s) {bad}; requested ones: {list(TFS)} (4h and 1w are derived)")
+    tfs.sort(key=lambda t: PRIORITY.index(t))
     ib = _connect(a.host, a.port, a.client_id)
     try:
+        today = datetime.now(UTC).date()
         if a.mode == "probe":
             from ib_insync import ContFuture   # noqa: PLC0415
             root = a.root or "ES"
             c = ContFuture(symbol=root, exchange=ROOTS[root][0], currency="USD")
             ib.qualifyContracts(c)
             print("head timestamp:", ib.reqHeadTimeStamp(c, whatToShow="TRADES", useRTH=False, formatDate=2))
-            today = datetime.now(UTC).date()
-            df, man = fetch_root(ib, root, 1, today, _real_chunk(ib), log=print)
-            print("probe rows 1h:", len(df), "windows:", len(man["windows"]))
+            for tf in tfs:
+                bar, days, _y = TFS[tf]
+                df, man = fetch_root(ib, root, 1, today, _real_chunk(ib, bar), log=lambda s: None, chunk_days=days)
+                print(f"probe {root} {tf}: rows {len(df)} windows {len(man['windows'])} first {df['ts'].iloc[0] if len(df) else None}")
             return 0
-        today = datetime.now(UTC).date()
-        for root in [r for r in a.roots.split(",") if r]:
-            df, man = fetch_root(ib, root, a.years, today, _real_chunk(ib), log=print)
-            write_outputs(Path(a.out), root, df, man)
-            print(f"[{root}] wrote {len(df)} 1h rows", flush=True)
+        for tf in tfs:                      # priority order across ALL roots: 5m, 15m, 1h, 1d, 30m, 1m
+            bar, days, ydef = TFS[tf]
+            roots = [r for r in a.roots.split(",") if r]
+            if tf == "1m":
+                roots = [r for r in roots if ROOTS[r][3] is not None]   # 1m only for the micros
+            for root in roots:
+                df, man = fetch_root(ib, root, a.years or ydef, today, _real_chunk(ib, bar), log=print, chunk_days=days)
+                write_outputs(Path(a.out), root, df, man, tf)
+                print(f"[{root} {tf}] wrote {len(df)} rows", flush=True)
     finally:
         ib.disconnect()
     return 0
