@@ -1,0 +1,186 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1012Z-pkg-4eeeebc2d6844ceb",
+ "reviewed_at": "2026-12-06T10:21:59Z",
+ "order_package_id": "pkg-4eeeebc2d6844ceb",
+ "trade_id": 10729,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "manual",
+  "level": null,
+  "l0_snapshot_at": "2026-12-06T10:12:03Z"
+ },
+ "info_cutoff_at": "2026-12-06T10:12:03Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 2,
+  "giveback_r": 0.1103,
+  "open_r": -0.1612,
+  "peak_provenance": "estimated",
+  "peak_r": -0.0509,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.7275285714285714,
+  "tp": 0.7797071428571428
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 0,
+  "giveback_r": 0.1103,
+  "open_r": -0.1612,
+  "peak_r": -0.0509,
+  "r_to_stop": 0.8388,
+  "r_to_target": 1.3748
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 0.7275285714285714 / tp 0.7797071428571428 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10729 status open; bybit_orders: SL 0.7275 / TP 0.7797, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10730 status open; bybit_orders: SL 0.7275 / TP 0.7797, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 181,
+   "mean_r": -0.408,
+   "sd_r": 0.9585,
+   "worst_r": -1.1269,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 181,
+   "mean_r": -0.3906,
+   "sd_r": 0.2771,
+   "worst_r": -1.117,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 181,
+   "mean_r": -0.403,
+   "sd_r": 0.4915,
+   "worst_r": -1.117,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 181,
+   "mean_r": -0.2212,
+   "sd_r": 0.0224,
+   "worst_r": -0.2968,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 181,
+   "mean_r": -0.3463,
+   "sd_r": 0.6413,
+   "worst_r": -0.849,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 181,
+   "mean_r": -0.3146,
+   "sd_r": 0.4779,
+   "worst_r": -0.7058,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T1012Z-pkg-4eeeebc2d6844ceb.json",
+ "recommendation": {
+  "action": "close",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": 0.1868,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.6,
+  "reason": "Real money bybit_2 (77.9) + bybit_portfolio (16333.5). ml_entry XRP LONG, entry 0.7484, SL 0.7275 / TP 0.7797, -0.16R (never above -0.05R), 2 bars. Re-review on a fresh packet after manager 06a lifted the bars 0-1 rule at 10:11Z (age-matched pricing is live; the 09:38Z hold was under the rule). Its own Stage-0 table (n=181 longs, net): HOLD -0.408R vs CLOSE -0.221R; close is better by 0.187R (SE 0.072, about 2.6 SE), the best option; partials 0.06-0.09R better than hold. CLOSE at about -0.16R."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: manual re-review after the bars 0-1 rule was lifted (manager 06a 10:11Z)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.7275 / TP 0.7797, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.7275 / TP 0.7797, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "fc0cecdb581fa75581cf369f8cebdfc500b64a8ddf1b28e450d225a289e38b28",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "against_trade",
+  "target_px": 0.7275285714285714,
+  "p_target": 0.4,
+  "invalidation_px": 0.7797071428571428,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
