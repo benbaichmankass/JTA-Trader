@@ -29,7 +29,8 @@ iteration:
   hypothesis: the live-served reduced trades earn no more than the unreduced mean (the overlay is not reducing winners); if they earn more, the
     demotion read in docs/reference/ml-order-changers-power.yaml fires as a manager proposal
   attempt: 1
-  due_by: '2026-11-26'
+  due_by: '2026-12-27'
+  redated: {from: '2026-11-26', by: ML-PRIMARY-20261206, waits_on: "row OVERLAY-APPLIED-MULTIPLIER-PERSIST (landed_unproven, Tier 2, due 2026-12-20)", reason: "blocker ML-SLOT-BASELINES-DECLARE is done; the remaining blocker is the persisted multiplier ledger needing at least 30 closed reduced trades; row re-dated 2026-12-20."}
 power:
   expected_n: 30
   min_detectable_effect: 0.05

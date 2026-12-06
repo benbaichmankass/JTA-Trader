@@ -145,3 +145,15 @@ def test_tau_selection_never_reads_the_outer_test_fold(tmp_path, monkeypatch):
     M["V"][M["fold"] == 2] = 99.0
     s2 = eh.select_tau_inner(M, mask, 2, GRID, eh.SEED)
     assert s1["table"] == s2["table"] and s1["selected_tau"] == s2["selected_tau"]
+
+
+def test_empty_label_file_is_a_named_no_data_not_a_crash(tmp_path):
+    """RQ-20261128-eb3c-01: an action grid that found no candles writes an empty label file; run() used to die on float.mean
+    and the unit read producer_failed. Zero rows is no_data with the cause named."""
+    p = tmp_path / "grid_labels.jsonl.gz"
+    with gzip.open(p, "wt", encoding="utf-8") as fh:
+        fh.write("")
+    for kw in ({}, {"shrink": True}):
+        v = eh.run(p, **kw)
+        assert v["read_state"] == "no_data" and v["n"] is None and v["verdict"] == "indeterminate"
+        assert "missing_candles" in v["population"] and "--fetch" in v["population"]

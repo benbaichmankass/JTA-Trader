@@ -48,7 +48,8 @@ iteration:
   hypothesis: removing the R2 recipe (R0 at tau 0.10) from the v2 stack recovers at least half of the gap between V2 and V1 on the same rows,
     and removing the gate or the 2/4 bracket does not
   attempt: 1
-  due_by: '2026-11-20'
+  due_by: '2026-12-23'
+  redated: {from: '2026-11-20', by: ML-PRIMARY-20261206, waits_on: "row ML-ENTRY-ABLATE-WINDOW (queued, Tier 1, due 2026-12-20)", reason: "the ablation harness blocker had no row; filed ML-ENTRY-ABLATE-WINDOW 2026-12-06, built after the 12-09 reset."}
   map_entries:
   - research/levers/ml_entry_v2.yaml
 evidence_class:
@@ -149,6 +150,7 @@ intervention_controls:
   not_applicable: an offline model-recipe ablation; no trade intervention is tested
 blocked_on:
 - kind: tool
+  ref: ML-ENTRY-ABLATE-WINDOW
   what: 'the ablation harness does not exist. ml_entry_levers.py has stack_unit (cumulative S1..S3 on DEV folds only) and w1_unit (one stack, hard
     wired to W1 and to the b608 winning stack); neither fits several arms at one cutoff and scores a chosen post-cutoff window. Needed: an opt-in
     subcommand `ml_entry_levers.py ablate-window --start 2025-10-01 --end 2026-09-30` (arms V1, V2, V2-R2, V2-gate, V2-2/4; seeds 7, 11, 13;

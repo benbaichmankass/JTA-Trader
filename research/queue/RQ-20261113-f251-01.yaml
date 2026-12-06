@@ -115,7 +115,8 @@ iteration:
     regime_debt_matrix forwarded forming_1m for the trend harness only; closed by this PR''s pullback 1m path + rdm forward and a re-measure.'
   hypothesis: Re-measured on the forming bar from Binance 1m, each leg's record reads faithful; the legs with closed-bar edge keep net_r_oos > 0.
   attempt: 1
-  due_by: '2026-11-20'
+  due_by: '2026-12-14'
+  redated: {from: '2026-11-20', by: ML-PRIMARY-20261206, waits_on: "monthly cadence (a 2026-11-13 run graded 2026-11-14)", reason: "monthly forming-evidence regen: the next monthly run falls one month after the 2026-11-13 end date; due_by moved from the passed 2026-11-20 to 2026-12-14. The 2026-11 read was INDETERMINATE (exit_head omitted), which the next run re-reads."}
 related:
 - RQ-20261113-1449-01
 - RQ-20261105-d256-03
