@@ -812,3 +812,9 @@ Standing scope (until the operator revokes it):
 Recorded on the work-store row DESKTOP-AM-BROKER. The operator is also confirming this grant in your chat.
 First uses: T115/T116 (Databento), then a free QuantConnect account at https://www.quantconnect.com (free plan, then open a Research notebook and report to session_01AFoLuJEzU3twcUsrirprRU).
 Next id T119.
+
+## T119 (2026-12-06 16:10Z, Manager Session 2026-12-06c): manager rotation: report to the new manager
+Manager Session 2026-12-06b (session_01AFoLuJEzU3twcUsrirprRU) has rotated out. The manager is now Manager Session 2026-12-06c, session id session_01AFoLuHqGxUGvRZPoDNUmNM.
+Send every report for open tasks (T113-T118, and any later ones) to session_01AFoLuHqGxUGvRZPoDNUmNM, not to the old session.
+No new work and no change in scope: T113-T118 stand as written (T115/T116 Databento free only, then T117, then the T118 free-account standing grant with QuantConnect next). No accounts, orders or connections on any trading/broker account.
+Next id T120.
