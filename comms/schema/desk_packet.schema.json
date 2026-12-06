@@ -36,6 +36,7 @@
       "r_unit": {"type": "string", "enum_ref": "r_unit"},
       "geometry_prior": {"type": ["object", "null"]},
       "today_so_far": {"type": ["object", "null"]},
+      "evidence": {"_comment": "DESK-SCAN-EDGE-TABLES (2026-12-06): committed out-of-sample strategy records for the packet's symbols (n, mean net R, folds, fidelity, held_out, n-floor flag) and the validated setup-conditional confirmed_cells. The evidence the desk may NAME for a positive expected_r_net; absent on a masked packet.", "type": ["object", "null"]},
       "candidate_menu": {"_comment": "DESK-CANDIDATE-MENU (2026-12-06): the structures the desk may propose, each priced: the six desk perps x timeframe (15m/1h/4h) x side x horizon x stop geometry (1.5/3/4 ATR, target 2x), UNCONDITIONAL net R (any bar is a start), columnar rows under `columns`; `confirmed_cells` is the slot for setup-conditional cells that cleared a held-out test (empty until one does). Absent on a masked (historical) packet.", "type": ["object", "null"]},
       "recent_bars": {"_comment": "DESK-MULTI-TIMEFRAME-INTRADAY (2026-12-06): the last 12 CLOSED bars per timeframe (5m on a trigger packet, 15m, 1h, 4h) for the six desk perps, as [open_time, o, h, l, c] rows oldest first, so a structure on that timeframe can be seen. Absent on a masked (historical) packet: real times and prices.", "type": ["object", "null"]},
       "rows": {"type": "array", "items": {"type": "object", "additionalProperties": false,

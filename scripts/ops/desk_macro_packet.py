@@ -79,8 +79,45 @@ VENUE_EXCHANGES = {"perp": ("bybit", "breakout"), "etf": ("alpaca",), "equity": 
 NT8_EXCHANGE = "ninjatrader"
 # NT8-FUTURES-ROUTING (2026-12-04): MNQ / MYM / M2K added -- claude_desk_macro's live symbol list carries them and no packet did, so
 # they were never decided. Each resolves to an NT8 front-month name through nt8_contract_name (config/instruments.yaml `ib:` FUT spec).
-NT8_FUTURES = {"MES": "CME Micro E-mini S&P 500", "MNQ": "CME Micro E-mini Nasdaq-100", "MYM": "CBOT Micro E-mini Dow",
-               "M2K": "CME Micro E-mini Russell 2000", "MGC": "COMEX Micro Gold", "MHG": "COMEX Micro Copper"}
+# DESK-INTAKE-GATE-REVIEW (operator 2026-12-06, "everything that we can trade on NinjaTrader, not a specific list"): the NT8
+# set is DERIVED -- every instrument config/instruments.yaml gives a contract spec the NinjaTrader venue can route
+# (src.config.venue_capability.venue_universe). NT8_NAMES only labels the known ones; it is not a list of what may trade.
+NT8_NAMES = {"MES": "CME Micro E-mini S&P 500", "MNQ": "CME Micro E-mini Nasdaq-100", "MYM": "CBOT Micro E-mini Dow",
+             "M2K": "CME Micro E-mini Russell 2000", "MGC": "COMEX Micro Gold", "MHG": "COMEX Micro Copper"}
+
+
+def nt8_futures() -> dict:
+    """symbol -> label for every instrument the NinjaTrader venue can route (derived; see NT8_NAMES)."""
+    from src.config.venue_capability import venue_universe
+    return {s: NT8_NAMES.get(s, s) for s in venue_universe(NT8_EXCHANGE)}
+
+
+class _NT8View(dict):
+    """Back-compat name: ``NT8_FUTURES`` reads the derived set on every use (``in``, iteration, ``set(...)``)."""
+
+    def _d(self) -> dict:
+        return nt8_futures()
+
+    def __contains__(self, k: object) -> bool:
+        return k in self._d()
+
+    def __iter__(self):
+        return iter(self._d())
+
+    def __len__(self) -> int:
+        return len(self._d())
+
+    def __getitem__(self, k):
+        return self._d()[k]
+
+    def keys(self):
+        return self._d().keys()
+
+    def items(self):
+        return self._d().items()
+
+
+NT8_FUTURES = _NT8View()
 NT8_LISTING_BASIS = "claim: ninjatrader-first-pass-2026-11-29.md s2 (NinjaTrader pricing page); proof P2 pending"
 VISION = "https://data.binance.vision/data/futures/um/daily/metrics/{s}/{s}-metrics-{d}.zip"
 VISION_PREMIUM = "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/{s}/1h/{s}-1h-{d}.zip"

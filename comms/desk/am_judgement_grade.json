@@ -1,8 +1,8 @@
 {
  "by_action": {
   "close": {
-   "mean_d_hold": -0.0349,
-   "n_rows": 48
+   "mean_d_hold": -0.086,
+   "n_rows": 50
   },
   "flag_mechanics": {
    "mean_d_hold": 0.0,
@@ -10,7 +10,7 @@
   },
   "hold": {
    "mean_d_hold": 0.0,
-   "n_rows": 148
+   "n_rows": 159
   },
   "move_tp": {
    "mean_d_hold": null,
@@ -29,15 +29,15 @@
    "n_rows": 7
   }
  },
- "computed_at": "2026-12-06T15:20:18Z",
+ "computed_at": "2026-12-06T16:18:51Z",
  "forecast": {
   "brier": 0.2088,
   "brier_ref_constant_0_5": 0.25,
-  "hits": 70,
-  "n_scored": 246,
-  "unresolved": 440
+  "hits": 77,
+  "n_scored": 262,
+  "unresolved": 427
  },
- "population": "live-review rows with a forecast reviewed from 2026-10-31T00:00:00Z: 686 rows, 276 packages",
+ "population": "live-review rows with a forecast reviewed from 2026-10-31T00:00:00Z: 689 rows, 276 packages",
  "rows": [
   {
    "action": "hold",
@@ -6809,12 +6809,12 @@
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
    "forecast_outcome": "expired",
    "order_package_id": "pkg-a916b8de811e42c8",
    "p_target": 0.3,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261205T0558Z-pkg-a916b8de811e42c8",
    "trigger": "judgement_cadence"
@@ -7229,12 +7229,12 @@
   },
   {
    "action": "hold",
-   "d_hold": null,
+   "d_hold": 0.0,
    "d_mech": null,
    "forecast_outcome": null,
    "order_package_id": "pkg-a916b8de811e42c8",
    "p_target": 0.4,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261205T1720Z-pkg-a916b8de811e42c8",
    "trigger": "judgement_cadence"
@@ -7267,7 +7267,7 @@
    "action": "hold",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "hit",
    "order_package_id": "pkg-9f6d8a4c6adc4c54",
    "p_target": 0.4,
    "price_reason": "no_path_change_trade_open_or_unjoined",
@@ -7409,13 +7409,13 @@
   },
   {
    "action": "close",
-   "d_hold": null,
-   "d_mech": null,
+   "d_hold": -1.42743272,
+   "d_mech": -1.42743272,
    "forecast_outcome": "expired",
    "order_package_id": "pkg-85d50bc4f26446f8",
    "p_target": 0.5,
-   "price_reason": "hold_replay_unresolved_before_close",
-   "price_state": "could_not_price",
+   "price_reason": null,
+   "price_state": "priced",
    "review_id": "LR-20261205T2009Z-pkg-85d50bc4f26446f8",
    "trigger": "conflicting_exposure"
   },
@@ -7589,12 +7589,12 @@
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
-   "forecast_outcome": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "miss",
    "order_package_id": "pkg-a916b8de811e42c8",
    "p_target": 0.35,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261206T0120Z-pkg-a916b8de811e42c8",
    "trigger": "judgement_cadence"
@@ -7642,7 +7642,7 @@
    "forecast_outcome": "expired",
    "order_package_id": "pkg-9f6d8a4c6adc4c54",
    "p_target": 0.4,
-   "price_reason": "trade_open",
+   "price_reason": "realised_net_r_uncomputable",
    "price_state": "could_not_price",
    "review_id": "LR-20261206T0256Z-pkg-9f6d8a4c6adc4c54",
    "trigger": "r_milestone"
@@ -7711,7 +7711,7 @@
    "action": "hold",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "hit",
    "order_package_id": "pkg-9f6d8a4c6adc4c54",
    "p_target": 0.4,
    "price_reason": "no_path_change_trade_open_or_unjoined",
@@ -7721,12 +7721,12 @@
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
-   "forecast_outcome": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "miss",
    "order_package_id": "pkg-a916b8de811e42c8",
    "p_target": 0.4,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261206T0420Z-pkg-a916b8de811e42c8",
    "trigger": "momentum_flip"
@@ -7819,7 +7819,7 @@
    "action": "close",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "expired",
    "order_package_id": "pkg-5b818d4216454700",
    "p_target": 0.35,
    "price_reason": "hold_replay_unresolved_before_close",
@@ -7831,7 +7831,7 @@
    "action": "hold",
    "d_hold": 0.0,
    "d_mech": 0.0,
-   "forecast_outcome": null,
+   "forecast_outcome": "hit",
    "order_package_id": "pkg-12a2cafb76f743bd",
    "p_target": 0.35,
    "price_reason": "no_path_change",
@@ -7889,25 +7889,25 @@
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
-   "forecast_outcome": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "miss",
    "order_package_id": "pkg-7330ac91f3624a51",
    "p_target": 0.35,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261206T1003Z-pkg-7330ac91f3624a51",
    "trigger": "conflicting_exposure"
   },
   {
    "action": "close",
-   "d_hold": null,
+   "d_hold": -1.1952177,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "miss",
    "order_package_id": "pkg-12a2cafb76f743bd",
    "p_target": 0.4,
-   "price_reason": "hold_replay_unresolved_before_close",
-   "price_state": "could_not_price",
+   "price_reason": null,
+   "price_state": "priced",
    "review_id": "LR-20261206T1011Z-pkg-12a2cafb76f743bd",
    "trigger": "manual"
   },
@@ -7985,24 +7985,24 @@
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
-   "forecast_outcome": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "miss",
    "order_package_id": "pkg-8950a98c18874ce0",
    "p_target": 0.35,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261206T1116Z-pkg-8950a98c18874ce0",
    "trigger": "daily_floor"
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
-   "forecast_outcome": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "miss",
    "order_package_id": "pkg-7330ac91f3624a51",
    "p_target": 0.35,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261206T1117Z-pkg-7330ac91f3624a51",
    "trigger": "conflicting_exposure"
@@ -8035,7 +8035,7 @@
    "action": "hold",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "hit",
    "order_package_id": "pkg-9f6d8a4c6adc4c54",
    "p_target": 0.35,
    "price_reason": "no_path_change_trade_open_or_unjoined",
@@ -8093,12 +8093,12 @@
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
-   "forecast_outcome": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "hit",
    "order_package_id": "pkg-7330ac91f3624a51",
    "p_target": 0.7,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261206T1241Z-pkg-7330ac91f3624a51",
    "trigger": "adverse_r"
@@ -8117,12 +8117,12 @@
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
-   "forecast_outcome": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "hit",
    "order_package_id": "pkg-7330ac91f3624a51",
    "p_target": 0.7,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261206T1244Z-pkg-7330ac91f3624a51",
    "trigger": "adverse_r"
@@ -8189,12 +8189,12 @@
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
-   "forecast_outcome": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "miss",
    "order_package_id": "pkg-8950a98c18874ce0",
    "p_target": 0.35,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261206T1254Z-pkg-8950a98c18874ce0",
    "trigger": "adverse_r"
@@ -8203,22 +8203,22 @@
    "action": "tighten_sl",
    "d_hold": null,
    "d_mech": null,
-   "forecast_outcome": null,
+   "forecast_outcome": "hit",
    "order_package_id": "pkg-9f6d8a4c6adc4c54",
    "p_target": 0.35,
-   "price_reason": "trade_open",
+   "price_reason": "realised_net_r_uncomputable",
    "price_state": "could_not_price",
    "review_id": "LR-20261206T1254Z-pkg-9f6d8a4c6adc4c54",
    "trigger": "near_target"
   },
   {
    "action": "hold",
-   "d_hold": null,
-   "d_mech": null,
-   "forecast_outcome": null,
+   "d_hold": 0.0,
+   "d_mech": 0.0,
+   "forecast_outcome": "miss",
    "order_package_id": "pkg-a916b8de811e42c8",
    "p_target": 0.35,
-   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_reason": "no_path_change",
    "price_state": "not_a_call",
    "review_id": "LR-20261206T1254Z-pkg-a916b8de811e42c8",
    "trigger": "adverse_r"
@@ -8270,19 +8270,55 @@
    "price_state": "could_not_price",
    "review_id": "LR-20261206T1304Z-pkg-3db31f352bda42f1",
    "trigger": "giveback"
+  },
+  {
+   "action": "hold",
+   "d_hold": null,
+   "d_mech": null,
+   "forecast_outcome": null,
+   "order_package_id": "pkg-356f1c7aa3604068",
+   "p_target": 0.25,
+   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_state": "not_a_call",
+   "review_id": "LR-20261206T1434Z-pkg-356f1c7aa3604068",
+   "trigger": "structure_break"
+  },
+  {
+   "action": "hold",
+   "d_hold": null,
+   "d_mech": null,
+   "forecast_outcome": null,
+   "order_package_id": "pkg-3e1405f7c0c441e5",
+   "p_target": 0.3,
+   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_state": "not_a_call",
+   "review_id": "LR-20261206T1434Z-pkg-3e1405f7c0c441e5",
+   "trigger": "structure_break"
+  },
+  {
+   "action": "hold",
+   "d_hold": null,
+   "d_mech": null,
+   "forecast_outcome": null,
+   "order_package_id": "pkg-41a3811a6fce460f",
+   "p_target": 0.3,
+   "price_reason": "no_path_change_trade_open_or_unjoined",
+   "price_state": "not_a_call",
+   "review_id": "LR-20261206T1434Z-pkg-41a3811a6fce460f",
+   "trigger": "structure_break"
   }
  ],
  "rule": "RULE-DESK-AM-JUDGEMENT-V1",
  "verdict": {
   "ci95_d_hold": [
-   -0.1339,
-   0.0741
+   -0.1436,
+   0.061
   ],
-  "mean_d_hold": -0.0283,
-  "mean_d_mech": -0.0168,
+  "mean_d_hold": -0.0389,
+  "mean_d_mech": -0.0321,
   "min_packages": 30,
-  "n_packages": 113,
-  "n_packages_mech": 85,
+  "n_packages": 116,
+  "n_packages_mech": 89,
   "rule": "RULE-DESK-AM-JUDGEMENT-V1",
   "verdict": "fail"
  }
