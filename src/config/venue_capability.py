@@ -127,6 +127,25 @@ def venue_symbols(symbols: Iterable[str], venue: Optional[str], profiles: Option
     return [s for s in symbols if venue_can_trade(s, venue, profiles)]
 
 
+def venue_universe(venue: Optional[str], profiles: Optional[Mapping[str, Any]] = None) -> list:
+    """Every instrument the venue can route, DERIVED from config (DESK-INTAKE-GATE-REVIEW, operator 2026-12-06: "it also
+    needs to be looking at everything that we can trade on NinjaTrader, not a specific list"): the symbols in
+    config/instruments.yaml (instrument profiles and ``ib:`` contract specs) that :func:`venue_can_trade` accepts. Adding an
+    instrument (with its contract spec) to config/instruments.yaml adds it here, and so to every consumer. Sorted; [] when the
+    venue is unknown or the config cannot be read."""
+    v = str(venue or "").lower()
+    if v not in VENUE_ASSET_CLASSES:
+        return []
+    profiles = _profiles() if profiles is None else profiles
+    syms = {str(k).upper() for k in (profiles or {})}
+    try:
+        from src.units.accounts.ib_instruments import _LEGACY_FUT_EXCHANGES, _load_specs
+        syms |= {str(k).upper() for k in (_load_specs() or {})} | {str(k).upper() for k in _LEGACY_FUT_EXCHANGES}
+    except Exception:  # noqa: BLE001  # allow-silent: no contract specs -> the profiles alone (never a widening)
+        pass
+    return sorted(s for s in syms if venue_can_trade(s, v, profiles))
+
+
 class LegEligibleSymbols:
     """Set-like ("sym in x"): the symbols a desk leg may send to REAL MONEY (``claude_desk_macro``).
 

@@ -84,7 +84,8 @@ def test_intake_floor_open_for_the_three_and_closed_by_one_real_money_roster():
         "claude_desk"]
     assert "not_a_demo_account:alpaca_live" in di.entry_gate(mandates, accounts)
     leg = di._leg_symbols()
-    assert set(ETFS + MICROS) <= set(leg)  # an accepted SPY / MES proposal is queued, not symbol_not_in_desk_leg
+    # an accepted SPY / MES proposal is queued, not symbol_not_in_desk_leg (set-like since DESK-INTAKE-GATE-REVIEW: venue capability)
+    assert all(s in leg for s in ETFS + MICROS)
 
 
 # ----------------------------------------------------------------------------- 2. routing (coordinator)

@@ -2455,6 +2455,19 @@ class Coordinator:
             # a floor to zero is its own per-trade refusal, `downsized_to_zero`,
             # distinct from a lot-minimum miss. An unreduced (or enlarged) qty
             # is untouched.
+            # DESK-INTAKE-GATE-REVIEW (Tier 3; operator 2026-12-06, relayed by Manager Session 2026-12-06b, verbatim:
+            # "that account's risk manager can only refuse a trade if we don't have enough cash to buy at least one
+            # contract"): on a NinjaTrader account the sizing multipliers above (conviction / advisory / overlay / news)
+            # are passed by -- the RiskManager's whole-contract size stands, so a reducer can neither send a fractional
+            # futures qty to the bridge nor shrink one contract to zero. Each multiplier still logged its would-be cut.
+            if (str(account.exchange or "").lower() == "ninjatrader"
+                    and not _is_prop_bridge and sized_qty != _pre_multiplier_qty):
+                logger.info(
+                    "multi_account_execute: ninjatrader %s/%s sizing multipliers passed by (%g -> %g kept at %g)",
+                    account.name, pkg.symbol, _pre_multiplier_qty, sized_qty, _pre_multiplier_qty,
+                )
+                sized_qty = _pre_multiplier_qty
+
             if (
                 not _is_prop_bridge
                 and 0 < sized_qty < _pre_multiplier_qty
