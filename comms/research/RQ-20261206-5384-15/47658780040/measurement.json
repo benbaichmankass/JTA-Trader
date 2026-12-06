@@ -1,0 +1,57 @@
+{
+  "rule": "RULE-RQ20261206-5384-15-ADD-TO-WINNER-SMALL",
+  "candidates": {
+    "add_to_winner@r_milestone": {
+      "verdict": "pass",
+      "label": "clears R1-R4 and L1 (SCREEN, per-trade R; graduation_eligible false)",
+      "n_fired": 588,
+      "mean_dT_vs_hold": 0.0684,
+      "ci95_dT": [
+        0.0376,
+        0.0975
+      ],
+      "beat_random_frac": 1.0,
+      "folds_positive": 6,
+      "n_folds": 6,
+      "max_dd_hold": 34.9952,
+      "max_dd_add": 33.730322,
+      "max_dd_rise": -0.0361,
+      "worst_trade_hold": -1.2891,
+      "worst_trade_add": -1.7399,
+      "L1_drop_best_leg": {
+        "best_leg": "trend_donchian_eth_4h",
+        "holds": true
+      },
+      "clauses": {
+        "R1": true,
+        "R2": true,
+        "R3": true,
+        "R4": true
+      },
+      "by_leg": {
+        "ada_pullback_2h": 12.818,
+        "iaum_pullback_1d": 4.622,
+        "trend_donchian_eth_4h": 16.171,
+        "trend_donchian_sol_prop": 3.603,
+        "xrp_pullback_2h": 3.006
+      }
+    }
+  },
+  "passing": [
+    "add_to_winner@r_milestone"
+  ],
+  "min_control_beat_frac": 0.9833,
+  "n_comparisons": 3,
+  "read_ledger": {
+    "subject": "subject_unstated",
+    "window": [
+      null,
+      null
+    ],
+    "window_basis": "window_unstated",
+    "decisive": false,
+    "read_state": "window_unstated",
+    "prior_reads": null,
+    "bar": null
+  }
+}
