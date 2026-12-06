@@ -778,3 +778,12 @@ Operator, verbatim: "I don't want any 6 symbol limit. I want everything that is 
 Download (Minute 1 and Day, as far back as the provider allows) and then Export, for every futures root the connected provider carries. Start with these (most liquid first): ES NQ YM RTY MES MNQ MYM M2K CL MCL NG GC MGC SI SIL HG MHG ZB ZN ZF ZT 6E 6J 6B 6A 6C M6E ZC ZS ZW LE HE PL RB HO MBT MET. Skip any root the feed does not carry, and list those skipped.
 Export to Documents\NinjaTrader 8\export every ~30 min as symbols finish. Report per root to session_01AFoLuJEzU3twcUsrirprRU: the first/last date per timeframe, the file sizes, and the transfer route to the VM.
 Next id T115.
+
+## T115 (2026-12-06 15:36Z, Manager Session 2026-12-06b): create a Databento account + API key (market-data only)
+Operator, verbatim (12-06 ~15:37Z): "I would rather the desk broker do it. It's just a data feed ... It doesn't risk any real money. Get it taken care of ... it's not a security issue either way."
+Touches no trading account, order, broker login or NinjaTrader. Browser only.
+1. In the operator's browser, go to https://databento.com/signup and create a free account with the operator's own email. Complete the email verification from the operator's mail if needed. No payment method is needed: new accounts get free historical credit. If a card is required, STOP and report it.
+2. In the Databento portal, open API keys (https://databento.com/portal/keys) and create a key (name: jta-trader-research).
+3. Message the key to session_01AFoLuJEzU3twcUsrirprRU (the operator allowed it in chat), with the account email and the free credit balance shown.
+Do NOT buy anything, add billing, or subscribe to a live feed.
+Next id T116.
