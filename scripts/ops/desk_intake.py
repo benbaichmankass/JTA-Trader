@@ -95,6 +95,8 @@ APPLY_ACTION = {("in_trade", "tighten_sl"): "tighten_sl", ("in_trade", "tp_revis
 R_BRACKETS = "both_brackets_required"
 R_GATED = "entry_generation_blocked_until"
 R_SYMBOL = "symbol_not_in_desk_leg"
+#: Every account class a desk leg's capability set considers (the paper leg rosters demo/paper accounts).
+ALL_ACCOUNT_CLASSES = ("paper", "demo", "real_money", "prop")
 #: An account the demo floor may admit: config/accounts.yaml marks it a demo (``demo: true``) or a paper/soak
 #: account. Checked IN ADDITION to the mandate's demo_accounts list, so a mis-typed list cannot admit real money.
 DEMO_CLASSES = {"paper", "soak"}
@@ -177,6 +179,18 @@ def entry_gate(mandates_doc: Optional[Dict[str, Any]], accounts_doc: Any = None)
     if bad:
         return f"{R_GATED}:not_a_demo_account:{','.join(bad)} -- {gated[len(R_GATED) + 2:][:120]}"
     return None
+
+
+def entry_stale(row: Dict[str, Any], judged: datetime, first: datetime) -> bool:
+    """Is a desk row too old to act on when first seen? DESK-INTAKE-GATE-REVIEW (operator 2026-12-06): a ``propose_entry``
+    expires only when its OWN entry window (judged_at + entry.good_till_bars x timeframe, the desk's decision) has ended --
+    an order the market can no longer take is expired with the reason, never silently dropped. Every other action
+    (tighten, move, close: priced on the packet's prices) keeps ``STALE_S``. An unreadable window keeps ``STALE_S``. Pure."""
+    if row.get("action") == "propose_entry":
+        exp = cd_leg.expires_at({"at": judged.isoformat(), "proposal": row.get("proposal") or {}})
+        if exp is not None:
+            return first >= exp
+    return (first - judged).total_seconds() > STALE_S
 
 
 def brackets_problem(proposal: Any) -> Optional[str]:
@@ -265,11 +279,24 @@ def _load_accounts() -> Optional[Dict[str, Any]]:
     return {"accounts": acc} if acc and not errors else None
 
 
-def _leg_symbols() -> Optional[List[str]]:
-    """The desk leg's ``symbols:`` (what its builder evaluates); None when unreadable."""
+def _leg_symbols():
+    """What the paper desk leg may queue: DESK-INTAKE-GATE-REVIEW (operator 2026-12-06, "it also needs to be looking at
+    everything that we can trade ... not a specific list, because that is also a gate that we never asked for") -- every
+    symbol an account rostering the leg can trade by VENUE capability, plus the leg's declared ``symbols:``
+    (LegEligibleSymbols over every account class). Only the declared list when the accounts cannot be read; None when the
+    leg's list is unreadable. Set-like (``sym in x``)."""
     cfg = ((_load_yaml("config/strategies.yaml") or {}).get("strategies") or {}).get(DESK_LEG)
     syms = cfg.get("symbols") if isinstance(cfg, dict) else None
-    return [str(s) for s in syms] if isinstance(syms, list) else None
+    if not isinstance(syms, list):
+        return None
+    try:
+        from src.config.accounts_loader import effective_accounts, load_accounts_dict
+        from src.config.venue_capability import LegEligibleSymbols
+        accounts, source = effective_accounts(load_accounts_dict())
+        return LegEligibleSymbols(DESK_LEG, [str(x) for x in syms], accounts, classes=ALL_ACCOUNT_CLASSES,
+                                  derive=source == "live_config")
+    except Exception:  # noqa: BLE001  # allow-silent: no readable accounts => the declared symbols only (the old behaviour)
+        return [str(s) for s in syms]
 
 
 def _leg_rostered() -> bool:
@@ -425,7 +452,7 @@ def run_pass(ref: str, *, apply: bool = True, git: Git = _git,
         problems: List[str] = []
         if packet is None and pid:
             verdict, detail, plan = "could_not_look", f"packet {pid} unreadable at {ref[:12]}", None
-        elif judged and (first - judged).total_seconds() > STALE_S:
+        elif judged and entry_stale(row, judged, first):
             verdict, detail, plan = "refused", f"stale_decision: judged {row.get('judged_at')}, first seen {first.isoformat()}", None
         else:
             problems = cdr.decision_problems(row, schema, pk_dir) if packet is not None else ["packet_id missing"]
@@ -1393,8 +1420,10 @@ def run_macro_pass(*, apply: bool = True, root: Optional[Path] = None,
     for b, i, did in new:
         trade = (b.get("trades") or [])[i]
         judged = _ts(b.get("judged_at"))
-        if judged and (seen_at - judged).total_seconds() > MACRO_STALE_S:
-            verdict, detail = "refused", f"stale_decision: judged {b.get('judged_at')}, first seen {seen_at.isoformat()}"
+        _exp = macro_entry_expires(b, trade)    # DESK-INTAKE-GATE-REVIEW: the trade's own entry window, else MACRO_STALE_S
+        if judged and (seen_at >= _exp if _exp is not None else (seen_at - judged).total_seconds() > MACRO_STALE_S):
+            verdict, detail = "refused", (f"stale_decision: judged {b.get('judged_at')}, first seen {seen_at.isoformat()}"
+                                          f" (entry window {'ended ' + _exp.isoformat() if _exp else 'unreadable'})")
         else:
             verdict, detail = macro_classify(trade, gate=gate, leg_rostered=bool(leg), leg_symbols=leg_syms)
             if verdict == "accepted" and (off_floor is None or off_floor):

@@ -85,9 +85,14 @@ def test_a_stale_brief_is_refused_named(tmp_path):
     briefs, logs = tmp_path / "b", tmp_path / "l"
     briefs.mkdir(), logs.mkdir()
     _run(briefs, logs)
-    _brief(briefs, "DMB-5", [_trade()], judged=NOW - timedelta(hours=7))
+    # DESK-INTAKE-GATE-REVIEW (operator 2026-12-06): stale = the trade's OWN entry window has ended (3 daily bars ->
+    # judged + ceil(3*7/5)+1 = 6 days), not a fixed 6 h. A 7 h-old brief inside its window is judged normally.
+    _brief(briefs, "DMB-5", [_trade()], judged=NOW - timedelta(days=7))
+    _brief(briefs, "DMB-6", [_trade()], judged=NOW - timedelta(hours=7))
     _run(briefs, logs)
-    assert _log(logs)[0]["detail"].startswith("stale_decision")
+    v = {r["decision_id"]: r["detail"] for r in _log(logs)}
+    assert v["DMB-5/T1"].startswith("stale_decision") and "entry window ended" in v["DMB-5/T1"]
+    assert not v["DMB-6/T1"].startswith("stale_decision")
 
 
 def test_dry_run_writes_no_state(tmp_path):
@@ -345,7 +350,7 @@ def test_missing_brackets_stale_and_off_list_are_still_refused(tmp_path):
     briefs.mkdir(), logs.mkdir()
     _auto(briefs, logs)
     _brief(briefs, "DMB-B", [_ranked("SPY", 0.6, 0.3, stop=None), _ranked("USO", 0.6, 0.3)])
-    _brief(briefs, "DMB-S", [_ranked("GLD", 0.6, 0.3)], judged=NOW - timedelta(hours=7))
+    _brief(briefs, "DMB-S", [_ranked("GLD", 0.6, 0.3)], judged=NOW - timedelta(days=7))   # past its own entry window
     st = _auto(briefs, logs)
     assert _rm_rows(logs) == [] and st["held"] == 0 and "auto_released_real_money" not in st["verdicts"]
     v = {r["decision_id"]: r for r in _log(logs)}

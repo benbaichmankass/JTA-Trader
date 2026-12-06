@@ -1,0 +1,6 @@
+{
+  "tier": 3,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "DESK-INTAKE-GATE-REVIEW (reworked onto main per Manager Session 2026-12-06b, 15:26Z): removes only gates that are neither evidence nor affordability. KEPT: the EV > 0 release check (the evidence gate), one position per symbol and best per symbol (operator's 2026-11-30 rule; duplicate-position protection), the journal wait that protects that check, the mandate, brackets, every account's RiskManager. CHANGED: desk_intake entry staleness = the decision's own entry window (scan entries and macro trades; management actions keep STALE_S); the paper leg's symbol list = venue capability (LegEligibleSymbols); the NT8 universe is derived from config/instruments.yaml contract specs (venue_capability.venue_universe; desk_macro_packet.NT8_FUTURES); coordinator: on ninjatrader the sizing multipliers are passed by so a reducer never sends 0.x contract or zeroes one contract. Operator 2026-12-06, relayed by the manager, verbatim: \"No, I don't want to move the evidence restrictions. Evidence is important ... I want to make sure that we're not removing gates that are actually important.\" and on NT8: \"that account's risk manager can only refuse a trade if we don't have enough cash to buy at least one contract.\""
+}
