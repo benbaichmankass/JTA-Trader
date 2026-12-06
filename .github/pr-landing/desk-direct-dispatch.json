@@ -1,0 +1,6 @@
+{
+  "tier": 3,
+  "landing": "hold",
+  "hold_reason": "manager_review",
+  "why": "DESK-DIRECT-DISPATCH: a desk macro brief reaches the trader without the repo. New ops-channel action desk-dispatch (Tier 1, POST /api/bot/ops/actions, proxy-injected token): the runner re-validates with desk_macro_write.problems against the files the POST carries and writes the brief create-only to runtime_logs/desk/macro_direct/ (VM-local, dispatch.jsonl log); the live trader's rows-watch lists that dir and runs desk_intake --macro --apply within seconds; desk_intake.macro_briefs reads it and keeps one copy per brief_id (a later repo log copy never trades twice). desk_macro_write.py write --direct is the sender; the trading-desk skill names it as the trade path. Every intake release rule is unchanged (EV floor, one position per symbol, mandate, brackets). Operator 2026-12-06, relayed by Manager Session 2026-12-06b, verbatim: \"the fact that the macro desk decision reaches the trader through the [repo] is a big no-no. It's not a code change, so it should not be going through PR, and it's creating lots of latency ... The desk ops should be dispatching trades directly to the VM, not going through the repo. They need to be logged and will eventually make it into the repo in the logs ... But no trade from the desk ops should be pushed through the repo in order to get there.\""
+}

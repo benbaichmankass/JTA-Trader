@@ -756,11 +756,46 @@ def self_test() -> int:
     return 0 if ok else 1
 
 
+#: DESK-DIRECT-DISPATCH (operator 2026-12-06: "no trade from the desk ops should be pushed through the repo"): ``write --direct``
+#: POSTs the brief to the ops channel's ``desk-dispatch`` action instead of writing comms/desk/macro for a PR. The env proxy
+#: injects X-Work-Store-Token on every request to this host. The VM re-validates with problems() and the live trader runs
+#: desk_intake on it within seconds (src/runtime/desk_direct.py). The repo copy is then a LOG only (commit it later).
+OPS_URL = "https://ict-bot.duckdns.org/api/bot/ops/actions"
+
+
+def direct_body(b: dict, session: str) -> dict:
+    """The ops-channel call for one brief: the brief plus every file it cites (packet, fetches, analyses), read locally."""
+    refs = [b.get("packet_path")] + list(b.get("fetch_paths") or []) + list(b.get("analysis_paths") or [])
+    files = {str(r): _load_json(str(r)) for r in refs if r}
+    return {"action": "desk-dispatch", "session": session,
+            "reason": f"desk macro brief {b.get('brief_id')} dispatched direct to the VM (DESK-DIRECT-DISPATCH)",
+            "params": {"kind": "macro_brief", "brief": b, "files": files}}
+
+
+def post_direct(body: dict, url: str = OPS_URL, timeout: int = 60) -> dict:
+    """POST one call to the ops channel; the answer (job record or the refusal) as a dict. Never raises on HTTP errors."""
+    import urllib.error
+    import urllib.request
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return {"status": r.status, **json.loads(r.read().decode() or "{}")}
+    except urllib.error.HTTPError as e:
+        return {"status": e.code, "detail": e.read().decode()[:2000]}
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        return {"status": None, "detail": f"{type(e).__name__}: {e}"[:400]}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", nargs="?", choices=("validate", "write"))
     ap.add_argument("brief", nargs="?")
     ap.add_argument("--out-dir", default=str(OUT_DIR))
+    ap.add_argument("--direct", action="store_true",
+                    help="dispatch straight to the VM through the ops channel (no repo in the trade path); "
+                         "the local comms/desk/macro copy is still written, as the log to commit later")
+    ap.add_argument("--session", default="desk-ops", help="who is calling (the ops channel records it)")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
@@ -777,6 +812,14 @@ def main(argv=None) -> int:
     except (ValueError, FileExistsError) as e:
         print(e)
         return 1
+    if a.direct:
+        res = post_direct(direct_body(b, a.session))
+        print(json.dumps(res, default=str))
+        if res.get("status") not in (200, 202) or not res.get("job_id"):
+            print("DIRECT DISPATCH FAILED: the brief is written locally but has NOT reached the VM. Retry --direct "
+                  "(idempotent per brief_id), or commit the brief for the repo path as the fallback.")
+            return 1
+        print(f"dispatched: ops job {res['job_id']} -- read it: GET https://ict-bot.duckdns.org/api/bot/ops/jobs/{res['job_id']}")
     return 0
 
 

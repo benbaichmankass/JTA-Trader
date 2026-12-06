@@ -528,15 +528,32 @@ MACRO_STALE_S = 6 * 3600
 MACRO_SOURCE = "desk_macro"
 
 
-def macro_briefs(root: Optional[Path] = None) -> List[Dict[str, Any]]:
-    """Every readable desk_macro_brief on disk, minus any another brief supersedes (only the head of a day trades)."""
+def _direct_dir() -> Optional[Path]:
+    """DESK-DIRECT-DISPATCH: the VM-local dir a brief dispatched through the ops channel lands in; None when unresolvable."""
+    try:
+        from src.runtime.desk_direct import direct_dir
+        return direct_dir()
+    except Exception:  # noqa: BLE001  # allow-silent: no direct dir -> the repo briefs only (the old behaviour)
+        return None
+
+
+def macro_briefs(root: Optional[Path] = None, direct_root: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """Every readable desk_macro_brief on disk, minus any another brief supersedes (only the head of a day trades).
+    DESK-DIRECT-DISPATCH (operator 2026-12-06: no desk trade goes through the repo): the briefs dispatched straight to the
+    VM (``runtime_logs/desk/macro_direct/``) are read too, and ONE copy per brief_id is kept (the direct copy first: a later
+    repo log copy of the same brief never trades twice). ``root`` given and ``direct_root`` not = the repo dir only (tests)."""
     out: List[Dict[str, Any]] = []
-    for f in sorted((root or MACRO_DIR).glob("*.json")):
+    seen_ids: set = set()
+    ddir = direct_root if direct_root is not None else (None if root is not None else _direct_dir())
+    files = (sorted(ddir.glob("DMB-*.json")) if ddir is not None and ddir.is_dir() else []) + sorted((root or MACRO_DIR).glob("*.json"))
+    for f in files:
         try:
             b = json.loads(f.read_text())
         except (OSError, ValueError):
             continue
-        if isinstance(b, dict) and str(b.get("schema") or "").startswith("desk_macro_brief") and b.get("brief_id"):
+        if (isinstance(b, dict) and str(b.get("schema") or "").startswith("desk_macro_brief") and b.get("brief_id")
+                and str(b["brief_id"]) not in seen_ids):
+            seen_ids.add(str(b["brief_id"]))
             out.append(dict(b, _path=_rel(f)))
     superseded = {str(b.get("supersedes")) for b in out if b.get("supersedes")}
     return [b for b in out if str(b["brief_id"]) not in superseded]

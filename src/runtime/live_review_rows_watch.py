@@ -482,11 +482,12 @@ def _direct_loop() -> None:
     """Every DIRECT_TICK_S: a cheap listing; a pass when a new direct row landed, or rows are pending a retry and
     a full POLL_S has passed. Its own thread, so a 45-s rows-branch fetch never delays a direct row."""
     last_pass, last_files = 0.0, ()
-    last_macro = macro_decisions_mtime()
+    last_macro = (macro_decisions_mtime(), macro_direct_files())
     while True:
         # MACRO-APPROVAL-DIRECT-PATH: a macro answer (Telegram / SPA / manager) releases or drops its real-money hold
-        # within ~DIRECT_TICK_S, not at the next 45-s loop pass; no git tip has to move.
-        m = macro_decisions_mtime()
+        # within ~DIRECT_TICK_S, not at the next 45-s loop pass; no git tip has to move. DESK-DIRECT-DISPATCH: so does a
+        # brief dispatched straight to the VM.
+        m = (macro_decisions_mtime(), macro_direct_files())
         if m != last_macro:
             try:
                 run_macro_pass()
@@ -576,6 +577,16 @@ def run_desk_pass(git: Git = _git, intake: Callable[[str], Dict[str, Any]] = _de
     return status
 
 
+def macro_direct_files() -> Tuple[Tuple[str, float], ...]:
+    """DESK-DIRECT-DISPATCH: (name, mtime) of every brief dispatched straight to the VM (src/runtime/desk_direct.py). A stat."""
+    try:
+        from src.runtime.desk_direct import direct_dir
+        d = direct_dir()
+        return tuple(sorted((p.name, p.stat().st_mtime) for p in d.glob("DMB-*.json"))) if d.is_dir() else ()
+    except Exception:  # noqa: BLE001  # allow-silent: an unreadable dir lists nothing; the repo briefs still run
+        return ()
+
+
 def macro_files() -> Tuple[Tuple[str, float], ...]:
     """(name, mtime) of every macro brief on the VM tree (ict-git-sync pulls main), plus the two answer sources the
     intake's real-money holds read: ``approvals.jsonl`` (repo, back-compat) and the VM-local
@@ -589,6 +600,7 @@ def macro_files() -> Tuple[Tuple[str, float], ...]:
         for extra in (d / "approvals.jsonl", ROOT / "runtime_logs" / "trade_approvals" / "macro_decisions.jsonl"):
             if extra.exists():
                 out.append((extra.name, extra.stat().st_mtime))
+        out += [(f"direct/{n}", m) for n, m in macro_direct_files()]
     except OSError:
         pass
     return tuple(sorted(out))
