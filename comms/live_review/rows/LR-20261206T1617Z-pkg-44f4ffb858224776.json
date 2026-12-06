@@ -1,0 +1,123 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1617Z-pkg-44f4ffb858224776",
+ "reviewed_at": "2026-12-06T16:19:35Z",
+ "order_package_id": "pkg-44f4ffb858224776",
+ "trade_id": 10711,
+ "leg": "avax_pullback_2h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-06T16:00:00+00:00",
+  "l0_snapshot_at": "2026-12-06T16:17:04Z"
+ },
+ "info_cutoff_at": "2026-12-06T16:17:04Z",
+ "state": {
+  "atr_now_over_entry": 0.6364,
+  "bars_held": 7,
+  "giveback_r": 0.6543,
+  "open_r": -0.7415,
+  "peak_provenance": "estimated",
+  "peak_r": -0.0872,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 5.87228571,
+  "tp": 4.823954
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 0.6364,
+  "bars_since_peak": 4,
+  "giveback_r": 0.6543,
+  "open_r": -0.7415,
+  "peak_r": -0.0872,
+  "r_to_stop": 0.2585,
+  "r_to_target": 1.7297
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 5.87228571 / tp 4.823954 agree with every readable account",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: no mismatch found; basis: journal trade 10711 status open; bybit_orders: SL 5.872 / TP 4.824, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T1617Z-pkg-44f4ffb858224776.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.4,
+  "reason": "Demo floor (bybit_1), judgement cadence 16:00Z. avax_pullback_2h SHORT, SL 5.8723 / TP 4.8240, -0.74R, 7 bars, never in profit (peak -0.09R). Mechanics match. Leg's table n=3 < floor 20 (all options insufficient_n), so judgement: the stop is 0.26R away and bounds the loss at 1R; closing now realises -0.74R on no evidence that exiting beats the stop. HOLD; brackets unchanged."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: judgement_cadence (own due sweep 16:15Z)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 5.872 / TP 4.824, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 5,
+   "denominator": 5,
+   "field": "priced_options.options",
+   "reason": "all_options_unpriced:insufficient_n+stop_level_not_above_current_stop"
+  }
+ ],
+ "packet_sha": "fdba53a758377cfc52263f53e64fb680d1302e0a542cc3f9c4f2dfc344b4e95c",
+ "forecast": {
+  "thesis": "Rebound stalls below 5.87; the pullback short resumes.",
+  "direction": "with_trade",
+  "target_px": 4.823954,
+  "p_target": 0.15,
+  "invalidation_px": 5.87228571,
+  "horizon_bars": 6,
+  "timeframe": "2h",
+  "evidence": [
+   "table n=3 insufficient_n; judgement"
+  ]
+ }
+}
