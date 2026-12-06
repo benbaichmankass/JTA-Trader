@@ -106,7 +106,8 @@ iteration:
   map_entries:
   - research/levers/tsmom-crypto.yaml#levers.direction
   attempt: 4
-  due_by: '2026-12-01'
+  due_by: '2026-12-16'
+  redated: {from: '2026-12-01', by: ML-PRIMARY-20261206, waits_on: "EDGE-HOLDOUT-READ-MODE", reason: "blocked on row EDGE-HOLDOUT-READ-MODE (queued, owner manager, due 2026-12-09, Tier 1 research tooling); the build is deferred past the 2026-12-09 reset by the manager's weekend pace, so the unit cannot run before it; nothing else blocks it."}
 blocked_on:
 - what: 'edge_portfolio_discovery.py has no --holdout-read / --arm mode: edge_data.MAX_MONTH = 2024-06 makes 2024-07+ unloadable unless a mode passes allow_holdout=True
     and claims the read through holdout_lock.claim_read.'

@@ -103,7 +103,8 @@ iteration:
   map_entries:
   - research/levers/ml_entry_eq.yaml
   attempt: 2
-  due_by: '2026-12-05'
+  due_by: '2026-12-16'
+  redated: {from: '2026-12-05', by: ML-PRIMARY-20261206, waits_on: "ML-ENTRY-EQ-NEUTRAL-ARM", reason: "one of two blockers has cleared: RQ-20261117-c21d-06 is done with a result row (research/results/RQ-20261117-c21d-06/44070628223.jsonl); the other, row ML-ENTRY-EQ-NEUTRAL-ARM (queued, owner manager, Tier 1, due 2026-12-05), is itself overdue and not started."}
 blocked_on:
 - what: 'the sibling test RQ-20261117-c21d-06 (ATR-neutral / gross-minus-cost targets on the struct recipe, PR #26634) has not landed or run; its result decides whether
     the lever is worth carrying here.'
