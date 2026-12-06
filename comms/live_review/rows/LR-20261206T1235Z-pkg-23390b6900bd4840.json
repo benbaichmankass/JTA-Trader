@@ -1,0 +1,145 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1235Z-pkg-23390b6900bd4840",
+ "reviewed_at": "2026-12-06T12:36:53Z",
+ "order_package_id": "pkg-23390b6900bd4840",
+ "trade_id": 10749,
+ "leg": "ml_entry",
+ "accounts": [
+  "bybit_2",
+  "bybit_portfolio"
+ ],
+ "trigger": {
+  "event": "r_milestone",
+  "level": 1.0,
+  "l0_snapshot_at": "2026-12-06T12:35:14Z"
+ },
+ "info_cutoff_at": "2026-12-06T12:35:14Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": 1.3735,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 0.7271428571428572,
+  "tp": 0.7762857142857142
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 1.3735,
+  "peak_r": null,
+  "r_to_stop": 2.3735,
+  "r_to_target": 0.2326
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "package sl 0.7271428571428572 / tp 0.7762857142857142 agree with every readable account",
+  "per_account": {
+   "bybit_2": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_2: no mismatch found; basis: journal trade 10749 status open; bybit_orders: SL 0.7271 / TP 0.7763, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   },
+   "bybit_portfolio": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_portfolio: no mismatch found; basis: journal trade 10750 status open; bybit_orders: SL 0.7271 / TP 0.7763, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T1235Z-pkg-23390b6900bd4840.json",
+ "recommendation": {
+  "action": "tighten_sl",
+  "level": 0.7468,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": 1.0,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.6,
+  "reason": "Real money bybit_2 + bybit_portfolio, r_milestone (+1.37R at packet, crossed +1R) + near_target (0.23R to TP), manager 06b forward. New ml_entry XRP LONG, entry 0.7468, SL 0.72714 / TP 0.77629 (1R = 0.0197); XRP 0.7704 at review (about +1.2R) after a fast run inside bar 0. Table insufficient_n (all 9 options unpriced) and live_vs_backtest null, so judgement: the operator's standing non-prop rule is breakeven once up about 1R; the trade is there, the TP stays in place 0.3R away, and a stop at entry removes the full 1R of risk while leaving about 0.024 (about 2.3 ATR of 1h) of room below price. TIGHTEN SL 0.72714 -> 0.7468 (breakeven); TP unchanged."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": true,
+  "tighten_r": 0.0
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": true,
+  "would_apply": true,
+  "tighten_r": 0.0
+ },
+ "context_flags": [
+  "trigger: r_milestone 1.0 + near_target 0.23R (manager 06b forward 12:36Z)",
+  "operator non-prop rule: breakeven at about +1R"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_2",
+   "account_class": "real_money",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.7271 / TP 0.7763, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  },
+  {
+   "account_id": "bybit_portfolio",
+   "account_class": "paper",
+   "read": "would_apply",
+   "evidence": "bybit_orders: SL 0.7271 / TP 0.7763, position True, matched by order_id; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "recommended",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 9,
+   "denominator": 9,
+   "field": "priced_options.options",
+   "reason": "all_options_unpriced:insufficient_n"
+  },
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "context_v3.live_vs_backtest",
+   "reason": "context_null:live_vs_backtest"
+  }
+ ],
+ "packet_sha": "f60ace942ff38682af75e3a69f7072eb8387c8604f8957906115fb7faec7fa03",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 0.7762857142857142,
+  "p_target": 0.5,
+  "invalidation_px": 0.7468,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
