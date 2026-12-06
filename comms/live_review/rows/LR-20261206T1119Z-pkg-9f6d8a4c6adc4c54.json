@@ -1,0 +1,129 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1119Z-pkg-9f6d8a4c6adc4c54",
+ "reviewed_at": "2026-12-06T11:27:11Z",
+ "order_package_id": "pkg-9f6d8a4c6adc4c54",
+ "trade_id": 10454,
+ "leg": "ml_entry_v2",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "judgement_cadence",
+  "level": "2026-12-06T08:00:00+00:00",
+  "l0_snapshot_at": "2026-12-06T11:19:11Z"
+ },
+ "info_cutoff_at": "2026-12-06T11:19:11Z",
+ "state": {
+  "atr_now_over_entry": null,
+  "bars_held": 19,
+  "giveback_r": 0.141,
+  "open_r": 1.5263,
+  "peak_provenance": "estimated",
+  "peak_r": 1.6672,
+  "regime_cell_entry": null,
+  "regime_cell_now": null,
+  "sl": 1287.26,
+  "tp": 1455.2285714285715
+ },
+ "features_at_review": {
+  "atr_now_over_entry": null,
+  "bars_since_peak": 0,
+  "giveback_r": 0.141,
+  "open_r": 1.5263,
+  "peak_r": 1.6672,
+  "r_to_stop": 1.5021,
+  "r_to_target": 0.5462
+ },
+ "mechanics": {
+  "close_verdict": "could_not_look",
+  "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-41a3811a6fce460f, pkg-bffd4203e0284bd6); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone; 1 account(s) could not be read",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "could_not_look",
+    "evidence": "bybit_1: ETHUSDT is NETTED across 3 open packages on this account (per side) (this one + pkg-41a3811a6fce460f, pkg-bffd4203e0284bd6); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "could_not_look",
+    "verdict": "could_not_look"
+   }
+  },
+  "verdict": "could_not_look"
+ },
+ "options": [],
+ "outcome_table_source": null,
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "judgement",
+  "confidence": "anecdote",
+  "evidence_source": "judgement",
+  "judgement_confidence": 0.5,
+  "reason": "Demo floor (bybit_1), own due sweep 11:15Z. ml_entry_v2 ETH LONG, entry 1287.26, SL breakeven 1287.26 / TP 1455.23, +1.53R (peak +1.67R), 19 bars, near target. No priced table (evidence_missing). Judgement: risk is already zero and the TP is about 0.3R away; a profit-lock tighten to +1R (about 1371) would be reasonable but cannot be dispatched while the packet's mechanics read could_not_look (venue_read_unreachable on bybit_1). HOLD toward TP; revisit the tighten when mechanics read."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: judgement_cadence (own due sweep 11:15Z)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_1 bybit_orders read_state=timed_out"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "priced_options",
+   "reason": "evidence_missing"
+  },
+  {
+   "count": 1,
+   "denominator": 1,
+   "field": "mechanics",
+   "reason": "venue_read_unreachable"
+  }
+ ],
+ "packet_sha": "021340bc4be24ddc2b5ed5d73ac01b6c40d75acda828646a0fee58a04c9c78d5",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 1455.2285714285715,
+  "p_target": 0.35,
+  "invalidation_px": 1287.26,
+  "horizon_bars": 6,
+  "timeframe": "4h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}

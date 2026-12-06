@@ -1,0 +1,198 @@
+{
+ "schema_version": 1,
+ "review_id": "LR-20261206T1119Z-pkg-3db31f352bda42f1",
+ "reviewed_at": "2026-12-06T11:27:11Z",
+ "order_package_id": "pkg-3db31f352bda42f1",
+ "trade_id": 10741,
+ "leg": "trend_donchian_1h",
+ "accounts": [
+  "bybit_1"
+ ],
+ "trigger": {
+  "event": "daily_floor",
+  "level": "2026-12-06",
+  "l0_snapshot_at": "2026-12-06T11:19:46Z"
+ },
+ "info_cutoff_at": "2026-12-06T11:19:46Z",
+ "state": {
+  "atr_now_over_entry": 1.002,
+  "bars_held": 0,
+  "giveback_r": null,
+  "open_r": 0.0211,
+  "peak_provenance": "estimated",
+  "peak_r": null,
+  "regime_cell_entry": "transitional/volatile",
+  "regime_cell_now": null,
+  "sl": 43285.3,
+  "tp": 49488.2997
+ },
+ "features_at_review": {
+  "atr_now_over_entry": 1.002,
+  "bars_since_peak": null,
+  "giveback_r": null,
+  "open_r": 0.0211,
+  "peak_r": null,
+  "r_to_stop": 1.0211,
+  "r_to_target": 2.5079
+ },
+ "mechanics": {
+  "close_verdict": "match",
+  "evidence": "bybit_1: BTCUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-7d41eb5abc5c4a43); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+  "per_account": {
+   "bybit_1": {
+    "by_design": null,
+    "close_verdict": "match",
+    "evidence": "bybit_1: BTCUSDT is NETTED across 2 open packages on this account (per side) (this one + pkg-7d41eb5abc5c4a43); each package's own qty-scoped Partial SL/TP legs are matched by order id, never by level alone",
+    "level_only": false,
+    "sl_verdict": "match",
+    "verdict": "match"
+   }
+  },
+  "verdict": "match"
+ },
+ "options": [
+  {
+   "action": "hold",
+   "level": null,
+   "n": 70,
+   "mean_r": 0.1276,
+   "sd_r": 1.705,
+   "worst_r": -1.3515,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 70,
+   "mean_r": 0.0723,
+   "sd_r": 0.5842,
+   "worst_r": -0.7973,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 70,
+   "mean_r": 0.0534,
+   "sd_r": 0.672,
+   "worst_r": -0.7973,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 70,
+   "mean_r": 0.0083,
+   "sd_r": 0.7869,
+   "worst_r": -0.9776,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 70,
+   "mean_r": 0.0654,
+   "sd_r": 0.821,
+   "worst_r": -0.7973,
+   "net": true
+  },
+  {
+   "action": "tighten_sl",
+   "level": null,
+   "n": 70,
+   "mean_r": 0.0702,
+   "sd_r": 0.8198,
+   "worst_r": -0.7973,
+   "net": true
+  },
+  {
+   "action": "close",
+   "level": null,
+   "n": 70,
+   "mean_r": -0.1045,
+   "sd_r": 0.0818,
+   "worst_r": -0.3496,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 70,
+   "mean_r": 0.051,
+   "sd_r": 1.1412,
+   "worst_r": -1.0145,
+   "net": true
+  },
+  {
+   "action": "partial_close",
+   "level": null,
+   "n": 70,
+   "mean_r": 0.0115,
+   "sd_r": 0.8512,
+   "worst_r": -0.8409,
+   "net": true
+  }
+ ],
+ "outcome_table_source": "comms/live_review/tables/LR-20261206T1119Z-pkg-3db31f352bda42f1.json",
+ "recommendation": {
+  "action": "hold",
+  "level": null,
+  "level_atr": null,
+  "ev_delta_r": null,
+  "worst_case_delta_r": null,
+  "basis": "ev_positive",
+  "confidence": "suggestive",
+  "evidence_source": "table",
+  "judgement_confidence": 0.65,
+  "reason": "Demo floor (bybit_1), own due sweep 11:15Z. trend_donchian_1h BTC LONG (new), SL 43,285.3 / TP 49,488.3, +0.02R at bar 0. Its own age-matched Stage-0 table (n=70 longs, net): HOLD +0.128R is the top cell; close costs 0.232R, breakeven 0.062R. Continuation: P(new peak) 0.84, P(>=+1R more) 0.47. HOLD."
+ },
+ "judge_prior": null,
+ "applied": false,
+ "apply_policy": {
+  "bound_r": 0.25,
+  "within_bound": null,
+  "tighten_r": null
+ },
+ "shadow_policy": {
+  "bound_r": 0.5,
+  "within_bound": null,
+  "would_apply": null,
+  "tighten_r": null
+ },
+ "context_flags": [
+  "trigger: daily_floor (own due sweep 11:15Z)"
+ ],
+ "account_reads": [
+  {
+   "account_id": "bybit_1",
+   "account_class": "paper",
+   "read": "no_action",
+   "evidence": "bybit_orders: SL 43285.3 / TP 49488.3, position True, matched by order_id, 1 sibling package(s) on BTCUSDT; apply paths close, move_tp, reduce, tighten, widen_sl; would_apply = an executor reaches this leg, NOT that its RiskManager approved (LTR-6 gap)"
+  }
+ ],
+ "disposition": {
+  "route": "none",
+  "mandate": "MD-TRADE-DESK",
+  "action_issue": null,
+  "applied_at": null,
+  "verified_readback": null
+ },
+ "model": "opus-tier (DESK-OPS-W49 lane, repo reviewer)",
+ "session": "session_01AFoLuL7TqaTkeSTL4pq2Ya",
+ "prompt_sha": null,
+ "skill_sha": null,
+ "packet_defects": [],
+ "packet_sha": "017a75b50292e1e1c4e222504d9ef7a13703823e81c22b7035862af777c4e277",
+ "forecast": {
+  "thesis": "See reason.",
+  "direction": "with_trade",
+  "target_px": 49488.2997,
+  "p_target": 0.35,
+  "invalidation_px": 43285.3,
+  "horizon_bars": 6,
+  "timeframe": "1h",
+  "evidence": [
+   "see reason"
+  ]
+ }
+}
