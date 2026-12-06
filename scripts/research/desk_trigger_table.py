@@ -177,7 +177,7 @@ def select_verdict(r: Dict[str, Any]) -> Tuple[bool, str]:
     return True, f"abs {a['mean']:+.4f}, Holm rejects at {r['holm_level']:.5f}"
 
 
-def confirm_cells(root: Path, mkt: Dict[str, gr.Series], fires: Dict[str, List[dict]], passing: List[Tuple[str, str, float, int]],
+def confirm_cells(mkt: Dict[str, gr.Series], fires: Dict[str, List[dict]], passing: List[Tuple[str, str, float, int]],
                   reader: str, ledger: Path, procs: Optional[int] = None) -> Dict[str, Any]:
     """Read B and C for the SELECT-PASS cells only; each window's claim is on disk BEFORE its outcomes are touched."""
     import holdout_lock
@@ -214,7 +214,7 @@ def run(root: Path, out: Path, reader: str, procs: Optional[int] = None, mkt=Non
     for r in res:
         r["select_pass"], r["why"] = select_verdict(r)
     passing = [c for c in CELLS if next(r for r in res if r["cell"] == cell_name(c))["select_pass"]]
-    conf = confirm_cells(root, mkt, fires, passing, reader, ledger or (out / "holdout_reads.jsonl"), procs)
+    conf = confirm_cells(mkt, fires, passing, reader, ledger or (out / "holdout_reads.jsonl"), procs)
     confirmed = [k for k, v in conf["cells"].items() if v["confirmed"]]
     if not no_look or all(r["n"] < N_MIN for r in res):
         final = "INDETERMINATE"
@@ -259,7 +259,7 @@ def self_test() -> int:
             raise AssertionError("confirm window claimed without a SELECT-PASS cell")
     sys.modules["holdout_lock"], saved = _NoLock(), sys.modules.get("holdout_lock")
     try:
-        c = confirm_cells(Path("."), syms, fires, [], "selftest", Path("/dev/null"))
+        c = confirm_cells(syms, fires, [], "selftest", Path("/dev/null"))
         expect("no confirm read without a SELECT-PASS cell", c["read"] is False and c["cells"] == {})
     finally:
         if saved is not None:
