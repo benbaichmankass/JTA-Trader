@@ -1,0 +1,101 @@
+id: RQ-20261206-5384-20
+title: 'DESK SETUP-CONDITIONAL TABLE, NT8 MICRO FUTURES: is any setup cell (4 families x continuation/fade x SL 1.5|3 ATR x 1 / 3 / 5 daily bars) positive in ABSOLUTE net R after full costs, selected on
+  one window and confirmed on two disjoint later ones?'
+status: queued
+cadence: once
+theme: live_strategy
+priority: 2
+roadmap:
+- L-DESK
+kind: experiment
+question: 'Operator 2026-12-06 (verbatim, via manager 06b): "we need to have the evidence gate, but we need to make sure that the desk can write a positive evidence, for a positive expected R ... the data
+  is there for us to make these decisions. And if we need to do back testing on NinjaTrader symbols in order to have data tables to share, that''s fine, but then those need to be queued up now so that we
+  have the tables ready when the market''s open tonight." Population: the six NT8 micro contracts (MES MNQ MYM M2K MGC MHG) on Yahoo continuous front-month daily bars. On yfinance continuous front-month
+  daily bars, SELECT 2007-01-01..2016-12-31, CONFIRM-B 2017-01-01..2021-12-31, CONFIRM-C 2022-01-01..2026-10-31: do any of the 48 setup cells (breakout, burst, sweep, pullback x continuation/fade x SL 1.5|3
+  ATR14 x time stop 1 / 3 / 5 daily bars, TP 2k ATR, market entry at the next bar open, one position per symbol per cell) clear the SELECT bar (n >= 30, median cost <= 0.20 R, absolute mean net R >= +0.10
+  R, Holm over 48) and then net R >= +0.05 in BOTH disjoint confirm windows? Cost stack: NT8 commission + exchange fees + 1 tick each way per contract (the ml_entry_futures table, PROVISIONAL, fixed before
+  the run), converted to R by the cell''s own stop. QW1 (RQ-20261206-5384-10) found no unconditional trigger edge on 5m triggers with 4-24 h holds at cost 0.12-0.22 R per hold; this reads the setup families
+  on bars where the stop is wide enough that cost is a small share of R. OPERATOR MANDATE A, 2026-12-06 (verbatim, relayed by manager 06b): "There''s also no way that there''s only one that passes a 100
+  trade limit. We need more data so that we can get more setups logged. Or, at least in the meantime, lower that specific threshold to less than 100 trades and let the [desk] make decisions on slightly
+  lighter evidence until we have it stronger." So the trade-count floor in this unit is n >= 30 (QW1 used n >= 100); ONLY that number changes: the absolute-mean bars (+0.10 select, +0.05 confirm), the cost
+  cap, Holm over 48, the two disjoint confirm windows and the claim-before-read are unchanged. At n 30 the month-clustered standard error and the Holm step are what protect the verdict, and a released cell
+  still needs a CI lower bound > 0 in comms/desk/conditional_cells.json.'
+why_this_matters: 'The evidence gate stays (release needs expected_r_net > 0 with named evidence). The desk cannot write a positive expectation because its packet carries no admissible evidence for these
+  symbols. A CONFIRMED cell is the first admissible evidence: it may enter comms/desk/conditional_cells.json through its own validated release (desk_conditional_cells.py) and appear in the packet as confirmed_cells.
+  A FAIL is also the answer: no setup in these families carries a positive net edge at these holds, and the desk should not be handed one.'
+power:
+  expected_n: 15000
+  min_detectable_effect: 0.05
+  effect_units: R per firing; absolute bar +0.10 R (select), +0.05 R (confirm)
+  sd: 1.4
+  design: one_sample
+  alpha: 0.05
+  power: 0.8
+  basis: 'ESTIMATE, not a measurement: pooled firings per cell over the SELECT window; the harness reports n per cell and grades INDETERMINATE when every cell has n < 30. Effective n is the number of month
+    clusters; the month-clustered standard error is computed from the data, not assumed.'
+  feasibility:
+    source: none
+    accrual_basis: Replays public history; nothing accrues.
+evidence_class:
+  holdout: out_of_time
+  claim: edge
+decision_rule:
+  id: RULE-RQ20261206-5384-20-DESK-SETUP-CELLS
+  registered_at: '2026-12-06'
+  registered_before_run: true
+  statistic: 'scripts/research/desk_setup_cells.py --universe futures_daily: per cell, the pooled absolute mean net R per firing, the month-clustered standard error, one-sided p, Holm step-down over 48
+    cells (alpha 0.05); median cost R; gross R.'
+  rule: 'SELECT PASS (released to the confirm windows) iff n >= 30 AND median cost <= 0.20 R AND absolute mean net R >= +0.10 R AND the Holm step-down over the 48 cells rejects. The two CONFIRM windows
+    are read ONLY for SELECT-PASS cells, each claimed in holdout_lock BEFORE any outcome of that window is touched. CONFIRMED iff n >= 30 and absolute mean net R >= +0.05 R in BOTH confirm windows. UNIT
+    VERDICT: PASS iff >= 1 cell is CONFIRMED; FAIL iff no cell is SELECT-PASS or none is confirmed; INDETERMINATE iff every cell has n < 30 on SELECT. Fixed now; nothing changes after a result. A confirmed
+    cell is a candidate for the desk''s conditional_cells.json through its own validated release (CI lower bound > 0, n >= 30, >= 2 held-out windows); it is never a promotion, a mandate or an order. The
+    n floor of 30 is the operator''s mandate A of 2026-12-06 (was 100 in QW1); it is registered here before any run.'
+  what_it_does_not_do: 'Advice-only research: serves, promotes or applies nothing; adds no gate; changes no config, mandate or roster; places no order; the evidence gate (expected_r_net > 0 with named evidence)
+    is unchanged.'
+  pass_action: Release the confirmed cell(s) into comms/desk/conditional_cells.json via scripts/research/desk_conditional_cells.py (its own validation), so the packet shows them as confirmed_cells; a separate
+    row, not this unit.
+  fail_action: No setup cell in these families carries a net edge at these holds on this universe; the desk is not handed one; next, a different feature family or longer holds, via a new unit.
+compute: cpu_light
+value:
+  usd_at_stake_per_month: 300
+  confidence: 0.12
+  bucket: ai_trader
+  basis: 'planning stand-in, not a measurement: prior P(confirmed pass) about 10-15%; at cost 0.15-0.2 R the d7c3 random baseline (about -cost) plus S3 +0.06..+0.09 R stays near zero unless the relative
+    edge grows with the hold.'
+practice_precedent: RQ-20261119-d7c3-01..04 / scripts/research/desk_trigger_replay.py (same engine, same detectors, same S3 and controls); DESK-18G desk_event_entry_replay.py.
+routing:
+  needs_trainer_resident_data: false
+  needs_gpu: false
+  peak_memory_gb: 4.0
+  est_minutes: 45
+  basis: 'Estimate: daily/4h bars of 6 symbols, 48 cells, vectorised bracket; the first run replaces it.'
+  why_runner: Public data fetch + CPU replay on a GitHub runner.
+run:
+  workflow: research-script-run.yml
+  command:
+  - python3
+  - scripts/research/desk_setup_cells.py
+  - --universe
+  - futures_daily
+  - --cache
+  - '{out_dir}/cache'
+  - --out
+  - '{out_dir}'
+  - --unit
+  - RQ-20261206-5384-20
+  inputs:
+    research_unit: RQ-20261206-5384-20
+  timeout_minutes: 180
+lands:
+  store: research/results/
+  assert_field: read_state
+  min_rows: 1
+related:
+- RQ-20261206-5384-10
+- DESK-SCAN-EDGE-TABLES
+- RQ-20261202-8839-01
+population: the six NT8 micro contracts (MES MNQ MYM M2K MGC MHG) on Yahoo continuous front-month daily bars; yfinance continuous front-month daily bars, SELECT 2007-01-01..2016-12-31, CONFIRM-B 2017-01-01..2021-12-31,
+  CONFIRM-C 2022-01-01..2026-10-31
+programme_node:
+  programme: P3
+  node: DESK-SETUP-CELLS-FUTURES
