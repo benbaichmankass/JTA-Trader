@@ -188,3 +188,36 @@ def test_recent_bars_are_the_last_12_closed_bars_per_timeframe_before_the_cutoff
     masked = _multi_tf_packet(masked=True)
     assert "recent_bars" not in masked["history"] and m.validate(masked) == []
     assert any("recent_bars: masked" in x for x in masked["meta"]["missing_inputs"])
+
+
+# ---- DESK-CANDIDATE-MENU (2026-12-06): the priced structure menu ----------------------------------------------------------------------------
+
+def _ramp(n, t0, sec, step=1.0, start=100.0):
+    return [{"time": t0 + i * sec, "open": start + i * step, "high": start + i * step, "low": start + i * step, "close": start + i * step}
+            for i in range(n)]
+
+
+def test_menu_rows_price_the_bracket_exactly_on_a_deterministic_ramp():
+    t0 = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
+    rows = m._menu_rows("ETHUSDT", "1h", _ramp(400, t0, 3600), 300)
+    assert rows, "no menu rows"
+    col = ["symbol", "timeframe", "side", "horizon_bars", "sl_atr", "n", "n_indep", "mean_r", "p_tp", "p_sl", "mean_cost_r"]
+    by = {(r[2], r[3], r[4]): dict(zip(col, r)) for r in rows}
+    long_ = by[("long", 12, 1.5)]          # a 1-per-bar ramp, ATR 1: the 3-unit target is hit on bar 3, the stop never
+    short_ = by[("short", 12, 1.5)]        # the same ramp against a short: the 1.5-unit stop is hit on bar 2, the target never
+    assert long_["p_tp"] == 1.0 and long_["p_sl"] == 0.0 and 1.5 < long_["mean_r"] < 2.0
+    assert short_["p_sl"] == 1.0 and short_["p_tp"] == 0.0 and -1.5 < short_["mean_r"] < -1.0
+    assert long_["mean_r"] == round(2.0 - long_["mean_cost_r"], 6)       # gross +2 R less the cost stack
+    assert {(r[3], r[4]) for r in rows} == {(h, k) for h in m.MENU_HORIZONS["1h"] for k in m.MENU_SL_ATR}
+    assert all(dict(zip(col, r))["n_indep"] == max(1, dict(zip(col, r))["n"] // dict(zip(col, r))["horizon_bars"]) for r in rows)
+
+
+def test_the_menu_is_for_the_desk_perps_only_is_guard_valid_and_masked_away():
+    p = _multi_tf_packet()
+    cm = p["history"]["candidate_menu"]
+    assert m.validate(p) == [] and cm["confirmed_cells"]["rows"] == [] and cm["confirmed_cells"]["read_state"] == "none_confirmed"
+    assert {r[0] for r in cm["rows"]} == {"ETHUSDT"} and {r[1] for r in cm["rows"]} == {"15m", "1h", "4h"}
+    assert len(cm["columns"]) == len(cm["rows"][0]) and "NOT A FORECAST" in cm["warning"] and "n_indep" in cm["columns"]
+    masked = _multi_tf_packet(masked=True)
+    assert "candidate_menu" not in masked["history"] and m.validate(masked) == []
+    assert any("candidate_menu: masked" in x for x in masked["meta"]["missing_inputs"])
