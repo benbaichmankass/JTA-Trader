@@ -24,7 +24,7 @@ scan_wake_min_move_atr: 0.5
 
 symbols: [BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT, ADAUSDT, AVAXUSDT]
 timeframe: 5m              # the detectors' bars AND the triggered packet's timeframe
-horizons: [3, 6, 12]       # the packet's base-rate horizons on that timeframe (12 x 5m = 1 h: the short-hold cap)
+horizons: [3, 6, 12]       # the packet's base-rate horizons on the 5m rows (15 min-1 h; NOT a hold cap: the live lane has none, DESK-BRIEF rule 2). A trigger packet also carries the 15m/30m/2h/4h/1d rows for its symbol (desk_scan_packet.EXTRA_TIMEFRAMES): holds of 1 h to 5 d
 candles: 120               # closed bars read per pass
 
 # LABEL-ONLY (wake: false): still detected and logged as labels, never wakes a desk session. Operator D8 2026-11-18
